@@ -1572,7 +1572,7 @@ def _today(family):
 def names(family):
     """Every motion of a family: today's clips, the retargeted ones, the hand-keyed ones."""
     return ([f"today_{name}" for name, *_ in _today(family)] + list(REF_MOTIONS.get(family, {}))
-            + [f"keyed_{name}" for name in MOTIONS.get(family, {})])
+            + [f"keyed_{name}" for name in MOTIONS.get(family, {})] + (list(PROC_TIMING) if family in PROC_FAMILIES else []))
 
 
 @functools.lru_cache(maxsize=None)
@@ -1581,6 +1581,8 @@ def motion(family, name, rate=24, grip=None, soft=1.0, stride=1.0):
     clip length at 24 fps} of one motion (cached: treat the result as read-only). `grip` is the
     unit's weapons ((side, blade), ...) for the strikes keyed on them (rig_strike); `stride` is the
     unit's travel in leg lengths over the family's (_stay)."""
+    if name in PROC_TIMING:
+        return _proc(family, name, dict(grip or ()), soft)
     if name.startswith("today_"):
         poses = next(p for n, p, *_ in _today(family) if n == name[len("today_"):])
         return {"kind": "existing", "impact": None, "note": f"today's {name[6:]} clip",
@@ -1608,6 +1610,81 @@ def motion(family, name, rate=24, grip=None, soft=1.0, stride=1.0):
 def storyboard(family, motion_rate=24):
     """{name: motion(...)} for every motion of a family."""
     return {name: motion(family, name, motion_rate) for name in names(family)}
+
+
+# ---------------------------------------------------------------- proc clips: the whirl and the wide swing
+# The game's spin proc (Wild Swings, Whirlwind) and every cleave play a clip of the unit's own when it has one (clip_spin,
+# clip_swing in data/models.tsv; src/render/ProcClips.cpp), else the whole body whirls or sweeps. These two are keyed per
+# family from the weapon (arms: rig_strike) or the forelegs (a beast), not from a reference clip: frames at 24 fps and
+# the share of the clip the contact falls on match the game's table (0.6 s / 0.5, 0.45 s / 0.45).
+PROC_TIMING = {"whirl": (14, 0.5), "wide_swing": (11, 0.45)}
+PROC_ARMS = {"biped": "kaykit_biped", "naga": "kaykit_upper", "centaur": "kaykit_centaur", "wraith": "kaykit_wraith",
+             "mounted": "kaykit_rider"}
+PROC_FAMILIES = (*PROC_ARMS, "quadruped")
+_OUT = ((0.90, 0.10, 0.05), (0.95, 0.30, 0.0))               # hand at full reach to the side, the weapon along the arm
+_WHIRL = [(-4, *_OUT), (-2, *_OUT), (0, *_OUT), (3, *_OUT)]
+_BEHIND = ((0.85, -0.55, 0.05), (0.80, -0.65, 0.0))          # arm out and far back: the wind-up of a wider arc than _SIDE
+_MIDWAY = ((0.75, 0.45, 0.02), (0.80, 0.55, 0.0))
+_FAR = ((-0.45, 0.75, 0.0), (-0.85, 0.50, -0.05))            # the arm across, the blade past the target
+_WIDE = [(-3, *_BEHIND), (-2, (0.85, -0.50, 0.05), (0.80, -0.60, 0.0)), (-1, *_MIDWAY), (0, *_FAR), (2, *_FAR)]
+_RIDER_WIDE = [(-3, (0.55, -0.50, -0.30), (0.40, -0.80, -0.40)), (-1, (0.55, 0.30, -0.35), (0.40, 0.70, -0.50)),
+               (0, (0.40, 0.70, -0.30), (-0.30, 0.90, -0.30)), (2, (0.40, 0.70, -0.30), (-0.30, 0.90, -0.30))]
+PROC_STRIKES = {"whirl": {"hands": "dual", "keys": _WHIRL, "lead": 5, "tail": 6},
+                "wide_swing": {"hands": "one", "keys": _WIDE, "rider": _RIDER_WIDE, "lead": 4, "tail": 5}}
+_TWIST = {"whirl": {}, "wide_swing": {0: 0.0, 2: -40.0, 5: 40.0, 8: 45.0, 11: 0.0}}      # torso yaw by sample (degrees)
+_FORELEGS = {"whirl": {0: {}, 3: {"up": (60, 35, 0)}, 11: {"up": (60, 35, 0)}, 14: {}},
+             "wide_swing": {0: {}, 2: {"up": (75, 70, 0), "spin": -45}, 5: {"up": (75, -70, 0), "spin": 45},
+                            8: {"up": (70, -70, 0), "spin": 45}, 11: {}}}
+
+
+def _turn(table, i):
+    """Degrees a {sample: degrees} table gives at sample i, eased between its keys."""
+    return P.pad(P.sample({at: {"k": (0.0, deg, 0.0, 0.0)} for at, deg in table.items()}, i)["k"])[1] if table else 0.0
+
+
+def _whirled(count):
+    """Root yaw by sample: one full turn, eased in and out, standing still on the first and last samples."""
+    return [360.0 * P._ease(min(max((i - 1) / (count - 4), 0.0), 1.0)) for i in range(count)]
+
+
+def _yawed(idle, degrees):
+    """The idle's root turned to `degrees` of yaw."""
+    rx, _, *rest = P.pad(idle.get("root", ()))
+    return (rx, degrees, *rest)
+
+
+def _beast_poses(family, name, idle, count):
+    """A beast's forelegs as the hands: both raised and swept (wide_swing) or held out (whirl), the spine twisting."""
+    keys = {}
+    for at, part in _FORELEGS[name].items():
+        pose = {"spine.2": (0, 0, 0)} if "spin" not in part else {"spine.2": (0, part["spin"], 0), "head": (0, -part["spin"] / 2, 0)}
+        if "up" in part:
+            pose.update({"leg1.upper": part["up"], "leg2.upper": part["up"], "leg1.lower": (-25, 0, 0), "leg2.lower": (-25, 0, 0)})
+        keys[at + 1] = pose
+    return [{**idle, **pose} for pose in P.strip(raw(family, keys), count)]
+
+
+def _proc(family, name, grip, soft):
+    """The motion dict (as `motion` returns) of a whirl or a wide swing: the idle stance with the arms keyed on the
+    weapon (a beast: the forelegs), the body turning, contact on the share of the clip the game's proc table names."""
+    frames, share = PROC_TIMING[name]
+    count, hit = frames + 1, round(share * frames)
+    idle = motion(family, DEFAULTS[family]["idle"])["clip"][0]
+    yaw = _whirled(count) if name == "whirl" else [0.0] * count
+    if family in PROC_ARMS:
+        layer = RT.MAPS[PROC_ARMS[family]]
+        torso = next(b for b, pair in layer["bones"].items() if pair == ("spine", "head"))
+        spec = {**PROC_STRIKES[name], "contacts": (hit,)}
+        flip = -1.0 if RS.left_handed(spec, grip) else 1.0
+        poses = [{**idle, torso: (*P.pad(idle.get(torso, ()))[:1], flip * _turn(_TWIST[name], i), *P.pad(idle.get(torso, ()))[2:]),
+                  "root": _yawed(idle, yaw[i])} for i in range(count)]
+        clip, _ = RS.arms(family, poses, spec, grip, idle, _limbs(layer["bones"]), soft)
+    else:
+        clip = [{**pose, "root": _yawed(idle, yaw[i])} for i, pose in enumerate(_beast_poses(family, name, idle, count))]
+    clip = _complete(clip)
+    note = {"whirl": "full-body whirl, weapon or arms held out", "wide_swing": "wide horizontal arc across the front"}[name]
+    return {"kind": "attack", "impact": None, "hit": hit, "note": f"{note} (keyed, {frames / 24:.2f} s)",
+            "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip, "frames": frames}
 
 
 # ---------------------------------------------------------------- what the builder keys
@@ -1647,6 +1724,7 @@ DEFAULTS = {
 
 
 SLOTS = ("idle", "walk", "attack", "death", "spell")
+PROC_SLOTS = ("spin", "swing")      # optional columns of the registry ("-" = none) holding PROC_TIMING motions: clips of the same name
 
 
 UNIT_TABLE = pathlib.Path(__file__).resolve().parents[2] / "data/unit_anim.tsv"
@@ -1678,7 +1756,9 @@ def unit_in_path(path):
 def unit_picks(unit_id, family):
     """The unit's row of data/unit_anim.tsv as {slot: motion}, when it is drawn on `family`."""
     row = unit_rows().get(unit_id)
-    return {slot: row[slot] for slot in SLOTS} if row and row["rig"] == family else None
+    if not row or row["rig"] != family:
+        return None
+    return {**{slot: row[slot] for slot in SLOTS}, **{slot: row[slot] for slot in PROC_SLOTS if row.get(slot, "-") != "-"}}
 
 
 STRIDE_MAX = 1.5    # travel in leg lengths over the family's past which the feet drag: legs laid flat tear the mesh
@@ -1747,7 +1827,7 @@ def combo(value):
 def _expanded(picks):
     """[(action name, motion)]: a combo's motions become attack, attack2, attack3..."""
     out = []
-    for slot in SLOTS:
-        for i, name in enumerate(combo(picks[slot]) if slot in picks else []):
+    for slot in SLOTS + PROC_SLOTS:
+        for i, name in enumerate(combo(picks[slot]) if picks.get(slot, "-") != "-" else []):
             out.append((slot if i == 0 else f"{slot}{i + 1}", name))
     return out
