@@ -282,6 +282,9 @@ class Library(unittest.TestCase):
             for slot, value in picks.items():
                 for name in M.combo(value):
                     self.assertIn(name, M.names(rig), (row[0], slot))
+            for slot in M.PROC_SLOTS:       # the optional proc columns: a whirl / wide swing, or "-"
+                value = row[head.index(slot)] if slot in head else "-"
+                self.assertTrue(value == "-" or value in M.names(rig), (row[0], slot))
 
 
 class Storyboard(unittest.TestCase):
@@ -432,3 +435,28 @@ class Lunge(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless((RT.REF_DIR / "kk_melee/joints.json").exists(), "needs the captured references")
+class ProcClips(unittest.TestCase):
+    """The whirl (0.6 s, contact at half) and the wide swing (0.45 s) every family with a proc unit can key."""
+
+    def test_timing_and_contact_match_the_games_proc_table(self):
+        for fam in M.PROC_FAMILIES:
+            for name, (secs, share) in {"whirl": (0.6, 0.5), "wide_swing": (0.45, 0.45)}.items():
+                m = M.motion(fam, name, 24, None)
+                self.assertAlmostEqual(m["frames"] / 24, secs, delta=0.03, msg=(fam, name))
+                self.assertAlmostEqual(m["hit"] / m["frames"], share, delta=0.05, msg=(fam, name))
+                self.assertEqual(len(m["clip"]), m["frames"] + 1)
+
+    def test_a_whirl_turns_the_body_once_and_ends_square(self):
+        for fam in M.PROC_FAMILIES:
+            yaw = [p["root"][1] for p in M.motion(fam, "whirl", 24, None)["clip"]]
+            self.assertAlmostEqual(yaw[0], 0.0)
+            self.assertAlmostEqual(yaw[-1], 360.0)
+            self.assertTrue(all(b >= a for a, b in zip(yaw, yaw[1:])), fam)
+
+    def test_the_proc_clips_come_out_named_spin_and_swing(self):
+        names = [c[0] for c in M.clips("biped", {**M.DEFAULTS["biped"], "spin": "whirl", "swing": "wide_swing"})]
+        self.assertEqual(names[-2:], ["spin", "swing"])
+        self.assertNotIn("spin", [c[0] for c in M.clips("biped", {"spin": "-", "swing": "-"})])

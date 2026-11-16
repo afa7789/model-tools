@@ -261,7 +261,7 @@ def _animate(unit, arm, fit=False):
     turns = _turns(arm)
     for act in list(bpy.data.actions):
         AR.to_quaternion(arm, act)
-        if act.name.startswith("attack"):
+        if act.name.startswith(("attack", "spin", "swing")):     # the proc clips are keyed on the weapon too
             _as_family(arm, act, turns)
         if act.name == "death":
             AR.settle(arm, act)
