@@ -82,6 +82,7 @@ class Files(unittest.TestCase):
     def test_check_report_and_allow_list(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = pathlib.Path(tmp)
+            self.assertEqual(H.main([str(tmp), "--check"]), 2)          # a wrong folder must not pass empty
             write_glb(tmp / "good.glb", *cube())
             write_glb(tmp / "holed.glb", *cube(skip=(3,)), translation=(0, 2, 0))   # hole on top, rim at y = 3
             rows = H.audit(tmp / "holed.glb")

@@ -273,6 +273,9 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args(argv)
     glbs = glbs_of(args.paths)
+    if not glbs:
+        print(f"building-holes: no GLB under {' '.join(args.paths)}")
+        return 2
     allow = read_allow(args.allow)
     rows = [r for glb in glbs for r in audit(glb) if not allowed(r, allow)]
     if args.report:
