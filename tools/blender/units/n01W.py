@@ -109,4 +109,6 @@ def joints():
     return out
 
 
-H.build("n01W", "spider", PALETTE, make, joints(), fit=True)
+# p3c: sem fit= (a investida proporcional ao corpo levava a raiz 0,78 H para a frente no bite: a aranha saltava
+# para alem do alvo; com a investida da familia a raiz anda 0,34 H e as presas chegam igual, 0,62 H)
+H.build("n01W", "spider", PALETTE, make, joints())

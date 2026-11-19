@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | abdômen preto -> ameixa-escuro, olhos pretos -> ameixa; aglomerado de 6 ovos creme (dois tons) no topo do abdômen, a peça que o brief pede (cobre o coração magenta); off disc 0.03; gate bite FAIL (root 0.78 > 0.6), igual ao script do HEAD: não é regressão; mesh_lint 0/0/0; 1628 tris | PASS (R1 a R8) |
+| 2 | p3c: sem o fit do H.build: a investida proporcional ao corpo levava a raiz 0,78 H no bite (gate FAIL, a aranha passava do alvo); agora raiz 0,34 H, presas 0,62 H: bite PASS. Malha igual; tris 1628 | revisor cego p3: 9/10, FAIL só em R10 (com a investida da família a mordida lê fraca no jogo; com fit= o gate reprova por raiz 0,78 H: escolha do coordenador). NÃO aprovada pela regra |

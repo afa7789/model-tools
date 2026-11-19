@@ -30,8 +30,8 @@ def mir(p, s):
 def spikes(bone):
     """Dois espinhos grossos de osso-creme no dorso (o que a partida mostra), sobre uma crista verde-fel (afastados da coleira, para ela ler como anel separado)."""
     H.chain(bone, "fel", [(0, 1.2, 0.1), (0, 1.25, -0.2), (0, 1.1, -0.74)], [(0.13, 0.08), (0.2, 0.08), (0.12, 0.07)], sides=4)   # crista fel
-    for z, base, h in ((-0.2, 1.22, 0.4), (-0.54, 1.12, 0.34)):
-        H.frustum(bone, "bone", (0, base, z), (0, base + h, z - 0.16), (0.12, 0.14), (0.015, 0.015), sides=4)
+    for z, base, h in ((-0.2, 1.22, 0.5), (-0.56, 1.12, 0.42)):
+        H.frustum(bone, "bone", (0, base, z), (0, base + h, z - 0.2), (0.16, 0.18), (0.02, 0.02), sides=4)
 
 
 def flank(s):
@@ -39,10 +39,13 @@ def flank(s):
 
 
 def trunk():
-    H.frustum("spine.2", "purple", (0, 0.92, 0.5), (0, 1.0, -0.1), (0.28, 0.2), (0.46, 0.37))
-    H.frustum("spine.1", "purple", (0, 1.0, -0.1), (0, 0.86, -0.45), (0.46, 0.37), (0.4, 0.27))
-    H.frustum("spine.1", "purple", (0, 0.88, -0.4), (0, 0.9, -0.93), (0.38, 0.26), (0.44, 0.22))
-    H.frustum("spine.1", "purple_dk", (0, 0.72, -0.05), (0, 0.72, -0.85), (0.44, 0.12), (0.46, 0.12), sides=4)   # barriga recolhida
+    H.frustum("spine.2", "purple", (0, 0.92, 0.5), (0, 1.0, -0.1), (0.2, 0.17), (0.46, 0.37))                      # pescoco em cunha
+    H.frustum("spine.1", "purple", (0, 1.0, -0.1), (0, 0.9, -0.48), (0.46, 0.37), (0.3, 0.24))                   # peito fundo -> cintura fina de cao
+    H.frustum("spine.1", "purple", (0, 0.9, -0.46), (0, 0.9, -0.93), (0.3, 0.24), (0.4, 0.22))                  # garupa
+    H.frustum("spine.1", "purple_dk", (0, 0.74, -0.02), (0, 0.8, -0.8), (0.4, 0.12), (0.26, 0.09), sides=4)       # barriga recolhida, escura
+    for s in (-1, 1):       # lombo claro dos dois lados da crista: topo claro
+        H.frustum("spine.2", "purple_lt", (s * 0.22, 1.2, 0.42), (s * 0.27, 1.27, -0.1), (0.12, 0.05), (0.17, 0.06), sides=4)
+        H.frustum("spine.1", "purple_lt", (s * 0.27, 1.27, -0.1), (s * 0.2, 1.1, -0.9), (0.17, 0.06), (0.14, 0.05), sides=4)
     for s in (-1, 1):
         H.frustum("spine.2", "olive", (s * 0.41, 0.72, 0.18), (s * 0.45, 1.1, 0.12), (0.06, 0.2), (0.06, 0.16), sides=4)
         H.frustum("spine.1", "olive", (s * 0.4, 0.78, -0.62), (s * 0.45, 1.0, -0.66), (0.06, 0.22), (0.06, 0.2), sides=4)
@@ -58,17 +61,23 @@ def collar():
         a = (0.31 * math.cos(t0), 0.93 + 0.32 * math.sin(t0), 0.58)
         b = (0.31 * math.cos(t1), 0.93 + 0.32 * math.sin(t1), 0.58)
         H.frustum("head", "olive_dk", a, b, (0.09, 0.09), (0.09, 0.09), sides=4)
-    for deg in (90, 35, 145):       # 3 placas creme: no topo e nos dois lados altos
+    for deg in (90, 45, 135, 0, 180):       # tachas de osso curtas e pontudas saindo da coleira (eram 3 blocos creme)
         t = math.radians(deg)
-        c, n = (0.44 * math.cos(t), 0.93 + 0.44 * math.sin(t), 0.6), (math.cos(t), math.sin(t))
-        H.frustum("head", "bone", (c[0] - n[0] * 0.08, c[1] - n[1] * 0.08, 0.6), (c[0] + n[0] * 0.08, c[1] + n[1] * 0.08, 0.6),
-                  (0.24, 0.2), (0.2, 0.16), sides=4)
+        n = (math.cos(t), math.sin(t))
+        H.frustum("head", "bone", (0.34 * n[0], 0.93 + 0.35 * n[1], 0.58), (0.68 * n[0], 0.93 + 0.7 * n[1], 0.52),
+                  (0.13, 0.13), (0.02, 0.02), sides=4)
 
 
 def head():
     """Cunha longa e baixa (1,2x), projetada a frente do peito: diz para onde ele vai, vista de cima."""
-    H.frustum("head", "purple_lt", (0, 0.94, 0.4), (0, 0.84, 1.08), (0.3, 0.19), (0.28, 0.13), sides=6)
-    H.frustum("head", "snout", (0, 0.8, 1.02), (0, 0.68, 1.52), (0.31, 0.13), (0.16, 0.05), sides=6)
+    H.frustum("head", "purple_lt", (0, 0.94, 0.4), (0, 0.86, 1.02), (0.27, 0.2), (0.22, 0.15), sides=6)
+    H.frustum("head", "purple_lt", (0, 1.0, 0.62), (0, 0.97, 0.92), (0.24, 0.1), (0.2, 0.06), sides=4)      # testa em rampa
+    H.frustum("head", "snout", (0, 0.84, 0.98), (0, 0.77, 1.32), (0.22, 0.14), (0.14, 0.09), sides=6)       # focinho rombudo
+    H.frustum("head", "paw", (0, 0.79, 1.3), (0, 0.77, 1.4), (0.12, 0.08), (0.08, 0.05), sides=6)          # nariz escuro
+    H.frustum("head", "purple_dk", (0, 0.7, 0.62), (0, 0.66, 1.26), (0.22, 0.06), (0.15, 0.04), sides=4)    # mandibula
+    for s in (-1, 1):
+        H.frustum("head", "bone", (s * 0.17, 0.74, 1.2), (s * 0.18, 0.58, 1.24), (0.045, 0.045), (0.01, 0.01), sides=4)   # presas
+        H.frustum("head", "purple", (s * 0.26, 1.02, 0.5), (s * 0.36, 1.2, 0.4), (0.07, 0.1), (0.02, 0.03), sides=4)      # orelhas rasgadas
     collar()
 
 
@@ -84,11 +93,11 @@ def paw(bone, s, p, toe_z):
 def leg(s, geo, n, toe_z):
     hip, knee, ank = (mir(p, s) for p in geo)
     up, lo = f"leg{n}.upper", f"leg{n}.lower"
-    H.frustum(up, "purple", hip, knee, (0.19, 0.22), (0.11, 0.12))
-    H.frustum(lo, "purple_dk", knee, (ank[0], PAW_Y, ank[2]), (0.11, 0.12), (0.09, 0.09))
+    H.frustum(up, "purple_dk", hip, knee, (0.19, 0.22), (0.11, 0.12))
+    H.frustum(lo, "snout", knee, (ank[0], PAW_Y, ank[2]), (0.11, 0.12), (0.08, 0.08))                # canela ameixa escura
     # massa do ombro / anca: maior que o tronco, o A visto de frente
     top = (s * (geo[0][0] + 0.02), geo[0][1] + 0.14, geo[0][2] - 0.04)
-    H.frustum(up, "purple", (s * (geo[0][0] + 0.02), 0.52, geo[0][2]), top, (0.17, 0.26), (0.14, 0.22), sides=6)
+    H.frustum(up, "purple", (s * (geo[0][0] + 0.02), 0.56, geo[0][2]), top, (0.13, 0.2), (0.15, 0.24), sides=6)
     H.frustum(up, "purple_dk", (s * (geo[0][0] + 0.06), 0.6, geo[0][2]), (s * (geo[0][0] + 0.04), 1.0, geo[0][2]), (0.08, 0.25), (0.07, 0.2), sides=4)
     paw(lo, s, geo[2], toe_z)
 
@@ -103,7 +112,7 @@ def make():
 def joints():
     out = {
         "spine.1": ((0, 0.95, -0.85), (0, 1.0, -0.15)), "spine.2": ((0, 1.0, -0.15), (0, 1.0, 0.45)),
-        "head": ((0, 1.0, 0.45), (0, 0.74, 1.52)),
+        "head": ((0, 1.0, 0.45), (0, 0.78, 1.4)),
         "tail.1": ((0, 0.92, -0.85), (0, 0.88, -1.1)), "tail.2": ((0, 0.88, -1.1), (0, 0.8, -1.34)),
     }
     for s, geo, n, _ in LEGS:
