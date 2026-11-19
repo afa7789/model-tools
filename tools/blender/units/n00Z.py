@@ -8,6 +8,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3c as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # par com n009: aqui PETRÓLEO nas ombreiras, elmo e costas, chifres creme, fio verde; nada de preto chapado
@@ -42,7 +43,7 @@ def head():
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.11, 2.0, 0.72), (0.12, 0.09, 0.05))
         H.chain("head", "horn", [(s * 0.2, 2.18, 0.36), (s * 0.56, 2.36, 0.38), (s * 0.84, 2.64, 0.38), (s * 0.92, 2.98, 0.34)],
-                [(0.15, 0.15), (0.14, 0.14), (0.1, 0.1), (0.02, 0.02)], sides=6)
+                [(0.19, 0.19), (0.18, 0.18), (0.13, 0.13), (0.03, 0.03)], sides=6)
 
 
 def torso():
@@ -70,6 +71,7 @@ def legs(s, side):
     H.frustum(f"shin.{side}", "boot_mud", (x, ANKLE - 0.02, 0.02), (x, 0.4, 0.03), (0.25, 0.22), (0.22, 0.2), sides=6)
     H.frustum(f"shin.{side}", "boot", (x, 0.4, 0.03), (x, 0.55, 0.03), (0.22, 0.2), (0.21, 0.2), sides=6)
     H.frustum(f"shin.{side}", "greave", (x, 0.55, 0.03), (x, KNEE + 0.08, 0.03), (0.21, 0.2), (0.225, 0.21), sides=6)
+    PP.cap(f"shin.{side}", "gold", (x, KNEE + 0.02, 0.2), 0.16)                                              # joelheira
     H.frustum(f"foot.{side}", "boot", (x, 0.09, 0.0), (x, 0.08, 0.44), (0.24, 0.18), (0.2, 0.08), sides=4)
     H.frustum(f"foot.{side}", "greave", (x, 0.02, -0.2), (x, 0.02, 0.45), (0.25, 0.02), (0.21, 0.02), sides=4)
 
@@ -80,8 +82,9 @@ def left_arm():
     H.frustum("arm.L", "skin", (x, SH_Y + 0.02, 0.0), (x, 1.75, 0.02), (0.18, 0.2), (0.21, 0.22), sides=6)
     H.frustum("arm.L", "skin", (x, 1.75, 0.02), (hx, EL_Y + 0.02, 0.03), (0.21, 0.22), (0.14, 0.15), sides=6)
     H.frustum("forearm.L", "petrol", (hx, EL_Y - 0.04, 0.0), (hx, 1.0, 0.03), (0.18, 0.19), (0.215, 0.2), sides=6)
+    PP.cap("forearm.L", "gold", (hx, EL_Y, -0.02), 0.17, front=(0, 0, -1))
     H.frustum("forearm.L", "gold", (hx, 1.12, 0.02), (hx, 1.0, 0.03), (0.23, 0.22), (0.23, 0.22), sides=6)
-    H.frustum("forearm.L", "greave", (hx, 1.02, 0.04), (hx, 0.8, 0.06), (0.21, 0.2), (0.18, 0.18), sides=4)   # punho
+    PP.mitten("forearm.L", "greave", (hx, 1.02, 0.04), (hx, 0.68, 0.1), 0.17, thumb=(0, 0, 1), curl=0.08)      # manopla aberta com polegar
 
 
 def right_arm_and_blade():
@@ -90,7 +93,7 @@ def right_arm_and_blade():
     f, sh, el, hand = "forearm.R", Vector((-SH_X, SH_Y, 0)), Vector(ELBOW_R), Vector(HAND_R)
     H.frustum("arm.R", "skin", sh + Vector((0, 0.02, 0)), el, (0.2, 0.22), (0.16, 0.17), sides=6)
     H.frustum(f, "petrol", el, el.lerp(hand, 0.75), (0.19, 0.2), (0.2, 0.2), sides=6)
-    H.frustum(f, "greave", el.lerp(hand, 0.7), el.lerp(hand, 1.25), (0.2, 0.2), (0.17, 0.17), sides=6)      # punho
+    PP.fist(f, "greave", tuple(hand), tuple(AIM), 0.19, knuckles=(0, 0, 1))                                 # manopla fechada no cabo
 
     def at(d, up=0.0):
         return hand + AIM * d + EDGE_UP * up

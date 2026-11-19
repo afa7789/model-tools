@@ -8,6 +8,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3c as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # câmera de partida: pelo carvão-ameixa (saiu o preto), máscara e chifres em osso-creme, lenço laranja no alto
@@ -64,9 +65,11 @@ def arms_javelin():
     """As duas mãos no dardo: esquerda atrás junto ao quadril, direita à frente; dardo no osso da mão esquerda."""
     for s, side in ((1, "L"), (-1, "R")):
         elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
-        H.frustum(f"arm.{side}", "fur", (s * SH_X, SH_Y + 0.03, 0), elbow, (0.24, 0.26), (0.19, 0.21), sides=6)
-        H.frustum(f"forearm.{side}", "fur", elbow, elbow.lerp(wrist, 0.8), (0.18, 0.2), (0.16, 0.17), sides=6)
-        H.frustum(f"forearm.{side}", "fur_dk", elbow.lerp(wrist, 0.75), elbow.lerp(wrist, 1.15), (0.19, 0.2), (0.18, 0.19), sides=6)   # punho grande
+        # p3c: bracos magros de arremessador (eram da largura do tronco), ombro em no, punho fechado no dardo
+        H.frustum(f"arm.{side}", "fur_dk", (s * (SH_X - 0.06), SH_Y + 0.1, 0), (s * (SH_X + 0.08), SH_Y - 0.12, 0), (0.2, 0.21), (0.15, 0.16), sides=6)
+        PP.limb(f"arm.{side}", "fur", (s * SH_X, SH_Y - 0.02, 0), tuple(elbow), (0.16, 0.17), (0.12, 0.13))
+        PP.limb(f"forearm.{side}", "fur", tuple(elbow), tuple(elbow.lerp(wrist, 0.9)), (0.13, 0.14), (0.1, 0.105), swell=1.18, at=0.3)
+        PP.fist(f"forearm.{side}", "fur_dk", tuple(wrist), tuple(TIP - BUTT), 0.13, knuckles=(-s, 0, 0))
     neck, barb = BUTT.lerp(TIP, 0.72), BUTT.lerp(TIP, 0.84)
     H.frustum("forearm.L", "shaft", BUTT, neck, (0.09, 0.09), (0.09, 0.09), sides=6)
     H.frustum("forearm.L", "scarf", BUTT.lerp(TIP, 0.64), neck, (0.14, 0.14), (0.14, 0.14), sides=6)       # amarra laranja

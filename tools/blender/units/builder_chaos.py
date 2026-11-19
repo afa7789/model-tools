@@ -11,6 +11,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3c as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # câmera de partida: pele brasa (fora do vermelho de time), chifres e gola em osso-creme, carvão no lugar do preto
@@ -72,20 +73,20 @@ def legs():
 
 def left_arm():
     """Braco pendurado: manga curta preta, biceps vermelho grosso, antebraco pesado e punho grande."""
-    H.frustum("arm.L", "black", (0.46, 1.8, 0.0), (0.64, 1.52, 0.0), (0.24, 0.22), (0.3, 0.27), sides=8)
-    H.frustum("arm.L", "red", (0.62, 1.56, 0.0), (0.66, 1.2, 0.02), (0.25, 0.23), (0.19, 0.19), sides=8)
-    H.frustum("forearm.L", "red", (0.72, 1.24, 0.04), (0.74, 0.98, 0.06), (0.19, 0.19), (0.23, 0.22), sides=8)
-    H.frustum("forearm.L", "red", (0.74, 1.0, 0.06), (0.74, 0.8, 0.08), (0.22, 0.21), (0.2, 0.19), sides=8)
-    H.frustum("forearm.L", "red_dk", (0.74, 0.8, 0.08), (0.74, 0.64, 0.1), (0.2, 0.19), (0.14, 0.13), sides=6)
+    H.frustum("arm.L", "black", (0.46, 1.8, 0.0), (0.64, 1.52, 0.0), (0.161, 0.148), (0.202, 0.181), sides=8)
+    H.frustum("arm.L", "red", (0.62, 1.56, 0.0), (0.66, 1.2, 0.02), (0.168, 0.155), (0.128, 0.128), sides=8)
+    H.frustum("forearm.L", "red", (0.72, 1.24, 0.04), (0.74, 0.98, 0.06), (0.128, 0.128), (0.155, 0.148), sides=8)
+    H.frustum("forearm.L", "red", (0.74, 1.0, 0.06), (0.74, 0.8, 0.08), (0.148, 0.141), (0.134, 0.128), sides=8)
+    PP.mitten("forearm.L", "red_dk", (0.74, 0.82, 0.08), (0.74, 0.52, 0.14), 0.15, thumb=(0, 0, 1), curl=0.06)      # mao aberta com polegar (era um toco)
 
 
 def right_arm():
     """Braco direito dobrado pra cima: a mao fecha no cabo da ferramenta que descansa no ombro."""
-    H.frustum("arm.R", "black", (-0.46, 1.8, 0.0), (-0.66, 1.56, 0.0), (0.24, 0.22), (0.3, 0.27), sides=8)
-    H.frustum("arm.R", "red", (-0.62, 1.6, 0.02), (-0.82, 1.36, 0.1), (0.24, 0.22), (0.2, 0.19), sides=8)
-    H.frustum("forearm.R", "red", (-0.82, 1.38, 0.1), (-0.74, 1.62, 0.3), (0.2, 0.19), (0.23, 0.22), sides=8)
-    H.frustum("forearm.R", "red", (-0.74, 1.62, 0.3), (-0.69, 1.78, 0.45), (0.22, 0.21), (0.2, 0.19), sides=8)
-    H.frustum("forearm.R", "red_dk", (-0.7, 1.74, 0.43), (-0.68, 1.9, 0.5), (0.17, 0.16), (0.15, 0.14), sides=6)
+    H.frustum("arm.R", "black", (-0.46, 1.8, 0.0), (-0.66, 1.56, 0.0), (0.161, 0.148), (0.202, 0.181), sides=8)
+    H.frustum("arm.R", "red", (-0.62, 1.6, 0.02), (-0.82, 1.36, 0.1), (0.161, 0.148), (0.134, 0.128), sides=8)
+    H.frustum("forearm.R", "red", (-0.82, 1.38, 0.1), (-0.74, 1.62, 0.3), (0.134, 0.128), (0.155, 0.148), sides=8)
+    H.frustum("forearm.R", "red", (-0.74, 1.62, 0.3), (-0.69, 1.78, 0.45), (0.148, 0.141), (0.134, 0.128), sides=8)
+    PP.fist("forearm.R", "red_dk", (-0.69, 1.86, 0.48), tuple(RAKE - WHEEL), 0.15, knuckles=(0, 0, 1))              # punho fechado no cabo
 
 
 def tool():

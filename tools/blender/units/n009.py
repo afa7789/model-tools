@@ -9,6 +9,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3c as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # par com n00Z: aqui VINHO nas ombreiras e costas, elmo carvão liso; nada de preto chapado
@@ -24,7 +25,7 @@ SH_X, SH_Y = 0.6, 2.0
 # pose do papel fwd (idle_fwd / walk_fwd): os dois antebraços nivelados à frente; a direita leva a foice, a esquerda em guarda
 ELBOW = {"L": (0.66, 1.5, 0.04), "R": (-0.64, 1.5, 0.04)}
 WRIST = {"L": (0.5, 1.4, 0.46), "R": (-0.44, 1.46, 0.5)}
-ARC_C, ARC_R, ARC_Y = (0.06, 0.6), 0.5, 1.5      # crescente deitado à frente do peito: lê dos dois lados
+ARC_C, ARC_R, ARC_Y = (0.06, 0.56), 0.58, 1.5      # crescente deitado à frente do peito: lê dos dois lados
 
 
 def chain(bone, tone, pts, radii, sides=4):
@@ -67,6 +68,7 @@ def legs(s, side):
     H.frustum(f"shin.{side}", "boot_mud", (x, ANKLE - 0.02, 0.02), (x, 0.4, 0.03), (0.25, 0.22), (0.22, 0.2), sides=6)
     H.frustum(f"shin.{side}", "boot", (x, 0.4, 0.03), (x, 0.55, 0.03), (0.22, 0.2), (0.21, 0.2), sides=6)
     H.frustum(f"shin.{side}", "greave", (x, 0.55, 0.03), (x, KNEE + 0.08, 0.03), (0.21, 0.2), (0.225, 0.21), sides=6)
+    PP.cap(f"shin.{side}", "gold", (x, KNEE + 0.02, 0.2), 0.16)                                              # joelheira
     H.frustum(f"foot.{side}", "boot", (x, 0.09, 0.0), (x, 0.08, 0.44), (0.24, 0.18), (0.2, 0.08), sides=4)
     H.frustum(f"foot.{side}", "greave", (x, 0.02, -0.2), (x, 0.02, 0.45), (0.25, 0.02), (0.21, 0.02), sides=4)
 
@@ -76,7 +78,8 @@ def arms(s, side):
     H.frustum(f"arm.{side}", "skin", sh + Vector((0, 0.02, 0)), el, (0.2, 0.22), (0.16, 0.17), sides=6)
     H.frustum(f"forearm.{side}", "wine", el, el.lerp(wr, 0.8), (0.19, 0.2), (0.2, 0.2), sides=6)        # braçal
     H.frustum(f"forearm.{side}", "gold", el.lerp(wr, 0.62), el.lerp(wr, 0.82), (0.22, 0.22), (0.22, 0.22), sides=6)
-    H.frustum(f"forearm.{side}", "greave", el.lerp(wr, 0.8), el.lerp(wr, 1.3), (0.2, 0.2), (0.17, 0.17), sides=6)   # punho
+    PP.fist(f"forearm.{side}", "greave", tuple(el.lerp(wr, 1.08)), (0.1, 0.1, 1.0), 0.18, knuckles=(-s, 0, 0))     # manopla fechada (a direita no cabo)
+    PP.cap(f"forearm.{side}", "gold", tuple(el), 0.16, front=(0, 0, -1))                                         # cotoveleira
     pauldron(s, side)
 
 
@@ -96,8 +99,8 @@ def weapon():
     def arc(radius, degs):
         return [(ARC_C[0] - radius * math.cos(math.radians(d)), ARC_Y, ARC_C[1] + radius * math.sin(math.radians(d))) for d in degs]
     degs = (24, 55, 90, 125, 160)
-    chain("forearm.R", "steel", arc(ARC_R - 0.07, degs), [(0.1, 0.06), (0.14, 0.06), (0.16, 0.06), (0.12, 0.05), (0.02, 0.02)])
-    chain("forearm.R", "cream", arc(ARC_R + 0.1, degs), [(0.08, 0.075), (0.1, 0.075), (0.11, 0.075), (0.09, 0.06), (0.02, 0.02)])
+    chain("forearm.R", "steel", arc(ARC_R - 0.07, degs), [(0.12, 0.08), (0.17, 0.08), (0.2, 0.08), (0.15, 0.07), (0.03, 0.03)])
+    chain("forearm.R", "cream", arc(ARC_R + 0.1, degs), [(0.1, 0.1), (0.13, 0.1), (0.15, 0.1), (0.12, 0.08), (0.03, 0.03)])
 
 
 def make():
