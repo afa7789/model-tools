@@ -14,13 +14,13 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # barro terracota, cabeça e laje em pedra clara (topo claro), pés escuros, brasa laranja, aço claro
     "clay": 0xB07A5E, "clay_dk": 0x8A5A44, "clay_leg": 0x74493A, "stone": 0xCFC4AC, "stone_dk": 0x8A8070,
-    "foot": 0x45342C, "slab": 0xBDB198, "glow": 0xFF8A14, "wood": 0x6B4A32, "pick": 0xDADFD8,
+    "foot": 0x45342C, "slab": 0xBDB198, "glow": 0xFF8A14, "wood": 0x6B4A32, "pick": 0xA4B0BC, "pick_dk": 0x7C8894,
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 0.58, 0.36, 0.14, 0.3, 0.4
 WAIST, NECK, TOP = 0.8, 1.5, 2.02
 EL_R, WR_R = (-0.76, 1.02, 0.08), (-0.68, 0.86, 0.44)
-GRIP, PICK = (-0.68, 0.8, 0.3), (-0.42, 1.5, 1.04)      # cabo: do punho direito para a frente e para cima
+GRIP, PICK = (-0.68, 0.8, 0.3), (-0.46, 1.42, 0.9)      # cabo: do punho direito para a frente e para cima
 
 
 def lerp(a, b, t):
@@ -40,7 +40,7 @@ def torso():
     """Barriga de barro em esfera, com a rachadura de brasa em cruz na frente e brasa nos ombros."""
     H.frustum("spine", "clay_dk", (0, 0.48, 0.0), (0, 0.7, 0.0), (0.26, 0.24), (0.42, 0.38), sides=8)
     # cintura mais fina que o peito, peito que fecha em cunha para o pescoço (de frente: trapézio, não bloco)
-    H.frustum("spine", "clay", (0, 0.68, 0.0), (0, 1.0, 0.0), (0.4, 0.37), (0.52, 0.46), sides=8)
+    H.frustum("spine", "clay_dk", (0, 0.68, 0.0), (0, 1.0, 0.0), (0.4, 0.37), (0.52, 0.46), sides=8)
     H.frustum("spine", "clay", (0, 0.98, 0.0), (0, 1.26, 0.0), (0.52, 0.46), (0.57, 0.45), sides=8)
     H.frustum("spine", "clay", (0, 1.24, 0.0), (0, 1.56, 0.0), (0.57, 0.45), (0.24, 0.23), sides=8)
     H.chain("spine", "glow", [(0, 0.62, 0.4), (0, 1.0, 0.46), (0, 1.34, 0.43), (0, 1.52, 0.26)], [(0.08, 0.04)] * 4, sides=4)
@@ -67,22 +67,26 @@ def pick_arm():
     H.frustum("arm.R", "clay", (-0.56, 1.4, 0.0), EL_R, (0.22, 0.22), (0.18, 0.18), sides=8)
     H.frustum("arm.R", "stone_dk", (EL_R[0] - 0.02, EL_R[1] + 0.08, EL_R[2] - 0.06), (EL_R[0], EL_R[1] - 0.08, EL_R[2]), (0.2, 0.2), (0.19, 0.19), sides=6)   # cotovelo
     H.frustum("forearm.R", "clay", EL_R, WR_R, (0.18, 0.18), (0.2, 0.19), sides=8)
-    H.frustum("forearm.R", "clay_dk", lerp(EL_R, WR_R, 0.8), lerp(EL_R, WR_R, 1.4), (0.2, 0.2), (0.2, 0.19), sides=8)
-    H.frustum("forearm.R", "clay_dk", (WR_R[0] + 0.2, WR_R[1] + 0.04, WR_R[2] + 0.04), (WR_R[0] + 0.18, WR_R[1] - 0.02, WR_R[2] + 0.24),
+    H.frustum("forearm.R", "stone", lerp(EL_R, WR_R, 0.8), lerp(EL_R, WR_R, 1.4), (0.21, 0.21), (0.21, 0.2), sides=8)      # punho claro no cabo
+    H.frustum("forearm.R", "stone", (WR_R[0] + 0.2, WR_R[1] + 0.04, WR_R[2] + 0.04), (WR_R[0] + 0.18, WR_R[1] - 0.02, WR_R[2] + 0.24),
               (0.07, 0.08), (0.06, 0.07), sides=4)                                                    # polegar
-    H.frustum("forearm.R", "wood", lerp(GRIP, PICK, -0.25), PICK, (0.08, 0.08), (0.08, 0.08), sides=6)
+    H.frustum("forearm.R", "wood", lerp(GRIP, PICK, -0.25), PICK, (0.12, 0.12), (0.12, 0.12), sides=6)      # cabo grosso (lê a 22 px)
     x, y, z = PICK
-    H.chain("forearm.R", "pick", [(x - 0.56, y - 0.2, z - 0.04), (x - 0.24, y + 0.02, z + 0.02), (x + 0.24, y + 0.02, z + 0.02),
-                                  (x + 0.56, y - 0.2, z - 0.04)], [(0.06, 0.07), (0.13, 0.16), (0.13, 0.16), (0.06, 0.07)], sides=4)
+    # cabeça de picareta: olho grosso no cabo, um bico longo e curvo para um lado, martelo curto para o outro
+    H.frustum("forearm.R", "pick_dk", (x, y - 0.06, z - 0.04), (x, y + 0.14, z + 0.06), (0.18, 0.18), (0.16, 0.16), sides=6)
+    H.chain("forearm.R", "pick", [(x - 0.1, y + 0.06, z + 0.02), (x + 0.3, y + 0.06, z + 0.02), (x + 0.58, y - 0.08, z), (x + 0.76, y - 0.34, z - 0.04)],
+            [(0.13, 0.15), (0.12, 0.14), (0.09, 0.11), (0.03, 0.04)], sides=4)
+    H.frustum("forearm.R", "pick", (x - 0.1, y + 0.06, z + 0.02), (x - 0.34, y + 0.02, z + 0.02), (0.13, 0.15), (0.11, 0.13), sides=4)
 
 
 def slab_arm():
     """Esquerdo (x +): laje deitada no ombro, sobrando para trás; o braço dobrado a segura por baixo (tudo na coluna)."""
     H.frustum("spine", "clay", (0.56, 1.4, 0.0), (0.86, 1.16, 0.14), (0.19, 0.19), (0.2, 0.2), sides=8)
-    H.frustum("spine", "clay", (0.86, 1.16, 0.14), (0.8, 1.5, 0.3), (0.2, 0.2), (0.17, 0.17), sides=8)
-    H.frustum("spine", "clay_dk", (0.8, 1.46, 0.29), (0.78, 1.68, 0.34), (0.2, 0.19), (0.2, 0.19), sides=8)
-    H.chain("spine", "slab", [(0.52, 1.76, 0.44), (0.52, 1.78, 0.2), (0.52, 1.8, -0.6), (0.52, 1.8, -0.92)],
-            [(0.12, 0.07), (0.24, 0.1), (0.2, 0.1), (0.08, 0.06)], sides=6)       # laje de pontas chanfradas
+    H.frustum("spine", "clay", (0.86, 1.16, 0.14), (0.84, 1.42, 0.2), (0.2, 0.2), (0.17, 0.17), sides=8)
+    H.frustum("spine", "clay_dk", (0.84, 1.38, 0.2), (0.82, 1.56, 0.2), (0.2, 0.19), (0.2, 0.19), sides=8)
+    # laje mais curta, larga e chata, apoiada no ombro esquerdo (fora da linha do rosto) e tombada 30 graus para trás
+    H.chain("spine", "slab", [(0.74, 1.6, 0.34), (0.74, 1.68, 0.16), (0.76, 2.0, -0.44), (0.76, 2.1, -0.62)],
+            [(0.16, 0.08), (0.3, 0.1), (0.28, 0.1), (0.14, 0.07)], sides=6)
 
 
 def make():
@@ -105,4 +109,4 @@ def joints():
     return out
 
 
-H.build("builder_elemental", "biped", PALETTE, make, joints(), hand="R:-0.26,0.74,0.7")     # o cabo aponta (a medida pegava a cabeça de lado)
+H.build("builder_elemental", "biped", PALETTE, make, joints(), hand="R:-0.22,0.62,0.6")     # o cabo aponta (a medida pegava a cabeça de lado)

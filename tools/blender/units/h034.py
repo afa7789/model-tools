@@ -31,21 +31,23 @@ def mirror(p, s):
 
 def head():
     # cabeça de pedregulho maior e mais alta, à frente da laje: queixo ocre, testa em cunha, tampo claro
-    H.frustum("head", "sand", (0, 1.62, 0.5), (0, 1.96, 0.6), (0.25, 0.24), (0.32, 0.3), sides=6)
-    H.frustum("head", "sand", (0, 1.96, 0.6), (0, 2.32, 0.5), (0.32, 0.3), (0.24, 0.24), sides=6)
-    H.frustum("head", "sand_lt", (0, 2.32, 0.5), (0, 2.5, 0.44), (0.24, 0.24), (0.12, 0.14), sides=6)
-    H.box("head", "gem", (0, 2.06, 0.9), (0.4, 0.12, 0.06))                                          # fenda dos olhos
-    H.frustum("head", "sand_dk", (0, 1.7, 0.1), (0, 2.1, 0.24), (0.3, 0.2), (0.3, 0.24), sides=6)  # pescoço
-    H.box("head", "slit", (0, 1.8, 0.84), (0.28, 0.1, 0.06))                                       # queixo
+    # a cabeça sobe ACIMA da laje (de frente aparece um calombo de cabeça, não um tampo): queixo, testa em cunha, tampo claro
+    H.frustum("head", "sand", (0, 1.86, 0.46), (0, 2.24, 0.54), (0.25, 0.24), (0.33, 0.3), sides=6)
+    H.frustum("head", "sand", (0, 2.24, 0.54), (0, 2.62, 0.44), (0.33, 0.3), (0.25, 0.24), sides=6)
+    H.frustum("head", "sand_lt", (0, 2.62, 0.44), (0, 2.82, 0.38), (0.25, 0.24), (0.12, 0.14), sides=6)
+    H.box("head", "gem", (0, 2.34, 0.84), (0.4, 0.12, 0.06))                                         # fenda dos olhos
+    H.frustum("head", "sand_dk", (0, 1.7, 0.1), (0, 2.3, 0.3), (0.3, 0.2), (0.28, 0.24), sides=6)  # pescoço
+    H.box("head", "slit", (0, 2.06, 0.78), (0.28, 0.1, 0.06))                                      # queixo
 
 
 def slab():
     """Laje clara deitada sobre os ombros e as costas como um tampo (retângulo em planta, mais larga que os ombros);
     a cabeça sai à frente dela; cristal laranja no meio, visto de cima."""
     z = ZC - 0.42       # mais para trás e mais rasa: a cabeça inteira fica à frente dela
-    H.frustum("spine", "slab_dk", (0, SLAB_Y - 0.18, z), (0, SLAB_Y - 0.04, z), (1.0, 0.32), (1.22, 0.42), sides=8)
-    H.frustum("spine", "slab", (0, SLAB_Y - 0.04, z), (0, SLAB_Y + 0.1, z), (1.22, 0.42), (1.08, 0.34), sides=8)
-    H.frustum("spine", "gem", (0, SLAB_Y + 0.08, z), (0, SLAB_Y + 0.26, z), (0.26, 0.26), (0.1, 0.1), sides=6)
+    # mais estreita que os ombros (eles descem para fora dela), lados em bisel e tombada para trás
+    H.frustum("spine", "slab_dk", (0, SLAB_Y - 0.2, z + 0.06), (0, SLAB_Y - 0.04, z), (0.78, 0.32), (0.98, 0.42), sides=8)
+    H.frustum("spine", "slab", (0, SLAB_Y - 0.04, z), (0, SLAB_Y + 0.12, z - 0.08), (0.98, 0.42), (0.72, 0.32), sides=8)
+    H.frustum("spine", "gem", (0, SLAB_Y + 0.1, z - 0.08), (0, SLAB_Y + 0.28, z - 0.1), (0.26, 0.26), (0.1, 0.1), sides=6)
 
 
 def torso():
@@ -60,8 +62,9 @@ def torso():
 def arm(s, side):
     sh, el, wr, fi = (mirror(p, s) for p in (SHOULDER, ELBOW, WRIST, FIST))
     a, b = f"arm.{side}", f"forearm.{side}"
-    H.frustum(a, "sand_lt", (s * 0.74, 1.66, 0), (s * 0.84, 2.12, 0), (0.3, 0.32), (0.34, 0.34), sides=6)     # pedregulho do ombro
-    H.frustum(a, "sand_lt", (s * 0.84, 2.12, 0), (s * 0.7, 2.3, 0), (0.34, 0.34), (0.2, 0.22), sides=6)
+    # pedregulho do ombro: mais largo embaixo e fora, sobe em rampa para o pescoço (ombro caído, sem canto reto)
+    H.frustum(a, "sand_lt", (s * 0.78, 1.62, 0), (s * 0.96, 1.98, 0), (0.3, 0.32), (0.36, 0.35), sides=6)
+    H.frustum(a, "sand_lt", (s * 0.96, 1.98, 0), (s * 0.6, 2.3, 0), (0.36, 0.35), (0.16, 0.2), sides=6)
     H.frustum(a, "sand_dk", sh, el, (0.27, 0.29), (0.22, 0.24), sides=6)
     H.frustum(a, "sand", (el[0], el[1] + 0.1, el[2] - 0.08), (el[0], el[1] - 0.08, el[2] - 0.02), (0.25, 0.26), (0.23, 0.24), sides=6)   # cotovelo
     H.frustum(b, "sand_dk", el, wr, (0.23, 0.25), (0.3, 0.32), sides=6)

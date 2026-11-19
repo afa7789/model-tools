@@ -20,8 +20,8 @@ PALETTE = {     # rocha cinza-quente, obelisco e ombros um tom acima (topo claro
 }
 
 HIP, KNEE, ANKLE, LEG_X = 1.05, 0.62, 0.30, 0.22
-WAIST, NECK, TOP = 1.32, 1.90, 2.75
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.56, 1.74, 0.66, 1.34, 1.08
+WAIST, NECK, TOP = 1.32, 1.90, 3.0
+SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.56, 1.74, 0.6, 1.34, 1.08
 RING_Y, RING_R = 2.26, 0.7
 # pose do papel: conjurador ereto, cajado PLANTADO no chão ao lado do pé direito (pouca inclinação: a cabeça acesa fica
 # à frente e acima do halo), mão direita fechada no cabo
@@ -35,10 +35,15 @@ def lerp(a, b, t):
 
 def head():
     """Obelisco no lugar da cabeça, chama larga no topo, halo com as quatro gemas."""
-    H.frustum("head", "obelisk", (0, 1.88, 0), (0, 2.4, 0), (0.24, 0.22), (0.2, 0.18), sides=4)
-    H.frustum("head", "obelisk", (0, 2.4, 0), (0, 2.58, 0), (0.2, 0.18), (0.13, 0.12), sides=4)
-    H.frustum("head", "flame", (0, 2.56, 0), (0, 2.8, 0), (0.22, 0.2), (0.12, 0.11), sides=6)
-    H.frustum("head", "flame_hi", (0, 2.66, 0), (0, 2.98, 0), (0.12, 0.11), (0.02, 0.02), sides=4)
+    # pescoço de obelisco que passa por dentro do halo e, ACIMA do plano do halo, uma cabeça facetada própria: queixo
+    # estreito, testa larga, fenda de brasa virada para a frente sob uma sobrancelha saliente (diz para onde olha)
+    H.frustum("head", "stone_lt", (0, 1.88, 0), (0, 2.5, 0.02), (0.22, 0.2), (0.16, 0.15), sides=6)
+    H.frustum("head", "obelisk", (0, 2.46, 0.04), (0, 2.8, 0.08), (0.2, 0.2), (0.31, 0.3), sides=6)
+    H.frustum("head", "obelisk", (0, 2.8, 0.08), (0, 2.98, 0.02), (0.31, 0.3), (0.18, 0.18), sides=6)
+    H.box("head", "lava", (0, 2.7, 0.33), (0.4, 0.11, 0.1))
+    H.frustum("head", "stone_lt", (0, 2.8, 0.26), (0, 2.86, 0.5), (0.3, 0.07), (0.2, 0.05), sides=4)
+    H.frustum("head", "flame", (0, 2.96, 0), (0, 3.2, 0), (0.2, 0.19), (0.12, 0.11), sides=6)
+    H.frustum("head", "flame_hi", (0, 3.06, 0), (0, 3.38, 0), (0.12, 0.11), (0.03, 0.03), sides=4)
     pts = [(RING_R * math.sin(a), RING_Y, RING_R * math.cos(a)) for a in (i * math.pi / 6 for i in range(13))]
     for i in range(12):
         H.frustum("head", "ring", pts[i], pts[i + 1], (0.1, 0.1), (0.1, 0.1), sides=4)
@@ -54,9 +59,10 @@ def torso():
     H.frustum("spine", "stone", (0, 1.62, 0), (0, 1.94, 0), (0.46, 0.32), (0.34, 0.26), sides=8)
     H.frustum("spine", "glass", (0, 1.4, 0.26), (0, 1.74, 0.34), (0.16, 0.06), (0.26, 0.06), sides=4)   # fornalha do peito
     for s in (-1, 1):       # ombros de rocha largos, com brasa por cima
-        H.frustum("spine", "stone_lt", (s * 0.5, 1.62, 0), (s * 0.78, 1.86, 0), (0.24, 0.3), (0.32, 0.34), sides=6)
-        H.frustum("spine", "stone_lt", (s * 0.78, 1.86, 0), (s * 0.74, 2.04, 0), (0.32, 0.34), (0.2, 0.22), sides=6)
-        H.frustum("spine", "lava", (s * 0.75, 2.02, 0), (s * 0.75, 2.12, 0), (0.2, 0.22), (0.12, 0.13), sides=6)
+        # ombreiras inclinadas: descem do pescoço para fora (sem barra horizontal nem canto de 90 graus)
+        H.frustum("spine", "stone_lt", (s * 0.26, 2.0, 0), (s * 0.84, 1.66, 0), (0.16, 0.24), (0.3, 0.33), sides=6)
+        H.frustum("spine", "stone_lt", (s * 0.84, 1.66, 0), (s * 0.94, 1.48, 0), (0.3, 0.33), (0.16, 0.2), sides=6)
+        H.frustum("spine", "lava", (s * 0.5, 1.98, 0), (s * 0.62, 2.04, 0), (0.12, 0.16), (0.07, 0.1), sides=6)
 
 
 def hips():

@@ -34,16 +34,16 @@ def lerp(a, b, t):
 
 
 def head():
-    H.frustum("head", "sand_dk", (0, 2.02, 0.26), (0, 2.3, 0.26), (0.2, 0.2), (0.26, 0.24), sides=6)
-    H.frustum("head", "sand_lt", (0, 2.3, 0.26), (0, 2.46, 0.16), (0.26, 0.24), (0.2, 0.22), sides=6)
-    H.frustum("head", "sand", (0, 1.95, 0.0), (0, 2.3, 0.05), (0.4, 0.34), (0.34, 0.3), sides=6)       # pescoço grosso
-    H.box("head", "lava", (0, 2.24, 0.5), (0.36, 0.09, 0.06))                                            # fenda dos olhos
-    # crista: três lajes verticais em leque, correndo da testa à nuca; brasa na raiz
-    H.frustum("head", "lava", (0, 2.3, 0.0), (0, 2.5, 0.0), (0.3, 0.4), (0.38, 0.34), sides=4)
-    # a laje do meio é a mais alta e as de fora caem para os ombros: de frente a cabeça fecha em bico, não em tampo
-    H.frustum("head", "crest", (0, 2.24, 0.0), (0, 2.84, -0.04), (0.13, 0.58), (0.09, 0.36), sides=4)
+    """Cabeça erguida acima dos ombros; a crista fica no COCURUTO, estreita e tombada para trás (não atravessa o rosto)."""
+    H.frustum("head", "sand", (0, 1.95, 0.0), (0, 2.4, 0.1), (0.4, 0.34), (0.32, 0.3), sides=6)        # pescoço grosso
+    H.frustum("head", "sand_dk", (0, 2.12, 0.3), (0, 2.42, 0.32), (0.22, 0.22), (0.3, 0.27), sides=6)
+    H.frustum("head", "sand_lt", (0, 2.42, 0.32), (0, 2.62, 0.2), (0.3, 0.27), (0.22, 0.22), sides=6)
+    H.box("head", "lava", (0, 2.36, 0.58), (0.4, 0.11, 0.06))                                            # fenda dos olhos
+    # crista: três lajes em leque no cocuruto e na nuca, a do meio mais alta; brasa na raiz, atrás da testa
+    H.frustum("head", "lava", (0, 2.46, -0.14), (0, 2.62, -0.16), (0.26, 0.26), (0.32, 0.24), sides=4)
+    H.frustum("head", "crest", (0, 2.44, -0.1), (0, 3.0, -0.3), (0.13, 0.34), (0.09, 0.2), sides=4)
     for s in (-1, 1):
-        H.frustum("head", "crest_dk", (s * 0.24, 2.22, 0.0), (s * 0.5, 2.52, -0.02), (0.12, 0.5), (0.08, 0.3), sides=4)
+        H.frustum("head", "crest_dk", (s * 0.22, 2.4, -0.12), (s * 0.46, 2.68, -0.28), (0.11, 0.3), (0.08, 0.18), sides=4)
 
 
 def torso():

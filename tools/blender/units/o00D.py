@@ -19,8 +19,9 @@ PALETTE = {     # cores lidas da prancha
 }
 
 # laje longa (wing1, +x) e curta (wing2, -x): ponta do V, meio, ombro, topo
-TALL = [(0.00, 0.0, 0.3), (0.49, 1.35, 0.1), (0.81, 2.25, -0.2), (0.97, 2.71, -0.4)]
-SHORT = [(0.00, 0.0, 0.3), (-0.49, 1.15, 0.32), (-0.84, 2.0, 0.35), (-0.97, 2.32, 0.36)]
+# a ponta do V sobe para dentro da nuvem: as lajes não descem até o chão como estacas, o corpo flutua
+TALL = [(0.14, 0.62, 0.26), (0.49, 1.35, 0.1), (0.81, 2.25, -0.2), (0.97, 2.71, -0.4)]
+SHORT = [(-0.16, 0.62, 0.3), (-0.49, 1.15, 0.32), (-0.84, 2.0, 0.35), (-0.97, 2.32, 0.36)]
 
 
 def puff(tone, c, r, bone="body", sides=6, tilt=0.0):

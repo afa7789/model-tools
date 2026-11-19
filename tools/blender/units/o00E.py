@@ -15,7 +15,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
     # camera de partida: laje em pedra media (era branca sobre nuvem branca), fenda laranja larga
-    "stone": 0x8A94A0, "stone_dk": 0x5C6570, "ice": 0xCDEEF2, "keel": 0x3A3B41, "keel_lt": 0x55565E,
+    "stone": 0x93A8C2, "stone_dk": 0x586884, "ice": 0xCDEEF2, "keel": 0x3A3B41, "keel_lt": 0x55565E,
     "amber": 0xF28A1C, "cloud": 0xA9B5BE, "cloud_lt": 0xD4EDF2,
 }
 
@@ -79,13 +79,12 @@ def fins():
 
 
 def clouds():
+    """Três tufos grandes fundidos ATRÁS da laje, cinza-azulados (o mais claro por cima), no alto: nada em fila na base."""
     for s in (-1, 1):
-        for i, z in enumerate((0.4, 0.0, -0.4, -0.78)):
-            puff((s * 0.5, 1.3 - 0.04 * i, z), 0.26)
-            puff((s * 0.8, 1.38, z - 0.1), 0.2, "cloud_lt")
-    puff((0, 1.15, -0.5), 0.2)
-    for z, r in ((-1.0, 0.26), (-1.32, 0.17)):       # rastro de nuvem curto e baixo, para trás
-        puff((0, 1.2, z), r, "cloud_lt")
+        puff((s * 0.36, 1.62, -0.62), 0.36)
+    puff((0, 1.56, -1.0), 0.32)
+    puff((0, 1.86, -0.78), 0.26, "cloud_lt")
+    puff((0, 1.5, -1.34), 0.2)
 
 
 def make():

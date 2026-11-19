@@ -14,7 +14,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # camera de partida: corpo cinza-violeta de tempestade (o indigo sumia no disco azul), aros de ouro vivo
-    "cloud": 0x6E6684, "cloud_lt": 0x8D86A2, "cloud_dk": 0x544D6A, "under": 0x4A425E, "plate": 0x3E4346,
+    "cloud": 0x6E6684, "cloud_lt": 0x8D86A2, "cloud_dk": 0x544D6A, "under": 0x4A425E, "plate": 0x5C5674,
     "gold": 0xE2AE3C, "bolt": 0x5CD6F5, "glow": 0xEAFFFF,
 }
 
@@ -42,7 +42,7 @@ def torso():
     puff("spine", "cloud_dk", 0.0, 1.9, -0.36, 0.5)
     for s in (-1, 1):       # pedras do peito em volta do nucleo, com espessura
         for y, r in ((2.08, 0.2), (1.62, 0.17)):
-            H.frustum("spine", "plate", (s * 0.34, y, 0.45), (s * 0.34, y, 0.78), (r * 1.2, r), (r, r * 0.8), sides=6)
+            H.frustum("spine", "plate", (s * 0.34, y, 0.38), (s * 0.34, y, 0.6), (r * 1.2, r), (r * 0.7, r * 0.6), sides=6)      # facetas baixas, violeta
     H.frustum("spine", "gold", (0, 1.9, 0.5), (0, 1.9, 0.8), (0.24, 0.24), (0.1, 0.1), sides=6)    # nucleo de ouro (nao a estrela do h03P)
 
 
@@ -78,8 +78,8 @@ def plates():
     for s, arm in ((1, "arm.L"), (-1, "arm.R")):
         sw = s * W
         # chanfradas: descem a 45 graus do pescoco para fora, estreitas em cima e largas no aro
-        H.frustum(arm, "gold", (sw * 0.5, 2.36, 0.0), (sw * 1.22, 1.64, 0.0), (0.14, 0.22), (0.3, 0.38), sides=6)
-        H.frustum(arm, "plate", (sw * 0.46, 2.46, 0.0), (sw * 0.92, 2.0, 0.0), (0.1, 0.18), (0.3, 0.32), sides=6)
+        H.frustum(arm, "gold", (sw * 0.5, 2.36, 0.0), (sw * 1.22, 1.64, 0.0), (0.14, 0.2), (0.3, 0.3), sides=8)
+        H.frustum(arm, "plate", (sw * 0.46, 2.46, 0.0), (sw * 0.92, 2.0, 0.0), (0.1, 0.16), (0.28, 0.26), sides=6)
         H.frustum("spine", "bolt", (sw * 0.78, 2.2, 0.0), (sw * 0.98, 2.78, -0.1), (0.17, 0.17), (0.02, 0.02), sides=4)
 
 

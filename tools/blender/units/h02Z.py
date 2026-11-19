@@ -84,11 +84,12 @@ def arms():
     """Bracos: linguas que saem do miolo, arqueiam a frente e abrem numa chama amarela que lambe para cima."""
     for s, side in ((1, "L"), (-1, "R")):
         arm, fore = f"arm.{side}", f"forearm.{side}"
-        H.chain(arm, "mid", [(s * 0.4, 1.62, 0.02), (s * 0.82, 1.56, 0.14), (s * 0.92, 1.16, 0.3)],
-                [(0.24, 0.22), (0.2, 0.19), (0.17, 0.17)], sides=6)
-        H.frustum(fore, "dk", (s * 0.92, 1.16, 0.3), (s * 0.88, 0.92, 0.52), (0.17, 0.17), (0.17, 0.17), sides=6)
+        # o braço nasce dentro do miolo e desce para fora a 45 graus (ombro caído, sem vão), grosso até a mão menor
+        H.chain(arm, "mid", [(s * 0.24, 1.74, 0.02), (s * 0.66, 1.46, 0.12), (s * 0.9, 1.14, 0.3)],
+                [(0.32, 0.3), (0.26, 0.24), (0.21, 0.21)], sides=6)
+        H.frustum(fore, "dk", (s * 0.9, 1.14, 0.3), (s * 0.88, 0.92, 0.52), (0.21, 0.21), (0.2, 0.2), sides=6)
         H.chain(fore, "core", [(s * 0.88, 0.94, 0.5), (s * 0.86, 0.82, 0.8), (s * 0.85, 1.08, 1.0)],
-                [(0.17, 0.17), (0.29, 0.27), (0.16, 0.15)], sides=6)
+                [(0.2, 0.2), (0.25, 0.24), (0.16, 0.15)], sides=6)
         H.frustum(fore, "mid", (s * 0.85, 1.06, 1.0), (s * 0.84, 1.4, 0.98), (0.16, 0.15), (0.02, 0.02), sides=4)
 
 
