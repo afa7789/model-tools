@@ -8,7 +8,7 @@
 
 ## Rig e papel
 - Família: `biped`; ataque `bow`; nota: longbow
-- Papel: nenhum (idle e walk atuais da família).
+- Papel: **fwd** -> colunas idle/walk de data/unit_anim.tsv = `idle_fwd` / `walk_fwd`. O modelo é feito NA POSE do papel (braços e arma como andam e param); os clipes seguram esses braços.
 
 ## Mudanças pedidas (revisão final)
 - [S, impacto 1] Capuz e ombros em teal claro (ícone) sobre o corpo marinho: topo claro, base escura  
@@ -20,7 +20,7 @@
 | `n022` ~ `n023` | iguais, um tom de diferença | `n023` capuz, lenço e arco dourados |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): capuz com bico e murça (gola do capuz sobre os ombros) em teal claro com barra lima, no topo e no centro; o arco longo de madeira clara deitado é a arma
+- Peça de identidade (uma, grande, no topo ou à frente): capuz com bico e murça (gola do capuz sobre os ombros) em teal claro com barra lima, no topo e no centro; o arco longo de madeira clara, deitado à frente nas duas mãos, é a arma
 - Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ardósia esverdeada (ombros, casaco) / teal claro (capuz e murça, topo) / madeira clara e creme (arco, orelhas, penas da aljava, polainas); acento lima saturado na faixa do capuz e na barra da murça; pés escuros; sem preto chapado
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): braços pendurados; arco deitado (horizontal, de frente para trás) atravessado no punho direito, ao lado da coxa; aljava alta nas costas; tronco ereto; idle e walk da família
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos no arco longo, deitado e nivelado à frente à altura do peito, apontando para a frente e passando do corpo (a ponta de trás sai atrás do quadril); aljava alta nas costas; tronco inclinado 4 graus
 - Locomoção visível (pernas, rodas, asas): duas pernas (coxa teal, canela e bota escuras) abaixo do casaco

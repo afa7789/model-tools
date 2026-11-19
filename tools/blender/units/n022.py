@@ -2,10 +2,8 @@
 
     blender -b --factory-startup -P tools/blender/units/n022.py -- <out.glb>
 
-Mascara de gas, bloco enorme de ombros/mochila, casaco longo. Bracos pendurados na direcao de repouso dos ossos; arco
-reto deitado (horizontal, como na prancha) atravessado no punho direito (forearm.R): com pecas rigidas por osso um arco
-de pe ao longo do antebraco so fica de pe com o antebraco pendurado; atravessado no punho ele fica de pe quando o
-ataque aponta o braco para o alvo.
+Mascara de gas, bloco enorme de ombros/mochila, casaco longo. Papel fwd: arco longo de madeira clara deitado e
+nivelado a frente nas duas maos, atravessado no punho direito (forearm.R).
 """
 import pathlib
 import sys
@@ -16,7 +14,7 @@ import hand_unit as H  # noqa: E402
 PALETTE = {
     # cor de topo: capuz e murca em teal claro (so o n022 tem; o n023 e dourado em cima), sobre o corpo marinho
     "slab": 0x4E7E86, "coat": 0x44727C, "coat_dk": 0x36586A, "teal": 0x6CA4A2, "grip": 0x7A5226, "belt": 0x1E7378, "cream": 0xE8DEC4,
-    "brass": 0xA07840, "mask": 0x356470, "lens": 0xD4F23C, "glass": 0x2B6E78, "bow": 0xD8C08A, "string": 0xEFE8D4,
+    "brass": 0xA07840, "mask": 0x356470, "lens": 0xD4F23C, "glass": 0x2B6E78, "bow": 0xE6D2A2, "string": 0xEFE8D4,
     "helm": 0x9ADCCB, "band": 0xD4F23C,
 }
 
@@ -74,28 +72,38 @@ def legs():
         H.frustum(f"foot.{side}", "coat_dk", (x, 0.11, 0.04), (x, 0.08, 0.46), (0.16, 0.1), (0.13, 0.06), sides=4)
 
 
+# pose do papel (idle_fwd / walk_fwd): arco deitado, nivelado à frente nas duas mãos, à altura do peito; passa do corpo
+BOW_A, BOW_B = (0.5, 1.62, -0.92), (-0.12, 1.62, 1.38)          # ponta de trás (junto do quadril esquerdo) e ponta da frente
+ELBOW = {"L": (0.7, 1.6, -0.3), "R": (-0.56, 1.56, 0.3)}
+
+
+def on_bow(t, lift=0.0):
+    return tuple(BOW_A[i] + (BOW_B[i] - BOW_A[i]) * t + (lift if i == 1 else 0.0) for i in range(3))
+
+
+WRIST = {"L": on_bow(0.36), "R": on_bow(0.58)}
+
+
 def arms():
-    H.frustum("arm.L", "coat", (0.55, 2.04, 0), (0.64, 1.58, 0), (0.15, 0.16), (0.12, 0.13), sides=6)
-    H.frustum("forearm.L", "coat", (0.64, 1.62, 0), (0.68, 1.3, 0.02), (0.13, 0.13), (0.14, 0.14), sides=6)
-    H.frustum("forearm.L", "coat_dk", (0.68, 1.32, 0.02), (0.7, 1.04, 0.04), (0.14, 0.14), (0.13, 0.14), sides=6)
-    H.frustum("arm.R", "coat", (-0.55, 2.04, 0), (-0.66, 1.6, 0.02), (0.15, 0.16), (0.12, 0.13), sides=6)
-    H.frustum("forearm.R", "coat", (-0.66, 1.64, 0.02), (-0.6, 1.3, 0.06), (0.13, 0.13), (0.14, 0.14), sides=6)
-    H.frustum("forearm.R", "coat_dk", (-0.6, 1.32, 0.06), (-0.54, 1.0, 0.1), (0.14, 0.14), (0.13, 0.14), sides=6)
+    for s, side in ((1, "L"), (-1, "R")):
+        elbow, wrist = ELBOW[side], WRIST[side]
+        H.frustum(f"arm.{side}", "coat", (s * 0.55, 2.04, 0), elbow, (0.15, 0.16), (0.13, 0.14), sides=6)
+        cuff = tuple(elbow[i] + (wrist[i] - elbow[i]) * 0.7 for i in range(3))
+        H.frustum(f"forearm.{side}", "coat", elbow, cuff, (0.14, 0.14), (0.13, 0.13), sides=6)
+        H.frustum(f"forearm.{side}", "coat_dk", cuff, tuple(elbow[i] + (wrist[i] - elbow[i]) * 1.12 for i in range(3)),
+                  (0.14, 0.14), (0.13, 0.14), sides=6)
 
 
 def bow():
-    """Arco reto deitado ao longo de z, atravessado no punho direito (forearm.R) como em e003/e004: as pontas um pouco
-    mais altas que o cabo, a corda por cima (vira para o arqueiro quando o braco aponta para o alvo)."""
-    x, y, z = -0.54, 1.04, 0.1       # junto do corpo: de um lado passa no peito, do outro na coxa (nunca na cabeca nem no pe)
-    t = 0.0                                                   # inclinacao: a ponta da frente sobe, a de tras desce
-    pts = [(x, y + 0.34 + 1.2 * t, z + 1.2), (x, y + 0.1 + 0.7 * t, z + 0.7), (x, y, z),
-           (x, y + 0.1 - 0.7 * t, z - 0.7), (x, y + 0.34 - 1.2 * t, z - 1.2)]
-    H.chain("forearm.R", "bow", pts, [(0.07, 0.07), (0.09, 0.09), (0.1, 0.1), (0.09, 0.09), (0.07, 0.07)], sides=6)
-    for dz in (1.2, -1.2):
-        yy = y + 0.34 + dz * t
-        H.frustum("forearm.R", "brass", (x, yy, z + dz), (x, yy, z + dz + (0.1 if dz > 0 else -0.1)), (0.08, 0.08), (0.07, 0.07), sides=6)
-    H.frustum("forearm.R", "grip", (x, y - 0.04, z - 0.2), (x, y + 0.04, z + 0.2), (0.13, 0.13), (0.13, 0.13), sides=6)   # empunhadura
-    H.frustum("forearm.R", "string", (x, y + 0.36 + 1.2 * t, z + 1.2), (x, y + 0.36 - 1.2 * t, z - 1.2), (0.02, 0.02), (0.02, 0.02), sides=4)
+    """Arco longo deitado e nivelado à frente, atravessado no punho direito (forearm.R): as pontas um pouco mais altas
+    que o cabo (o arco lê de perfil dos dois lados), a corda por cima."""
+    f = "forearm.R"
+    H.chain(f, "bow", [on_bow(0.0, 0.34), on_bow(0.2, 0.1), on_bow(0.5), on_bow(0.8, 0.1), on_bow(1.0, 0.34)],
+            [(0.08, 0.08), (0.1, 0.1), (0.11, 0.11), (0.1, 0.1), (0.08, 0.08)], sides=6)
+    for t0, t1 in ((0.0, -0.04), (1.0, 1.04)):
+        H.frustum(f, "brass", on_bow(t0, 0.34), on_bow(t1, 0.34), (0.08, 0.08), (0.07, 0.07), sides=6)
+    H.frustum(f, "grip", on_bow(0.44, -0.02), on_bow(0.62, 0.02), (0.13, 0.13), (0.13, 0.13), sides=6)   # empunhadura
+    H.frustum(f, "string", on_bow(0.0, 0.36), on_bow(1.0, 0.36), (0.02, 0.02), (0.02, 0.02), sides=4)
 
 
 def make():
@@ -109,8 +117,8 @@ def make():
 
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)), "head": ((0, NECK, 0), (0, TOP, 0)),
-           "arm.L": ((0.55, 2.04, 0), (0.64, 1.6, 0)), "forearm.L": ((0.64, 1.6, 0), (0.7, 1.04, 0.04)),
-           "arm.R": ((-0.55, 2.04, 0), (-0.66, 1.62, 0.02)), "forearm.R": ((-0.66, 1.62, 0.02), (-0.54, 1.0, 0.1))}
+           "arm.L": ((0.55, 2.04, 0), ELBOW["L"]), "forearm.L": (ELBOW["L"], WRIST["L"]),
+           "arm.R": ((-0.55, 2.04, 0), ELBOW["R"]), "forearm.R": (ELBOW["R"], WRIST["R"])}
     for s, side in ((1, "L"), (-1, "R")):
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))

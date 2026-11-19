@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): gládio de haste de duas mãos nivelado à frente: cabo de madeira grosso e lâmina larga em folha de aço claro na ponta, passando do corpo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): casaco cinza-chumbo (primário, saia um tom abaixo), ombros e quepe em cinza um tom acima, gorjal de aço claro no pescoço; pés de osso creme; faixa verde viva no quepe (acento no alto); sem azul, vermelho ou preto em área grande
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos no cabo do gládio, nivelado à frente à altura do peito, cabo saindo atrás do quadril; tronco inclinado 4 graus
+- Locomoção visível (pernas, rodas, asas): duas pernas de osso sob a barra do casaco

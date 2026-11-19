@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): quepe alto de oficial em ferrugem-claro com aba reta escura e faixa verde larga, sobre capa larga em ferrugem nas costas; espada larga de aço claro deitada no ombro direito, cruzando para trás e para cima até atrás do quepe
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): capa e quepe em ferrugem alaranjado (primário, quepe mais claro no topo), armadura de placas cinza-aço com ombreiras claras (secundário), osso creme (terciário); botas escuras; faixa verde viva no quepe (acento no alto) e lanterna verde no cinto; sem azul, vermelho vivo ou preto em área grande
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): a mão direita segura a espada à frente do ombro direito, a lâmina deita no ombro e aponta para trás e para cima, com a ponta atrás do quepe; o braço esquerdo pende vazio e balança ao andar; lanterna verde presa ao cinto no quadril esquerdo; tronco reto
+- Locomoção visível (pernas, rodas, asas): duas pernas com grevas de aço e botas, à frente da capa

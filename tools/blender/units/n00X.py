@@ -11,9 +11,9 @@ from mathutils import Vector
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # petróleo (sai o azul de time); topo = ouro das ombreiras + leque lima
-    "scale": 0x1F5560, "scale_lt": 0x2C7078, "scale_dk": 0x163C48, "gold": 0xE8B83C, "gold_dk": 0xB88A2A,
-    "fin": 0xB4F03C, "fin_dk": 0x74B82E, "ring": 0x3F6B62, "shaft": 0x5A3620, "blade": 0xFFDC64, "ochre": 0xA87826, "ochre_dk": 0x8A6020,
+PALETTE = {     # verde-jade (o petróleo sumia no disco azul); topo = ouro das ombreiras + leque lima
+    "scale": 0x2F8A58, "scale_lt": 0x48A86C, "scale_dk": 0x236E48, "gold": 0xE8B83C, "gold_dk": 0xB88A2A,
+    "fin": 0xB4F03C, "fin_dk": 0x74B82E, "ring": 0x4E7A52, "shaft": 0x5A3620, "blade": 0xFFDC64, "ochre": 0xA87826, "ochre_dk": 0x8A6020,
     "eye": 0xFFD23C, "gem": 0x3CE0A8, "fang": 0xF1E3B5, "tabard": 0xF4E8C4,
 }
 
@@ -25,8 +25,8 @@ def cz(y):
     return -min(max(y - 0.5, 0.0), 1.2) * 0.33
 
 SH_Y, EL_Y, WR_Y = 1.66, 1.10, 0.62
-TAIL_Z = [CX, -0.18, -0.38, -0.58, -0.76, -0.9, -1.0]
-TAIL_X = [0, 0, 0.0, 0.05, 0.15, 0.3, 0.48]
+TAIL_Z = [CX, -0.18, -0.36, -0.54, -0.7, -0.82, -0.9]       # cauda mais curta e mais reta: fica dentro do disco
+TAIL_X = [0, 0, 0.0, 0.03, 0.08, 0.16, 0.26]
 TAIL_Y = [0.3, 0.28, 0.27, 0.25, 0.21, 0.17, 0.12]
 TAIL_R = [0.3, 0.3, 0.28, 0.25, 0.22, 0.18, 0.12]
 
@@ -40,7 +40,7 @@ def tail():
         m = [(pts[i][k] + pts[i + 1][k]) / 2 for k in range(3)]
         H.frustum(bones[i], "gold", (m[0], 0.05, m[2] + 0.12), (m[0], 0.05, m[2] - 0.12), (TAIL_R[i] * 0.8, 0.04), (TAIL_R[i] * 0.8, 0.04), sides=4)
     tip = pts[6]        # a ponta da cauda abre numa nadadeira lima deitada
-    H.frustum("tail.6", "fin_dk", (tip[0], 0.12, tip[2]), (tip[0] + 0.25, 0.08, tip[2] - 0.45), (0.12, 0.07), (0.32, 0.04), sides=4)
+    H.frustum("tail.6", "fin_dk", (tip[0], 0.12, tip[2]), (tip[0] + 0.12, 0.08, tip[2] - 0.32), (0.12, 0.07), (0.28, 0.04), sides=4)
 
 
 def P(x, y, dz=0.0):
@@ -129,7 +129,8 @@ def arm_right():
     # menos varre no walk; mais erguida, a estocada perdia curso (0,44 a 0,49 H no attack_gate)
     # a linha da arma passa junto do cotovelo (o eixo em que o antebraço gira entre idle e walk): assim ela quase não
     # muda de altura nem de comprimento aparente entre os dois clipes
-    glaive(Vector((-1.0, 1.45, -0.96)), Vector((-0.63, 0.25, 1.4)))
+    # mais curta (2,3 m; era 2,7) na mesma linha: menos glaive fora do disco no walk (com 2,0 m o slice_2h caía a 0,56 H)
+    glaive(Vector((-0.963, 1.33, -0.724)), Vector((-0.652, 0.322, 1.258)))
 
 
 def arm_left():
