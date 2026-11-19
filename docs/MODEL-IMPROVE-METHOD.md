@@ -1,0 +1,164 @@
+# Método de melhoria dos modelos de unidade (câmera de partida)
+
+Como levar um modelo feito à mão (`tools/blender/units/<id>.py`) da "sheet bonita" para "lê na partida". Vale para as
+14 raças, builders, invocadas e perks. Fonte das mudanças por unidade: `castle_fight/reports/model-review-final-2026-11-18.md`
+(tabela por modelo, pares confundíveis e decisões do usuário no fim) e a rubrica `castle_fight/docs/model-review-rubric.md`.
+
+## O que a partida mostrou (por isso o método é este)
+
+| Achado | Consequência no modelo |
+|---|---|
+| Um bípede comum tem ~22 pixels de jogo de altura (~30 px a 720p) | peça com menos de 0,09 u (9% da altura de uma unidade de 1,0 u; ~0,24 m num bípede de 2,7 m) some: engrossar ou tirar |
+| A essa escala cor separa mais que forma | paleta antes de malha; um matiz ou valor próprio na maior superfície vista de cima |
+| Disco de time azul/vermelho saturado, mais largo que a unidade, embaixo dela | corpo fora do azul e do vermelho vivos; pés e acentos baixos não existem |
+| Peça longa na horizontal lê, na vertical some | arma à frente ou no ombro, com 3 pixels de jogo de espessura ou mais |
+| 120 bípedes dividem um idle e um walk; a unidade anda dois quadros depois de nascer | pose do papel no idle E no walk |
+| Lendária do tamanho de uma T1 não se destaca | peça de topo (halo, crista, estandarte) e acento próprio |
+| Preto chapado vira buraco na sombra | carvão, vinho, petróleo no lugar do preto |
+
+## Regras do usuário (obrigatórias)
+
+- Nenhum gerador image-to-3D (Tripo etc.). Só script Blender.
+- Humanoide armado = dieselpunk Trench Crusade (`artifacts/model-sheets/prompts/STYLE-trench-crusade.txt`). Enfeite nas
+  costas pode (os cilindros de `n02T` e `o00F` ficam); tanque de combustível nas costas, não.
+- Sem contorno/linha preta na textura; uma cor chapada por peça; atlas de paleta 64x64 por unidade.
+- Acento saturado sempre legível. Locomoção visível (pernas, rodas, asas). Olhos só quando o concept mostra.
+- Twins são crianças (pequenas); Brewmaster mantém o chapéu; Dragon Turtle mantém o casco bordô; `n03C` ganha modelo próprio.
+- Trabalho de modelo verifica com a suíte do Blender + ruff aqui; nunca `make check` no jogo.
+- Jogo só com janela escondida (`castle_fight/tools/model_race_shots.sh` faz isso; nunca rodar o binário à mão sem
+  `CF_HIDE_WINDOW=1`, nem para `--help`), um processo por vez, nunca `pkill`.
+- Nunca apagar builds antigos nem folhas de contato. Sem push, sem amend, sem linhas de coautoria no commit.
+
+## Montagem (uma vez)
+
+```sh
+# jogo: worktree própria, nunca o checkout principal
+git -C castle_fight worktree add ../castle_fight-models -b models-improve-all main
+cd castle_fight-models && make worktree-assets            # liga assets/models do principal, um link por arquivo
+mkdir -p build && cp ../castle_fight/build/castle_fight build/ && cp -R ../castle_fight/build/assets build/assets
+
+# pipeline: worktree própria, saída própria (as sheets antigas ficam intactas em lowpoly-pipeline/output/hand)
+git -C lowpoly-pipeline worktree add ../lowpoly-pipeline-models -b models-improve-all main
+cd lowpoly-pipeline-models && mkdir -p ../lowpoly-pipeline-models-out
+ln -sfn "$PWD/../lowpoly-pipeline/output/refs" ../lowpoly-pipeline-models-out/refs
+CF_PIPELINE_OUT="$PWD/../lowpoly-pipeline-models-out" make link CF_GAME="$PWD/../castle_fight-models"
+```
+
+Cuidado que já custou caro: numa worktree do jogo, `assets/models/*` são links para o checkout principal. Quem escreve
+por cima de um link escreve no principal. `hand_review.sh` e `models_improve_install.py` apagam o link antes de gravar;
+qualquer script novo tem de fazer o mesmo.
+
+## Papéis: a pose vale no idle e no walk
+
+`rig_motions.ROLES`: `idle_<papel>` / `walk_<papel>` são o idle e o walk da família com os braços que carregam a pose
+**parados no descanso do próprio modelo** e o tronco inclinado. Pernas, raiz e cabeça seguem a família. Logo:
+
+- **o modelo é feito NA POSE do papel**: braços, mãos e arma onde ficam parados e andando; os ossos `arm.*`/`forearm.*`
+  vão para lá por `joints`. O que a sheet mostra no descanso é o que a partida mostra.
+- os ataques continuam chaveados na arma (`rig_strike`, pelo grip medido na malha); se a medida errar, o script da
+  unidade diz: `H.build(..., hand="L:0,1.5,0.8")` (palavras de `data/hand_grip.tsv`).
+- só famílias com braços (`PROC_ARMS`: biped, naga, centaur, wraith, harpy). As outras ficam no idle/walk da família.
+
+| Papel | Pose a modelar | Clipe |
+|---|---|---|
+| `fwd` | arma nivelada à frente nas duas mãos, passando do corpo (fuzil, besta, baioneta em guarda baixa) | dois braços parados, tronco 4 graus |
+| `shoulder` | lâmina ou martelo apoiado no ombro, apontando para trás e para cima | braço da arma parado, o outro balança |
+| `shield` | escudo à frente do corpo, arma baixa atrás dele | dois braços parados, tronco 6 graus |
+| `caster` | cajado inclinado à frente numa mão (sem mão livre erguida) | braço do cajado parado |
+| `brute` | punhos pendendo à frente dos joelhos, ombros largos | tronco 16 graus, braços com 35% do balanço |
+| `stealth` | lâmina à frente, sem agachar | dois braços parados, tronco 12 graus |
+
+Quem recebe qual: coluna "Idle" da revisão final; `python3.14 tools/make_briefs.py --race <Raça> --roles` imprime as
+colunas `idle`/`walk` para `data/unit_anim.tsv` (quem edita a tabela é só o coordenador, nunca dois agentes ao mesmo tempo).
+
+## Por modelo: BRIEF, TASK, iterar, revisor cego
+
+`python3.14 tools/make_briefs.py --race <Raça>` cria `briefs/<id>/BRIEF.md` (dimensões na escala de partida, rig, papel,
+mudanças pedidas, par confundível; o builder preenche peça de identidade, slots da paleta, pose, locomoção) e
+`briefs/<id>/TASK.md` (fases e registro das iterações).
+
+Ordem das fases, no máximo 5 iterações:
+
+1. **Silhueta primeiro**, em preto no branco: frente, lado e câmera de partida (linha 1 do `review.png`). Anti-caixa:
+   ombro > cintura > quadril; cunhas, trapézios e chanfros no lugar de caixas (`H.frustum` com `ra` diferente de `rb`);
+   cabeça ou capacete nunca caixa nem cilindro puro; pernas um pouco mais longas; ombro sem 90 graus; mais peça em cima
+   que embaixo.
+2. **Cor**: primário / secundário / terciário, topo claro, pés escuros, um acento saturado no alto, corpo fora do azul
+   e do vermelho de time, nada de preto chapado.
+3. **Escala de partida**: linhas 3 e 4 do `review.png` (22 pixels de jogo, sobre pedra, grama e os dois discos de time).
+   O que não aparece ali sai ou engrossa.
+4. **Clipes e malha**: `clips.png`, `attack_gate.py`, `mesh_lint.py`.
+5. **Revisor cego** aprova ou lista correções.
+
+```sh
+# uma iteração (~35 s): GLB + sheet.png (com o perfil na câmera de partida) + review.png + clips.png
+HAND_SET=0 UNIT_HEIGHT=<u do brief> tools/blender/hand_review.sh <id> <família>
+#   -> artifacts/model-sheets/hand/<id>/{model.glb,sheet.png,review.png,clips.png,overlay.png,silhouette.txt}
+blender -b -P tools/blender/attack_gate.py -- artifacts/model-sheets/hand/<id>/model.glb /tmp/<id>-attack.json
+python3.14 tools/blender/mesh_lint.py artifacts/model-sheets/hand/<id>/model.glb
+```
+
+O IoU contra a sheet de concept (`silhouette.txt`, regra A9) é só informativo aqui: o concept mostra a pose antiga.
+No máximo 3 Blender ao mesmo tempo na máquina (um por builder).
+
+### Tamanho na tela
+
+O jogo escala o modelo para `max(altura, 0,8 largura, 0,8 profundidade)` da caixa de descanso = altura da unidade x
+`scale`. Fuzil nivelado, halo ou estandarte mudam a caixa e encolheriam (ou inflariam) o corpo.
+`models_improve_install.py` recalcula `scale` para um metro de modelo continuar do mesmo tamanho na tela. Prefira
+manter `0,8 x profundidade <= altura`. A pegada de colisão (`data/unit_collision.tsv` do jogo) segue a caixa: o
+instalador imprime a pegada antes e depois; quem decide regerar a tabela é o coordenador.
+
+### Prompt do revisor cego
+
+Subagente novo a cada revisão, só com a imagem e o trecho do brief. Não recebe o script, o nome da unidade nas imagens
+nem as revisões anteriores.
+
+```
+Você é um revisor cego de modelos low-poly de um RTS visto de cima (câmera a 56 graus; a unidade tem ~22 pixels de jogo
+de altura; embaixo dela há um disco azul ou vermelho do time). Você só pode ler UMA imagem: <caminho>/review.png.
+Não leia mais nenhum arquivo, não rode comandos.
+Linha 1: silhuetas em preto (frente, lado, câmera de partida 3/4, perfil na câmera de partida parado e andando).
+Linha 2: cor na câmera de partida (perfil parado e andando, frente parado e andando) e frente ao nível do olho.
+Linha 3: escala de partida ampliada, sobre pedra, grama, praça e os discos de time. Linha 4: tamanho real a 720p.
+
+Passo 1, ANTES de ler o brief abaixo: olhando só as linhas 3 e 4, diga em uma frase o que a unidade parece ser
+(corpo a corpo, tiro, conjurador, bruto, máquina, bicho) e para onde ela olha.
+
+Passo 2, com o brief: <papel, peça de identidade, paleta e pose do BRIEF.md; par confundível se houver>.
+Dê PASS ou FAIL a cada item, com a célula da imagem que prova (ex.: "3b"):
+R1 Silhueta e orientação: em 1c/1d dá para dizer para onde ela olha; não é disco nem coluna simétrica.
+R2 Pose do papel no idle E no walk: 1d e 1e (e 2a e 2b) mostram a mesma pose de braços e arma.
+R3 Arma ou peça de identidade: sai do vulto do corpo e tem 3 pixels ou mais de espessura na linha 3.
+R4 Valor: topo claro, pés escuros, 3 a 5 blocos de valor; sem preto chapado nem branco puro em área grande.
+R5 Cor de time livre: o corpo não some sobre o disco azul (3b) nem sobre o vermelho (3c), nem na grama ou na pedra.
+R6 Acento: um ponto saturado no alto do corpo que ainda aparece na linha 3.
+R7 Anti-caixa: em 1a/1b não há cabeça em caixa ou cilindro puro, nem ombro em 90 graus; o tronco afina.
+R8 Brief: a peça de identidade do brief é reconhecível na linha 3, e o seu palpite do passo 1 bate com o papel.
+VEREDITO: PASS se R1, R2, R3 e R5 passam e no máximo um dos outros falha; senão FAIL.
+Para cada FAIL, uma correção concreta (qual peça engrossar, mover, clarear, trocar de cor). Sem pedidos de polimento.
+```
+
+### Variante B (experimento: modelar rico e decimar)
+
+`H.build(..., decimate=<razão>)` colapsa cada peça com mais de 12 faces antes da junção. O script da variante fica em
+`tools/blender/variants/<id>_b.py` e roda com
+`UNIT_SCRIPT=tools/blender/variants/<id>_b.py OUT_ID=<id>_b tools/blender/hand_review.sh <id> <família>`.
+Resultado do piloto: seção "Piloto Human" abaixo.
+
+## Por raça: instalar, fotografar, registrar
+
+```sh
+# 1. antes de mexer: fotos escondidas da raça
+cd castle_fight-models && tools/model_race_shots.sh <raça> artifacts/review/models-improve/<raça>/before
+# 2. colunas idle/walk em data/unit_anim.tsv (make_briefs --roles), builders nos ids da raça, revisores cegos
+# 3. instalar (um por vez; reescreve data/models.tsv): GLB, sha, clipes, scale, assign_model_clips, fetch_models
+cd lowpoly-pipeline-models && python3.14 tools/models_improve_install.py --game ../castle_fight-models <ids...>
+# 4. depois: as mesmas fotos, e a folha de contato antes/depois
+cd castle_fight-models && tools/model_race_shots.sh <raça> artifacts/review/models-improve/<raça>/after
+# 5. portões: aqui `make test` e `make lint`; no jogo `make model-clips-check catalog-check collision-check`
+# 6. uma linha em castle_fight-models/tasks/models-improve-progress.md e um commit por raça em cada repositório
+```
+
+Divisão de trabalho que funcionou: um coordenador (briefs, `unit_anim.tsv`, instalação, fotos, commits) e até 3
+builders em paralelo, cada um com ids disjuntos, um Blender por vez, e um revisor cego novo por revisão.
