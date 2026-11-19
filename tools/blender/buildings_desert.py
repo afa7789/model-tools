@@ -247,7 +247,7 @@ def g_n02n_fire_gnoll_hut():
 # ---------------------------------------------------------------------------------------------------------
 
 
-def nest_bowl(p, center, r_top, r_bot, z0, h, n=12, tone="palm", gap=True):
+def nest_bowl(p, center, r_top, r_bot, z0, h, n=12, tone="palm", gap=True, stick=0.1, wire=0.05):
     """Tigela de gravetos e arame: n varas do aro de baixo ao de cima, duas cintas de arame, e fundo de lona com poço."""
     cx, cy = center
     for i in range(n):
@@ -256,7 +256,7 @@ def nest_bowl(p, center, r_top, r_bot, z0, h, n=12, tone="palm", gap=True):
             continue
         b0 = (cx + r_bot * math.cos(a), cy + r_bot * math.sin(a), z0)
         b1 = (cx + r_top * math.cos(a + 0.12), cy + r_top * math.sin(a + 0.12), z0 + h)
-        beam("nest_stick", p[tone], b0, b1, thick=0.1)
+        beam("nest_stick", p[tone], b0, b1, thick=stick)
     for f, tn in ((0.45, "iron_dk"), (1.0, "iron")):
         r = r_bot + (r_top - r_bot) * f
         z = z0 + h * f
@@ -264,7 +264,7 @@ def nest_bowl(p, center, r_top, r_bot, z0, h, n=12, tone="palm", gap=True):
             if gap and i == 0:
                 continue
             a0, a1 = i * math.tau / n + 0.12 * f, (i + 1) * math.tau / n + 0.12 * f
-            beam("nest_wire", p[tn], (cx + r * math.cos(a0), cy + r * math.sin(a0), z), (cx + r * math.cos(a1), cy + r * math.sin(a1), z), thick=0.05)
+            beam("nest_wire", p[tn], (cx + r * math.cos(a0), cy + r * math.sin(a0), z), (cx + r * math.cos(a1), cy + r * math.sin(a1), z), thick=wire)
     cyl("nest_floor", p["canvas_dk"], (cx, cy, z0), r_bot, 0.08, sides=n, bevel=0.0)
     cyl("nest_lining", p["canvas"], (cx, cy, z0 + 0.05), r_bot * 0.82, 0.05, sides=n, bevel=0.0)
 
@@ -331,31 +331,59 @@ def g_n03b_harpy_witch_nest():
     hose(p, [(0.1, 0.9, 0.9), (0.8, 1.0, 0.5), (1.3, 0.8, 0.45)])
 
 
+def flame_spike(base, h, lean=(0.0, 0.0), k=1.0):
+    """Espeto em rampa de três lances (ferro escuro, laranja de poço, ponta clara com brilho)."""
+    cols = (mat("spk_dk", 0x57544C), mat("spk_md", 0xC7502A), mat("spk_hi", 0xFFD890, emit=1.0))
+    for i, (c, r) in enumerate(zip(cols, (0.1 * k, 0.075 * k, 0.05 * k))):
+        z = base[2] + h * i / 3
+        k = i / 3
+        kit.spike(c, (base[0] + lean[0] * k, base[1] + lean[1] * k, z), height=h / 3 + 0.02, radius=r, lean=(lean[0] / 3, lean[1] / 3))
+
+
+def matriarch_crown(p, z):
+    """Coroa na borda do ninho: cinco espetos em rampa de brasa de pé na boca da tigela (menos o lado das asas)."""
+    for i in range(7):
+        a = math.radians(-100 + i * 200 / 6)
+        flame_spike((1.38 * math.cos(a), 1.38 * math.sin(a), z), 0.8 + 0.2 * (i % 2), lean=(0.1 * math.cos(a), 0.1 * math.sin(a)), k=1.8)
+
+
+def thick_mast(p):
+    """Torre-pilar do ninho: quatro pernas grossas de palmeira que afinam para cima, duas cintas de ferro e a plataforma que sustenta a tigela."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            beam("tower_leg", p["palm_dk"], (sx * 0.6, sy * 0.6, 0.3), (sx * 0.28, sy * 0.28, 3.15), thick=0.24)
+    for t in (0.3, 0.65):
+        r, z = 0.6 - 0.32 * t, 0.3 + 2.85 * t
+        for a, b in (((1, 1), (1, -1)), ((1, -1), (-1, -1)), ((-1, -1), (-1, 1)), ((-1, 1), (1, 1))):
+            beam("tower_ring", p["iron_dk"], (a[0] * r, a[1] * r, z), (b[0] * r, b[1] * r, z), thick=0.16)
+    box("tower_deck", p["iron_dk"], (0, 0, 3.05), (1.3, 1.3, 0.2), bevel=0.0)
+
+
+def matriarch_wings(p):
+    """Par de asas simétricas de lona laranja, varridas para cima e para trás a partir da borda do ninho."""
+    sail = mat("sail_flame", 0xCE5A2C)
+    for s in (-1, 1):
+        a, b = (-0.8, s * 0.7, 3.7), (-1.45, s * 1.2, 4.9)
+        plate("wing", sail, a, b, 1.1, 0.08, hint=(1.0, 0.0, 0.0))
+        beam("wing_spar", p["palm_dk"], a, b, thick=0.18)
+
+
 def g_n031_harpy_matriarch_nest():
-    """Ninho grande coroando UM mastro de derrick inclinado: asas de lona em V, volantes de válvula e a ventilação-trono."""
+    """Ninho-trono largo sobre torre-pilar: tigela de galhos mais larga que a torre, coroa de espetos na borda, brasa dentro e par de asas varridas."""
     p = pal()
     pad(p)
     dust(p, (3.4, 3.4), h=0.34, taper=0.9)
-    nest_bowl(p, (0.3, 0), 1.55, 1.1, 0.36, 0.7, n=14)
-    wire_veil(p, 0.3 + 1.55 * math.cos(0.12) * 0.98, 0.0, 0.55, 0.45, 1.05)
-    # Trono: banco de lona com a ventilação de ferro e a chama.
-    box("throne", p["canvas"], (0.5, 0, 0.44), (0.9, 0.9, 0.35), bevel=0.04, taper=0.7, taper_y=0.7)
-    cyl("vent", p["iron_dk"], (0.5, 0, 0.78), 0.2, 0.4, sides=8, top_radius=0.12, bevel=0.0)
-    kit.flame(p["flame"], p["flame"], (0.5, 0, 1.18), 0.34)
-    # O mastro inclinado e a coroa de volantes.
-    kit.derrick(p["palm_dk"], p["iron_dk"], None, (-1.0, 0, 0.3), base=0.9, top=0.28, height=3.6, lean=(0.8, 0.0))
-    for z, r in ((1.5, 0.3), (2.6, 0.27), (3.6, 0.24)):
-        valve_wheel(p, (-1.0 + 0.8 * (z - 0.3) / 3.6 + 0.3, 0, z), r=r)
-    # Asas de lona abertas em V a partir do mastro.
-    hub = (-0.55, 0, 2.0)
-    for s in (-1, 1):
-        for ty, tz, tone in ((1.55, 3.6, "canvas"), (1.7, 3.0, "canvas_dk"), (1.55, 2.4, "canvas")):
-            plate("wing_finger", p[tone], hub, (-0.3, s * ty, tz), 0.5, 0.05, hint=(0.0, 0.0, 1.0))
-            beam("wing_bone", p["iron_dk"], hub, (-0.3, s * ty, tz + 0.04), thick=0.06)
+    thick_mast(p)
+    nest_bowl(p, (0, 0), 1.45, 0.9, 3.15, 0.75, n=8, gap=False, stick=0.22, wire=0.14)
+    kit.flame(p["flame"], p["flame"], (0, 0, 3.4), 0.55)
+    kit.begin_part("anim_glow", unique=True)
+    cyl("nest_embers", p["flame"], (0, 0, 3.28), 0.75, 0.12, sides=8, bevel=0.0)
+    kit.end_part()
+    matriarch_crown(p, 3.85)
+    matriarch_wings(p)
     for a in (2.2, 3.1, 4.0, 5.0):
-        jar(p, (0.3 + 1.35 * math.cos(a), 1.35 * math.sin(a), 0.34), r=0.14, h=0.3)
-    hose(p, [(0.3 + 1.35 * math.cos(3.1), 1.35 * math.sin(3.1), 0.55), (-1.5, 0.4, 0.3), (-1.5, 0.9, 0.12)])
-    sump(p, (-1.4, 1.2, 0.1), r=0.3)
+        jar(p, (1.3 * math.cos(a), 1.3 * math.sin(a), 0.34), r=0.14, h=0.3)
+    sump(p, (1.2, 0.0, 0.1), r=0.3)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -694,41 +722,50 @@ def g_h07a_sacred_peyote():
         beam("brace", p["palm"], (-1.4, s * 1.0 + 0.2, 0.35), (-1.0, s * 0.4 + 0.2, 1.3), thick=0.1)
 
 
+def storm_rod(p):
+    """Mastro para-raios grosso e alto sobre a chaminé, com o acento elétrico ciano e branco no topo (glow)."""
+    box("rod", p["iron_dk"], (0, 0, 4.1), (0.2, 0.2, 0.9), bevel=0.0)
+    for s in (-1, 1):
+        beam("rod_fork", p["iron_dk"], (0, 0, 4.7), (0, s * 0.3, 5.0), thick=0.12)
+    kit.begin_part("anim_glow", unique=True)
+    cyl("bolt_cyan", mat("bolt_cyan", 0x2EE0FF, emit=3.0), (0, 0, 4.9), 0.28, 0.3, sides=6, top_radius=0.1, bevel=0.0)
+    cyl("bolt_white", mat("bolt_white", 0xEFFFFF, emit=3.0), (0, 0, 5.1), 0.12, 0.1, sides=6, bevel=0.0)
+    kit.end_part()
+
+
+def storm_stack(p):
+    """Chaminé de alívio central com cintas de bronze em rampa, flare e a chama grande ao lado do mastro."""
+    ramp = (mat("bronze_dk", 0x5A3E1E), mat("bronze_md", 0x9A7438), mat("bronze_lt", 0xC9A45C))
+    kit.chimney(p["sand"], p["canvas_dk"], p["iron_dk"], (0, 0, 0.7), 3.2, radius=0.4)
+    for z, m in zip((1.6, 2.4, 3.2), ramp):
+        ring("stack_band", m, (0, 0, z), 0.4, 0.16, thick=0.07, sides=8)
+    cyl("stack_flare_dk", p["iron_dk"], (0, 0, 3.78), 0.58, 0.12, sides=8, top_radius=0.5, bevel=0.0)
+    cyl("stack_flare", ramp[1], (0, 0, 3.9), 0.5, 0.15, sides=8, top_radius=0.62, bevel=0.0)
+    cyl("stack_flare_lt", ramp[2], (0, 0, 4.05), 0.62, 0.06, sides=8, bevel=0.0)
+    kit.flame(p["flame"], p["flame"], (0.3, 0.0, 4.1), 0.55)
+    kit.begin_part("anim_glow", unique=True)
+    cyl("stack_hot", p["flame"], (0, 0, 3.0), 0.43, 0.08, sides=8, bevel=0.0)
+    kit.end_part()
+
+
 def g_n03a_temple_of_storm():
-    """Cabeça de poço primordial: coletor enterrado, desvio de trilho e UMA chaminé de alívio altíssima com o alarme."""
+    """Templo da tempestade: embasamento de três degraus, peristilo de oito colunas soltas sob um arquitrave em anel, chaminé central de bronze e mastro para-raios."""
     p = pal()
     pad(p)
-    box("manifold", p["sand_dk"], (-0.1, 0, 0.1), (3.0, 3.0, 0.4), bevel=0.06, taper=0.92, taper_y=0.92)
-    cyl("throat", p["sand"], (0.1, 0, 0.5), 0.75, 0.55, sides=10, bevel=0.0)
-    cyl("throat_dark", p["pitch"], (0.1, 0, 1.03), 0.5, 0.03, sides=10, bevel=0.0)
-    # Volante de fechamento sobre a garganta e a haste.
-    box("spindle", p["iron_dk"], (0.1, 0, 1.0), (0.1, 0.1, 0.35), bevel=0.0)
-    valve_wheel(p, (0.1, 0, 1.38), r=0.6, flat=True)
-    # Dutos cruzados com flanges de lona, afundando na lama nas pontas, e volantes verticais.
-    for s in (-1, 1):
-        beam("pipe", p["iron"], (0.1, s * 0.7, 0.85), (0.1, s * 1.45, 0.85), thick=0.2)
-        beam("pipe_drop", p["iron"], (0.1, s * 1.45, 0.85), (0.1, s * 1.45, 0.2), thick=0.2)
-        box("flange", p["canvas"], (0.1, s * 1.1, 0.72), (0.3, 0.1, 0.3), bevel=0.0)
-        valve_wheel(p, (0.5, s * 1.1, 1.0), r=0.26)
-        beam("valve_stem", p["iron_dk"], (0.1, s * 1.1, 0.95), (0.5, s * 1.1, 1.0), thick=0.05)
-    beam("feed", p["iron"], (-0.6, 0, 0.7), (-0.2, 0, 0.7), thick=0.2)
-    # Chaminé de alívio, altíssima, com guias e a chama de alarme no topo.
-    kit.chimney(p["sand"], p["canvas_dk"], p["iron_dk"], (-1.1, -0.8, 0.5), 3.7, radius=0.38)
-    kit.flame(p["flame"], p["flame"], (-1.1, -0.8, 4.25), 0.34)
-    for a in (0.2, 1.5):
-        beam("guy", p["iron"], (-1.1, -0.8, 3.1), (-1.1 + 1.3 * math.cos(a), -0.8 + 1.3 * math.sin(a), 0.15), thick=0.035)
-    # Desvio de trilho com um vagão-tanque deitado na frente.
-    for x in (1.35, 1.8):
-        beam("rail", p["iron_dk"], (x, -1.7, 0.16), (x, 1.7, 0.16), thick=0.07)
+    for i, (s, tone) in enumerate(((3.2, "sand_dk"), (2.8, "sand"), (2.4, "sand_lt"))):
+        box("step", p[tone], (0, 0, 0.1 + i * 0.2), (s, s, 0.2), bevel=0.04)
     for i in range(8):
-        box("sleeper", p["palm_dk"], (1.58, -1.5 + i * 0.43, 0.1), (0.7, 0.14, 0.06), bevel=0.0)
-    cyl("tank_car", p["iron"], (1.58, -1.0, 0.55), 0.38, 1.4, sides=10, bevel=0.0, rot=("X", math.radians(-90)))
-    for off in (0.25, 1.1):
-        cyl("tank_gasket", p["canvas"], (1.58, -1.0 + off, 0.55), 0.42, 0.08, sides=10, bevel=0.0, rot=("X", math.radians(-90)))
-    for y in (-1.45, -0.45):
-        box("tank_cradle", p["palm_dk"], (1.58, y, 0.2), (0.5, 0.12, 0.3), bevel=0.0)
-    for a in (0.0, 1.6):
-        cyl("seep", p["pitch"], (-0.2 + 0.9 * math.cos(a + 3.5), 0.9 * math.sin(a + 3.5) + 0.9, 0.5), 0.3, 0.02, sides=9, bevel=0.0)
+        a = i * math.tau / 8 + math.pi / 8
+        x, y = 1.15 * math.cos(a), 1.15 * math.sin(a)
+        cyl("column", p["sand_lt"], (x, y, 0.7), 0.24, 1.7, sides=8, top_radius=0.2, bevel=0.0)
+        box("column_cap", p["iron_dk"], (x, y, 2.4), (0.55, 0.55, 0.12), bevel=0.0, rot_z=a)
+    for i in range(8):
+        a0, a1 = i * math.tau / 8 + math.pi / 8, (i + 1) * math.tau / 8 + math.pi / 8
+        p0, p1 = (1.15 * math.cos(a0), 1.15 * math.sin(a0)), (1.15 * math.cos(a1), 1.15 * math.sin(a1))
+        beam("architrave", p["iron_dk"], (*p0, 2.58), (*p1, 2.58), thick=0.34)
+        beam("architrave_lt", p["sand_lt"], (*p0, 2.8), (*p1, 2.8), thick=0.22)
+    storm_stack(p)
+    storm_rod(p)
 
 
 BUILDINGS = {

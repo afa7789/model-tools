@@ -487,6 +487,100 @@ def h06I_infostealers_place():
 # ---------------------------------------------------------------------------------------------------------
 
 
+def tusk_ramp():
+    """Rampa nobre da raça (osso de presa polido): dk no pé, md corpo, lt luz, hi brilho quase branco."""
+    return {
+        "dk": mat("tusk_dk", 0xA89A74),
+        "md": mat("tusk_md", 0xD9CBA5),
+        "lt": mat("tusk_lt", 0xF0E6C8),
+        "hi": mat("tusk_hi", 0xFFFDF0, emit=1.0),
+    }
+
+
+def tusk(x, side, z, h):
+    """Presa gigante no plano yz, abrindo para fora e fechando a ponta para dentro (lira); side = -1 ou 1."""
+    t = tusk_ramp()
+    k = 1.3
+    pts = [(x, side * 0.28 * k, z), (x, side * 0.8 * k, z + h * 0.35), (x, side * 0.98 * k, z + h * 0.7), (x, side * 0.62 * k, z + h)]
+    beam("tusk_dk", t["dk"], pts[0], pts[1], thick=0.3)
+    beam("tusk", t["md"], pts[1], pts[2], thick=0.23)
+    beam("tusk_lt", t["lt"], pts[2], pts[3], thick=0.16)
+    kit.spike(t["hi"], pts[3], height=0.4, radius=0.11, lean=(0.0, -side * 0.15))
+
+
+def totem_crown(p, x, z, h=1.5):
+    """Coroa dos totens lendários: colar de sucata e duas presas em lira em volta do vazio da gema."""
+    cyl("crown_collar", p["scrap_dk"], (x, 0, z - 0.1), 0.5, 0.2, sides=8, top_radius=0.4, bevel=0.0)
+    cyl("crown_collar_lt", p["scrap"], (x, 0, z + 0.1), 0.4, 0.08, sides=8, bevel=0.0)
+    for side in (-1, 1):
+        tusk(x, side, z + 0.15, h)
+
+
+def ramp_mats(name, ramp):
+    """Quatro materiais (dk, md, lt, hi) de uma rampa de cor de efeito; hi brilha."""
+    return [mat(f"{name}_{k}", c, emit=3.0 if k == "hi" else 1.0) for k, c in zip(("dk", "md", "lt", "hi"), ramp, strict=True)]
+
+
+def ramp_gem(pos, name, ramp, r, kind="gem", part=True):
+    """Brilho do totem em rampa escura -> clara -> quase branca (nó anim_glow se part): gem = facetada, orb = esfera, blades = leque de lâminas."""
+    dk, md, lt, hi = ramp_mats(name, ramp)
+    x, y, z = pos
+    if part:
+        kit.begin_part("anim_glow", unique=True)
+    if kind == "orb":
+        cyl("orb_lo", dk, (x, y, z), 0.0, r * 0.5, sides=8, top_radius=r, bevel=0.0)
+        cyl("orb_mid", md, (x, y, z + r * 0.5), r, r * 0.7, sides=8, bevel=0.0)
+        dome("orb_cap", lt, (x, y, z + r * 1.2), r, squash=0.75, sides=8)
+        box("orb_glint", hi, (x + r * 0.4, y - r * 0.4, z + r * 1.6), (r * 0.3, r * 0.3, r * 0.3), bevel=0.0, rot_z=math.pi / 4)
+    elif kind == "blades":
+        for i in range(5):
+            a = i * math.tau / 5
+            c, s = math.cos(a), math.sin(a)
+            bx, by = x + c * r * 0.5, y + s * r * 0.5
+            cyl("blade_dk", dk, (bx, by, z), r * 0.5, r * 1.2, sides=5, top_radius=r * 0.38, bevel=0.0)
+            kit.spike(md, (bx, by, z + r * 1.2), height=r * 1.6, radius=r * 0.38, lean=(c * r * 0.35, s * r * 0.35))
+            kit.spike(hi, (bx + c * r * 0.2, by + s * r * 0.2, z + r * 2.1), height=r * 0.9, radius=r * 0.16, lean=(c * r * 0.2, s * r * 0.2))
+    else:
+        cyl("gem_lo", dk, (x, y, z), 0.0, r * 1.0, sides=6, top_radius=r, bevel=0.0)
+        cyl("gem_md", md, (x, y, z + r), r, r * 0.8, sides=6, top_radius=r * 0.9, bevel=0.0)
+        cyl("gem_lt", lt, (x, y, z + r * 1.8), r * 0.9, r * 0.9, sides=6, top_radius=r * 0.45, bevel=0.0)
+        cyl("gem_hi", hi, (x, y, z + r * 2.7), r * 0.45, r * 0.9, sides=6, top_radius=0.0, bevel=0.0)
+    if part:
+        kit.end_part()
+
+
+def totem_pad(p, pool=None):
+    """Chão dos totens: só a lama, sem poça nem resto carbonizado (volumes escuros ilegíveis na borda); pool é ignorado."""
+    box("pad", p["mud"], (0, 0, 0), (3.5, 3.5, 0.1), bevel=0.03)
+
+
+def totem_base(p, accent):
+    """Massa comum dos quatro totens: pedestal de 3 degraus, tambor octogonal, mastro grosso centrado, lira de presas e pontos de brilho na cor da forma.
+    Devolve o z do colar da coroa."""
+    cyl("step_lo", p["scrap_dk"], (0, 0, 0.1), 1.65, 0.22, sides=8, top_radius=1.5, bevel=0.0)
+    cyl("step_mid", p["scrap"], (0, 0, 0.32), 1.4, 0.2, sides=8, top_radius=1.25, bevel=0.0)
+    cyl("step_hi", p["scrap_dk"], (0, 0, 0.52), 1.15, 0.18, sides=8, top_radius=1.0, bevel=0.0)
+    cyl("pot_drum", p["timber_dk"], (0, 0, 0.7), 0.95, 0.75, sides=8, top_radius=0.85, bevel=0.0)
+    ring("pot_drum_band", p["cord"], (0, 0, 0.9), 0.93, 0.07, thick=0.025, sides=8)
+    ring("pot_drum_band", p["tar"], (0, 0, 1.3), 0.87, 0.07, thick=0.025, sides=8)
+    cyl("drum_skin", p["hide_lt"], (0, 0, 1.45), 0.85, 0.06, sides=8, bevel=0.0)
+    pipe_stack(p, (0, 0, 1.5), 1.7, r=0.3)
+    totem_crown(p, 0.0, 3.2, 1.4)
+    dots = mat(f"totem_dot_{accent:06x}", accent, emit=3.0)
+    for i in range(4):
+        a = i * math.tau / 4 + math.pi / 4
+        box("base_dot", dots, (math.cos(a) * 1.22, math.sin(a) * 1.22, 0.5), (0.16, 0.16, 0.1), bevel=0.0, rot_z=a)
+    return 3.2
+
+
+def totem_fire(p, pos, core_hex, outer_hex, size=0.3):
+    """Fogueira de base com a chama na cor do totem (vira o nó anim_flame1 no h07Y/h07Z)."""
+    x, y, z = pos
+    cyl("pit_stones", p["scrap_dk"], (x, y, z), 0.3, 0.14, sides=8, top_radius=0.27, bevel=0.0)
+    cyl("pit_ember", mat(f"totem_ember_{outer_hex:06x}", outer_hex, emit=3.0), (x, y, z + 0.14), 0.24, 0.03, sides=8, bevel=0.0)
+    kit.flame(mat(f"totem_core_{core_hex:06x}", core_hex, emit=4.0), mat(f"totem_flame_{outer_hex:06x}", outer_hex, emit=3.5), (x, y, z + 0.15), size)
+
+
 def h02R_ceremonial_totem():
     """Mastro de tubos de perfuração amarrados, coroado por braseiro, com caveiras, fitas e troféus de máquina."""
     p = pal()
@@ -515,125 +609,40 @@ def h02R_ceremonial_totem():
 
 
 def h02O_legendary_totem():
-    """O 'não esculpido': mastro de tubo nu com três soquetes vazios e as três máscaras esperando em ganchos."""
+    """O 'não esculpido': a massa comum dos totens (pedestal, tambor, mastro grosso, lira) com a gema âmbar de núcleo branco à espera."""
     p = pal()
-    pad(p, rem=(-1.4, 1.35), pool=(1.4, -1.3))
-    box("totem_foot", p["scrap_dk"], (-0.3, 0, 0.1), (1.1, 1.1, 0.3), bevel=0.04, taper=0.7, taper_y=0.7)
-    pipe_stack(p, (-0.3, 0, 0.4), 2.4, r=0.13)
-    # Três braços tortos de alturas diferentes, cada um com um soquete (taça) vazio na ponta.
-    for a, z, ln in ((90.0, 2.2, 0.85), (210.0, 2.55, 0.95), (330.0, 2.0, 0.8)):
-        r = math.radians(a)
-        tip = (-0.3 + math.cos(r) * ln, math.sin(r) * ln, z + 0.35)
-        beam("socket_arm", p["timber_dk"], (-0.3, 0, z), tip, thick=0.08)
-        cyl("socket", p["scrap_dk"], (tip[0], tip[1], tip[2] - 0.05), 0.17, 0.2, sides=8, top_radius=0.24, bevel=0.0)
-        cyl("socket_void", p["oil"], (tip[0], tip[1], tip[2] + 0.13), 0.19, 0.02, sides=8, bevel=0.0)
-    # Cabides de ofertas na frente: caldeirão, tambor e caveira, à espera.
-    for s in (-1, 1):
-        box("rack_post", p["timber_dk"], (0.9, s * 0.95, 0.1), (0.08, 0.08, 1.5), bevel=0.0)
-    beam("rack_bar", p["timber"], (0.9, -0.95, 1.5), (0.9, 0.95, 1.5), thick=0.07)
-    for y, kind in ((-0.6, "cauldron"), (0.0, "skull"), (0.6, "drum")):
-        beam("hook_cord", p["cord"], (0.9, y, 1.5), (0.9, y, 1.15), thick=0.025)
-        if kind == "skull":
-            skull(p, (1.0, y, 0.95), 1.4)
-        elif kind == "drum":
-            war_drum(p, (0.9, y, 0.72), 0.2, 0.2)
-        else:
-            cauldron(p, (0.9, y, 0.5), r=0.2, flame=False, legs=False)
-    beam("brace", p["timber"], (-0.3, 0, 1.2), (-1.4, -0.9, 0.1), thick=0.06)
-    beam("brace", p["timber"], (-0.3, 0, 1.2), (-1.3, 0.8, 0.1), thick=0.06)
-    fire_pit(p, (0.4, -1.3, 0.1), r=0.25, size=0.16)
+    totem_pad(p, (1.4, -1.3))
+    totem_base(p, 0xFF8A2A)
+    ramp_gem((0, 0, 3.75), "totem_amber", (0xC2540E, 0xFF8A2A, 0xFFC060, 0xFFFFFF), 0.36)
 
 
 def h07X_stasis_totem():
-    """Válvula virada sirene: tambor e casca de corno sobre uma bobina de pressão, torta, com o piloto aceso na boca."""
+    """Totem da pressão: a massa comum com a gema ciano-gelo saturada (rampa azul -> ciano -> branco) e cristais azuis no lugar do fogo."""
     p = pal()
-    pad(p, rem=(-1.4, -1.4), pool=(1.35, 1.3))
-    spokes(p, (0.0, 0.0), n=7, reach=1.65)
-    cyl("siren_drum", p["timber_dk"], (-0.2, 0, 0.1), 0.85, 0.55, sides=10, top_radius=0.7, bevel=0.0)
-    cyl("siren_skin", p["hide_lt"], (-0.2, 0, 0.65), 0.7, 0.05, sides=10, bevel=0.0)
-    ring("siren_band", p["cord"], (-0.2, 0, 0.3), 0.8, 0.06, thick=0.02, sides=10)
-    spiral(p, "rust_dk", (-0.2, 0), 0.5, 0.7, 1.45, turns=3, thick=0.1)
-    cyl("siren_neck", p["scrap_dk"], (-0.2, 0, 0.7), 0.2, 0.9, sides=8, bevel=0.0)
-    cyl("horn", p["rust"], (-0.25, 0, 1.4), 0.2, 1.6, sides=10, top_radius=0.62, bevel=0.0, rot=("Y", math.radians(18)))
-    cyl("horn_mouth", p["oil"], (0.2, 0, 2.93), 0.5, 0.05, sides=10, bevel=0.0, rot=("Y", math.radians(18)))
-    cyl("horn_rim", p["rust_dk"], (0.19, 0, 2.9), 0.66, 0.05, sides=10, top_radius=0.62, bevel=0.0, rot=("Y", math.radians(18)))
-    cyl("small_shell", p["scrap_dk"], (-0.5, -0.5, 0.75), 0.18, 0.7, sides=8, top_radius=0.34, bevel=0.0, rot=("Y", math.radians(-30)))
-    # Válvula de descarga com o piloto aceso, e abas de pele pesadas penduradas.
-    cyl("valve", p["scrap_dk"], (0.95, -0.7, 0.1), 0.14, 0.5, sides=8, bevel=0.0)
-    cyl("valve_wheel", p["rust"], (0.95, -0.7, 0.62), 0.22, 0.04, sides=8, bevel=0.0)
-    fire(p, (1.05, -0.7, 0.72), 0.2)
-    for y in (-0.35, 0.0, 0.35):
-        beam("flap_cord", p["cord"], (0.5, y, 2.95), (0.5, y, 2.6), thick=0.025)
-        box("flap", p["hide_dk"], (0.5, y, 2.3), (0.04, 0.2, 0.3), bevel=0.0)
-    for i in range(12):
-        a = i * math.tau / 12
-        beam("steam_ring", p["smoke"], (math.cos(a) * 1.25, math.sin(a) * 1.25, 0.12), (math.cos(a + math.tau / 12) * 1.25, math.sin(a + math.tau / 12) * 1.25, 0.12), thick=0.07)
-    drum(p, (-1.3, 0.9, 0.1))
+    totem_pad(p, (1.35, 1.3))
+    totem_base(p, 0x2FB8FF)
+    ice = (0x1B4E9A, 0x2FB8FF, 0x9CF0FF, 0xFFFFFF)
+    ramp_gem((0, 0, 3.62), "totem_ice", ice, 0.44)
+    for k, (x, y) in enumerate(((1.2, 0.0), (1.0, 0.45), (1.0, -0.45))):
+        ramp_gem((x, y, 0.7), "totem_ice", ice, 0.14 + 0.03 * (k == 0), part=False)
 
 
 def h07Y_healing_totem():
-    """Poste de panela: base de tambor, caldeirão costurado fervendo, vapor medicinal e canos que pingam óleo."""
+    """Totem da cura: a massa comum com a esfera verde em rampa, fogo e pontos da base verdes."""
     p = pal()
-    pad(p, rem=(-1.4, 1.35), pool=(1.3, -1.2))
-    spokes(p, (0.0, 0.0), n=6, reach=1.6, phase=0.5)
-    cyl("pot_drum", p["timber_dk"], (-0.2, 0, 0.1), 0.85, 0.7, sides=10, top_radius=0.78, bevel=0.0)
-    ring("pot_drum_band", p["cord"], (-0.2, 0, 0.3), 0.82, 0.06, thick=0.02, sides=10)
-    ring("pot_drum_band", p["tar"], (-0.2, 0, 0.62), 0.78, 0.06, thick=0.02, sides=10)
-    cauldron(p, (-0.2, 0, 0.8), r=0.95, flame=False, legs=False)
-    smoke(p, (-0.5, 0.3, 1.8), 0.9, drift=(-0.1, 0.1), r=0.16)
-    # Fogo vivo na frente, ligado por cano ao fundo da panela.
-    fire_pit(p, (1.1, 0.0, 0.1), r=0.35, size=0.34)
-    kit.pipe_run(p["rust_dk"], p["scrap_dk"], [(0.95, 0, 0.35), (0.55, 0, 0.55), (0.45, 0, 0.85)], radius=0.07)
-    # Canos de gotejo com contas de óleo, e o trapo costurado espalhando o vapor.
-    for y in (-0.9, 0.9):
-        kit.pipe_run(p["scrap_dk"], p["rust_dk"], [(-0.6, y * 0.5, 1.2), (-0.7, y, 1.0), (-0.7, y, 0.5)], radius=0.06)
-        for k in range(2):
-            cyl("oil_bead", p["oil"], (-0.7, y, 0.38 - k * 0.14 + 0.02), 0.04, 0.07, sides=6, bevel=0.0)
-    box("rag_pole", p["timber_dk"], (-1.2, 0.9, 0.1), (0.07, 0.07, 1.9), bevel=0.0)
-    slab("rag", p["hide_lt"], [(-1.2, 0.9, 1.95), (-0.7, 0.55, 2.0), (-0.65, 0.45, 1.55), (-1.2, 0.85, 1.4)], thick=0.03)
-    drum(p, (1.4, -1.2, 0.1))
+    totem_pad(p, (1.3, -1.2))
+    totem_base(p, 0x44E04A)
+    ramp_gem((0, 0, 3.7), "totem_green", (0x1E8F2E, 0x44E04A, 0xA4FF8A, 0xF0FFE0), 0.5, kind="orb")
+    totem_fire(p, (1.15, 0.0, 0.7), 0xCFFF8A, 0x3CD84A, 0.34)
 
 
 def h07Z_endurance_totem():
-    """Poste de fole: fole de couro gigante sobre fogo de chão alimentando a rede de canos enterrados."""
+    """Totem da resistência: a massa comum com o leque vermelho-laranja de brasa de fole, fogo e pontos da base vermelho-laranja."""
     p = pal()
-    pad(p, rem=(-1.4, 1.35), pool=(1.3, -1.4))
-    spokes(p, (0.0, 0.0), n=7, reach=1.65, phase=0.1)
-    box("post_foot", p["scrap_dk"], (-0.45, 0, 0.1), (0.8, 0.8, 0.25), bevel=0.04, taper=0.7, taper_y=0.7)
-    pipe_stack(p, (-0.45, 0, 0.35), 1.7, r=0.13)
-    # Fole inclinado para o fogo: duas tábuas em cunha articuladas no poste, pregas de couro e a alavanca no alto.
-    h, far = -0.35, 1.0
-    def bx(t):
-        return h + (far - h) * t
-
-    for sg in (-1, 1):
-        for k in range(3):
-            t0, t1 = k / 3, (k + 1) / 3
-            tm = (t0 + t1) / 2
-            tone = p["hide_lt" if k % 2 == 0 else "hide"]
-
-            def edge(t, bulge=0.0, sg=sg):
-                return (bx(t), sg * (0.45 + 0.1 * t + bulge), 2.1 - 0.6 * t), (bx(t), sg * (0.45 + 0.1 * t + bulge), 1.85 - 1.0 * t)
-
-            (a0, a1), (m0, m1), (c0, c1) = edge(t0), edge(tm, 0.22), edge(t1)
-            slab("bellows_pleat", tone, [a0, a1, m1, m0], thick=0.04, toward=(0, sg, 0))
-            slab("bellows_pleat", tone, [m0, m1, c1, c0], thick=0.04, toward=(0, sg, 0))
-    slab("bellows_up", p["hide_dk"], [(h, -0.45, 2.1), (h, 0.45, 2.1), (far, 0.55, 1.5), (far, -0.55, 1.5)], thick=0.09)
-    slab("bellows_dn", p["timber_dk"], [(h, -0.45, 1.85), (h, 0.45, 1.85), (far, 0.55, 0.85), (far, -0.55, 0.85)], thick=0.09, toward=(0, 0, -1))
-    for t in (0.35, 0.65):
-        beam("bellows_cord", p["cord"], (h + (far - h) * t, -0.58, 2.0 - 1.0 * t), (h + (far - h) * t, 0.58, 2.0 - 1.0 * t), thick=0.04)
-    beam("lever", p["timber_dk"], (0.2, 0.0, 1.9), (-0.9, 0.0, 2.9), thick=0.07)
-    dome("lever_weight", p["hide_dk"], (-0.9, 0.0, 2.75), 0.2, squash=1.2, sides=7)
-    cyl("nozzle", p["scrap_dk"], (far + 0.1, 0, 0.5), 0.12, 0.4, sides=8, top_radius=0.2, bevel=0.0)
-    fire_pit(p, (far + 0.1, 0, 0.1), r=0.36, size=0.38)
-    # Odre de óleo murchando, alimentando o fogo; tambor de guerra e fitas esticadas.
-    beam("skin_arm", p["timber_dk"], (-0.45, 0.2, 1.9), (-0.45, 1.0, 1.7), thick=0.06)
-    dome("oil_skin", p["hide"], (-0.45, 1.0, 1.1), 0.3, squash=2.0, sides=8)
-    beam("skin_drip", p["oil"], (-0.45, 1.0, 1.1), (0.5, 0.5, 0.35), thick=0.025)
-    war_drum(p, (0.4, -1.1, 0.1), 0.3, 0.4)
-    for sx, sy in ((-1.5, -1.3), (-1.6, 1.0)):
-        kit.spike(p["timber_dk"], (sx, sy, 0.1), height=0.35, radius=0.06)
-        beam("ribbon_taut", p["hide_lt"], (-0.45, 0, 2.0), (sx, sy, 0.4), thick=0.05)
+    totem_pad(p, (1.3, -1.4))
+    totem_base(p, 0xFF5A1E)
+    ramp_gem((0, 0, 3.7), "totem_red", (0xB02A12, 0xFF5A1E, 0xFFA860, 0xFFF0D0), 0.4, kind="blades")
+    totem_fire(p, (1.15, 0.0, 0.7), 0xFFB070, 0xFF4A1E, 0.34)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -840,34 +849,53 @@ def h05E_trappers_hut():
     drum(p, (-1.5, 1.55, 0.1))
 
 
+def snare_hoop(knot, radius, tilt=0.15, thick=0.24):
+    """Laço de osso polido em GOTA, no plano yz, afinando embaixo em ponta no nó do mastro (knot); a corda grossa cai reta do nó para o poço."""
+    t = tusk_ramp()
+    cx, cy, cz = knot[0], knot[1], knot[2] + radius
+    n = 12
+    c, s = math.cos(tilt), math.sin(tilt)
+    pts = []
+    for i in range(n):
+        th = math.tau * i / n
+        w = ((1 - math.cos(th)) / 2) ** 0.6
+        u, v = radius * 0.85 * math.sin(th) * w, -radius * math.cos(th)
+        pts.append((cx, cy + u * c - v * s, cz + u * s + v * c))
+    for i in range(n):
+        up = (pts[i][2] + pts[(i + 1) % n][2]) / 2 - cz
+        tone = t["dk"] if up < -radius * 0.3 else t["lt"] if up > radius * 0.3 else t["md"]
+        beam("hoop", tone, pts[i], pts[(i + 1) % n], thick=thick)
+    rope = mat("snare_cord", 0xD2C29A)
+    box("snare_knot", rope, (knot[0], knot[1], knot[2] - 0.12), (0.34, 0.34, 0.3), bevel=0.0, rot_z=math.pi / 4)
+    beam("snare_rope", rope, (knot[0], knot[1], knot[2] - 0.1), (knot[0] + 0.45, knot[1], 0.7), thick=0.24)
+    box("hoop_glint", t["hi"], (cx + 0.14, cy - radius * 0.25, cz + radius * 0.97), (0.14, 0.14, 0.14), bevel=0.0, rot_z=math.pi / 4)
+
+
 def h06D_forest_trappers_hole():
-    """O covil é a boca de um poço velho tomado pelo mato: silhueta de fosso, teto de casca e rede, fogo de piche baixo."""
+    """O covil é a boca grande, aberta e escura de um poço velho tomado pelo mato, com poucas estacas grossas de osso claro apontando para dentro; atrás, o mastro maciço com troféus de crânio e o laço de osso em gota."""
     p = pal()
-    pad(p, rem=(1.2, 1.4), pool=(1.35, -1.3))
-    cyl("pit_rim", p["char"], (0, 0, 0.1), 1.62, 0.4, sides=10, top_radius=1.4, bevel=0.0)
-    cyl("pit_rim_cap", p["scrap_dk"], (0, 0, 0.5), 1.38, 0.05, sides=10, bevel=0.0)
-    cyl("pit_mouth", p["oil"], (0, 0, 0.53), 1.1, 0.03, sides=10, bevel=0.0)
+    totem_pad(p, (1.35, 1.3))
+    cyl("pit_rim", p["char"], (0, 0, 0.1), 1.62, 0.4, sides=10, top_radius=1.45, bevel=0.0)
+    cyl("pit_rim_cap", p["scrap_dk"], (0, 0, 0.5), 1.45, 0.05, sides=10, bevel=0.0)
+    cyl("pit_mouth", p["oil"], (0, 0, 0.53), 1.38, 0.03, sides=10, bevel=0.0)
     for a in (0.2, 1.4, 2.5, 3.9, 5.2):
-        box("rim_stone", p["scrap_dk"], (math.cos(a) * 1.5, math.sin(a) * 1.5, 0.1), (0.4, 0.35, 0.6), bevel=0.03, taper=0.7, taper_y=0.8, rot_z=a)
-    # Teto de casca e mato inclinado só sobre a metade do fundo.
-    for x, y, hh in ((-1.55, -1.15, 1.9), (-1.55, 1.15, 1.9), (-0.7, -1.2, 1.5), (-0.7, 1.2, 1.5)):
-        box("roof_post", p["timber_dk"], (x, y, 0.1), (0.1, 0.1, hh), bevel=0.0)
-    for i, y0 in enumerate((-1.3, -0.45, 0.4)):
-        slab("bark", p["timber_dk" if i % 2 == 0 else "timber"], [(-1.7, y0, 2.0), (-1.7, y0 + 0.9, 2.0), (-0.5, y0 + 0.9, 1.6), (-0.5, y0, 1.6)], thick=0.07)
-    for i, (x, y) in enumerate(((-1.4, -0.6), (-1.1, 0.5), (-0.9, -0.3))):
-        box("brush", p["brush"], (x, y, 1.85 - 0.12 * i), (0.5, 0.45, 0.18), bevel=0.03, rot_z=0.6 * i)
-    # Rede secando no quadro da frente, fogo de piche na boca do poço, iscas penduradas.
-    for y in (-1.2, 1.2):
-        box("net_post", p["timber_dk"], (1.0, y, 0.1), (0.09, 0.09, 1.9), bevel=0.0)
-    net(p, (1.0, -1.2, 2.0), (1.0, 1.2, 2.0), drop=0.8, cells=6)
-    fire_pit(p, (0.7, 0.2, 0.53), r=0.32, size=0.34)
-    pts = cord_line(p, (-0.7, -1.2, 1.4), (-0.7, 1.2, 1.4), hang=0.1, n=4)
-    for i in (1, 3):
-        cyl("carcass", p["hide_dk"], (pts[i][0], pts[i][1], pts[i][2] - 0.5), 0.13, 0.4, sides=6, top_radius=0.2, bevel=0.0)
-        for s in (-1, 1):
-            kit.spike(p["bone"], (pts[i][0], pts[i][1] + s * 0.14, pts[i][2] - 0.2), height=-0.2, radius=0.03, lean=(0, s * 0.1))
-    beam("old_pipe", p["rust"], (0.3, -0.7, 0.5), (0.55, -0.9, 2.1), thick=0.14)
-    skull(p, (1.2, 0.0, 1.0), 1.4)
+        box("rim_stone", p["scrap_dk"], (math.cos(a) * 1.55, math.sin(a) * 1.55, 0.1), (0.4, 0.35, 0.6), bevel=0.03, taper=0.7, taper_y=0.8, rot_z=a)
+    # Cinco estacas grossas de osso claro na borda, abertas na frente, inclinadas para dentro do poço.
+    bone = tusk_ramp()["md"]
+    for a in (100, 150, 205, 255, 305):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        kit.spike(bone, (c * 1.5, s * 1.5, 0.45), height=1.0, radius=0.22, lean=(-c * 0.4, -s * 0.4))
+    # Mastro maciço atrás do covil, com base de pedra e crânios grandes de troféu.
+    box("mast_base", p["scrap_dk"], (-1.1, 0, 0.1), (1.0, 1.0, 0.35), bevel=0.04, taper=0.8, taper_y=0.8)
+    pipe_stack(p, (-1.1, 0, 0.45), 2.75, r=0.3)
+    skull(p, (-0.72, 0.0, 1.2), 2.4)
+    skull(p, (-0.7, 0.0, 2.1), 2.0)
+    snare_hoop((-1.1, 0, 3.2), 0.85)
+    fire_pit(p, (1.4, -1.05, 0.1), r=0.22, size=0.2)
+    amber = mat("trapper_glow", 0xFFB030, emit=3.0)
+    kit.begin_part("anim_glow", unique=True)
+    box("hoop_glow", amber, (-1.1, 0, 3.05), (0.26, 0.26, 0.26), bevel=0.0, rot_z=0.5)
+    kit.end_part()
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -981,36 +1009,57 @@ def h02I_orcish_siege_factory():
     cyl("barrel_end", p["rust_dk"], (0.6, 0.9, 0.1), 0.15, 0.03, sides=8, bevel=0.0)
 
 
+def serpent_path():
+    """Eixo da serpente: a cauda sai pelo chão, três voltas em espiral que fecham e sobem, e o pescoço erguido."""
+    pts = [(1.7, -1.1, 0.5), (1.55, -0.45, 0.62)]
+    for i in range(37):
+        t = i / 36
+        a = -0.15 + t * math.tau * 3.0
+        r = 1.3 - 0.85 * t
+        pts.append((-0.1 + math.cos(a) * r, math.sin(a) * r, 0.75 + 1.75 * t))
+    pts += [(-0.2, 0.25, 3.05), (-0.45, 0.1, 3.6), (-0.3, 0.0, 4.1), (0.15, 0.0, 4.4)]
+    return pts
+
+
+def serpent_head(p, pos, k=1.35):
+    """Cabeça de naja entalhada, grande: capelo largo e chato deitado para trás (lê de cima), focinho em cunha
+    para +x, boca aberta com presas e brasa."""
+    hx, hy, hz = pos
+    hood = box("hood", p["scrap"], (0, 0, 0), (0.18, 1.5 * k, 1.5 * k), bevel=0.04, taper=1.0, taper_y=0.5)
+    hood.rotation_euler = (0.0, 0.75, 0.0)
+    hood.location = (hx - 0.95 * k, hy, hz - 1.0 * k)
+    for y in (-0.42 * k, 0.42 * k):
+        mark = box("hood_mark", p["rust"], (0, 0, 0), (0.06, 0.34 * k, 0.75 * k), bevel=0.0)
+        mark.rotation_euler = (0.0, 0.75, 0.0)
+        mark.location = (hx - 0.72 * k, hy + y, hz - 0.72 * k)
+    box("head", p["scrap"], (hx + 0.2 * k, hy, hz + 0.02), (1.05 * k, 0.66 * k, 0.34 * k), bevel=0.03, taper=0.7, taper_y=0.85)
+    box("jaw_low", p["scrap_dk"], (hx + 0.2 * k, hy, hz - 0.44 * k), (0.9 * k, 0.56 * k, 0.18 * k), bevel=0.03, taper=0.75, taper_y=0.9)
+    box("head_back", p["scrap"], (hx - 0.2 * k, hy, hz - 0.44 * k), (0.3 * k, 0.56 * k, 0.5 * k), bevel=0.02)
+    for y in (-0.2 * k, 0.2 * k):
+        kit.spike(p["bone"], (hx + 0.62 * k, hy + y, hz + 0.04), height=-0.36 * k, radius=0.08 * k)
+        box("eye", p["ember"], (hx + 0.25 * k, hy + y * 1.5, hz + 0.34 * k), (0.3 * k, 0.14 * k, 0.08), bevel=0.0)
+    box("mouth_fire", p["ember"], (hx + 0.35 * k, hy, hz - 0.27 * k), (0.5 * k, 0.4 * k, 0.26 * k), bevel=0.0)
+    fire(p, (hx + 0.78 * k, hy, hz - 0.27 * k), 0.36)
+
+
 def h02N_serpent_rock():
-    """Rocha de óleo coroada por cano de poço derretido e torcido em boca de zigue-zague, cuspindo piche em chamas."""
+    """Serpente de pedra entalhada, enrolada em espiral de três voltas sobre uma rocha facetada, de capelo aberto e cabeça erguida cuspindo piche em chamas."""
     p = pal()
     pad(p, rem=(-1.4, -1.35), pool=(1.4, 1.2))
-    box("rock_base", p["char"], (-0.3, 0, 0.1), (2.1, 1.9, 0.6), bevel=0.06, taper=0.7, taper_y=0.7, rot_z=0.3)
-    box("rock_mid", p["scrap_dk"], (-0.35, 0.1, 0.65), (1.2, 1.1, 0.5), bevel=0.06, taper=0.7, taper_y=0.7, rot_z=-0.4)
-    for x, y, rz in ((0.9, -0.8, 0.6), (0.8, 0.95, 1.1), (-1.15, 0.9, 0.2), (-1.2, -0.9, 0.9)):
-        box("rock_chunk", p["char"], (x, y, 0.1), (0.5, 0.45, 0.45), bevel=0.04, taper=0.6, taper_y=0.6, rot_z=rz)
-    # O cano: zigue-zague grosso e alto (a silhueta), de tubo derretido; a cabeça de boca aberta aponta para +x.
-    zz = [(-0.3 + 0.57 * 0.95 * sgn, 0.82 * 0.95 * sgn + 0.1, 1.0 + 0.55 * i) for i, sgn in enumerate((-1, 1, -1, 1, -1))]
-    for i, (u, v) in enumerate(itertools.pairwise(zz)):
-        tube(p["rust" if i % 2 == 0 else "rust_dk"], u, v, 0.2)
-        cyl("pipe_knee", p["scrap_dk"], (v[0], v[1], v[2] - 0.2), 0.27, 0.4, sides=8, bevel=0.0)
-    hx, hy, hz = zz[-1]
-    box("head", p["rust"], (hx + 0.35, hy, hz + 0.05), (0.95, 0.62, 0.3), bevel=0.03, taper=0.75, taper_y=0.9)
-    box("jaw_low", p["rust_dk"], (hx + 0.45, hy, hz - 0.3), (0.8, 0.52, 0.2), bevel=0.03, taper=0.7, taper_y=0.9)
-    box("head_back", p["rust"], (hx - 0.1, hy, hz - 0.3), (0.32, 0.5, 0.6), bevel=0.02)
-    for y in (-0.18, 0.0, 0.18):
-        kit.spike(p["bone"], (hx + 1.0, hy + y, hz + 0.05), height=-0.3, radius=0.05)
-        kit.spike(p["bone"], (hx + 1.05, hy + y, hz - 0.3), height=0.3, radius=0.05)
-    box("mouth_fire", p["ember"], (hx + 0.9, hy, hz - 0.28), (0.22, 0.34, 0.26), bevel=0.0)
-    fire(p, (hx + 1.0, hy, hz - 0.28), 0.3)
-    # Bolas de piche em chamas já caídas na lama e as válvulas de alívio na base.
-    for x, y, s in ((1.3, 0.5, 0.26), (1.0, -0.55, 0.22), (1.55, -0.1, 0.18)):
-        dome("tar_clod", p["tar"], (x, y, 0.1), 0.22, squash=0.7, sides=7)
-        fire(p, (x, y, 0.28), s)
-    for y in (-1.0, 1.0):
-        cyl("burst_valve", p["scrap_dk"], (0.5, y, 0.1), 0.12, 0.35, sides=8, bevel=0.0)
-        cyl("valve_wheel", p["rust"], (0.5, y, 0.45), 0.2, 0.04, sides=8, bevel=0.0)
-    barrel_stack(p, (-1.3, -0.4, 0.1))
+    cyl("rock_base", p["char"], (-0.1, 0, 0.1), 1.7, 0.45, sides=7, top_radius=1.45, bevel=0.05, rot=("Z", 0.3))
+    cyl("rock_mid", p["char"], (-0.1, 0.0, 0.5), 0.95, 2.0, sides=6, top_radius=0.3, bevel=0.05, rot=("Z", -0.4))
+    pts = serpent_path()
+    n = len(pts) - 1
+    for i, (u, v) in enumerate(itertools.pairwise(pts)):
+        r = min(0.36, 0.12 + 0.12 * i) - 0.1 * i / n
+        tone = "rust" if i % 4 == 3 else "scrap"
+        tube(p[tone], u, v, r)
+        tube(p[tone], tuple(Vector(u).lerp(Vector(v), 0.6)), tuple(Vector(v) + (Vector(v) - Vector(u)) * 0.35), r)
+    serpent_head(p, pts[-1])
+    # Bolas de piche em chamas já caídas na lama.
+    for x, y, sz in ((1.45, 0.95, 0.24), (0.9, -1.45, 0.2)):
+        dome("tar_clod", p["tar"], (x, y, 0.1), 0.2, squash=0.7, sides=7)
+        fire(p, (x, y, 0.26), sz)
 
 
 BUILDINGS = {

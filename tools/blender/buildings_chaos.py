@@ -368,76 +368,83 @@ def ampoule_rack(p, pos, n=3):
         ampoule(p, (x, y + (i - (n - 1) / 2) * 0.26, z + 0.12))
 
 
-def h01m_eraser_l1():
-    """Apagador I: prensa de estampar quadrada e baixa sob uma chaminé curta; a silhueta é um bloco com cotoco."""
-    p = pal()
+def brass_cap(center, r, h):
+    """Capuz de latão sobre chaminé/coluna: saia de sombra, corpo, topo claro e um brilho na quina."""
+    b = brass_ramp()
+    x, y, z = center
+    cyl("brass_cap_dk", b["dk"], (x, y, z), r * 1.15, h * 0.3, sides=6, bevel=0.0)
+    cyl("brass_cap", b["md"], (x, y, z + h * 0.3), r * 1.1, h * 0.4, sides=6, top_radius=r * 0.8, bevel=0.0)
+    cyl("brass_cap_lt", b["lt"], (x, y, z + h * 0.7), r * 0.8, h * 0.3, sides=6, bevel=0.0)
+    box("glint", b["hi"], (x + r * 0.5, y - r * 0.5, z + h * 0.6), (0.07, 0.07, 0.07), bevel=0.0, rot_z=math.pi / 4)
+
+
+def eraser_trunk(p):
+    """Tronco escalonado comum à cadeia Eraser (topo em z=2.05): dois degraus de ferro escuro e a placa de descarga na frente."""
     pad(p, (3.0, 3.0))
-    box("block", p["iron"], (-0.1, 0, 0.1), (2.4, 2.4, 1.0), bevel=0.05, taper=0.95, taper_y=0.95)
-    box("block_top", p["iron_lt"], (-0.1, 0, 1.1), (2.3, 2.3, 0.1), bevel=0.02)
-    rivet_row(p, -0.9, 0.9, 1.07, 0.9, 5)
-    press_head(p, (0.0, 0, 1.2), w=1.2)
-    box("press_frame", p["iron_dk"], (-0.5, 0, 1.2), (0.3, 1.6, 0.9), bevel=0.02)
-    kit.chimney(p["iron_lt"], p["iron_dk"], p["iron_dk"], (-0.7, -0.8, 1.2), 1.0, radius=0.2)
-    smoke_puff(p, (-0.7, -0.8, 2.25), 0.18)
-    # Fenda da ampola (duto de entrada) na frente e a saída da descarga.
-    box("slot", p["tar"], (1.1, 0.55, 0.45), (0.05, 0.7, 0.4), bevel=0.0)
-    ampoule(p, (1.2, 0.4, 0.5))
-    ampoule(p, (1.2, 0.7, 0.5))
-    pipe(p, (-0.1, -1.2, 0.6), (-0.1, -1.6, 0.6), r=0.07)
-    pipe(p, (1.1, -0.5, 0.35), (1.55, -0.5, 0.35), r=0.07)
-    valve_cross(p, (1.3, -1.1, 0.1), 1.0)
+    box("tier_1", p["iron"], (-0.1, 0, 0.1), (2.4, 2.4, 0.95), bevel=0.05, taper=0.95, taper_y=0.95)
+    box("tier_1_top", p["iron_lt"], (-0.1, 0, 1.05), (2.5, 2.5, 0.1), bevel=0.02)
+    box("tier_2", p["iron"], (-0.1, 0, 1.15), (1.8, 1.8, 0.8), bevel=0.04, taper=0.92, taper_y=0.92)
+    box("tier_2_top", p["iron_lt"], (-0.1, 0, 1.95), (1.9, 1.9, 0.1), bevel=0.02)
+    box("slot", p["tar"], (1.1, 0.0, 0.45), (0.05, 1.0, 0.5), bevel=0.0)
+    beam("discharge", p["iron_lt"], (1.1, -0.9, 0.4), (1.6, -0.9, 0.4), thick=0.2)
     drum(p, (-0.8, 1.35, 0.1))
 
 
+def ember_core(c, w, tiers=3):
+    """Núcleo de brasa em pirâmide de degraus: vermelho-escuro, laranja e amarelo (um único nó anim_glow)."""
+    x, y, z = c
+    cols = (mat("ember_red", 0x9A1608, emit=1.8), mat("ember_orange", 0xFF5A14, emit=3.0), mat("ember_yellow", 0xFFD23C, emit=3.0))
+    kit.begin_part("anim_glow", unique=True)
+    for i in range(tiers):
+        box("ember_tier", cols[i], (x, y, z + i * 0.14), (w * (1 - 0.3 * i), w * (1 - 0.3 * i), 0.16), bevel=0.0)
+    kit.end_part()
+
+
+def h01m_eraser_l1():
+    """Apagador I: o tronco escalonado com brasa em degraus no topo, quatro postes grossos e capuzes de bronze (baixo, ~3,6)."""
+    p = dark_pal()
+    eraser_trunk(p)
+    ember_core((-0.1, 0, 2.05), 1.1)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("post", p["iron_dk"], (-0.1 + sx * 0.7, sy * 0.7, 2.05), (0.3, 0.3, 1.2), bevel=0.0)
+            brass_cap((-0.1 + sx * 0.7, sy * 0.7, 3.25), 0.2, 0.35)
+
+
 def h01w_eraser_l2():
-    """Apagador II: a prensa se parte em duas colunas com a viga entre elas, um garfo, não um andar a mais."""
-    p = pal()
-    pad(p, (3.0, 3.0))
-    box("foot", p["iron_dk"], (0, 0, 0.1), (2.6, 2.6, 0.3), bevel=0.04)
+    """Apagador II: o mesmo tronco com o portal de prensa em cima (duas colunas grossas e travessa de bronze), a língua de brasa saindo do portal (~4,4)."""
+    p = dark_pal()
+    eraser_trunk(p)
     for s in (-1, 1):
-        box("column", p["iron"], (-0.2, s * 0.9, 0.4), (0.7, 0.6, 2.7), bevel=0.04, taper=0.85, taper_y=0.85)
-        box("column_cap", p["iron_lt"], (-0.2, s * 0.9, 3.1), (0.85, 0.75, 0.12), bevel=0.02)
-        rivet_row(p, s * 0.9 - 0.2, s * 0.9 + 0.2, 0.2, 1.2, 3)
-    box("beam", p["iron_lt"], (-0.2, 0, 3.22), (0.8, 2.6, 0.35), bevel=0.04)
-    press_head(p, (0.0, 0, 2.0), w=0.9, drop=0.9)
-    cyl("press_rod_up", p["iron_dk"], (0.0, 0, 2.4), 0.1, 0.82, sides=8, bevel=0.0)
-    ampoule_rack(p, (0.45, -0.9, 0.7))
-    ampoule_rack(p, (0.45, 0.9, 1.6))
-    plate(p, (0.17, 0.9, 2.35), 0.4, 0.3, tone="iron_lt", lines=2)
-    box("plate_II", p["ivory"], (0.22, 0.9, 2.45), (0.02, 0.07, 0.14), bevel=0.0)
-    box("plate_II", p["ivory"], (0.22, 0.99, 2.45), (0.02, 0.07, 0.14), bevel=0.0)
-    valve_cross(p, (-0.2, 0, 3.55), 0.9)
-    pipe(p, (-0.5, -0.9, 0.5), (-1.2, -1.2, 0.3), r=0.07)
-    drum(p, (1.1, 1.1, 0.1))
+        box("column", p["iron_dk"], (-0.1, s * 0.75, 2.05), (0.6, 0.5, 1.6), bevel=0.03)
+        brass_cap((-0.1, s * 0.75, 3.65), 0.3, 0.3)
+    box("beam", p["iron_lt"], (-0.1, 0, 3.65), (0.7, 2.0, 0.35), bevel=0.04)
+    press_head(p, (-0.1, 0, 2.75), w=0.8, drop=0.5)
+    cols = (mat("ember_red", 0x9A1608, emit=1.8), mat("ember_orange", 0xFF5A14, emit=3.0), mat("ember_yellow", 0xFFD23C, emit=3.0))
+    kit.begin_part("anim_glow", unique=True)
+    for i, (cx, w, d) in enumerate(((0.3, 0.8, 1.5), (0.35, 0.6, 1.2), (0.4, 0.4, 0.8))):
+        box("ember_tongue", cols[i], (cx, 0, 2.05 + i * 0.12), (d, w, 0.14), bevel=0.0)
+    kit.end_part()
+    brass_cap((-0.1, 0, 4.0), 0.4, 0.5)
 
 
 def h01x_eraser_l3():
-    """Apagador III: coroa de três cabeças de prensa em anel com UM mastro central, o mais alto e fino dos três."""
-    p = pal()
-    pad(p, (3.0, 3.0))
-    cyl("foot", p["iron_dk"], (0, 0, 0.1), 1.35, 0.3, sides=12, bevel=0.0)
-    cyl("drum_base", p["iron"], (0, 0, 0.4), 1.05, 0.8, sides=12, top_radius=0.85, bevel=0.0)
-    arc_band("crown", p["iron_lt"], (0, 0, 2.2), 0.9, 1.15, 0.22, segs=12, axis="z")
-    for i in range(3):
-        a = math.radians(i * 120 + 20)
-        x, y = math.cos(a) * 1.02, math.sin(a) * 1.02
-        beam("crown_leg", p["iron_dk"], (x * 0.7, y * 0.7, 1.2), (x, y, 2.2), thick=0.14)
-        # Cabeça de prensa sobre o anel, com o pistão descendo e a matriz de sangue virada para fora.
-        box("head", p["iron_lt"], (x, y, 2.42), (0.6, 0.6, 0.5), bevel=0.03, rot_z=a)
-        cyl("head_rod", p["iron_dk"], (x, y, 1.9), 0.07, 0.35, sides=6, bevel=0.0)
-        box("head_die", p["blood"], (x + math.cos(a) * 0.31, y + math.sin(a) * 0.31, 2.5), (0.05, 0.4, 0.2), bevel=0.0, rot_z=a)
-    cyl("mast", p["iron_lt"], (0, 0, 1.2), 0.14, 3.0, sides=8, top_radius=0.09, bevel=0.0)
-    for i in range(3):
-        a = math.radians(i * 120 + 80)
-        beam("mast_stay", p["iron_dk"], (0, 0, 3.4), (math.cos(a) * 1.1, math.sin(a) * 1.1, 2.3), thick=0.05)
-    # Sino de execução num braço e o estandarte com a cruz-de-válvula no fim da linha.
-    beam("bell_arm", p["iron_dk"], (0, 0, 3.3), (0.6, 0, 3.3), thick=0.07)
-    cyl("exec_bell", p["brass_old"], (0.6, 0, 2.95), 0.1, 0.32, sides=8, top_radius=0.28, bevel=0.0)
-    box("banner", p["soot"], (-0.12, 0, 3.55), (0.04, 0.5, 0.7), bevel=0.0)
-    valve_cross(p, (0, 0, 4.2), 0.5)
-    pipe(p, (0.9, 0, 0.5), (1.3, 0, 0.3), r=0.07)
-    drum(p, (1.15, 0.9, 0.1))
-    drum(p, (1.15, -0.9, 0.1))
+    """Apagador III: o mesmo tronco sob um tambor mais largo, quatro pilares de bronze presos ao tambor, anel e capuzes de latão, núcleo de brasa grande (~5,2)."""
+    p = dark_pal()
+    b = brass_ramp()
+    eraser_trunk(p)
+    cyl("drum_wide", p["iron"], (-0.1, 0, 2.05), 1.4, 0.6, sides=12, top_radius=1.25, bevel=0.0)
+    arc_band("drum_band_dk", b["dk"], (-0.1, 0, 2.25), 1.3, 1.42, 0.1, segs=12, axis="z")
+    arc_band("drum_band", b["md"], (-0.1, 0, 2.35), 1.28, 1.4, 0.1, segs=12, axis="z")
+    ember_core((-0.1, 0, 2.65), 1.7)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("pillar", p["iron_dk"], (-0.1 + sx * 0.85, sy * 0.85, 2.65), (0.36, 0.36, 1.9), bevel=0.0)
+            brass_cap((-0.1 + sx * 0.85, sy * 0.85, 4.55), 0.3, 0.65)
+    arc_band("crown_dk", b["dk"], (-0.1, 0, 4.1), 0.9, 1.3, 0.14, segs=12, axis="z")
+    arc_band("crown", b["md"], (-0.1, 0, 4.24), 0.9, 1.3, 0.16, segs=12, axis="z")
+    arc_band("crown_lt", b["lt"], (-0.1, 0, 4.4), 0.95, 1.25, 0.08, segs=12, axis="z")
+    box("glint", b["hi"], (0.7, -0.7, 4.5), (0.1, 0.1, 0.1), bevel=0.0, rot_z=math.pi / 4)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -621,43 +628,96 @@ def mask(p, pos, weeping):
         box("mask_smile", p["blood"], (x + 0.04, y, z - 0.08), (0.02, 0.26, 0.06), bevel=0.0)
 
 
-def h06o_serenity():
-    """O jardim da corte: casa de telhado alto atrás de muro ortogonal, portão-catraca com duas máscaras e pátio de provas."""
+def dark_pal():
+    """Paleta Chaos mais escura (fuligem e ferro) para os lendários; acento saturado fica por conta do glow."""
     p = pal()
-    pad(p)
-    # Muro baixo em volta, com o vão do portão na face +x.
-    box("wall_back", p["iron"], (-1.68, 0, 0.1), (0.14, 3.4, 0.55), bevel=0.02)
+    p["iron"] = mat("tartarean_iron_dk2", 0x5A524B)
+    p["iron_lt"] = mat("iron_light_dk2", 0x726960)
+    p["iron_dk"] = mat("iron_dark_dk2", 0x2A2522)
+    p["soot"] = mat("soot_dk2", 0x3A3330)
+    return p
+
+
+def spike_row(p, a, b, z, step=0.42):
+    """Fileira de pontas de ferro de a até b (x, y) sobre um muro."""
+    n = max(2, round(math.hypot(b[0] - a[0], b[1] - a[1]) / step))
+    for i in range(n + 1):
+        t = i / n
+        kit.spike(p["iron_dk"], (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z), height=0.32, radius=0.06)
+
+
+def serenity_wall(p):
+    """Muro alto de ferro com pontas, vão do portão na face +x."""
+    box("wall_back", p["iron"], (-1.68, 0, 0.1), (0.14, 3.4, 0.85), bevel=0.02)
+    spike_row(p, (-1.68, -1.68), (-1.68, 1.68), 0.95)
     for s in (-1, 1):
-        box("wall", p["iron"], (0, s * 1.68, 0.1), (3.4, 0.14, 0.55), bevel=0.02)
-        box("wall_front", p["iron"], (1.68, s * 1.05, 0.1), (0.14, 1.3, 0.55), bevel=0.02)
-        box("gate_post", p["iron_dk"], (1.68, s * 0.5, 0.1), (0.2, 0.2, 1.2), bevel=0.02)
-    # Casa de telhado alto: corpo, telhado de duas águas, chaminé e a cruz-de-válvula na cumeeira.
-    box("house", p["iron_lt"], (-0.95, 0, 0.1), (1.5, 2.3, 1.3), bevel=0.04)
-    prism("house_roof", p["soot"], (-0.95, 0, 1.4), (1.8, 2.5, 1.0), ridge=0.5, bevel=0.03)
-    box("house_door", p["tar"], (-0.18, 0, 0.1), (0.06, 0.55, 0.85), bevel=0.0)
+        box("wall", p["iron"], (0, s * 1.68, 0.1), (3.4, 0.14, 0.85), bevel=0.02)
+        spike_row(p, (-1.68, s * 1.68), (1.68, s * 1.68), 0.95)
+        box("wall_front", p["iron"], (1.68, s * 1.05, 0.1), (0.14, 1.3, 0.85), bevel=0.02)
+        spike_row(p, (1.68, s * 0.45), (1.68, s * 1.65), 0.95, step=0.4)
+        box("gate_post", p["iron_dk"], (1.62, s * 0.5, 0.1), (0.2, 0.2, 1.5), bevel=0.02)
+        kit.spike(p["iron_dk"], (1.62, s * 0.5, 1.6), height=0.4, radius=0.1)
+
+
+def serenity_glow(p):
+    """Luz doentia: vermelho-brasa saturado em janelas grandes, na lanterna da agulha e no pátio inteiro (nós anim_glow)."""
+    sick = mat("sick_glow", 0xFF2A14, emit=3.0)
+    kit.begin_part("anim_glow", unique=True)
     for y in (-0.8, 0.8):
-        kit.window(p["iron_dk"], p["glass"], (-0.2, y, 0.65), "x+", w=0.2, h=0.36)
-    valve_cross(p, (-0.95, 0, 2.3), 1.4)
-    # Portão-catraca: poste com braços de volante e as máscaras sorriso e choro na grade.
-    cyl("turnstile_post", p["iron_lt"], (1.68, 0, 0.1), 0.07, 0.8, sides=8, bevel=0.0)
+        kit.window(p["iron_dk"], sick, (-0.15, y, 0.7), "x+", w=0.36, h=0.95)
+    kit.end_part()
+    kit.begin_part("anim_glow", unique=True)
+    for y in (-0.75, 0.0, 0.75):
+        kit.window(p["iron_dk"], sick, (-0.15, y, 1.95), "x+", w=0.32, h=0.95)
+    box("needle_lamp", sick, (-0.9, 0, 4.45), (0.4, 0.4, 0.45), bevel=0.0, rot_z=math.pi / 4)
+    kit.end_part()
+    kit.begin_part("anim_glow", unique=True)
+    box("yard_glow", sick, (0.8, 0.0, 0.1), (1.7, 3.0, 0.04), bevel=0.0)
+    kit.end_part()
+
+
+def serenity_house(p):
+    """Casa alta e sinistra sobre plinto de dois degraus: corpo escuro, telhado ingreme e agulha de ferro com lanterna."""
+    box("plinth_1", p["iron_dk"], (-0.9, 0, 0.1), (1.7, 2.7, 0.2), bevel=0.03)
+    box("plinth_2", p["iron"], (-0.9, 0, 0.3), (1.6, 2.5, 0.2), bevel=0.03)
+    box("house", p["iron"], (-0.9, 0, 0.5), (1.5, 2.3, 2.7), bevel=0.04)
+    box("house_band", p["iron_dk"], (-0.9, 0, 1.75), (1.56, 2.36, 0.14), bevel=0.0)
+    box("house_cornice", p["iron_dk"], (-0.9, 0, 3.12), (1.62, 2.42, 0.12), bevel=0.0)
+    prism("house_roof", p["iron_dk"], (-0.9, 0, 3.24), (1.7, 2.4, 1.3), ridge=0.5, bevel=0.03)
+    cyl("needle_base", p["iron_lt"], (-0.9, 0, 4.4), 0.22, 0.14, sides=4, bevel=0.0, rot=("Z", math.pi / 4))
+    beam("needle", p["iron_dk"], (-0.9, 0, 4.5), (-0.9, 0, 5.1), thick=0.14)
+    kit.spike(p["iron_lt"], (-0.9, 0, 4.9), height=0.28, radius=0.1)
+    box("house_door", p["tar"], (-0.14, 0, 0.5), (0.06, 0.55, 0.85), bevel=0.0)
+    for y in (-1.3, 1.3):
+        box("chimney", p["iron_dk"], (-1.35, y * 0.85, 3.0), (0.3, 0.3, 1.2), bevel=0.0)
+
+
+def serenity_gate(p):
+    """Portão-catraca com as duas máscaras e a placa de anúncio no muro (tudo dentro de x <= 1.75)."""
+    cyl("turnstile_post", p["iron_lt"], (1.55, 0, 0.1), 0.07, 0.8, sides=8, bevel=0.0)
     for ang in (0.0, math.pi / 2):
-        c, s = 0.3 * math.cos(ang), 0.3 * math.sin(ang)
-        beam("turnstile_arm", p["iron_dk"], (1.68 - c, -s, 0.75), (1.68 + c, s, 0.75), thick=0.05)
-    beam("gate_bar", p["iron_dk"], (1.68, -0.5, 1.15), (1.68, 0.5, 1.15), thick=0.07)
-    mask(p, (1.8, -0.5, 1.0), weeping=True)
-    mask(p, (1.8, 0.5, 1.0), weeping=False)
-    # Placa de anúncio "Serenity" com o selo estampado, no muro.
-    plate(p, (1.78, 1.2, 0.55), 0.7, 0.4, tone="ivory", lines=2)
-    box("ad_seal", p["blood"], (1.82, 1.2, 0.7), (0.02, 0.1, 0.1), bevel=0.0)
-    # Pátio de provas: vaso de pressão, dois balanços assimétricos e o ralo.
-    cyl("test_vessel", p["iron"], (0.55, 0.55, 0.1), 0.34, 0.9, sides=10, top_radius=0.28, bevel=0.0)
-    ring("test_band", p["iron_dk"], (0.55, 0.55, 0.5), 0.31, 0.08, sides=10)
-    dome("test_head", p["iron_lt"], (0.55, 0.55, 1.0), 0.28, squash=0.8, sides=10)
-    swing(p, (0.65, -0.7, 0), rope=0.75, seat_shift=0.18)
-    swing(p, (0.15, 1.1, 0), rope=0.5)
-    box("sump", p["tar"], (0.9, -0.05, 0.1), (0.5, 0.5, 0.02), bevel=0.0)
-    for y in (-0.15, -0.05, 0.05):
-        box("sump_grate", p["iron_dk"], (0.9, y, 0.12), (0.5, 0.03, 0.02), bevel=0.0)
+        c, s = 0.2 * math.cos(ang), 0.2 * math.sin(ang)
+        beam("turnstile_arm", p["iron_dk"], (1.55 - c, -s, 0.75), (1.55 + c, s, 0.75), thick=0.05)
+    beam("gate_bar", p["iron_dk"], (1.62, -0.5, 1.2), (1.62, 0.5, 1.2), thick=0.07)
+    mask(p, (1.66, -0.5, 1.0), weeping=True)
+    mask(p, (1.66, 0.5, 1.0), weeping=False)
+    plate(p, (1.7, 1.2, 0.45), 0.7, 0.4, tone="ivory", lines=2)
+    box("ad_seal", p["blood"], (1.73, 1.2, 0.6), (0.02, 0.1, 0.1), bevel=0.0)
+
+
+def h06o_serenity():
+    """O jardim da corte: casa alta de fuligem com janelas e pátio acesos em vermelho-brasa, muro de pontas e agulha com lanterna."""
+    p = dark_pal()
+    pad(p)
+    serenity_wall(p)
+    serenity_house(p)
+    serenity_glow(p)
+    serenity_gate(p)
+    cyl("test_vessel", p["iron"], (0.55, 0.55, 0.14), 0.34, 0.9, sides=10, top_radius=0.28, bevel=0.0)
+    ring("test_band", p["iron_dk"], (0.55, 0.55, 0.55), 0.31, 0.08, sides=10)
+    dome("test_head", p["iron_lt"], (0.55, 0.55, 1.04), 0.28, squash=0.8, sides=10)
+    swing(p, (0.65, -0.7, 0.04), rope=0.75, seat_shift=0.18)
+    swing(p, (0.15, 1.1, 0.04), rope=0.5)
     drum(p, (-0.2, -1.4, 0.1))
 
 
@@ -666,37 +726,61 @@ def h06o_serenity():
 # ---------------------------------------------------------------------------------------------------------
 
 
+def brass_ramp():
+    """Rampa de latão de contrato (a nobreza de Chaos, sem ouro): sombra, corpo, luz e brilho."""
+    return {
+        "dk": mat("brass_shadow", 0x4A361C),
+        "md": mat("bronze_body", 0x8C6C34),
+        "lt": mat("brass_light", 0xBE9A52),
+        "hi": mat("brass_glint", 0xFFEBB8, emit=1.0),
+    }
+
+
+def shrine_dial(p, z):
+    """Mostrador gigante de aro em rampa de latão, ponteiro de sangue e o brilho de brasa no meio."""
+    b = brass_ramp()
+    arc_band("dial_rim_dk", b["dk"], (-1.22, 0, z), 1.0, 1.28, 0.16, segs=16, axis="x")
+    arc_band("dial_rim", b["md"], (-1.1, 0, z), 1.0, 1.28, 0.14, segs=16, axis="x")
+    arc_band("dial_rim_lt", b["lt"], (-0.98, 0, z), 1.0, 1.2, 0.12, segs=16, axis="x")
+    box("dial_glint", b["hi"], (-0.98, -0.55, z + 1.14), (0.1, 0.1, 0.1), bevel=0.0, rot_z=math.pi / 4)
+    cyl("dial_face", p["ivory"], (-1.15, 0, z), 1.0, 0.1, sides=16, bevel=0.0, rot=("Y", math.radians(90)))
+    for i in range(10):
+        a = math.radians(210 - i * 24)
+        box("dial_tick", p["iron_dk"], (-1.0, math.cos(a) * 0.86, z + math.sin(a) * 0.86), (0.04, 0.06, 0.14), bevel=0.0)
+    beam("dial_needle", p["blood"], (-0.96, 0, z), (-0.96, 0.55, z + 0.58), thick=0.07)
+    cyl("dial_hub", p["iron_dk"], (-1.0, 0, z), 0.14, 0.14, sides=8, bevel=0.0, rot=("Y", math.radians(90)))
+
+
+def shrine_hammer(p):
+    """Bigorna de topo largo com chifre e brasa em rampa; martelo de cabo inclinado erguido em posição de golpe sobre ela."""
+    box("anvil_base", p["iron_dk"], (0.8, 0, 0.7), (1.1, 1.0, 0.25), bevel=0.03)
+    box("anvil_waist", p["iron"], (0.8, 0, 0.95), (0.55, 0.6, 0.3), bevel=0.02)
+    box("anvil_top", p["iron_lt"], (0.8, 0, 1.25), (1.5, 0.9, 0.22), bevel=0.03)
+    box("anvil_horn", p["iron_lt"], (0.8, 0.95, 1.27), (0.4, 0.7, 0.18), bevel=0.0, taper=0.4, taper_y=0.4)
+    ember_core((0.8, 0, 1.47), 0.75)
+    box("pivot_block", p["iron_dk"], (-0.4, 0, 0.7), (0.6, 0.8, 0.6), bevel=0.03)
+    beam("hammer_handle", p["iron_dk"], (-0.4, 0, 1.2), (0.75, 0, 2.75), thick=0.26)
+    box("hammer_head", p["iron_lt"], (0.8, 0, 2.6), (0.75, 1.8, 0.65), bevel=0.04)
+    box("hammer_face_a", p["iron_dk"], (0.8, 0.98, 2.6), (0.82, 0.14, 0.7), bevel=0.0)
+    box("hammer_face_b", p["iron_dk"], (0.8, -0.98, 2.6), (0.82, 0.14, 0.7), bevel=0.0)
+
+
 def h01e_shrine_of_destruction():
-    """Altar-medidor: laje de sacrifício diante de um mostrador gigante com agulha e o martelo de prensa suspenso."""
-    p = pal()
+    """Altar-medidor escuro: bigorna com brasa, mostrador gigante de aro de bronze, martelo erguido de cabo inclinado e chifres de ferro no topo."""
+    p = dark_pal()
     pad(p)
     box("slab_foot", p["iron_dk"], (0.55, 0, 0.1), (2.0, 2.6, 0.22), bevel=0.03)
     box("slab", p["iron"], (0.55, 0, 0.3), (1.8, 2.3, 0.4), bevel=0.04, taper=0.9, taper_y=0.9)
-    box("slab_top", p["iron_lt"], (0.55, 0, 0.7), (1.5, 2.0, 0.05), bevel=0.0)
-    box("blood_channel", p["ink"], (0.55, 0, 0.75), (1.3, 0.14, 0.02), bevel=0.0)
-    # Mostrador gigante em quadro de ferro, virado para +x.
-    for y in (-1.35, 1.35):
-        box("dial_post", p["iron_dk"], (-1.1, y, 0.1), (0.3, 0.3, 3.1), bevel=0.03, taper=0.8, taper_y=0.8)
-    arc_band("dial_rim", p["iron_lt"], (-1.1, 0, 2.2), 1.0, 1.25, 0.3, segs=16, axis="x")
-    cyl("dial_face", p["ivory"], (-1.15, 0, 2.2), 1.0, 0.1, sides=16, bevel=0.0, rot=("Y", math.radians(90)))
-    for i in range(10):
-        a = math.radians(210 - i * 24)
-        box("dial_tick", p["iron_dk"], (-1.0, math.cos(a) * 0.86, 2.2 + math.sin(a) * 0.86), (0.04, 0.06, 0.14), bevel=0.0, rot_z=0.0)
-    beam("dial_needle", p["blood"], (-0.98, 0, 2.2), (-0.98, 0.55, 2.78), thick=0.07)
-    cyl("dial_hub", p["iron_dk"], (-1.0, 0, 2.2), 0.14, 0.14, sides=8, bevel=0.0, rot=("Y", math.radians(90)))
-    # Martelo de prensa pendurado no pórtico do mostrador, em cima da laje.
-    beam("gantry", p["iron_dk"], (-1.1, -1.35, 3.1), (0.55, -1.35, 3.1), thick=0.14)
-    beam("gantry", p["iron_dk"], (-1.1, 1.35, 3.1), (0.55, 1.35, 3.1), thick=0.14)
-    beam("gantry_cross", p["iron_dk"], (0.55, -1.35, 3.1), (0.55, 1.35, 3.1), thick=0.16)
-    for dy in (-0.3, 0.3):
-        beam("hammer_chain", p["iron_dk"], (0.55, dy, 3.05), (0.55, dy, 2.2), thick=0.04)
-    box("hammer", p["iron_lt"], (0.55, 0, 1.55), (0.9, 0.8, 0.6), bevel=0.04)
-    box("hammer_face", p["iron_dk"], (0.55, 0, 1.4), (0.7, 0.6, 0.16), bevel=0.0)
-    # Válvula-mestra acorrentada e o tambor de oferenda ligado ao duto do piso.
-    valve_cross(p, (1.3, -0.95, 0.1), 1.3, hand="blood")
-    beam("master_chain", p["iron_dk"], (1.3, -1.05, 0.5), (1.3, -0.85, 0.8), thick=0.04)
-    drum(p, (1.4, 0.9, 0.1))
-    pipe(p, (1.3, 0.8, 0.14), (0.75, 0.0, 0.14), r=0.06)
+    for y in (-1.3, 1.3):
+        box("dial_post", p["iron_dk"], (-1.1, y, 0.1), (0.46, 0.46, 3.9), bevel=0.03, taper=0.8, taper_y=0.8)
+        box("post_cap", p["iron_lt"], (-1.1, y, 4.0), (0.6, 0.6, 0.14), bevel=0.0)
+        kit.spike(p["iron_lt"], (-1.1, y, 4.14), height=0.95, radius=0.17, lean=(0.0, y * 0.12))
+    shrine_dial(p, 2.7)
+    beam("lintel", p["iron_dk"], (-1.1, -1.3, 4.0), (-1.1, 1.3, 4.0), thick=0.26)
+    kit.spike(p["iron_lt"], (-1.1, 0, 4.13), height=1.05, radius=0.15)
+    shrine_hammer(p)
+    valve_cross(p, (1.3, -1.0, 0.1), 1.3, hand="blood")
+    drum(p, (1.4, 0.95, 0.1))
 
 
 # ---------------------------------------------------------------------------------------------------------

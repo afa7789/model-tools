@@ -57,6 +57,7 @@ def pal():
         "glass": mat("glass", 0xA6D0CA),
         "ecru": mat("chalk", 0xEDE8DA),
         "slate": mat("slate", 0x3C4248),
+        "molten": mat("molten_gold", 0xFF8A1E, emit=1.5),
         "flame": mat("pilot_flame", 0xFFE600, emit=3.0),
         "blue": mat("field_blue", 0x66CCFF, emit=3.0),
         "red": mat("field_red", 0xFF4B3A, emit=3.0),
@@ -551,6 +552,20 @@ def h05U_lumber_mill():
     leak(p, 1.0, -0.9, 0.2)
 
 
+def mast_gold(p):
+    """Mastro do holofote: fuste de ferro com cintas de ouro em rampa e plataforma de ouro (clube dos barões)."""
+    g = kit.gold()
+    cyl("mast_shaft", p["iron_dk"], (-0.5, 0.0, 2.5), 0.3, 0.75, sides=6, bevel=0.0)
+    kit.gold_band((-0.5, 0.0, 2.65), 0.3, 0.1, sides=6)
+    kit.gold_band((-0.5, 0.0, 2.95), 0.3, 0.1, sides=6)
+    box("deck_dk", g["dk"], (-0.5, 0.0, 3.2), (1.0, 1.2, 0.06), bevel=0.0)
+    box("deck", g["md"], (-0.5, 0.0, 3.26), (0.95, 1.15, 0.05), bevel=0.0)
+    box("deck_lt", g["lt"], (-0.5, 0.0, 3.31), (0.85, 1.05, 0.03), bevel=0.0)
+    kit.glint((-0.05, -0.55, 3.45), 0.1)
+    roof = kit.gold()
+    box("crest_dk", roof["dk"], (-0.4, 0.0, 2.45), (1.7, 1.7, 0.06), bevel=0.0)
+
+
 def h06Z_protection_center():
     """Clube dos barões: bunker blindado em três degraus de cor (ferro, tijolo, latão) e o holofote gigante no topo."""
     p = pal()
@@ -572,14 +587,17 @@ def h06Z_protection_center():
     kit.horn(p["brass"], (1.3, 1.2, top + 0.1), (1.0, 0.3), length=0.7, radius=0.15)
     box("gallery_glass", p["glass"], (0.91, 0.0, 1.35), (0.05, 1.5, 0.3), bevel=0.0)
     # Holofote gigante: a lente acesa é a única luz.
-    roof_z = 2.6
+    roof_z = 3.3
+    mast_gold(p)
     for s in (-1, 1):
         box("yoke", p["iron_dk"], (-0.5, s * 0.5, roof_z), (0.12, 0.1, 0.55), bevel=0.0)
     a, b = (-0.8, 0.0, roof_z + 0.4), (0.5, 0.0, roof_z + 0.85)
     taper("searchlight", p["iron_lt"], a, b, 0.4, 0.52, 10)
     d = (Vector(b) - Vector(a)).normalized()
     taper("light_rim", p["brass"], tuple(Vector(b) - d * 0.1), tuple(Vector(b) + d * 0.04), 0.6, 0.6, 10)
+    kit.begin_part("anim_glow", unique=True)
     taper("light_lens", p["flame"], tuple(Vector(b) - d * 0.02), tuple(Vector(b) + d * 0.1), 0.5, 0.5, 10)
+    kit.end_part()
     stack(p, (-1.2, 0.9, 1.75), 0.7, 0.14, puffs=2)
     barrel(p, (1.55, -1.5, 0.1))
     barrel(p, (1.55, 1.5, 0.1), tone="iron")
@@ -693,44 +711,43 @@ def crucible_niche(p, x, y, w=1.1, h=0.85):
     tilt(leaf, (x + 0.04, y + w / 2 + 0.1, 0.1), "Z", math.radians(-55))
 
 
+def gold_crown(p, cx, cy, z):
+    """Coroa de ouro de ~1/3 da altura: cinta larga em rampa, 8 dentes grossos e a poça de ouro fundido no meio."""
+    g = kit.gold()
+    cyl("crown_base_dk", g["dk"], (cx, cy, z), 1.05, 0.14, sides=8, bevel=0.0)
+    cyl("crown_base", g["md"], (cx, cy, z + 0.14), 1.0, 0.3, sides=8, bevel=0.0)
+    cyl("crown_base_lt", g["lt"], (cx, cy, z + 0.44), 1.0, 0.1, sides=8, top_radius=0.9, bevel=0.0)
+    for k in range(8):
+        a = k * math.tau / 8 + math.pi / 8
+        x, y = cx + math.cos(a) * 0.82, cy + math.sin(a) * 0.82
+        rot = ("Z", a)
+        cyl("prong_dk", g["dk"], (x, y, z + 0.54), 0.2, 0.3, sides=4, top_radius=0.17, bevel=0.0, rot=rot)
+        cyl("prong", g["md"], (x, y, z + 0.84), 0.17, 0.5, sides=4, top_radius=0.1, bevel=0.0, rot=rot)
+        cyl("prong_lt", g["lt"], (x, y, z + 1.34), 0.1, 0.45, sides=4, top_radius=0.0, bevel=0.0, rot=rot)
+    kit.glint((cx + 0.5, cy - 0.75, z + 0.58), 0.12)
+    kit.begin_part("anim_glow", unique=True)
+    cyl("molten", p["molten"], (cx, cy, z + 0.5), 0.75, 0.18, sides=8, bevel=0.0)
+    cyl("molten_jet", p["molten"], (cx, cy, z + 0.68), 0.32, 0.8, sides=6, top_radius=0.08, bevel=0.0)
+    kit.end_part()
+
+
 def h097_precious_golem_factory():
-    """Torre-forja: a mesma fundição promovida a torre estreita, duas chaminés e a roldana coroada com a corrente."""
+    """Torre-forja: corpo esguio (mais de 2x mais alto que largo), duas chaminés e a coroa de ouro com o metal fundido."""
     p = pal()
     pad(p)
-    plated(p, -0.55, 0.0, 1.9, 2.3, 2.0)
-    box("skirt", p["iron_dk"], (-0.2, 0, 0.1), (2.7, 3.0, 0.4), bevel=0.04, taper=0.94, taper_y=0.96)
-    fx = 0.4
-    crucible_niche(p, fx + 0.1, 0.0, w=1.0, h=0.75)
+    plated(p, -0.55, 0.0, 1.6, 1.6, 3.2)
+    box("skirt", p["iron_dk"], (-0.45, 0, 0.1), (2.5, 2.6, 0.4), bevel=0.04, taper=0.94, taper_y=0.96)
+    for z in (1.4, 2.4):
+        box("tower_band", p["iron_dk"], (-0.55, 0, z), (1.72, 1.72, 0.1), bevel=0.0)
+    crucible_niche(p, 0.35, 0.0, w=1.0, h=0.75)
     for s in (-1, 1):
-        stack(p, (-1.4, s * 0.8, 2.1), 1.1, 0.17, puffs=2)
-    # Cabeçalho: pernas em A, roldana coroada, lança e corrente sobre o cadinho.
-    top = 2.1
-    for s in (-1, 1):
-        beam("frame_leg", p["iron"], (-0.9, s * 0.55, top), (-0.55, s * 0.28, 3.7), thick=0.12)
-        beam("frame_leg", p["iron"], (-0.15, s * 0.55, top), (-0.55, s * 0.28, 3.7), thick=0.12)
-    beam("frame_tie", p["iron_dk"], (-0.9, -0.55, top + 0.8), (-0.15, -0.55, top + 0.8), thick=0.07)
-    gear(p, (-0.55, -0.34, 3.35), "y-", r=0.5, thick=0.1, tone="brass", teeth=8)
-    for i in range(6):
-        a = i * math.tau / 6 + 0.2
-        beam("wheel_spoke", p["soot"], (-0.55, -0.4, 3.35), (-0.55 + math.cos(a) * 0.45, -0.46, 3.35 + math.sin(a) * 0.45), thick=0.04)
-    for i in range(5):
-        a = math.radians(40 + i * 25)
-        beam("crown", p["brass"], (-0.55 + math.cos(a) * 0.45, -0.3, 3.35 + math.sin(a) * 0.45 + 0.02), (-0.55 + math.cos(a) * 0.7, -0.3, 3.35 + math.sin(a) * 0.7 + 0.1), thick=0.06)
-    beam("jib", p["iron"], (-0.55, 0, 3.7), (1.0, 0.0, 3.35), thick=0.13)
-    beam("jib_stay", p["iron_dk"], (-0.2, 0, 2.1), (0.55, 0, 3.5), thick=0.06)
-    disc("jib_pulley", p["brass_dk"], (1.0, -0.08, 3.25), 0.18, 0.1, "y+", 8)
-    for i in range(12):
-        z = 3.15 - i * 0.2
-        box("chain_link", p["soot"], (1.0, 0.0, z), (0.08, 0.14 if i % 2 == 0 else 0.07, 0.15), bevel=0.0)
-    cyl("crucible_bucket", p["brass_dk"], (1.0, 0.0, 0.3), 0.3, 0.4, sides=8, top_radius=0.36, bevel=0.0)
-    ring("bucket_band", p["soot"], (1.0, 0.0, 0.5), 0.34, 0.06, sides=8)
-    taper("shift_bell", p["brass"], (0.3, 0.35, 3.0), (0.3, 0.35, 3.3), 0.18, 0.07, 8)
-    beam("bell_arm", p["iron_dk"], (0.3, 0.35, 3.3), (0.3, 0.0, 3.42), thick=0.05)
-    box("bell_clapper", p["iron_lt"], (0.3, 0.35, 2.94), (0.06, 0.06, 0.08), bevel=0.0)
+        stack(p, (-1.5, s * 1.0, 0.1), 2.7, 0.17, puffs=2)
+    gear(p, (-0.55, -0.84, 2.0), "y-", r=0.5, thick=0.1, tone="brass", teeth=8)
+    gold_crown(p, -0.55, 0.0, 3.4)
     barrel(p, (1.4, -1.25, 0.1))
     leak(p, 1.4, -1.25, 0.24)
     leak(p, 0.85, 0.45, 0.2)
-    rivets(p, (fx + 0.02, -0.85, 1.5), (fx + 0.02, 0.85, 1.5), 7)
+    rivets(p, (0.27, -0.6, 1.5), (0.27, 0.6, 1.5), 7)
 
 
 # ---------------------------------------------------------------------------------------------------------

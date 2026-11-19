@@ -213,32 +213,64 @@ def h04W_ancient_of_war():
     tribute(p, [(1.25, 1.2), (1.45, 0.85)], (1.4, -1.25), h=1.1)
 
 
-def h09Y_ancient_of_annihilation():
-    """Tronco aberto em coroa de galhadas largas em volta de uma ferida circular de resina; anel de estacas."""
-    p = pal()
-    pad(p)
-    cyl("trunk", p["heart"], (-0.2, 0, Z0), 1.05, 1.6, sides=10, top_radius=0.8, bevel=0.02)
-    # Galhadas: cinco hastes abertas para fora e para cima, cada uma com um dente.
-    cx, cz = -0.2, Z0 + 1.5
-    for i, (ang, rise, reach) in enumerate(((0, 2.3, 1.2), (72, 2.7, 1.5), (144, 2.2, 1.6), (216, 2.9, 1.3), (288, 2.5, 1.6))):
+def ivory():
+    """Rampa nobre da Corrupted (sem ouro): cerne branqueado e polido, do escuro ao brilho quase branco."""
+    return {
+        "dk": mat("ivory_wood_dk", 0x7A7360),
+        "md": mat("ivory_wood", 0xB2AA92),
+        "lt": mat("ivory_wood_lt", 0xD6CFB4),
+        "hi": mat("ivory_wood_hi", 0xF6F3E2, emit=1.0),
+    }
+
+
+def antler_crown(p, cx, cz):
+    """Coroa de cinco galhadas de cerne polido (sombra no pé, corpo, luz no dente, brilho na ponta) em volta de um vazio."""
+    iv = ivory()
+    spec = ((0, 2.2, 1.2), (72, 2.6, 1.4), (144, 2.2, 1.45), (216, 2.6, 1.3), (288, 2.4, 1.4))
+    for ang, rise, reach in spec:
         a = math.radians(ang + 20)
         c, s = math.cos(a), math.sin(a)
-        pts = [(cx + c * 0.4, s * 0.4, cz), (cx + c * reach * 0.55, s * reach * 0.55, cz + rise * 0.45), (cx + c * reach, s * reach, cz + rise)]
-        curve("antler", p["bark"], pts, 0.3, 0.1)
-        limb("tine", p["bark_dk"], pts[1], (cx + c * reach * 0.3, s * reach * 0.3, cz + rise * 0.95), 0.1, 0.03, sides=5)
-    # A ferida aberta: aro de cerne, fundo de seiva e disco de resina.
-    cyl("wound_rim", p["heart_dk"], (0.74, 0, Z0 + 0.9), 0.52, 0.12, sides=12, bevel=0.0, rot=("Y", math.radians(90)))
-    cyl("wound_sap", p["sap"], (0.84, 0, Z0 + 0.9), 0.4, 0.05, sides=12, bevel=0.0, rot=("Y", math.radians(90)))
-    cyl("wound_resin", p["resin"], (0.88, 0, Z0 + 0.9), 0.24, 0.05, sides=12, bevel=0.0, rot=("Y", math.radians(90)))
+        pts = [(cx + c * 0.45, s * 0.45, cz), (cx + c * reach * 0.6, s * reach * 0.6, cz + rise * 0.45), (cx + c * reach, s * reach, cz + rise)]
+        curve("antler_dk", iv["dk"], pts[:2], 0.34, 0.24)
+        curve("antler", iv["md"], pts[1:], 0.24, 0.1)
+        mid = (cx + c * reach * 0.3, s * reach * 0.3, cz + rise * 0.95)
+        limb("tine", iv["lt"], pts[1], mid, 0.11, 0.03, sides=5)
+        cyl("tip", iv["hi"], (pts[2][0], pts[2][1], pts[2][2] - 0.02), 0.1, 0.22, sides=5, top_radius=0.0, bevel=0.0)
+        cyl("tip_tine", iv["hi"], (mid[0], mid[1], mid[2] - 0.02), 0.06, 0.15, sides=4, top_radius=0.0, bevel=0.0)
+
+
+def h09Y_ancient_of_annihilation():
+    """Tronco aberto em coroa de galhadas polidas em volta de um coração de resina que pende no vazio; ferida circular e anel de estacas."""
+    p = pal()
+    pad(p)
+    # Pedestal de dois degraus de cerne e o tronco alto.
+    cyl("step_lo", p["heart_dk"], (-0.2, 0, Z0), 1.55, 0.28, sides=10, top_radius=1.4, bevel=0.0)
+    cyl("step_hi", p["heart"], (-0.2, 0, Z0 + 0.28), 1.3, 0.24, sides=10, top_radius=1.15, bevel=0.0)
+    cyl("trunk", p["heart"], (-0.2, 0, Z0 + 0.52), 1.0, 1.5, sides=10, top_radius=0.78, bevel=0.02)
+    cyl("trunk_collar", p["heart_lt"], (-0.2, 0, Z0 + 2.0), 0.85, 0.16, sides=10, top_radius=0.8, bevel=0.0)
+    cx, cz = -0.2, Z0 + 2.1
+    antler_crown(p, cx, cz)
+    # Coração de resina no vazio da coroa: o brilho do prédio.
+    kit.begin_part("anim_glow", unique=True)
+    kit.dome("heart_gem", p["resin"], (cx, 0, cz + 0.95), 0.42, squash=1.3, sides=8)
+    cyl("heart_gem_lo", p["resin"], (cx, 0, cz + 0.55), 0.0, 0.45, sides=8, top_radius=0.42, bevel=0.0)
+    kit.end_part()
+    cyl("gem_seat", p["heart_dk"], (cx, 0, cz + 0.1), 0.28, 0.45, sides=8, top_radius=0.18, bevel=0.0)
+    # A ferida aberta na frente: aro, fundo de seiva e disco de resina.
+    cyl("wound_rim", p["heart_dk"], (0.74, 0, Z0 + 1.0), 0.56, 0.12, sides=12, bevel=0.0, rot=("Y", math.radians(90)))
+    cyl("wound_sap", p["sap"], (0.84, 0, Z0 + 1.0), 0.44, 0.05, sides=12, bevel=0.0, rot=("Y", math.radians(90)))
+    kit.begin_part("anim_glow", unique=True)
+    cyl("wound_resin", p["resin"], (0.88, 0, Z0 + 1.0), 0.28, 0.05, sides=12, bevel=0.0, rot=("Y", math.radians(90)))
+    kit.end_part()
     for i in range(9):  # anel de estacas de raiz, aberto na frente
         a = math.radians(40 + i * 35)
-        x, y = -0.2 + math.cos(a) * 1.6, math.sin(a) * 1.6
-        limb("root_stake", p["bark_dk"], (x, y, Z0), (x * 0.96, y * 0.96 + 0.0, Z0 + 0.45 + 0.15 * (i % 3)), 0.09, 0.015, sides=5)
+        x, y = -0.2 + math.cos(a) * 1.45, math.sin(a) * 1.45
+        limb("root_stake", p["bark_dk"], (x, y, Z0 + 0.1), (x * 0.96, y * 0.96, Z0 + 0.55 + 0.15 * (i % 3)), 0.09, 0.015, sides=5)
     for a in (35, 100, 160, 220, 270, 320):
-        root(p, -0.2 + math.cos(math.radians(a)) * 1.0, math.sin(math.radians(a)) * 1.0, math.radians(a), 0.5, 0.45, r=0.2)
-    vein(p, 0.45, -0.7, Z0 + 1.1, 1.0, facing=math.radians(-40))
-    crust(p, -0.6, 0.6, Z0 + 1.55, 0.2)
-    tribute(p, [(1.4, 1.0), (1.5, 0.65), (1.4, -1.0)], (1.55, -1.45), h=1.2)
+        root(p, -0.2 + math.cos(math.radians(a)) * 1.1, math.sin(math.radians(a)) * 1.1, math.radians(a), 0.4, 0.45, r=0.2)
+    vein(p, 0.45, -0.7, Z0 + 1.3, 1.0, facing=math.radians(-40))
+    crust(p, -0.6, 0.6, Z0 + 2.0, 0.2)
+    tribute(p, [(1.2, 1.0), (1.3, 0.65), (1.2, -1.0)], (1.3, -1.4), h=1.2)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -251,7 +283,7 @@ def n01J_protector():
     p = pal()
     box("pad", p["mud"], (0, 0, 0), (2.7, 2.7, 0.1), bevel=0.03)
     axis = [(-0.2, -0.8, Z0), (-0.2, -0.75, Z0 + 0.9), (-0.2, -0.45, Z0 + 1.8), (-0.15, 0.0, Z0 + 2.5), (-0.1, 0.4, Z0 + 2.95)]
-    curve("trunk", p["heart"], axis, 0.5, 0.32, sides=9)
+    curve("trunk", p["sap"], axis, 0.55, 0.36, sides=9)
     # Nervura espiral enrolada no tronco.
     spiral = []
     for i in range(13):
@@ -262,22 +294,26 @@ def n01J_protector():
         rad = 0.5 - 0.18 * t + 0.03
         ang = t * math.tau * 1.4
         spiral.append((pt.x + math.cos(ang) * rad, pt.y + math.sin(ang) * rad * 0.35, pt.z))
-    curve("spiral_rib", p["bark_dk"], spiral, 0.1, 0.07, sides=5)
+    curve("spiral_rib", p["heart_dk"], spiral, 0.1, 0.07, sides=5)
     # Vagem de pressão: esfera redonda, cinta de seiva e a boca de onde sai o glóbulo.
     px, pz = 0.0, Z0 + 3.45
     kit.begin_part("anim_pod")
     blob("pod", p["heart_lt"], (px, 0.55, pz), 0.68, 0.68, 0.64, sides=10, rings=6)
-    cyl("pod_seam", p["sap"], (px, 0.5, pz), 0.71, 0.08, sides=10, bevel=0.0, rot=("X", math.radians(90)))
-    cyl("pod_mouth", p["heart_dk"], (px + 0.55, 0.55, pz - 0.18), 0.24, 0.2, sides=8, bevel=0.0, rot=("Y", math.radians(90)), top_radius=0.18)
-    cyl("pod_sap", p["sap"], (px + 0.72, 0.55, pz - 0.18), 0.17, 0.04, sides=8, bevel=0.0, rot=("Y", math.radians(90)))
-    blob("globe", p["resin"], (px + 0.72, 0.55, pz - 0.18), 0.1, 0.12, 0.12, sides=6, rings=4)
-    kit.end_part()
+    cyl("pod_mouth", p["heart_dk"], (px + 0.5, 0.55, pz - 0.18), 0.44, 0.24, sides=8, bevel=0.0, rot=("Y", math.radians(90)), top_radius=0.36)
+    cyl("pod_sap", p["resin"], (px + 0.72, 0.55, pz - 0.18), 0.33, 0.05, sides=8, bevel=0.0, rot=("Y", math.radians(90)))
+    blob("globe", p["resin"], (px + 0.78, 0.55, pz - 0.18), 0.16, 0.2, 0.2, sides=6, rings=4)
     vein(p, px + 0.55, 0.2, pz + 0.2, 0.4, facing=math.radians(10))
     crust(p, px - 0.2, 0.3, pz + 0.55, 0.14)
+    kit.end_part()
+    # Dois galhos-garra no meio do tronco: balançam devagar (o prédio é um bicho parado).
+    for k, (y0, y1, zz) in enumerate(((-0.75, -1.55, 1.9), (-0.45, 0.35, 2.1))):
+        kit.begin_part(f"anim_claw{k + 1}")
+        limb("claw_arm", p["heart_dk"], (-0.25, y0, Z0 + zz - 0.5), (0.7, y1 * 0.6 + y0 * 0.4, Z0 + zz + 0.35), 0.32, 0.24)
+        limb("claw_fore", p["heart_dk"], (0.7, y1 * 0.6 + y0 * 0.4, Z0 + zz + 0.35), (1.4, y1, Z0 + zz - 0.35), 0.24, 0.07)
+        kit.end_part()
     # Raízes em gancho, torcidas para um lado só.
     for a, ln, hk in ((20, 0.8, 0.35), (100, 0.6, 0.3), (180, 0.7, 0.25), (250, 0.75, 0.35), (320, 0.7, 0.2)):
-        root(p, -0.2 + math.cos(math.radians(a)) * 0.35, -0.8 + math.sin(math.radians(a)) * 0.35, math.radians(a), ln, 0.5, r=0.2, hook=hk)
-    tribute(p, [(0.7, -0.6)], (0.85, -1.05), h=0.9)
+        root(p, -0.2 + math.cos(math.radians(a)) * 0.35, -0.8 + math.sin(math.radians(a)) * 0.35, math.radians(a), ln * 1.25, 0.6, r=0.36, hook=hk * 1.3)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -336,7 +372,9 @@ def h04T_eye_of_corruption():
             box("rune", green, (c * 1.2, s * 1.2, Z0 + 0.12), (0.06, 0.2, 0.12), bevel=0.0, rot_z=a)
     # Coluna de luz que prende o olho: haste verde, discos flutuantes e três estilhaços de casca em órbita.
     cz = Z0 + 3.25
+    kit.begin_part("anim_glow", unique=True)
     cyl("tether", green, (0, 0, Z0 + 0.7), 0.11, cz - 1.0 - Z0 - 0.7, sides=8, bevel=0.0)
+    kit.end_part()
     for k, (zz, rr) in enumerate(((1.2, 0.5), (1.65, 0.38), (2.05, 0.3))):
         cyl("tether_ring", green_lt if k % 2 else green_dk, (0, 0, Z0 + zz), rr, 0.05, sides=12, bevel=0.0)
     for i in range(3):
@@ -364,9 +402,12 @@ def h04T_eye_of_corruption():
     for ob in set(bpy.data.objects) - before:
         ob.data.transform(tilt)
     kit.end_part()
+    iv = ivory()
     for ang in (0, 90, 180):
         c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
-        curve("claw", p["bark_dk"], [(c * 1.4, s * 1.4, Z0 + 0.5), (c * 1.65, s * 1.65, Z0 + 1.8), (c * 1.35, s * 1.35, cz - 0.3), (c * 1.0, s * 1.0, cz + 0.45)], 0.17, 0.05)
+        curve("claw_dk", iv["dk"], [(c * 1.4, s * 1.4, Z0 + 0.5), (c * 1.65, s * 1.65, Z0 + 1.8)], 0.2, 0.17)
+        curve("claw", iv["md"], [(c * 1.65, s * 1.65, Z0 + 1.8), (c * 1.4, s * 1.4, cz - 0.3), (c * 1.1, s * 1.1, cz + 0.7), (c * 0.55, s * 0.55, cz + 1.3)], 0.17, 0.06)
+        cyl("claw_tip", iv["hi"], (c * 0.55, s * 0.55, cz + 1.28), 0.08, 0.22, sides=5, top_radius=0.0, bevel=0.0)
     crust(p, -1.0, 0.8, Z0 + 0.5, 0.15)
     tribute(p, [(1.2, 1.1), (1.35, 0.75)], (1.3, -1.2), h=1.0)
 

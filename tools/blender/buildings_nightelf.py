@@ -498,6 +498,49 @@ def h07H_obelisk_of_wilderness():
     dead_lantern(p, (-1.0, 0.9, 0.1), post=0.7)
 
 
+def silver_ramp():
+    """Prata lunar em rampa (a raça não usa ouro): dk sombra, md corpo, lt luz, hi brilho quase branco."""
+    return {
+        "dk": mat("lunar_silver_shadow", 0x7C87AA),
+        "md": mat("lunar_silver", 0xC4CCE0),
+        "lt": mat("lunar_silver_light", 0xE6ECF8),
+        "hi": mat("lunar_silver_glint", 0xFFFFFF, emit=1.0),
+    }
+
+
+def silver_cap(center, radius, height, sides=4):
+    """Pirâmide de prata em rampa (topo de obelisco): saia de sombra, corpo, ponta clara e brilho."""
+    g = silver_ramp()
+    x, y, z = center
+    rot = ("Z", math.pi / 4)
+    cyl("silver_cap_dk", g["dk"], (x, y, z), radius * 1.1, height * 0.14, sides=sides, top_radius=radius, bevel=0.0, rot=rot)
+    cyl("silver_cap", g["md"], (x, y, z + height * 0.14), radius, height * 0.5, sides=sides, top_radius=radius * 0.4, bevel=0.0, rot=rot)
+    cyl("silver_cap_lt", g["lt"], (x, y, z + height * 0.64), radius * 0.4, height * 0.36, sides=sides, top_radius=0.0, bevel=0.0, rot=rot)
+    box("silver_glint", g["hi"], (x + radius * 0.3, y - radius * 0.3, z + height * 0.7), (0.08, 0.08, 0.08), bevel=0.0, rot_z=math.pi / 4)
+
+
+def silver_band(center, radius, z, sides=4, h=0.14):
+    """Cinta de prata em rampa em volta de um fuste."""
+    g = silver_ramp()
+    rot = ("Z", math.pi / 4) if sides == 4 else None
+    cyl("silver_band_dk", g["dk"], (center[0], center[1], z - 0.03), radius * 1.02, h * 0.3, sides=sides, bevel=0.0, rot=rot)
+    cyl("silver_band", g["md"], (center[0], center[1], z), radius * 1.06, h, sides=sides, bevel=0.0, rot=rot)
+    cyl("silver_band_lt", g["lt"], (center[0], center[1], z + h), radius * 1.08, h * 0.3, sides=sides, top_radius=radius * 1.02, bevel=0.0, rot=rot)
+
+
+def star_crown(p, center, radius, n=3):
+    """Coroa de estrelas: pontas de prata inclinadas para fora, cada uma com uma pedra fria acesa na ponta."""
+    g = silver_ramp()
+    for k in range(n):
+        a = math.radians(k * 360 / n + 90)
+        dx, dy = math.cos(a), math.sin(a)
+        base = (center[0] + dx * radius, center[1] + dy * radius, center[2])
+        kit.spike(g["md"], base, height=0.8, radius=0.13, lean=(dx * 0.3, dy * 0.3))
+        kit.begin_part("anim_glow", unique=True)
+        box("star_gem", p["glass"], (base[0] + dx * 0.3 - 0.14, base[1] + dy * 0.3 - 0.14, base[2] + 0.66), (0.28, 0.28, 0.28), bevel=0.0, rot_z=a)
+        kit.end_part()
+
+
 def h07I_starfall_obelisk():
     """O dente do poço: a broca-mãe do primeiro derrick, plantada de pé, com lente de vidro frio no topo
     rachado, calha circular de cru ao redor e dentes de aço de tributo."""
@@ -511,25 +554,18 @@ def h07I_starfall_obelisk():
         box("trough_seg", p["concrete_dk"], (1.45 * math.cos(a), 1.45 * math.sin(a), 0.1), (0.46, 0.5, 0.2), bevel=0.02, rot_z=a)
         if i % 7 != 3:
             box("trough_oil", p["oil"], (1.45 * math.cos(a), 1.45 * math.sin(a), 0.22), (0.36, 0.34, 0.04), bevel=0.0, rot_z=a)
-    # Broca tricônica de pé: corpo cônico, coroa de três cones dentados.
-    cyl("bit_foot", p["concrete_dk"], (0, 0, 0.1), 0.95, 0.2, sides=9, bevel=0.0)
-    cyl("bit_body", p["char"], (0, 0, 0.3), 0.8, 1.2, sides=9, top_radius=0.62, bevel=0.0)
-    cyl("bit_collar", p["char_lt"], (0, 0, 1.5), 0.66, 0.18, sides=9, bevel=0.0)
-    for k in range(3):
-        a = math.radians(k * 120 + 30)
-        dx, dy = math.cos(a), math.sin(a)
-        base = (dx * 0.28, dy * 0.28, 1.68)
-        tip = (dx * 0.55, dy * 0.55, 3.1)
-        beam("cone_arm", p["char"], base, tip, thick=0.42)
-        for j in range(4):
-            t = 0.25 + j * 0.2
-            c = Vector(base).lerp(Vector(tip), t)
-            ring("cone_teeth", p["silver_dk"], (c.x, c.y, c.z - 0.05), 0.2, 0.08, thick=0.06, sides=6)
-        kit.spike(p["silver_dk"], tip, height=0.5, radius=0.16, lean=(dx * 0.12, dy * 0.12))
-    # Lente de vidro frio no centro rachado.
-    cyl("lens_seat", p["char_lt"], (0, 0, 2.0), 0.3, 0.5, sides=8, top_radius=0.34, bevel=0.0)
-    dome("lens", p["glass"], (0, 0, 2.5), 0.32, squash=1.1, sides=8)
-    box("crack", p["soot"], (0.02, 0.0, 2.5), (0.04, 0.5, 0.04), bevel=0.0, rot_z=0.6)
+    # Obelisco negro-violeta de 4 faces secas sobre dois degraus de concreto, com 3 bandas largas de prata.
+    obs, obs_lt = mat("obsidian_n", 0x3A3150), mat("obsidian_n_light", 0x54497A)
+    box("plinth_a", p["concrete_dk"], (0, 0, 0.1), (1.7, 1.7, 0.3), bevel=0.0)
+    box("plinth_b", p["concrete"], (0, 0, 0.4), (1.3, 1.3, 0.3), bevel=0.0)
+    rot = ("Z", math.pi / 4)
+    cyl("obelisk", obs, (0, 0, 0.7), 0.62, 3.3, sides=4, top_radius=0.36, bevel=0.0, rot=rot)
+    cyl("obelisk_lt", obs_lt, (0, 0, 3.4), 0.37, 0.6, sides=4, top_radius=0.34, bevel=0.0, rot=rot)
+    for z in (1.2, 2.2, 3.2):
+        silver_band((0, 0), 0.6 - (z - 0.7) * 0.1, z, sides=4, h=0.28)
+    silver_band((0, 0), 0.34, 3.95, sides=4, h=0.1)
+    silver_cap((0, 0, 4.0), 0.3, 0.9)
+    star_crown(p, (0, 0, 3.95), 0.36)
     # Dentes de aço e correntes de tributo em volta do pé, cada um uma bomba parada.
     for k in range(6):
         a = math.radians(k * 60 + 15)
@@ -616,37 +652,50 @@ def h03D_rangers_hall():
     casings(p, (0.6, 1.45, 0.1))
 
 
+def matriarch_crescent(p, c):
+    """Crescente enorme de prata em rampa (três camadas de arco, sombra atrás, luz na frente), girado 45 graus em z
+    para ler como lua vista de cima, com a pedra fria presa no copo."""
+    g = silver_ramp()
+    for dy, tone, th in ((0.1, "dk", 0.55), (0.0, "md", 0.45), (-0.1, "lt", 0.28)):
+        arc("moon_" + tone, g[tone], (c[0], c[1] + dy, c[2]), 0.85, 130.0, 410.0, thick=th, az=90.0, n=10)
+    kit.begin_part("anim_glow", unique=True)
+    box("moon_gem", p["glass"], (c[0] - 0.05, c[1] - 0.15, c[2] - 0.5), (0.3, 0.3, 0.3), bevel=0.0, rot_z=math.pi / 4)
+    kit.end_part()
+
+
+def colonnade(p, cx, half, z0, h):
+    """Colunata alta em volta do salão: colunas hexagonais a cada ~0.55, com vão na porta (face +x, y = 0)."""
+    n = int(2 * half / 0.55)
+    for i in range(n + 1):
+        u = -half + i * 2 * half / n
+        for x, y in ((cx + half, u), (cx - half, u), (cx + u, half), (cx + u, -half)):
+            if x == cx + half and abs(y) < 0.1:
+                continue
+            cyl("hall_column", p["concrete_lt"], (x, y, z0), 0.12, h, sides=6, bevel=0.0)
+
+
 def h03E_amazons_hall():
-    """Toca escavada num monte de rejeito: silhueta baixa e redonda, um só mastro de estandarte."""
+    """Salão do Amazon em terraços: base e degrau com as três rodas roubadas, colunata alta, telhado facetado em
+    dois beirais e o crescente gigante de prata com a pedra fria no copo."""
     p = pal()
     pad(p)
     fog(p, ((1.4, 1.2, 0.8, 0.5), (1.45, -1.2, 0.7, 0.45), (0.0, 1.6, 0.8, 0.3)))
-    dome("heap", p["mud_lt"], (-0.35, 0.0, 0.1), 1.75, squash=0.6, sides=12)
-    dome("heap_cap", p["char_lt"], (-0.55, 0.2, 0.9), 0.95, squash=0.55, sides=9)
-    for x, y, r in ((0.2, 1.3, 0.5), (0.1, -1.4, 0.55), (-1.3, -0.9, 0.5)):
-        dome("tailing", p["char_lt" if r > 0.5 else "mud_lt"], (x, y, 0.1), r, squash=0.6, sides=8)
-    # Sucata do mundo servindo de teto: chapas e tambores saindo do monte.
-    box("scrap_plate", p["rust"], (-0.9, -0.3, 0.95), (0.9, 0.7, 0.07), bevel=0.0, rot_z=0.5)
-    cyl("scrap_drum", p["rust_dk"], (-1.2, 0.8, 0.5), 0.2, 0.55, sides=8, bevel=0.0, rot=("Y", math.radians(70)))
-    # Boca da toca com moldura e escuridão.
-    box("den_mouth", p["soot"], (1.1, 0.0, 0.1), (0.5, 1.0, 0.9), bevel=0.0, taper=0.85, taper_y=0.9)
-    for sy in (-1, 1):
-        box("den_post", p["wood_dk"], (1.38, sy * 0.58, 0.1), (0.14, 0.14, 1.05), bevel=0.0)
-    box("den_lintel", p["wood_dk"], (1.38, 0.0, 1.05), (0.16, 1.4, 0.14), bevel=0.0)
-    # Moldura de troféu: três rodas de válvula roubadas e um arco partido.
-    for sy in (-1, 1):
-        beam("frame_leg", p["wood_dk"], (1.7, sy * 1.15, 0.1), (1.55, sy * 1.0, 1.9), thick=0.1)
-    beam("frame_bar", p["wood_dk"], (1.55, -1.0, 1.85), (1.55, 1.0, 1.85), thick=0.1)
-    for i, y in enumerate((-0.6, 0.0, 0.6)):
-        valve_wheel(p, (1.45, y, 1.35), 0.26 if i != 1 else 0.3, az=90.0, tone="silver_dk")
-    arc("broken_bow", p["wood_lt"], (1.75, 0.0, 0.1), 0.45, 20.0, 110.0, thick=0.05, az=0.0, n=4, taper=False)
-    # Mastro único: capa rasgada com o crescente de prata costurado.
-    beam("banner_pole", p["wood_dk"], (-0.5, 0.2, 0.9), (-0.5, 0.2, 3.9), thick=0.13)
-    slab("banner", p["violet"], [(0.0, 0.0), (0.8, 0.0), (0.55, -0.35), (0.8, -0.8), (0.0, -0.9)], 0.04, center=(-0.5, 0.2, 3.85))
-    crescent(p, (-0.2, 0.17, 3.5), 0.2, thick=0.06, mid=0.0, span=200.0)
-    dead_lantern(p, (1.7, 0.0, 0.1), size=1.0)
-    plaques(p, (1.2, 1.4), count=3, step=-0.3, along="x")
-    casings(p, (1.05, -1.45, 0.1))
+    rot = ("Z", math.pi / 4)
+    box("terrace_a", p["concrete_dk"], (-0.2, 0, 0.1), (3.0, 3.0, 0.5), bevel=0.0)
+    box("terrace_b", p["concrete"], (-0.2, 0, 0.6), (2.5, 2.5, 0.3), bevel=0.0)
+    for i, y in enumerate((-0.9, 0.0, 0.9)):
+        valve_wheel(p, (1.34, y, 0.38), 0.26 if i != 1 else 0.3, az=0.0, tone="silver_dk")
+    box("hall", p["concrete_lt"], (-0.2, 0, 0.9), (2.0, 2.0, 1.8), bevel=0.0)
+    box("hall_door", p["soot"], (0.8, 0.0, 0.9), (0.08, 0.8, 1.2), bevel=0.0)
+    colonnade(p, -0.2, 1.1, 0.9, 1.8)
+    box("entablature", p["silver_dk"], (-0.2, 0, 2.7), (2.6, 2.6, 0.14), bevel=0.0)
+    silver_band((-0.2, 0), 1.85, 2.84, sides=4, h=0.1)
+    cyl("hall_roof", p["violet_dk"], (-0.2, 0, 2.94), 2.05, 0.4, sides=4, top_radius=1.4, bevel=0.0, rot=rot)
+    cyl("hall_roof_2", p["violet"], (-0.2, 0, 3.34), 1.4, 0.2, sides=4, top_radius=1.45, bevel=0.0, rot=rot)
+    cyl("hall_roof_3", p["violet_dk"], (-0.2, 0, 3.54), 1.35, 0.55, sides=4, top_radius=0.35, bevel=0.0, rot=rot)
+    beam("crown_pole", p["wood_dk"], (-0.2, 0.0, 3.9), (-0.2, 0.0, 4.2), thick=0.25)
+    matriarch_crescent(p, (-0.2, 0.0, 4.3))
+    dead_lantern(p, (1.6, 0.0, 0.1), size=1.0)
 
 
 def h07M_house_of_shadows():
