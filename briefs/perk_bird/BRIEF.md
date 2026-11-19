@@ -15,7 +15,7 @@
   Veredito: mudar: só o alforje em couro; óculos cortados
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): pássaro pequeno de asas abertas (a unidade inteira tem ~6 pixels de jogo), com alforje de couro no peito e óculos dourados na cabeça
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): penas cinza-esverdeado (primário), asas e cauda mais escuras (secundário), alforje em couro castanho (terciário; era azul de time); acento = óculos dourados no topo da cabeça
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (hover e fly da família bird): paira com as asas abertas para os lados, bico à frente, cauda em leque para trás
+- Locomoção visível (pernas, rodas, asas): asas abertas batendo; pernas curtas recolhidas

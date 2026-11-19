@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): cabeça em toco cortado: topo chato e largo de madeira clara com um anel, visto de cima; espinhos claros nos ombros de musgo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): casca marrom (primário), musgo verde-oliva nos ombros (secundário), madeira clara creme no topo do toco, nos espinhos e nas garras (terciário, topo claro); raízes escuras nos pés; acento = broto lima vivo na borda do toco e olhos lima
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): papel brute: tronco inclinado, ombros largos, os dois braços longos parados com os punhos de garras pendendo à frente dos joelhos; sem arma
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas de tronco com pés de raiz

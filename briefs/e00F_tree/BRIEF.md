@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): árvore arrancada usada de porrete: tronco grosso deitado no ombro direito, copa verde-clara atrás e acima da cabeça
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pedra quente clara (primário), musgo verde médio nos ombros e na cintura (secundário), tronco marrom (terciário); cabeça de pedra clara com placa de musgo lima no topo; copa da árvore em verde mais claro que o musgo dos ombros; antebraços e coxas em pedra escura
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): papel shoulder: punho direito erguido à frente do ombro segura o pé do tronco; o tronco deita no pedregulho do ombro direito e aponta para trás e para cima, com a copa atrás da cabeça; o braço esquerdo pende com o punho à frente do joelho e balança ao andar; tronco ereto
+- Locomoção visível (pernas, rodas, asas): duas pernas de pedra com pés largos

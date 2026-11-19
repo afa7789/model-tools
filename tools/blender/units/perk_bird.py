@@ -3,7 +3,7 @@
     blender -b --factory-startup -P tools/blender/units/perk_bird.py -- <out.glb>
 
 Scale 103 px per metre off the front/profile panels, ground y=0, head at +z. A round dark-grey bird with a
-blue satchel on the breast, gold goggles, a pointed beak, swept-back wings drooping to feathered trailing
+leather satchel on the breast (was team blue), gold goggles, a pointed beak, swept-back wings drooping to feathered trailing
 edges, a drooping tail fan and tiny legs.
 """
 import pathlib
@@ -13,8 +13,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "body": 0x4B534D, "body_lt": 0x5C665D, "feather": 0x3B403C, "dark": 0x2F3330, "beak": 0x3A3C3A,
-    "blue": 0x2D62D0, "blue_dk": 0x234FAE, "gold": 0xB08A3A, "eye": 0x0E0E0E, "claw": 0x2A2A2A,
+    "body": 0x5A645C, "body_lt": 0x74806E, "feather": 0x444A46, "dark": 0x383C3A, "beak": 0x3A3C3A,
+    "leather": 0xC87A30, "leather_dk": 0x7E4A22, "gold": 0xF2B21C, "eye": 0x241E1A, "claw": 0x3C3632,
 }
 SH, WR, TIP, ROOT = (0.42, 1.05, 0.15), (1.0, 1.1, -0.05), (1.65, 1.0, -0.45), (0.4, 0.7, -0.5)
 FEATHERS = [(1.64, 0.85, -0.7), (1.52, 0.74, -0.88), (1.36, 0.64, -1.02), (1.18, 0.58, -1.12), (0.98, 0.55, -1.1)]
@@ -50,10 +50,10 @@ def head():
 
 
 def satchel():
-    H.box("spine.2", "blue", (0, 0.58, 0.58), (0.46, 0.4, 0.22))
-    H.box("spine.2", "blue_dk", (0, 0.72, 0.6), (0.46, 0.1, 0.24))
+    H.box("spine.2", "leather", (0, 0.56, 0.64), (0.8, 0.5, 0.42))
+    H.box("spine.2", "leather_dk", (0, 0.76, 0.66), (0.84, 0.12, 0.44))
     for s in (-1, 1):
-        H.frustum("spine.2", "blue", (s * 0.3, 1.02, 0.28), (s * 0.2, 0.72, 0.58), (0.05, 0.05), (0.05, 0.05), sides=4)
+        H.frustum("spine.2", "leather", (s * 0.3, 1.02, 0.28), (s * 0.2, 0.72, 0.58), (0.05, 0.05), (0.05, 0.05), sides=4)
 
 
 def tail():

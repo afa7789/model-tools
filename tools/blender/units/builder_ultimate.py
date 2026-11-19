@@ -12,11 +12,11 @@ from mathutils import Vector
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
-    "robe": 0x2B2B38, "robe_dk": 0x1F1F29, "brown": 0x45342A, "green": 0x4E5A48, "pink": 0xC8416E,
-    "teal": 0x4A7A74, "cream": 0xCBBF9E, "belt": 0x7A4A2A, "steel": 0x8E8E92, "staff": 0x4A4548,
-    "glow": 0xF0A830, "horn": 0xC8503C, "eye": 0xFFC030, "glove": 0x1E1E22, "boot": 0x40302A,
-    "void": 0x07070B, "sole": 0x1A1A1C,
+PALETTE = {     # casaco em remendos grandes de dois tons (ameixa-ardósia e areia-cáqui); nada de preto chapado
+    "robe": 0x54475E, "robe_lt": 0x74647E, "robe_dk": 0x3A3244, "patch": 0xB09A64, "patch_dk": 0x8C7848,
+    "belt": 0x7A4A2A, "steel": 0x9A9AA0, "staff": 0x5A4A40,
+    "glow": 0xFFA616, "horn": 0xC8503C, "eye": 0xFFC030, "glove": 0x3E302A, "boot": 0x46342C,
+    "void": 0x24182A, "sole": 0x2C2422,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 1.1, 0.6, 0.2, 0.26
@@ -34,8 +34,8 @@ def hem(p):
 
 def head():
     H.frustum("head", "robe", (0, 2.0, -0.02), (0, 2.34, -0.03), (0.3, 0.3), (0.34, 0.33), sides=8)      # capuz: base larga
-    H.frustum("head", "robe", (0, 2.34, -0.03), (0, 2.62, -0.04), (0.34, 0.33), (0.2, 0.22), sides=8)
-    H.frustum("head", "robe", (0, 2.62, -0.04), (0, 2.74, -0.06), (0.2, 0.22), (0.06, 0.08), sides=8)
+    H.frustum("head", "robe_lt", (0, 2.34, -0.03), (0, 2.62, -0.04), (0.34, 0.33), (0.2, 0.22), sides=8)
+    H.frustum("head", "robe_lt", (0, 2.62, -0.04), (0, 2.74, -0.06), (0.2, 0.22), (0.06, 0.08), sides=8)
     H.chain("head", "robe_dk", [(0, 2.55, -0.2), (0, 2.5, -0.34), (0, 2.4, -0.46)], [(0.1, 0.1), (0.07, 0.08), (0.01, 0.01)])  # ponta atrás
     H.frustum("head", "void", (0, 2.16, 0.18), (0, 2.5, 0.2), (0.2, 0.1), (0.22, 0.1), sides=6)           # rosto vazio
     for s in (-1, 1):
@@ -47,9 +47,10 @@ def head():
 def torso():
     H.frustum("spine", "robe", (0, WAIST - 0.05, 0), (0, 1.85, 0), (0.42, 0.33), (0.5, 0.36), sides=8)
     H.frustum("spine", "robe", (0, 1.85, 0), (0, 2.12, 0), (0.5, 0.36), (0.3, 0.28), sides=8)
-    H.frustum("spine", "green", (0.2, 2.0, 0.0), (0.38, 2.14, 0.0), (0.2, 0.37), (0.2, 0.36), sides=4)    # remendo do ombro
-    H.frustum("spine", "brown", (-0.3, 1.5, 0.3), (-0.3, 1.9, 0.3), (0.12, 0.07), (0.12, 0.07), sides=4)
-    H.frustum("spine", "cream", (-0.2, 1.7, -0.33), (-0.2, 2.1, -0.33), (0.12, 0.05), (0.15, 0.05), sides=4)
+    # remendos grandes de areia: ombro esquerdo inteiro, peito direito, costas esquerdas
+    H.frustum("spine", "patch", (0.16, 1.98, 0.0), (0.4, 2.16, 0.0), (0.24, 0.38), (0.22, 0.37), sides=4)
+    H.frustum("spine", "patch_dk", (-0.24, 1.48, 0.31), (-0.24, 1.96, 0.3), (0.2, 0.07), (0.2, 0.07), sides=4)
+    H.frustum("spine", "patch", (0.22, 1.46, -0.32), (0.2, 1.98, -0.31), (0.22, 0.06), (0.2, 0.06), sides=4)
     H.frustum("pelvis", "belt", (0, WAIST - 0.1, 0), (0, WAIST + 0.08, 0), (0.46, 0.38), (0.46, 0.38), sides=8)
     H.box("pelvis", "steel", (0, WAIST - 0.02, 0.4), (0.18, 0.14, 0.04))
     for x, y in ((-0.2, 1.18), (0.12, 1.14), (0.3, 1.2)):    # ferramentas penduradas no cinto
@@ -59,13 +60,13 @@ def torso():
 def robe():
     skirt = H.frustum("pelvis", "robe", (0, 0.27, 0), (0, WAIST - 0.06, 0), (0.54, 0.46), (0.44, 0.36), sides=8)
     H.soft(skirt, hem)
-    for x, tone, lo, hi in ((-0.2, "brown", 0.3, 0.7), (0.2, "brown", 0.3, 0.55)):
-        patch = H.frustum("pelvis", tone, (x, lo, 0.4), (x, hi, 0.38), (0.15, 0.04), (0.14, 0.04), sides=4)
-        H.soft(patch, hem)
-    pink = H.frustum("pelvis", "pink", (0.0, 0.6, -0.4), (0.0, 1.05, -0.36), (0.18, 0.04), (0.17, 0.04), sides=4)
-    H.soft(pink, hem)
-    teal = H.frustum("pelvis", "teal", (-0.25, 0.4, -0.43), (-0.25, 0.7, -0.41), (0.1, 0.04), (0.1, 0.04), sides=4)
-    H.soft(teal, hem)
+    # barra em remendos largos, alternando os dois tons em volta: (x, z, y de baixo, y de cima, tom, meia largura em x e z)
+    for x, z, lo, hi, tone, rx, rz in ((-0.24, 0.4, 0.3, 0.92, "patch", 0.22, 0.05), (0.26, 0.38, 0.72, 1.3, "patch_dk", 0.2, 0.05),
+                                       (0.24, -0.4, 0.3, 0.9, "patch", 0.22, 0.05), (-0.26, -0.38, 0.74, 1.3, "patch_dk", 0.2, 0.05),
+                                       (0.5, 0.0, 0.32, 0.8, "patch_dk", 0.05, 0.22), (-0.5, 0.0, 0.6, 1.2, "patch", 0.05, 0.2)):
+        t = (hi - 0.27) / (WAIST - 0.33)                                           # a saia afina para cima
+        piece = H.frustum("pelvis", tone, (x, lo, z), (x * (1 - 0.18 * t), hi, z * (1 - 0.2 * t)), (rx, rz), (rx * 0.92, rz), sides=4)
+        H.soft(piece, hem)
 
 
 def legs(s, side):
@@ -79,7 +80,7 @@ def legs(s, side):
 
 def left_arm():
     """Braço esquerdo pende ao lado: manga larga com punho dobrado e luva."""
-    H.frustum("arm.L", "robe", (SH_X, SH_Y + 0.04, 0), (EL_X, EL_Y - 0.02, 0), (0.2, 0.22), (0.2, 0.2), sides=6)
+    H.frustum("arm.L", "patch", (SH_X, SH_Y + 0.04, 0), (EL_X, EL_Y - 0.02, 0), (0.2, 0.22), (0.2, 0.2), sides=6)
     H.frustum("forearm.L", "robe", (EL_X, EL_Y + 0.02, 0), (EL_X, WR_Y + 0.1, 0.03), (0.2, 0.2), (0.24, 0.22), sides=6)
     H.frustum("forearm.L", "belt", (EL_X, WR_Y + 0.12, 0.03), (EL_X, WR_Y + 0.02, 0.03), (0.25, 0.23), (0.25, 0.23), sides=6)
     H.frustum("forearm.L", "glove", (EL_X, WR_Y + 0.02, 0.03), (EL_X, WR_Y - 0.26, 0.05), (0.15, 0.17), (0.13, 0.15), sides=6)
@@ -97,15 +98,13 @@ def right_arm():
 def staff():
     """Cajado na frente (z ~0.62) e ao lado do corpo: haste, lanterna alta no topo, ponteira embaixo."""
     x, z = -0.7, 0.62
-    H.frustum("forearm.R", "staff", (x, 0.04, z), (x, 2.4, z), (0.045, 0.045), (0.04, 0.04), sides=6)
-    H.frustum("forearm.R", "steel", (x, 0.0, z), (x, 0.12, z), (0.07, 0.07), (0.05, 0.05), sides=6)
-    H.frustum("forearm.R", "staff", (x, 2.3, z), (x, 2.45, z), (0.1, 0.1), (0.14, 0.14), sides=6)
-    H.frustum("forearm.R", "glow", (x, 2.45, z), (x, 2.82, z), (0.12, 0.12), (0.12, 0.12), sides=6)
-    for dx, dz in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
-        H.frustum("forearm.R", "staff", (x + dx * 0.15, 2.45, z + dz * 0.15), (x + dx * 0.15, 2.84, z + dz * 0.15),
-                  (0.025, 0.025), (0.025, 0.025), sides=4)
-    H.frustum("forearm.R", "staff", (x, 2.82, z), (x, 2.94, z), (0.17, 0.17), (0.06, 0.06), sides=6)
-    H.frustum("forearm.R", "steel", (x, 2.94, z), (x, 3.04, z), (0.05, 0.02), (0.05, 0.02), sides=4)
+    H.frustum("forearm.R", "staff", (x, 0.04, z), (x, 2.26, z), (0.08, 0.08), (0.075, 0.075), sides=6)
+    H.frustum("forearm.R", "steel", (x, 0.0, z), (x, 0.14, z), (0.1, 0.1), (0.08, 0.08), sides=6)
+    H.frustum("forearm.R", "staff", (x, 2.14, z), (x, 2.3, z), (0.12, 0.12), (0.2, 0.2), sides=6)
+    H.frustum("forearm.R", "glow", (x, 2.3, z), (x, 2.56, z), (0.19, 0.19), (0.24, 0.24), sides=6)
+    H.frustum("forearm.R", "glow", (x, 2.56, z), (x, 2.82, z), (0.24, 0.24), (0.19, 0.19), sides=6)
+    H.frustum("forearm.R", "staff", (x, 2.82, z), (x, 2.96, z), (0.12, 0.12), (0.06, 0.06), sides=6)     # tampa pequena: o âmbar aparece de cima
+    H.frustum("forearm.R", "steel", (x, 2.96, z), (x, 3.04, z), (0.07, 0.04), (0.07, 0.04), sides=4)
 
 
 def make():

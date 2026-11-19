@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): núcleo lima brilhante saindo pelo TOPO da casca aberta (visto de cima), e três tentáculos grossos
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): casca marrom em pétalas (primário), tentáculos verde-oliva claro (secundário), núcleo lima vivo com o topo mais claro (acento e topo claro); sem azul nem vermelho
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel, sem braços: casulo flutuante; os dois tentáculos laterais abrem para os lados e curvam para a frente, o do meio arrasta para trás como cauda; o núcleo aparece na fenda da frente e por cima
+- Locomoção visível (pernas, rodas, asas): flutua (família wraith): tentáculos pendurados que não tocam o chão, cauda para trás

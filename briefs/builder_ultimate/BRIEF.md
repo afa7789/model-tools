@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): lanterna grande em âmbar vivo no topo do cajado, à frente e acima do capuz (cajado na mão direita, haste grossa)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): casaco em remendos grandes de dois tons: ameixa-ardósia (primário) e areia-cáqui (secundário); capuz ameixa mais claro no topo; cinto e botas em couro escuro (terciário); acento = lanterna âmbar vivo no alto, chifres e olhos pequenos; sem preto chapado (rosto em vinho-carvão)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle e walk da família): mão direita dobrada à frente segura o cajado em pé ao lado e adiante do corpo, lanterna acima da cabeça; braço esquerdo pende; tronco ereto
+- Locomoção visível (pernas, rodas, asas): pernas e botas sob a barra do casaco
