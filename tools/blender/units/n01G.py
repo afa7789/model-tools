@@ -29,7 +29,7 @@ def mir(p, s):
 
 def spikes(bone):
     """Dois espinhos grossos de osso-creme no dorso (o que a partida mostra), sobre uma crista verde-fel (afastados da coleira, para ela ler como anel separado)."""
-    H.chain(bone, "fel", [(0, 1.2, 0.1), (0, 1.25, -0.2), (0, 1.1, -0.74)], [(0.13, 0.08), (0.2, 0.08), (0.12, 0.07)], sides=4)   # crista fel
+    H.chain(bone, "fel", [(0, 1.24, 0.14), (0, 1.3, -0.2), (0, 1.16, -0.78)], [(0.2, 0.12), (0.3, 0.14), (0.2, 0.1)], sides=4)   # crista fel larga: o acento que a partida mostra
     for z, base, h in ((-0.2, 1.22, 0.5), (-0.56, 1.12, 0.42)):
         H.frustum(bone, "bone", (0, base, z), (0, base + h, z - 0.2), (0.16, 0.18), (0.02, 0.02), sides=4)
 
@@ -61,11 +61,11 @@ def collar():
         a = (0.31 * math.cos(t0), 0.93 + 0.32 * math.sin(t0), 0.58)
         b = (0.31 * math.cos(t1), 0.93 + 0.32 * math.sin(t1), 0.58)
         H.frustum("head", "olive_dk", a, b, (0.09, 0.09), (0.09, 0.09), sides=4)
-    for deg in (90, 45, 135, 0, 180):       # tachas de osso curtas e pontudas saindo da coleira (eram 3 blocos creme)
+    for deg in (90, 20, 160):       # p3c: 3 pontas grandes (5 tachas viravam pontos de 1 px na partida)       # tachas de osso curtas e pontudas saindo da coleira (eram 3 blocos creme)
         t = math.radians(deg)
         n = (math.cos(t), math.sin(t))
-        H.frustum("head", "bone", (0.34 * n[0], 0.93 + 0.35 * n[1], 0.58), (0.68 * n[0], 0.93 + 0.7 * n[1], 0.52),
-                  (0.13, 0.13), (0.02, 0.02), sides=4)
+        H.frustum("head", "bone", (0.34 * n[0], 0.93 + 0.35 * n[1], 0.58), (0.8 * n[0], 0.93 + 0.84 * n[1], 0.5),
+                  (0.2, 0.2), (0.03, 0.03), sides=4)
 
 
 def head():

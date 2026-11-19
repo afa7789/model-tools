@@ -9,6 +9,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3c as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # casca ferrugem (as irmãs: builder ardósia, n01H osso, n027 chapéu roxo)
@@ -54,6 +55,7 @@ def torso():
     H.frustum("spine", "bark", (0, WAIST - 0.05, 0.02), (0, 1.4, 0.03), (0.5, 0.4), (0.64, 0.44), sides=8)
     H.frustum("spine", "bark", (0, 1.4, 0.03), (0, 1.74, 0.05), (0.64, 0.44), (0.7, 0.4), sides=8)
     H.frustum("spine", "bark_lt", (0, 1.74, 0.05), (0, 1.88, 0.08), (0.7, 0.4), (0.4, 0.3), sides=8)
+    H.frustum("pelvis", "collar", (0, 0.86, 0.05), (0, 0.98, 0.04), (0.5, 0.41), (0.53, 0.43), sides=8)        # cinta de casca
 
 
 def leg(s, side):
@@ -66,9 +68,10 @@ def leg(s, side):
 
 def right_arm():
     """Braço curto e grosso, punho à frente do joelho."""
-    H.frustum("arm.R", "bark", (-SH_X, SH_Y + 0.1, 0), R_EL, (0.28, 0.3), (0.23, 0.25), sides=6)
-    H.frustum("forearm.R", "bark_dk", R_EL, R_WR, (0.24, 0.25), (0.24, 0.25), sides=6)
-    H.frustum("forearm.R", "bark_lt", R_WR, (R_WR[0], R_WR[1] - 0.26, R_WR[2] + 0.16), (0.27, 0.27), (0.2, 0.2), sides=6)   # punho
+    PP.limb("arm.R", "bark", (-SH_X, SH_Y + 0.1, 0), R_EL, (0.26, 0.28), (0.2, 0.22))
+    PP.limb("forearm.R", "bark_dk", R_EL, R_WR, (0.22, 0.23), (0.19, 0.2))
+    PP.cap("forearm.R", "collar", R_EL, 0.16, front=(-0.6, 0, -0.8))                                          # nó do cotovelo
+    PP.mitten("forearm.R", "bark_lt", R_WR, (R_WR[0], R_WR[1] - 0.3, R_WR[2] + 0.18), 0.2, thumb=(1, 0, 0), curl=0.08)   # mão de três dedos
 
 
 def claw(x, tip_x, tip_z):
@@ -81,6 +84,7 @@ def left_arm():
     """Braço enorme em carvão: ombro largo, antebraço que engrossa para a mão, quatro garras grossas à frente."""
     H.frustum("arm.L", "bark", (SH_X, SH_Y + 0.12, 0), (0.78, 1.46, 0.12), (0.32, 0.34), (0.28, 0.3), sides=6)
     H.frustum("arm.L", "coal", (0.76, 1.5, 0.1), L_EL, (0.27, 0.29), (0.27, 0.29), sides=6)
+    PP.cap("forearm.L", "coal_lt", L_EL, 0.2, front=(0.5, 0, -0.85))                                          # nó do cotovelo
     H.frustum("forearm.L", "coal", L_EL, L_WR, (0.27, 0.29), (0.31, 0.31), sides=6)
     H.frustum("forearm.L", "coal", L_WR, (L_WR[0], L_WR[1] - 0.2, L_WR[2] + 0.14), (0.33, 0.3), (0.3, 0.22), sides=6)       # mão
     for x, tx, tz in ((0.64, 0.5, 1.12), (0.82, 0.8, 1.26), (1.0, 1.1, 1.14), (1.14, 1.4, 0.82)):

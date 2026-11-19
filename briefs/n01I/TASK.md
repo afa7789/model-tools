@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | casca ferrugem (era oliva); aro creme lascado maior no toco, brasa lima no fundo; braço e garras em carvão arroxeado (era preto), garras 0,24 m; pose brute (punhos à frente); pés escuros; machadinha fina removida; olho no tamanho antigo; off disc 0,16; gate big_arm_slam PASS; lint 0/0/0; 784 tris | PASS 8/8 |
+| 2 | p3c perna 2 (polimento): braço pequeno em cunhas com nó de cotovelo e mão com polegar, nó no braço grande, faixa escura na cintura. big_arm_slam PASS; off disc 0,16; tris 964 | revisor cego: 9/10, FAIL só R10 (no golpe o braço erguido lê solto do ombro). NÃO aprovada pela regra |

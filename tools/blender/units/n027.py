@@ -22,15 +22,15 @@ HAT_Z = -0.5
 
 
 def head():
-    """Caveira de madeira clara, maior que a cabeca antiga, a frente da copa: testa partida e olhos verdes 1,5x."""
-    H.frustum("head", "skull_dk", (0, 2.1, 0.5), (0, 2.34, 0.52), (0.26, 0.24), (0.36, 0.32), sides=8)     # maxilar
-    H.frustum("head", "skull", (0, 2.34, 0.52), (0, 2.66, 0.46), (0.36, 0.32), (0.3, 0.28), sides=8)       # cranio
-    H.frustum("head", "skull", (0, 2.66, 0.46), (0, 2.76, 0.44), (0.3, 0.28), (0.16, 0.16), sides=8)
-    H.frustum("head", "green", (0, 2.5, 0.72), (0, 2.8, 0.5), (0.05, 0.05), (0.06, 0.06), sides=4)         # fenda da testa
-    H.frustum("head", "mouth", (0, 2.3, 0.8), (0, 2.14, 0.76), (0.2, 0.05), (0.15, 0.05), sides=6)
-    H.chain("head", "skull_dk", [(0, 2.16, 0.74), (0, 1.9, 0.8), (0, 1.66, 0.8)], [(0.18, 0.1), (0.13, 0.08), (0.04, 0.04)])   # barba
+    """p3c: rosto recuado 0,16 m para dentro do tronco (lia como bola ao lado da cabeca). Caveira de madeira clara, maior que a cabeca antiga, a frente da copa: testa partida e olhos verdes 1,5x."""
+    H.frustum("head", "skull_dk", (0, 2.1, 0.34), (0, 2.34, 0.36), (0.26, 0.24), (0.36, 0.32), sides=8)     # maxilar
+    H.frustum("head", "skull", (0, 2.34, 0.36), (0, 2.66, 0.3), (0.36, 0.32), (0.3, 0.28), sides=8)       # cranio
+    H.frustum("head", "skull", (0, 2.66, 0.3), (0, 2.76, 0.28), (0.3, 0.28), (0.16, 0.16), sides=8)
+    H.frustum("head", "green", (0, 2.5, 0.56), (0, 2.8, 0.34), (0.05, 0.05), (0.06, 0.06), sides=4)         # fenda da testa
+    H.frustum("head", "mouth", (0, 2.3, 0.64), (0, 2.14, 0.6), (0.2, 0.05), (0.15, 0.05), sides=6)
+    H.chain("head", "skull_dk", [(0, 2.16, 0.58), (0, 1.9, 0.64), (0, 1.66, 0.64)], [(0.18, 0.1), (0.13, 0.08), (0.04, 0.04)])   # barba
     for s in (-1, 1):       # olhos inclinados: sobem para fora
-        H.frustum("head", "green", (s * 0.07, 2.42, 0.8), (s * 0.3, 2.56, 0.72), (0.07, 0.06), (0.05, 0.05), sides=4)
+        H.frustum("head", "green", (s * 0.07, 2.42, 0.64), (s * 0.3, 2.56, 0.56), (0.07, 0.06), (0.05, 0.05), sides=4)
     H.frustum("head", "purple_dk", (0, 2.1, 0.0), (0, 2.5, -0.02), (0.5, 0.3), (0.4, 0.3), sides=8)          # gola
 
 
@@ -93,6 +93,7 @@ def arm(s, side):
     el, wr = (s * EL[0], EL[1], EL[2]), (s * WR[0], WR[1], WR[2])
     H.frustum(a, "wood_lt", (s * 0.5, 2.0, 0.0), (s * 0.88, 2.3, 0.0), (0.22, 0.22), (0.13, 0.13), sides=6)    # ombro pontudo
     H.frustum(a, "wood", (s * 0.58, 2.12, 0.0), el, (0.3, 0.3), (0.24, 0.24), sides=8)
+    H.frustum(a, "wood_dk", (el[0], el[1] + 0.12, el[2] - 0.1), (el[0], el[1] - 0.1, el[2] + 0.06), (0.3, 0.3), (0.27, 0.27), sides=6)        # no do cotovelo
     H.frustum(f, "wood_lt", el, wr, (0.24, 0.24), (0.3, 0.28), sides=8)                                # antebraco claro: sai do tronco
     H.frustum(f, "claw", wr, (wr[0], wr[1] - 0.24, wr[2] + 0.12), (0.32, 0.26), (0.28, 0.18), sides=6)        # mao
     for dx in (-0.25, 0.0, 0.25):
