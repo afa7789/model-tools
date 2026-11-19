@@ -7,10 +7,11 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "bone": 0xD6CDB0, "bone_dk": 0xA89C78, "cap": 0x8A6444, "cap_dk": 0x5A3E2A, "band": 0x35E04A, "strap": 0x5A3A26,
+    "bone": 0xD6CDB0, "bone_dk": 0xA89C78, "cap": 0x8A6444, "cap_lt": 0xAE8660, "cap_dk": 0x5A3E2A, "band": 0x35E04A, "strap": 0x5A3A26,
     "cart": 0xEDEBE3, "wood": 0x6A4228, "steel": 0x8A8E96, "eye": 0x35E04A, "black": 0x15151A,
 }
 
@@ -30,15 +31,16 @@ HAND_L, HAND_R = on_rifle(0.3), on_rifle(0.56)
 
 
 def head():
-    H.frustum("head", "bone", (0, 2.2, 0.04), (0, 2.52, 0.04), (0.23, 0.24), (0.24, 0.25), sides=8)
+    H.chain("head", "bone", [(0, 2.2, 0.05), (0, 2.34, 0.04), (0, 2.52, 0.03)], [(0.16, 0.18), (0.24, 0.25), (0.23, 0.24)], sides=8)   # crânio: queixo estreito, maçãs largas
     H.frustum("head", "bone_dk", (0, 2.1, 0.1), (0, 2.24, 0.08), (0.12, 0.12), (0.17, 0.16), sides=6)
     for s in (-1, 1):
         H.box("head", "black", (s * 0.1, 2.4, 0.27), (0.13, 0.13, 0.05))
         H.box("head", "eye", (s * 0.1, 2.4, 0.3), (0.08, 0.08, 0.03))
     H.box("head", "black", (0, 2.3, 0.28), (0.05, 0.08, 0.04))
-    H.frustum("head", "band", (0, 2.48, 0), (0, 2.61, 0), (0.31, 0.31), (0.31, 0.31), sides=8)      # faixa verde: o acento no alto
-    H.frustum("head", "cap", (0, 2.61, 0), (0, 2.74, 0), (0.3, 0.3), (0.34, 0.34), sides=8)
-    H.frustum("head", "cap_dk", (0, 2.56, 0.26), (0, 2.58, 0.42), (0.2, 0.05), (0.18, 0.03), sides=4)
+    H.frustum("head", "band", (0, 2.48, 0), (0, 2.6, 0), (0.31, 0.31), (0.29, 0.3), sides=8)      # faixa verde: o acento no alto
+    H.frustum("head", "cap", (0, 2.6, 0), (0, 2.74, 0.04), (0.29, 0.3), (0.37, 0.38), sides=8)    # copa que abre, erguida à frente
+    H.frustum("head", "cap_lt", (0, 2.74, 0.04), (0, 2.8, 0.02), (0.37, 0.38), (0.24, 0.24), sides=8)     # tampo claro chanfrado
+    H.frustum("head", "cap_dk", (0, 2.56, 0.24), (0, 2.47, 0.58), (0.25, 0.06), (0.17, 0.04), sides=4)    # aba caindo à frente
     H.chain("head", "bone", [(0, 2.0, 0), (0, 2.08, 0), (0, 2.16, 0)], [(0.1, 0.1), (0.085, 0.085), (0.1, 0.1)])
 
 
@@ -79,8 +81,8 @@ def arm(s, side, hand):
             [(0.13, 0.13), (0.1, 0.1), (0.12, 0.12)])
     mid = tuple((elbow[i] + hand[i]) / 2 for i in range(3))
     H.chain(f"forearm.{side}", "bone", [elbow, mid, hand], [(0.12, 0.12), (0.1, 0.1), (0.11, 0.11)])
-    H.frustum(f"forearm.{side}", "bone_dk", (hand[0], hand[1] - 0.12, hand[2]), (hand[0], hand[1] + 0.12, hand[2]),
-              (0.15, 0.15), (0.16, 0.15), sides=6)
+    gun = tuple(MUZZLE[i] - BUTT[i] for i in range(3))
+    P.fist(f"forearm.{side}", "bone_dk", hand, gun, 0.15, knuckles=(s, -0.4, 0))       # punho fechado no fuzil, dedos por baixo
 
 
 def rifle():

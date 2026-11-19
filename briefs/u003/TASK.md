@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | pose caster: cajado bifurcado inclinado à frente na mão direita, arco verde entre os dentes acima do capuz (dentes 0,13 m); mochila-tambor maior com dois isoladores creme e faísca verde; capuz um tom acima do manto; pés em osso escuro; sem preto chapado; off disc 0,04; gate staff_point PASS; mesh_lint 0/0/0; 1064 tris | PASS (falha só R8: forquilha não se lê do lado vermelho; R3 no limite, haste ~2 px) |
+| 2 | rodada 3 (p3d): conjurador de pé com o cajado bifurcado plantado (a ponteira flutuava a 0,3 m: agora no chão ao lado do pé direito, haste a 7 graus do prumo); punho fechado com polegar no cajado, mão esquerda aberta com polegar; off disc 0,06; gate staff_point PASS; mesh_lint 0/0/0; 1148 tris | sem revisor cego nesta rodada (o coordenador revisa) |

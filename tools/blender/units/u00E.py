@@ -111,4 +111,4 @@ def joints():
     return out
 
 
-H.build("u00E", "biped", PALETTE, make, joints())
+H.build("u00E", "biped", PALETTE, make, joints(), hand="L:-;R:-")       # garras: mãos nuas que golpeiam ao longo do antebraço (a medida as lia como lâminas a 47 graus e o dual_stab virava arco curto)

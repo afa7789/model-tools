@@ -8,6 +8,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # casaco cinza-campanha azulado (era marrom), capacete de aço claro, lanterna verde no topo da mochila; carvão no lugar do preto
@@ -73,10 +74,13 @@ def leg(s, side):
 
 def arm(s, side, hand):
     elbow = ELBOW[side]
-    H.frustum(f"arm.{side}", "coat_lt", (s * SH_X, SH_Y - 0.02, 0), elbow, (0.2, 0.24), (0.18, 0.2), sides=6)
+    P.limb(f"arm.{side}", "coat_lt", (s * SH_X, SH_Y - 0.02, 0), elbow, (0.18, 0.21), (0.14, 0.16))      # manga de atirador: mais fina que a de um bruto
+    P.cap(f"forearm.{side}", "coat", elbow, 0.13, front=(0, 0, -1))
     wrist = tuple(elbow[i] + (hand[i] - elbow[i]) * 0.8 for i in range(3))
-    H.frustum(f"forearm.{side}", "coat_dk", elbow, wrist, (0.19, 0.2), (0.16, 0.17), sides=6)
-    H.frustum(f"forearm.{side}", "bone", wrist, tuple(elbow[i] + (hand[i] - elbow[i]) * 1.15 for i in range(3)), (0.16, 0.16), (0.15, 0.15), sides=6)
+    H.frustum(f"forearm.{side}", "coat_dk", elbow, wrist, (0.14, 0.16), (0.16, 0.17), sides=6)             # punho da manga aberto
+    H.frustum(f"forearm.{side}", "bone", tuple(elbow[i] + (hand[i] - elbow[i]) * 0.7 for i in range(3)), hand, (0.08, 0.08), (0.07, 0.07), sides=6)
+    gun = tuple(TIP[i] - BUTT[i] for i in range(3))
+    P.fist(f"forearm.{side}", "bone", hand, gun, 0.16, knuckles=(s, -0.4, 0))       # punho fechado no fuzil
 
 
 def rifle():

@@ -10,6 +10,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # casaco em remendos grandes de dois tons (ameixa-ardósia e areia-cáqui); nada de preto chapado
@@ -80,19 +81,20 @@ def legs(s, side):
 
 def left_arm():
     """Braço esquerdo pende ao lado: manga larga com punho dobrado e luva."""
-    H.frustum("arm.L", "patch", (SH_X, SH_Y + 0.04, 0), (EL_X, EL_Y - 0.02, 0), (0.2, 0.22), (0.2, 0.2), sides=6)
-    H.frustum("forearm.L", "robe", (EL_X, EL_Y + 0.02, 0), (EL_X, WR_Y + 0.1, 0.03), (0.2, 0.2), (0.24, 0.22), sides=6)
+    P.limb("arm.L", "patch", (SH_X, SH_Y + 0.04, 0), (EL_X, EL_Y - 0.02, 0), (0.2, 0.22), (0.15, 0.16))      # manga afina até o cotovelo
+    H.frustum("forearm.L", "robe", (EL_X, EL_Y + 0.02, 0), (EL_X, WR_Y + 0.1, 0.03), (0.16, 0.17), (0.23, 0.22), sides=6)   # e abre em sino
     H.frustum("forearm.L", "belt", (EL_X, WR_Y + 0.12, 0.03), (EL_X, WR_Y + 0.02, 0.03), (0.25, 0.23), (0.25, 0.23), sides=6)
-    H.frustum("forearm.L", "glove", (EL_X, WR_Y + 0.02, 0.03), (EL_X, WR_Y - 0.26, 0.05), (0.15, 0.17), (0.13, 0.15), sides=6)
+    P.mitten("forearm.L", "glove", (EL_X, WR_Y + 0.04, 0.03), (EL_X, WR_Y - 0.3, 0.06), 0.16, thumb=(0, 0, 1), curl=0.05)
 
 
 def right_arm():
     """Braço direito dobrado à frente, a luva fecha o cajado; antebraço sobe para frente e para o lado."""
     el, hand = Vector((-EL_X, EL_Y, 0.02)), Vector((-0.7, 1.72, 0.62))
-    H.frustum("arm.R", "robe", (-SH_X, SH_Y + 0.04, 0), (-EL_X, EL_Y - 0.02, 0), (0.2, 0.22), (0.2, 0.2), sides=6)
+    P.limb("arm.R", "robe", (-SH_X, SH_Y + 0.04, 0), (-EL_X, EL_Y - 0.02, 0), (0.2, 0.22), (0.15, 0.16))
     mid = el.lerp(hand, 0.7)
-    H.frustum("forearm.R", "robe", el, mid, (0.2, 0.2), (0.2, 0.2), sides=6)
-    H.frustum("forearm.R", "glove", mid, hand + Vector((0, 0.02, 0.05)), (0.16, 0.16), (0.15, 0.15), sides=6)
+    H.frustum("forearm.R", "robe", el, mid, (0.16, 0.17), (0.2, 0.2), sides=6)
+    H.frustum("forearm.R", "glove", mid, el.lerp(hand, 0.92), (0.13, 0.13), (0.12, 0.12), sides=6)
+    P.fist("forearm.R", "glove", tuple(hand), (0, 1, 0), 0.17, knuckles=(-0.4, 0, 1))      # punho fechado no cajado
 
 
 def staff():

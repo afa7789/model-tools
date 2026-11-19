@@ -22,7 +22,8 @@ HIP, KNEE, ANKLE, LEG_X, KNEE_X = 0.86, 0.5, 0.13, 0.19, 0.21
 WAIST, NECK, TOP = 1.15, 1.8, 2.42
 SH_X, SH_Y = 0.4, 1.76
 # pose do papel (stealth): os dois braços dobrados à frente; a direita leva a faca apontando à frente
-ELBOW, WRIST, HAND = (0.52, 1.4, 0.14), (0.38, 1.3, 0.52), (0.34, 1.26, 0.72)
+# cotovelo baixo junto à cintura, antebraço subindo à frente, faca nivelada: o ângulo faca/antebraço deixa o stab recuar a mão
+ELBOW, WRIST, HAND = (0.54, 1.2, 0.0), (0.38, 1.5, 0.46), (0.34, 1.5, 0.66)
 HEM, SKIRT_TOP = 0.58, 1.12
 SKIRT_MID = (HEM + SKIRT_TOP) / 2
 
@@ -122,4 +123,4 @@ def joints():
     return out
 
 
-H.build("h01V", "biped", PALETTE, make, joints())
+H.build("h01V", "biped", PALETTE, make, joints(), hand="R:-0.04,0.88,-0.04")     # a faca aponta à frente (a linha da tabela é da faca antiga, ponta para baixo)

@@ -9,6 +9,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # trapos de sobretudo em carvão (eram marrons), capacete e escudo de aço claro, faixa verde no capacete
@@ -86,7 +87,7 @@ def arm(s, side):
     H.frustum(f"arm.{side}", "rag_dk", (s * 0.34, 2.16, 0), (s * 0.62, 1.9, 0), (0.16, 0.2), (0.2, 0.22), sides=6)   # ombro de trapo
     H.chain(f"arm.{side}", "bone", [sh, lerp(sh, elbow, 0.5), elbow], [(0.1, 0.1), (0.1, 0.1), (0.12, 0.12)])
     H.chain(f"forearm.{side}", "bone", [elbow, lerp(elbow, hand, 0.5), lerp(elbow, hand, 0.85)], [(0.12, 0.12), (0.1, 0.1), (0.1, 0.1)])
-    H.frustum(f"forearm.{side}", "bone_dk", lerp(elbow, hand, 0.8), lerp(elbow, hand, 1.2), (0.17, 0.16), (0.19, 0.18), sides=6)   # big hand
+    P.fist(f"forearm.{side}", "bone_dk", hand, AIM if side == "R" else (1, 0, 0), 0.18, knuckles=(0, 0, 1))      # big fist: on the club, on the shield grip
 
 
 def club():

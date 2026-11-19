@@ -8,6 +8,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # ombreiras, peitoral e chapéu em aço (eram marrons); faixa verde no chapéu; carvão no lugar do preto
@@ -75,8 +76,10 @@ def arm(s, side, hand):
     mid = lerp(elbow, hand, 0.5)
     H.chain(f"forearm.{side}", "bone", [elbow, mid, lerp(elbow, hand, 0.85)], [(0.12, 0.12), (0.11, 0.11), (0.11, 0.11)])
     H.frustum(f"forearm.{side}", "strap", lerp(elbow, hand, 0.2), lerp(elbow, hand, 0.5), (0.17, 0.17), (0.16, 0.16), sides=6)  # wristband
-    H.frustum(f"forearm.{side}", "bone_dk", (hand[0], hand[1] - 0.12, hand[2]), (hand[0], hand[1] + 0.12, hand[2]),
-              (0.17, 0.16), (0.18, 0.16), sides=6)                                                          # fist
+    if side == "R":        # fist closed on the haft
+        P.fist("forearm.R", "bone_dk", hand, AIM, 0.18, knuckles=(-0.2, 0.3, 1))
+    else:                  # free hand: open mitten with a thumb
+        P.mitten("forearm.L", "bone_dk", (hand[0], hand[1] + 0.12, hand[2]), (hand[0], hand[1] - 0.26, hand[2] + 0.04), 0.16, thumb=(0, 0, 1), curl=0.04)
 
 
 def hammer():

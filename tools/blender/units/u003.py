@@ -9,6 +9,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # manto marrom (separa do petróleo do u00A), capuz um tom acima, isoladores creme e arco verde no alto
@@ -21,8 +22,9 @@ HIP, KNEE, ANKLE, LEG_X, KNEE_X, FOOT_X = 1.2, 0.72, 0.18, 0.26, 0.28, 0.27
 WAIST, NECK, TOP = 1.5, 2.16, 2.72
 SH_X, SH_Y, EL_X, EL_Y = 0.5, 2.0, 0.48, 1.5
 # pose do papel (caster): cajado bifurcado inclinado à frente na mão direita, forquilha com arco verde acima do capuz
-BUTT, FORK = (-0.6, 0.3, -0.2), (-0.26, 3.0, 0.9)
-EL_R, WR_R = (-0.64, 1.62, 0.04), (-0.44, 1.56, 0.3)
+# (rodada 3: conjurador de pé com o cajado plantado: ponteira no chão ao lado do pé direito, haste quase a prumo)
+BUTT, FORK = (-0.7, 0.03, 0.24), (-0.56, 3.0, 0.6)
+EL_R, WR_R = (-0.66, 1.6, 0.04), (-0.63, 1.58, 0.43)
 PACK_Z = -0.56
 
 
@@ -81,13 +83,14 @@ def arm_l():
     elbow = (EL_X, EL_Y, 0.08)
     sleeve(1, "L", elbow)
     H.frustum("forearm.L", "robe", elbow, (0.52, 1.2, 0.1), (0.19, 0.19), (0.2, 0.2), sides=6)             # bell sleeve
-    H.frustum("forearm.L", "bone", (0.52, 1.24, 0.1), (0.52, 0.92, 0.12), (0.12, 0.12), (0.13, 0.12), sides=6)
+    P.mitten("forearm.L", "bone", (0.52, 1.24, 0.1), (0.52, 0.88, 0.13), 0.13, thumb=(0, 0, 1))
 
 
 def arm_r():
     sleeve(-1, "R", EL_R)
     H.frustum("forearm.R", "robe", EL_R, lerp(EL_R, WR_R, 0.7), (0.2, 0.2), (0.18, 0.17), sides=6)
-    H.frustum("forearm.R", "bone", lerp(EL_R, WR_R, 0.65), lerp(EL_R, WR_R, 1.3), (0.15, 0.15), (0.14, 0.14), sides=6)   # fist on the staff
+    H.frustum("forearm.R", "bone", lerp(EL_R, WR_R, 0.6), lerp(EL_R, WR_R, 0.95), (0.09, 0.09), (0.08, 0.08), sides=6)
+    P.fist("forearm.R", "bone", WR_R, tuple(FORK[i] - BUTT[i] for i in range(3)), 0.16, knuckles=(-0.3, 0, 1))   # fist closed on the staff
 
 
 def staff():
