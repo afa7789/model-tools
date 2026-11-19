@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | pose fwd: antebraço direito nivelado com revólver grosso de cano claro, esquerdo erguido à frente com frasco 1,5x de líquido laranja; sobretudo carvão no lugar do preto, gola/lapelas largas e forro em vinho, lentes hexagonais vermelhas 2x, topo da máscara e ombros um tom acima; hand=R próprio | PASS 8/8 (R3 no limite, R6 marginal: frasco fica na altura do peito no perfil, lentes somem no vinho no perfil) |
+| 2 (disco) | correção de disco: revólver encurtado (pulso à boca 1,2 -> 0,66 m), tambor e cano mais grossos, pulsos e cotovelos 0,1 m mais perto do corpo (frasco junto); off disc 0,30 -> 0,16 u; 0,8 x profundidade 1,41 <= 2,75; attack_gate shoot_1h PASS | PASS 8/8 (R4 e R7 no limite: topo só um pouco mais claro, costas retas em 1b) |

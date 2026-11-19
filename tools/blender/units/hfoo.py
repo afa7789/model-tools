@@ -23,7 +23,7 @@ HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.08, 0.50, 0.17, 0.23, 0.30
 WAIST, NECK, TOP = 1.36, 2.10, 2.70
 SH_X, SH_Y = 0.56, 2.02
 # pose do papel (arma à frente, idle_fwd / walk_fwd): baioneta em guarda baixa, as duas mãos no fuzil, que passa do corpo
-BUTT, TIP = Vector((0.30, 1.50, -0.55)), Vector((0.02, 1.10, 1.72))      # fuzil curto (2,3 m): o mais curto dos atiradores da raça (hrif 3,36 m; h05C 4,26 m)
+BUTT, TIP = Vector((0.30, 1.50, -0.55)), Vector((0.02, 1.10, 1.72))      # fuzil curto (2,3 m): o mais curto dos atiradores da raça (hrif 2,80 m; h05C 3,06 m)
 ELBOW = {"L": (0.66, 1.52, -0.22), "R": (-0.55, 1.52, 0.40)}
 WRIST = {"L": tuple(BUTT.lerp(TIP, 0.31) + Vector((0.03, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.58) + Vector((-0.06, 0.03, 0)))}
 SKIRT_MID = (0.92 + WAIST - 0.05) / 2
