@@ -17,6 +17,7 @@ import os
 import sys
 
 import bmesh
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import game_paths  # noqa: E402
@@ -378,16 +379,86 @@ def brass_cap(center, r, h):
     box("glint", b["hi"], (x + r * 0.5, y - r * 0.5, z + h * 0.6), (0.07, 0.07, 0.07), bevel=0.0, rot_z=math.pi / 4)
 
 
-def eraser_trunk(p):
-    """Tronco escalonado comum à cadeia Eraser (topo em z=2.05): dois degraus de ferro escuro e a placa de descarga na frente."""
-    pad(p, (3.0, 3.0))
-    box("tier_1", p["iron"], (-0.1, 0, 0.1), (2.4, 2.4, 0.95), bevel=0.05, taper=0.95, taper_y=0.95)
-    box("tier_1_top", p["iron_lt"], (-0.1, 0, 1.05), (2.5, 2.5, 0.1), bevel=0.02)
-    box("tier_2", p["iron"], (-0.1, 0, 1.15), (1.8, 1.8, 0.8), bevel=0.04, taper=0.92, taper_y=0.92)
-    box("tier_2_top", p["iron_lt"], (-0.1, 0, 1.95), (1.9, 1.9, 0.1), bevel=0.02)
-    box("slot", p["tar"], (1.1, 0.0, 0.45), (0.05, 1.0, 0.5), bevel=0.0)
-    beam("discharge", p["iron_lt"], (1.1, -0.9, 0.4), (1.6, -0.9, 0.4), thick=0.2)
-    drum(p, (-0.8, 1.35, 0.1))
+ERASER_LEVELS = {  # nível -> (sólido, raio do sólido, altura do centro, garras, anéis de latão, largura da brasa)
+    1: ("cube", 0.86, 2.85, 4, 1, 0.9),
+    2: ("dodecahedron", 0.98, 3.4, 5, 2, 1.15),
+    3: ("icosahedron", 1.1, 3.95, 6, 3, 1.4),
+}
+
+
+def solid_mesh(kind, radius):
+    """Vértices e faces de um sólido platônico inscrito numa esfera de raio `radius` (cubo, dodecaedro, icosaedro)."""
+    bm = bmesh.new()
+    if kind == "cube":
+        bmesh.ops.create_cube(bm, size=radius * 2 / math.sqrt(3))
+    else:
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=radius)
+        if kind == "dodecahedron":  # dual do icosaedro: um vértice no centro de cada face, um pentágono por vértice
+            centres = [f.calc_center_median().normalized() * radius for f in bm.faces]
+            bm.free()
+            bm = bmesh.new()
+            hull = bmesh.ops.convex_hull(bm, input=[bm.verts.new(c) for c in centres])
+            bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(2), verts=bm.verts, edges=[e for e in hull["geom"] if isinstance(e, bmesh.types.BMEdge)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def floating_solid(p, kind, radius, centre, level):
+    """O sólido que flutua (peça anim_solid): faces de ferro escuro, arestas grossas de brasa acesa e um miolo
+    aceso que aparece pelas quinas; quanto maior o nível, mais clara a brasa das arestas."""
+    edge = (mat("ember_red", 0x9A1608, emit=1.8), mat("ember_orange", 0xFF5A14, emit=3.0), mat("ember_yellow", 0xFFD23C, emit=3.0))[level - 1]
+    core = (mat("ember_orange", 0xFF5A14, emit=3.0), mat("ember_yellow", 0xFFD23C, emit=3.0), mat("ember_white", 0xFFF0B0, emit=4.0))[level - 1]
+    kit.begin_part("anim_solid")
+    bm = solid_mesh(kind, radius)
+    edges = [(e.verts[0].co.copy(), e.verts[1].co.copy()) for e in bm.edges]
+    corners = [v.co.copy() for v in bm.verts]
+    bmesh.ops.translate(bm, verts=bm.verts, vec=centre)
+    kit._finish(bm, "solid_faces", p["iron_dk"])
+    c = Vector(centre)
+    thick = 0.1 + 0.02 * level
+    for a, b in edges:  # a aresta sai um pouco para fora da face: lê como fresta acesa
+        beam("solid_edge", edge, tuple(c + a * 1.03), tuple(c + b * 1.03), thick=thick)
+    for v in corners:
+        box("solid_corner", core, tuple(c + v * 1.03 - Vector((0, 0, thick * 0.8))), (thick * 1.6, thick * 1.6, thick * 1.6), bevel=0.0)
+    kit.end_part()
+
+
+def eraser_cradle(p, level, claws, rings, ember_w, solid_z, solid_r):
+    """Berço do Apagador: pedestal octogonal de ferro escuro em degraus (um a mais por nível), poça de brasa em
+    cima (anim_glow), cintas de latão e as garras de ferro com ponta de latão que sobem em volta do sólido."""
+    br = brass_ramp()
+    pad(p)
+    z = 0.1
+    for i in range(level + 1):
+        r = 1.55 - 0.22 * i
+        cyl("cradle_step", p["iron_dk" if i % 2 == 0 else "iron"], (0, 0, z), r, 0.34, sides=8, top_radius=r * 0.93, bevel=0.03, rot=("Z", math.pi / 8))
+        z += 0.34
+    for k in range(rings):
+        cyl("cradle_ring", br["md" if k % 2 == 0 else "lt"], (0, 0, 0.1 + 0.34 * (k + 1) - 0.07), 1.55 - 0.22 * k - 0.16, 0.1, sides=8, bevel=0.0, rot=("Z", math.pi / 8))
+    ember_core((0, 0, z), ember_w)
+    top = solid_z - solid_r * 0.25
+    reach = min(solid_r + 0.42, 1.45)
+    for i in range(claws):
+        a = i * math.tau / claws + math.pi / claws
+        cs, sn = math.cos(a), math.sin(a)
+        foot = (cs * (1.0 - 0.12 * level), sn * (1.0 - 0.12 * level), z - 0.1)
+        out = min(reach + 0.22, 1.6)  # o joelho fica dentro da pegada
+        knee = (cs * out, sn * out, (z + top) / 2)
+        tip = (cs * reach, sn * reach, top)
+        beam("claw_low", p["iron"], foot, knee, thick=0.26)
+        beam("claw_up", p["iron_dk"], knee, tip, thick=0.2)
+        box("claw_knee", br["dk"], (knee[0], knee[1], knee[2] - 0.16), (0.34, 0.34, 0.32), bevel=0.0, rot_z=a)
+        kit.spike(br["md"], tip, height=0.5, radius=0.14, lean=(-cs * 0.22, -sn * 0.22))
+        kit.spike(br["lt"], (tip[0] - cs * 0.1, tip[1] - sn * 0.1, tip[2] + 0.24), height=0.3, radius=0.08, lean=(-cs * 0.12, -sn * 0.12))
+
+
+def eraser(level):
+    """Apagador: um sólido geométrico flutuando sobre o berço (cubo > dodecaedro > icosaedro), maior, mais alto e
+    mais aceso a cada nível."""
+    kind, radius, zc, claws, rings, ember_w = ERASER_LEVELS[level]
+    p = dark_pal()
+    eraser_cradle(p, level, claws, rings, ember_w, zc, radius)
+    floating_solid(p, kind, radius, (0, 0, zc), level)
 
 
 def ember_core(c, w, tiers=3):
@@ -401,56 +472,22 @@ def ember_core(c, w, tiers=3):
 
 
 def h01m_eraser_l1():
-    """Apagador I: o tronco escalonado com brasa em degraus no topo, quatro postes grossos e capuzes de bronze (baixo, ~3,6)."""
-    p = dark_pal()
-    eraser_trunk(p)
-    ember_core((-0.1, 0, 2.05), 1.1)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            box("post", p["iron_dk"], (-0.1 + sx * 0.7, sy * 0.7, 2.05), (0.3, 0.3, 1.2), bevel=0.0)
-            brass_cap((-0.1 + sx * 0.7, sy * 0.7, 3.25), 0.2, 0.35)
+    """Apagador I: um CUBO de ferro com arestas de brasa flutuando sobre o berço de quatro garras."""
+    eraser(1)
 
 
 def h01w_eraser_l2():
-    """Apagador II: o tronco do I com os mesmos quatro pilares, mais altos, e o pórtico de prensa entre eles (friso de bronze, tampas sextavadas 1,5x maiores)."""
-    p = dark_pal()
-    b = brass_ramp()
-    eraser_trunk(p)
-    ember_core((-0.1, 0, 2.05), 1.2)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            box("post", p["iron_dk"], (-0.1 + sx * 0.7, sy * 0.7, 2.05), (0.3, 0.3, 1.8), bevel=0.0)
-            brass_cap((-0.1 + sx * 0.7, sy * 0.7, 3.85), 0.3, 0.55)
-    for sx in (-1, 1):
-        beam("lintel", p["iron_lt"], (-0.1 + sx * 0.7, -0.7, 3.5), (-0.1 + sx * 0.7, 0.7, 3.5), thick=0.3)
-    box("frieze_dk", b["dk"], (0.6, 0, 3.64), (0.36, 1.4, 0.06), bevel=0.0)
-    box("frieze", b["md"], (0.6, 0, 3.7), (0.36, 1.4, 0.1), bevel=0.0)
-    box("frieze_lt", b["lt"], (0.6, 0, 3.8), (0.3, 1.4, 0.04), bevel=0.0)
-    press_head(p, (-0.1, 0, 2.5), w=0.8, drop=0.5)
-    cyl("press_rod_up", p["iron_dk"], (-0.1, 0, 2.9), 0.1, 0.6, sides=8, bevel=0.0)
+    """Apagador II: um DODECAEDRO maior e mais alto, cinco garras, duas cintas de latão e brasa mais larga."""
+    eraser(2)
 
 
 def h01x_eraser_l3():
-    """Apagador III: o mesmo tronco sob um tambor mais largo, quatro pilares de bronze presos ao tambor, anel e capuzes de latão, núcleo de brasa grande (~5,2)."""
-    p = dark_pal()
-    b = brass_ramp()
-    eraser_trunk(p)
-    cyl("drum_wide", p["iron"], (-0.1, 0, 2.05), 1.4, 0.6, sides=12, top_radius=1.25, bevel=0.0)
-    arc_band("drum_band_dk", b["dk"], (-0.1, 0, 2.25), 1.3, 1.42, 0.1, segs=12, axis="z")
-    arc_band("drum_band", b["md"], (-0.1, 0, 2.35), 1.28, 1.4, 0.1, segs=12, axis="z")
-    ember_core((-0.1, 0, 2.65), 1.7)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            box("pillar", p["iron_dk"], (-0.1 + sx * 0.85, sy * 0.85, 2.65), (0.36, 0.36, 1.9), bevel=0.0)
-            brass_cap((-0.1 + sx * 0.85, sy * 0.85, 4.55), 0.3, 0.65)
-    arc_band("crown_dk", b["dk"], (-0.1, 0, 4.1), 0.9, 1.3, 0.14, segs=12, axis="z")
-    arc_band("crown", b["md"], (-0.1, 0, 4.24), 0.9, 1.3, 0.16, segs=12, axis="z")
-    arc_band("crown_lt", b["lt"], (-0.1, 0, 4.4), 0.95, 1.25, 0.08, segs=12, axis="z")
-    box("glint", b["hi"], (0.7, -0.7, 4.5), (0.1, 0.1, 0.1), bevel=0.0, rot_z=math.pi / 4)
+    """Apagador III: um ICOSAEDRO, o maior e mais alto, seis garras, três cintas de latão e arestas em brasa amarela."""
+    eraser(3)
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Fonte de Sangue: o poço da corte
+# Sangue, jaulas, ruína
 # ---------------------------------------------------------------------------------------------------------
 
 
