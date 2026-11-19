@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """The picture a blind reviewer judges a unit by: silhouettes first, then colour, then the match scale.
 
-    python3.14 tools/review_pack.py <views prefix> <out review.png> [--height 1.0]
+    python3.14 tools/review_pack.py <views prefix> <out review.png> [--height 1.0] [--base-height <metres>]
 
 <views prefix> is what tools/blender/hand_views.py wrote (<prefix>_pose_<clip>_<view>.png + <prefix>_pose.json).
 Rows, every cell with a neutral label (no unit name: the reviewer must not know what it is meant to be):
 
   1  silhouettes, black on white, idle pose: front, side, match camera three-quarter, match camera profile; walk profile
-  2  colour from the match camera: profile idle, profile walk, front idle, front walk; front at eye level
+  2  colour from the match camera: profile idle, profile walk, front idle, the profile from the OTHER side (one team
+     shows a unit's right side, the other its left); front at eye level
   3  match scale: the profile shrunk to the unit's size in a match (GAME_PX game pixels per unit of height, the
      pixel-art shader's grid) and shown ZOOM_SHOWN times larger, over stone, grass and the blue and red team discs that sit
-     under every unit; idle and walk
+     under every unit; idle and walk; the red tiles show the other side. The disc sits where the game puts it: under
+     the middle of the model's rest box, not under its feet (a weapon far ahead pushes the body off its disc)
   4  the same at the true size of a 720p screen (no zoom): what the player gets
 
 --height is the unit's height in game units (the "(1.00 u)" of the review tables): a builder is 1.5, a spider 0.4.
+--base-height is the height in metres of the rest box of the model the game has today: with it a metre of the new
+model is shown as large as the installer will make it (a halo or a rifle held up does not shrink the body); without
+it the picture's own height stands for the unit's height.
 """
 import argparse
 import json
@@ -53,10 +58,12 @@ def labelled(cell, text):
     return out
 
 
-def match_tile(img, ground_at, scale, px, ground, team):
-    """The unit at `px` pixels per unit of height on a TILE x TILE (x px / GAME_PX) tile, its team disc under it."""
+def match_tile(img, ground_at, scale, px, ground, team, metre=None):
+    """The unit at `px` pixels per unit of height on a TILE x TILE (x px / GAME_PX) tile, its team disc under it.
+    `ground_at`: where the disc's middle is in `img`. `metre` (picture pixels per metre, metres of a unit's height):
+    the true scale; without it the picture's own height is the unit's height."""
     box = img.getchannel("A").getbbox()
-    k = px * scale / (box[3] - box[1])
+    k = px * scale / (metre[0] * metre[1]) if metre else px * scale / (box[3] - box[1])
     size = round(TILE * px / GAME_PX)
     small = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.BOX)
     tile = Image.new("RGB", (size, size), GROUNDS[ground])
@@ -79,9 +86,15 @@ def row(cells):
     return out
 
 
-def pack(prefix, height):
+def pack(prefix, height, base_height=None):
     meta = json.loads(pathlib.Path(f"{prefix}_pose.json").read_text())
     view = {key: Image.open(f"{prefix}_pose_{key}.png").convert("RGBA") for key in meta["views"]}
+    for clip in ("idle", "walk"):               # renders made before the other side was shot
+        view.setdefault(f"{clip}_hl", view[f"{clip}_hp"].transpose(Image.FLIP_LEFT_RIGHT))
+    centres = meta.get("centres", meta["views"])
+    centres = {**centres, **{k: [view[k].width - v[0], v[1]] for k, v in ((f"{c}_hl", centres[f"{c}_hp"]) for c in ("idle", "walk"))
+                             if k not in centres}}
+    metre = (meta["px_per_m"], base_height) if base_height else None
     scale = height                       # tiles are sized for a 1.0 u unit; a taller one fills more of its tile
     rows = [
         row([labelled(silhouette(view[k]), t) for k, t in (
@@ -89,16 +102,16 @@ def pack(prefix, height):
             ("idle_hp", "1d match camera profile"), ("walk_hp", "1e match profile, walking"))]),
         row([labelled(colour(view[k]), t) for k, t in (
             ("idle_hp", "2a match profile"), ("walk_hp", "2b match profile, walking"), ("idle_hf", "2c match front"),
-            ("walk_hf", "2d match front, walking"), ("idle_f", "2e front, eye level"))]),
+            ("idle_hl", "2d match profile, other side"), ("idle_f", "2e front, eye level"))]),
     ]
     tiles = [("idle_hp", "stone", None, "3a stone"), ("idle_hp", "stone", "blue", "3b blue team"),
-             ("idle_hp", "stone", "red", "3c red team"), ("walk_hp", "grass", "blue", "3d walking, grass"),
-             ("walk_hp", "plaza", "red", "3e walking, plaza"), ("idle_hf", "stone", "blue", "3f front"),
+             ("idle_hl", "stone", "red", "3c red team, other side"), ("walk_hp", "grass", "blue", "3d walking, grass"),
+             ("walk_hl", "plaza", "red", "3e walking, plaza, other side"), ("idle_hf", "stone", "blue", "3f front"),
              ("walk_hf", "grass", "red", "3g front, walking")]
-    big = [labelled(match_tile(view[k], meta["views"][k], scale, GAME_PX, g, t).resize((TILE * ZOOM_SHOWN, TILE * ZOOM_SHOWN), Image.NEAREST), text)
+    big = [labelled(match_tile(view[k], centres[k], scale, GAME_PX, g, t, metre).resize((TILE * ZOOM_SHOWN, TILE * ZOOM_SHOWN), Image.NEAREST), text)
            for k, g, t, text in tiles]
     rows.append(row(big))
-    true = [match_tile(view[k], meta["views"][k], scale, SCREEN_PX, g, t) for k, g, t, _ in tiles]
+    true = [match_tile(view[k], centres[k], scale, SCREEN_PX, g, t, metre) for k, g, t, _ in tiles]
     rows.append(labelled(row(true), "4 true size on a 720p screen (same tiles as row 3)"))
     out = Image.new("RGB", (max(r.width for r in rows), sum(r.height for r in rows) + 8 * (len(rows) - 1)), WHITE)
     y = 0
@@ -113,8 +126,9 @@ def main(argv=None):
     ap.add_argument("prefix")
     ap.add_argument("out")
     ap.add_argument("--height", type=float, default=1.0, help="unit height in game units (default 1.0)")
+    ap.add_argument("--base-height", type=float, help="metres: height of the rest box of the game's current model")
     args = ap.parse_args(argv)
-    pack(args.prefix, args.height).save(args.out)
+    pack(args.prefix, args.height, args.base_height).save(args.out)
     print(f"review pack: {args.out}")
 
 

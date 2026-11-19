@@ -57,8 +57,8 @@ def _mul(a, b):
     return [[sum(a[r][k] * b[k][c] for k in range(4)) for c in range(4)] for r in range(4)]
 
 
-def box(data):
-    """(dx, dy, dz) of a GLB's rest box, as scripts/measure_models.mjs measures it (accessor min/max through the nodes)."""
+def bounds(data):
+    """(lo, hi) of a GLB's rest box, as scripts/measure_models.mjs measures it (accessor min/max through the nodes)."""
     doc = glb_json(data)
     lo, hi = [math.inf] * 3, [-math.inf] * 3
 
@@ -77,7 +77,23 @@ def box(data):
     identity = [[float(r == c) for c in range(4)] for r in range(4)]
     for root in doc["scenes"][doc.get("scene", 0)]["nodes"]:
         visit(root, identity)
+    return lo, hi
+
+
+def box(data):
+    """(dx, dy, dz) of a GLB's rest box."""
+    lo, hi = bounds(data)
     return [h - low for h, low in zip(hi, lo)]
+
+
+OFF_DISC = 0.20     # game units the body may stand off its team disc
+
+
+def off_centre(data, height_u_per_m):
+    """How far the root stands from the middle of the rest box on the ground, in game units: the game puts the box's
+    middle, not the root, on the unit's position (NormalizeModel), so a weapon far ahead pushes the body back."""
+    lo, hi = bounds(data)
+    return math.hypot((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2) * height_u_per_m
 
 
 def norm(dims):
@@ -120,9 +136,11 @@ def rescale(game, ref, ids):
         scale = kept_scale(float(old["scale"]), old_dims, new_dims)
         row["scale"] = f"{scale:g}"
         lines[i] = "\t".join(row[c] for c in head)
+        per_m = float(old["scale"]) / norm(old_dims)        # unit heights per metre of model (x the unit's size)
+        off = off_centre((game / row["url"]).read_bytes(), per_m)
         report.append(f"{row['unit_id']}: norm {norm(old_dims):.2f} -> {norm(new_dims):.2f} m, scale {old['scale']} -> "
                       f"{row['scale']}, footprint {footprint(old_dims, float(old['scale'])):.3f} -> "
-                      f"{footprint(new_dims, scale):.3f}")
+                      f"{footprint(new_dims, scale):.3f}, off disc {off:.2f}{' OVER' if off > OFF_DISC else ''}")
     path.write_text("\n".join(lines) + "\n")
     return report
 
@@ -142,13 +160,33 @@ def unlink_prepared(game, ids):
         (game / "assets/.cache/raw" / f"{unit}.glb").unlink(missing_ok=True)
 
 
+def query(game, args):
+    """--base-height: the base GLB's box height; --check: the built GLB's offset from its disc (no install)."""
+    base = base_rows(game, args.base)
+    for unit in args.ids:
+        row = base.get(S.SHARED.get(unit, unit))
+        if not row or not row["url"].startswith(I.UNITS):
+            continue                    # a unit with no model of ours yet: the caller falls back
+        dims = box(_git(game, "show", f"{args.base}:{row['url']}"))
+        if args.base_height:
+            print(f"{dims[1]:.3f}")
+            continue
+        built = S.HAND / unit / "model.glb"
+        off = off_centre(built.read_bytes(), float(row["scale"]) / norm(dims))
+        print(f"{unit}: off disc {off:.2f} u{' OVER ' + str(OFF_DISC) if off > OFF_DISC else ''}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--game", type=pathlib.Path, required=True, help="game checkout (a worktree of its own branch)")
     ap.add_argument("--base", default="main", help="git ref of the game whose scale and GLB are the reference")
+    ap.add_argument("--base-height", action="store_true", help="only print the height (m) of each unit's base GLB box")
+    ap.add_argument("--check", action="store_true", help="only print how far each built unit stands off its disc")
     ap.add_argument("ids", nargs="+", help="unit ids")
     args = ap.parse_args(argv)
     game = args.game.resolve()
+    if args.base_height or args.check:
+        return query(game, args)
     ids = set(args.ids)
     users = ids | {unit for unit, source in S.SHARED.items() if source in ids}     # a unit drawn with another's model
     text, changed, _, hand, copies = I.plan(game, users)

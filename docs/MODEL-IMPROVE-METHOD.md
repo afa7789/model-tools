@@ -116,6 +116,13 @@ O jogo escala o modelo para `max(altura, 0,8 largura, 0,8 profundidade)` da caix
 manter `0,8 x profundidade <= altura`. A pegada de colisão (`data/unit_collision.tsv` do jogo) segue a caixa: o
 instalador imprime a pegada antes e depois; quem decide regerar a tabela é o coordenador.
 
+### Em cima do disco
+
+O jogo põe o MEIO DA CAIXA de descanso do modelo, não a raiz, na posição da unidade (`NormalizeModel`). Arma muito à
+frente empurra o corpo para trás do disco de time. `hand_review.sh` imprime `off disc <u>` e marca `OVER` acima de
+0,20 u: equilibre a arma em volta do corpo (coronha ou cabo para trás, arma mais curta). O `review.png` desenha o disco
+onde o jogo o põe. O conserto de verdade é no jogo (centrar pela raiz): decisão do usuário, fora deste trabalho.
+
 ### Prompt do revisor cego
 
 Subagente novo a cada revisão, só com a imagem e o trecho do brief. Não recebe o script, o nome da unidade nas imagens
@@ -126,8 +133,10 @@ Você é um revisor cego de modelos low-poly de um RTS visto de cima (câmera a 
 de altura; embaixo dela há um disco azul ou vermelho do time). Você só pode ler UMA imagem: <caminho>/review.png.
 Não leia mais nenhum arquivo, não rode comandos.
 Linha 1: silhuetas em preto (frente, lado, câmera de partida 3/4, perfil na câmera de partida parado e andando).
-Linha 2: cor na câmera de partida (perfil parado e andando, frente parado e andando) e frente ao nível do olho.
-Linha 3: escala de partida ampliada, sobre pedra, grama, praça e os discos de time. Linha 4: tamanho real a 720p.
+Linha 2: cor na câmera de partida (perfil parado e andando, frente, perfil do OUTRO lado) e frente ao nível do olho.
+Linha 3: escala de partida ampliada, sobre pedra, grama, praça e os discos de time; os ladrilhos vermelhos mostram o
+outro lado da unidade (um time mostra o lado direito, o outro o esquerdo). O disco fica onde o jogo o põe.
+Linha 4: tamanho real a 720p. Arma cortada na borda de um ladrilho não é defeito.
 
 Passo 1, ANTES de ler o brief abaixo: olhando só as linhas 3 e 4, diga em uma frase o que a unidade parece ser
 (corpo a corpo, tiro, conjurador, bruto, máquina, bicho) e para onde ela olha.
@@ -138,10 +147,12 @@ R1 Silhueta e orientação: em 1c/1d dá para dizer para onde ela olha; não é 
 R2 Pose do papel no idle E no walk: 1d e 1e (e 2a e 2b) mostram a mesma pose de braços e arma.
 R3 Arma ou peça de identidade: sai do vulto do corpo e tem 3 pixels ou mais de espessura na linha 3.
 R4 Valor: topo claro, pés escuros, 3 a 5 blocos de valor; sem preto chapado nem branco puro em área grande.
-R5 Cor de time livre: o corpo não some sobre o disco azul (3b) nem sobre o vermelho (3c), nem na grama ou na pedra.
+R5 Cor de time livre: o corpo não some sobre o disco azul (3b) nem sobre o vermelho (3c), nem na grama ou na pedra,
+   e está em cima do disco (não na borda dele, com a arma no meio).
 R6 Acento: um ponto saturado no alto do corpo que ainda aparece na linha 3.
 R7 Anti-caixa: em 1a/1b não há cabeça em caixa ou cilindro puro, nem ombro em 90 graus; o tronco afina.
-R8 Brief: a peça de identidade do brief é reconhecível na linha 3, e o seu palpite do passo 1 bate com o papel.
+R8 Brief: a peça de identidade do brief é reconhecível na linha 3 DOS DOIS LADOS (3b e 3c), e o seu palpite do
+   passo 1 bate com o papel.
 VEREDITO: PASS se R1, R2, R3 e R5 passam e no máximo um dos outros falha; senão FAIL.
 Para cada FAIL, uma correção concreta (qual peça engrossar, mover, clarear, trocar de cor). Sem pedidos de polimento.
 ```

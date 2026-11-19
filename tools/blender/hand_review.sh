@@ -36,7 +36,12 @@ blender -b -P tools/blender/hand_views.py -- "$OUT/model.glb" "$WORK/v" 700 "$CL
 # match camera in profile (the view a lane shows)
 magick \( "$SHEET" -resize 2100x \) \( "$WORK"/v_{front,side,back}.png +append \) \
     \( "$WORK"/v_{q,game,gside}.png +append \) -append "$OUT/sheet.png"
-[ ! -f "$WORK/v_pose.json" ] || python3.14 tools/review_pack.py "$WORK/v" "$OUT/review.png" --height "${UNIT_HEIGHT:-1.0}"
+if [ -f "$WORK/v_pose.json" ]; then
+    BASE_H=""           # the game's current model: a metre of the new one is shown as large as the installer makes it
+    [ ! -d game ] || BASE_H="$(python3.14 tools/models_improve_install.py --game game --base-height "$ID" 2>/dev/null || true)"
+    python3.14 tools/review_pack.py "$WORK/v" "$OUT/review.png" --height "${UNIT_HEIGHT:-1.0}" ${BASE_H:+--base-height "$BASE_H"}
+    [ ! -d game ] || [ -n "${OUT_ID:-}" ] || python3.14 tools/models_improve_install.py --game game --check "$ID" 2>/dev/null || true
+fi
 ROWS=()
 for clip in ${CLIPS//,/ }; do
     magick "$WORK"/v_"$clip"_s_*.png "$WORK"/v_"$clip"_q_*.png +append -font "$FONT" -gravity northwest -pointsize 20 \
