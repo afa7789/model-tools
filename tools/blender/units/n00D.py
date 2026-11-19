@@ -11,7 +11,7 @@ import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "bone": 0xD6CDB0, "bone_dk": 0xA89C78, "cap": 0x8A6444, "cap_lt": 0xAE8660, "cap_dk": 0x5A3E2A, "band": 0x35E04A, "strap": 0x5A3A26,
+    "bone": 0xD6CDB0, "bone_dk": 0xA89C78, "cap": 0x8A6444, "cap_lt": 0xAE8660, "boot": 0x4A3626, "cap_dk": 0x5A3E2A, "band": 0x35E04A, "strap": 0x5A3A26,
     "cart": 0xEDEBE3, "wood": 0x6A4228, "steel": 0x8A8E96, "eye": 0x35E04A, "black": 0x15151A,
 }
 
@@ -71,8 +71,10 @@ def leg(s, side):
             [(0.16, 0.16), (0.12, 0.12), (0.16, 0.16)])
     H.chain(f"shin.{side}", "bone", [(kx, KNEE, 0), (kx, 0.45, 0), (kx, ANKLE + 0.02, 0)],
             [(0.16, 0.16), (0.11, 0.11), (0.14, 0.14)])
-    H.frustum(f"foot.{side}", "bone", (kx, 0.07, -0.08), (kx, 0.05, 0.3), (0.13, 0.06), (0.15, 0.04), sides=6)
-    H.frustum(f"foot.{side}", "bone_dk", (kx, 0.04, 0.28), (kx, 0.04, 0.4), (0.13, 0.04), (0.1, 0.03), sides=6)
+    # (revisor r1: base clara) polainas e botinas de couro escuro: o valor desce de claro no topo a escuro nos pés
+    H.frustum(f"shin.{side}", "boot", (kx, ANKLE - 0.02, 0), (kx, 0.46, 0), (0.16, 0.16), (0.14, 0.14), sides=6)
+    H.frustum(f"foot.{side}", "boot", (kx, 0.03, -0.1), (kx, ANKLE + 0.04, -0.02), (0.16, 0.17), (0.14, 0.14), sides=6)
+    H.frustum(f"foot.{side}", "boot", (kx, 0.1, 0.0), (kx, 0.07, 0.42), (0.15, 0.1), (0.12, 0.05), sides=6)
 
 
 def arm(s, side, hand):

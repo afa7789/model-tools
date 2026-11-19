@@ -13,9 +13,9 @@ import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # capa e quepe em ferrugem (eram marrons), ombreiras de aço claro, faixa verde no quepe; carvão no lugar do preto
-    "bone": 0xD8CDAE, "bone_dk": 0xB5A885, "plate": 0x7C7F88, "plate_dk": 0x5A5D66, "plate_lt": 0xAEB3BB, "cape": 0xB86A2C, "cape_dk": 0x8A4C20,
-    "boot": 0x4A3A34, "cap": 0xE8B070, "cap_band": 0x35E04A, "eye": 0x35E04A, "black": 0x2A2B30, "blade": 0xD2D6DC, "blade_dk": 0x8A8E96,
-    "glow": 0x2FE06A, "visor": 0x5C3A26, "badge": 0xE2DCC6, "cap_lt": 0xF6D29C,
+    "bone": 0xE8E2CC, "bone_dk": 0xB5A885, "plate": 0x7C7F88, "plate_dk": 0x5A5D66, "plate_lt": 0xAEB3BB, "cape": 0xB86A2C, "cape_dk": 0x8A4C20,
+    "boot": 0x4A3A34, "cap": 0xB8642A, "cap_band": 0x35E04A, "eye": 0x35E04A, "black": 0x2A2B30, "blade": 0xD2D6DC, "blade_dk": 0x8A8E96,
+    "glow": 0x2FE06A, "visor": 0x5C3A26, "badge": 0xE2DCC6, "cap_lt": 0xD08440,
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X, FOOT_X = 1.25, 0.76, 0.2, 0.28, 0.4, 0.5
@@ -46,11 +46,15 @@ def head():
         H.box("head", "eye", (s * 0.1, 2.38, 0.27), (0.1, 0.1, 0.04))
     # quepe de oficial: faixa verde justa, copa que abre para um tampo largo e claro, erguido à frente (o cone lia como capuz),
     # aba curta de couro escuro caindo à frente
-    H.frustum("head", "cap_band", (0, 2.46, 0), (0, 2.7, 0.03), (0.35, 0.36), (0.4, 0.41), sides=8)       # faixa verde alta, já abrindo: aparece de cima sob o tampo
-    H.frustum("head", "cap", (0, 2.7, 0.03), (0, 2.84, 0.07), (0.4, 0.41), (0.46, 0.47), sides=8)
-    H.frustum("head", "cap_lt", (0, 2.84, 0.07), (0, 2.93, 0.03), (0.46, 0.47), (0.3, 0.3), sides=8)
-    H.frustum("head", "visor", (0, 2.55, 0.26), (0, 2.42, 0.7), (0.34, 0.07), (0.24, 0.05), sides=4)
-    H.box("head", "badge", (0, 2.72, 0.42), (0.16, 0.16, 0.05))
+    # (revisor r1: de cima o tampo claro lia como cabeça nua) faixa verde MAIS LARGA que a copa: anel verde visto de cima;
+    # copa ferrugem erguida à frente, tampo um tom acima; aba escura larga e longa (passa do crânio)
+    H.frustum("head", "cap_band", (0, 2.46, 0), (0, 2.62, 0), (0.47, 0.48), (0.45, 0.46), sides=8)
+    H.frustum("head", "cap", (0, 2.6, 0), (0, 2.84, 0.06), (0.4, 0.4), (0.36, 0.36), sides=8)
+    H.frustum("head", "cap_lt", (0, 2.84, 0.06), (0, 2.93, 0.03), (0.36, 0.36), (0.22, 0.22), sides=8)
+    H.frustum("head", "visor", (0, 2.52, 0.34), (0, 2.4, 0.92), (0.42, 0.07), (0.3, 0.05), sides=4)
+    H.box("head", "badge", (0, 2.74, 0.4), (0.16, 0.16, 0.05))
+    for s in (-1, 1):                                                                                     # órbitas escuras da caveira
+        H.box("head", "black", (s * 0.1, 2.38, 0.25), (0.15, 0.15, 0.04))
 
 
 def torso():

@@ -23,13 +23,22 @@ SH, EL, WR = (0.62, 1.95, 0.3), (0.72, 1.3, 0.35), (0.8, 0.35, 0.58)
 
 
 def head():
-    dz, dy = -0.1, 0.08
-    H.frustum("head", "bone", (0, 1.86 + dy, 0.93 + dz), (0, 2.06 + dy, 0.9 + dz), (0.09, 0.1), (0.14, 0.15), sides=6)      # mandibula
-    H.frustum("head", "black", (0, 1.9 + dy, 0.99 + dz), (0, 2.02 + dy, 0.99 + dz), (0.07, 0.04), (0.1, 0.04), sides=4)     # boca
-    H.frustum("head", "bone", (0, 2.04 + dy, 0.86 + dz), (0, 2.4 + dy, 0.84 + dz), (0.13, 0.17), (0.18, 0.2), sides=8)      # cranio
-    H.frustum("head", "bone_dk", (0, 2.4 + dy, 0.84 + dz), (0, 2.58 + dy, 0.8 + dz), (0.18, 0.2), (0.05, 0.1), sides=8)
+    # (revisor r1: cabeça miúda flutuando à frente da corcunda) crânio 1,3x, recuado até encostar no peito, com pescoço
+    k = 1.3
+
+    def g(y, z):
+        return (0, 2.0 + (y - 2.0) * k - 0.02, 0.62 + (z - 0.75) * k)
+
+    def r(a, b):
+        return (a * k, b * k)
+    H.frustum("head", "bone_dk", (0, 1.86, 0.3), g(2.2, 0.76), (0.2, 0.2), (0.15, 0.16), sides=6)           # pescoço: do peito ao crânio
+    H.frustum("head", "bone", g(1.86, 0.83), g(2.06, 0.8), r(0.09, 0.1), r(0.14, 0.15), sides=6)             # mandibula
+    H.frustum("head", "black", g(1.9, 0.89), g(2.02, 0.89), r(0.07, 0.04), r(0.1, 0.04), sides=4)            # boca
+    H.frustum("head", "bone", g(2.04, 0.76), g(2.4, 0.74), r(0.13, 0.17), r(0.18, 0.2), sides=8)             # cranio
+    H.frustum("head", "bone_dk", g(2.4, 0.74), g(2.58, 0.7), r(0.18, 0.2), r(0.05, 0.1), sides=8)
     for s in (-1, 1):
-        H.box("head", "eye", (s * 0.1, 2.22 + dy, 1.0 + dz), (0.11, 0.1, 0.1))
+        c = g(2.22, 0.9)
+        H.box("head", "eye", (s * 0.1 * k, c[1], c[2]), (0.11 * k, 0.1 * k, 0.1 * k))
 
 
 def reservoir():
@@ -66,13 +75,13 @@ def leg(s, side):
               (0.15, 0.17), (0.1, 0.12), sides=6)
     H.frustum(f"thigh.{side}", "bone_dk", (x * KNEE[0], KNEE[1] + 0.08, KNEE[2]), (x * KNEE[0], KNEE[1] - 0.06, KNEE[2] + 0.04),
               (0.13, 0.14), (0.15, 0.15), sides=6)
-    H.frustum(f"shin.{side}", "bone", (x * KNEE[0], KNEE[1] - 0.02, KNEE[2] + 0.03), (x * ANKLE[0], 0.42, ANKLE[2] + 0.04),
-              (0.14, 0.14), (0.1, 0.1), sides=6)
+    H.frustum(f"shin.{side}", "fur_dk", (x * KNEE[0], KNEE[1] - 0.02, KNEE[2] + 0.03), (x * ANKLE[0], 0.42, ANKLE[2] + 0.04),
+              (0.14, 0.14), (0.1, 0.1), sides=6)                                                            # canela enfaixada escura: base escura
     H.frustum(f"shin.{side}", "boot", (x * ANKLE[0], 0.14, ANKLE[2]), (x * ANKLE[0], 0.52, ANKLE[2] + 0.03),
               (0.14, 0.14), (0.18, 0.17), sides=6)
-    H.frustum(f"foot.{side}", "bone_dk", (x * ANKLE[0], 0.1, ANKLE[2] - 0.05), (x * ANKLE[0], 0.07, 0.05),
+    H.frustum(f"foot.{side}", "boot", (x * ANKLE[0], 0.1, ANKLE[2] - 0.05), (x * ANKLE[0], 0.07, 0.05),
               (0.14, 0.1), (0.15, 0.07), sides=6)
-    H.frustum(f"foot.{side}", "bone_dk", (x * ANKLE[0], 0.07, 0.0), (x * ANKLE[0], 0.05, 0.3), (0.16, 0.07), (0.15, 0.05), sides=6)
+    H.frustum(f"foot.{side}", "boot", (x * ANKLE[0], 0.07, 0.0), (x * ANKLE[0], 0.05, 0.3), (0.16, 0.07), (0.15, 0.05), sides=6)
     for dx in (-0.09, 0, 0.09):
         H.frustum(f"foot.{side}", "claw", (x * ANKLE[0] + dx, 0.05, 0.28), (x * ANKLE[0] + dx * 1.2, 0.03, 0.5),
                   (0.035, 0.03), (0.005, 0.005), sides=4)

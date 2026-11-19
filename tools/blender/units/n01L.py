@@ -12,7 +12,7 @@ import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # casaco cinza-campanha azulado (era marrom), capacete de aço claro, lanterna verde no topo da mochila; carvão no lugar do preto
-    "coat": 0x72838C, "coat_dk": 0x55646D, "coat_lt": 0x93A2AA, "collar": 0x55646D, "strap": 0x8A7556, "bone": 0xD8CDAE, "bone_dk": 0xB5A885,
+    "coat": 0x72838C, "coat_dk": 0x55646D, "coat_lt": 0x93A2AA, "collar": 0x55646D, "strap": 0x8A7556, "bone": 0xE8E1C8, "bone_dk": 0xB5A885,
     "helmet": 0xAAB0B8, "helmet_dk": 0x6E737B, "eye": 0x35E04A, "black": 0x2C2E33, "wood": 0x6A4A32,
     "steel": 0x5A5E66, "steel_lt": 0xB4B9C0, "glow": 0x2FE06A, "pack": 0x4A4F45,
 }
@@ -41,13 +41,14 @@ def hem(p):
 def head():
     H.frustum("head", "bone", (0, 2.2, 0.03), (0, 2.5, 0.03), (0.2, 0.21), (0.21, 0.22), sides=8)
     H.frustum("head", "bone_dk", (0, 2.1, 0.08), (0, 2.26, 0.06), (0.1, 0.1), (0.14, 0.13), sides=6)
-    H.box("head", "black", (0, 2.4, 0.2), (0.4, 0.14, 0.1))
-    for s in (-1, 1):
-        H.box("head", "eye", (s * 0.09, 2.4, 0.26), (0.09, 0.08, 0.03))
+    for s in (-1, 1):                                                  # (revisor r1) caveira à mostra sob a aba: órbitas escuras, olho verde
+        H.box("head", "black", (s * 0.1, 2.38, 0.31), (0.15, 0.14, 0.04))
+        H.box("head", "eye", (s * 0.1, 2.38, 0.34), (0.08, 0.07, 0.03))
+    H.box("head", "black", (0, 2.27, 0.3), (0.06, 0.08, 0.04))
     H.frustum("head", "collar", (0, 1.98, 0), (0, 2.34, -0.02), (0.38, 0.3), (0.3, 0.28), sides=8)
     H.frustum("head", "helmet", (0, 2.46, 0), (0, 2.62, 0), (0.37, 0.36), (0.3, 0.29), sides=8)
     H.frustum("head", "helmet", (0, 2.62, 0), (0, 2.72, 0), (0.3, 0.29), (0.14, 0.14), sides=8)
-    H.frustum("head", "helmet_dk", (0, 2.3, 0.2), (0, 2.5, 0.2), (0.24, 0.1), (0.26, 0.1), sides=4)   # grille over the face
+    H.frustum("head", "bone", (0, 2.18, 0.2), (0, 2.48, 0.2), (0.17, 0.1), (0.25, 0.1), sides=4)       # skull face (was a dark grille)
     H.frustum("head", "helmet_dk", (0, 2.3, -0.24), (0, 2.52, -0.24), (0.34, 0.08), (0.38, 0.08), sides=4)
 
 
@@ -59,7 +60,7 @@ def torso():
     H.frustum("spine", "strap", (0.36, 2.2, 0.38), (-0.4, 1.5, 0.4), (0.09, 0.04), (0.09, 0.04), sides=4)
     H.frustum("spine", "strap", (0.36, 2.2, -0.38), (-0.4, 1.5, -0.4), (0.09, 0.04), (0.09, 0.04), sides=4)
     H.frustum("pelvis", "coat_dk", (0, WAIST - 0.1, 0), (0, WAIST + 0.05, 0), (0.52, 0.4), (0.52, 0.4), sides=8)
-    skirt = H.frustum("pelvis", "coat", (0, 0.56, 0), (0, WAIST - 0.06, 0), (0.66, 0.5), (0.52, 0.4), sides=8)
+    skirt = H.frustum("pelvis", "coat", (0, 0.76, 0), (0, WAIST - 0.06, 0), (0.63, 0.48), (0.52, 0.4), sides=8)      # barra mais curta: canelas de osso à mostra
     H.soft(skirt, hem)
 
 
@@ -76,9 +77,9 @@ def arm(s, side, hand):
     elbow = ELBOW[side]
     P.limb(f"arm.{side}", "coat_lt", (s * SH_X, SH_Y - 0.02, 0), elbow, (0.18, 0.21), (0.14, 0.16))      # manga de atirador: mais fina que a de um bruto
     P.cap(f"forearm.{side}", "coat", elbow, 0.13, front=(0, 0, -1))
-    wrist = tuple(elbow[i] + (hand[i] - elbow[i]) * 0.8 for i in range(3))
+    wrist = tuple(elbow[i] + (hand[i] - elbow[i]) * 0.5 for i in range(3))                               # manga até o meio: antebraço de osso à mostra
     H.frustum(f"forearm.{side}", "coat_dk", elbow, wrist, (0.14, 0.16), (0.16, 0.17), sides=6)             # punho da manga aberto
-    H.frustum(f"forearm.{side}", "bone", tuple(elbow[i] + (hand[i] - elbow[i]) * 0.7 for i in range(3)), hand, (0.08, 0.08), (0.07, 0.07), sides=6)
+    H.frustum(f"forearm.{side}", "bone", tuple(elbow[i] + (hand[i] - elbow[i]) * 0.4 for i in range(3)), hand, (0.1, 0.1), (0.09, 0.09), sides=6)
     gun = tuple(TIP[i] - BUTT[i] for i in range(3))
     P.fist(f"forearm.{side}", "bone", hand, gun, 0.16, knuckles=(s, -0.4, 0))       # punho fechado no fuzil
 

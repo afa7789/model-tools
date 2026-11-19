@@ -90,13 +90,14 @@ def dagger():
 
 
 def wings():
-    """Asas pequenas semiabertas (spine): membrana carvão-ameixa varrida para fora, para cima e para trás; dedo lilás no topo."""
+    """Asas pequenas FECHADAS nas costas (spine): duas folhas que pendem dos ombros como uma capa que afina até a barra,
+    coladas às costas e abaixo da cabeça (abertas liam como duas placas com pontas acima da cabeça); dedo lilás no topo."""
     for s in (1, -1):
         def pt(x, y):
-            return (s * x, y, -0.2 - (x - 0.08) * 0.55)
-        outline = [(0.08, 1.95), (0.44, 2.3), (0.78, 2.4), (0.84, 2.0), (0.64, 1.7), (0.52, 1.42), (0.32, 1.36), (0.08, 1.45)]
-        H.panel("spine", "wing", [pt(x, y) for x, y in outline], thickness=0.12)
-        for (x0, y0), (x1, y1), r in (((0.08, 1.95), (0.44, 2.3), 0.07), ((0.44, 2.3), (0.78, 2.4), 0.06)):
+            return (s * x, y, -0.27 - x * 0.12)
+        outline = [(0.0, 1.92), (0.4, 1.98), (0.52, 1.7), (0.48, 1.15), (0.28, 0.72), (0.0, 0.9)]
+        H.panel("spine", "wing", [pt(x, y) for x, y in outline], thickness=0.14)
+        for (x0, y0), (x1, y1), r in (((0.04, 1.92), (0.4, 1.98), 0.07), ((0.4, 1.98), (0.52, 1.7), 0.06), ((0.52, 1.7), (0.48, 1.15), 0.05)):
             H.frustum("spine", "wing_dk", pt(x0, y0), pt(x1, y1), (r, r), (r, r), sides=4)
 
 

@@ -13,7 +13,7 @@ import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # capa de chuva em oleado verde-petróleo (puxado para o azul: nem o carvão do u005 nem a grama), capuz um tom acima
-    "bone": 0xDDD2B4, "bone_dk": 0x8E8262, "robe": 0x1F5560, "robe_dk": 0x173E48, "hood": 0x3C8590, "void": 0x2A2630,
+    "bone": 0xDDD2B4, "bone_dk": 0x8E8262, "robe": 0x1F5560, "robe_dk": 0x173E48, "hood": 0x56A2AC, "boot": 0x24343A, "void": 0x2A2630,
     "eye": 0x2BE35A, "brass": 0xB08A3C, "wood": 0x6A5A48, "cap": 0x3A3430, "glow": 0x2FE06A, "glow_lt": 0xB4FFD0,
     "mask": 0xCFC4A4,
 }
@@ -49,7 +49,7 @@ def hood():
 
 def body():
     H.frustum("pelvis", "robe", (0, 0.56, 0), (0, 1.1, 0), (0.78, 0.6), (0.54, 0.44), sides=8)           # flared hem
-    H.frustum("pelvis", "robe_dk", (0, 0.5, 0), (0, 0.66, 0), (0.8, 0.62), (0.78, 0.6), sides=8)       # ragged edge
+    H.frustum("pelvis", "robe_dk", (0, 0.5, 0), (0, 0.82, 0), (0.8, 0.62), (0.7, 0.54), sides=8)       # ragged edge
     H.frustum("pelvis", "robe", (0, 1.05, 0), (0, WAIST, 0), (0.54, 0.44), (0.4, 0.34), sides=8)
     H.frustum("spine", "robe", (0, 1.45, 0), (0, 2.0, 0), (0.4, 0.34), (0.5, 0.38), sides=8)
     H.frustum("spine", "robe_dk", (0, 1.95, 0), (0, 2.2, 0), (0.6, 0.4), (0.3, 0.26), sides=8)           # shoulders / collar
@@ -65,8 +65,9 @@ def leg(s, side):
     H.frustum(f"thigh.{side}", "bone_dk", (x, KNEE - 0.06, 0.02), (x, KNEE + 0.1, 0.02), (0.14, 0.14), (0.12, 0.12), sides=6)
     H.frustum(f"shin.{side}", "bone", (x, ANKLE + 0.04, 0), (x, KNEE, 0), (0.1, 0.1), (0.13, 0.13), sides=6)
     H.frustum(f"shin.{side}", "bone", (x, ANKLE, 0), (x, ANKLE + 0.3, 0), (0.12, 0.12), (0.09, 0.09), sides=6)
-    H.frustum(f"foot.{side}", "bone_dk", (x, 0.02, -0.1), (x, 0.14, -0.02), (0.14, 0.12), (0.12, 0.1), sides=6)
-    H.frustum(f"foot.{side}", "bone_dk", (x, 0.08, 0.0), (x, 0.08, 0.5), (0.15, 0.1), (0.14, 0.08), sides=6)
+    H.frustum(f"foot.{side}", "boot", (x, 0.02, -0.1), (x, 0.14, -0.02), (0.14, 0.12), (0.12, 0.1), sides=6)      # (revisor r1) pés escuros
+    H.frustum(f"foot.{side}", "boot", (x, 0.08, 0.0), (x, 0.08, 0.5), (0.15, 0.1), (0.14, 0.08), sides=6)
+    H.frustum(f"shin.{side}", "boot", (x, ANKLE, 0), (x, ANKLE + 0.34, 0), (0.13, 0.13), (0.11, 0.11), sides=6)
 
 
 def left_arm():

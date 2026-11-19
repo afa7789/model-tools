@@ -76,7 +76,6 @@ def wing(s, n):
 def make():
     body()
     head()
-    satchel()
     tail()
     legs()
     wing(1, 1)

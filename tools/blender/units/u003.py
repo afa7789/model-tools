@@ -13,7 +13,7 @@ import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # manto marrom (separa do petróleo do u00A), capuz um tom acima, isoladores creme e arco verde no alto
-    "robe": 0x6B4632, "robe_dk": 0x4A3022, "hood": 0x8A6046, "pad": 0x8E7E58, "pad_dk": 0x5E523B, "bone": 0xE2D8BA,
+    "robe": 0x6B4632, "robe_dk": 0x4A3022, "hood": 0x8A6046, "pad": 0x8E7E58, "pad_dk": 0x5E523B, "bone": 0xEEE7D0,
     "bone_dk": 0x8E8262, "staff": 0x9A8A62, "eye": 0x35E04A, "pack": 0x5A5F56, "ring": 0xEFE6C8, "cork": 0x5A4A36,
     "glow": 0x2FE06A, "glow_lt": 0xB4FFD0,
 }
@@ -25,7 +25,7 @@ SH_X, SH_Y, EL_X, EL_Y = 0.5, 2.0, 0.48, 1.5
 # (rodada 3: conjurador de pé com o cajado plantado: ponteira no chão ao lado do pé direito, haste quase a prumo)
 BUTT, FORK = (-0.7, 0.03, 0.24), (-0.56, 3.0, 0.6)
 EL_R, WR_R = (-0.66, 1.6, 0.04), (-0.63, 1.58, 0.43)
-PACK_Z = -0.56
+PACK_Z = -0.44       # (revisor r1) mochila menor, colada às costas, em couro (a cinza lia como laje solta)
 
 
 def lerp(a, b, t):
@@ -33,13 +33,15 @@ def lerp(a, b, t):
 
 
 def head():
-    H.frustum("head", "bone", (0, 2.12, 0.1), (0, 2.46, 0.1), (0.2, 0.22), (0.23, 0.24), sides=8)           # skull
-    H.frustum("head", "bone_dk", (0, 2.02, 0.14), (0, 2.16, 0.14), (0.1, 0.1), (0.17, 0.16), sides=6)      # jaw
+    # (revisor r1: sem caveira à vista) crânio maior e mais à frente na boca do capuz, órbitas escuras
+    H.frustum("head", "bone", (0, 2.1, 0.2), (0, 2.46, 0.18), (0.2, 0.22), (0.25, 0.25), sides=8)           # skull
+    H.frustum("head", "bone_dk", (0, 2.0, 0.24), (0, 2.14, 0.24), (0.1, 0.1), (0.17, 0.16), sides=6)       # jaw
     for s in (-1, 1):
-        H.box("head", "eye", (s * 0.1, 2.32, 0.33), (0.1, 0.1, 0.05))
+        H.box("head", "robe_dk", (s * 0.11, 2.3, 0.41), (0.15, 0.14, 0.05))
+        H.box("head", "eye", (s * 0.11, 2.3, 0.44), (0.08, 0.08, 0.04))
     H.chain("head", "hood", [(0, 2.0, -0.1), (0, 2.3, -0.12), (0, 2.55, -0.1), (0, 2.76, -0.06)],
             [(0.4, 0.36), (0.36, 0.36), (0.25, 0.26), (0.03, 0.03)])                                     # hood
-    H.frustum("head", "robe_dk", (0, 2.4, 0.2), (0, 2.56, 0.12), (0.26, 0.1), (0.14, 0.08), sides=4)      # hood brow
+    H.frustum("head", "robe_dk", (0, 2.46, 0.3), (0, 2.6, 0.16), (0.26, 0.1), (0.14, 0.08), sides=4)      # hood brow
 
 
 def torso():
@@ -52,8 +54,8 @@ def torso():
 def pack():
     """Mochila-tambor nas costas; no topo dois isoladores cerâmicos creme com a faísca verde entre eles."""
     z = PACK_Z
-    H.frustum("spine", "pack", (0, 1.4, z), (0, 2.1, z), (0.36, 0.22), (0.4, 0.24), sides=6)
-    H.frustum("spine", "pad_dk", (0, 2.06, z), (0, 2.2, z), (0.4, 0.24), (0.34, 0.2), sides=6)
+    H.frustum("spine", "pad_dk", (0, 1.55, z), (0, 2.1, z), (0.26, 0.14), (0.34, 0.17), sides=6)
+    H.frustum("spine", "pad_dk", (0, 2.06, z), (0, 2.2, z), (0.34, 0.17), (0.3, 0.15), sides=6)
     for s in (-1, 1):
         x = s * 0.26
         H.frustum("spine", "ring", (x, 2.16, z), (x, 2.82, z), (0.15, 0.15), (0.11, 0.11), sides=6)
@@ -73,8 +75,8 @@ def leg(s, side):
 
 
 def sleeve(s, side, elbow):
-    H.frustum(f"arm.{side}", "pad", (s * 0.36, 2.32, 0), (s * 0.56, 2.04, 0), (0.17, 0.3), (0.19, 0.32), sides=6)    # pauldron
-    H.frustum(f"arm.{side}", "pad_dk", (s * 0.42, 2.16, 0), (s * 0.58, 1.9, 0), (0.16, 0.3), (0.18, 0.3), sides=6)
+    H.frustum(f"arm.{side}", "pad", (s * 0.3, 2.3, 0), (s * 0.62, 2.0, 0), (0.2, 0.28), (0.11, 0.2), sides=6)      # pauldron em cunha, caindo para o braço
+    H.frustum(f"arm.{side}", "pad_dk", (s * 0.42, 2.14, 0), (s * 0.64, 1.86, 0), (0.16, 0.25), (0.1, 0.18), sides=6)
     H.frustum(f"arm.{side}", "robe", (s * 0.46, 2.0, 0), elbow, (0.15, 0.18), (0.19, 0.19), sides=6)
 
 
@@ -97,13 +99,13 @@ def staff():
     H.frustum("forearm.R", "staff", BUTT, lerp(BUTT, FORK, 0.8), (0.1, 0.1), (0.11, 0.11), sides=6)
     H.frustum("forearm.R", "pad_dk", lerp(BUTT, FORK, -0.03), lerp(BUTT, FORK, 0.05), (0.12, 0.12), (0.12, 0.12), sides=6)
     base, tip = lerp(BUTT, FORK, 0.78), lerp(BUTT, FORK, 1.04)
-    H.frustum("forearm.R", "staff", lerp(BUTT, FORK, 0.76), lerp(BUTT, FORK, 0.83), (0.3, 0.12), (0.34, 0.12), sides=4)   # crossbar
+    H.frustum("forearm.R", "staff", lerp(BUTT, FORK, 0.76), lerp(BUTT, FORK, 0.83), (0.34, 0.12), (0.4, 0.12), sides=4)   # crossbar
     for s in (-1, 1):
-        H.frustum("forearm.R", "staff", (base[0] + s * 0.26, base[1], base[2]), (tip[0] + s * 0.42, tip[1], tip[2]),
-                  (0.13, 0.13), (0.1, 0.1), sides=6)                                                           # prong
+        H.frustum("forearm.R", "staff", (base[0] + s * 0.3, base[1], base[2]), (tip[0] + s * 0.56, tip[1], tip[2]),
+                  (0.14, 0.14), (0.1, 0.1), sides=6)                                                           # prong: forquilha maior e aberta
     # arco verde entre os dentes da forquilha
-    H.frustum("forearm.R", "glow", lerp(BUTT, FORK, 0.86), lerp(BUTT, FORK, 0.98), (0.2, 0.13), (0.27, 0.13), sides=6)
-    H.frustum("forearm.R", "glow_lt", lerp(BUTT, FORK, 0.98), lerp(BUTT, FORK, 1.03), (0.27, 0.13), (0.16, 0.08), sides=6)
+    H.frustum("forearm.R", "glow", lerp(BUTT, FORK, 0.85), lerp(BUTT, FORK, 1.0), (0.22, 0.14), (0.34, 0.16), sides=6)
+    H.frustum("forearm.R", "glow_lt", lerp(BUTT, FORK, 1.0), lerp(BUTT, FORK, 1.1), (0.34, 0.16), (0.08, 0.06), sides=6)     # chama alta
 
 
 def make():

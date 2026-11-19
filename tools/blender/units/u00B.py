@@ -63,8 +63,10 @@ def leg(s, side):
     H.frustum(f"shin.{side}", "bone", (f, ANKLE + 0.04, 0), (k, KNEE + 0.02, 0), (0.1, 0.1), (0.14, 0.14), sides=6)
     H.frustum(f"shin.{side}", "bone_dk", (k, KNEE - 0.12, 0.02), (k, KNEE + 0.06, 0.02), (0.15, 0.15), (0.17, 0.16), sides=6)
     H.frustum(f"shin.{side}", "strap", (f, ANKLE - 0.02, 0), (f, ANKLE + 0.14, 0), (0.15, 0.15), (0.14, 0.14), sides=6)
-    H.frustum(f"foot.{side}", "bone", (f, 0.02, -0.12), (f, ANKLE + 0.08, -0.04), (0.2, 0.18), (0.16, 0.14), sides=6)
-    H.frustum(f"foot.{side}", "bone_dk", (f, 0.09, 0.0), (f, 0.08, 0.5), (0.2, 0.12), (0.18, 0.08), sides=6)
+    # (revisor r1: base clara) pés e tornozelos enfaixados em couro escuro
+    H.frustum(f"shin.{side}", "strap", (f, ANKLE + 0.1, 0), (f, ANKLE + 0.34, 0), (0.14, 0.14), (0.12, 0.12), sides=6)
+    H.frustum(f"foot.{side}", "strap", (f, 0.02, -0.12), (f, ANKLE + 0.08, -0.04), (0.2, 0.18), (0.16, 0.14), sides=6)
+    H.frustum(f"foot.{side}", "strap", (f, 0.09, 0.0), (f, 0.08, 0.5), (0.2, 0.12), (0.18, 0.08), sides=6)
 
 
 def arm(s, side, hand):
