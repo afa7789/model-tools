@@ -14,7 +14,7 @@ import rig_families as R  # noqa: E402
 
 PALETTE = {
     "brown": 0x5B4636, "brown_dk": 0x3E3026, "brown_lt": 0x6E5642, "olive": 0x7A7A2C,
-    "olive_dk": 0x5F5F22, "glow": 0xA4EA2C, "lime": 0xCDEB6A,
+    "olive_dk": 0x5F5F22, "glow": 0xA4EA2C, "lime": 0xCDEB6A, "tan": 0xA88A5E,
 }
 
 # abdomen outline, front to back: (z, half width, half height, centre y)
@@ -64,9 +64,11 @@ def head():
     H.frustum("head", "brown_lt", (0, 0.56, 0.7), (0, 0.5, 0.88), (0.19, 0.18), (0.14, 0.13))
     for x, y in ((0.045, 0.64), (-0.045, 0.64), (0.11, 0.62), (-0.11, 0.62), (0.07, 0.55), (-0.07, 0.55), (0.0, 0.58)):
         H.frustum("head", "glow", (x, y, 0.8), (x, y, 0.92), (0.035, 0.035), (0.025, 0.025), sides=4)
+    # leva seq: os olhos miudos sumiam na partida; uma crista de olhos verde no alto da cabeca (acento visto de cima)
+    H.frustum("head", "glow", (0, 0.72, 0.5), (0, 0.7, 0.82), (0.13, 0.07), (0.1, 0.05), sides=6)
     for s in (-1, 1):
-        H.frustum("head", "olive", (s * 0.07, 0.46, 0.84), (s * 0.06, 0.28, 0.94), (0.05, 0.05), (0.01, 0.01), sides=6)
-        H.frustum("head", "glow", (s * 0.07, 0.46, 0.84), (s * 0.062, 0.36, 0.92), (0.032, 0.032), (0.012, 0.012), sides=6)
+        H.frustum("head", "tan", (s * 0.1, 0.5, 0.82), (s * 0.08, 0.2, 1.04), (0.09, 0.09), (0.02, 0.02), sides=6)       # presas grossas e claras
+        H.frustum("head", "glow", (s * 0.1, 0.5, 0.84), (s * 0.085, 0.34, 0.98), (0.05, 0.05), (0.02, 0.02), sides=6)
 
 
 def lerp(a, b, t):
@@ -88,10 +90,14 @@ def leg_joints(bone):
 
 def leg(n):
     hip, knee, foot = leg_joints(f"leg{n}")
-    H.chain(f"leg{n}.upper", "brown", [hip, lerp(hip, knee, 0.55), knee], [(0.12, 0.12), (0.11, 0.11), (0.085, 0.085)])
-    H.frustum(f"leg{n}.lower", "olive_dk", knee, lerp(knee, foot, 0.2), (0.095, 0.095), (0.08, 0.08))
-    H.chain(f"leg{n}.lower", "brown", [lerp(knee, foot, 0.18), lerp(knee, foot, 0.6), foot],
-            [(0.08, 0.08), (0.055, 0.055), (0.012, 0.012)])
+    # leva seq: pernas 1,5x mais grossas (liam com 1 px e piscavam); o par da frente, que ergue no bote, e claro
+    front = n in (2, 3)       # o par que o clipe bite ergue
+    k = 1.75 if front else 1.5
+    upper, lower = ("tan", "tan") if front else ("brown", "brown")
+    H.chain(f"leg{n}.upper", upper, [hip, lerp(hip, knee, 0.55), knee], [(0.12 * k, 0.12 * k), (0.11 * k, 0.11 * k), (0.085 * k, 0.085 * k)])
+    H.frustum(f"leg{n}.lower", "olive_dk", knee, lerp(knee, foot, 0.2), (0.095 * k, 0.095 * k), (0.08 * k, 0.08 * k))
+    H.chain(f"leg{n}.lower", lower, [lerp(knee, foot, 0.18), lerp(knee, foot, 0.6), foot],
+            [(0.08 * k, 0.08 * k), (0.06 * k, 0.06 * k), (0.03 * k, 0.03 * k)])
 
 
 def make():
@@ -110,4 +116,6 @@ def joints():
     return out
 
 
-H.build("n00T", "spider", PALETTE, make, joints(), fit=True)
+# leva seq: sem fit=True. O corpo e baixo e comprido: com o bote medido pelo comprimento a raiz andava 0,99 alturas
+# (gate: bite > 0,6); no passo da familia fica em 0,43 e a mordida continua a mesma
+H.build("n00T", "spider", PALETTE, make, joints())
