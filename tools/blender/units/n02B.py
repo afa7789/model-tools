@@ -30,15 +30,19 @@ def mane():
     """One wide continuous moss band along the back, with a ridge of light tufts on the midline."""
     for (z0, y0, w0), (z1, y1, w1) in zip(BAND, BAND[1:]):
         H.frustum("spine.2" if z0 > 0 else "spine.1", "moss", (0, y0, z0), (0, y1, z1), (w0, 0.1), (w1, 0.1), sides=8)
-    for z, top in ((0.05, 1.6), (-0.35, 1.62), (-0.75, 1.54), (-1.1, 1.42)):
-        H.frustum("spine.1", "moss_lt", (0, top - 0.08, z), (0, top + 0.1, z - 0.12), (0.12, 0.11), (0.03, 0.03), sides=4)
+    # crista serrilhada contínua de musgo claro (os quatro tufos quadrados liam como blocos)
+    for z, top in ((0.12, 1.56), (-0.14, 1.63), (-0.4, 1.64), (-0.66, 1.58), (-0.92, 1.5), (-1.14, 1.42)):
+        H.frustum("spine.1", "moss_lt", (0, top - 0.1, z), (0, top + 0.12, z - 0.16), (0.1, 0.17), (0.025, 0.04), sides=4)
 
 
 def trunk():
     H.frustum("spine.2", "fur", (0, 0.98, 0.35), (0, 1.0, -0.25), (0.36, 0.52), (0.62, 0.55))
     H.frustum("spine.1", "fur", (0, 1.0, -0.25), (0, 0.95, -0.8), (0.62, 0.55), (0.6, 0.5))
-    H.frustum("spine.1", "fur", (0, 0.95, -0.8), (0, 0.88, -1.25), (0.6, 0.5), (0.52, 0.44))
-    H.frustum("spine.1", "fur", (0, 0.88, -1.25), (0, 0.85, -1.36), (0.52, 0.44), (0.32, 0.3))
+    H.frustum("spine.1", "fur", (0, 0.95, -0.8), (0, 0.88, -1.25), (0.6, 0.5), (0.48, 0.42))       # garupa afina
+    H.frustum("spine.1", "fur", (0, 0.88, -1.25), (0, 0.85, -1.36), (0.48, 0.42), (0.3, 0.28))
+    H.frustum("spine.2", "fur", (0, 1.0, 0.36), (0, 1.1, 0.5), (0.42, 0.46), (0.36, 0.34))           # pescoço grosso: sem vão até o crânio
+    for s in (-1, 1):       # ombro em cunha saindo do tronco, pelo mais escuro embaixo
+        H.frustum("spine.2", "fur", (s * 0.46, 1.3, 0.02), (s * 0.6, 0.9, -0.02), (0.2, 0.32), (0.14, 0.22), sides=6)
     H.frustum("spine.1", "mane", (0, 0.62, 0.1), (0, 0.55, -1.0), (0.45, 0.1), (0.45, 0.1), sides=4)
     H.frustum("spine.2", "eye", (0, 0.78, 0.5), (0, 0.6, 0.46), (0.04, 0.012), (0.04, 0.012), sides=4)
     H.frustum("tail.1", "fur", (0, 0.88, -1.3), (0, 0.84, -1.45), (0.14, 0.13), (0.1, 0.1), sides=4)
@@ -59,14 +63,17 @@ def antlers(s):
 
 
 def head():
-    H.frustum("head", "fur", (0, 1.12, 0.3), (0, 1.12, 0.74), (0.36, 0.33), (0.25, 0.25))
-    H.frustum("head", "tan", (0, 1.06, 0.68), (0, 0.98, 1.02), (0.18, 0.15), (0.12, 0.1))
-    H.frustum("head", "nose", (0, 0.96, 0.98), (0, 0.96, 1.03), (0.07, 0.06), (0.06, 0.05), sides=4)
+    H.chain("head", "fur", [(0, 1.12, 0.3), (0, 1.14, 0.52), (0, 1.12, 0.74)], [(0.33, 0.31), (0.38, 0.34), (0.25, 0.24)], sides=8)   # crânio redondo
+    H.frustum("head", "fur_dk", (0, 1.12, 0.7), (0, 1.07, 0.82), (0.25, 0.2), (0.18, 0.15), sides=8)       # máscara dos olhos
+    H.frustum("head", "tan", (0, 1.06, 0.78), (0, 0.98, 1.02), (0.18, 0.15), (0.12, 0.1))
+    H.frustum("head", "nose", (0, 0.99, 0.98), (0, 0.98, 1.05), (0.07, 0.06), (0.05, 0.04), sides=4)
     H.frustum("head", "mane", (0, 0.84, 0.5), (0, 0.8, 0.9), (0.13, 0.05), (0.1, 0.04), sides=4)     # open lower jaw
     for s in (-1, 1):
-        H.frustum("head", "fur_dk", (s * 0.2, 1.24, 0.42), (s * 0.24, 1.38, 0.4), (0.09, 0.07), (0.07, 0.05), sides=6)
-        H.frustum("head", "eye", (s * 0.12, 1.14, 0.66), (s * 0.12, 1.14, 0.72), (0.045, 0.03), (0.04, 0.025), sides=4)
-        H.frustum("head", "fang", (s * 0.09, 0.96, 0.9), (s * 0.09, 0.68, 0.82), (0.035, 0.035), (0.008, 0.008), sides=4)
+        H.frustum("head", "fur", (s * 0.28, 1.06, 0.4), (s * 0.2, 1.0, 0.74), (0.12, 0.17), (0.06, 0.09), sides=6)          # bochecha
+        H.frustum("head", "fur_dk", (s * 0.27, 1.26, 0.36), (s * 0.36, 1.44, 0.32), (0.13, 0.08), (0.08, 0.05), sides=6)   # orelha redonda, fora da haste
+        H.frustum("head", "mane", (s * 0.2, 1.24, 0.62), (s * 0.07, 1.2, 0.76), (0.1, 0.05), (0.07, 0.04), sides=4)        # sobrancelha
+        H.frustum("head", "eye", (s * 0.12, 1.16, 0.74), (s * 0.12, 1.16, 0.8), (0.045, 0.03), (0.04, 0.025), sides=4)
+        H.frustum("head", "fang", (s * 0.09, 0.96, 0.92), (s * 0.09, 0.76, 0.9), (0.04, 0.04), (0.008, 0.008), sides=4)    # presa curta
         antlers(s)
     for z, tip in ((0.62, 1.45), (0.52, 1.55), (0.42, 1.45)):
         H.frustum("head", "crest", (0, 1.24, z), (0, tip + 0.1, z - 0.1), (0.11, 0.09), (0.02, 0.02), sides=4)

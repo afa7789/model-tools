@@ -10,6 +10,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
@@ -41,7 +42,7 @@ def head():
     H.frustum("head", "leaf", (0, 2.5, 0.12), (0, 2.58, 0.14), (0.14, 0.05), (0.1, 0.04), sides=4)           # franja
     H.frustum("head", "gold", (0, 2.52, 0.165), (0, 2.58, 0.165), (0.03, 0.02), (0.03, 0.02), sides=6)       # lua
     for s in (-1, 1):
-        H.box("head", "eye", (s * 0.065, 2.38, 0.165), (0.06, 0.03, 0.03))
+        H.frustum("head", "eye", (s * 0.065, 2.385, 0.15), (s * 0.07, 2.385, 0.185), (0.035, 0.02), (0.028, 0.014), sides=4)
         H.chain("head", "skin", [(s * 0.12, 2.42, 0.0), (s * 0.28, 2.5, -0.01), (s * 0.5, 2.58, -0.03)],
                 [(0.07, 0.03), (0.05, 0.02), (0.008, 0.008)], sides=4)
         H.frustum("head", "gold", (s * 0.14, 2.34, 0.02), (s * 0.14, 2.28, 0.02), (0.03, 0.03), (0.03, 0.03), sides=6)
@@ -54,6 +55,9 @@ def torso():
     H.frustum("spine.3", "skin", (0, 2.05, 0.0), (0, 2.24, 0.0), (0.08, 0.08), (0.075, 0.075), sides=6)       # pescoco
     H.frustum("spine.3", "leaf", (0, 1.8, 0.015), (0, 2.03, 0.015), (0.235, 0.2), (0.285, 0.215), sides=8)    # faixa de folhas
     H.frustum("spine.3", "leaf_dk", (-0.12, 2.1, 0.12), (0.12, 1.84, 0.17), (0.05, 0.03), (0.05, 0.03), sides=4)
+    H.frustum("spine.3", "gold", (0, 1.42, 0), (0, 1.5, 0), (0.24, 0.19), (0.235, 0.185), sides=8)             # cinto dourado na junção com a corça
+    for x in (-0.14, 0.0, 0.14):                                                                              # saiote de folhas
+        H.frustum("spine.3", "leaf_dk", (x, 1.44, 0.16), (x * 1.4, 1.2, 0.3), (0.08, 0.03), (0.02, 0.015), sides=4)
 
 
 def deer_body():
@@ -75,9 +79,10 @@ def leg(n, x, z, hind):
     k = z + (0.1 if hind else 0.0)
     a = z - (0.1 if hind else 0.0)
     top = (0.21, 0.22) if hind else (0.16, 0.17)
-    H.frustum(up, "fur", (x, KNEE_Y - 0.05, k), (x, HIP_Y + 0.12, z), (0.12, 0.12), top, sides=6)
-    H.frustum(lo, "fur", (x, ANKLE_Y, a), (x, KNEE_Y + 0.04, k), (0.11, 0.11), (0.13, 0.13), sides=6)
-    H.frustum(lo, "hoof", (x, 0.0, a - 0.02), (x, ANKLE_Y + 0.04, a), (0.13, 0.16), (0.11, 0.12), sides=6)
+    P.limb(up, "fur", (x, HIP_Y + 0.12, z), (x, KNEE_Y - 0.03, k), top, (0.1, 0.11), swell=1.1, at=0.3)
+    P.cap(lo, "fur", (x, KNEE_Y, k), 0.1, front=(0, 0, -1 if hind else 1))                                   # jarrete / joelho
+    P.limb(lo, "fur", (x, KNEE_Y + 0.02, k), (x, ANKLE_Y, a), (0.1, 0.11), (0.075, 0.08), swell=1.05, at=0.25)   # canela fina de cervo
+    H.frustum(lo, "hoof", (x, 0.0, a + 0.02), (x, ANKLE_Y + 0.04, a), (0.11, 0.14), (0.085, 0.09), sides=6)
 
 
 def legs():
@@ -90,11 +95,13 @@ def legs():
 def arms():
     for s, side in ((1, "L"), (-1, "R")):
         z = 0.12 if s < 0 else 0.0
-        H.frustum(f"arm.{side}", "skin", (s * (SH_X - 0.02), SH_Y + 0.04, 0), (s * EL_X, EL_Y - 0.02, 0), (0.12, 0.12), (0.1, 0.1), sides=6)
-        H.frustum(f"forearm.{side}", "skin", (s * EL_X, EL_Y + 0.02, 0), (s * (EL_X + 0.04), WR_Y + 0.05, z), (0.1, 0.1), (0.09, 0.09), sides=6)
+        P.limb(f"arm.{side}", "skin", (s * (SH_X - 0.02), SH_Y + 0.04, 0), (s * EL_X, EL_Y - 0.02, 0), (0.11, 0.12), (0.085, 0.09))     # braço fino de dríade
+        P.limb(f"forearm.{side}", "skin", (s * EL_X, EL_Y + 0.02, 0), (s * (EL_X + 0.04), WR_Y + 0.05, z), (0.09, 0.095), (0.075, 0.08), swell=1.2, at=0.3)
         H.frustum(f"forearm.{side}", "leaf", (s * EL_X, EL_Y + 0.05, 0), (s * (EL_X + 0.04), 1.3, z * 0.5), (0.12, 0.12), (0.16, 0.15), sides=6)
         H.frustum(f"forearm.{side}", "leaf_dk", (s * (EL_X + 0.07), 1.4, z * 0.5), (s * (EL_X + 0.1), 1.56, 0), (0.04, 0.12), (0.01, 0.01), sides=4)
-        H.frustum(f"forearm.{side}", "glove", (s * (EL_X + 0.04), 1.36, z), (s * (EL_X + 0.07), WR_Y - 0.12, z), (0.12, 0.12), (0.12, 0.13), sides=6)
+        H.frustum(f"forearm.{side}", "glove", (s * (EL_X + 0.04), 1.36, z), (s * (EL_X + 0.05), WR_Y + 0.02, z), (0.11, 0.11), (0.09, 0.095), sides=6)   # punho da luva
+    P.fist("forearm.R", "glove", GRIP, AIM, 0.11, knuckles=(-1, 0, 0))                                        # punho fechado na lança
+    P.mitten("forearm.L", "glove", (EL_X + 0.05, WR_Y + 0.04, 0), (EL_X + 0.07, WR_Y - 0.2, 0.05), 0.095, thumb=(0, 0, 1), curl=0.04)
 
 
 def spear():

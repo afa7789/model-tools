@@ -15,7 +15,7 @@ PALETTE = {
     # esmeralda claro no dorso (longe do oliva da grama e do azul do disco), garganta e ventre creme-dourado,
     # membranas verde-menta, baba ácida lima viva
     "green": 0x16A870, "green_dk": 0x0E7A58, "belly": 0xECCB6E, "brown": 0x8A5A34, "plate": 0x9A4E2A,
-    "membrane": 0xAEEFB4, "eye": 0xA6FF1E, "claw": 0x5A4630,
+    "membrane": 0x84DCA0, "eye": 0xA6FF1E, "claw": 0x5A4630,
 }
 
 SPINE = [(0, 0.98, -0.4), (0, 0.98, 0.05), (0, 1.0, 0.5)]
@@ -81,7 +81,7 @@ def hind_legs():
         x = s * HIP[0]
         k, t = (s * KNEE[0], KNEE[1], KNEE[2]), (s * TOE[0], TOE[1], TOE[2])
         H.frustum(f"leg{n}.upper", "green", (x, HIP[1] + 0.14, HIP[2] + 0.02), k, (0.27, 0.28), (0.14, 0.14), sides=6)
-        H.frustum(f"leg{n}.lower", "green", (k[0], k[1] + 0.03, k[2]), (t[0], 0.16, t[2]), (0.14, 0.14), (0.08, 0.08), sides=6)
+        H.frustum(f"leg{n}.lower", "green_dk", (k[0], k[1] + 0.03, k[2]), (t[0], 0.16, t[2]), (0.14, 0.14), (0.08, 0.08), sides=6)
         H.frustum(f"leg{n}.lower", "green_dk", (t[0], 0.16, t[2] - 0.02), (t[0], 0.04, t[2] + 0.22), (0.08, 0.06), (0.13, 0.05), sides=6)
 
 
@@ -89,7 +89,7 @@ def fore_legs():
     for s, n in ((1, 1), (-1, 2)):
         sh, el, hd = flip(SH, s), flip(EL, s), flip(HAND, s)
         H.frustum(f"leg{n}.upper", "green", (sh[0], sh[1] + 0.16, sh[2]), el, (0.2, 0.2), (0.13, 0.13), sides=6)
-        H.frustum(f"leg{n}.lower", "green", (el[0], el[1] + 0.03, el[2]), (hd[0], hd[1] + 0.04, hd[2]), (0.13, 0.13), (0.09, 0.09), sides=6)
+        H.frustum(f"leg{n}.lower", "green_dk", (el[0], el[1] + 0.03, el[2]), (hd[0], hd[1] + 0.04, hd[2]), (0.13, 0.13), (0.09, 0.09), sides=6)
         H.frustum(f"leg{n}.lower", "green_dk", (hd[0], hd[1] + 0.06, hd[2]), (hd[0], 0.03, hd[2] + 0.12), (0.09, 0.07), (0.12, 0.06), sides=6)
 
 

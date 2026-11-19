@@ -14,7 +14,7 @@ import rig_families as R  # noqa: E402
 
 PALETTE = {
     "leg": 0x6B5681, "leg_dk": 0x57456B, "abd": 0x55283C, "green": 0x5A7040, "green_dk": 0x35462F,
-    "gold": 0xE8C55A, "red": 0x9A4C38, "eye": 0xB02020,
+    "gold": 0xE8C55A, "red": 0x9A4C38, "eye": 0xB02020, "abd_lt": 0x8E4A62,
 }
 KNEE_Y = 1.02
 # feet read off the top panel (x, z) for the +x side; legs 4, 3, 5, 6 mirror 1, 2, 8, 7
@@ -33,6 +33,7 @@ def abdomen():
     for (z0, y0, w0, h0), (z1, y1, w1, h1) in zip(rings, rings[1:]):
         y0, y1, h0, h1 = y0 + 0.12, y1 + 0.12, h0 * 1.1, h1 * 1.1
         H.frustum("abdomen", "abd", (0, y0, z0), (0, y1, z1), (w0, h0), (w1, h1))
+    H.chain("abdomen", "abd_lt", [(0, 1.05, -0.1), (0, 1.07, -0.36), (0, 1.03, -0.62), (0, 0.94, -0.86)], [(0.12, 0.05), (0.24, 0.05), (0.2, 0.05), (0.06, 0.04)], sides=6)   # sela mais clara no topo do abdômen (4o bloco de valor)
     H.frustum("abdomen", "red", (0, 0.66, -0.95), (0, 0.62, -1.0), (0.2, 0.2), (0.14, 0.14))
     H.frustum("abdomen", "green", (0, 0.62, -1.0), (0, 0.56, -1.05), (0.1, 0.1), (0.07, 0.07))
     H.frustum("abdomen", "gold", (0, 0.56, -1.05), (0, 0.38, -1.2), (0.07, 0.07), (0.01, 0.01), sides=6)

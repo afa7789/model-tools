@@ -19,9 +19,9 @@ PALETTE = {
 
 HIP, KNEE, ANKLE = 1.0, 0.55, 0.14
 WAIST, NECK, TOP = 1.3, 2.1, 2.72
-LEG_X = 0.26
+LEG_X = 0.3
 # pose do papel brute: o clipe inclina o tronco 16 graus, por isso os punhos ficam altos e bem à frente no descanso
-SHOULDER, ELBOW, WRIST, FIST = (0.7, 2.0, 0.04), (0.9, 1.5, 0.3), (0.88, 1.04, 0.72), (0.88, 0.74, 0.92)
+SHOULDER, ELBOW, WRIST, FIST = (0.7, 2.0, 0.04), (0.9, 1.5, 0.3), (0.88, 1.04, 0.66), (0.88, 0.76, 0.84)
 
 
 def mirror(p, s):
@@ -35,24 +35,29 @@ def stack(bone, color, pts, sides=8):
 
 
 def head():
-    stack("head", "head", [(0, 2.12, 0.05, 0.2, 0.2), (0, 2.42, 0.08, 0.27, 0.25), (0, 2.66, 0.1, 0.2, 0.19)], 6)
-    stack("head", "moss_lt", [(0, 2.64, 0.08, 0.27, 0.26), (0, 2.78, 0.06, 0.2, 0.2)], 6)                  # placa de musgo no topo
+    stack("head", "head", [(0, 2.12, 0.17, 0.2, 0.2), (0, 2.42, 0.22, 0.27, 0.25), (0, 2.66, 0.24, 0.2, 0.19)], 6)   # cabeça à frente dos ombros (curvado)
+    stack("head", "moss_lt", [(0, 2.64, 0.22, 0.27, 0.26), (0, 2.78, 0.2, 0.2, 0.2)], 6)                  # placa de musgo no topo
     H.frustum("spine", "moss_lt", (0, 2.02, 0), (0, 2.34, 0), (0.46, 0.38), (0.34, 0.3), sides=8)         # gola de musgo
-    H.frustum("head", "brow", (-0.2, 2.5, 0.3), (0.2, 2.5, 0.3), (0.06, 0.05), (0.06, 0.05), sides=4)
-    H.frustum("head", "brow", (-0.1, 2.3, 0.31), (0.1, 2.3, 0.31), (0.05, 0.04), (0.05, 0.04), sides=4)
+    H.frustum("head", "brow", (-0.2, 2.5, 0.44), (0.2, 2.5, 0.44), (0.06, 0.05), (0.06, 0.05), sides=4)
+    H.frustum("head", "brow", (-0.1, 2.3, 0.46), (0.1, 2.3, 0.46), (0.05, 0.04), (0.05, 0.04), sides=4)
+    H.frustum("head", "stone_lt", (0, 2.1, 0.34), (0, 2.26, 0.4), (0.19, 0.1), (0.25, 0.1), sides=6)            # queixo de pedra em cunha
 
 
 def torso():
     stack("pelvis", "stone_dk", [(0, 0.88, 0, 0.3, 0.26), (0, 1.05, 0, 0.4, 0.3)])
     stack("pelvis", "moss", [(0, 1.05, 0, 0.4, 0.3), (0, 1.32, 0, 0.44, 0.31)])
-    stack("spine", "stone", [(0, 1.3, 0, 0.44, 0.31), (0, 1.7, 0, 0.54, 0.35), (0, 2.05, 0, 0.5, 0.34), (0, 2.25, 0, 0.3, 0.26)])
-    H.frustum("spine", "moss", (0.1, 1.35, 0.2), (0.1, 1.7, 0.22), (0.3, 0.2), (0.2, 0.2), sides=6)       # mancha de musgo no peito
+    stack("spine", "stone", [(0, 1.3, 0, 0.44, 0.31), (0, 1.7, 0.04, 0.56, 0.44), (0, 2.05, 0.08, 0.52, 0.42), (0, 2.25, 0.1, 0.3, 0.26)])   # peito fundo, curvado
+    stack("spine", "stone_dk", [(0, 1.62, -0.3, 0.38, 0.24), (0, 2.0, -0.26, 0.34, 0.26), (0, 2.22, -0.2, 0.16, 0.12)], 6)            # corcova de rocha
+    for s in (-1, 1):       # placas do peito em cunha
+        H.frustum("spine", "stone_lt", (s * 0.24, 1.74, 0.44), (s * 0.24, 2.04, 0.46), (0.17, 0.08), (0.22, 0.07), sides=6)
+    H.frustum("spine", "moss", (0.1, 1.35, 0.2), (0.08, 1.68, 0.3), (0.3, 0.2), (0.16, 0.2), sides=6)       # mancha de musgo no peito
 
 
 def leg(s, side):
     x0 = s * LEG_X
-    stack(f"thigh.{side}", "stone_dk", [(x0, KNEE - 0.03, 0, 0.2, 0.2), (x0, 0.78, 0, 0.22, 0.22), (x0, HIP + 0.05, 0, 0.27, 0.26)], 6)
-    stack(f"shin.{side}", "stone", [(x0, ANKLE, 0, 0.27, 0.25), (x0, 0.3, 0, 0.2, 0.2), (x0, KNEE + 0.02, 0, 0.21, 0.21)], 6)
+    stack(f"thigh.{side}", "stone_dk", [(x0, KNEE - 0.03, 0, 0.23, 0.23), (x0, 0.78, 0, 0.27, 0.27), (x0, HIP + 0.05, 0, 0.29, 0.28)], 6)
+    stack(f"shin.{side}", "stone", [(x0, ANKLE, 0, 0.3, 0.28), (x0, 0.3, 0, 0.23, 0.23), (x0, KNEE + 0.02, 0, 0.25, 0.25)], 6)
+    H.frustum(f"shin.{side}", "stone_lt", (x0, KNEE - 0.1, 0.22), (x0, KNEE + 0.14, 0.2), (0.18, 0.1), (0.1, 0.06), sides=6)   # rocha do joelho
     # pé de raiz: base larga e dedos abertos
     stack(f"foot.{side}", "stone", [(x0, 0.2, -0.04, 0.24, 0.22), (x0, 0.08, 0.04, 0.34, 0.3), (x0, 0.05, 0.22, 0.34, 0.3)], 6)
     for dx, dz in ((0.2, 0.4), (0, 0.5), (-0.2, 0.4)):
@@ -74,6 +79,13 @@ def arm(s, side):
     # punho de pedra clara, maior que a cabeça: o que a câmera de partida vê à frente dos joelhos
     stack(f"forearm.{side}", "stone_lt", [(wr[0], wr[1] + 0.04, wr[2], 0.3, 0.3), (*fi, 0.36, 0.36),
                                           (fi[0], fi[1] - 0.24, fi[2] + 0.1, 0.26, 0.24)], 6)
+    H.frustum(f"forearm.{side}", "stone_lt", (el[0] + s * 0.1, el[1] + 0.18, el[2] - 0.12), (el[0] + s * 0.14, el[1] - 0.12, el[2] - 0.18),
+              (0.21, 0.21), (0.12, 0.12), sides=6)                                                   # rocha do cotovelo
+    for k in (-1, 0, 1):                                                                             # nós dos dedos
+        H.frustum(f"forearm.{side}", "stone", (fi[0] + k * 0.2, fi[1] + 0.0, fi[2] + 0.28), (fi[0] + k * 0.2, fi[1] - 0.2, fi[2] + 0.34),
+                  (0.1, 0.1), (0.07, 0.06), sides=4)
+    H.frustum(f"forearm.{side}", "stone", (fi[0] - s * 0.3, fi[1] + 0.06, fi[2] + 0.08), (fi[0] - s * 0.33, fi[1] - 0.18, fi[2] + 0.22),
+              (0.11, 0.12), (0.07, 0.07), sides=6)                                                   # polegar
 
 
 def make():
