@@ -1709,6 +1709,7 @@ ROLES = {
     "stealth": {"lean": 12.0, "hold": "both", "swing": 0.0},    # trunk leaned in, blade ahead; no crouch (it costs height)
     "rider": {"lean": 0.0, "hold": "both", "swing": 0.0},       # a rider's arms and weapon as modelled; the mount moves
 }
+ROLE_ONLY = ("harpy",)          # arms of its own but no proc strikes: the standing roles hold them over its own idle/walk
 RIDER_ROLES = ("rider",)        # the roles of a family whose arms are a rider's (mounted, mounted_flyer, bird_rider)
 ROLE_BASES = ("idle", "walk")
 HEAD_BACK = 0.6
@@ -1723,7 +1724,7 @@ def role_of(name):
 def _has_role(family, role):
     """A family on its own legs with arms (PROC_ARMS) has the standing roles, one with a rider has "rider"."""
     riding = any(b.startswith("rider.") and b.endswith(("arm.L", "arm.R")) for b in RF.bones(family))
-    return riding if role in RIDER_ROLES else family in PROC_ARMS and not riding
+    return riding if role in RIDER_ROLES else family in (*PROC_ARMS, *ROLE_ONLY) and not riding
 
 
 def _role_arms(family, hold, grip):

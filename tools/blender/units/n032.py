@@ -14,9 +14,9 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     # forro violeta na face de CIMA das asas (coberteira escura, pontas lilas); crista e gola no violeta da orbe
-    "brown": 0x4A2D26, "brown_dk": 0x36201B, "wing": 0x5B2F86, "purple": 0x8A50BC, "lilac": 0xC094EE, "yellow": 0xC9922C,
+    "brown": 0x4A2D26, "brown_dk": 0x36201B, "wing": 0x7C4CAE, "purple": 0x8A50BC, "lilac": 0xC094EE, "yellow": 0xC9922C,
     "claw": 0x3A2A26, "ivory": 0xB9AFA0, "crest": 0xD890FF, "face": 0xC9C0B2, "eye": 0xF4F1E2,
-    "bone": 0xE8D9B0, "orb": 0xFF7AF2, "orb_hi": 0xFFD2FA, "edge": 0xEBD0FF,
+    "arm": 0xA07A5E, "bone": 0xE8D9B0, "orb": 0xFF7AF2, "orb_hi": 0xFFD2FA, "edge": 0xEBD0FF,
 }
 
 PELVIS, WAIST, NECK, TOP = 1.3, 1.5, 2.12, 2.7
@@ -30,9 +30,9 @@ BACK = (-0.2, -0.75, -0.75)   # sentido em que as penas descem da borda de ataqu
 # Cajado de osso inclinado a frente, junto da mao esquerda, com a orbe adiante e acima do bico. Vai no osso do TRONCO:
 # sem papel, o walk da familia balanca o braco e o cajado virava outra pose a cada passo (reprovado no R2); no tronco
 # ele fica igual parado e andando. Com o papel `caster` (braco do cajado parado) basta trocar para "forearm.L".
-STAFF_BONE = "spine"
+STAFF_BONE = "forearm.L"       # leva seq: papel caster na tabela (braco do cajado parado): a mao nao sai mais do cajado na espera
 STAFF = ((0.74, 0.02, 0.3), (0.74, 0.9, 0.3), (0.74, 1.6, 0.3), (0.74, 2.2, 0.3), (0.74, 2.52, 0.3))       # em pe ao lado do corpo, plantado no chao
-STAFF_R = ((0.09, 0.09), (0.11, 0.11), (0.115, 0.115), (0.115, 0.115), (0.13, 0.13))
+STAFF_R = ((0.15, 0.15), (0.18, 0.18), (0.19, 0.19), (0.19, 0.19), (0.2, 0.2))      # leva seq: cabo 1,7x (lia com 1 a 2 px)
 
 
 def mx(p, s):
@@ -57,8 +57,8 @@ def head():
         H.box("head", "eye", (s * 0.09, 2.48, 0.42), (0.07, 0.04, 0.03))
     # crista violeta em massa: tres cunhas grossas em leque (frente) e uma varrida para tras
     for tip in ((-0.38, 3.0, -0.12), (0.0, 3.14, -0.16), (0.38, 3.0, -0.12)):      # tres penas-espinho varridas para tras
-        H.frustum("head", "crest", (tip[0] * 0.35, 2.48, 0.1), tip, (0.12, 0.11), (0.03, 0.03), sides=4)
-    H.frustum("head", "crest", (0, 2.46, 0.0), (0, 2.86, -0.42), (0.16, 0.13), (0.03, 0.03), sides=4)
+        H.frustum("head", "crest", (tip[0] * 0.35, 2.48, 0.1), tip, (0.16, 0.14), (0.07, 0.06), sides=4)
+    H.frustum("head", "crest", (0, 2.46, 0.0), (0, 2.86, -0.42), (0.18, 0.15), (0.07, 0.06), sides=4)
 
 
 def torso():
@@ -98,9 +98,10 @@ def hand_at(s):
 
 def arms(s, side):
     sh, el, hd = mx(SH, s), mx(EL, s), hand_at(s)
-    H.frustum(f"arm.{side}", "brown", (sh[0] - 0.04 * s, sh[1] + 0.12, 0.0), (sh[0] + 0.1 * s, sh[1] - 0.1, 0.0), (0.17, 0.16), (0.15, 0.15), sides=6)   # ombro
-    H.frustum(f"arm.{side}", "brown", (sh[0] + 0.08 * s, sh[1] - 0.06, 0.0), el, (0.15, 0.15), (0.12, 0.12), sides=6)
-    H.frustum(f"forearm.{side}", "brown", (el[0], el[1] + 0.04, el[2]), (hd[0], hd[1] + 0.02, hd[2]), (0.125, 0.12), (0.1, 0.1), sides=6)
+    # leva seq: bracos em pele clara e 1,35x (escuros sobre a asa escura, o braco do cajado nao lia separado da asa)
+    H.frustum(f"arm.{side}", "arm", (sh[0] - 0.04 * s, sh[1] + 0.12, 0.0), (sh[0] + 0.1 * s, sh[1] - 0.1, 0.0), (0.23, 0.22), (0.2, 0.2), sides=6)   # ombro
+    H.frustum(f"arm.{side}", "arm", (sh[0] + 0.08 * s, sh[1] - 0.06, 0.0), el, (0.2, 0.2), (0.17, 0.17), sides=6)
+    H.frustum(f"forearm.{side}", "arm", (el[0], el[1] + 0.04, el[2]), (hd[0], hd[1] + 0.02, hd[2]), (0.17, 0.165), (0.135, 0.135), sides=6)
     if s > 0:       # esquerda: mao fechada em volta do cajado, dedos de marfim por fora do cabo
         H.frustum(f"forearm.{side}", "brown_dk", (hd[0], hd[1] + 0.07, hd[2] - 0.02), (hd[0], hd[1] - 0.09, hd[2] + 0.06), (0.15, 0.14), (0.14, 0.13), sides=6)
         for dy in (-0.05, 0.03):
