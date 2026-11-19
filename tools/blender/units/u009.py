@@ -43,12 +43,13 @@ def head():
     H.frustum("head", "hood", (0, 2.72, -0.04), (0, 2.8, -0.04), (0.13, 0.14), (0.04, 0.04), sides=8)
     H.frustum("head", "void", (0, 2.2, 0.06), (0, 2.58, 0.06), (0.15, 0.1), (0.17, 0.11), sides=8)             # sombra do capuz
     H.frustum("head", "bone", (0, 2.22, 0.12), (0, 2.52, 0.16), (0.14, 0.12), (0.16, 0.13), sides=6)            # crânio
-    H.box("head", "skin_gr", (0.07, 2.4, 0.26), (0.08, 0.2, 0.03))                                              # metade podre
-    H.box("head", "bone_dk", (0, 2.25, 0.25), (0.14, 0.07, 0.04))                                               # dentes
+    H.frustum("head", "skin_gr", (0.07, 2.3, 0.26), (0.08, 2.5, 0.27), (0.05, 0.02), (0.035, 0.015), sides=4)   # metade podre
+    H.frustum("head", "bone_dk", (0, 2.21, 0.25), (0, 2.29, 0.26), (0.06, 0.025), (0.08, 0.02), sides=4)        # dentes
     for s in (-1, 1):
-        H.box("head", "eye", (s * 0.06, 2.4, 0.265), (0.06, 0.05, 0.03))
-        pts = [(s * 0.2, 2.46, 0.0), (s * 0.42, 2.56, 0.0), (s * 0.58, 2.82, 0.0), (s * 0.52, 3.16, 0.0)]
-        H.chain("head", "bone", pts, [(0.12, 0.12), (0.11, 0.11), (0.09, 0.09), (0.02, 0.02)], sides=6)        # chifres de osso 1,5x
+        H.frustum("head", "eye", (s * 0.065, 2.37, 0.27), (s * 0.07, 2.45, 0.275), (0.04, 0.02), (0.03, 0.015), sides=4)
+        # p3: chifres abertos para fora e para a frente (os dois leem de perfil na câmera de partida), mais grossos
+        pts = [(s * 0.2, 2.46, 0.0), (s * 0.46, 2.54, 0.04), (s * 0.68, 2.8, 0.12), (s * 0.64, 3.16, 0.26)]
+        H.chain("head", "bone", pts, [(0.13, 0.13), (0.12, 0.12), (0.1, 0.1), (0.025, 0.025)], sides=6)        # chifres de osso 1,5x
     H.frustum("head", "purple", (0, 2.05, -0.12), (0, 2.5, -0.15), (0.36, 0.2), (0.42, 0.26), sides=8)         # gola alta atrás
     H.frustum("head", "coat_dk", (0, 2.02, 0), (0, 2.22, 0), (0.3, 0.26), (0.28, 0.25), sides=8)
 
@@ -56,14 +57,19 @@ def head():
 def torso():
     H.frustum("spine", "coat", (0, WAIST - 0.05, 0), (0, SH[1], 0), (0.4, 0.28), (0.5, 0.3), sides=8)
     H.frustum("spine", "coat", (0, SH[1], 0), (0, 2.28, 0), (0.5, 0.3), (0.3, 0.22), sides=8)
-    H.box("spine", "bone", (0, 1.85, 0.26), (0.26, 0.55, 0.06))                                                # costelas
-    H.box("spine", "gold", (0, 1.85, 0.3), (0.1, 0.42, 0.04))
+    H.frustum("spine", "bone", (0, 1.58, 0.25), (0, 2.12, 0.27), (0.1, 0.03), (0.15, 0.03), sides=4)           # costelas
+    H.frustum("spine", "gold", (0, 1.64, 0.29), (0, 2.06, 0.31), (0.04, 0.02), (0.06, 0.02), sides=4)
     for s in (-1, 1):
         H.frustum("spine", "purple", (s * 0.22, 1.55, 0.27), (s * 0.2, 2.2, 0.26), (0.05, 0.03), (0.06, 0.03), sides=4)   # lapelas
-    H.frustum("pelvis", "belt", (0, WAIST - 0.12, 0), (0, WAIST + 0.04, 0), (0.44, 0.31), (0.44, 0.31), sides=8)
-    H.box("pelvis", "gold", (0, WAIST - 0.04, 0.31), (0.13, 0.13, 0.04))
+    H.frustum("pelvis", "belt", (0, WAIST - 0.12, 0), (0, WAIST + 0.04, 0), (0.45, 0.32), (0.43, 0.3), sides=8)
+    H.frustum("pelvis", "gold", (0, WAIST - 0.11, 0.31), (0, WAIST + 0.03, 0.3), (0.08, 0.025), (0.06, 0.02), sides=6)
     skirt = H.frustum("pelvis", "coat", (0, 0.42, 0), (0, WAIST - 0.08, 0), (0.62, 0.42), (0.42, 0.3), sides=8)
     H.soft(skirt, hem)
+    # p3: casaco aberto na frente (fenda escura com debrum lilás) e duas pregas atrás, todos na barra macia
+    H.soft(H.frustum("pelvis", "pants", (0, 0.44, 0.385), (0, 1.38, 0.28), (0.13, 0.03), (0.04, 0.03), sides=4), hem)
+    for s in (-1, 1):
+        H.soft(H.frustum("pelvis", "purple", (s * 0.17, 0.43, 0.385), (s * 0.07, 1.38, 0.285), (0.04, 0.04), (0.03, 0.035), sides=4), hem)
+        H.soft(H.frustum("pelvis", "coat_dk", (s * 0.34, 0.43, -0.31), (s * 0.22, 1.36, -0.24), (0.09, 0.06), (0.04, 0.035), sides=4), hem)
     H.frustum("pelvis", "coat", (0, 0.6, 0), (0, 1.0, 0), (0.56, 0.4), (0.5, 0.36), sides=8)
 
 
@@ -79,13 +85,17 @@ def leg(s, side):
 
 def shoulder_and_sleeve(s, side, el, wr):
     sx = s * SH[0]
-    H.frustum("spine", "hood", (sx, 2.22, 0), (s * 0.58, 1.9, 0), (0.26, 0.28), (0.34, 0.31), sides=8)     # ombreira (na coluna: o braço dobra por baixo)
-    H.frustum("spine", "gold", (s * 0.58, 1.9, 0), (s * 0.58, 1.84, 0), (0.35, 0.32), (0.34, 0.31), sides=8)
+    # p3: ombreira em cunha (na coluna: o braço dobra por baixo): cai do pescoço até a ponta, debrum dourado, recorte por baixo
+    H.frustum("spine", "hood", (s * 0.42, 2.32, 0), (s * 0.6, 2.02, 0), (0.11, 0.16), (0.34, 0.32), sides=6)
+    H.frustum("spine", "gold", (s * 0.6, 2.02, 0), (s * 0.62, 1.95, 0), (0.36, 0.34), (0.34, 0.32), sides=6)
+    H.frustum("spine", "hood", (s * 0.62, 1.95, 0), (s * 0.56, 1.84, 0), (0.33, 0.31), (0.2, 0.22), sides=6)
     e, w = (s * el[0], el[1], el[2]), (s * wr[0], wr[1], wr[2])
-    H.frustum(f"arm.{side}", "coat", (sx, 2.0, 0), e, (0.22, 0.2), (0.19, 0.18), sides=8)
-    H.frustum(f"forearm.{side}", "coat", e, lerp(e, w, 0.7), (0.19, 0.18), (0.2, 0.19), sides=8)
-    H.frustum(f"forearm.{side}", "purple", lerp(e, w, 0.7), lerp(e, w, 0.88), (0.21, 0.2), (0.21, 0.2), sides=8)
-    H.frustum(f"forearm.{side}", "bone", lerp(e, w, 0.85), lerp(e, w, 1.2), (0.13, 0.12), (0.14, 0.12), sides=6)     # mão de osso
+    H.frustum(f"arm.{side}", "coat", (sx, 2.0, 0), e, (0.18, 0.18), (0.13, 0.13), sides=6)                 # braço fino de conjurador
+    H.frustum(f"forearm.{side}", "coat", e, lerp(e, w, 0.7), (0.14, 0.14), (0.19, 0.18), sides=6)         # manga em sino
+    H.frustum(f"forearm.{side}", "purple", lerp(e, w, 0.7), lerp(e, w, 0.88), (0.2, 0.19), (0.215, 0.2), sides=6)
+    H.frustum(f"forearm.{side}", "bone", lerp(e, w, 0.85), lerp(e, w, 1.2), (0.09, 0.09), (0.13, 0.1), sides=6)      # mão de osso
+    H.frustum(f"forearm.{side}", "bone_dk", (w[0] - s * 0.1, w[1] + 0.02, w[2] + 0.02), (w[0] - s * 0.02, w[1] + 0.1, w[2] + 0.14),
+              (0.05, 0.05), (0.035, 0.035), sides=4)                                                        # polegar
 
 
 def free_hand():
@@ -97,8 +107,8 @@ def free_hand():
 
 
 def staff():
-    H.frustum("forearm.R", "wood", BUTT, lerp(BUTT, HEAD, 0.8), (0.1, 0.1), (0.1, 0.1), sides=6)
-    H.frustum("forearm.R", "jade", lerp(BUTT, HEAD, 0.72), lerp(BUTT, HEAD, 0.8), (0.14, 0.14), (0.14, 0.14), sides=6)
+    H.frustum("forearm.R", "wood", BUTT, lerp(BUTT, HEAD, 0.8), (0.085, 0.085), (0.11, 0.11), sides=6)
+    H.frustum("forearm.R", "jade", lerp(BUTT, HEAD, 0.72), lerp(BUTT, HEAD, 0.8), (0.13, 0.13), (0.15, 0.15), sides=6)
     H.frustum("forearm.R", "steel", lerp(BUTT, HEAD, 0.8), lerp(BUTT, HEAD, 0.86), (0.15, 0.15), (0.2, 0.2), sides=6)
     # cristal de chama verde 1,2x: losango grosso no topo
     H.frustum("forearm.R", "flame", lerp(BUTT, HEAD, 0.86), lerp(BUTT, HEAD, 0.97), (0.18, 0.18), (0.32, 0.32), sides=6)

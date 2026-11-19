@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | braços abertos para os lados (joints nos cotovelos/pulsos reais), sem mudança de cor nem olhos novos; off disc 0,03; keyed_pulse PASS; 788 tris | PASS 8/8 (R4 no limite: base clara no perfil) |
+| 2 | p3: valor em degraus: chapéu (aba e copa) em teal claro no topo, barra do vestido em teal escuro e a ponta em teal profundo até a gota roxa, a base afina em ponta (0,19 -> 0,12: sem pedestal); braços finos de fantasma em cunha (0,15-0,18 -> 0,13-0,11) com a manga abrindo no punho e luva menor, os dois iguais; juntas, garras e olhos iguais (nenhum olho novo); off disc 0,03; attack_gate keyed_pulse 0,62 -> 0,62 PASS; 740 tris; lint 0/0/0; caixa 2,64 x 0,96 -> 2,64 x 0,96 | auto: R1-R8 PASS (R6 fraco como antes: o único acento é a gota roxa embaixo; olhos não foram aumentados por regra) |

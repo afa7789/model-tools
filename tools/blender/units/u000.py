@@ -47,12 +47,14 @@ def bands(bone, a, b, ra, rb, n, tones=("bone", "black")):
 
 
 def head():
-    H.frustum("head", "bone", (0, 1.5, 0.22), (0, 1.56, 0.56), (0.21, 0.19), (0.14, 0.12), sides=6)
-    H.frustum("head", "bone", (0, 1.56, 0.5), (0, 1.5, 0.72), (0.13, 0.11), (0.07, 0.06), sides=6)
+    # crânio um pouco maior (largura e altura; o comprimento e a ponta do focinho ficam: a caixa de descanso não cresce)
+    H.frustum("head", "bone", (0, 1.5, 0.2), (0, 1.57, 0.56), (0.27, 0.22), (0.17, 0.14), sides=6)
+    H.frustum("head", "bone", (0, 1.57, 0.5), (0, 1.5, 0.72), (0.16, 0.13), (0.085, 0.07), sides=6)
+    H.frustum("head", "ice", (0, 1.73, 0.24), (0, 1.7, 0.6), (0.12, 0.035), (0.05, 0.025), sides=4)      # lasca de gelo na testa: o acento visto de cima
     H.frustum("jaw", "bone_dk", (0, 1.4, 0.32), (0, 1.34, 0.64), (0.1, 0.05), (0.05, 0.03), sides=4)
     H.frustum("head", "ice", (0, 1.44, 0.34), (0, 1.43, 0.68), (0.1, 0.035), (0.05, 0.02), sides=4)
     for s in (-1, 1):
-        H.box("head", "ice", (s * 0.11, 1.63, 0.48), (0.05, 0.05, 0.1))
+        H.frustum("head", "ice", (s * 0.17, 1.66, 0.36), (s * 0.13, 1.67, 0.54), (0.05, 0.045), (0.035, 0.03), sides=4)
     for x, y in ((0.75, 2.15), (0.6, 2.45), (0.34, 2.5), (0.0, 2.55)):
         for s in ((-1, 1) if x else (1,)):
             H.frustum("head", "black", (s * x * 0.2, 1.62, 0.2), (s * x, y, 0.08), (0.1, 0.085), (0.01, 0.01), sides=4)

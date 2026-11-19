@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 2 | sem mudança no brief: preto chapado -> carvão-índigo, osso mais claro, membrana roxa -> azul-gelo acinzentado; it. 2 = cauda mais curta e grossa (off disc 0,35 OVER -> 0,17); attack_gate PASS (breath); 1464 tris | PASS 8/8 (R1/R6 marginais: cabeça pequena) |
+| 3 | p3: crânio um pouco maior em largura e altura (0,21 x 0,19 -> 0,27 x 0,22; comprimento e ponta do focinho iguais), lasca de gelo na testa e olhos de gelo em cunha maiores: a cabeça ganha um ponto ciano que aparece em 3a-3c; corpo, asas, cauda e mandíbula iguais; off disc 0,17; attack_gate breath 0,48 -> 0,48 PASS; 1476 tris; lint 0/0/0; caixa 2,56 x 2,64 -> 2,56 x 2,64 (largura 4,25 igual) | auto: R1-R8 PASS (R1 ainda marginal: a cabeça continua pequena perto das asas) |
