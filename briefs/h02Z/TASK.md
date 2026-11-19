@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | Âmbar claro no lugar do laranja/vermelho, sem poça vermelha: barra em 5 gotas laranja fundo; crosta de basalto carvão-vinho nos ombros e nas costas; chama amarela 2x varrida para trás; olhos maiores; dedos e tiras finas removidos; off disc 0,02; throw PASS 0,76; mesh_lint 0/0/0; 896 tris | PASS (R8 falha: máscara e olhos não leem de perfil) |
+| 2 | REFAZER (pedido do usuário 2026-11-19): corpo de chama. Reescrito sem rocha, placas nem máscara: miolo amarelo em gota, 5 línguas em cunha curva varridas para trás (laranja com pontas vermelho profundo), gotas de lava, poça vinho-carvão pequena em lobos, braços em língua com chama aberta amarela, dois olhos escuros; pesos por altura (ondula nos clipes); off disc 0,02; throw PASS 1,05; mesh_lint 0/0/0; 832 tris | PASS (8 de 8; nota: línguas laterais um pouco rígidas, poça discreta) |

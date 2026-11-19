@@ -1,76 +1,99 @@
-"""Elemental Of Fire (h02Z): medido em artifacts/model-sheets/refs/h02Z/sheet.jpg (familia wraith).
+"""Elemental Of Fire (h02Z): corpo de chama, refeito a pedido do usuario em 2026-11-19 (familia wraith).
 
     blender -b --factory-startup -P tools/blender/units/h02Z.py -- <out.glb>
 
-Escala da prancha: 0.0032 m por pixel (figura de ~2.7 m com a chama); frente = direita no perfil.
+Chama que escorre: miolo amarelo em gota, linguas de fogo em cunha afilada e curva que sobem e dobram para tras
+(amarelo -> laranja -> vermelho profundo so nas pontas), gotas de lava descendo ate uma poca pequena e escura.
+Sem rocha, placas nem mascara. Os bracos sao duas linguas que arqueiam a frente e acabam em chama aberta.
+E o menor dos dois de fogo (u00F: mais linguas, mais altas, mais laranja). O miolo e as linguas sao pesados por
+altura entre base, spine e head: a chama ondula nos clipes da familia.
 """
-import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # ambar claro (fora do vermelho de time), crosta de basalto carvao-vinho, chama amarela no topo
-    "lava": 0xFFA826, "lava_dk": 0xE8700E, "glow": 0xFFE46A, "flame": 0xFFD83A, "rock": 0x45354A,
-    "face": 0x3A2D3F, "eye": 0xFFF0A8,
+PALETTE = {     # miolo amarelo vivo, linguas laranja, pontas vermelho profundo; poca vinho-carvao (fora do vermelho de time)
+    "core": 0xFFE23A, "core_hi": 0xFFF29A, "mid": 0xFF9A1E, "dk": 0xF06A12, "tip": 0xB8301C, "lava": 0xD9540F,
+    "crust": 0x5A2E30, "eye": 0x4A2026,
 }
 
 SH_X = 0.78
-ARM_Z, FORE_Z = 0.1, 0.18
+ARM_Z = 0.1
+
+# o miolo de perfil: (y, z) e (meia largura, meia espessura) de cada anel; gota que vira a lingua central
+CORE = [((0.08, 0.0), (0.3, 0.26)), ((0.4, 0.0), (0.5, 0.42)), ((0.9, 0.02), (0.58, 0.48)), ((1.4, 0.04), (0.5, 0.42)),
+        ((1.8, 0.02), (0.4, 0.34)), ((2.1, -0.05), (0.28, 0.24)), ((2.42, -0.2), (0.15, 0.13)), ((2.68, -0.44), (0.02, 0.02))]
+CORE_TONES = ["dk", "mid", "core", "core", "core_hi", "mid", "tip"]
+# linguas: (x, y, z) do pe, abertura para o lado, altura, raio, varrida para tras
+TONGUES = [(0.4, 1.0, -0.05, 0.5, 1.25, 0.27, 0.55), (-0.4, 1.0, -0.05, -0.5, 1.25, 0.27, 0.55),
+           (0.2, 0.9, -0.3, 0.2, 1.55, 0.25, 0.75), (-0.22, 0.8, -0.3, -0.22, 1.35, 0.25, 0.8),
+           (0.0, 0.5, -0.32, 0.0, 0.95, 0.26, 0.95)]
 
 
-def skirt():
-    """Manto que escorre: estreita na cintura, enche no peito; a barra sao 5 gotas de lava, sem disco liso."""
-    H.frustum("base", "lava", (0, 0.1, -0.02), (0, 0.55, 0.0), (0.6, 0.48), (0.52, 0.42), sides=8)
-    H.frustum("base", "lava", (0, 0.5, 0.0), (0, 0.95, -0.02), (0.52, 0.42), (0.46, 0.4), sides=8)
-    H.frustum("base", "lava", (0, 0.9, -0.02), (0, 1.3, -0.04), (0.46, 0.4), (0.5, 0.42), sides=8)
-    for i in range(5):      # gotas: duas a frente, duas aos lados para tras, uma atras
-        a = math.pi / 2 + (i - 2) * 2 * math.pi / 5 + math.pi / 5
-        x, z = 0.62 * math.cos(a), 0.52 * math.sin(a)
-        H.chain("base", "lava_dk", [(x * 0.7, 0.6, z * 0.7), (x, 0.28, z), (x * 1.12, 0.0, z * 1.12)],
-                [(0.16, 0.16), (0.24, 0.24), (0.3, 0.28)], sides=6)
+def flow(p):
+    """Peso por altura: a chama dobra inteira, da base as pontas, em vez de girar em blocos."""
+    y = p[1]
+    if y < 0.6:
+        return {"base": 1.0}
+    if y < 1.5:
+        t = (y - 0.6) / 0.9
+        return {"base": 1 - t, "spine": t}
+    if y < 2.3:
+        t = (y - 1.5) / 0.8
+        return {"spine": 1 - t, "head": t}
+    return {"head": 1.0}
 
 
-def chest():
-    H.frustum("spine", "lava", (0, 1.25, -0.04), (0, 1.62, -0.04), (0.5, 0.42), (0.78, 0.46), sides=8)
-    H.frustum("spine", "lava", (0, 1.6, -0.04), (0, 1.84, -0.04), (0.78, 0.46), (0.7, 0.4), sides=8)
-    for s in (-1, 1):       # crosta nos ombros
-        H.frustum("spine", "rock", (s * 0.7, 1.72, -0.06), (s * 0.78, 2.04, -0.08), (0.36, 0.36), (0.2, 0.2), sides=6)
-    # crosta nas costas: placa grande e uma menor embaixo
-    H.frustum("spine", "rock", (0, 1.4, -0.42), (0, 1.95, -0.44), (0.5, 0.16), (0.6, 0.18), sides=6)
-    H.frustum("spine", "rock", (0, 0.85, -0.4), (0, 1.3, -0.42), (0.3, 0.14), (0.4, 0.16), sides=6)
-    H.frustum("spine", "glow", (0, 1.3, 0.34), (0, 1.7, 0.4), (0.16, 0.08), (0.3, 0.08), sides=6)     # peito claro
+def lick(tones, pts, radii, sides=4):
+    """Lingua de fogo: cunhas em cadeia, um tom por trecho, pesada por altura."""
+    for i, tone in enumerate(tones):
+        H.soft(H.frustum("spine", tone, pts[i], pts[i + 1], radii[i], radii[i + 1], sides=sides), flow)
 
 
-def head():
-    H.frustum("head", "lava", (0, 1.82, -0.02), (0, 2.1, 0.0), (0.5, 0.42), (0.4, 0.34), sides=8)
-    H.frustum("head", "lava", (0, 2.05, -0.02), (0, 2.3, -0.04), (0.4, 0.34), (0.2, 0.18), sides=8)
-    H.frustum("head", "face", (0, 1.84, 0.3), (0, 2.14, 0.36), (0.36, 0.08), (0.3, 0.08), sides=8)
-    for s in (-1, 1):
-        H.frustum("head", "eye", (s * 0.15, 1.96, 0.42), (s * 0.19, 2.04, 0.44), (0.12, 0.03), (0.08, 0.03), sides=4)
-    # chama amarela 2x, varrida para tras
-    H.chain("head", "flame", [(0, 2.16, -0.06), (0, 2.42, -0.22), (0, 2.6, -0.42), (0, 2.71, -0.66)],
-            [(0.32, 0.3), (0.26, 0.24), (0.16, 0.15), (0.02, 0.02)], sides=6)
-    H.chain("head", "glow", [(0, 2.3, 0.08), (0, 2.52, -0.04), (0, 2.7, -0.16)],
-            [(0.18, 0.16), (0.13, 0.12), (0.02, 0.02)], sides=4)
+def tongue(x, y, z, lean, height, r, back):
+    """Cunha afilada que sobe abrindo para o lado, volta para dentro e dobra para tras na ponta vermelha."""
+    pts = [(x, y, z), (x + lean * 0.6, y + height * 0.42, z - back * 0.12),
+           (x + lean, y + height * 0.78, z - back * 0.5), (x + lean * 0.7, y + height, z - back)]
+    lick(["mid", "dk", "tip"], pts, [(r, r * 0.75), (r * 0.85, r * 0.6), (r * 0.5, r * 0.36), (0.02, 0.02)])
+
+
+def core():
+    pts = [(0, y, z) for (y, z), _ in CORE]
+    lick(CORE_TONES, pts, [r for _, r in CORE], sides=8)
+    for s in (-1, 1):       # dois olhos escuros: a frente
+        H.soft(H.frustum("spine", "eye", (s * 0.18, 1.5, 0.4), (s * 0.24, 1.68, 0.34), (0.11, 0.06), (0.07, 0.05), sides=4), flow)
+
+
+def pool():
+    """Poca de lava pequena e escura em lobos (nao e disco), duas manchas acesas, e gotas de lava descendo o corpo."""
+    H.frustum("root", "crust", (0, 0.0, -0.05), (0, 0.07, -0.05), (0.6, 0.5), (0.52, 0.42), sides=7)
+    H.frustum("root", "crust", (0.4, 0.0, 0.3), (0.4, 0.05, 0.3), (0.3, 0.26), (0.24, 0.2), sides=6)
+    H.frustum("root", "crust", (-0.38, 0.0, -0.4), (-0.38, 0.045, -0.4), (0.3, 0.24), (0.24, 0.18), sides=6)
+    H.frustum("root", "lava", (0.4, 0.05, 0.3), (0.4, 0.08, 0.3), (0.16, 0.13), (0.1, 0.08), sides=5)
+    for x, y, z, r in ((0.44, 0.75, 0.22, 0.14), (-0.46, 0.6, 0.14, 0.15), (0.1, 0.62, 0.46, 0.13), (-0.3, 0.7, -0.36, 0.14)):
+        H.chain("base", "lava", [(x * 0.9, y + 0.3, z * 0.9), (x, y, z), (x * 0.98, y - 0.3, z * 0.98)],
+                [(r * 0.4, r * 0.4), (r, r), (0.03, 0.03)], sides=5)
 
 
 def arms():
-    """Bracos grossos de lava: ombro cheio, cotovelo fino, antebraco que abre num punho laranja fundo."""
+    """Bracos: linguas que saem do miolo, arqueiam a frente e abrem numa chama amarela que lambe para cima."""
     for s, side in ((1, "L"), (-1, "R")):
         arm, fore = f"arm.{side}", f"forearm.{side}"
-        H.frustum(arm, "lava", (s * 0.66, 1.84, 0.0), (s * 0.78, 1.6, 0.04), (0.3, 0.28), (0.34, 0.3), sides=8)
-        H.frustum(arm, "lava", (s * 0.78, 1.66, 0.06), (s * 0.84, 1.2, 0.1), (0.34, 0.3), (0.24, 0.24), sides=8)
-        H.frustum(fore, "lava", (s * 0.84, 1.2, 0.1), (s * 0.87, 0.9, 0.14), (0.24, 0.24), (0.3, 0.3), sides=8)
-        H.frustum(fore, "lava_dk", (s * 0.87, 0.92, 0.14), (s * 0.84, 0.62, 0.2), (0.3, 0.3), (0.36, 0.36), sides=8)
-        H.frustum(fore, "lava_dk", (s * 0.84, 0.66, 0.2), (s * 0.82, 0.3, 0.28), (0.36, 0.36), (0.26, 0.28), sides=6)
+        H.chain(arm, "mid", [(s * 0.4, 1.62, 0.02), (s * 0.82, 1.56, 0.14), (s * 0.92, 1.16, 0.3)],
+                [(0.24, 0.22), (0.2, 0.19), (0.17, 0.17)], sides=6)
+        H.frustum(fore, "dk", (s * 0.92, 1.16, 0.3), (s * 0.88, 0.92, 0.52), (0.17, 0.17), (0.17, 0.17), sides=6)
+        H.chain(fore, "core", [(s * 0.88, 0.94, 0.5), (s * 0.86, 0.82, 0.8), (s * 0.85, 1.08, 1.0)],
+                [(0.17, 0.17), (0.29, 0.27), (0.16, 0.15)], sides=6)
+        H.frustum(fore, "mid", (s * 0.85, 1.06, 1.0), (s * 0.84, 1.4, 0.98), (0.16, 0.15), (0.02, 0.02), sides=4)
 
 
 def make():
-    skirt()
-    chest()
-    head()
+    core()
+    for t in TONGUES:
+        tongue(*t)
+    pool()
     arms()
 
 
