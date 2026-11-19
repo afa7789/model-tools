@@ -20,7 +20,7 @@
 | `n01X` ~ `n024` | iguais (cinza-azulado + dourado) | `n01X` fornalha acesa e chaminé; `n024` chifres brancos e coroa |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): chaminé de cobre saindo das costas do barril, atrás da cabeça, deitada para trás, com boca escura e brasa laranja viva
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ferro escuro quente (cinza-carvão acastanhado) / latão claro (3 aros do barril, manilhas, moldura da fornalha em arco no ventre) / cinza-ferro claro (ombreiras, punhos, elmo) / cobre (chaminé); topo claro = elmo e ombreiras em ferro claro; pés em fuligem; acento = brasa laranja na boca da chaminé e chama da fornalha
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem arma; os dois punhos enormes pendem à frente dos joelhos (cotovelo à frente, antebraço descendo para a frente); tronco-barril inclinado 16 graus pelo clipe; chaminé para trás
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas de ferro com joelheira de latão, pés escuros

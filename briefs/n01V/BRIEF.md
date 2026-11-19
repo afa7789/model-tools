@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): barril de pólvora abraçado à frente do corpo, com a tampa creme de X vermelho virada para cima e o pavio aceso (faísca laranja) na frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): carvão (barril) com tampa creme e X vermelho (a maior face vista de cima) / verde-oliva (pele do goblin) / palha clara (chapéu, o topo); capa vinho escuro e botas escuras; acento saturado no alto: faísca laranja-amarela do pavio; luvas de couro marrom
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): os dois braços abraçam o barril à frente do peito; tronco reto; sem arma além do barril (sem papel: idle e walk da família)
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas com botas

@@ -15,7 +15,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): mina de espinhos grande (bola de aço claro com espinhos laranja-vermelhos grossos) segurada à frente e no alto pela pinça de um único braço-garra dourado grosso, que sai da mochila por cima da cabeça
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): dourado (mochila e braço-garra: o topo) / verde-oliva (pele do goblin) / cinza (avental); botas escuras; acento saturado no alto: espinhos laranja-vermelhos da mina sobre a bola de aço claro; chave inglesa em aço claro
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): o braço-garra da mochila segura a mina à frente e acima da cabeça; a mão direita leva a chave inglesa de cabeça para cima; a mão esquerda fica livre; tronco reto (sem papel: idle e walk da família)
+- Locomoção visível (pernas, rodas, asas): duas pernas com botas

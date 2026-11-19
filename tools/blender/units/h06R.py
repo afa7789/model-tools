@@ -10,7 +10,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "tan": 0xC4A26C, "nose": 0xB8885A, "olive": 0x7C8250, "gold": 0xD4A82E, "black": 0x242424, "steel": 0x6E7B88,
+    "tan": 0xC4A26C, "nose": 0xB8885A, "olive": 0x7C8250, "gold": 0xD4A82E, "black": 0x3A3634, "steel": 0x6E7B88,
     "steel_dk": 0x40484F, "wood": 0xA3502C, "red": 0xB5232A, "teeth": 0xF0F0E0, "shirt": 0x6EA8D8, "skin": 0xE2A0A0,
     "beard": 0x6B4A2E, "cyan": 0x30D0F0, "gun": 0x2F353B, "grey": 0x8A8F94, "jacket": 0x5C3A2A,
 }

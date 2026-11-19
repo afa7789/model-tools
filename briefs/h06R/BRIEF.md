@@ -16,7 +16,7 @@ Não fazer (cortado na revisão):
 - Rotor com pás 1,2x mais largas (somem no contorno do shader de perfil) (sem mudança: o X amarelo do rotor é o que mais lê no Mech; cortar "pás 1,2x")
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): rotor amarelo em X no topo, maior que o corpo; à frente, duas metralhadoras no nariz
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): bege-areia (fuselagem) / verde-oliva (asas) / madeira castanha (bóias); topo claro = rotor amarelo-ouro; nacelas em carvão; acento = amarelo do rotor, vermelho na ponta do leme e na boca de tubarão das bóias
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): aeronave: nariz e as duas metralhadoras apontam para a frente; piloto anão na cabine
+- Locomoção visível (pernas, rodas, asas): rotor em X no topo, asas curtas com nacelas de ventoinha, cauda com leme, bóias embaixo

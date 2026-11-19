@@ -18,7 +18,7 @@
 | tanques `h06T`/`h06S`/`h098` | `h098` resolvido pelo rack; os outros iguais | `h06T` baixo, mostarda, sem cúpula; `h06S` canhão longo e juba dourada |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): canhão de convés escuro, nivelado à frente, sobre casco baixo mostarda sem cúpula
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): mostarda (casco) / mostarda claro (convés, topo) / oliva escuro (para-lamas, motor); canhão cinza-chumbo; acento: lanterna laranja em cima do motor; pneus carvão. Único carro amarelo no corpo
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem braços; canhão de convés nivelado apontando para a frente, passando do para-choque estreito em V (osso `head`: o recuo continua)
+- Locomoção visível (pernas, rodas, asas): quatro rodas (pneu carvão, calota mostarda escuro); uma chaminé central atrás mantém a altura da caixa antiga

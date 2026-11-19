@@ -17,7 +17,8 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): lança-chamas grosso nivelado à frente nas duas mãos, com boca em sino de latão e chama-piloto laranja na ponta
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): cobre queimado / laranja (capacete e ombreiras: o topo) / cinza-carvão (túnica) / couro marrom (avental e botas, escuros); acento saturado no alto: dois chifres dourados no capacete, e a chama-piloto laranja na ponta da arma; arma em latão e aço claro
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos no lança-chamas, na altura do quadril, nivelado à frente e passando do corpo; botijão atrás da mão direita; tronco pouco inclinado (papel fwd)
+- Locomoção visível (pernas, rodas, asas): duas pernas com botas
+- Par confundível (decisão do coordenador; texto do builder): z003 (o sargento tem capacete claro cor de osso com crista de espigões dourados e ombros de aço claro; esta é a de capacete e ombreiras cor de cobre, com dois chifres)

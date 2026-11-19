@@ -20,7 +20,7 @@
 | `n01X` ~ `n024` | iguais (cinza-azulado + dourado) | `n01X` fornalha acesa e chaminé; `n024` chifres brancos e coroa |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): elmo com dois chifres brancos grossos de touro (abrem para os lados e curvam para a frente) e aro-coroa dourado no topo; acento de lendária: gema laranja engastada em ouro no topo das costas
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): aço claro azulado dessaturado (barril, membros) / dourado (coroa, faixas dos ombros, aros, manilhas) / branco-marfim (chifres); topo claro = chifres, elmo e ombreiras em aço claro; pés em aço escuro; acento = gema laranja-avermelhada no topo das costas
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem arma; os dois punhos enormes pendem à frente dos joelhos (cotovelo à frente, antebraço descendo para a frente); tronco-barril inclinado 16 graus pelo clipe
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas de aço com faixa dourada na canela

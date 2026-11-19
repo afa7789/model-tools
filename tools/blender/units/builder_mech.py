@@ -16,6 +16,9 @@ PALETTE = {
 HIP, KNEE, ANKLE, LEG_X = 0.78, 0.42, 0.15, 0.25
 WAIST, NECK, TOP = 1.0, 1.5, 2.3
 SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.52, 1.38, 0.66, 1.0, 0.7
+# braço direito dobrado à frente: o martelo fica atravessado diante do peito, cabeça no alto (lê dos dois lados)
+ELBOW_R, WRIST_R = (-0.66, 1.0, 0.1), (-0.58, 0.92, 0.44)
+HEAD_C = (-0.1, 1.5, 0.74)
 
 
 def head():
@@ -41,7 +44,7 @@ def torso():
     H.frustum("pelvis", "steel", (0.52, 0.86, 0.3), (0.64, 0.5, 0.3), (0.05, 0.03), (0.04, 0.03), sides=4)  # chave de boca
     H.frustum("pelvis", "steel", (0.64, 0.5, 0.3), (0.67, 0.4, 0.3), (0.09, 0.03), (0.05, 0.03), sides=4)
     H.box("spine", "body_dk", (-0.52, 1.5, 0), (0.4, 0.2, 0.46))                                       # ombreira
-    H.frustum("spine", "glow", (-0.52, 1.6, 0), (-0.52, 1.86, 0), (0.11, 0.11), (0.11, 0.11), sides=6)  # antena
+    H.frustum("spine", "glow", (-0.52, 1.6, -0.06), (-0.52, 2.0, -0.1), (0.13, 0.13), (0.1, 0.1), sides=6)  # antena
     H.frustum("spine", "gold", (-0.52, 1.58, 0), (-0.52, 1.68, 0), (0.14, 0.14), (0.14, 0.14), sides=6)
 
 
@@ -60,12 +63,15 @@ def arm(s, side):
     H.frustum(f"forearm.{side}", "glove", (s * EL_X, EL_Y - 0.06, 0.04), (s * (EL_X + 0.03), 0.5, 0.06), (0.26, 0.22), (0.2, 0.19), sides=6)  # luva
 
 
-def hammer():
-    x, y = -(EL_X + 0.03), 0.62
-    H.frustum("forearm.R", "handle", (x, y, -0.6), (x, y, 0.8), (0.05, 0.05), (0.05, 0.05), sides=6)
-    H.box("forearm.R", "gold", (x, y, 0.45), (0.34, 0.6, 0.3))
-    H.box("forearm.R", "gold_dk", (x, y, 0.45), (0.38, 0.22, 0.34))
-    H.frustum("forearm.R", "gold_dk", (x, y, -0.55), (x, y, -0.45), (0.08, 0.08), (0.08, 0.08), sides=6)
+def hammer_arm():
+    sh = (-(SH_X + 0.03), SH_Y + 0.04, 0)
+    H.frustum("arm.R", "body", sh, ELBOW_R, (0.2, 0.2), (0.16, 0.16), sides=6)
+    H.frustum("forearm.R", "body_dk", ELBOW_R, (-0.62, 0.96, 0.26), (0.17, 0.17), (0.2, 0.2), sides=6)
+    H.frustum("forearm.R", "glove", (-0.62, 0.96, 0.24), (-0.56, 0.9, 0.56), (0.24, 0.24), (0.2, 0.2), sides=6)     # luva
+    H.frustum("forearm.R", "handle", (-0.66, 0.74, 0.36), HEAD_C, (0.08, 0.08), (0.08, 0.08), sides=6)             # cabo
+    hx, hy, hz = HEAD_C
+    H.frustum("forearm.R", "gold", (hx + 0.3, hy - 0.22, hz), (hx - 0.3, hy + 0.22, hz), (0.24, 0.24), (0.24, 0.24), sides=4)
+    H.frustum("forearm.R", "gold_dk", (hx + 0.1, hy - 0.07, hz), (hx - 0.1, hy + 0.07, hz), (0.28, 0.28), (0.28, 0.28), sides=4)
 
 
 def make():
@@ -73,8 +79,8 @@ def make():
     torso()
     for s, side in ((1, "L"), (-1, "R")):
         leg(s, side)
-        arm(s, side)
-    hammer()
+    arm(1, "L")
+    hammer_arm()
 
 
 def joints():
@@ -86,6 +92,8 @@ def joints():
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * LEG_X, ANKLE, 0), (s * LEG_X, 0.06, 0.5))
+    out["arm.R"] = ((-SH_X, SH_Y, 0), ELBOW_R)
+    out["forearm.R"] = (ELBOW_R, WRIST_R)
     return out
 
 

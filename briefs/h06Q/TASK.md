@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | hélices das pontas das asas em disco creme cheio (raio 0,48, 0,2 para dentro: caixa igual); preto sai da paleta; off disc 0,05; gate keyed_strafe PASS; 1256 tris | FAIL (R4, R8): miolo num valor só; revólver não lê |
+| 2 | fuselagem mais clara em cima, barriga castanho-escura, flutuadores mais escuros; canhão-revólver 1,5x mais grosso e cinza-escuro (mesmo comprimento); BRIEF: identidade e pose deixam de citar as mãos do piloto; off disc 0,05; gate keyed_strafe PASS; 1312 tris | PASS 8/8 |

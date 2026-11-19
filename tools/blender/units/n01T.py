@@ -4,6 +4,9 @@ artifacts/model-sheets/refs/n01T/sheet.jpg (0.0036 m por pixel exibido, chão em
 (o clip de golpe os levanta e bate); a cabeça do piloto no osso head.
 
     blender -b --factory-startup -P tools/blender/units/n01T.py -- <out.glb>
+
+Papel brute (idle_brute / walk_brute): as duas serras de aço claro, 1,5x, pendem à frente dos joelhos, deitadas para
+fora (lêem como discos vistas de cima); manômetro creme no topo traseiro do casco; grade da boca laranja 1,3x.
 """
 import math
 import pathlib
@@ -13,15 +16,16 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "brown": 0x9A5A3A, "brown_dk": 0x6E3E2A, "tan": 0xC49A6C, "tan_dk": 0x9A7650, "black": 0x201E1E,
-    "orange": 0xE87A2A, "eye": 0x55E040, "gold": 0xD6A62C, "saw": 0xC8962A, "white": 0xE8E8E0,
+    "brown": 0x9A5A3A, "brown_dk": 0x6E3E2A, "tan": 0xC49A6C, "tan_dk": 0x9A7650, "black": 0x3A3230,
+    "orange": 0xE87A2A, "eye": 0x55E040, "gold": 0xD6A62C, "saw": 0xAAB3BA, "tooth": 0xD2D7D6, "cream": 0xEFE3BC, "needle": 0xC8361E, "white": 0xE8E8E0,
     "green": 0x4FBF3A, "panel": 0x3E5545, "goggle": 0x6B4A2A, "yellow": 0xF0D020,
 }
 
 LEG_X = 0.46
 SHOULDER = (0.8, 1.85, 0.0)
-HUB = (0.86, 0.72, 0.32)
-SAW_R = 0.5
+HUB = (1.02, 0.98, 0.72)
+SAW_R = 0.75
+SAW_TILT = math.radians(40)      # o eixo da serra sobe 40 graus: o disco deita para fora e aparece de cima
 
 
 def S(s, p):
@@ -54,10 +58,10 @@ def face():
     for s in (-1, 1):
         H.box("spine", "eye", (s * 0.22, 1.93, 0.5), (0.2, 0.1, 0.1))
         H.frustum("spine", "white", (s * 0.25, 1.78, 0.74), (s * 0.28, 1.5, 0.86), (0.05, 0.05), (0.012, 0.012), sides=4)   # presas
-    H.frustum("spine", "brown_dk", (0, 1.62, 0.3), (0, 1.62, 0.8), (0.36, 0.2), (0.32, 0.16), sides=4)       # mandíbula
-    H.box("spine", "orange", (0, 1.62, 0.84), (0.56, 0.3, 0.06))                                              # grelha
-    for x in (-0.2, -0.1, 0.0, 0.1, 0.2):
-        H.box("spine", "black", (x, 1.62, 0.875), (0.035, 0.3, 0.03))
+    H.frustum("spine", "brown_dk", (0, 1.62, 0.3), (0, 1.62, 0.8), (0.42, 0.24), (0.4, 0.22), sides=4)       # mandíbula
+    H.box("spine", "orange", (0, 1.62, 0.84), (0.74, 0.4, 0.06))                                              # grelha
+    for x in (-0.2, 0.0, 0.2):
+        H.box("spine", "black", (x, 1.62, 0.875), (0.06, 0.4, 0.03))
 
 
 def pauldrons():
@@ -85,27 +89,38 @@ def pilot():
 
 def saw(bone, s):
     cx, cy, cz = S(s, HUB)
-    w = 0.06
-    H.frustum(bone, "saw", (cx - w, cy, cz), (cx + w, cy, cz), (SAW_R * 0.9, SAW_R * 0.9), (SAW_R * 0.9, SAW_R * 0.9), sides=16)
-    H.frustum(bone, "brown_dk", (cx - w * 1.4, cy, cz), (cx + w * 1.4, cy, cz), (0.14, 0.14), (0.14, 0.14), sides=8)
-    for k in range(12):
-        a = k * math.pi / 6
+    ax, ay = s * math.cos(SAW_TILT), math.sin(SAW_TILT)         # eixo do disco
+    ux, uy = -s * math.sin(SAW_TILT), math.cos(SAW_TILT)        # raio do disco no plano xy
+    w, r = 0.07, SAW_R * 0.88
+    H.frustum(bone, "saw", (cx - ax * w, cy - ay * w, cz), (cx + ax * w, cy + ay * w, cz), (r, r), (r, r), sides=12)
+    H.frustum(bone, "brown_dk", (cx - ax * w * 1.6, cy - ay * w * 1.6, cz), (cx + ax * w * 1.6, cy + ay * w * 1.6, cz),
+              (0.2, 0.2), (0.2, 0.2), sides=8)
+    for k in range(10):
+        a = k * math.pi / 5
         c, d = math.cos(a), math.sin(a)
-        H.frustum(bone, "gold", (cx, cy + d * SAW_R * 0.82, cz + c * SAW_R * 0.82), (cx, cy + d * SAW_R * 1.07, cz + c * SAW_R * 1.07),
-                  (w, 0.1), (w, 0.03), sides=4)
+        p0 = (cx + ux * d * SAW_R * 0.8, cy + uy * d * SAW_R * 0.8, cz + c * SAW_R * 0.8)
+        p1 = (cx + ux * d * SAW_R * 1.08, cy + uy * d * SAW_R * 1.08, cz + c * SAW_R * 1.08)
+        H.frustum(bone, "tooth", p0, p1, (0.11, 0.11), (0.03, 0.03), sides=4)
 
 
-ELBOW = (0.82, 1.45, -0.04)
-WRIST = (0.85, 0.98, 0.2)
+ELBOW = (0.92, 1.46, 0.22)
+WRIST = (0.98, 1.16, 0.5)
+
+
+def gauge():
+    """Manômetro creme grande no topo traseiro do casco (Engine Overheat), virado para cima e para trás."""
+    H.frustum("spine", "gold", (0.12, 2.3, -0.42), (0.12, 2.5, -0.62), (0.36, 0.36), (0.36, 0.36), sides=10)
+    H.frustum("spine", "cream", (0.12, 2.5, -0.62), (0.12, 2.54, -0.66), (0.3, 0.3), (0.28, 0.28), sides=10)
+    H.frustum("spine", "needle", (0.12, 2.55, -0.67), (0.3, 2.66, -0.6), (0.07, 0.05), (0.03, 0.03), sides=4)
 
 
 def arm(side, s):
     bone, fore = "arm." + side, "forearm." + side
     sh, el, wr = S(s, SHOULDER), S(s, ELBOW), S(s, WRIST)
-    H.frustum(bone, "tan", (sh[0], sh[1] + 0.08, sh[2]), el, (0.12, 0.12), (0.1, 0.1), sides=8)           # braço
+    H.frustum(bone, "tan", (sh[0], sh[1] + 0.08, sh[2]), el, (0.15, 0.15), (0.13, 0.13), sides=8)           # braço
     H.frustum(bone, "black", (el[0] - s * 0.1, el[1], el[2]), (el[0] + s * 0.1, el[1], el[2]), (0.13, 0.13), (0.13, 0.13), sides=8)
     H.frustum(fore, "brown", (el[0], el[1] + 0.06, el[2]), wr, (0.17, 0.2), (0.19, 0.22), sides=4)         # carcaça da serra
-    H.frustum(fore, "brown_dk", wr, S(s, HUB), (0.13, 0.15), (0.09, 0.12), sides=4)
+    H.frustum(fore, "brown_dk", wr, S(s, HUB), (0.15, 0.17), (0.12, 0.14), sides=4)
     saw(fore, s)
 
 
@@ -114,6 +129,7 @@ def make():
     face()
     pauldrons()
     klaxon()
+    gauge()
     pilot()
     for side, s in (("L", 1), ("R", -1)):
         leg(side, s)

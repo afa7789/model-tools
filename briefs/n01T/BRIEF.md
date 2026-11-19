@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): duas serras circulares grandes de aço claro com dentes, uma em cada antebraço, à frente do corpo e deitadas para fora; no topo, piloto goblin verde e manômetro redondo creme atrás dele
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ferrugem castanho-alaranjada (casco, pernas) / bege (sobrancelha, coxas) / aço claro (serras); topo claro = manômetro creme e piloto verde vivo; pés castanho-escuro; acento = verde do goblin no topo e grade laranja da boca
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): cada braço segura uma serra à frente dos joelhos, discos abertos para os lados; casco inclinado 16 graus pelo clipe
+- Locomoção visível (pernas, rodas, asas): duas pernas mecânicas grossas com joelheiras e pés largos

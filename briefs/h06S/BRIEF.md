@@ -18,7 +18,7 @@
 | tanques `h06T`/`h06S`/`h098` | `h098` resolvido pelo rack; os outros iguais | `h06T` baixo, mostarda, sem cúpula; `h06S` canhão longo e juba dourada |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): canhão longo (1,6x), escuro e nivelado, passando da cara de leão; juba em colar dourado mais largo que o casco, com mechas por cima das rodas da frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): osso (torre e convés, topo claro) / marrom óxido (casco) / ferro cinza (para-lamas de trás, motor); canhão cinza-chumbo; acento: juba dourada e escotilha dourada. Dourado só na juba
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem braços; canhão da torre nivelado para a frente (osso `head`)
+- Locomoção visível (pernas, rodas, asas): quatro rodas (pneu carvão, calota cinza-osso); motor atrás como contrapeso do canhão sobre o disco

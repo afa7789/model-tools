@@ -18,3 +18,6 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose brute (punhos à frente dos joelhos, `hand="L:-;R:-"`), ferro escuro quente, 3 aros de latão claro, fornalha em arco, chaminé curta com brasa; off disc 0,10; gate keyed_sweep/punch/keyed_overhead PASS; 1056 tris | FAIL (R3, R8): chaminé não sai do vulto, fornalha e aros somem na linha 3 |
+| 2 | chaminé 2x mais longa e grossa, inclinada para trás; fornalha e aros maiores; topo do elmo em ferro claro; off disc 0,02; 1056 tris | FAIL (R2, R8): chaminé lida como braço erguido; fornalha só de frente |
+| 3 | chaminé em cobre, mais deitada para trás, boca escura com brasa; BRIEF: identidade = só a chaminé; off disc 0,01; gate keyed_sweep/punch/keyed_overhead PASS; 1056 tris | PASS 8/8 (R7 marginal: elmo pequeno; fornalha só lê de frente) |

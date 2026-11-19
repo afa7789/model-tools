@@ -17,7 +17,7 @@ import hand_unit as H  # noqa: E402
 PALETTE = {
     "gray": 0x8E9AA6, "gray_dk": 0x707C88, "red": 0x822228, "brown": 0x553525, "brown_dk": 0x3A2418,
     "black": 0x1E1E22, "gold": 0xC9A04A, "cyan": 0x40C8DC, "steel": 0x80858A, "steel_dk": 0x4E535A,
-    "lamp": 0xF6CF68, "ember": 0xFF7A1C,
+    "lamp": 0xF6CF68, "ember": 0xFF7A1C, "key": 0xE8B83A, "cream": 0xE9E0C2,
 }
 UP, LO = (0.2722, -0.2525, 0.2722), (0.2228, -0.2625, 0.2228)     # the family's leg directions, kept
 LEGS = ((1, 1, 1), (2, -1, 1), (3, -1, -1), (4, 1, -1))
@@ -34,10 +34,11 @@ def torso():
 
 
 def key():
-    H.frustum("body", "gold", (0, 0.76, -0.2), (0, 0.76, -0.4), (0.03, 0.03), (0.04, 0.04))
-    H.frustum("body", "gold", (0, 0.76, -0.38), (0, 0.76, -0.5), (0.04, 0.12), (0.05, 0.08), sides=4)
-    for y in (0.88, 0.64):
-        H.frustum("body", "gold", (-0.025, y, -0.52), (0.025, y, -0.52), (0.08, 0.08), (0.08, 0.08), sides=8)
+    """Wind-up key, 1.5x, one bright gold piece: fat shaft and a butterfly bow wide across the back (seen from above)."""
+    H.frustum("body", "key", (0, 0.82, -0.2), (0, 0.82, -0.5), (0.05, 0.05), (0.06, 0.06))
+    H.frustum("body", "key", (0, 0.82, -0.46), (0, 0.82, -0.6), (0.1, 0.1), (0.1, 0.1), sides=6)
+    for s in (-1, 1):
+        H.frustum("body", "key", (s * 0.06, 0.82, -0.53), (s * 0.36, 0.86, -0.53), (0.07, 0.07), (0.15, 0.08), sides=6)
 
 
 def arm(s):
@@ -54,9 +55,9 @@ def arm(s):
 def wrench():
     x = 0.38
     H.frustum("body", "steel", (x, 0.3, -0.34), (x, 0.3, 0.3), (0.04, 0.035), (0.045, 0.045), sides=6)
-    H.frustum("body", "steel", (x, 0.3, 0.26), (x, 0.3, 0.34), (0.05, 0.14), (0.05, 0.14), sides=4)
-    H.frustum("body", "steel", (x, 0.41, 0.32), (x, 0.4, 0.58), (0.05, 0.045), (0.04, 0.03), sides=4)
-    H.frustum("body", "steel", (x, 0.19, 0.32), (x, 0.2, 0.58), (0.05, 0.045), (0.04, 0.03), sides=4)
+    H.frustum("body", "cream", (x, 0.3, 0.26), (x, 0.3, 0.36), (0.07, 0.16), (0.07, 0.16), sides=4)       # jaw in cream
+    H.frustum("body", "cream", (x, 0.42, 0.32), (x, 0.41, 0.6), (0.07, 0.055), (0.06, 0.04), sides=4)
+    H.frustum("body", "cream", (x, 0.18, 0.32), (x, 0.19, 0.6), (0.07, 0.055), (0.06, 0.04), sides=4)
 
 
 def head():
@@ -77,10 +78,10 @@ def cannon():
     so the shoot clip kicks it up."""
     x, y = -0.44, 1.0
     H.chain("head", "steel_dk", [(x, y, -0.2), (x, y, 0.15), (x, y, 0.55), (x, y, 0.7), (x, y, 0.84)],
-            [(0.09, 0.09), (0.075, 0.075), (0.065, 0.065), (0.075, 0.075), (0.115, 0.115)], sides=8)
-    H.frustum("head", "gold", (x, y, 0.1), (x, y, 0.22), (0.1, 0.1), (0.1, 0.1))                              # brass band
+            [(0.11, 0.11), (0.1, 0.1), (0.09, 0.09), (0.1, 0.1), (0.14, 0.14)], sides=8)
+    H.frustum("head", "gold", (x, y, 0.1), (x, y, 0.22), (0.125, 0.125), (0.125, 0.125))                              # brass band
     H.frustum("head", "gold", (x, y + 0.05, 0.0), (x, y + 0.2, 0.0), (0.12, 0.12), (0.1, 0.1))                # ammo drum
-    H.frustum("head", "ember", (x, y, 0.83), (x, y, 0.88), (0.075, 0.075), (0.06, 0.06))
+    H.frustum("head", "ember", (x, y, 0.83), (x, y, 0.89), (0.1, 0.1), (0.08, 0.08))
     H.frustum("head", "brown", (x, y - 0.02, -0.2), (x, y - 0.08, -0.38), (0.07, 0.09), (0.06, 0.07), sides=6)   # stock
 
 

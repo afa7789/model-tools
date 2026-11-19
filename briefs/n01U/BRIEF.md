@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): canhão de rebites grosso no ombro, nivelado à frente, com a boca em brasa passando do bico; nas costas, a chave de corda dourada em borboleta
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): cinza-aço claro (corpo) / bordô (boné) / marrom (avental); topo: boné bordô com lanterna âmbar; acento saturado: chave de corda dourada e brasa laranja na boca do canhão; boca da chave inglesa em creme; luvas carvão
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): tronco reto; braços pendentes com luvas grandes; a mão esquerda leva a chave inglesa baixa, apontada à frente; o canhão vai no ombro direito, nivelado à frente (sem papel: idle e walk da família)
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas com botas

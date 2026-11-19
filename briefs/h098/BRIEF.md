@@ -18,7 +18,7 @@
 | tanques `h06T`/`h06S`/`h098` | `h098` resolvido pelo rack; os outros iguais | `h06T` baixo, mostarda, sem cúpula; `h06S` canhão longo e juba dourada |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): rack de seis foguetes amarelo, 1,5x, inclinado ~40 graus (o topo da caixa não sobe além de 4%), ogivas claras passando da moldura
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): amarelo (rack, topo) / petróleo escuro (casco, no lugar do vermelho vivo) / castanho (leão da proa); carvão no lugar do preto; rodas sem disco vermelho; acento: rack amarelo e tambores laranja (só este carro mantém os tambores)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem braços; rack apontando para a frente e para cima (osso `head`)
+- Locomoção visível (pernas, rodas, asas): quatro rodas (pneu carvão, calota cinza)

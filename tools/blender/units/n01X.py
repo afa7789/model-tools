@@ -1,6 +1,10 @@
 """Iron Golem (n01X): medido em artifacts/model-sheets/refs/n01X/sheet.jpg.
 
     blender -b --factory-startup -P tools/blender/units/n01X.py -- <out.glb>
+
+Papel brute (idle_brute / walk_brute): barril de ferro escuro quente com 3 aros de latão claro, punhos pendendo à
+frente dos joelhos, porta de fornalha em arco acesa no ventre e chaminé com brasa no topo do barril (o par n024 é
+aço claro azulado com chifres brancos e coroa).
 """
 import pathlib
 import sys
@@ -9,62 +13,73 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "iron": 0x46464E, "iron_dk": 0x34343B, "iron_lt": 0x55555E, "brass": 0x8A6A3E, "brass_dk": 0x6E532E,
-    "fire": 0xFFE81A, "door": 0x23232A,
+    "iron": 0x514B4C, "iron_dk": 0x3B3536, "iron_lt": 0x6E6766, "brass": 0xD0A650, "brass_dk": 0x94713A,
+    "fire": 0xFFB61A, "fire_hot": 0xFFE65A, "ember": 0xFF7416, "door": 0x4A2A22, "soot": 0x342E30, "copper": 0xA85E34,
 }
 
 HIP, KNEE, ANKLE = 1.14, 0.64, 0.2
 WAIST, NECK, TOP = 1.3, 2.4, 2.72
-SH_X, SH_Y, EL_X, EL_Y, WR_X, WR_Y = 0.64, 2.05, 0.7, 1.5, 0.78, 0.9
 LEG_X, KNEE_X, ANK_X = 0.25, 0.28, 0.3
+# pose do papel: cotovelo um pouco à frente, pulso e punho à frente dos joelhos (o clipe inclina o tronco 16 graus)
+SHOULDER, ELBOW, WRIST, FIST = (0.66, 2.05, 0.04), (0.84, 1.52, 0.3), (0.84, 1.06, 0.78), (0.84, 0.76, 1.0)
+
+
+def mirror(p, s):
+    return (s * p[0], p[1], p[2])
 
 
 def head():
-    H.frustum("head", "iron_dk", (0, 2.4, 0), (0, 2.52, 0), (0.12, 0.12), (0.1, 0.1), sides=4)
-    H.frustum("head", "brass", (0, 2.5, 0), (0, 2.64, 0), (0.05, 0.05), (0.04, 0.04), sides=4)
-    for s in (-1, 1):
-        H.frustum("head", "brass", (s * 0.04, 2.56, 0), (s * 0.26, 2.66, 0), (0.04, 0.04), (0.04, 0.04), sides=4)
-    H.frustum("head", "brass", (0, 2.65, 0), (0, 2.72, 0), (0.32, 0.32), (0.3, 0.3), sides=8)
+    H.frustum("head", "iron_lt", (0, 2.38, 0.1), (0, 2.6, 0.08), (0.25, 0.23), (0.19, 0.17), sides=6)       # elmo em cunha
+    H.frustum("head", "iron_lt", (0, 2.58, 0.08), (0, 2.72, 0.06), (0.21, 0.19), (0.1, 0.09), sides=6)         # topo do elmo
+    H.frustum("head", "iron_dk", (0, 2.44, 0.26), (0, 2.4, 0.46), (0.2, 0.09), (0.13, 0.05), sides=4)        # queixo-grelha
+
+
+def furnace():
+    """Porta de fornalha em arco no ventre, chama viva dentro."""
+    for tone, w, z in (("brass", 0.38, 0.47), ("door", 0.31, 0.5), ("fire", 0.25, 0.53)):
+        H.frustum("spine", tone, (0, 1.2 + (0.38 - w), z), (0, 1.62, z + 0.02), (w, 0.06), (w, 0.06), sides=4)
+        H.frustum("spine", tone, (0, 1.62, z + 0.02), (0, 1.62 + w * 0.8, z + 0.02), (w, 0.06), (w * 0.45, 0.06), sides=4)
+    H.frustum("spine", "fire_hot", (0, 1.34, 0.57), (0, 1.7, 0.58), (0.16, 0.04), (0.06, 0.04), sides=4)
+
+
+def stack():
+    """Chaminé no topo do barril, atrás da cabeça e inclinada para trás, com a brasa laranja na boca (acento visto de cima)."""
+    H.frustum("spine", "copper", (0, 2.08, -0.26), (0, 2.6, -0.98), (0.28, 0.28), (0.24, 0.24), sides=8)
+    H.frustum("spine", "soot", (0, 2.57, -0.94), (0, 2.68, -1.09), (0.31, 0.31), (0.33, 0.33), sides=8)
+    H.frustum("spine", "ember", (0, 2.68, -1.09), (0, 2.73, -1.16), (0.27, 0.27), (0.17, 0.17), sides=8)
 
 
 def torso():
-    pts = [(1.0, 0.2, 0.2), (1.3, 0.42, 0.42), (1.75, 0.5, 0.48), (2.2, 0.46, 0.45), (2.4, 0.4, 0.4)]
+    pts = [(1.0, 0.22, 0.22), (1.3, 0.4, 0.4), (1.75, 0.48, 0.46), (2.2, 0.52, 0.47), (2.4, 0.42, 0.4)]
     for (y0, a0, d0), (y1, a1, d1) in zip(pts, pts[1:]):
         H.frustum("spine", "iron", (0, y0, 0), (0, y1, 0), (a0, d0), (a1, d1), sides=8)
-    H.frustum("spine", "iron_dk", (0, 2.36, 0), (0, 2.45, 0), (0.46, 0.45), (0.42, 0.42), sides=8)       # tampa
-    for y, r in ((1.28, 0.44), (1.55, 0.5), (2.05, 0.48)):
-        H.frustum("spine", "iron_dk", (0, y - 0.03, 0), (0, y + 0.03, 0), (r + 0.015, r + 0.01), (r + 0.015, r + 0.01), sides=8)
-    # porta da fornalha com chama
-    H.box("spine", "iron_dk", (0, 1.42, 0.5), (0.4, 0.34, 0.06))
-    H.box("spine", "door", (0, 1.4, 0.535), (0.3, 0.27, 0.04))
-    H.box("spine", "fire", (0, 1.38, 0.56), (0.2, 0.2, 0.04))
-    H.box("spine", "fire", (0.02, 1.52, 0.56), (0.1, 0.1, 0.04))
-    for s in (-1, 1):
-        H.frustum("pelvis", "brass", (s * 0.12, 1.05, 0.0), (s * 0.28, 1.2, 0.0), (0.07, 0.1), (0.07, 0.1), sides=4)
+    H.frustum("spine", "iron_lt", (0, 2.38, 0), (0, 2.46, 0), (0.44, 0.42), (0.36, 0.36), sides=8)        # tampa
+    for y, r in ((1.16, 0.4), (1.9, 0.54), (2.2, 0.55)):                                             # 3 aros de latão
+        H.frustum("spine", "brass", (0, y, 0), (0, y + 0.15, 0), (r, r - 0.04), (r, r - 0.04), sides=8)
+    furnace()
+    stack()
     H.frustum("pelvis", "iron_dk", (0, 1.0, 0), (0, 1.3, 0), (0.27, 0.27), (0.4, 0.4), sides=8)
 
 
 def leg(s, side):
-    H.frustum(f"thigh.{side}", "iron", (s * KNEE_X, KNEE + 0.02, 0), (s * LEG_X, HIP + 0.06, 0), (0.14, 0.16), (0.16, 0.18), sides=8)
-    H.frustum(f"thigh.{side}", "brass", (s * KNEE_X, KNEE - 0.06, 0), (s * KNEE_X, KNEE + 0.07, 0), (0.18, 0.2), (0.18, 0.2), sides=8)
-    H.frustum(f"shin.{side}", "iron", (s * ANK_X, ANKLE, 0), (s * KNEE_X, KNEE - 0.04, 0), (0.17, 0.18), (0.14, 0.16), sides=8)
-    H.frustum(f"shin.{side}", "brass", (s * ANK_X, ANKLE - 0.02, 0), (s * ANK_X, ANKLE + 0.06, 0), (0.18, 0.2), (0.18, 0.2), sides=8)
-    H.frustum(f"foot.{side}", "iron_dk", (s * ANK_X, 0.16, -0.12), (s * ANK_X, 0.1, 0.0), (0.18, 0.2), (0.2, 0.22), sides=6)
-    H.frustum(f"foot.{side}", "iron_dk", (s * ANK_X, 0.11, -0.05), (s * ANK_X, 0.05, 0.52), (0.21, 0.26), (0.18, 0.1), sides=4)
+    H.frustum(f"thigh.{side}", "iron", (s * KNEE_X, KNEE + 0.02, 0), (s * LEG_X, HIP + 0.06, 0), (0.15, 0.17), (0.18, 0.2), sides=8)
+    H.frustum(f"thigh.{side}", "brass_dk", (s * KNEE_X, KNEE - 0.06, 0), (s * KNEE_X, KNEE + 0.07, 0), (0.18, 0.2), (0.18, 0.2), sides=8)
+    H.frustum(f"shin.{side}", "iron_dk", (s * ANK_X, ANKLE, 0), (s * KNEE_X, KNEE - 0.04, 0), (0.18, 0.19), (0.15, 0.17), sides=8)
+    H.frustum(f"foot.{side}", "soot", (s * ANK_X, 0.16, -0.12), (s * ANK_X, 0.1, 0.0), (0.18, 0.2), (0.2, 0.22), sides=6)
+    H.frustum(f"foot.{side}", "soot", (s * ANK_X, 0.11, -0.05), (s * ANK_X, 0.05, 0.52), (0.21, 0.26), (0.18, 0.1), sides=4)
 
 
 def arm(s, side):
-    px = s * SH_X
-    H.frustum(f"arm.{side}", "iron", (px, 1.92, 0.02), (px, 2.12, 0.02), (0.27, 0.29), (0.26, 0.28), sides=8)       # ombreira
-    H.frustum(f"arm.{side}", "iron_lt", (px, 2.12, 0.02), (px, 2.34, 0.02), (0.26, 0.28), (0.14, 0.17), sides=8)
-    H.frustum(f"arm.{side}", "iron", (s * 0.66, 2.0, 0.04), (s * EL_X, EL_Y + 0.02, 0.06), (0.14, 0.16), (0.13, 0.15), sides=8)
-    H.frustum(f"arm.{side}", "brass", (s * EL_X, EL_Y - 0.08, 0.06), (s * EL_X, EL_Y + 0.08, 0.06), (0.15, 0.18), (0.15, 0.18), sides=8)
-    gx = s * WR_X
-    H.frustum(f"forearm.{side}", "iron", (gx, 1.46, 0.08), (gx, 0.9, 0.1), (0.24, 0.26), (0.27, 0.28), sides=6)     # manopla
-    H.frustum(f"forearm.{side}", "iron_lt", (gx, 0.92, 0.1), (gx, 0.64, 0.14), (0.28, 0.29), (0.34, 0.32), sides=6)    # punho
-    H.frustum(f"forearm.{side}", "iron", (gx, 0.64, 0.14), (gx, 0.38, 0.16), (0.34, 0.32), (0.26, 0.26), sides=6)
-    H.frustum(f"forearm.{side}", "iron_dk", (gx, 0.7, 0.4), (gx, 0.42, 0.4), (0.3, 0.06), (0.26, 0.06), sides=4)       # nos dos dedos
-    H.frustum(f"forearm.{side}", "brass", (gx + s * 0.26, 0.66, 0.12), (gx + s * 0.34, 0.66, 0.12), (0.17, 0.17), (0.17, 0.17), sides=8)
+    sh, el, wr, fi = (mirror(p, s) for p in (SHOULDER, ELBOW, WRIST, FIST))
+    px = sh[0]
+    H.frustum(f"arm.{side}", "iron", (px, 1.9, 0.02), (px + s * 0.04, 2.12, 0.02), (0.26, 0.28), (0.3, 0.3), sides=8)   # ombreira
+    H.frustum(f"arm.{side}", "iron_lt", (px + s * 0.04, 2.12, 0.02), (px, 2.36, 0.02), (0.3, 0.3), (0.15, 0.17), sides=8)
+    H.frustum(f"arm.{side}", "iron_dk", (s * 0.68, 2.0, 0.04), el, (0.16, 0.17), (0.15, 0.16), sides=6)
+    H.frustum(f"arm.{side}", "brass", (el[0], el[1] + 0.1, el[2] - 0.04), (el[0], el[1] - 0.04, el[2] + 0.02), (0.19, 0.2), (0.19, 0.2), sides=6)
+    H.frustum(f"forearm.{side}", "iron", el, wr, (0.2, 0.21), (0.25, 0.26), sides=6)                         # manopla
+    H.frustum(f"forearm.{side}", "brass", wr, (wr[0], wr[1] - 0.1, wr[2] + 0.05), (0.28, 0.29), (0.28, 0.29), sides=6)
+    H.frustum(f"forearm.{side}", "iron_lt", (wr[0], wr[1] - 0.08, wr[2] + 0.04), fi, (0.26, 0.27), (0.33, 0.33), sides=6)   # punho
+    H.frustum(f"forearm.{side}", "iron", fi, (fi[0], fi[1] - 0.16, fi[2] + 0.06), (0.33, 0.33), (0.22, 0.23), sides=6)
 
 
 def make():
@@ -79,12 +94,12 @@ def joints():
     out = {"pelvis": ((0, 1.0, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0.04), (s * EL_X, EL_Y, 0.06))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0.06), (s * WR_X, WR_Y, 0.1))
+        out[f"arm.{side}"] = (mirror(SHOULDER, s), mirror(ELBOW, s))
+        out[f"forearm.{side}"] = (mirror(ELBOW, s), mirror(WRIST, s))
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * KNEE_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * KNEE_X, KNEE, 0), (s * ANK_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * ANK_X, ANKLE, 0), (s * ANK_X, 0.06, 0.5))
     return out
 
 
-H.build("n01X", "biped", PALETTE, make, joints())
+H.build("n01X", "biped", PALETTE, make, joints(), hand="L:-;R:-")       # punhos nus: a medida leria o punho como lâmina

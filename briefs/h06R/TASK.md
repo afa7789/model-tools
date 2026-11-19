@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | mudança mínima: nacelas de preto para carvão; off disc 0,04; gate keyed_strafe PASS; 1804 tris | PASS 8/8 |

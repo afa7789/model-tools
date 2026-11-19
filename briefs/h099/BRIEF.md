@@ -20,7 +20,7 @@
 | `h099` ~ `n02J` | iguais (andador cinza com canhão): par novo | `n02J` visor amarelo alto e faixas de alerta no topo; `h099` ferrugem escuro |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): um cano só, longo (1,6x) e nivelado, passando da lâmina; lâmina em V com vinco central e borda amarela
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ferrugem claro (cúpula e convés, topo) / ferrugem escuro (casco) / marrom escuro (para-lamas, motor); cano cinza; lâmina aço com borda amarela; acento: fornalha laranja no topo da cúpula
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem braços; cano nivelado para a frente (osso `head`); uma chaminé só, central (duas liam como segundo canhão)
+- Locomoção visível (pernas, rodas, asas): quatro rodas (pneu carvão, calota marrom)

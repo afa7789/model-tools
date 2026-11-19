@@ -17,7 +17,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): tubo de foguete grosso no ombro, nivelado à frente, com a ogiva laranja-vermelha saindo da boca e o funil dourado do escape atrás
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): verde-azinhavre claro (o tubo: a maior peça vista de cima) / aço claro (capacete-domo de aba larga, o topo) / petróleo-verde (jaqueta e ombreiras), calça carvão e botas escuras; acento saturado no alto: ogiva laranja-vermelha na boca do tubo; boca e escape dourados; luvas de couro marrom
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): tubo no ombro direito, nivelado à frente e passando do corpo; a mão direita segura o punho debaixo do tubo, a esquerda cruza o peito e apoia a frente dele; tronco pouco inclinado (papel fwd)
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas com botas

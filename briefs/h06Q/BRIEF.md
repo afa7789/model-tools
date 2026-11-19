@@ -15,7 +15,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): hélice em disco claro cheio (creme) deitada sobre cada ponta de asa; à frente, canhão-revólver cinza-escuro saindo do nariz, com o anão piloto atrás dele
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): bege-areia claro (fuselagem em cima) com barriga castanho-escura / verde-oliva (asas, cauda) / vermelho-tijolo escuro (flutuadores, ponta do leme); topo claro = discos creme das hélices e careca do piloto; acento = dourado dos cubos e do mastro, lentes ciano
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): avião: nariz e canhão apontam para a frente; piloto na cabine atrás da arma
+- Locomoção visível (pernas, rodas, asas): asas com hélices em disco nas pontas, cauda com leme, flutuadores embaixo

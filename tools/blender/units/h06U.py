@@ -1,6 +1,6 @@
 """Mine Layer (h06U): goblin a pé, medido em artifacts/model-sheets/refs/h06U/sheet.jpg (0.0022 m por pixel exibido,
 chão em y=1045, eixo x do painel frontal em 408, eixo z do perfil em 970). Chave inglesa na mão direita (-x), mina
-de espinhos na esquerda (+x), mochila com duas garras mecânicas. Família biped: pernas em thigh/shin/foot, braços em arm/forearm (o clip de golpe os levanta e bate).
+de espinhos 1,5x segurada À FRENTE e no alto pela pinça de UM braço-garra grosso que sai da mochila por cima da cabeça (no eixo: lê dos dois lados); a mão esquerda (+x) fica livre. Família biped: pernas em thigh/shin/foot, braços em arm/forearm (o clip de golpe os levanta e bate).
 
     blender -b --factory-startup -P tools/blender/units/h06U.py -- <out.glb>
 """
@@ -12,8 +12,8 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "skin": 0x7F8C3A, "skin_dk": 0x5F6B2A, "apron": 0x8D8E99, "red": 0xB02525, "trouser": 0x56582D,
-    "boot": 0x9A9AA6, "belt": 0x6B4226, "gold": 0xC9983A, "black": 0x232222, "mine": 0x2C2B33,
-    "spike": 0xC62828, "wrench": 0x8F8F98, "hair": 0x4A2E22, "eye": 0xDDF2F2, "nose": 0xB99A55,
+    "boot": 0x4C4852, "belt": 0x6B4226, "gold": 0xDDAE38, "black": 0x35333B, "mine": 0xD8DADC, "mine_dk": 0x4A4854,
+    "spike": 0xE8481E, "wrench": 0xC4C7CC, "hair": 0x4A2E22, "eye": 0xDDF2F2, "nose": 0xB99A55,
     "pipe": 0x70706E, "tooth": 0xF0E6C8,
 }
 
@@ -50,7 +50,7 @@ def torso():
 
 
 def backpack():
-    H.box("spine", "gold", (0, 0.8, PACK_Z), (0.74, 0.76, 0.26))
+    H.frustum("spine", "gold", (0, 0.42, PACK_Z), (0, 1.18, PACK_Z), (0.32, 0.13), (0.4, 0.15), sides=4)     # mochila em cunha
     H.box("spine", "black", (0, 0.8, PACK_Z - 0.12), (0.64, 0.66, 0.05))
     for x in (-0.17, 0.17):
         for y in (0.63, 0.97):
@@ -62,18 +62,19 @@ def backpack():
         H.frustum("spine", "black", S(s, (0.27, 1.62, PACK_Z + 0.02)), S(s, (0.29, 1.7, PACK_Z + 0.02)), (0.09, 0.09), (0.1, 0.1), sides=6)
 
 
+MINE = (0.0, 1.58, 0.78)        # a mina, na pinça do braço-garra: à frente e acima da cabeça
+
+
 def claws():
-    H.frustum("spine", "gold", (0, 1.15, PACK_Z), (0, 1.64, PACK_Z), (0.06, 0.06), (0.05, 0.05), sides=6)
-    H.frustum("spine", "gold", (0, 1.6, PACK_Z), (0, 1.74, PACK_Z), (0.1, 0.1), (0.1, 0.1), sides=8)
-    for s in (-1, 1):
-        hub, elbow, wrist = (0, 1.72, PACK_Z), (0.28, 2.0, PACK_Z + 0.2), (0.64, 1.95, PACK_Z + 0.46)
-        H.chain("spine", "gold", [S(s, hub), S(s, elbow), S(s, wrist)], [(0.06, 0.06), (0.055, 0.055), (0.05, 0.05)], sides=6)
-        H.frustum("spine", "gold", S(s, (0.28, 2.0, PACK_Z + 0.14)), S(s, (0.28, 2.0, PACK_Z + 0.26)), (0.11, 0.11), (0.11, 0.11), sides=8)
-        H.frustum("spine", "gold", S(s, (0.64, 1.95, PACK_Z + 0.4)), S(s, (0.64, 1.95, PACK_Z + 0.52)), (0.1, 0.1), (0.1, 0.1), sides=8)
-        for tip in ((0.84, 2.06), (0.84, 1.78)):
-            H.chain("spine", "gold", [S(s, (0.64, 1.95, PACK_Z + 0.46)), S(s, (0.76, (tip[1] + 1.95) / 2, PACK_Z + 0.5)),
-                                     S(s, (tip[0], tip[1], PACK_Z + 0.52))],
-                    [(0.05, 0.05), (0.04, 0.04), (0.012, 0.012)], sides=4)
+    """Um único braço-garra grosso: mastro, cotovelo por cima da cabeça, pinça em V que segura a mina à frente."""
+    hub, elbow, wrist = (0, 1.5, PACK_Z), (0, 1.98, -0.04), (0, 1.96, 0.4)
+    H.frustum("spine", "gold", (0, 1.15, PACK_Z), hub, (0.11, 0.11), (0.1, 0.1), sides=6)
+    H.chain("spine", "gold", [hub, elbow, wrist], [(0.12, 0.12), (0.12, 0.12), (0.11, 0.11)], sides=6)
+    for joint in (hub, elbow):
+        H.frustum("spine", "pipe", (-0.13, joint[1], joint[2]), (0.13, joint[1], joint[2]), (0.15, 0.15), (0.15, 0.15), sides=8)
+    for s in (-1, 1):       # pinça: dois dedos grossos que abraçam a mina pelos lados
+        H.chain("spine", "gold", [wrist, (s * 0.36, 1.9, 0.56), (s * 0.34, MINE[1] + 0.04, MINE[2])],
+                [(0.1, 0.1), (0.09, 0.09), (0.07, 0.07)], sides=4)
 
 
 def arm_pose(s):
@@ -90,23 +91,25 @@ def arm(side, s):
 
 
 def mine():
-    cx, cy, cz = 0.52, 0.5, 0.3
-    for (y0, y1, r0, r1) in ((-0.2, -0.08, 0.1, 0.2), (-0.08, 0.1, 0.2, 0.21), (0.1, 0.2, 0.21, 0.1)):
-        H.frustum("forearm.L", "mine", (cx, cy + y0, cz), (cx, cy + y1, cz), (r0, r0), (r1, r1), sides=8)
-    for d in ((0, 1, 0), (1, 0.2, 0), (0, 0.2, 1), (0, 0.2, -1), (0.6, 0.8, 0), (0, -1, 0.3)):
-        a = (cx + d[0] * 0.19, cy + d[1] * 0.19, cz + d[2] * 0.19)
-        b = (cx + d[0] * 0.36, cy + d[1] * 0.36, cz + d[2] * 0.36)
-        H.frustum("forearm.L", "spike", a, b, (0.06, 0.06), (0.012, 0.012), sides=4)
+    """Mina 1,5x segurada a frente, espinhos vermelhos grossos."""
+    cx, cy, cz = MINE
+    for (y0, y1, r0, r1) in ((-0.3, -0.12, 0.15, 0.3), (-0.12, 0.15, 0.3, 0.31), (0.15, 0.3, 0.31, 0.15)):
+        H.frustum("spine", "mine", (cx, cy + y0, cz), (cx, cy + y1, cz), (r0, r0), (r1, r1), sides=8)
+    H.frustum("spine", "mine_dk", (cx, cy - 0.04, cz), (cx, cy + 0.06, cz), (0.33, 0.33), (0.33, 0.33), sides=8)      # cinta
+    for d in ((0, -1, 0), (0, 0.5, 0.85), (0, -0.5, 0.85), (0.75, -0.5, 0.4), (-0.75, -0.5, 0.4), (0.6, 0.3, 0.75), (-0.6, 0.3, 0.75),
+              (0.7, -0.4, -0.6), (-0.7, -0.4, -0.6)):
+        a = (cx + d[0] * 0.26, cy + d[1] * 0.26, cz + d[2] * 0.26)
+        b = (cx + d[0] * 0.56, cy + d[1] * 0.56, cz + d[2] * 0.56)
+        H.frustum("spine", "spike", a, b, (0.1, 0.1), (0.02, 0.02), sides=4)
 
 
 def wrench():
     x0, y0, z0 = -0.38, 0.22, 0.14
     x1, y1, z1 = -0.66, 0.86, 0.46
-    H.frustum("forearm.R", "wrench", (x0, y0, z0), (x1, y1, z1), (0.055, 0.055), (0.065, 0.065), sides=6)
-    H.frustum("forearm.R", "wrench", (x1, y1, z1 - 0.04), (x1, y1, z1 + 0.04), (0.18, 0.18), (0.18, 0.18), sides=8)
+    H.frustum("forearm.R", "wrench", (x0, y0, z0), (x1, y1, z1), (0.09, 0.09), (0.1, 0.1), sides=6)
+    H.frustum("forearm.R", "wrench", (x1, y1, z1 - 0.08), (x1, y1, z1 + 0.08), (0.24, 0.24), (0.24, 0.24), sides=8)
     for dx in (-0.09, 0.09):
-        H.box("forearm.R", "wrench", (x1 + dx * 1.3, y1 + 0.2, z1), (0.1, 0.24, 0.08))
-    H.box("forearm.R", "black", (x1, y1 + 0.2, z1), (0.12, 0.2, 0.09))
+        H.box("forearm.R", "wrench", (x1 + dx * 1.7, y1 + 0.26, z1), (0.15, 0.3, 0.16))
 
 
 def head():

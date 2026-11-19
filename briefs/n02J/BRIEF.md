@@ -20,7 +20,7 @@
 | `h099` ~ `n02J` | iguais (andador cinza com canhão): par novo | `n02J` visor amarelo alto e faixas de alerta no topo; `h099` ferrugem escuro |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): visor amarelo alto de duas barras que dá a volta na cabeça + faixas de alerta amarelo/carvão no topo do casco (peça de topo da lendária, sem ganhar altura); rack de mísseis com ogivas claras nas costas
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ferro cinza médio (casco) / cinza claro (canhões) / cinza escuro (pés, rack); latão nos tanques dos flancos; acento: amarelo do visor e das faixas; nenhum quase preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem braços; dois canhões erguidos nos ombros, mesma direção e mesmos ossos `barrel.*` de antes, 2x mais grossos
+- Locomoção visível (pernas, rodas, asas): duas pernas dobradas (andador)
