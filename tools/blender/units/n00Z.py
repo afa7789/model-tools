@@ -8,7 +8,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import hand_parts_p3c as PP  # noqa: E402
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # par com n009: aqui PETRÓLEO nas ombreiras, elmo e costas, chifres creme, fio verde; nada de preto chapado
@@ -36,8 +36,8 @@ def chain(bone, tone, pts, radii, sides=4):
 
 def head():
     """Elmo de ponta com olhos verdes e os chifres creme 1,6x abertos para os lados (largura em planta)."""
-    H.frustum("head", "petrol_dk", (0, 1.7, 0.1), (0, 2.3, 0.16), (0.27, 0.25), (0.25, 0.22), sides=8)    # nuca
-    H.frustum("head", "petrol", (0, 1.66, 0.45), (0, 2.2, 0.4), (0.28, 0.27), (0.31, 0.29), sides=8)      # rosto do elmo
+    H.frustum("head", "petrol_dk", (0, 1.7, 0.1), (0, 2.34, 0.18), (0.27, 0.25), (0.17, 0.15), sides=8)    # nuca em cunha
+    H.frustum("head", "petrol", (0, 1.66, 0.45), (0, 2.2, 0.4), (0.22, 0.22), (0.31, 0.29), sides=8)      # rosto do elmo: queixo estreito
     H.frustum("head", "petrol_lt", (0, 2.2, 0.4), (0, 2.52, 0.3), (0.31, 0.29), (0.05, 0.08), sides=8)    # cone claro
     H.box("head", "visor", (0, 2.0, 0.68), (0.4, 0.16, 0.06))
     for s in (-1, 1):
@@ -84,7 +84,7 @@ def left_arm():
     H.frustum("forearm.L", "petrol", (hx, EL_Y - 0.04, 0.0), (hx, 1.0, 0.03), (0.18, 0.19), (0.215, 0.2), sides=6)
     PP.cap("forearm.L", "gold", (hx, EL_Y, -0.02), 0.17, front=(0, 0, -1))
     H.frustum("forearm.L", "gold", (hx, 1.12, 0.02), (hx, 1.0, 0.03), (0.23, 0.22), (0.23, 0.22), sides=6)
-    PP.mitten("forearm.L", "greave", (hx, 1.02, 0.04), (hx, 0.68, 0.1), 0.17, thumb=(0, 0, 1), curl=0.08)      # manopla aberta com polegar
+    PP.mitten("forearm.L", "greave", (hx, 1.04, 0.04), (hx, 0.62, 0.1), 0.22, thumb=(0, 0, 1), curl=0.08)      # manopla aberta com polegar
 
 
 def right_arm_and_blade():
@@ -100,7 +100,7 @@ def right_arm_and_blade():
     H.frustum(f, "wood", at(-0.42), at(0.5), (0.08, 0.08), (0.08, 0.08), sides=6)                            # cabo
     H.frustum(f, "gold", at(-0.52), at(-0.36), (0.13, 0.13), (0.1, 0.1), sides=6)                            # pomo
     H.frustum(f, "gold", at(0.44), at(0.58), (0.12, 0.3), (0.12, 0.3), sides=4)                              # guarda
-    chain(f, "steel", [at(0.56, -0.1), at(1.5, -0.1), at(1.86, 0.0)], [(0.06, 0.17), (0.06, 0.2), (0.03, 0.03)])
+    chain(f, "steel", [at(0.56, -0.1), at(1.5, -0.1), at(1.86, 0.0)], [(0.045, 0.12), (0.05, 0.17), (0.02, 0.02)])
     chain(f, "edge", [at(0.56, 0.17), at(1.5, 0.2), at(1.86, 0.06)], [(0.08, 0.11), (0.08, 0.12), (0.03, 0.03)])
 
 

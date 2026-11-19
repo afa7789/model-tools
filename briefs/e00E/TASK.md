@@ -24,3 +24,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 Nota: o GLB tem UMA figura (o Smiley), como no HEAD e na nota de `data/unit_anim.tsv` ("one figure per GLB; the sim spawns two units"); a Weeper é o `n02K`. `n02L` usa este mesmo GLB, então a invocada também mostra o nimbo da lendária.
 
 Altura medida (mesh_lint pivot.height): 2,756 m contra 2,847 m do HEAD (não cresceu). `clips.png` conferido: no `chop` o livro sobe acima da cabeça e desce à frente; no `cast_shoot` a mão direita solta o livro e conjura. A caixa de descanso ficou mais funda (livro à frente, nimbo atrás): conferir a pegada de colisão na instalação.
+| 3 | p3c perna 2: papel fwd (ereto), livro 1,2x com capa mais clara F4E8C8. gates PASS; off disc 0,07; tris 1020 | 3a: PASS 10/10; n02L (mesmo GLB) com foto de jogo: PASS 9/10 (R7) |

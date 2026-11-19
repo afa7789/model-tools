@@ -14,7 +14,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # terno PRETO, como antes (pedido do usuário: os Twins são pretos); livro-razão creme; nimbo âmbar = acento da lendária
     "suit": 0x1F1B1D, "suit_dk": 0x151214, "suit_lt": 0x2C2629, "mask": 0xEDE3CF, "red": 0xB5202C, "brow": 0x2A2020,
-    "book": 0xE6D6AE, "page": 0xF6F0DE, "spine": 0x151214, "halo": 0xFFB21E, "halo_dk": 0xC47A12, "sole": 0x100E0F,
+    "book": 0xF4E8C8, "page": 0xF6F0DE, "spine": 0x151214, "halo": 0xFFB21E, "halo_dk": 0xC47A12, "sole": 0x100E0F,
 }
 
 # criança alta e fina dentro da mesma altura (TOP 2,72): pernas 1,15x (quadril 0,86 -> 0,99), tronco mais curto
@@ -23,7 +23,7 @@ WAIST, NECK, TOP = 1.3, 1.84, 2.72
 SH_X, SH_Y = 0.4, 1.74
 LEG_X = 0.15
 # pose do papel (stealth: os dois braços parados): o livro-razão 1,5x abraçado no meio do peito, as duas mãos por baixo
-BOOK_LO, BOOK_HI = (0.0, 1.04, 0.84), (0.0, 1.75, 0.43)
+BOOK_LO, BOOK_HI = (0.0, 0.96, 0.92), (0.0, 1.8, 0.43)      # p3c: livro 1,2x
 ELBOW = {"L": (0.62, 1.28, 0.14), "R": (-0.62, 1.28, 0.14)}
 WRIST = {"L": (0.5, 1.14, 0.66), "R": (-0.5, 1.14, 0.66)}
 
@@ -73,12 +73,12 @@ def book():
     """Livro-razão creme 1,5x e gordo (0,84 x 0,82 x 0,42 m), à frente do peito e deitado 30 graus (a capa olha para
     cima e para a frente): bloco creme nos dois perfis; lombada vinho embaixo e cantoneiras; preso ao antebraço esquerdo."""
     lo, hi = Vector(BOOK_LO), Vector(BOOK_HI)
-    H.frustum("forearm.L", "page", lo, hi, (0.4, 0.17), (0.4, 0.17), sides=4)                 # miolo: folhas creme-claras dos dois lados
+    H.frustum("forearm.L", "page", lo, hi, (0.5, 0.19), (0.5, 0.19), sides=4)                 # miolo: folhas creme-claras dos dois lados
     up = Vector((0, 0.5, 0.866))                                                                # normal da capa
     for k in (-1, 1):
-        H.frustum("forearm.L", "book", lo + up * 0.19 * k, hi + up * 0.19 * k, (0.43, 0.035), (0.43, 0.035), sides=4)    # capas
-    H.frustum("forearm.L", "spine", lo.lerp(hi, -0.06), lo.lerp(hi, 0.1), (0.44, 0.24), (0.44, 0.24), sides=4)       # lombada, embaixo
-    H.frustum("forearm.L", "halo", lo.lerp(hi, 0.45) + up * 0.23, lo.lerp(hi, 0.62) + up * 0.23, (0.2, 0.03), (0.2, 0.03), sides=4)   # fecho âmbar
+        H.frustum("forearm.L", "book", lo + up * 0.21 * k, hi + up * 0.21 * k, (0.54, 0.04), (0.54, 0.04), sides=4)    # capas
+    H.frustum("forearm.L", "spine", lo.lerp(hi, -0.06), lo.lerp(hi, 0.1), (0.55, 0.26), (0.55, 0.26), sides=4)       # lombada, embaixo
+    H.frustum("forearm.L", "halo", lo.lerp(hi, 0.45) + up * 0.25, lo.lerp(hi, 0.62) + up * 0.25, (0.2, 0.03), (0.2, 0.03), sides=4)   # fecho âmbar
 
 
 def make():

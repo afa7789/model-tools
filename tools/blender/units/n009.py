@@ -9,7 +9,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import hand_parts_p3c as PP  # noqa: E402
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # par com n00Z: aqui VINHO nas ombreiras e costas, elmo carvão liso; nada de preto chapado
@@ -94,7 +94,9 @@ def weapon():
     """Foice na mão direita, nivelada à frente: cabo ao longo do antebraço e lâmina em crescente 1,6x deitada à
     frente do peito, aço por dentro e fio creme por fora (à frente)."""
     hand = Vector(WRIST["R"])
-    H.frustum("forearm.R", "wood", hand + Vector((-0.02, -0.04, -0.34)), hand + Vector((0.06, 0.04, 0.42)), (0.09, 0.09), (0.1, 0.1), sides=6)
+    H.frustum("forearm.R", "wood", hand + Vector((-0.02, -0.04, -0.4)), hand + Vector((0.04, 0.04, 0.3)), (0.11, 0.11), (0.12, 0.12), sides=6)      # cabo grosso, visivel atras e a frente do punho
+    H.frustum("forearm.R", "gold", hand + Vector((-0.03, -0.05, -0.48)), hand + Vector((-0.02, -0.04, -0.38)), (0.15, 0.15), (0.12, 0.12), sides=6)   # pomo
+    H.frustum("forearm.R", "gold", hand + Vector((0.03, 0.03, 0.24)), hand + Vector((0.0, 0.04, 0.44)), (0.14, 0.14), (0.17, 0.1), sides=6)       # virola: liga o cabo ao crescente
 
     def arc(radius, degs):
         return [(ARC_C[0] - radius * math.cos(math.radians(d)), ARC_Y, ARC_C[1] + radius * math.sin(math.radians(d))) for d in degs]

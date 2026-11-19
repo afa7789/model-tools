@@ -8,7 +8,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import hand_parts_p3c as PP  # noqa: E402
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # câmera de partida: pelo carvão-ameixa (saiu o preto), máscara e chifres em osso-creme, lenço laranja no alto

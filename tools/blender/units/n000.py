@@ -10,6 +10,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # pedra oliva com topo um tom acima, fendas verdes vivas, espigões em osso-creme; nada de preto chapado
@@ -62,7 +63,7 @@ def shoulder_arm(s, side):
     H.frustum(b, "stone_lt", (s * 0.83, 2.5, 0), (s * 0.83, 2.58, 0), (0.29, 0.28), (0.22, 0.21), sides=8)
     spike(b, (s * 0.86, 2.5, 0), (s * 1.28, 3.0, -0.1), 0.22)                # espigões 2x em osso-creme
     spike(b, (s * 1.02, 2.2, 0.18), (s * 1.46, 2.38, 0.5), 0.18)
-    H.frustum(b, "stone_dk", sh, el, (0.24, 0.24), (0.2, 0.2), sides=6)                                      # braço
+    PP.limb(b, "stone_dk", sh, el, (0.27, 0.27), (0.22, 0.22))                                               # braço
     H.frustum(b, "glow", (el[0], el[1] + 0.2, el[2] - 0.07), (el[0], el[1] + 0.06, el[2] - 0.02), (0.27, 0.27), (0.27, 0.27), sides=6)
 
 
@@ -74,6 +75,9 @@ def forearm_fist(s, side):
     H.frustum(b, "glow", wr, wr.lerp(fi, 0.3), (0.4, 0.37), (0.4, 0.37), sides=6)                            # fenda do pulso
     H.frustum(b, "stone", wr.lerp(fi, 0.3), fi, (0.34, 0.32), (0.42, 0.36), sides=6)                         # punho
     H.frustum(b, "stone_dk", fi, fi + Vector((0, -0.24, 0.1)), (0.42, 0.36), (0.32, 0.28), sides=6)
+    H.box(b, "stone_lt", (fi.x, fi.y - 0.1, fi.z + 0.3), (0.62, 0.16, 0.1))                                # fileira dos nós dos dedos
+    H.frustum(b, "stone_lt", fi + Vector((-s * 0.38, 0.12, 0.0)), fi + Vector((-s * 0.33, -0.2, 0.2)),
+              (0.13, 0.14), (0.08, 0.08), sides=4)                                                           # polegar por dentro
     mid = el.lerp(wr, 0.5)
     spike(b, mid + Vector((s * 0.26, 0.04, 0)), mid + Vector((s * 0.62, 0.3, -0.05)), 0.16)
 
@@ -86,7 +90,8 @@ def legs():
         H.frustum(f"shin.{side}", "stone", (x, 0.04, 0), (x, 0.32, 0), (0.28, 0.28), (0.24, 0.24), sides=6)
         H.frustum(f"foot.{side}", "stone", (x, 0.12, -0.1), (x, 0.1, 0.46), (0.3, 0.12), (0.28, 0.09), sides=6)
         H.frustum(f"foot.{side}", "stone_dk", (x, 0.02, -0.12), (x, 0.03, 0.5), (0.3, 0.04), (0.3, 0.04), sides=6)
-        H.frustum(f"foot.{side}", "stone_lt", (x, 0.1, 0.3), (x, 0.07, 0.56), (0.25, 0.07), (0.24, 0.04), sides=4)
+        H.frustum(f"foot.{side}", "stone_lt", (x, 0.12, 0.28), (x, 0.06, 0.58), (0.27, 0.1), (0.17, 0.03), sides=4)   # biqueira em cunha
+        PP.cap(f"shin.{side}", "stone", (x, KNEE + 0.04, 0.2), 0.17)                                         # joelho
 
 
 def make():

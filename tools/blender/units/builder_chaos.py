@@ -11,7 +11,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import hand_parts_p3c as PP  # noqa: E402
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # câmera de partida: pele brasa (fora do vermelho de time), chifres e gola em osso-creme, carvão no lugar do preto
@@ -92,7 +92,7 @@ def right_arm():
 def tool():
     """Cabo longo atravessando o ombro: roda de valvula na frente, ancinho de quatro dentes atras."""
     d = (RAKE - WHEEL).normalized()
-    H.chain("forearm.R", "wood", [WHEEL, WHEEL + d * 1.2, RAKE - d * 0.1], [(0.085, 0.085)] * 3, sides=6)
+    H.chain("forearm.R", "wood", [WHEEL, WHEEL + d * 1.2, RAKE - d * 0.1], [(0.125, 0.125)] * 3, sides=6)
     H.frustum("forearm.R", "brass", WHEEL - d * 0.05, WHEEL + d * 0.05, (0.26, 0.26), (0.26, 0.26), sides=8)     # roda de válvula: o acento
     H.frustum("forearm.R", "iron", WHEEL - d * 0.08, WHEEL + d * 0.1, (0.1, 0.1), (0.1, 0.1), sides=6)
     bar_a, bar_b = Vector((0.3, 2.45, -0.8)), Vector((0.96, 2.38, -0.92))

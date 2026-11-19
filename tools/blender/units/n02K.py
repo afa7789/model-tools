@@ -11,7 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # terno PRETO manchado, como antes (pedido do usuário: os Twins são pretos); volante em latão (o acento)
-    "suit": 0x1F1B1D, "suit_dk": 0x151214, "suit_lt": 0x2C2629, "stain": 0x151214, "stain_lt": 0x4A4548,
+    "suit": 0x1F1B1D, "suit_dk": 0x151214, "suit_lt": 0x3E373C, "stain": 0x151214, "stain_lt": 0x4A4548,
     "mask": 0xEDE3CF, "rim": 0xB06A55, "brow": 0x2A2020, "brass": 0xE6A823, "brass_dk": 0xA26E1C, "sole": 0x100E0F,
 }
 
@@ -43,7 +43,7 @@ def head():
     stack("head", "suit", [(0, 1.9, -0.02, 0.24, 0.2), (0, 2.1, -0.03, 0.36, 0.28), (0, 2.42, -0.04, 0.39, 0.3)])
     stack("head", "suit_lt", [(0, 2.42, -0.04, 0.39, 0.3), (0, 2.6, -0.06, 0.3, 0.26), (0, 2.7, -0.06, 0.14, 0.14)])     # topo do capuz, claro
     stack("head", "rim", [(0, 1.88, 0.17, 0.17, 0.08), (0, 2.12, 0.2, 0.34, 0.1), (0, 2.46, 0.2, 0.37, 0.1), (0, 2.66, 0.14, 0.22, 0.07)])
-    stack("head", "mask", [(0, 1.9, 0.23, 0.14, 0.08), (0, 2.12, 0.27, 0.3, 0.1), (0, 2.46, 0.27, 0.33, 0.1), (0, 2.64, 0.2, 0.19, 0.07)])
+    stack("head", "mask", [(0, 1.86, 0.23, 0.16, 0.08), (0, 2.1, 0.27, 0.34, 0.1), (0, 2.48, 0.27, 0.37, 0.1), (0, 2.68, 0.2, 0.22, 0.07)])      # p3c: mascara mais larga (o acento do alto)
     for s in (-1, 1):
         H.box("head", "brow", (s * 0.15, 2.42, 0.37), (0.15, 0.06, 0.03))        # olhos caidos
         H.box("head", "brow", (s * 0.13, 2.22, 0.37), (0.07, 0.34, 0.03))         # lagrimas
@@ -73,8 +73,8 @@ def leg(s, side):
 def hand_arm(s, side):
     ex, ey, ez = ELBOW[side]
     wx, wy, wz = WRIST[side]
-    stack(f"arm.{side}", "suit_lt", [(s * 0.6, SH_Y - 0.02, 0, 0.22, 0.22), (s * 0.76, 1.7, 0.12, 0.2, 0.2), (ex, ey, ez, 0.17, 0.17)], 6)
-    stack(f"forearm.{side}", "suit", [(ex, ey, ez, 0.17, 0.17), ((ex + wx) / 2, ey, (ez + wz) / 2, 0.17, 0.16), (wx + s * 0.06, wy, wz - 0.1, 0.14, 0.14)], 6)
+    stack(f"arm.{side}", "suit_lt", [(s * 0.6, SH_Y - 0.02, 0, 0.18, 0.18), (s * 0.76, 1.7, 0.12, 0.15, 0.15), (ex, ey, ez, 0.125, 0.125)], 6)      # p3c: bracos de crianca, finos
+    stack(f"forearm.{side}", "suit", [(ex, ey, ez, 0.125, 0.125), ((ex + wx) / 2, ey, (ez + wz) / 2, 0.125, 0.12), (wx + s * 0.06, wy, wz - 0.1, 0.11, 0.11)], 6)
     stack(f"forearm.{side}", "suit_dk", [(wx + s * 0.08, wy, wz - 0.12, 0.15, 0.15), (wx - s * 0.02, wy, wz + 0.06, 0.13, 0.15)], 6)      # punho na roda
 
 

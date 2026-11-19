@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | pose brute nas juntas (cotovelos à frente, punhos à frente dos joelhos); espigões dos ombros 2x em osso-creme (dois por ombro, raio 0,22 e 0,18 m) e um por antebraço; saem os da canela; fendas verdes em anel no topo dos ombros e em volta do topo da cabeça; fendas do peito, cotovelo e pulso engrossadas; pedra escura clareada (sai o quase preto); cabeça mantida (sem a caveira de queixo quadrado, cortada). off disc 0,15; gate keyed_overhead PASS (1,39 H) (no HEAD: PASS); lint 0/0/0; 1164 tris | PASS 8/8 |
+| 2 | p3c perna 2 (polimento): braço em cunha, nós dos dedos e polegar nos punhos, bico do pé em cunha, joelheiras. keyed_overhead PASS; off disc 0,15; tris 1332 | PASS 9/10 (R4) |
