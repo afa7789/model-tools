@@ -69,7 +69,7 @@ def head():
         H.frustum("head", "eye", (x, y, 0.86), (x, y, 0.95), (r, r), (r * 0.8, r * 0.8), sides=6)
     for s in (-1, 1):
         H.chain("head", "fang", [(s * 0.13, 0.46, 0.82), (s * 0.13, 0.34, 1.0), (s * 0.1, 0.2, 1.08), (s * 0.05, 0.1, 1.03)],
-                [(0.09, 0.09), (0.08, 0.08), (0.055, 0.055), (0.01, 0.01)])
+                [(0.14, 0.14), (0.125, 0.125), (0.09, 0.09), (0.03, 0.03)])       # presas 1,5x
 
 
 def leg_joints(n):
@@ -83,10 +83,13 @@ def leg_joints(n):
 
 def leg(n):
     hip, knee, foot = leg_joints(n)
-    H.chain(f"leg{n}.upper", "slate", [hip, lerp(hip, knee, 0.5), knee], [(0.09, 0.09), (0.075, 0.075), (0.062, 0.062)])
-    H.chain(f"leg{n}.lower", "slate_dk", [knee, lerp(knee, foot, 0.35), lerp(knee, foot, 0.7)],
-            [(0.068, 0.068), (0.06, 0.06), (0.05, 0.05)])
-    H.frustum(f"leg{n}.lower", "magenta", lerp(knee, foot, 0.7), foot, (0.05, 0.05), (0.01, 0.01), sides=6)
+    # leva seq: a mordida lia fraca. O par que o clipe bite ergue (2 e 3) fica 1,6x e claro, com garra magenta grossa:
+    # o bote vira um par de pernas claras que sobe e desce; as outras ficam como eram
+    k, up, low = (1.6, "fang", "fang") if n in (2, 3) else (1.0, "slate", "slate_dk")
+    H.chain(f"leg{n}.upper", up, [hip, lerp(hip, knee, 0.5), knee], [(0.09 * k, 0.09 * k), (0.075 * k, 0.075 * k), (0.062 * k, 0.062 * k)])
+    H.chain(f"leg{n}.lower", low, [knee, lerp(knee, foot, 0.35), lerp(knee, foot, 0.7)],
+            [(0.068 * k, 0.068 * k), (0.06 * k, 0.06 * k), (0.05 * k, 0.05 * k)])
+    H.frustum(f"leg{n}.lower", "magenta", lerp(knee, foot, 0.7), foot, (0.05 * k, 0.05 * k), (0.01 * k, 0.01 * k), sides=6)
     dx, dz = foot[0] - hip[0], foot[2] - hip[2]
     d = max((dx * dx + dz * dz) ** 0.5, 1e-6)
     tip = (knee[0] + dx / d * 0.05, knee[1] + 0.2, knee[2] + dz / d * 0.05)

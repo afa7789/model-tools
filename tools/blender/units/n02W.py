@@ -60,11 +60,11 @@ def torso():
     H.frustum("spine", "brown", (0, 1.84, 0.06), (0, 2.14, 0.1), (0.32, 0.22), (0.36, 0.22), sides=8)
     H.frustum("spine", "wing_dk", (0, 1.96, 0.1), (0, 2.28, 0.16), (0.48, 0.32), (0.28, 0.22), sides=8)     # gola de penas castanha: a crista mostarda fica sozinha no alto
     H.frustum("spine", "brown_dk", (0, 2.2, -0.04), (0, 2.0, -0.2), (0.3, 0.2), (0.4, 0.1), sides=6)       # corcunda
-    H.frustum("pelvis", "brown_dk", (0, 1.28, -0.2), (0, 0.86, -0.36), (0.3, 0.07), (0.2, 0.05), sides=4)  # leque da cauda curto e largo (comprido, virava um poste no walk)
+    H.frustum("pelvis", "brown_dk", (0, 1.28, -0.2), (0, 0.96, -0.4), (0.32, 0.15), (0.26, 0.11), sides=6)  # leque da cauda curto e largo (comprido, virava um poste no walk)
     H.frustum("spine", "chest", (0, 1.56, 0.17), (0, 1.98, 0.27), (0.17, 0.07), (0.26, 0.08), sides=6)     # peito claro
     for s in (-1, 1):       # ombro: a asa nasce do tronco, sem vao
         H.frustum("spine", "wing_dk", (s * 0.24, 2.12, 0.0), (s * 0.44, 2.2, -0.02), (0.2, 0.18), (0.17, 0.15), sides=6)
-    H.frustum("pelvis", "brown_dk", (0, 1.0, 0.18), (0, 0.72, 0.16), (0.24, 0.06), (0.03, 0.03), sides=4)   # saiote de penas
+    H.frustum("pelvis", "brown_dk", (0, 1.0, 0.16), (0, 0.8, 0.14), (0.24, 0.1), (0.12, 0.07), sides=4)   # saiote de penas
 
 
 def legs(s, side):
@@ -84,11 +84,11 @@ def arms(s, side):
     H.frustum(f"arm.{side}", "brown", (sh[0] - 0.02 * s, sh[1] + 0.1, 0.0), el, (0.15, 0.15), (0.11, 0.11), sides=6)
     H.frustum(f"forearm.{side}", "brown", (el[0], el[1] + 0.03, el[2]), (hd[0], hd[1] + 0.02, hd[2]), (0.11, 0.11), (0.09, 0.09), sides=6)
     H.frustum(f"forearm.{side}", "brown_dk", (hd[0], hd[1] + 0.04, hd[2]), (hd[0] + 0.04 * s, hd[1] - 0.1, hd[2] + 0.06), (0.12, 0.11), (0.1, 0.09), sides=6)  # mao fechada na base dos dardos
-    for k, (dx, dy) in enumerate(((-0.1, -0.22), (0.14, 0.12), (0.38, 0.46))):      # leque aberto para FORA do corpo      # leque de 3 penas-dardo, a frente
-        base = (hd[0] + dx * 0.3 * s, hd[1] - 0.04 + dy * 0.2, hd[2] + 0.04)
-        q = (hd[0] + dx * s, hd[1] + dy - 0.3, hd[2] + 0.66)      # leque mais baixo: no idle da familia o braco sobe e o leque tapava a crista
-        H.frustum(f"forearm.{side}", "dart", base, q, (0.08, 0.07), (0.13, 0.09), sides=4)
-        H.frustum(f"forearm.{side}", "dart_tip", q, (q[0] + dx * 0.25 * s, q[1] + dy * 0.25, q[2] + 0.3), (0.13, 0.09), (0.03, 0.03), sides=4)
+    # leva seq: UMA pena-dardo grossa e clara por mao (o leque de tres finas de ponta escura nao lia na partida)
+    q = (hd[0] + 0.1 * s, hd[1] - 0.1, hd[2] + 0.95)
+    H.chain(f"forearm.{side}", "dart", [(hd[0], hd[1] - 0.02, hd[2] - 0.1), (hd[0] + 0.05 * s, hd[1] - 0.06, hd[2] + 0.5), q],
+            [(0.1, 0.09), (0.2, 0.12), (0.07, 0.06)], sides=4)
+    H.frustum(f"forearm.{side}", "crest", (hd[0] + 0.05 * s, hd[1] - 0.06, hd[2] + 0.5), (hd[0] + 0.08 * s, hd[1] - 0.08, hd[2] + 0.74), (0.07, 0.125), (0.04, 0.09), sides=4)   # raque mostarda
 
 
 NF = 10          # penas por asa, da raiz do ombro (u=0) ate a ponta (u=1)
@@ -118,6 +118,10 @@ def wing(s, n):
     H.frustum(up, "crest", r, w, (0.15, 0.13), (0.13, 0.11), sides=6)       # borda da asa mostarda, grossa
     H.frustum(low, "crest", w, t, (0.13, 0.11), (0.06, 0.05), sides=6)
     H.frustum(low, "claw", w, mx((WRIST[0] + 0.12, WRIST[1] + 0.2, WRIST[2] + 0.15), s), (0.06, 0.06), (0.02, 0.02), sides=4)   # garra do pulso
+    bk0 = mx(BACK, s)
+    for bone, a0, b0, reach, rad in ((up, r, w, 0.5, 0.2), (low, w, t, 0.72, 0.17)):      # miolo da asa: de lado ela tem corpo
+        c = mid(a0, b0, 0.5)
+        H.frustum(bone, "wing", along(c, bk0, 0.05), along(c, bk0, reach), (rad, rad), (rad * 0.4, rad * 0.4), sides=6)
     for i in range(NF):
         u = i / (NF - 1)
         p, d = lead(r, w, t, u)
@@ -127,6 +131,12 @@ def wing(s, n):
         bn = sum(c * c for c in bk) ** 0.5
         length = 0.5 + 0.36 * u       # mais curta: de lado no walk nao desce abaixo do corpo
         tip = along(p, bk, length / bn)
+        # leva seq: cada pena torcida +-32 graus em volta do proprio eixo (telhas): de lado, no walk da familia, a
+        # asa mostrava so a espessura e lia como uma haste sob o corpo; torcida, sempre mostra largura
+        f = tuple(c / (length / bn) / bn for c in bk)
+        nrm = (a[1] * f[2] - a[2] * f[1], a[2] * f[0] - a[0] * f[2], a[0] * f[1] - a[1] * f[0])
+        k = (1, -1)[i % 2] * 0.53
+        a = tuple(a[j] * 0.85 + nrm[j] * k for j in range(3))
         feather(up if u < 0.5 else low, ("tan", "wing_dk")[i % 2], p, tip, a, 0.17 - 0.07 * u, i)
 
 
