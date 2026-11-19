@@ -93,7 +93,7 @@ def ball(bone, tone, c, r, weigh=flow, sides=10):
     return loft(bone, tone, rings, sides, weigh)
 
 
-def crest(rings, foam_from, tone="body", foam="foam", sides=12, x=0.0, lip=0.2):
+def crest(rings, foam_from, tone="body", foam="foam", sides=12, x=0.0, lip=0.2, drops=True):
     """The curl of a breaking wave through `rings` (as mass): one skin in the body tone up to ring `foam_from`, one
     in foam from that same ring to the lip (no gap, nothing coincident), and two round drops of foam under the lip."""
     full = _yz(rings, x)
@@ -101,7 +101,7 @@ def crest(rings, foam_from, tone="body", foam="foam", sides=12, x=0.0, lip=0.2):
         loft("spine", tone, full[:foam_from + 1], sides)
     loft("spine", foam, full[foam_from:], sides)
     (y, z), (rx, _) = rings[-1]
-    for dx in (-rx * 0.9, rx * 0.9):
+    for dx in (-rx * 0.9, rx * 0.9) if drops else ():
         ball("spine", foam, (x + dx, y - lip * 0.7, z - 0.02), lip)
 
 
