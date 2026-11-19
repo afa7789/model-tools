@@ -16,7 +16,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # laranja-ferrugem no lugar do areia; nada de preto chapado
     "skin": 0xC8642A, "skin_dk": 0xA04C1E, "belly": 0xEED2A4, "mane": 0x7A1424, "quill": 0xE2DCCC, "hoof": 0x3A2A26,
-    "leg": 0x7A3E26, "snout": 0xF2D6B4, "tusk": 0xF6ECCC, "club": 0x4A3024, "band": 0xC6CAD2,
+    "leg": 0x7A3E26, "snout": 0xF2D6B4, "tusk": 0xF6ECCC, "club": 0x3A2620, "band": 0xC6CAD2,
     "gold": 0xF2B41E, "flame": 0xFF7A1E, "ear": 0x8A4A2A,
 }
 
@@ -24,7 +24,7 @@ SH, EL, WR = (0.6, 1.74, 0.0), (0.72, 1.2, 0.05), (0.62, 0.76, 0.12)
 HIP, KNEE, ANKLE = 0.9, 0.46, 0.14
 # clava no ombro direito: a mao a frente do ombro, a cabeca para tras e para cima (55 graus)
 ELBOW_R, HAND = (-0.8, 1.3, 0.2), Vector((-0.72, 1.72, 0.52))
-AIM = Vector((0, 0.82, -0.57))
+AIM = Vector((-0.34, 0.8, -0.46))      # clava inclinada para FORA: sai do leque de espinhos
 
 
 def head():
@@ -89,11 +89,11 @@ def arms():
 def club():
     def at(d):
         return HAND + AIM * d
-    H.frustum("forearm.R", "club", at(-0.38), at(0.85), (0.09, 0.09), (0.13, 0.13), sides=6)
-    H.frustum("forearm.R", "club", at(0.85), at(1.75), (0.2, 0.2), (0.3, 0.3), sides=8)       # cabeca da clava
+    H.frustum("forearm.R", "club", at(-0.38), at(0.85), (0.12, 0.12), (0.16, 0.16), sides=6)
+    H.frustum("forearm.R", "club", at(0.85), at(1.75), (0.25, 0.25), (0.36, 0.36), sides=8)       # cabeca da clava
     for d in (0.95, 1.5):
-        H.frustum("forearm.R", "band", at(d), at(d + 0.16), (0.25 + (d - 0.95) * 0.11, 0.25 + (d - 0.95) * 0.11),
-                  (0.27 + (d - 0.95) * 0.11, 0.27 + (d - 0.95) * 0.11), sides=8)
+        H.frustum("forearm.R", "band", at(d), at(d + 0.16), (0.3 + (d - 0.95) * 0.12, 0.3 + (d - 0.95) * 0.12),
+                  (0.32 + (d - 0.95) * 0.12, 0.32 + (d - 0.95) * 0.12), sides=8)
 
 
 def make():
@@ -116,4 +116,4 @@ def joints():
     return out
 
 
-H.build("n02U", "biped", PALETTE, make, joints(), hand="R:0,-1.0,1.43")
+H.build("n02U", "biped", PALETTE, make, joints(), hand="R:0.6,-0.82,1.43")

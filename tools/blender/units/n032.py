@@ -15,8 +15,8 @@ import hand_unit as H  # noqa: E402
 PALETTE = {
     # forro violeta na face de CIMA das asas (coberteira escura, pontas lilas); crista e gola no violeta da orbe
     "brown": 0x4A2D26, "brown_dk": 0x36201B, "wing": 0x5B2F86, "purple": 0x8A50BC, "lilac": 0xC094EE, "yellow": 0xC9922C,
-    "claw": 0x3A2A26, "ivory": 0xB9AFA0, "crest": 0xD890FF, "face": 0xA39C94, "eye": 0xF4F1E2,
-    "bone": 0xE8D9B0, "orb": 0xFF7AF2, "orb_hi": 0xFFD2FA,
+    "claw": 0x3A2A26, "ivory": 0xB9AFA0, "crest": 0xD890FF, "face": 0xC9C0B2, "eye": 0xF4F1E2,
+    "bone": 0xE8D9B0, "orb": 0xFF7AF2, "orb_hi": 0xFFD2FA, "edge": 0xEBD0FF,
 }
 
 PELVIS, WAIST, NECK, TOP = 1.3, 1.5, 2.12, 2.7
@@ -31,8 +31,8 @@ BACK = (-0.2, -0.75, -0.75)   # sentido em que as penas descem da borda de ataqu
 # sem papel, o walk da familia balanca o braco e o cajado virava outra pose a cada passo (reprovado no R2); no tronco
 # ele fica igual parado e andando. Com o papel `caster` (braco do cajado parado) basta trocar para "forearm.L".
 STAFF_BONE = "spine"
-STAFF = ((0.5, 1.05, 0.2), (0.5, 1.52, 0.47), (0.5, 2.0, 0.75), (0.5, 2.5, 1.04), (0.5, 2.62, 1.2))
-STAFF_R = ((0.1, 0.1), (0.115, 0.115), (0.115, 0.115), (0.115, 0.115), (0.13, 0.13))
+STAFF = ((0.74, 0.02, 0.3), (0.74, 0.9, 0.3), (0.74, 1.6, 0.3), (0.74, 2.2, 0.3), (0.74, 2.52, 0.3))       # em pe ao lado do corpo, plantado no chao
+STAFF_R = ((0.09, 0.09), (0.11, 0.11), (0.115, 0.115), (0.115, 0.115), (0.13, 0.13))
 
 
 def mx(p, s):
@@ -51,27 +51,26 @@ def head():
     H.frustum("head", "brown", (0, 2.0, 0.0), (0, 2.38, 0.26), (0.26, 0.2), (0.17, 0.16), sides=6)      # pescoco curvado a frente
     H.frustum("head", "brown_dk", (0, 2.22, 0.1), (0, 2.58, 0.2), (0.2, 0.2), (0.22, 0.21), sides=6)     # cranio
     H.frustum("head", "face", (0, 2.2, 0.3), (0, 2.56, 0.32), (0.13, 0.11), (0.19, 0.15), sides=6)       # mascara
-    H.frustum("head", "ivory", (0, 2.4, 0.36), (0, 2.06, 0.76), (0.12, 0.1), (0.02, 0.02), sides=4)       # bico grosso
-    H.frustum("head", "ivory", (0, 2.2, 0.62), (0, 2.02, 0.72), (0.05, 0.045), (0.008, 0.008), sides=4)   # gancho
+    H.frustum("head", "bone", (0, 2.42, 0.36), (0, 2.12, 0.88), (0.15, 0.13), (0.045, 0.045), sides=4)     # bico longo e claro: a cabeca de ave le
+    H.frustum("head", "bone", (0, 2.16, 0.8), (0, 1.96, 0.9), (0.06, 0.055), (0.02, 0.02), sides=4)       # gancho
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.09, 2.48, 0.42), (0.07, 0.04, 0.03))
     # crista violeta em massa: tres cunhas grossas em leque (frente) e uma varrida para tras
-    for tip in ((-0.3, 2.98, 0.1), (0.0, 3.14, 0.04), (0.3, 2.98, 0.1)):
-        H.frustum("head", "crest", (tip[0] * 0.4, 2.5, 0.12), tip, (0.15, 0.13), (0.07, 0.05), sides=4)
-    H.frustum("head", "crest", (0, 2.46, 0.0), (0, 2.92, -0.32), (0.2, 0.16), (0.08, 0.06), sides=4)
+    for tip in ((-0.38, 3.0, -0.12), (0.0, 3.14, -0.16), (0.38, 3.0, -0.12)):      # tres penas-espinho varridas para tras
+        H.frustum("head", "crest", (tip[0] * 0.35, 2.48, 0.1), tip, (0.12, 0.11), (0.03, 0.03), sides=4)
+    H.frustum("head", "crest", (0, 2.46, 0.0), (0, 2.86, -0.42), (0.16, 0.13), (0.03, 0.03), sides=4)
 
 
 def torso():
-    H.frustum("pelvis", "brown", (0, 0.95, 0.0), (0, 1.32, 0.0), (0.32, 0.22), (0.24, 0.19), sides=8)
-    H.frustum("pelvis", "brown", (0, 1.3, 0.0), (0, 1.52, 0.0), (0.24, 0.19), (0.22, 0.18), sides=8)
+    H.frustum("pelvis", "brown_dk", (0, 0.95, 0.0), (0, 1.32, 0.0), (0.32, 0.22), (0.24, 0.19), sides=8)      # baixo escuro
+    H.frustum("pelvis", "brown_dk", (0, 1.3, 0.0), (0, 1.52, 0.0), (0.24, 0.19), (0.22, 0.18), sides=8)
     H.frustum("spine", "brown", (0, 1.5, 0.0), (0, 1.86, 0.06), (0.22, 0.18), (0.32, 0.22), sides=8)       # peito curvado
     H.frustum("spine", "brown", (0, 1.84, 0.06), (0, 2.14, 0.1), (0.32, 0.22), (0.36, 0.22), sides=8)
     H.frustum("spine", "purple", (0, 1.96, 0.1), (0, 2.28, 0.16), (0.48, 0.32), (0.28, 0.22), sides=8)     # gola de penas violeta
     H.frustum("spine", "brown_dk", (0, 2.2, -0.04), (0, 2.0, -0.2), (0.3, 0.2), (0.4, 0.1), sides=6)       # corcunda
     H.frustum("pelvis", "brown_dk", (0, 1.28, -0.2), (0, 0.9, -0.28), (0.3, 0.07), (0.3, 0.05), sides=4)  # cauda
     H.frustum("spine", "bone", (0, 2.0, 0.3), (0, 1.86, 0.31), (0.03, 0.03), (0.04, 0.04), sides=4)       # colar de osso
-    H.panel("pelvis", "purple", [(-0.26, 0.98, -0.3), (0.26, 0.98, -0.3), (0.18, 0.7, -0.33), (0.09, 0.52, -0.35),
-                                 (0.0, 0.4, -0.36), (-0.09, 0.52, -0.35), (-0.18, 0.7, -0.33)], 0.04)
+    H.frustum("pelvis", "purple", (0, 1.0, -0.3), (0, 0.62, -0.38), (0.26, 0.05), (0.12, 0.04), sides=4)     # leque da cauda: uma cunha so
     H.frustum("pelvis", "brown_dk", (0, 1.0, 0.18), (0, 0.72, 0.16), (0.24, 0.06), (0.03, 0.03), sides=4)   # saiote de penas
 
 
@@ -84,9 +83,9 @@ def toes(side, x):
 
 def legs(s, side):
     x = s * LX
-    H.frustum(f"thigh.{side}", "brown", (x * 0.85, HIPY + 0.08, -0.02), (x, KNEE[0], KNEE[1]), (0.25, 0.23), (0.16, 0.16), sides=6)
-    H.frustum(f"shin.{side}", "brown", (x, KNEE[0] + 0.06, KNEE[1]), (x, HOCK[0], HOCK[1]), (0.14, 0.14), (0.1, 0.1), sides=6)
-    H.frustum(f"shin.{side}", "brown", (x, HOCK[0] + 0.04, HOCK[1]), (x, ANK[0] + 0.12, ANK[1]), (0.1, 0.1), (0.07, 0.07), sides=6)
+    H.frustum(f"thigh.{side}", "brown_dk", (x * 0.85, HIPY + 0.08, -0.02), (x, KNEE[0], KNEE[1]), (0.25, 0.23), (0.16, 0.16), sides=6)
+    H.frustum(f"shin.{side}", "brown_dk", (x, KNEE[0] + 0.06, KNEE[1]), (x, HOCK[0], HOCK[1]), (0.14, 0.14), (0.1, 0.1), sides=6)
+    H.frustum(f"shin.{side}", "brown_dk", (x, HOCK[0] + 0.04, HOCK[1]), (x, ANK[0] + 0.12, ANK[1]), (0.1, 0.1), (0.07, 0.07), sides=6)
     H.frustum(f"shin.{side}", "yellow", (x, HOCK[0] - 0.08, HOCK[1]), (x, ANK[0] + 0.03, ANK[1]), (0.13, 0.13), (0.11, 0.11), sides=6)
     H.frustum(f"foot.{side}", "yellow", (x, ANK[0] + 0.02, ANK[1]), (x, 0.08, 0.1), (0.11, 0.11), (0.15, 0.08), sides=6)
     toes(side, x)
@@ -94,14 +93,14 @@ def legs(s, side):
 
 def hand_at(s):
     """Pulso: o esquerdo em cima do cabo do cajado, o direito a frente (a garra que golpeia)."""
-    return (0.5, 1.56, 0.47) if s > 0 else mx(HAND, s)
+    return (0.74, 1.62, 0.3) if s > 0 else mx(HAND, s)
 
 
 def arms(s, side):
     sh, el, hd = mx(SH, s), mx(EL, s), hand_at(s)
-    H.frustum(f"arm.{side}", "brown", (sh[0] - 0.04 * s, sh[1] + 0.12, 0.0), (sh[0] + 0.1 * s, sh[1] - 0.1, 0.0), (0.15, 0.14), (0.13, 0.13), sides=6)   # ombro
-    H.frustum(f"arm.{side}", "brown", (sh[0] + 0.08 * s, sh[1] - 0.06, 0.0), el, (0.13, 0.13), (0.1, 0.1), sides=6)
-    H.frustum(f"forearm.{side}", "brown", (el[0], el[1] + 0.04, el[2]), (hd[0], hd[1] + 0.02, hd[2]), (0.105, 0.1), (0.085, 0.085), sides=6)
+    H.frustum(f"arm.{side}", "brown", (sh[0] - 0.04 * s, sh[1] + 0.12, 0.0), (sh[0] + 0.1 * s, sh[1] - 0.1, 0.0), (0.17, 0.16), (0.15, 0.15), sides=6)   # ombro
+    H.frustum(f"arm.{side}", "brown", (sh[0] + 0.08 * s, sh[1] - 0.06, 0.0), el, (0.15, 0.15), (0.12, 0.12), sides=6)
+    H.frustum(f"forearm.{side}", "brown", (el[0], el[1] + 0.04, el[2]), (hd[0], hd[1] + 0.02, hd[2]), (0.125, 0.12), (0.1, 0.1), sides=6)
     if s > 0:       # esquerda: mao fechada em volta do cajado, dedos de marfim por fora do cabo
         H.frustum(f"forearm.{side}", "brown_dk", (hd[0], hd[1] + 0.07, hd[2] - 0.02), (hd[0], hd[1] - 0.09, hd[2] + 0.06), (0.15, 0.14), (0.14, 0.13), sides=6)
         for dy in (-0.05, 0.03):
@@ -115,10 +114,10 @@ def arms(s, side):
 def staff():
     H.chain(STAFF_BONE, "bone", STAFF, STAFF_R, sides=6)
     top = STAFF[-1]
-    d = (0.0, 0.6, 0.8)      # orbe 2x, adiante do bico e fora do vulto
-    H.frustum(STAFF_BONE, "orb", top, along(top, d, 0.28), (0.14, 0.14), (0.34, 0.34), sides=6)
-    H.frustum(STAFF_BONE, "orb", along(top, d, 0.28), along(top, d, 0.5), (0.34, 0.34), (0.2, 0.2), sides=6)
-    H.frustum(STAFF_BONE, "orb_hi", along(top, d, 0.5), along(top, d, 0.64), (0.2, 0.2), (0.07, 0.07), sides=6)     # miolo claro: le sobre o disco vermelho
+    d = (0.0, 1.0, 0.0)      # orbe 2x no topo do cajado em pe, ao lado da cabeca (abaixo do topo da crista)
+    H.frustum(STAFF_BONE, "orb", top, along(top, d, 0.2), (0.14, 0.14), (0.32, 0.32), sides=6)
+    H.frustum(STAFF_BONE, "orb", along(top, d, 0.2), along(top, d, 0.44), (0.32, 0.32), (0.2, 0.2), sides=6)
+    H.frustum(STAFF_BONE, "orb_hi", along(top, d, 0.44), along(top, d, 0.58), (0.2, 0.2), (0.07, 0.07), sides=6)     # miolo claro: le sobre o disco vermelho
 
 
 def lead(r, w, t, u):
@@ -141,9 +140,8 @@ def feather(bone, tone, p, tip, a, wid, layer):
 def wing(s, n):
     up, low = f"wing{n}.upper", f"wing{n}.lower"
     r, w, t = mx(ROOT, s), mx(WRIST, s), mx(TIP, s)
-    H.frustum(up, "crest", r, w, (0.15, 0.13), (0.13, 0.11), sides=6)       # borda da asa violeta viva
-    H.frustum(low, "crest", w, t, (0.13, 0.11), (0.06, 0.05), sides=6)
-    H.frustum(low, "claw", w, mx((WRIST[0] + 0.12, WRIST[1] + 0.2, WRIST[2] + 0.15), s), (0.06, 0.06), (0.02, 0.02), sides=4)   # garra do pulso
+    H.frustum(up, "edge", r, w, (0.17, 0.15), (0.15, 0.13), sides=6)       # borda de ataque clara: as duas asas se separam do corpo
+    H.frustum(low, "edge", w, t, (0.15, 0.13), (0.07, 0.06), sides=6)
     for i in range(NF):
         u = i / (NF - 1)
         p, d = lead(r, w, t, u)

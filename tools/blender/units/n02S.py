@@ -25,7 +25,7 @@ WAIST, NECK, TOP = 1.3, 1.95, 2.5
 SH_X, SH_Y = 0.55, 2.0
 HEAD_Z = 0.38
 # besta: coronha atras das maos, arco no eixo do corpo, virote-bomba na ponta
-BUTT, TIP = Vector((0.24, 1.6, -0.6)), Vector((0.0, 1.5, 1.42))
+BUTT, TIP = Vector((0.24, 1.6, -0.66)), Vector((0.0, 1.5, 1.3))
 ELBOW = {"L": (0.7, 1.5, -0.3), "R": (-0.62, 1.45, 0.25)}
 WRIST = {"L": tuple(BUTT.lerp(TIP, 0.27) + Vector((0.04, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.58) + Vector((-0.06, 0.03, 0)))}
 
@@ -34,12 +34,12 @@ def head():
     z = HEAD_Z
     H.frustum("head", "fur", (0, 1.98, z - 0.05), (0, 2.2, z - 0.02), (0.18, 0.2), (0.24, 0.23), sides=8)
     H.frustum("head", "muzzle", (0, 2.2, z - 0.02), (0, 2.38, z - 0.05), (0.24, 0.23), (0.19, 0.2), sides=8)
-    H.frustum("head", "muzzle", (0, 2.17, z + 0.1), (0, 2.08, z + 0.42), (0.16, 0.16), (0.09, 0.08), sides=6)      # focinho
-    H.box("head", "nose", (0, 2.07, z + 0.45), (0.13, 0.1, 0.09))
+    H.frustum("head", "muzzle", (0, 2.17, z + 0.1), (0, 2.06, z + 0.5), (0.17, 0.16), (0.1, 0.09), sides=6)      # focinho comprido de hiena
+    H.box("head", "nose", (0, 2.06, z + 0.52), (0.15, 0.11, 0.1))
     H.frustum("head", "fur_dk", (0, 2.0, z + 0.1), (0, 1.94, z + 0.4), (0.1, 0.05), (0.07, 0.04), sides=4)       # mandibula
     H.box("head", "flame", (-0.08, 2.34, z + 0.17), (0.06, 0.07, 0.04))
     for s in (-1, 1):
-        H.frustum("head", "ear", (s * 0.19, 2.28, z - 0.12), (s * 0.3, 2.58, z - 0.14), (0.13, 0.07), (0.07, 0.04), sides=6)
+        H.frustum("head", "ear", (s * 0.2, 2.28, z - 0.12), (s * 0.36, 2.64, z - 0.14), (0.15, 0.08), (0.08, 0.05), sides=6)      # orelhas grandes e redondas
     H.frustum("head", "mane", (0, 2.3, z - 0.15), (0, 2.56, z - 0.2), (0.07, 0.13), (0.03, 0.06), sides=4)
 
 
@@ -61,21 +61,22 @@ def crossbow():
     """Besta nivelada a frente (osso forearm.L, a mao de tras): coronha, arco largo no eixo, virote-bomba aceso."""
     f = "forearm.L"
     at = lambda t: BUTT.lerp(TIP, t)
-    H.frustum(f, "wood", BUTT, at(0.4), (0.15, 0.21), (0.14, 0.15), sides=4)
-    H.frustum(f, "wood", at(0.4), at(0.86), (0.14, 0.15), (0.13, 0.13), sides=4)
+    H.frustum(f, "wood", BUTT, at(0.4), (0.11, 0.17), (0.1, 0.11), sides=4)       # coronha fina: besta, nao bazuca
+    H.frustum(f, "wood", at(0.4), at(0.86), (0.1, 0.11), (0.09, 0.09), sides=4)
     mid = at(0.74)
-    H.chain(f, "prod", [mid + Vector((-0.74, 0.04, -0.36)), mid + Vector((-0.34, 0.06, 0.0)), mid + Vector((0.34, 0.06, 0.0)),
-                         mid + Vector((0.74, 0.04, -0.36))], [(0.1, 0.1), (0.15, 0.14), (0.15, 0.14), (0.1, 0.1)], sides=4)
-    H.frustum(f, "bomb", at(0.84), at(0.93), (0.13, 0.13), (0.22, 0.22), sides=6)
-    H.frustum(f, "bomb", at(0.93), TIP, (0.22, 0.22), (0.15, 0.15), sides=6)
-    H.frustum(f, "flame", TIP + Vector((0, 0.0, -0.04)), TIP + Vector((0, 0.16, 0.24)), (0.19, 0.19), (0.04, 0.04), sides=6)
+    H.chain(f, "prod", [mid + Vector((-0.98, 0.04, -0.34)), mid + Vector((-0.42, 0.06, 0.04)), mid + Vector((0.42, 0.06, 0.04)),
+                         mid + Vector((0.98, 0.04, -0.34))], [(0.09, 0.1), (0.14, 0.15), (0.14, 0.15), (0.09, 0.1)], sides=4)     # arco largo atravessado a frente
+    H.frustum(f, "rope", mid + Vector((-0.95, 0.05, -0.36)), mid + Vector((0.95, 0.05, -0.36)), (0.045, 0.045), (0.045, 0.045), sides=4)   # corda
+    H.frustum(f, "bomb", at(0.84), at(0.93), (0.1, 0.1), (0.17, 0.17), sides=6)
+    H.frustum(f, "bomb", at(0.93), TIP, (0.17, 0.17), (0.12, 0.12), sides=6)
+    H.frustum(f, "flame", TIP + Vector((0, 0.0, -0.04)), TIP + Vector((0, 0.16, 0.24)), (0.15, 0.15), (0.04, 0.04), sides=6)
 
 
 def shovel():
     """Pa deitada em diagonal nas costas, lamina clara para cima: contrapeso da besta."""
-    H.frustum("spine", "wood", (-0.5, 1.15, -0.36), (0.36, 2.2, -0.42), (0.065, 0.065), (0.065, 0.065), sides=4)
-    H.frustum("spine", "steel", (0.3, 2.13, -0.42), (0.46, 2.36, -0.62), (0.24, 0.05), (0.26, 0.05), sides=4)
-    H.frustum("spine", "steel", (0.46, 2.36, -0.62), (0.56, 2.52, -0.86), (0.26, 0.05), (0.1, 0.04), sides=4)
+    H.frustum("spine", "wood", (-0.5, 1.1, -0.36), (0.26, 1.96, -0.4), (0.065, 0.065), (0.065, 0.065), sides=4)
+    H.frustum("spine", "steel_dk", (0.2, 1.88, -0.4), (0.32, 2.06, -0.48), (0.2, 0.05), (0.22, 0.05), sides=4)      # lamina escura encostada nas costas, abaixo do ombro
+    H.frustum("spine", "steel_dk", (0.32, 2.06, -0.48), (0.4, 2.2, -0.6), (0.22, 0.05), (0.1, 0.04), sides=4)
     H.frustum("spine", "rope", (-0.42, 2.06, 0.3), (0.44, 1.36, 0.3), (0.07, 0.03), (0.07, 0.03), sides=4)     # bandoleira
 
 

@@ -18,7 +18,7 @@ PALETTE = {     # laranja-ferrugem no lugar do areia: o areia some sobre pedra e
 }
 
 # juntas (x, y, z) do ombro/quadril, joelho e tornozelo
-FRONT = ((0.24, 0.82, 0.12), (0.22, 0.46, 0.15), (0.22, 0.12, 0.18))
+FRONT = ((0.24, 0.82, 0.12), (0.23, 0.46, 0.24), (0.23, 0.12, 0.16))      # joelho a frente
 HIND = ((0.25, 0.78, -0.62), (0.26, 0.42, -0.72), (0.24, 0.12, -0.66))
 LEGS = ((1, FRONT, 1), (-1, FRONT, 2), (1, HIND, 3), (-1, HIND, 4))
 
@@ -29,32 +29,32 @@ def mir(p, s):
 
 def trunk():
     H.frustum("spine.2", "tan", (0, 0.78, 0.4), (0, 0.8, -0.1), (0.3, 0.33), (0.4, 0.4))           # peito
-    H.frustum("spine.2", "tan", (0, 0.95, 0.15), (0, 0.98, -0.2), (0.28, 0.2), (0.34, 0.2))        # corcova do ombro
+    H.frustum("spine.2", "tan", (0, 0.95, 0.2), (0, 1.0, -0.2), (0.28, 0.2), (0.34, 0.22))        # corcova do ombro
+    H.frustum("spine.2", "tan", (0, 1.08, 0.16), (0, 1.14, -0.16), (0.18, 0.12), (0.24, 0.14))      # topo da corcova: de frente, um arco e nao um tampo reto
     H.frustum("spine.1", "tan", (0, 0.78, -0.1), (0, 0.76, -0.5), (0.4, 0.38), (0.38, 0.36))        # barril
     H.frustum("spine.1", "tan", (0, 0.72, -0.45), (0, 0.66, -0.86), (0.37, 0.34), (0.26, 0.22))     # garupa
     H.frustum("spine.2", "belly", (0, 0.5, 0.25), (0, 0.5, -0.1), (0.3, 0.1), (0.34, 0.1), sides=4)
     H.frustum("spine.1", "belly", (0, 0.5, -0.1), (0, 0.5, -0.6), (0.34, 0.1), (0.28, 0.1), sides=4)
-    H.frustum("spine.2", "red", (0, 1.08, 0.3), (0, 1.04, -0.1), (0.27, 0.1), (0.32, 0.1))          # crina vinho
-    H.frustum("spine.1", "red", (0, 1.04, -0.1), (0, 0.9, -0.72), (0.32, 0.1), (0.24, 0.08))
+    H.frustum("spine.2", "red", (0, 1.1, 0.3), (0, 1.22, 0.0), (0.2, 0.1), (0.2, 0.1))          # crina vinho, sobe na corcova
+    H.frustum("spine.2", "red", (0, 1.22, 0.0), (0, 1.1, -0.1), (0.2, 0.1), (0.26, 0.1))
+    H.frustum("spine.1", "red", (0, 1.1, -0.1), (0, 0.9, -0.72), (0.26, 0.1), (0.24, 0.08))
 
 
 def quills():
     """Two rows of thick pale quills from the neck to the rump, raked back: the biggest surface seen from above."""
-    for z, base in ((0.44, 1.02), (0.22, 1.12), (0.0, 1.14), (-0.22, 1.08), (-0.44, 1.0), (-0.64, 0.9)):
+    for z, base in ((0.44, 1.04), (0.22, 1.2), (0.0, 1.26), (-0.22, 1.12), (-0.44, 1.0), (-0.64, 0.9)):
         bone = "spine.2" if z > -0.1 else "spine.1"
         for s in (-1, 1):
-            H.frustum(bone, "grey", (s * 0.15, base - 0.06, z), (s * 0.3, base + 0.42, z - 0.24), (0.11, 0.1), (0.015, 0.015), sides=4)
+            H.frustum(bone, "grey", (s * 0.15, base - 0.06, z), (s * 0.3, min(base + 0.42, 1.58), z - 0.24), (0.11, 0.1), (0.015, 0.015), sides=4)
 
 
 def head():
-    H.frustum("head", "tan", (0, 0.8, 0.38), (0, 0.72, 0.74), (0.31, 0.28), (0.22, 0.2))            # cranio
-    H.frustum("head", "snout", (0, 0.62, 0.7), (0, 0.58, 1.0), (0.18, 0.14), (0.15, 0.14))          # focinho
-    H.frustum("head", "nose", (0, 0.58, 0.98), (0, 0.58, 1.03), (0.13, 0.12), (0.11, 0.1), sides=6)
-    H.frustum("head", "leg", (0, 0.5, 0.33), (0, 0.33, 0.33), (0.025, 0.025), (0.025, 0.025), sides=4)
-    H.box("head", "bell", (0, 0.27, 0.33), (0.14, 0.17, 0.05))
+    H.frustum("head", "tan", (0, 0.8, 0.38), (0, 0.72, 0.76), (0.34, 0.31), (0.27, 0.24))            # cranio
+    H.frustum("head", "snout", (0, 0.64, 0.7), (0, 0.6, 0.98), (0.25, 0.2), (0.2, 0.17))          # focinho grande
+    H.frustum("head", "nose", (0, 0.6, 0.97), (0, 0.6, 1.03), (0.18, 0.15), (0.15, 0.12), sides=6)
     for s in (-1, 1):
-        H.chain("head", "tusk", [(s * 0.16, 0.5, 0.78), (s * 0.26, 0.56, 0.95), (s * 0.24, 0.86, 1.0)],
-                [(0.08, 0.08), (0.065, 0.065), (0.015, 0.015)])
+        H.chain("head", "tusk", [(s * 0.2, 0.5, 0.76), (s * 0.36, 0.54, 0.92), (s * 0.4, 0.78, 0.98), (s * 0.34, 1.02, 0.94)],
+                [(0.11, 0.11), (0.11, 0.11), (0.09, 0.09), (0.04, 0.04)])       # presas grossas curvadas para cima e para fora
         H.frustum("head", "ear", (s * 0.17, 0.95, 0.5), (s * 0.33, 1.08, 0.48), (0.08, 0.06), (0.02, 0.015), sides=4)
         H.frustum("head", "snout", (s * 0.12, 0.44, 0.45), (s * 0.12, 0.62, 0.48), (0.06, 0.06), (0.05, 0.05), sides=4)
 
@@ -98,4 +98,4 @@ def joints():
     return out
 
 
-H.build("n02V", "quadruped", PALETTE, make, joints(), fit=True)
+H.build("n02V", "quadruped", PALETTE, make, joints())

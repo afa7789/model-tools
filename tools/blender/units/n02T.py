@@ -39,15 +39,16 @@ def head():
 
 
 def torso():
-    H.frustum("spine", "tunic", (0, 1.0, -0.05), (0, 1.5, 0.08), (0.36, 0.3), (0.5, 0.36), sides=8)
-    H.frustum("spine", "tunic", (0, 1.45, 0.08), (0, 1.85, 0.25), (0.52, 0.37), (0.36, 0.3), sides=8)
-    H.frustum("spine", "hood_dk", (0, 1.52, 0.1), (0, 1.9, 0.3), (0.6, 0.42), (0.3, 0.28), sides=8)      # manto do capuz sobre os ombros
+    H.frustum("spine", "tunic", (0, 1.0, -0.05), (0, 1.5, 0.08), (0.3, 0.26), (0.48, 0.35), sides=8)       # cintura fina
+    H.frustum("spine", "tunic", (0, 1.45, 0.08), (0, 1.85, 0.25), (0.48, 0.36), (0.3, 0.28), sides=8)
+    H.frustum("spine", "hood_dk", (0, 1.46, 0.08), (0, 1.66, 0.16), (0.62, 0.42), (0.5, 0.38), sides=8)      # manto: ombros caidos em duas quedas
+    H.frustum("spine", "hood_dk", (0, 1.66, 0.16), (0, 1.94, 0.3), (0.5, 0.38), (0.22, 0.22), sides=8)      # manto do capuz sobre os ombros
     for s in (-1, 1):       # correias do barril
         H.frustum("spine", "strap", (s * 0.3, 1.92, 0.2), (s * 0.3, 1.55, -0.38), (0.07, 0.03), (0.07, 0.03), sides=4)
-    H.frustum("pelvis", "tunic_dk", (0, 1.06, 0), (0, 1.14, 0), (0.46, 0.38), (0.44, 0.36), sides=8)    # cinto
-    H.frustum("pelvis", "tunic", (0, 0.72, 0), (0, 1.08, 0), (0.42, 0.34), (0.38, 0.32), sides=8)       # saia da tunica
+    H.frustum("pelvis", "tunic_dk", (0, 1.04, 0), (0, 1.14, 0), (0.36, 0.31), (0.34, 0.3), sides=8)    # cinto
+    H.frustum("pelvis", "tunic", (0, 0.72, 0), (0, 1.08, 0), (0.44, 0.35), (0.32, 0.28), sides=8)       # saia da tunica abre para baixo
     H.frustum("pelvis", "pants", (0, 0.8, 0), (0, 1.0, 0), (0.4, 0.32), (0.4, 0.32), sides=8)
-    H.frustum("pelvis", "band", (0, 1.04, 0.36), (0, 1.16, 0.37), (0.09, 0.04), (0.08, 0.04), sides=4)     # fivela
+    H.frustum("pelvis", "band", (0, 1.03, 0.3), (0, 1.15, 0.3), (0.09, 0.04), (0.08, 0.04), sides=4)     # fivela
     for s in (-1, 1):       # bolsas de couro no cinto
         H.frustum("pelvis", "strap", (s * 0.32, 0.86, 0.26), (s * 0.32, 1.1, 0.28), (0.11, 0.09), (0.13, 0.1), sides=4)
     H.frustum("spine", "strap", (-0.44, 1.78, 0.36), (0.4, 1.2, 0.34), (0.07, 0.03), (0.07, 0.03), sides=4)    # bandoleira sobre o manto

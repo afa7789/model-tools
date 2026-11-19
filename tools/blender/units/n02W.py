@@ -14,16 +14,16 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     # fora da areia: coberteiras castanho-ferrugem, crista/gola/borda e pontas das penas em mostarda viva
-    "brown": 0x4A2D26, "brown_dk": 0x39221D, "wing": 0x8A4526, "wing_dk": 0x6B3320, "tan": 0xE8A812,
-    "tan_dk": 0xC4840E, "yellow": 0xC9922C, "claw": 0x3A2A26, "crest": 0xF2B211, "face": 0xA39C94,
-    "beak": 0x9B948A, "eye": 0xF2F0E0, "dart": 0xF1E8D2, "dart_tip": 0x5A2A22,
+    "brown": 0x4A2D26, "brown_dk": 0x39221D, "wing": 0x6E3620, "wing_dk": 0x4E2416, "tan": 0xE8A812,
+    "tan_dk": 0xC4840E, "yellow": 0x7A5220, "claw": 0x3A2A26, "crest": 0xF2B211, "face": 0xCFC8BC, "chest": 0xDDBE8E,
+    "beak": 0xE0C070, "eye": 0xF2F0E0, "dart": 0xF1E8D2, "dart_tip": 0x5A2A22,
 }
 
 # metros do biped; 0,0034 m por pixel na frente e no perfil da prancha
 PELVIS, WAIST, NECK, TOP = 1.3, 1.5, 2.12, 2.7
 LX = 0.2
 HIPY, KNEE, HOCK, ANK = 1.3, (1.05, 0.2), (0.76, -0.28), (0.34, -0.1)
-SH, EL, HAND = (0.45, 2.1, 0.0), (0.72, 1.86, 0.1), (0.66, 1.72, 0.52)      # maos a frente: os dardos saem do vulto
+SH, EL, HAND = (0.45, 2.1, 0.0), (0.8, 1.86, 0.1), (0.84, 1.72, 0.52)      # maos a frente: os dardos saem do vulto
 ROOT, WRIST, TIP = (0.4, 2.2, -0.02), (0.96, 1.5, -0.08), (1.12, 1.0, -0.1)
 
 
@@ -48,9 +48,9 @@ def head():
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.09, 2.48, 0.42), (0.07, 0.04, 0.03))
     # crista mostarda em massa: tres cunhas grossas em leque (frente) e uma varrida para tras
-    for tip in ((-0.3, 2.98, 0.1), (0.0, 3.14, 0.04), (0.3, 2.98, 0.1)):
-        H.frustum("head", "crest", (tip[0] * 0.4, 2.5, 0.12), tip, (0.15, 0.13), (0.07, 0.05), sides=4)
-    H.frustum("head", "crest", (0, 2.46, 0.0), (0, 2.92, -0.32), (0.2, 0.16), (0.08, 0.06), sides=4)
+    for tip in ((-0.44, 3.0, 0.06), (0.0, 3.14, 0.04), (0.44, 3.0, 0.06)):      # crista maior (alarga, nao sobe)
+        H.frustum("head", "crest", (tip[0] * 0.4, 2.48, 0.12), tip, (0.18, 0.15), (0.07, 0.05), sides=4)
+    H.frustum("head", "crest", (0, 2.46, 0.0), (0, 2.96, -0.42), (0.24, 0.18), (0.08, 0.06), sides=4)
 
 
 def torso():
@@ -60,7 +60,10 @@ def torso():
     H.frustum("spine", "brown", (0, 1.84, 0.06), (0, 2.14, 0.1), (0.32, 0.22), (0.36, 0.22), sides=8)
     H.frustum("spine", "wing_dk", (0, 1.96, 0.1), (0, 2.28, 0.16), (0.48, 0.32), (0.28, 0.22), sides=8)     # gola de penas castanha: a crista mostarda fica sozinha no alto
     H.frustum("spine", "brown_dk", (0, 2.2, -0.04), (0, 2.0, -0.2), (0.3, 0.2), (0.4, 0.1), sides=6)       # corcunda
-    H.frustum("pelvis", "brown_dk", (0, 1.28, -0.2), (0, 0.5, -0.34), (0.34, 0.07), (0.04, 0.04), sides=4)  # leque da cauda
+    H.frustum("pelvis", "brown_dk", (0, 1.28, -0.2), (0, 0.86, -0.36), (0.3, 0.07), (0.2, 0.05), sides=4)  # leque da cauda curto e largo (comprido, virava um poste no walk)
+    H.frustum("spine", "chest", (0, 1.56, 0.17), (0, 1.98, 0.27), (0.17, 0.07), (0.26, 0.08), sides=6)     # peito claro
+    for s in (-1, 1):       # ombro: a asa nasce do tronco, sem vao
+        H.frustum("spine", "wing_dk", (s * 0.24, 2.12, 0.0), (s * 0.44, 2.2, -0.02), (0.2, 0.18), (0.17, 0.15), sides=6)
     H.frustum("pelvis", "brown_dk", (0, 1.0, 0.18), (0, 0.72, 0.16), (0.24, 0.06), (0.03, 0.03), sides=4)   # saiote de penas
 
 
@@ -80,8 +83,8 @@ def arms(s, side):
     sh, el, hd = mx(SH, s), mx(EL, s), mx(HAND, s)
     H.frustum(f"arm.{side}", "brown", (sh[0] - 0.02 * s, sh[1] + 0.1, 0.0), el, (0.15, 0.15), (0.11, 0.11), sides=6)
     H.frustum(f"forearm.{side}", "brown", (el[0], el[1] + 0.03, el[2]), (hd[0], hd[1] + 0.02, hd[2]), (0.11, 0.11), (0.09, 0.09), sides=6)
-    H.frustum(f"forearm.{side}", "brown_dk", (hd[0], hd[1] + 0.04, hd[2]), (hd[0] + 0.04 * s, hd[1] - 0.1, hd[2] + 0.06), (0.09, 0.08), (0.06, 0.05), sides=6)  # mao
-    for k, (dx, dy) in enumerate(((-0.2, -0.22), (0.02, 0.12), (0.24, 0.46))):      # leque de 3 penas-dardo, a frente
+    H.frustum(f"forearm.{side}", "brown_dk", (hd[0], hd[1] + 0.04, hd[2]), (hd[0] + 0.04 * s, hd[1] - 0.1, hd[2] + 0.06), (0.12, 0.11), (0.1, 0.09), sides=6)  # mao fechada na base dos dardos
+    for k, (dx, dy) in enumerate(((-0.1, -0.22), (0.14, 0.12), (0.38, 0.46))):      # leque aberto para FORA do corpo      # leque de 3 penas-dardo, a frente
         base = (hd[0] + dx * 0.3 * s, hd[1] - 0.04 + dy * 0.2, hd[2] + 0.04)
         q = (hd[0] + dx * s, hd[1] + dy - 0.3, hd[2] + 0.66)      # leque mais baixo: no idle da familia o braco sobe e o leque tapava a crista
         H.frustum(f"forearm.{side}", "dart", base, q, (0.08, 0.07), (0.13, 0.09), sides=4)
@@ -104,9 +107,9 @@ def feather(bone, tone, p, tip, a, wid, layer):
     p, tip = along(p, off, 1), along(tip, off, 1)
     q = mid(p, tip, 0.6)
     lo, hi = (along(p, a, -wid), along(p, a, wid)), (along(q, a, wid), along(q, a, -wid))
-    H.panel(bone, "wing", [*lo, *hi], 0.2)
+    H.panel(bone, "wing", [*lo, *hi], 0.12)
     apex = along(tip, tuple(tip[i] - p[i] for i in range(3)), 0.07)
-    H.panel(bone, tone, [along(q, a, -wid), along(q, a, wid), along(tip, a, wid * 0.55), apex, along(tip, a, -wid * 0.55)], 0.2)
+    H.panel(bone, tone, [along(q, a, -wid), along(q, a, wid), along(tip, a, wid * 0.3), apex, along(tip, a, -wid * 0.3)], 0.12)
 
 
 def wing(s, n):
@@ -122,9 +125,9 @@ def wing(s, n):
         a = tuple(c / ln for c in d)
         bk = mx(BACK, s)
         bn = sum(c * c for c in bk) ** 0.5
-        length = 0.6 + 0.55 * u
+        length = 0.5 + 0.36 * u       # mais curta: de lado no walk nao desce abaixo do corpo
         tip = along(p, bk, length / bn)
-        feather(up if u < 0.5 else low, ("tan", "wing_dk")[i % 2], p, tip, a, 0.17, i)
+        feather(up if u < 0.5 else low, ("tan", "wing_dk")[i % 2], p, tip, a, 0.17 - 0.07 * u, i)
 
 
 def make():

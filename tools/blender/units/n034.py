@@ -22,7 +22,7 @@ PALETTE = {
 LX = 0.22
 HIPY, KNEE, HOCK, ANK = 1.3, (1.05, 0.2), (0.76, -0.28), (0.34, -0.1)
 ROOT, WRIST, TIP = (0.5, 2.25, -0.14), (1.0, 1.5, -0.3), (1.3, 0.25, -0.75)
-W1, W2 = (-0.28, -0.3, -0.55), (-0.28, -0.1, -0.6)
+W1, W2 = (-0.28, -0.3, -0.55), (-0.2, -0.52, -0.36)      # as penas de baixo pendem (para tras eram uma prateleira: liam como pedestal)
 SH, EL, HAND = (0.55, 2.15, 0.02), (0.9, 1.75, 0.08), (1.15, 1.35, 0.14)
 
 
@@ -118,12 +118,12 @@ def wing(s, n):
     m = mid(w, t, 0.45)
     H.frustum(up, "maroon_dk", r, w, (0.12, 0.1), (0.09, 0.08), sides=6)
     H.frustum(low, "maroon_dk", w, t, (0.09, 0.08), (0.03, 0.03), sides=6)
-    H.panel(up, "red", [r, w, along(w, w1, 1.0), along(r, w1, 1.15)], 0.05)
-    H.panel(up, "red_dk", [along(r, w1, 1.05), along(w, w1, 0.95), along(w, w1, 1.4), along(r, w1, 1.45)], 0.04)
-    H.panel(low, "red", [w, m, along(m, w2, 1.2), along(w, w2, 1.25)], 0.055)
+    H.panel(up, "red", [r, w, along(w, w1, 1.0), along(mid(r, w), w1, 1.12), along(r, w1, 0.9)], 0.05)
+    H.panel(up, "red_dk", [along(r, w1, 1.05), along(w, w1, 0.95), along(mid(r, w), w1, 1.5)], 0.04)      # borda de fuga em ponta
+    H.panel(low, "red", [w, m, along(m, w2, 0.95), along(w, w2, 1.25)], 0.055)
     H.panel(low, "red_dk", [m, t, along(t, w2, 0.9), along(m, w2, 1.2)], 0.055)
     H.panel(low, "maroon_dk", [along(w, w1, 0.5), along(m, w2, 1.2), along(t, w2, 0.9), along(t, w2, 0.5)], 0.035)
-    H.panel(low, "red", [along(w, w2, 1.2), along(m, w2, 1.2), along(m, w2, 1.7), along(w, w2, 1.7)], 0.04)
+    H.panel(low, "red", [along(w, w2, 1.2), along(m, w2, 1.2), along(mid(w, m), w2, 1.6)], 0.04)       # ponta em cunha (o retangulo lia como pedestal)
 
 
 def make():
