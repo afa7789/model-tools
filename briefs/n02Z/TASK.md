@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | corpo petróleo-esverdeado com faixa dorsal clara (fora da areia e da terra), barbatanas dorsais laranja mais grossas, lanterna 1,3x com vidro laranja nos quatro lados (tampa e base carvão, topo na mesma altura), fenda da boca maior; off disc 0,02; gate hawk PASS 0,43 H; mesh_lint 0/0/0; 1120 tris | PASS 8/8 |
+| 2 | p3: cabeça de salamandra no lugar do bloco carvão (crânio e focinho em cunha na cor do corpo, placa de capacete só no topo, olhos claros dos dois lados, fenda laranja ao longo do focinho), tampa da lanterna menor; off disc 0,04; gate hawk PASS 0,43 H; mesh_lint 0/0/0; 1188 tris | sem revisor (julgado pelo builder) |

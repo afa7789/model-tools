@@ -51,6 +51,10 @@ def torso():
     H.chain("spine", "fur", [(0, 1.95, 0.0), (0, 2.02, 0.17), (0, 2.1, 0.34)], [(0.2, 0.2), (0.17, 0.17), (0.16, 0.16)], sides=6)  # pescoco
     H.frustum("spine", "mane", (0, 1.45, -0.3), (0, 2.12, -0.2), (0.08, 0.1), (0.1, 0.14), sides=4)        # crina
     H.frustum("pelvis", "rope", (0, 1.16, -0.05), (0, 1.3, -0.05), (0.35, 0.28), (0.34, 0.27), sides=8)
+    H.frustum("pelvis", "bomb", (0, 1.14, 0.22), (0, 1.32, 0.24), (0.1, 0.05), (0.08, 0.04), sides=4)      # fivela
+    for s in (-1, 1):       # bolsas do cinto (virotes e pavio) e aba curta do casaco sobre a coxa
+        H.frustum("pelvis", "wood", (s * 0.3, 0.98, 0.14), (s * 0.3, 1.24, 0.16), (0.11, 0.09), (0.13, 0.1), sides=4)
+        H.frustum("pelvis", "fur_dk", (s * 0.3, 1.18, -0.05), (s * 0.4, 0.8, -0.07), (0.1, 0.24), (0.07, 0.2), sides=4)
 
 
 def crossbow():
@@ -79,9 +83,11 @@ def arm(s, side):
     a, f = f"arm.{side}", f"forearm.{side}"
     elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
     H.frustum(a, "fur", (s * 0.52, 1.9, 0), (s * 0.58, 2.1, 0), (0.17, 0.17), (0.15, 0.15), sides=8)
-    H.frustum(a, "fur", (s * SH_X, SH_Y, 0), elbow, (0.18, 0.18), (0.13, 0.13), sides=6)
-    H.frustum(f, "fur", elbow, elbow.lerp(wrist, 0.8), (0.12, 0.12), (0.13, 0.12), sides=6)
-    H.frustum(f, "fur_dk", elbow.lerp(wrist, 0.75), elbow.lerp(wrist, 1.15), (0.15, 0.14), (0.13, 0.12), sides=6)
+    H.frustum(a, "fur", (s * SH_X, SH_Y, 0), elbow, (0.17, 0.17), (0.12, 0.12), sides=6)
+    H.frustum(f, "fur", elbow, elbow.lerp(wrist, 0.82), (0.145, 0.14), (0.1, 0.1), sides=6)        # cotovelo marcado, pulso fino
+    # mao de verdade na besta: luva-mitene fechada em volta da coronha e polegar por cima dela
+    H.frustum(f, "fur_dk", elbow.lerp(wrist, 0.78), elbow.lerp(wrist, 1.12), (0.12, 0.11), (0.16, 0.13), sides=6)
+    H.frustum(f, "fur_dk", wrist + Vector((-s * 0.1, 0.12, -0.04)), wrist + Vector((-s * 0.2, 0.2, 0.12)), (0.06, 0.06), (0.045, 0.045), sides=4)
 
 
 def legs():

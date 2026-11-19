@@ -47,6 +47,10 @@ def torso():
     H.frustum("pelvis", "tunic_dk", (0, 1.06, 0), (0, 1.14, 0), (0.46, 0.38), (0.44, 0.36), sides=8)    # cinto
     H.frustum("pelvis", "tunic", (0, 0.72, 0), (0, 1.08, 0), (0.42, 0.34), (0.38, 0.32), sides=8)       # saia da tunica
     H.frustum("pelvis", "pants", (0, 0.8, 0), (0, 1.0, 0), (0.4, 0.32), (0.4, 0.32), sides=8)
+    H.frustum("pelvis", "band", (0, 1.04, 0.36), (0, 1.16, 0.37), (0.09, 0.04), (0.08, 0.04), sides=4)     # fivela
+    for s in (-1, 1):       # bolsas de couro no cinto
+        H.frustum("pelvis", "strap", (s * 0.32, 0.86, 0.26), (s * 0.32, 1.1, 0.28), (0.11, 0.09), (0.13, 0.1), sides=4)
+    H.frustum("spine", "strap", (-0.44, 1.78, 0.36), (0.4, 1.2, 0.34), (0.07, 0.03), (0.07, 0.03), sides=4)    # bandoleira sobre o manto
 
 
 def pack():
@@ -69,9 +73,12 @@ def arms():
     for s, side in ((1, "L"), (-1, "R")):
         sh = (s * SHOULDER[0], SHOULDER[1], SHOULDER[2])
         elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
-        H.frustum(f"arm.{side}", "sleeve", sh, elbow, (0.22, 0.22), (0.18, 0.18), sides=6)
-        H.frustum(f"forearm.{side}", "sleeve", elbow, elbow.lerp(wrist, 0.6), (0.18, 0.18), (0.16, 0.16), sides=6)
-        H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.55), elbow.lerp(wrist, 1.15), (0.18, 0.18), (0.15, 0.15), sides=6)
+        H.frustum(f"arm.{side}", "sleeve", sh, elbow, (0.2, 0.2), (0.15, 0.15), sides=6)       # manga mais fina: atirador, nao bruto
+        H.frustum(f"forearm.{side}", "sleeve", elbow, elbow.lerp(wrist, 0.62), (0.17, 0.17), (0.13, 0.13), sides=6)
+        # luva: punho largo de couro, mitene fechada em volta da coronha e polegar por cima
+        H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.56), elbow.lerp(wrist, 0.8), (0.16, 0.16), (0.14, 0.14), sides=6)
+        H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.8), elbow.lerp(wrist, 1.14), (0.13, 0.12), (0.17, 0.14), sides=6)
+        H.frustum(f"forearm.{side}", "glove", wrist + Vector((-s * 0.1, 0.12, -0.04)), wrist + Vector((-s * 0.2, 0.2, 0.12)), (0.065, 0.065), (0.05, 0.05), sides=4)
 
 
 def crossbow():

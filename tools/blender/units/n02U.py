@@ -51,6 +51,10 @@ def torso():
         for x in (-w, 0, w):        # leque de espinhos: tres por fileira, da nuca a cintura
             H.frustum("spine", "quill", (x, y, z), (x * 1.7, y + 0.3, z - 0.78), (0.13, 0.11), (0.02, 0.02), sides=4)
     H.frustum("pelvis", "skin_dk", (0, 0.7, 0), (0, 1.0, 0), (0.42, 0.36), (0.44, 0.38), sides=8)
+    H.frustum("pelvis", "club", (0, 0.92, 0.02), (0, 1.06, 0.03), (0.5, 0.48), (0.51, 0.49), sides=8)       # cinturao de couro
+    H.frustum("pelvis", "band", (0, 0.9, 0.5), (0, 1.08, 0.52), (0.12, 0.05), (0.1, 0.05), sides=4)         # fivela
+    for s in (-1, 1):       # tanga de couro em duas abas
+        H.frustum("pelvis", "club", (s * 0.2, 0.94, 0.42), (s * 0.22, 0.56, 0.4), (0.19, 0.05), (0.13, 0.04), sides=4)
     H.chain("pelvis", "skin_dk", [(0, 0.95, -0.38), (0, 0.85, -0.62), (0, 0.55, -0.7), (0, 0.35, -0.66)],
             [(0.07, 0.07), (0.06, 0.06), (0.05, 0.05), (0.03, 0.03)], sides=6)
     H.frustum("pelvis", "flame", (0, 0.36, -0.66), (0, 0.1, -0.6), (0.1, 0.03), (0.01, 0.01), sides=4)
@@ -71,11 +75,15 @@ def arms():
     H.frustum("arm.L", "skin", SH, EL, (0.28, 0.27), (0.23, 0.22), sides=8)
     H.frustum("forearm.L", "skin", (EL[0], EL[1] + 0.05, EL[2]), (WR[0], WR[1] + 0.05, WR[2]), (0.24, 0.23), (0.27, 0.26), sides=8)
     H.frustum("forearm.L", "skin_dk", (WR[0], WR[1] + 0.05, WR[2]), (WR[0], WR[1] - 0.25, WR[2] + 0.02), (0.27, 0.25), (0.2, 0.18), sides=8)
+    H.frustum("forearm.L", "skin_dk", (WR[0] - 0.22, WR[1] - 0.02, WR[2] + 0.1), (WR[0] - 0.12, WR[1] - 0.26, WR[2] + 0.2), (0.09, 0.09), (0.07, 0.07), sides=4)   # polegar do punho
     # direito: dobrado, o punho a frente do ombro segura a clava
     elbow = Vector(ELBOW_R)
     H.frustum("arm.R", "skin", (-SH[0], SH[1], SH[2]), elbow, (0.28, 0.27), (0.23, 0.22), sides=8)
     H.frustum("forearm.R", "skin", elbow, elbow.lerp(HAND, 0.75), (0.24, 0.23), (0.25, 0.24), sides=8)
     H.frustum("forearm.R", "skin_dk", elbow.lerp(HAND, 0.7), elbow.lerp(HAND, 1.2), (0.26, 0.25), (0.22, 0.2), sides=8)
+    # dedos fechados em volta do cabo e polegar por cima: a mao segura a clava
+    H.frustum("forearm.R", "skin_dk", HAND + Vector((0.2, -0.04, 0.2)), HAND + Vector((-0.2, 0.0, 0.26)), (0.1, 0.12), (0.1, 0.12), sides=4)
+    H.frustum("forearm.R", "skin_dk", HAND + Vector((0.2, 0.1, 0.02)), HAND + Vector((0.08, 0.3, 0.1)), (0.08, 0.08), (0.06, 0.06), sides=4)
 
 
 def club():

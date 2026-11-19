@@ -20,3 +20,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 |---|---|---|
 | 1 | pose caster: braço direito dobrado, mão aberta à frente com a esfera de areia; bico 1,5x, sobrancelha pesada; garras grossas em carvão-marrom; off disc 0,09; gate cast_shoot PASS; 1148 tris | sem revisão (a esfera amarela se fundia com o bico no perfil) |
 | 2 | esfera creme-clara mais baixa e ao centro (abaixo do bico), bico amarelo-laranja mais saturado; off disc 0,11; gate cast_shoot PASS; lint 0/0/0; 1148 tris | PASS 7/8 (R4: corpo um bloco de valor médio) |
+| 3 | p3: braços ~15% mais finos que antes (conjurador: tinham metade da largura do tronco), braço esquerdo com cotovelo (antebraço e garras um pouco à frente, por joints) no lugar da coluna reta; off disc 0,11; gate cast_shoot PASS 1,12 H; mesh_lint 0/0/0; 1148 tris | sem revisor (julgado pelo builder) |

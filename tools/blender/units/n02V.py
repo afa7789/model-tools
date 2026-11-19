@@ -98,4 +98,4 @@ def joints():
     return out
 
 
-H.build("n02V", "quadruped", PALETTE, make, joints())
+H.build("n02V", "quadruped", PALETTE, make, joints(), fit=True)

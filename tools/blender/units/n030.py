@@ -71,17 +71,18 @@ def make_arms():
         x = s * ARM_X
         H.frustum(f"arm.{side}", "dark", (s * 0.5, 2.06, -0.05), (x, 1.82, 0), (0.22, 0.3), (0.3, 0.33), sides=8)   # ombreira de penas
     x = ARM_X
-    H.frustum("arm.L", "dark", (x, EL_Y - 0.05, 0), (x, 1.85, 0), (0.24, 0.28), (0.29, 0.33), sides=8)
-    H.frustum("forearm.L", "mid", (x, EL_Y + 0.05, 0), (x, 1.0, 0.03), (0.26, 0.28), (0.25, 0.27), sides=8)
-    H.frustum("forearm.L", "brown", (x, 1.05, 0.03), (x, 0.62, 0.06), (0.25, 0.27), (0.21, 0.22), sides=8)
+    # braco esquerdo com cotovelo (antebraco um pouco a frente) e mais fino que o tronco: conjurador, nao bruto
+    H.frustum("arm.L", "dark", (x, EL_Y - 0.05, -0.04), (x, 1.85, 0), (0.21, 0.24), (0.27, 0.31), sides=8)
+    H.frustum("forearm.L", "mid", (x, EL_Y + 0.05, -0.04), (x - 0.03, 1.0, 0.08), (0.24, 0.26), (0.21, 0.23), sides=8)
+    H.frustum("forearm.L", "brown", (x - 0.03, 1.05, 0.07), (x - 0.05, 0.62, 0.16), (0.21, 0.23), (0.18, 0.19), sides=8)
     H.frustum("forearm.L", "purple", (ARM_X + 0.22, 1.25, -0.04), (ARM_X + 0.22, 0.75, -0.04), (0.09, 0.14), (0.05, 0.1), sides=4)
     for k in (-1, 0, 1):
-        cx = x + k * 0.12
-        H.frustum("forearm.L", "claw", (cx, 0.68, 0.08), (cx, 0.34, 0.2), (0.08, 0.08), (0.02, 0.02), sides=4)
+        cx = x - 0.05 + k * 0.11
+        H.frustum("forearm.L", "claw", (cx, 0.68, 0.18), (cx, 0.34, 0.32), (0.08, 0.08), (0.02, 0.02), sides=4)
     # direito: a mão aberta à frente do peito, a esfera de areia pairando sobre a palma (presa ao antebraço: é ela que o cast lança)
-    H.frustum("arm.R", "dark", EL_R, (-ARM_X, 1.85, 0), (0.25, 0.27), (0.29, 0.33), sides=8)
-    H.frustum("forearm.R", "mid", EL_R, lerp(EL_R, WR_R, 0.6), (0.27, 0.27), (0.25, 0.25), sides=8)
-    H.frustum("forearm.R", "brown", lerp(EL_R, WR_R, 0.55), lerp(EL_R, WR_R, 1.15), (0.25, 0.25), (0.22, 0.2), sides=8)
+    H.frustum("arm.R", "dark", EL_R, (-ARM_X, 1.85, 0), (0.21, 0.24), (0.27, 0.31), sides=8)
+    H.frustum("forearm.R", "mid", EL_R, lerp(EL_R, WR_R, 0.6), (0.24, 0.24), (0.21, 0.21), sides=8)
+    H.frustum("forearm.R", "brown", lerp(EL_R, WR_R, 0.55), lerp(EL_R, WR_R, 1.15), (0.21, 0.21), (0.2, 0.17), sides=8)
     for k in (-1, 0, 1):
         cx = WR_R[0] + 0.06 + k * 0.14
         H.frustum("forearm.R", "claw", (cx, WR_R[1], 0.8), (cx, WR_R[1] + 0.1, 1.1), (0.08, 0.08), (0.02, 0.02), sides=4)
@@ -112,8 +113,8 @@ def joints():
     out = {"pelvis": ((0, HIP - 0.05, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * ARM_X, SH_Y, 0), (s * ARM_X, EL_Y, 0) if side == "L" else EL_R)
-        out[f"forearm.{side}"] = ((s * ARM_X, EL_Y, 0), (s * ARM_X, WR_Y, 0)) if side == "L" else (EL_R, WR_R)
+        out[f"arm.{side}"] = ((s * ARM_X, SH_Y, 0), (s * ARM_X, EL_Y, -0.04) if side == "L" else EL_R)
+        out[f"forearm.{side}"] = ((s * ARM_X, EL_Y, -0.04), (s * ARM_X - 0.05, WR_Y, 0.12)) if side == "L" else (EL_R, WR_R)
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * LEG_X, ANKLE, 0), (s * LEG_X, 0.06, 0.5))

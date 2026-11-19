@@ -83,7 +83,7 @@ def arms(s, side):
     H.frustum(f"forearm.{side}", "brown_dk", (hd[0], hd[1] + 0.04, hd[2]), (hd[0] + 0.04 * s, hd[1] - 0.1, hd[2] + 0.06), (0.09, 0.08), (0.06, 0.05), sides=6)  # mao
     for k, (dx, dy) in enumerate(((-0.2, -0.22), (0.02, 0.12), (0.24, 0.46))):      # leque de 3 penas-dardo, a frente
         base = (hd[0] + dx * 0.3 * s, hd[1] - 0.04 + dy * 0.2, hd[2] + 0.04)
-        q = (hd[0] + dx * s, hd[1] + dy, hd[2] + 0.7)
+        q = (hd[0] + dx * s, hd[1] + dy - 0.3, hd[2] + 0.66)      # leque mais baixo: no idle da familia o braco sobe e o leque tapava a crista
         H.frustum(f"forearm.{side}", "dart", base, q, (0.08, 0.07), (0.13, 0.09), sides=4)
         H.frustum(f"forearm.{side}", "dart_tip", q, (q[0] + dx * 0.25 * s, q[1] + dy * 0.25, q[2] + 0.3), (0.13, 0.09), (0.03, 0.03), sides=4)
 

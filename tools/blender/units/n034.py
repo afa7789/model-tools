@@ -43,7 +43,10 @@ def headdress():
     tips = [(-0.95, 2.72), (-0.72, 3.0), (-0.38, 3.17), (0.0, 3.22), (0.38, 3.17), (0.72, 3.0), (0.95, 2.72)]
     for i, (x, y) in enumerate(tips):
         tone = ("gold", "gem")[i % 2]
-        H.frustum("head", tone, (x * 0.3, 2.6, 0.0), (x, y, -0.06), (0.14, 0.07), (0.09, 0.05), sides=4)
+        H.frustum("head", tone, (x * 0.3, 2.6, 0.0), (x, y, -0.06 - abs(x) * 0.4), (0.14, 0.09), (0.09, 0.07), sides=4)   # leque em concha: as penas de fora varrem para tras
+    # fileira do meio, de frente para tras: de perfil (dos dois lados) o cocar e um leque, nao uma lamina
+    for z, y, tone in ((0.34, 3.0, "gem"), (-0.34, 3.12, "gem"), (-0.62, 2.9, "gold")):
+        H.frustum("head", tone, (0, 2.6, z * 0.3), (0, y, z), (0.07, 0.14), (0.05, 0.09), sides=4)
     H.frustum("head", "gold", (0, 2.58, 0.04), (0, 2.74, 0.04), (0.25, 0.22), (0.24, 0.21), sides=8)
     H.frustum("head", "gem", (0, 2.62, 0.2), (0, 2.9, 0.26), (0.16, 0.1), (0.05, 0.04), sides=4)      # joia em gota
 
