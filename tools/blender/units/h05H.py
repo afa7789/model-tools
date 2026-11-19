@@ -34,11 +34,8 @@ def mir(p, s):
     return (s * p[0], p[1], p[2])
 
 
-# asa aberta 1,2x em TENDA: o pulso abre para o lado e para cima, a ponta varre para trás e o ponto baixo volta para
-# o lado; a aresta raiz-ponta dobra a membrana em dois panos de inclinações diferentes, e a câmera de partida vê
-# membrana de frente E de perfil (área projetada, tools de rascunho wing.py: frente 0,29 -> 1,08; perfil perto
-# 0,28 -> 1,04; perfil longe 1,16 -> 1,03). Mesma caixa de descanso (x <= 1,78, z >= -1,31).
-W_ROOT, W_WRIST, W_TIP, W_LOW, W_HIP = (0.3, 2.3, -0.3), (1.6, 3.1, -0.35), (1.72, 2.3, -1.2), (1.62, 1.55, -0.35), (0.36, 1.7, -0.42)
+# asa aberta 1,2x: sai das costas para fora, para cima e PARA TRÁS, inclinada (a câmera de partida vê a face de cima dos dois lados)
+W_ROOT, W_WRIST, W_TIP, W_LOW, W_HIP = (0.3, 2.3, -0.3), (1.0, 3.1, -0.72), (1.72, 2.25, -1.2), (1.1, 1.3, -1.25), (0.32, 1.62, -0.45)
 
 
 def head():
@@ -76,7 +73,7 @@ def wings():
         H.panel("spine", "membrane", [root, wrist, tip], 0.06)
         H.panel("spine", "membrane_dk", [root, tip, low], 0.06)
         H.panel("spine", "membrane", [root, low, hip], 0.06)
-        for a, b, ra, rb in ((root, wrist, 0.15, 0.13), (wrist, tip, 0.13, 0.07), (tip, low, 0.09, 0.06), (root, tip, 0.07, 0.05), (root, low, 0.07, 0.05)):
+        for a, b, ra, rb in ((root, wrist, 0.15, 0.13), (wrist, tip, 0.13, 0.07), (wrist, low, 0.12, 0.06), (root, low, 0.09, 0.05)):
             H.frustum("spine", "gold", a, b, (ra, ra), (rb, rb), sides=4)
         H.frustum("spine", "claw", wrist, (wrist[0] + s * 0.06, wrist[1] + 0.3, wrist[2] - 0.05), (0.1, 0.1), (0.015, 0.015), sides=4)
 
@@ -95,13 +92,11 @@ def legs():
 def arms():
     for s, side in ((1, "L"), (-1, "R")):
         el, wr, cl = (mir(p, s) for p in (ELBOW, WRIST, CLAW))
-        H.frustum(f"arm.{side}", "skin", (s * SH_X, SH_Y + 0.06, 0), el, (0.19, 0.2), (0.14, 0.15), sides=6)     # braço fino e forte: cunha do ombro ao cotovelo
-        H.frustum(f"forearm.{side}", "skin_dk", (el[0], el[1] + 0.08, el[2] - 0.06), (el[0], el[1] - 0.07, el[2] + 0.05), (0.14, 0.15), (0.16, 0.17), sides=6)   # cotovelo
+        H.frustum(f"arm.{side}", "skin", (s * SH_X, SH_Y + 0.06, 0), el, (0.21, 0.22), (0.18, 0.19), sides=6)
         # manopla carvão que alarga até a mão; garras creme 1,5x à frente do corpo
-        H.frustum(f"forearm.{side}", "armor", el, wr, (0.155, 0.165), (0.21, 0.22), sides=6)
-        H.frustum(f"forearm.{side}", "gold", tuple(e + (w - e) * 0.9 for e, w in zip(el, wr)), wr, (0.215, 0.225), (0.225, 0.235), sides=6)     # aro dourado da manopla
+        H.frustum(f"forearm.{side}", "armor", el, wr, (0.18, 0.19), (0.23, 0.24), sides=6)
         hand = tuple(w + (c - w) * 0.3 for w, c in zip(wr, cl))
-        H.frustum(f"forearm.{side}", "armor_dk", wr, hand, (0.23, 0.23), (0.21, 0.19), sides=6)
+        H.frustum(f"forearm.{side}", "armor_dk", wr, hand, (0.25, 0.25), (0.22, 0.2), sides=6)
         for dx in (-0.17, 0.0, 0.17):
             H.frustum(f"forearm.{side}", "claw", (hand[0] + dx, hand[1], hand[2] - 0.05), (cl[0] + dx * 1.5, cl[1], cl[2]),
                       (0.1, 0.1), (0.02, 0.02), sides=4)

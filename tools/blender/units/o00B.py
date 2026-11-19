@@ -106,45 +106,25 @@ def legs():
 
 
 def rider_body():
-    """Orc em cunha: quadril -> cintura fina -> peito largo -> ombros caídos; cinto com fivela de aço, X de correias."""
-    RF("rider.spine", "pants", (0, 1.25, 0.02), (0, 1.62, 0.04), (0.39, 0.32), (0.33, 0.27), sides=8)
-    RF("rider.spine", "skin", (0, 1.6, 0.04), (0, 2.26, 0.12), (0.31, 0.25), (0.55, 0.32), sides=8)
-    RF("rider.spine", "skin", (0, 2.26, 0.12), (0, 2.48, 0.14), (0.55, 0.32), (0.27, 0.22), sides=8)          # ombros caídos
-    RF("rider.spine", "skin_dk", (0, 1.98, 0.35), (0, 2.3, 0.41), (0.27, 0.05), (0.4, 0.05), sides=4)          # peitoral
-    RF("rider.spine", "leather", (0, 1.58, 0.04), (0, 1.72, 0.05), (0.355, 0.29), (0.34, 0.275), sides=8)
-    RF("rider.spine", "plate_lt", (0, 1.58, 0.32), (0, 1.72, 0.32), (0.09, 0.03), (0.075, 0.025), sides=4)    # fivela
-    RF("rider.spine", "strap", (0.24, 2.42, 0.44), (-0.2, 1.74, 0.33), (0.065, 0.035), (0.065, 0.035), sides=4)
-    RF("rider.spine", "strap", (-0.24, 2.42, 0.44), (0.2, 1.74, 0.33), (0.065, 0.035), (0.065, 0.035), sides=4)
-    for s in (-1, 1):
-        RF("rider.spine", "skin", (s * 0.34, 2.48, 0.1), (s * 0.58, 2.3, 0.1), (0.17, 0.21), (0.2, 0.22), sides=6)   # deltoide
-
-
-def rider_head():
-    """Cabeça em planos sob o elmo de aba larga (aço claro, o topo claro): queixo -> maçãs, focinheira escura, presas."""
-    RF("rider.head", "skin_dk", (0, 2.42, 0.12), (0, 2.56, 0.14), (0.2, 0.2), (0.18, 0.19), sides=6)          # pescoço
-    RF("rider.head", "skin", (0, 2.46, 0.15), (0, 2.62, 0.15), (0.22, 0.23), (0.3, 0.29), sides=8)
-    RF("rider.head", "skin", (0, 2.62, 0.15), (0, 2.74, 0.14), (0.3, 0.29), (0.29, 0.28), sides=8)
-    RF("rider.head", "skin_dk", (0, 2.5, 0.33), (0, 2.64, 0.47), (0.19, 0.08), (0.24, 0.1), sides=6)
+    RF("rider.spine", "pants", (0, 1.25, 0.02), (0, 1.62, 0.04), (0.4, 0.32), (0.36, 0.28), sides=8)
+    RF("rider.spine", "skin", (0, 1.6, 0.04), (0, 2.46, 0.14), (0.34, 0.26), (0.56, 0.32), sides=8)
+    RF("rider.spine", "leather", (0, 1.6, 0.04), (0, 1.7, 0.04), (0.36, 0.28), (0.36, 0.28), sides=8)
+    RF("rider.spine", "strap", (0.22, 2.46, 0.44), (-0.2, 1.72, 0.32), (0.06, 0.03), (0.06, 0.03), sides=4)
+    RF("rider.spine", "strap", (-0.22, 2.46, 0.44), (0.2, 1.72, 0.32), (0.06, 0.03), (0.06, 0.03), sides=4)
+    RF("rider.head", "skin", (0, 2.42, 0.12), (0, 2.72, 0.14), (0.27, 0.26), (0.32, 0.3), sides=8)
+    RF("rider.head", "skin_dk", (0, 2.5, 0.32), (0, 2.64, 0.46), (0.2, 0.08), (0.24, 0.1), sides=6)
     RF("rider.head", "plate", (0, 2.72, 0.14), (0, 2.8, 0.14), (0.66, 0.63), (0.58, 0.55), sides=10)        # aba 1,3x: um disco em planta
     RF("rider.head", "plate_lt", (0, 2.78, 0.14), (0, HEAD_TOP, 0.14), (0.38, 0.36), (0.2, 0.19), sides=10)
     for s in (-1, 1):
         RF("rider.head", "eye", (s * 0.11, 2.62, 0.4), (s * 0.13, 2.63, 0.44), (0.045, 0.03), (0.035, 0.025), sides=4)
-        RF("rider.head", "horn", (s * 0.13, 2.46, 0.38), (s * 0.16, 2.6, 0.46), (0.04, 0.04), (0.012, 0.012), sides=4)
-        RF("rider.head", "skin", (s * 0.28, 2.58, 0.1), (s * 0.5, 2.7, 0.06), (0.07, 0.05), (0.012, 0.012), sides=4)
+        RF("rider.spine", "skin", (s * 0.34, 2.46, 0.1), (s * 0.55, 2.3, 0.1), (0.2, 0.22), (0.22, 0.22), sides=6)
 
 
 def rider_legs():
-    """Coxa e canela em cunha com joelho, bota com cano dobrado, bico e sola (presas ao dorso do kodo)."""
-    parts = (((0.2, 1.4, 0.0), (0.55, 1.12, 0.2), (0.24, 0.26), (0.19, 0.2), "pants", 6),
-             ((0.55, 1.2, 0.2), (0.57, 1.06, 0.26), (0.2, 0.21), (0.18, 0.18), "pants", 6),          # joelho
-             ((0.55, 1.14, 0.2), (0.62, 0.84, 0.14), (0.19, 0.2), (0.15, 0.16), "pants", 6),
-             ((0.61, 0.94, 0.15), (0.62, 0.84, 0.14), (0.2, 0.21), (0.18, 0.19), "leather", 6),      # cano dobrado
-             ((0.62, 0.88, 0.13), (0.63, 0.66, 0.16), (0.16, 0.17), (0.18, 0.19), "boot", 6),
-             ((0.63, 0.7, 0.2), (0.64, 0.64, 0.56), (0.18, 0.11), (0.13, 0.06), "boot", 4),          # bico
-             ((0.63, 0.61, 0.02), (0.64, 0.6, 0.57), (0.18, 0.03), (0.13, 0.03), "belly", 4))        # sola
     for s in (-1, 1):
-        for a, b, ra, rb, tone, sides in parts:
-            H.frustum("spine.2", tone, leg_m((s * a[0], a[1], a[2])), leg_m((s * b[0], b[1], b[2])), ra, rb, sides=sides)
+        for a, b, ra, rb, tone in (((0.2, 1.4, 0.0), (0.55, 1.12, 0.2), 0.24, 0.19, "pants"), ((0.55, 1.14, 0.2), (0.62, 0.8, 0.14), 0.2, 0.15, "pants"),
+                                   ((0.62, 0.82, 0.12), (0.64, 0.62, 0.32), 0.17, 0.2, "boot")):
+            H.frustum("spine.2", tone, leg_m((s * a[0], a[1], a[2])), leg_m((s * b[0], b[1], b[2])), (ra, ra), (rb, rb), sides=6)
 
 
 # arms and spear in absolute coordinates: the spear is oversized, held upright on the forearm, clear above the mount
@@ -161,34 +141,18 @@ def lerp(a, b, t):
 HAND_R = lerp(BUTT, TIP, 0.42)
 
 
-def limb(bones, shoulder, elbow, wrist):
-    """Braço de orc em duas cunhas (0,46 m no ombro contra 1,2 m de tronco; os dois lados iguais), cotovelo marcado,
-    braçadeira de couro."""
-    upper, fore = bones
-    H.frustum(upper, "skin", shoulder, elbow, (0.23, 0.23), (0.18, 0.18), sides=6)
-    H.frustum(fore, "skin", lerp(elbow, wrist, -0.18), lerp(elbow, wrist, 0.3), (0.19, 0.19), (0.18, 0.18), sides=6)     # cotovelo
-    H.frustum(fore, "leather", lerp(elbow, wrist, 0.25), lerp(elbow, wrist, 0.8), (0.195, 0.195), (0.17, 0.17), sides=6)
-    H.frustum(fore, "skin", lerp(elbow, wrist, 0.78), wrist, (0.15, 0.15), (0.155, 0.155), sides=6)
-
-
 def left_hand():
-    """Braço esquerdo à frente com a luva fechada nas rédeas, que descem aos dois lados da boca do kodo (as rédeas
-    ficam no dorso do kodo: no antebraço a medida do golpe as leria como arma)."""
-    limb(("rider.arm.L", "rider.forearm.L"), SHOULDER_L, ELBOW_L, HAND_L)
-    H.frustum("rider.forearm.L", "boot", (0.62, 2.62, 0.8), (0.58, 2.46, 0.92), (0.2, 0.2), (0.17, 0.17), sides=6)
-    H.frustum("rider.forearm.L", "plate_dk", (0.46, 2.66, 0.86), (0.44, 2.52, 0.96), (0.06, 0.06), (0.045, 0.045), sides=4)   # polegar
-    for s in (-1, 1):
-        H.frustum("spine.2", "strap", (0.58, 2.48, 0.9), sc((s * 0.3, 0.78, 1.2)), (0.055, 0.035), (0.055, 0.035), sides=4)
+    H.frustum("rider.arm.L", "skin", SHOULDER_L, ELBOW_L, (0.28, 0.27), (0.24, 0.24), sides=6)
+    H.frustum("rider.forearm.L", "skin", ELBOW_L, HAND_L, (0.22, 0.22), (0.2, 0.2), sides=6)
+    H.frustum("rider.forearm.L", "skin_dk", (0.62, 2.62, 0.8), (0.58, 2.46, 0.92), (0.24, 0.24), (0.2, 0.2), sides=6)
 
 
 def spear():
-    limb(("rider.arm.R", "rider.forearm.R"), SHOULDER_R, ELBOW_R, lerp(ELBOW_R, HAND_R, 0.8))
-    # luva fechada em volta do cabo, polegar por cima
-    H.frustum("rider.forearm.R", "boot", lerp(BUTT, TIP, 0.375), lerp(BUTT, TIP, 0.465), (0.22, 0.22), (0.2, 0.2), sides=6)
-    p, q = lerp(BUTT, TIP, 0.385), lerp(BUTT, TIP, 0.455)
-    H.frustum("rider.forearm.R", "plate_dk", (p[0] + 0.16, p[1] + 0.15, p[2]), (q[0] + 0.16, q[1] + 0.15, q[2]), (0.065, 0.065), (0.05, 0.05), sides=4)
+    H.frustum("rider.arm.R", "skin", SHOULDER_R, ELBOW_R, (0.28, 0.27), (0.24, 0.24), sides=6)
+    H.frustum("rider.forearm.R", "skin", ELBOW_R, lerp(ELBOW_R, HAND_R, 0.8), (0.22, 0.22), (0.2, 0.2), sides=6)
+    H.frustum("rider.forearm.R", "skin_dk", lerp(ELBOW_R, HAND_R, 0.7), lerp(ELBOW_R, HAND_R, 1.3), (0.25, 0.25), (0.22, 0.22), sides=6)
     H.frustum("rider.forearm.R", "wood", BUTT, lerp(BUTT, TIP, 0.8), (0.16, 0.16), (0.15, 0.15), sides=6)
-    H.frustum("rider.forearm.R", "plate_dk", lerp(BUTT, TIP, 0.76), lerp(BUTT, TIP, 0.82), (0.19, 0.19), (0.21, 0.21), sides=6)
+    H.frustum("rider.forearm.R", "plate_dk", lerp(BUTT, TIP, 0.76), lerp(BUTT, TIP, 0.82), (0.2, 0.2), (0.2, 0.2), sides=6)
     H.frustum("rider.forearm.R", "steel", lerp(BUTT, TIP, 0.8), lerp(BUTT, TIP, 0.9), (0.14, 0.12), (0.34, 0.14), sides=4)     # folha larga e clara
     H.frustum("rider.forearm.R", "steel", lerp(BUTT, TIP, 0.9), TIP, (0.34, 0.14), (0.04, 0.04), sides=4)
     a, b = lerp(BUTT, TIP, 0.6), lerp(BUTT, TIP, 0.76)                                                          # flâmula laranja: o acento
@@ -202,7 +166,6 @@ def make():
     tail()
     legs()
     rider_body()
-    rider_head()
     rider_legs()
     left_hand()
     spear()

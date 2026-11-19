@@ -48,8 +48,6 @@ def torso():
     H.frustum("spine", "skin", (0, 1.62, fz(1.62)), (0, 1.82, fz(1.82)), (0.44, 0.28), (0.46, 0.3), sides=8)
     H.frustum("spine", "poncho", (0, 1.7, fz(1.7)), (0, 1.88, fz(1.88)), (0.52, 0.4), (0.5, 0.38), sides=8)
     H.frustum("spine", "poncho_lt", (0, 1.88, fz(1.88)), (0, 2.02, fz(2.02) + 0.04), (0.5, 0.38), (0.3, 0.26), sides=8)
-    H.frustum("spine", "poncho", (0, 1.8, fz(1.8) - 0.36), (0, 1.36, fz(1.36) - 0.3), (0.42, 0.05), (0.07, 0.03), sides=4)        # bico do poncho nas costas
-    H.frustum("pelvis", "band", (0, WAIST - 0.07, 0.0), (0, WAIST + 0.05, 0.02), (0.37, 0.27), (0.35, 0.265), sides=8)             # corda na cintura
 
 
 def bag():
@@ -68,7 +66,7 @@ def tatters(kx, side):
     """Barra rasgada da bermuda: cunhas de tamanhos diferentes."""
     for i, (dx, dz, ln) in enumerate(((-0.14, 0.0, 0.2), (-0.07, 0.14, 0.1), (0.0, -0.14, 0.24), (0.08, 0.13, 0.14), (0.14, -0.02, 0.18))):
         y0 = KNEE - 0.18
-        H.frustum(f"shin.{side}", "pants", (kx + dx, y0 + 0.02, 0.1 + dz), (kx + dx, y0 - ln, 0.1 + dz), (0.06, 0.04), (0.012, 0.008), sides=4)
+        H.frustum(f"shin.{side}", "pants", (kx + dx, y0 + 0.02, 0.1 + dz), (kx + dx, y0 - ln, 0.1 + dz), (0.06, 0.04), (0.0, 0.0), sides=4)
 
 
 def leg(s, side):
@@ -83,23 +81,18 @@ def leg(s, side):
 
 def arm(s, side, el, wr):
     el, wr = Vector(el), Vector(wr)
-    H.frustum(f"arm.{side}", "poncho_lt", (s * (SH_X - 0.14), SH_Y + 0.14, SH_Z - 0.04), (s * (SH_X + 0.03), SH_Y - 0.1, SH_Z), (0.16, 0.21), (0.2, 0.2), sides=6)   # ombro fecha no poncho
-    H.frustum(f"arm.{side}", "poncho_lt", (s * SH_X, SH_Y + 0.05, SH_Z), el, (0.18, 0.18), (0.13, 0.13), sides=6)
-    H.frustum(f"forearm.{side}", "poncho", el + Vector((0, 0.08, -0.03)), el + Vector((0, -0.08, 0.03)), (0.14, 0.15), (0.155, 0.16), sides=6)      # cotovelo
-    H.frustum(f"forearm.{side}", "skin", el, el.lerp(wr, 0.7), (0.145, 0.145), (0.115, 0.115), sides=6)
-    H.frustum(f"forearm.{side}", "glove", el.lerp(wr, 0.6), el.lerp(wr, 1.0), (0.14, 0.14), (0.17, 0.16), sides=6)       # punho da luva
-    H.frustum(f"forearm.{side}", "glove", wr + Vector((0, 0.1, 0)), wr + Vector((0, -0.17, 0)), (0.17, 0.2), (0.13, 0.15), sides=6)     # mão fechada em volta do cabo
-    H.frustum(f"forearm.{side}", "glove", wr + Vector((-s * 0.13, 0.06, 0.1)), wr + Vector((-s * 0.1, -0.12, 0.2)), (0.06, 0.07), (0.045, 0.05), sides=5)   # polegar
+    H.frustum(f"arm.{side}", "poncho_lt", (s * SH_X, SH_Y + 0.05, SH_Z), el, (0.18, 0.18), (0.14, 0.14), sides=6)
+    H.frustum(f"forearm.{side}", "skin", el, el.lerp(wr, 0.7), (0.14, 0.14), (0.12, 0.12), sides=6)
+    H.frustum(f"forearm.{side}", "glove", el.lerp(wr, 0.6), el.lerp(wr, 1.18), (0.15, 0.15), (0.18, 0.17), sides=6)       # luva
 
 
 def fork():
     """Forcado grosso nivelado à frente; travessa e três dentes claros na ponta."""
     at = lambda t: BUTT.lerp(TIP, t)        # noqa: E731
     H.frustum("forearm.L", "wood", at(0.0), at(0.8), (0.1, 0.1), (0.1, 0.1), sides=6)
-    H.frustum("forearm.L", "wood_dk", at(0.7), at(0.79), (0.125, 0.125), (0.14, 0.14), sides=6)     # encaixe
-    H.frustum("forearm.L", "tine", at(0.78), at(0.835), (0.56, 0.1), (0.56, 0.1), sides=4)       # travessa
-    for dx in (-0.47, 0.0, 0.47):       # três dentes grossos com vão maior que o dente: não fundem de perfil
-        H.frustum("forearm.L", "tine", at(0.81) + Vector((dx, 0, 0)), at(1.0) + Vector((dx, 0, 0)), (0.1, 0.1), (0.045, 0.045), sides=4)
+    H.frustum("forearm.L", "tine", at(0.78), at(0.84), (0.4, 0.13), (0.4, 0.13), sides=4)       # travessa
+    for dx in (-0.3, 0.0, 0.3):
+        H.frustum("forearm.L", "tine", at(0.82) + Vector((dx, 0, 0)), at(1.0) + Vector((dx, 0, 0)), (0.09, 0.13), (0.03, 0.05), sides=4)
 
 
 def make():

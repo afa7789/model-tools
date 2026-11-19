@@ -76,12 +76,11 @@ def body():
 
 
 def head():
-    fr("head", "teal", (0, 1.6, 0.58), (0, 1.63, 0.78), (0.11, 0.1), (0.15, 0.14), sides=6)                  # p3: crânio em cunha
-    fr("head", "teal", (0, 1.63, 0.78), (0, 1.6, 0.97), (0.15, 0.14), (0.075, 0.07), sides=6)
-    fr("head", "orange", (0, 1.59, 0.92), (0, 1.5, 1.2), (0.075, 0.065), (0.01, 0.01), sides=6)
+    fr("head", "teal", (0, 1.6, 0.6), (0, 1.62, 0.95), (0.12, 0.12), (0.1, 0.1), sides=6)
+    fr("head", "orange", (0, 1.58, 0.9), (0, 1.5, 1.2), (0.07, 0.06), (0.01, 0.01), sides=6)
     for s in (-1, 1):
         fr("head", "teal", (s * 0.07, 1.68, 0.68), (s * 0.12, 1.84, 0.46), (0.03, 0.04), (0.008, 0.008), sides=4)
-        fr("head", "yellow", (s * 0.13, 1.66, 0.8), (s * 0.15, 1.66, 0.84), (0.03, 0.03), (0.03, 0.03), sides=4)
+        fr("head", "yellow", (s * 0.1, 1.64, 0.82), (s * 0.11, 1.64, 0.86), (0.03, 0.03), (0.03, 0.03), sides=4)
 
 
 def bird_legs():
@@ -105,32 +104,22 @@ def wing(s, n):
     sh, wr, tip = flip(SHOULDER, s), flip(WRIST, s), flip(TIP, s)
     fr(up, "yellow_dk", sh, wr, (0.12, 0.07), (0.08, 0.06), sides=6)
     fr(low, "yellow_dk", wr, tip, (0.08, 0.06), (0.02, 0.02), sides=6)
-    # p3: a asa interna era uma placa retangular de bordo reto: cobertura curta + três penas secundárias em cunha
-    # (mais longas para o punho), e as primárias afinam para a ponta (antes um pente de comprimento igual)
-    a0, a1 = (sh[0], sh[1], -0.16), (wr[0], wr[1] - 0.02, -0.2)
-    panel(up, "yellow", [sh, wr, a1, a0])
-    for i in range(3):
-        b0, b1 = lerp(a0, a1, i / 3), lerp(a0, a1, (i + 1) / 3)
-        mid = lerp(b0, b1, 0.5)
-        apex = (mid[0] + s * 0.07, mid[1] - 0.03, -0.5 - i * 0.09)
-        panel(up, "yellow", [b0, b1, apex], 0.03)
-        panel(up, "yellow_dk", [apex, lerp(apex, b0, 0.4), lerp(apex, b1, 0.4)], 0.045)
-    for i, reach in enumerate((0.86, 0.8, 0.7, 0.57, 0.42)):     # trailing feathers: yellow, with an orange tip
+    panel(up, "yellow", [sh, wr, (wr[0] - s * 0.02, wr[1] - 0.02, -0.5), (sh[0], sh[1] - 0.0, -0.4)])
+    for i in range(5):                   # trailing feathers: yellow, with an orange tip
         b0, b1 = lerp(wr, tip, i / 5), lerp(wr, tip, (i + 1) / 5)
         mid = lerp(b0, b1, 0.5)
-        apex = (mid[0] + s * 0.1, mid[1] - 0.04, mid[2] - reach)
+        apex = (mid[0] + s * 0.1, mid[1] - 0.04, mid[2] - 0.8 + i * 0.03)
         panel(low, "yellow", [b0, b1, apex], 0.03)
         panel(low, "orange", [apex, lerp(apex, b0, 0.68), lerp(apex, b1, 0.68)], 0.045)
 
 
 def rider_torso():
-    fr("rider.spine", "olive", (0, 1.3, 0.1), (0, 1.58, 0.12), (0.26, 0.21), (0.23, 0.19), sides=8)
-    fr("rider.spine", "olive", (0, 1.55, 0.12), (0, 1.9, 0.14), (0.23, 0.19), (0.38, 0.23), sides=8)                 # p3: tronco em V
-    fr("rider.spine", "olive", (0, 1.9, 0.14), (0, 2.02, 0.14), (0.38, 0.23), (0.2, 0.17), sides=8)
-    fr("rider.spine", "olive_dk", (0, 1.5, 0.08), (0, 1.14, -0.12), (0.24, 0.2), (0.46, 0.38), sides=8)   # coat skirt
-    fr("rider.spine", "strap", (0.26, 1.9, 0.35), (-0.2, 1.5, 0.31), (0.045, 0.02), (0.045, 0.02), sides=4)
+    fr("rider.spine", "olive", (0, 1.3, 0.1), (0, 1.6, 0.12), (0.28, 0.22), (0.3, 0.24), sides=8)
+    fr("rider.spine", "olive", (0, 1.55, 0.12), (0, 1.95, 0.14), (0.3, 0.24), (0.46, 0.27), sides=8)
+    fr("rider.spine", "olive_dk", (0, 1.5, 0.08), (0, 1.14, -0.12), (0.3, 0.24), (0.5, 0.4), sides=8)   # coat skirt
+    fr("rider.spine", "strap", (0.3, 1.92, 0.38), (-0.22, 1.48, 0.36), (0.035, 0.02), (0.035, 0.02), sides=4)
     for s in (-1, 1):
-        fr("rider.spine", "helm", (s * 0.3, 2.04, 0.12), (s * 0.58, 1.9, 0.12), (0.1, 0.15), (0.13, 0.17), sides=6)   # pauldron
+        fr("rider.spine", "helm", (s * 0.34, 2.0, 0.12), (s * 0.52, 1.88, 0.12), (0.12, 0.18), (0.18, 0.2), sides=6)   # pauldron
         fr("rider.spine", "olive", (s * 0.2, 1.4, 0.1), (s * 0.4, 1.22, 0.3), (0.14, 0.15), (0.12, 0.13), sides=6)    # thigh
         fr("rider.spine", "olive_dk", (s * 0.4, 1.24, 0.3), (s * 0.42, 1.0, 0.28), (0.12, 0.13), (0.1, 0.11), sides=6)
         fr("rider.spine", "boot", (s * 0.42, 1.02, 0.28), (s * 0.43, 0.86, 0.4), (0.1, 0.1), (0.13, 0.09), sides=6)
@@ -149,22 +138,20 @@ def rider_head():
 
 def rifle_arm():
     """Right arm out in front, the oversized bayonet rifle level at y=1.8 clear of the wings."""
-    fr("rider.arm.R", "olive", (-0.46, 1.94, 0.12), (-0.54, 1.78, 0.15), (0.14, 0.14), (0.12, 0.12), sides=6)       # p3: braços finos
-    fr("rider.arm.R", "olive", (-0.54, 1.78, 0.15), (-0.62, 1.82, 0.2), (0.12, 0.12), (0.11, 0.11), sides=6)
-    fr("rider.forearm.R", "olive", (-0.62, 1.82, 0.2), (-0.5, 1.97, 0.38), (0.11, 0.11), (0.09, 0.09), sides=6)
-    fr("rider.forearm.R", "strap", (-0.5, 1.97, 0.38), (-0.44, 2.03, 0.46), (0.09, 0.09), (0.13, 0.13), sides=6)    # glove on the grip
-    fr("rider.forearm.R", "strap", (-0.42, 2.0, 0.38), (-0.42, 2.04, 0.58), (0.14, 0.15), (0.135, 0.14), sides=6)
-    fr("rider.forearm.R", "strap", (-0.3, 2.08, 0.42), (-0.36, 2.2, 0.52), (0.04, 0.04), (0.03, 0.03), sides=4)     # thumb
+    fr("rider.arm.R", "olive", (-0.5, 1.92, 0.12), (-0.54, 1.78, 0.15), (0.22, 0.21), (0.2, 0.2), sides=6)
+    fr("rider.arm.R", "olive", (-0.54, 1.78, 0.15), (-0.62, 1.82, 0.2), (0.2, 0.2), (0.17, 0.17), sides=6)
+    fr("rider.forearm.R", "olive", (-0.62, 1.82, 0.2), (-0.5, 1.99, 0.4), (0.17, 0.17), (0.15, 0.15), sides=6)
+    fr("rider.forearm.R", "strap", (-0.5, 1.98, 0.38), (-0.44, 2.05, 0.52), (0.13, 0.14), (0.16, 0.16), sides=6)    # glove
     fr("rider.forearm.R", "wood", (-0.42, 1.97, -0.2), (-0.42, 2.05, 0.5), (0.12, 0.16), (0.1, 0.1), sides=6)     # stock
     chain("rider.forearm.R", "steel_dk", [(-0.42, 2.05, 0.45), (-0.42, 2.07, 1.0), (-0.42, 2.09, 1.5)], [(0.11, 0.11), (0.1, 0.1), (0.11, 0.11)], sides=6)
     fr("rider.forearm.R", "steel", (-0.42, 2.10, 1.5), (-0.42, 2.13, 2.3), (0.07, 0.1), (0.015, 0.015), sides=4)  # bayonet
 
 
 def shield_arm():
-    fr("rider.arm.L", "olive", (0.46, 1.94, 0.12), (0.55, 1.78, 0.12), (0.14, 0.14), (0.12, 0.12), sides=6)
-    fr("rider.arm.L", "olive", (0.55, 1.78, 0.12), (0.58, 1.66, 0.14), (0.12, 0.12), (0.11, 0.11), sides=6)
-    fr("rider.forearm.L", "olive", (0.58, 1.66, 0.14), (0.66, 1.76, 0.26), (0.11, 0.11), (0.09, 0.09), sides=6)
-    fr("rider.forearm.L", "strap", (0.64, 1.74, 0.24), (0.72, 1.8, 0.3), (0.09, 0.09), (0.13, 0.12), sides=6)
+    fr("rider.arm.L", "olive", (0.5, 1.92, 0.12), (0.55, 1.78, 0.12), (0.22, 0.21), (0.2, 0.2), sides=6)
+    fr("rider.arm.L", "olive", (0.55, 1.78, 0.12), (0.58, 1.66, 0.14), (0.15, 0.15), (0.12, 0.12), sides=6)
+    fr("rider.forearm.L", "olive", (0.58, 1.66, 0.14), (0.66, 1.76, 0.26), (0.12, 0.12), (0.13, 0.13), sides=6)
+    fr("rider.forearm.L", "strap", (0.64, 1.74, 0.24), (0.7, 1.8, 0.3), (0.14, 0.14), (0.16, 0.16), sides=6)
     fr("rider.forearm.L", "shield", (0.74, 1.8, 0.28), (0.8, 1.8, 0.28), (0.36, 0.36), (0.34, 0.34), sides=12)
     box("rider.forearm.L", "cross", (0.82, 1.8, 0.28), (0.03, 0.56, 0.09))
     box("rider.forearm.L", "cross", (0.82, 1.8, 0.28), (0.03, 0.09, 0.56))

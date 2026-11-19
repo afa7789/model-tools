@@ -27,7 +27,7 @@ SH_X, SH_Y = 0.5, 2.1
 FOOT, TIP = Vector((-0.6, 0.5, -0.2)), Vector((-0.34, 2.3, 1.05))
 HAND_R = FOOT.lerp(TIP, 0.55)
 ELBOW_R = (-0.7, 1.62, 0.1)
-ELBOW_L, HAND_L = (0.7, 1.6, 0.0), (0.57, 1.32, 0.46)      # p3: livro erguido à frente do quadril (antes pendia baixo)
+ELBOW_L, HAND_L = (0.68, 1.56, 0.04), (0.62, 1.12, 0.22)
 BLADE = TIP - HAND_R
 
 
@@ -42,10 +42,10 @@ def head():
     ys, rs = (2.2, 2.4, 2.66, 2.9, 3.02), (0.32, 0.43, 0.46, 0.34, 0.14)
     H.chain("head", "glass", [(0, y, -0.02) for y in ys[:3]], [(r, r) for r in rs[:3]], sides=8)
     H.chain("head", "glass_lt", [(0, y, -0.02) for y in ys[2:]], [(r, r) for r in rs[2:]], sides=8)
-    H.frustum("head", "skull", (0, 2.34, 0.28), (0, 2.76, 0.26), (0.24, 0.25), (0.3, 0.26), sides=8)        # p3: caveira mais à frente e larga
-    H.frustum("head", "bone_dk", (0, 2.2, 0.32), (0, 2.36, 0.3), (0.13, 0.14), (0.21, 0.2), sides=6)        # mandíbula
+    H.frustum("head", "skull", (0, 2.34, 0.24), (0, 2.76, 0.22), (0.23, 0.25), (0.27, 0.25), sides=8)
+    H.frustum("head", "bone_dk", (0, 2.22, 0.28), (0, 2.36, 0.26), (0.13, 0.14), (0.2, 0.2), sides=6)       # mandíbula
     for s in (-1, 1):
-        H.frustum("head", "eye", (s * 0.12, 2.48, 0.5), (s * 0.13, 2.66, 0.49), (0.085, 0.05), (0.065, 0.04), sides=4)
+        H.box("head", "eye", (s * 0.11, 2.56, 0.47), (0.12, 0.13, 0.06))
     H.frustum("head", "gold", (0, 2.12, 0.0), (0, 2.24, 0.0), (0.36, 0.34), (0.38, 0.36), sides=8)          # aro
     H.frustum("spine", "ice", (0, 2.0, -0.3), (0, 2.5, -0.38), (0.4, 0.12), (0.3, 0.08), sides=6)           # gola alta atrás
 
@@ -67,11 +67,8 @@ def coat():
         H.frustum("pelvis", "coat", (s * 0.36, 1.2, 0.04), (s * 0.36, 1.5, 0.04), (0.18, 0.28), (0.17, 0.25), sides=6)
         H.frustum("spine", "coat", (s * 0.38, 1.45, 0.04), (s * 0.44, 2.1, 0.02), (0.17, 0.25), (0.24, 0.27), sides=6)
         # ombreira quadrada em cunha: larga em cima, chanfrada para fora
-        # p3: ombreira 1,3x em cunha (manto que cai para fora e fecha em cima, sem aresta de 90 graus), debrum cinza-gelo
-        H.frustum("spine", "ice", (s * 0.53, 1.9, 0.0), (s * 0.52, 1.99, 0.0), (0.39, 0.36), (0.37, 0.34), sides=6)
-        H.frustum("spine", "coat_lt", (s * 0.52, 1.98, 0.0), (s * 0.5, 2.2, 0.0), (0.37, 0.34), (0.31, 0.3), sides=6)
-        H.frustum("spine", "coat_lt", (s * 0.5, 2.2, 0.0), (s * 0.44, 2.36, 0.0), (0.31, 0.3), (0.13, 0.15), sides=6)
-        H.frustum("spine", "crystal", (s * 0.58, 2.22, 0.0), (s * 0.72, 2.72, 0.02), (0.17, 0.17), (0.04, 0.04), sides=5)
+        H.frustum("spine", "coat_lt", (s * 0.5, 2.0, 0.0), (s * 0.58, 2.3, 0.0), (0.34, 0.33), (0.26, 0.27), sides=4)
+        H.frustum("spine", "crystal", (s * 0.6, 2.26, 0.0), (s * 0.7, 2.72, 0.02), (0.17, 0.17), (0.04, 0.04), sides=5)
         H.frustum("spine", "green", (s * 0.44, 2.26, -0.14), (s * 0.4, 2.52, -0.18), (0.12, 0.12), (0.03, 0.03), sides=4)
     low = H.frustum("pelvis", "coat_dk", (0, 0.55, -0.24), (0, 1.2, -0.21), (0.54, 0.11), (0.5, 0.1), sides=6)
     H.soft(low, hem)
@@ -92,32 +89,26 @@ def leg(s, side):
 
 def arm_l():
     elbow, hand = Vector(ELBOW_L), Vector(HAND_L)
-    H.frustum("arm.L", "coat", (SH_X, SH_Y, 0), elbow, (0.17, 0.19), (0.13, 0.14), sides=6)                  # p3: braço fino de conjurador
-    H.frustum("forearm.L", "coat_dk", elbow, elbow.lerp(hand, 0.85), (0.14, 0.14), (0.19, 0.18), sides=6)   # manga em sino
-    H.frustum("forearm.L", "bone", elbow.lerp(hand, 0.8), elbow.lerp(hand, 1.2), (0.09, 0.09), (0.12, 0.1), sides=6)
-    x, y, z = hand[0] + 0.02, hand[1] + 0.02, hand[2] + 0.16                                                 # livro em pé na mão
-    H.frustum("forearm.L", "book", (x, y - 0.25, z), (x, y + 0.25, z), (0.1, 0.25), (0.085, 0.23), sides=4)
-    for dx in (-0.12, 0.12):
-        H.frustum("forearm.L", "cover", (x + dx, y - 0.27, z), (x + dx, y + 0.27, z - 0.01), (0.035, 0.28), (0.03, 0.26), sides=4)
-    H.frustum("forearm.L", "cover", (x, y - 0.27, z - 0.26), (x, y + 0.27, z - 0.25), (0.13, 0.035), (0.12, 0.03), sides=4)   # lombada
-    H.frustum("forearm.L", "bone_dk", (x + 0.02, y - 0.02, z + 0.1), (x - 0.12, y + 0.06, z + 0.2), (0.05, 0.05), (0.04, 0.04), sides=4)   # polegar
+    H.frustum("arm.L", "coat", (SH_X, SH_Y, 0), elbow, (0.2, 0.22), (0.2, 0.2), sides=6)
+    H.frustum("forearm.L", "coat_dk", elbow, elbow.lerp(hand, 0.85), (0.21, 0.2), (0.2, 0.19), sides=6)
+    H.frustum("forearm.L", "bone", elbow.lerp(hand, 0.8), elbow.lerp(hand, 1.2), (0.14, 0.14), (0.14, 0.14), sides=6)
+    H.box("forearm.L", "book", (hand[0] + 0.04, hand[1] - 0.1, hand[2] + 0.1), (0.2, 0.46, 0.5))
+    H.box("forearm.L", "cover", (hand[0] + 0.15, hand[1] - 0.1, hand[2] + 0.1), (0.05, 0.5, 0.54))
 
 
 def arm_r():
     elbow = Vector(ELBOW_R)
-    H.frustum("arm.R", "coat", (-SH_X, SH_Y, 0), elbow, (0.17, 0.19), (0.13, 0.14), sides=6)
-    H.frustum("forearm.R", "coat_dk", elbow, elbow.lerp(HAND_R, 0.8), (0.14, 0.14), (0.19, 0.18), sides=6)
-    H.frustum("forearm.R", "bone", elbow.lerp(HAND_R, 0.76), elbow.lerp(HAND_R, 1.12), (0.1, 0.1), (0.16, 0.14), sides=6)   # mão em luva
-    H.frustum("forearm.R", "bone_dk", HAND_R + Vector((0.15, 0.02, 0.02)), HAND_R + Vector((-0.02, 0.1, 0.14)),
-              (0.06, 0.06), (0.045, 0.045), sides=4)                                                                    # polegar sobre o cabo
+    H.frustum("arm.R", "coat", (-SH_X, SH_Y, 0), elbow, (0.2, 0.22), (0.2, 0.2), sides=6)
+    H.frustum("forearm.R", "coat_dk", elbow, elbow.lerp(HAND_R, 0.8), (0.21, 0.2), (0.19, 0.18), sides=6)
+    H.frustum("forearm.R", "bone", elbow.lerp(HAND_R, 0.75), elbow.lerp(HAND_R, 1.15), (0.16, 0.16), (0.17, 0.17), sides=6)
 
 
 def cane():
     """Cajado grosso inclinado à frente; o botijão verde vivo fica na ponta alta, à frente do corpo."""
     at = lambda t: FOOT.lerp(TIP, t)        # noqa: E731
-    H.frustum("forearm.R", "brass", at(0.0), at(0.68), (0.13, 0.13), (0.11, 0.11), sides=6)
-    H.frustum("forearm.R", "gold", at(0.64), at(0.7), (0.22, 0.22), (0.25, 0.25), sides=8)
-    H.frustum("forearm.R", "green", at(0.7), at(0.94), (0.2, 0.2), (0.23, 0.23), sides=8)         # botijão
+    H.frustum("forearm.R", "brass", at(0.0), at(0.68), (0.12, 0.12), (0.12, 0.12), sides=6)
+    H.frustum("forearm.R", "gold", at(0.64), at(0.7), (0.24, 0.24), (0.24, 0.24), sides=8)
+    H.frustum("forearm.R", "green", at(0.7), at(0.94), (0.21, 0.21), (0.22, 0.22), sides=8)       # botijão
     H.frustum("forearm.R", "gold", at(0.94), at(1.0), (0.24, 0.24), (0.2, 0.2), sides=8)
     H.frustum("forearm.R", "crystal", at(1.0), at(1.12), (0.14, 0.14), (0.05, 0.05), sides=6)
 
