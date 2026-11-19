@@ -22,7 +22,7 @@ KNEE, ANKLE, LEG_X = 0.42, 0.14, 0.35
 SH_X, SH_Y = 0.55, 1.88
 # papel fwd (idle_fwd / walk_fwd): fuzil-pique em guarda baixa nas duas mãos, coronha atrás do quadril esquerdo, baioneta
 # clara 1,3x passando do corpo à frente e para baixo
-BUTT, TIP = Vector((0.6, 1.5, -1.0)), Vector((-0.24, 1.2, 1.78))      # p3c: fuzil quase nivelado a frente do peito e mais longo (em guarda baixa a camera de partida via uma faca curta)
+BUTT, TIP = Vector((0.5, 1.46, -0.5)), Vector((-0.24, 1.2, 1.78))      # p3c: fuzil quase nivelado a frente do peito e mais longo (em guarda baixa a camera de partida via uma faca curta)
 ELBOW = {"L": (0.92, 1.5, -0.4), "R": (-0.76, 1.5, 0.3)}
 WRIST = {"L": tuple(BUTT.lerp(TIP, 0.27) + Vector((0.05, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.6) + Vector((-0.06, 0.03, 0)))}
 
@@ -50,10 +50,15 @@ def torso():
     H.frustum("spine", "vest", (0, 1.6, 0), (0, 1.84, 0), (0.58, 0.54), (0.5, 0.42), sides=8)
     H.frustum("spine", "vest", (0, 1.84, 0), (0, 1.98, 0), (0.5, 0.42), (0.3, 0.28), sides=8)             # ombros caídos
     H.frustum("spine", "cream", (0, 1.58, 0), (0, 1.66, 0), (0.59, 0.55), (0.58, 0.54), sides=8)
-    H.frustum("spine", "barrel", (0, 1.08, -0.62), (0, 1.5, -0.62), (0.28, 0.17), (0.34, 0.21), sides=8)     # barril
-    H.frustum("spine", "barrel", (0, 1.5, -0.62), (0, 1.9, -0.62), (0.34, 0.21), (0.28, 0.17), sides=8)
-    for y in (1.28, 1.72):
-        H.frustum("spine", "band", (0, y, -0.62), (0, y + 0.06, -0.62), (0.34, 0.22), (0.34, 0.22), sides=8)
+    # leva seq: coronha e barril liam como um bloco solto atras. Barril menor e encostado nas costas, preso por duas
+    # alcas creme que passam por cima dos ombros; a coronha do fuzil agora acaba logo atras da mao (BUTT)
+    H.frustum("spine", "barrel", (0, 1.16, -0.5), (0, 1.5, -0.5), (0.24, 0.15), (0.29, 0.18), sides=8)     # barril
+    H.frustum("spine", "barrel", (0, 1.5, -0.5), (0, 1.82, -0.5), (0.29, 0.18), (0.24, 0.15), sides=8)
+    for y in (1.3, 1.66):
+        H.frustum("spine", "band", (0, y, -0.5), (0, y + 0.06, -0.5), (0.29, 0.19), (0.29, 0.19), sides=8)
+    for s in (-1, 1):
+        H.chain("spine", "cream", [(s * 0.3, 1.62, 0.5), (s * 0.3, 1.97, 0.1), (s * 0.24, 1.86, -0.44)],
+                [(0.06, 0.03), (0.06, 0.03), (0.06, 0.03)], sides=4)
 
 
 def legs(s, side):
