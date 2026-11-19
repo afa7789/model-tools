@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | caixote e corda saem; 5 placas dorsais ferrugem da nuca à garupa, dorso claro, cilha de couro; chifre do nariz 1,3x mais grosso; cauda encurtada para centrar no disco. off disc 0,16; gate gore PASS, paw_slam PASS; 1024 tris; lint 0/0/0 | PASS (8/8; nota: chifre fino a 720p) |

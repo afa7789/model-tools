@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): asas de morcego marrom-ferrugem abertas (a maior superfície vista de cima) e o crânio-elmo creme 1,3x com tufo do cavaleiro, no eixo; lança de arremesso com ponta lima à frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): leão areia 0xC99A5B com juba 0x4A2A1A / membranas ferrugem 0x9A4A24 e 0x6E2C1A (um pouco mais claras e menos vermelhas que antes) / cavaleiro verde 0x5BAA3C; topo claro: crânio-elmo e tufo creme 0xE8DDC8; acento: ponta da lança em lima envenenada 0xA8FF2A; garras em vinho escuro 0x4A2E2A (era quase preto)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): rider (braços parados como modelados): mão direita erguida segura a lança nivelada à frente, por cima da cabeça do leão; mão esquerda na juba
+- Locomoção visível (pernas, rodas, asas): duas asas de morcego que batem, quatro patas pendentes, cauda com ferrão

@@ -15,7 +15,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): cajado com totem de caveira 1,3x (gola de penas e chama laranja), inclinado à frente; máscara de crânio com bico e duas presas grossas
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pele verde / saia e manto de couro marrom-claro / osso creme (máscara e totem, topo claro); laranja vivo na gola e na ponta do totem (acento no alto); botas marrom-escuras
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita segura o cajado inclinado à frente e para cima, totem à frente do ombro; mão esquerda pende e balança; tronco reto (caster)
+- Locomoção visível (pernas, rodas, asas): pernas grossas com botas largas, saia que acompanha as coxas

@@ -15,7 +15,7 @@
   Veredito: manter: troll roxo de moicano vermelho lê; machados só se >0,1 u
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): dois machados de arremesso de lâmina clara (um nivelado à frente, um erguido acima do ombro) e moicano carmim 1,3x no topo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pele roxa / faixas ocre e cáqui / aço claro das lâminas; ombros lilás claros no topo; moicano carmim vivo (acento no alto); pés roxo-escuros; carvão no lugar do preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): braço esquerdo estendido à frente com o machado nivelado passando do corpo; braço direito erguido com o outro machado acima do ombro, lâmina à frente; tronco 4 graus (fwd)
+- Locomoção visível (pernas, rodas, asas): pernas longas de troll, perneiras cáqui

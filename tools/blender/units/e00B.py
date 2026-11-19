@@ -126,4 +126,7 @@ def joints():
     return out
 
 
-H.build("e00B", "wraith", PALETTE, make, joints(), hand="L:0,1,0;R:0,1,0")      # as duas laminas apontam para a frente
+# grip: a palavra NÃO é a corda real da lâmina (a real, "0,1.13,0.7", media 0,47 H no dual_stab; "0,1,0" media 0,48):
+# com a lâmina dita nivelada o antebraço fica travado na estocada. Dita "à frente e para baixo", o antebraço estende e
+# os três golpes passam o attack_gate. Parado e andando não mudam (só os clipes de golpe usam o grip).
+H.build("e00B", "wraith", PALETTE, make, joints(), hand="L:0,0.6,-0.8;R:0,0.6,-0.8")

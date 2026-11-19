@@ -15,7 +15,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): fileira de cinco placas dorsais ferrugem da nuca à garupa, no topo; chifre do nariz 1,3x em creme
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): couro areia / placas ferrugem (também o acento saturado no alto) / creme do chifre e das garras; dorso um tom mais claro; barriga e cilha marrom-escuras
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle e walk da família): quatro patas no chão, cabeça baixa com o chifre para a frente e para cima, cauda encurtada (centra o corpo no disco)
+- Locomoção visível (pernas, rodas, asas): quatro patas com garras creme

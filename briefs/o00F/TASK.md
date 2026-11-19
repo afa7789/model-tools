@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | capa de ombros larga com barra rasgada e remendos ocre POR CIMA do cilindro (que fica); capuz fundo pontudo cobrindo a cabeça; amuleto-olho laranja com aro dourado no peito; cajado-funil passa para a mão direita, inclinado à frente (caster nas juntas); corpo carvão no lugar do preto, capuz claro. off disc 0,06; gate cast_shoot PASS; 988 tris; lint 0/0/0 | PASS (R8 FAIL parcial: amuleto pequeno de perfil na linha 3; palpite cego = bruto/conjurador) |

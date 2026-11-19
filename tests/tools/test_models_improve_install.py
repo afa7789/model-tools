@@ -51,6 +51,27 @@ class ScaleTest(unittest.TestCase):
             self.assertEqual((main / "manifest.tsv").read_text(), "main")
             self.assertEqual((main / "hfoo.glb").read_text(), "main")
 
+    def test_a_model_the_tables_want_otherwise_loses_its_links(self):
+        # the main checkout moved on (h05G is "new" there); fetch_models here would write "old" through the link
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            main, game = tmp / "main", tmp / "game"
+            main.mkdir()
+            (game / "assets/models").mkdir(parents=True)
+            (game / "data").mkdir()
+            (game / "scripts").mkdir()
+            (game / "scripts/fetch_models.mjs").write_text("const expectedStamp = `${row.sha256} material-v1`;\n")
+            (game / "data/building_models.tsv").write_text("unit_id\tsha256\nh05G\told\nh03O\tsame\n")
+            for unit, sha in (("h05G", "new"), ("h03O", "same")):
+                for name, text in ((f"{unit}.glb", "glb"), (f"{unit}.glb.sha256", f"{sha} material-v1")):
+                    (main / name).write_text(text)
+                    (game / "assets/models" / name).symlink_to(main / name)
+            M.unlink_stale(game)
+            models = game / "assets/models"
+            self.assertFalse((models / "h05G.glb").exists() or (models / "h05G.glb.sha256").exists())
+            self.assertTrue((models / "h03O.glb").is_symlink())
+            self.assertEqual((main / "h05G.glb.sha256").read_text(), "new material-v1")
+
 
 if __name__ == "__main__":
     unittest.main()

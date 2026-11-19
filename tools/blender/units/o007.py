@@ -12,7 +12,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "skin": 0x9A8A62, "skin_dk": 0x7C6E4E, "belly": 0x3E3226, "horn": 0xEBDFBC, "red": 0xD01818,
-    "gum": 0x7A1822, "wood": 0x7A4E2C, "rope": 0x6C7388,
+    "gum": 0x7A1822, "wood": 0x5E4630, "plate": 0xB4502E, "skin_lt": 0xB8A87A,
 }
 
 # juntas (x, y, z) do ombro/quadril, cotovelo/joelho e tornozelo
@@ -33,22 +33,27 @@ def trunk():
     H.frustum("spine.1", "belly", (0, 0.5, -0.15), (0, 0.46, -0.6), (0.46, 0.08), (0.3, 0.08), sides=6)
 
 
+# placas dorsais marrom-avermelhadas da nuca à garupa (a peça de identidade, vista de cima): (z, y da base, altura, osso)
+PLATES = ((0.32, 1.14, 0.22, "spine.2"), (0.04, 1.28, 0.3, "spine.2"), (-0.26, 1.3, 0.3, "spine.1"),
+          (-0.56, 1.1, 0.24, "spine.1"), (-0.84, 0.92, 0.18, "spine.1"))
+
+
 def cargo():
-    H.box("spine.2", "wood", (0, 1.3, -0.14), (0.32, 0.27, 0.32))
-    for s in (-1, 1):       # corda do caixote em volta dos ombros
-        H.chain("spine.2", "rope", [(s * 0.14, 1.3, -0.1), (s * 0.5, 1.2, -0.05), (s * 0.63, 0.95, 0.12), (s * 0.58, 0.62, 0.2)],
-                [(0.03, 0.03)] * 4)
+    for z, y, h, bone in PLATES:
+        H.frustum(bone, "plate", (0, y - 0.1, z), (0, y + h, z - 0.1), (0.27, 0.17), (0.13, 0.05), sides=4)
+    H.frustum("spine.2", "skin_lt", (0, 1.0, 0.24), (0, 1.1, -0.2), (0.4, 0.2), (0.52, 0.24), sides=6)       # dorso claro sob as placas
+    H.frustum("spine.2", "wood", (0, 0.88, 0.1), (0, 0.9, -0.04), (0.6, 0.45), (0.64, 0.47), sides=8)       # cilha de couro
 
 
 def tail():
     H.frustum("tail.1", "skin", (0, 0.62, -0.85), (0, 0.42, -1.5), (0.3, 0.32), (0.14, 0.16))
-    H.frustum("tail.2", "skin", (0, 0.42, -1.5), (0, 0.17, -2.25), (0.14, 0.16), (0.01, 0.01))
+    H.frustum("tail.2", "skin", (0, 0.42, -1.5), (0, 0.3, -1.9), (0.14, 0.16), (0.03, 0.03))
     H.frustum("tail.1", "belly", (0, 0.42, -0.9), (0, 0.34, -1.5), (0.14, 0.05), (0.07, 0.04), sides=4)
 
 
 def horns():
-    H.chain("head", "horn", [(0, 0.62, 0.74), (0, 0.82, 0.86), (0, 1.02, 0.95), (0, 1.2, 0.98)],
-            [(0.1, 0.1), (0.085, 0.085), (0.055, 0.055), (0.006, 0.006)])
+    H.chain("head", "horn", [(0, 0.6, 0.74), (0, 0.86, 0.9), (0, 1.12, 1.01), (0, 1.36, 1.05)],          # chifre do nariz 1,3x
+            [(0.14, 0.14), (0.12, 0.12), (0.08, 0.08), (0.02, 0.02)])
     H.chain("head", "horn", [(0, 0.78, 0.58), (0, 0.95, 0.67)], [(0.06, 0.06), (0.006, 0.006)])
 
 
@@ -92,7 +97,7 @@ def joints():
     out = {
         "spine.1": ((0, 0.8, -0.85), (0, 0.9, -0.15)), "spine.2": ((0, 0.9, -0.15), (0, 0.9, 0.3)),
         "head": ((0, 0.9, 0.3), (0, 0.6, 0.9)),
-        "tail.1": ((0, 0.62, -0.85), (0, 0.45, -1.5)), "tail.2": ((0, 0.45, -1.5), (0, 0.2, -2.25)),
+        "tail.1": ((0, 0.62, -0.85), (0, 0.45, -1.5)), "tail.2": ((0, 0.45, -1.5), (0, 0.3, -1.9)),
     }
     for s, geo, n in LEGS:
         hip, knee, ank = (mir(p, s) for p in geo)

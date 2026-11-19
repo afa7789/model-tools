@@ -17,7 +17,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): machado grande de duas lâminas 1,6x (1,3 m de envergadura) com fio claro, na mão direita, inclinado para a frente com a cabeça à altura do peito/ombro (o escudo redondo de couro claro com umbo creme é a peça do papel, à frente e à esquerda)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pele lima 0xBFD21C / couro ferrugem 0x7A4A28, 0x9A5E34, saiote 0x8A4426 (era laranja vivo) / aço 0x8E9298 e 0x767A86; topo claro: copa do elmo 0xBEC2C8 e chifres creme; fio do machado 0xE4E6EA; face do escudo 0xB4683A com umbo creme; acento: crista dourada 0xE8B030 no elmo e ponteira dourada do machado; sem preto (correias 0x4A3228); pés em couro escuro
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): shield: braço esquerdo dobrado à frente com o escudo redondo diante do corpo, alto e deitado (face para a frente e para cima); mão direita segura o machado ao lado do escudo, cabo inclinado 45 graus para a frente; tronco 6 graus (clipe)
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas de pele lima sob o saiote

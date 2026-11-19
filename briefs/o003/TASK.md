@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose caster nas juntas: cajado inclinado à frente na mão direita, haste grossa, totem de caveira 1,3x com gola e chama laranja (dois builds de ajuste: afastar o totem da máscara, off disc 0,22 -> 0,18); presas da máscara grossas; manto de couro claro nos ombros. off disc 0,18; gate staff_point PASS; 1060 tris; lint 0/0/0 | PASS (R8 FAIL parcial: do lado esquerdo o totem funde com a máscara, as duas cor de osso) |

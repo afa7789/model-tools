@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): pano de cabeça laranja-queimado grande, com nó no alto e a ponta longa caindo para trás (peça de topo da lendária, no centro: lê dos dois lados)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pele verde-acinzentada / capa petróleo / rede creme sobre ombros e costas; topo = pano laranja e máscara de osso; acento = laranja do pano e da amarra da lança; folha da lança em aço claro
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos na lança grossa, nivelada à frente (esquerda atrás, direita à frente), cabo passando atrás do quadril; tronco 4 graus (idle_fwd)
+- Locomoção visível (pernas, rodas, asas): duas pernas longas de troll, descalço

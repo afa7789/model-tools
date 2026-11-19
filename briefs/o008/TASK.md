@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | potes dos flancos viram dois tambores de guerra de pele creme com aro laranja, pele virada para cima e para fora; machado vira baqueta-maça de cabeça clara erguida à frente (rider nas juntas); placa de ombro do kodo passa de aço para couro (aço é do o00B); colete vinho no lugar do vermelho, faixa da cabeça laranja. off disc 0,02; gate chop FAIL (root 0,26 > 0,15: igual no script do HEAD, vem do clipe da família mounted, não do modelo); 1772 tris; lint 0/0/0 | PASS (8/8) |

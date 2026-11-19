@@ -51,7 +51,11 @@ Confira sempre uma mudança óbvia de cor na primeira foto de cada raça.
 
 Cuidado que já custou caro: numa worktree do jogo, `assets/models/*` são links para o checkout principal. Quem escreve
 por cima de um link escreve no principal. `hand_review.sh` e `models_improve_install.py` apagam o link antes de gravar;
-qualquer script novo tem de fazer o mesmo.
+qualquer script novo tem de fazer o mesmo. E não só os ids instalados: `fetch_models.mjs` prepara de novo QUALQUER linha
+cujo carimbo (`<id>.glb.sha256`) difere da tabela da worktree; quando o principal anda (prédios novos no `main`), a
+worktree mais velha regravava 42 prédios velhos através dos links (2026-11-19, consertado com `fetch_models.mjs` no
+principal). O instalador agora apaga antes os links de toda linha com carimbo diferente (`unlink_stale`). Conferir
+depois de cada instalação: `find <principal>/assets/models -newer <carimbo de antes> -type f` vazio.
 
 ## Papéis: a pose vale no idle e no walk
 

@@ -17,7 +17,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): amuleto-olho grande no peito (íris laranja viva, aro dourado, pupila em fenda), no centro; capa de ombros larga de barra rasgada com capuz fundo pontudo POR CIMA do cilindro das costas (que fica: decisão do usuário)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): capa vinho-marrom / corpo carvão / pele tijolo-escuro; capuz marrom-claro (topo claro); remendos ocre; laranja vivo no amuleto e na boca do funil (acento no alto); cilindro cinza; nada de preto chapado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita segura o cajado-funil inclinado à frente, boca acesa à frente do ombro; mão esquerda pende e balança (dela sai o cast_shoot); tronco reto (caster)
+- Locomoção visível (pernas, rodas, asas): pernas carvão com botas tijolo-escuro

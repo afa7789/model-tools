@@ -15,7 +15,7 @@
   Veredito: manter, sobe: telhado preto: buraco escuro com chamas; couro claro confirmado
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): telhado de couro cru claro com cumeeira laranja e o cesto em chamas (1,3x) na ponta do braço, atrás
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): couro cru claro / caixa de madeira escura / ferrugem do aríete; topo = telhado claro; acento = chamas laranja e amarelas e a cumeeira; rodas carvão-violeta (nada de preto)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): veículo sem braços: braço de arremesso recolhido para trás; aríete em cunha com duas presas creme na proa diz para onde olha (as quatro tochas dos cantos saíram: deixavam o perfil simétrico)
+- Locomoção visível (pernas, rodas, asas): quatro rodas com raios, à vista sob o beiral

@@ -22,6 +22,7 @@ import argparse
 import json
 import math
 import pathlib
+import re
 import struct
 import subprocess
 import sys
@@ -160,6 +161,32 @@ def unlink_prepared(game, ids):
         (game / "assets/.cache/raw" / f"{unit}.glb").unlink(missing_ok=True)
 
 
+def stale_stamp(game):
+    """The stamp scripts/fetch_models.mjs writes next to a prepared model, as a format with the row's sha256."""
+    text = (game / "scripts/fetch_models.mjs").read_text()
+    return re.search(r"expectedStamp = `\$\{row\.sha256\}(.*?)`", text).group(1)
+
+
+def unlink_stale(game):
+    """Drop the links of every model whose prepared copy is not the one this checkout's tables ask for.
+
+    fetch_models.mjs prepares any row whose stamp differs and writes the result through the link: a worktree whose
+    building or scenery rows are older than the main checkout's would overwrite the main checkout's models with its
+    own. Without the links it writes real files here."""
+    models, suffix = game / "assets/models", stale_stamp(game)
+    for table in ("data/models.tsv", "data/building_models.tsv", "data/scenery_models.tsv"):
+        path = game / table
+        lines = path.read_text().splitlines() if path.exists() else []
+        head = lines[0].split("\t") if lines else []
+        for line in lines[1:]:
+            row = dict(zip(head, line.split("\t")))
+            links = [f for f in (models / f"{row['unit_id']}{s}" for s in MODEL_FILES) if f.is_symlink()]
+            stamp = models / f"{row['unit_id']}.glb.sha256"
+            if links and not (stamp.exists() and stamp.read_text() == row["sha256"] + suffix):
+                for link in links:
+                    link.unlink()
+
+
 def query(game, args):
     """--base-height: the base GLB's box height; --check: the built GLB's offset from its disc (no install)."""
     base = base_rows(game, args.base)
@@ -198,6 +225,7 @@ def main(argv=None):
         print(line)
     subprocess.run([sys.executable, "tools/assign_model_clips.py"], cwd=game, check=True)
     unlink_prepared(game, users)
+    unlink_stale(game)
     subprocess.run(["node", "scripts/fetch_models.mjs"], cwd=game, check=True, stdout=subprocess.DEVNULL)
     print(f"installed {len(users)} unit(s) into {game}: {' '.join(sorted(users))} ({len(changed)} rows changed)")
 

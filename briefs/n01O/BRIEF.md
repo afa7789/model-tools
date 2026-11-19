@@ -15,7 +15,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): crista alta e larga no centro da cabeça, em faixas creme e carmim
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pele roxa / colete petróleo (o marinho lia azul de time) / ombreiras lilás-acinzentadas com friso dourado; topo = crista creme e carmim; acento = carmim da crista e faixa laranja na cintura; braçadeiras carvão
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): um cutelo em cada punho, nivelados à frente com a lâmina deitada e o gume claro por fora; boleadeira de três pesos creme pendurada do punho esquerdo; tronco 4 graus
+- Locomoção visível (pernas, rodas, asas): duas pernas, canelas enfaixadas

@@ -18,7 +18,7 @@
 | `o002` ~ `o004` | iguais (verde + cinza) | `o002` capuz ferrugem; `o004` chifres creme |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): elmo de aço claro com dois chifres creme grossos (1,5x) e faixa creme da testa à nuca
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pele verde um tom acima / saiote vinho / correias marrom-escuras; topo = elmo claro, chifres e faixa creme; acento = pomo dourado do cabo e olhos laranja; máscara do focinho em aço escuro (ferrugem fica só no o002)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): machado grande nivelado à frente nas duas mãos (direita atrás, no quadril; esquerda à frente), folha deitada com fio creme virada para dentro; tronco 4 graus
+- Locomoção visível (pernas, rodas, asas): duas pernas largas, botas escuras

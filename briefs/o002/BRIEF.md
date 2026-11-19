@@ -20,7 +20,7 @@
 | `o002` ~ `o004` | iguais (verde + cinza) | `o002` capuz ferrugem; `o004` chifres creme |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): capuz pontudo em ferrugem com gola larga rasgada caindo sobre os ombros (a maior superfície vista de cima), e o machado 1,5x de lâmina larga deitada com fio creme, à frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pele verde 0x4B5E48 / capuz e gola ferrugem 0xA34E26 (topo mais claro 0xC2683A, barra 0x7C3A20) / aço 0x7E7A84 com fio creme 0xEADFB8; saiote vinho 0x5E2A22; botas e cinto carvão 0x3A3432 (era preto); acento: lampião âmbar 0xFF9A1E no topo da mochila e fenda dos olhos acesa 0xFFB020; nada de creme na cabeça além das presas curtas (chifres creme são do o004)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): fwd: as duas mãos no cabo, machado nivelado à frente e de leve atravessado (pomo atrás do quadril direito, lâmina à frente passando do corpo, deitada para fora); tronco 4 graus (clipe)
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas com botas, sob o saiote curto

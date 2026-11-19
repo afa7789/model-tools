@@ -8,14 +8,16 @@ Os bracos sao modelados como na prancha (esq. erguido); as juntas dos ossos segu
 import pathlib
 import sys
 
+from mathutils import Vector
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "hide": 0xB39A62, "hide_dk": 0x8F7A4B, "belly": 0x4E3A2A, "plate": 0x8E909A, "plate_dk": 0x6E707A,
-    "leather": 0x7A3E34, "horn": 0xDCCCA2, "eye": 0xE82020, "skin": 0x5BC13C, "skin_dk": 0x46A02C,
-    "mask": 0x7A5238, "band": 0xA0243C, "pants": 0x5A3A28, "shield": 0x7C1E32, "rim": 0xA02C44,
-    "pot": 0x80483A, "wood": 0x4F4F56, "steel": 0xA6A8B0, "boot": 0x2E2118,
+PALETTE = {     # kodo areia com placas de aço claro; escudo vinho com umbo creme (era vermelho de time); faixa âmbar na cabeça
+    "hide": 0xB39A62, "hide_dk": 0x8F7A4B, "belly": 0x4E3A2A, "plate": 0xB6BAC2, "plate_dk": 0x8C9098,
+    "leather": 0x7A3E34, "horn": 0xDCCCA2, "eye": 0xF0A020, "skin": 0x5BC13C, "skin_dk": 0x46A02C,
+    "mask": 0x7A5238, "band": 0xF2A21E, "pants": 0x5A3A28, "shield": 0x6E1E3A, "rim": 0x4C1830, "umbo": 0xEFE2BC,
+    "pot": 0x80483A, "wood": 0x5A4A40, "steel": 0xD0D4DA, "boot": 0x3E3028,
 }
 
 LEG_X, FORE_Z, HIND_Z = 0.42, 0.58, -0.58
@@ -96,22 +98,28 @@ def rider_legs():
         H.frustum("spine.2", "boot", (s * 0.62, 0.82, 0.12), (s * 0.64, 0.62, 0.32), (0.12, 0.13), (0.15, 0.1), sides=6)
 
 
+SH_C, SH_N = Vector((0.26, 2.84, 0.34)), Vector((0.0, 0.6, 0.8)).normalized()
+ELBOW_L, HAND_L = (0.74, 2.5, 0.2), (0.48, 2.76, 0.26)
+
+
 def shield_arm():
-    H.frustum("rider.arm.L", "skin", (0.5, 2.2, 0.1), (0.76, 2.55, 0.14), (0.2, 0.19), (0.16, 0.16), sides=6)
-    H.frustum("rider.forearm.L", "skin", (0.76, 2.55, 0.14), (0.82, 2.88, 0.14), (0.15, 0.15), (0.14, 0.14), sides=6)
-    H.frustum("rider.forearm.L", "skin_dk", (0.82, 2.86, 0.14), (0.84, 3.0, 0.14), (0.18, 0.18), (0.14, 0.14), sides=6)
-    H.frustum("rider.forearm.L", "wood", (0.3, 2.96, 0.14), (1.2, 2.96, 0.14), (0.06, 0.06), (0.06, 0.06), sides=4)
-    H.frustum("rider.forearm.L", "rim", (0.62, 2.9, 0.06), (0.62, 2.9, -0.08), (0.52, 0.52), (0.52, 0.52), sides=12)
-    H.frustum("rider.forearm.L", "shield", (0.62, 2.9, 0.07), (0.62, 2.9, 0.1), (0.46, 0.46), (0.4, 0.4), sides=12)
+    """Escudo redondo vinho com umbo creme, erguido à frente e acima da cabeça, deitado (a face olha para a frente e para
+    cima): quase no eixo, a câmera de partida o vê inteiro dos dois lados."""
+    H.frustum("rider.arm.L", "skin", (0.5, 2.2, 0.1), ELBOW_L, (0.2, 0.19), (0.16, 0.16), sides=6)
+    H.frustum("rider.forearm.L", "skin", ELBOW_L, HAND_L, (0.16, 0.16), (0.14, 0.14), sides=6)
+    H.frustum("rider.forearm.L", "rim", SH_C - SH_N * 0.08, SH_C + SH_N * 0.04, (0.58, 0.58), (0.58, 0.58), sides=10)
+    H.frustum("rider.forearm.L", "shield", SH_C + SH_N * 0.04, SH_C + SH_N * 0.12, (0.5, 0.5), (0.42, 0.42), sides=10)
+    H.frustum("rider.forearm.L", "umbo", SH_C + SH_N * 0.12, SH_C + SH_N * 0.3, (0.24, 0.24), (0.08, 0.08), sides=6)
 
 
 def spear():
+    """Lança grossa na mão direita, nivelada à frente ao lado da cabeça do kodo, ponta larga de aço claro."""
     H.frustum("rider.arm.R", "skin", (-0.5, 2.2, 0.1), (-0.72, 1.82, 0.14), (0.2, 0.19), (0.16, 0.16), sides=6)
     H.frustum("rider.forearm.R", "skin", (-0.72, 1.82, 0.14), (-0.8, 1.55, 0.2), (0.15, 0.15), (0.14, 0.14), sides=6)
     H.frustum("rider.forearm.R", "skin_dk", (-0.8, 1.6, 0.2), (-0.82, 1.4, 0.26), (0.18, 0.18), (0.15, 0.15), sides=6)
-    H.frustum("rider.forearm.R", "wood", (-0.82, 1.3, -0.5), (-0.84, 1.62, 1.5), (0.06, 0.06), (0.06, 0.06), sides=6)
-    H.frustum("rider.forearm.R", "steel", (-0.84, 1.62, 1.5), (-0.84, 1.7, 2.2), (0.16, 0.05), (0.01, 0.01), sides=4)
-    H.frustum("rider.forearm.R", "plate_dk", (-0.84, 1.6, 1.42), (-0.84, 1.64, 1.52), (0.1, 0.1), (0.09, 0.09), sides=6)
+    H.frustum("rider.forearm.R", "wood", (-0.82, 1.28, -0.7), (-0.84, 1.6, 1.4), (0.1, 0.1), (0.1, 0.1), sides=6)
+    H.frustum("rider.forearm.R", "plate_dk", (-0.84, 1.58, 1.32), (-0.84, 1.62, 1.46), (0.15, 0.15), (0.14, 0.14), sides=6)
+    H.frustum("rider.forearm.R", "steel", (-0.84, 1.6, 1.42), (-0.84, 1.7, 2.15), (0.24, 0.1), (0.02, 0.02), sides=4)
 
 
 def make():
@@ -131,7 +139,7 @@ def joints():
     out = {"head": ((0, 0.85, 0.7), (0, 0.8, 1.3)),
            "tail.1": ((0, 0.82, -0.9), (0, 0.66, -1.35)), "tail.2": ((0, 0.66, -1.35), (0, 0.5, -1.95)),
            "rider.spine": ((0, SEAT, 0.02), (0, 2.3, 0.12)), "rider.head": ((0, 2.3, 0.12), (0, HEAD_TOP, 0.14)),
-           "rider.arm.L": ((0.5, 2.2, 0.1), (0.76, 2.55, 0.14)), "rider.forearm.L": ((0.76, 2.55, 0.14), (0.82, 2.95, 0.14)),
+           "rider.arm.L": ((0.5, 2.2, 0.1), ELBOW_L), "rider.forearm.L": (ELBOW_L, HAND_L),
            "rider.arm.R": ((-0.5, 2.2, 0.1), (-0.72, 1.82, 0.14)), "rider.forearm.R": ((-0.72, 1.82, 0.14), (-0.82, 1.4, 0.26))}
     for s, f, h in ((1, "leg1", "leg3"), (-1, "leg2", "leg4")):
         for tag, z in ((f, FORE_Z), (h, HIND_Z)):

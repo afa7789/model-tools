@@ -15,7 +15,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): estandarte vermelho-sangue pendendo em cunha de uma travessa dourada, no alto do cajado
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pele verde viva com ombros um tom acima / faixa diagonal larga vermelho-sangue / caldeirão carvão-vinho com aro dourado e tampa vermelha; topo = calota e máscara creme; acento = vermelho-sangue e dourado do estandarte; calça carvão, botas castanho-escuras
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): cajado grosso inclinado à frente na mão direita (antebraço dobrado para a frente), mão esquerda pendendo; sem mão livre erguida
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas e grossas

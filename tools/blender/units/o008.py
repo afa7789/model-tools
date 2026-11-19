@@ -11,11 +11,11 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "hide": 0xA8905E, "hide_dk": 0x8A7448, "blanket": 0x72804A, "belly": 0x4E3A2A, "plate": 0x8E909A, "plate_dk": 0x6E707A,
+PALETTE = {     # kodo areia de manta verde; dois tambores de pele creme nos flancos (a peça de identidade); placa de ombro em couro (o aço é do o00B)
+    "hide": 0xA8905E, "hide_dk": 0x8A7448, "blanket": 0x72804A, "belly": 0x4E3A2A, "plate": 0x7A5238, "plate_dk": 0x5A3A28,
     "leather": 0x6A3A30, "horn": 0xDCCCA2, "eye": 0xE82020, "skin": 0x5E9A44, "skin_dk": 0x4A7C34,
-    "mask": 0xA0243C, "band": 0xA0243C, "vest": 0xB82038, "pants": 0x5A3A28, "shield": 0x7C1E32, "rim": 0xA02C44,
-    "pot": 0x80483A, "wood": 0x4F4F56, "steel": 0xA6A8B0, "boot": 0x2E2118,
+    "mask": 0x7A2A3E, "band": 0xF08A1E, "vest": 0x8A2A3E, "pants": 0x5A3A28, "shield": 0x7C1E32, "rim": 0xA02C44,
+    "pot": 0x6E3E2C, "wood": 0x5A4636, "steel": 0xA6A8B0, "boot": 0x3A2A20, "drumskin": 0xE8D6AA,
 }
 
 LEG_X, FORE_Z, HIND_Z = 0.42, 0.58, -0.58
@@ -98,9 +98,13 @@ def legs():
 
 
 def bags():
-    for s, r in ((1, 0.3), (-1, 0.24)):
-        F("spine.2", "pot", (s * 0.66, 0.5, -0.25), (s * 0.7, 0.95, -0.25), (r * 0.8, r), (r, r * 1.1), sides=8)
-        F("spine.2", "belly", (s * 0.68, 0.93, -0.25), (s * 0.69, 1.03, -0.25), (r * 0.6, r * 0.6), (r * 0.3, r * 0.3), sides=6)
+    """Dois tambores de guerra nos flancos, atrás do cavaleiro, com a pele creme virada para cima e para fora: dois círculos claros em planta."""
+    for s in (1, -1):
+        base, top = (s * 0.6, 0.6, -0.5), (s * 0.84, 1.2, -0.5)
+        cap = (s * 0.864, 1.26, -0.5)
+        F("spine.1", "pot", base, top, (0.3, 0.3), (0.4, 0.4), sides=8)
+        F("spine.1", "band", (s * 0.8, 1.1, -0.5), top, (0.41, 0.41), (0.43, 0.43), sides=8)          # aro laranja
+        F("spine.1", "drumskin", top, cap, (0.4, 0.4), (0.34, 0.34), sides=8)
 
 
 def rider_body():
@@ -127,17 +131,21 @@ def rider_legs():
             H.frustum("spine.2", tone, leg_m((s * a[0], a[1], a[2])), leg_m((s * b[0], b[1], b[2])), (ra, ra), (rb, rb), sides=6)
 
 
-# the axe: absolute coordinates, oversized, standing clear above the mount; blade inside the sheet's outline (|x| <= 1.3)
-SHOULDER_R, ELBOW_R, HAND_R = (-0.45, 2.49, 0.09), (-0.8, 2.62, 0.1), (-0.92, 3.02, 0.1)
+# papel rider (idle_rider / walk_rider seguram os braços no descanso): baqueta-maça de tambor erguida à frente na mão direita
+SHOULDER_R, ELBOW_R, HAND_R = (-0.45, 2.49, 0.09), (-0.86, 2.5, 0.3), (-0.86, 2.86, 0.62)
+MACE_A, MACE_B = (-0.86, 2.7, 0.44), (-0.8, 3.26, 1.3)
 
 
 def axe_arm():
     H.frustum("rider.arm.R", "skin", SHOULDER_R, ELBOW_R, (0.27, 0.26), (0.23, 0.23), sides=6)
     H.frustum("rider.forearm.R", "skin", ELBOW_R, HAND_R, (0.22, 0.22), (0.2, 0.2), sides=6)
-    H.frustum("rider.forearm.R", "boot", (-0.9, 2.9, 0.1), (-0.92, 3.1, 0.1), (0.24, 0.24), (0.2, 0.2), sides=6)
-    H.frustum("rider.forearm.R", "wood", (-0.9, 2.55, 0.1), (-0.92, 3.5, 0.1), (0.11, 0.11), (0.1, 0.1), sides=6)
-    H.frustum("rider.forearm.R", "steel", (-1.06, 3.08, 0.1), (-1.08, 3.52, 0.1), (0.2, 0.05), (0.3, 0.06), sides=4)
-    H.frustum("rider.forearm.R", "plate_dk", (-0.7, 3.34, 0.1), (-0.76, 3.52, 0.1), (0.14, 0.06), (0.1, 0.06), sides=4)
+    H.frustum("rider.forearm.R", "boot", (-0.86, 2.76, 0.52), (-0.86, 2.96, 0.7), (0.24, 0.24), (0.22, 0.22), sides=6)
+    H.frustum("rider.forearm.R", "wood", MACE_A, MACE_B, (0.13, 0.13), (0.13, 0.13), sides=6)
+    d = tuple((b - a) for a, b in zip(MACE_A, MACE_B))
+    at = lambda t: tuple(a + k * t for a, k in zip(MACE_A, d))     # noqa: E731
+    H.frustum("rider.forearm.R", "band", at(0.86), at(0.96), (0.24, 0.24), (0.36, 0.36), sides=8)
+    H.frustum("rider.forearm.R", "drumskin", at(0.96), at(1.22), (0.38, 0.38), (0.38, 0.38), sides=8)       # cabeça acolchoada clara
+    H.frustum("rider.forearm.R", "drumskin", at(1.22), at(1.34), (0.38, 0.38), (0.2, 0.2), sides=8)
 
 
 def rein_arm():

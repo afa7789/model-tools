@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose fwd nas juntas: machado esquerdo nivelado à frente (encurtado depois do primeiro build, off disc 0,22 -> 0,16), machado direito erguido acima do ombro; cabos e lâminas grossos; moicano 1,3x e carmim vivo; ombros lilás; tanga ocre no lugar do azulado; pés escuros; carvão no lugar do preto. off disc 0,16; gate throw PASS; 840 tris; lint 0/0/0 | PASS (R7 FAIL leve: quina do machado erguido em 1a) |
