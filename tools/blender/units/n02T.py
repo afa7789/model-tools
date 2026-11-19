@@ -29,23 +29,25 @@ WRIST = {"L": tuple(BUTT.lerp(TIP, 0.27) + Vector((0.04, 0.03, 0))), "R": tuple(
 
 
 def head():
-    H.frustum("head", "hood", (0, 1.7, 0.26), (0, 1.92, 0.66), (0.37, 0.36), (0.3, 0.32), sides=8)
+    H.frustum("head", "hood", (0, 1.7, 0.26), (0, 1.9, 0.7), (0.36, 0.36), (0.22, 0.25), sides=8)       # capuz afina para o focinho
     H.frustum("head", "hood", (0, 1.9, 0.25), (0, 2.12, 0.4), (0.25, 0.23), (0.15, 0.15), sides=8)
-    H.frustum("head", "mask", (0, 1.84, 0.6), (0, 1.72, 1.0), (0.19, 0.18), (0.14, 0.13), sides=8)     # focinho comprido da mascara
-    H.frustum("head", "steel", (0, 1.72, 1.0), (0, 1.71, 1.12), (0.15, 0.14), (0.14, 0.13), sides=8)
+    H.frustum("head", "mask", (0, 1.86, 0.58), (0, 1.7, 1.06), (0.2, 0.2), (0.1, 0.1), sides=8)     # focinho em cunha
+    H.frustum("head", "steel", (0, 1.7, 1.04), (0, 1.69, 1.14), (0.12, 0.12), (0.1, 0.1), sides=8)
     for s in (-1, 1):
         H.frustum("head", "lens", (s * 0.14, 1.92, 0.58), (s * 0.14, 1.92, 0.74), (0.12, 0.12), (0.1, 0.1), sides=6)
-        H.frustum("head", "ear", (s * 0.2, 2.0, 0.34), (s * 0.28, 2.4, 0.28), (0.13, 0.07), (0.05, 0.03), sides=4)
+        H.frustum("head", "ear", (s * 0.2, 2.0, 0.34), (s * 0.3, 2.46, 0.26), (0.14, 0.08), (0.025, 0.02), sides=4)      # orelhas em ponta
 
 
 def torso():
-    H.frustum("spine", "tunic", (0, 1.0, -0.05), (0, 1.5, 0.08), (0.3, 0.26), (0.48, 0.35), sides=8)       # cintura fina
+    H.frustum("spine", "tunic", (0, 1.0, -0.05), (0, 1.5, 0.08), (0.26, 0.24), (0.46, 0.35), sides=8)       # cintura fina
     H.frustum("spine", "tunic", (0, 1.45, 0.08), (0, 1.85, 0.25), (0.48, 0.36), (0.3, 0.28), sides=8)
-    H.frustum("spine", "hood_dk", (0, 1.46, 0.08), (0, 1.66, 0.16), (0.62, 0.42), (0.5, 0.38), sides=8)      # manto: ombros caidos em duas quedas
-    H.frustum("spine", "hood_dk", (0, 1.66, 0.16), (0, 1.94, 0.3), (0.5, 0.38), (0.22, 0.22), sides=8)      # manto do capuz sobre os ombros
+    H.frustum("spine", "hood_dk", (0, 1.46, 0.08), (0, 1.66, 0.16), (0.56, 0.42), (0.44, 0.38), sides=8)      # manto: ombros caidos em duas quedas
+    H.frustum("spine", "hood_dk", (0, 1.66, 0.16), (0, 1.94, 0.3), (0.44, 0.38), (0.2, 0.22), sides=8)
+    for s in (-1, 1):       # queda do ombro: do pescoco ate por fora do braco, sem degrau de 90 graus
+        H.frustum("spine", "hood_dk", (s * 0.16, 1.92, 0.22), (s * 0.78, 1.48, 0.08), (0.14, 0.22), (0.1, 0.24), sides=6)      # manto do capuz sobre os ombros
     for s in (-1, 1):       # correias do barril
         H.frustum("spine", "strap", (s * 0.3, 1.92, 0.2), (s * 0.3, 1.55, -0.38), (0.07, 0.03), (0.07, 0.03), sides=4)
-    H.frustum("pelvis", "tunic_dk", (0, 1.04, 0), (0, 1.14, 0), (0.36, 0.31), (0.34, 0.3), sides=8)    # cinto
+    H.frustum("pelvis", "tunic_dk", (0, 1.04, 0), (0, 1.14, 0), (0.33, 0.3), (0.31, 0.29), sides=8)    # cinto
     H.frustum("pelvis", "tunic", (0, 0.72, 0), (0, 1.08, 0), (0.44, 0.35), (0.32, 0.28), sides=8)       # saia da tunica abre para baixo
     H.frustum("pelvis", "pants", (0, 0.8, 0), (0, 1.0, 0), (0.4, 0.32), (0.4, 0.32), sides=8)
     H.frustum("pelvis", "band", (0, 1.03, 0.3), (0, 1.15, 0.3), (0.09, 0.04), (0.08, 0.04), sides=4)     # fivela

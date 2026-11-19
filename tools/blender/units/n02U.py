@@ -15,7 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # laranja-ferrugem no lugar do areia; nada de preto chapado
-    "skin": 0xC8642A, "skin_dk": 0xA04C1E, "belly": 0xEED2A4, "mane": 0x7A1424, "quill": 0xE2DCCC, "hoof": 0x3A2A26,
+    "skin": 0xC8642A, "skin_dk": 0xA04C1E, "belly": 0xEED2A4, "mane": 0x7A1424, "quill": 0xE2DCCC, "quill_dk": 0x8E6A58, "hoof": 0x3A2A26,
     "leg": 0x7A3E26, "snout": 0xF2D6B4, "tusk": 0xF6ECCC, "club": 0x3A2620, "band": 0xC6CAD2,
     "gold": 0xF2B41E, "flame": 0xFF7A1E, "ear": 0x8A4A2A,
 }
@@ -29,13 +29,13 @@ AIM = Vector((-0.34, 0.8, -0.46))      # clava inclinada para FORA: sai do leque
 
 def head():
     H.frustum("head", "skin", (0, 2.0, 0.15), (0, 2.2, 0.55), (0.34, 0.32), (0.3, 0.28), sides=8)
-    H.frustum("head", "skin", (0, 2.08, 0.45), (0, 1.97, 0.95), (0.22, 0.2), (0.17, 0.15), sides=8)
-    H.frustum("head", "snout", (0, 1.97, 0.93), (0, 1.94, 1.05), (0.18, 0.16), (0.16, 0.14), sides=8)
+    H.frustum("head", "snout", (0, 2.08, 0.45), (0, 1.96, 1.0), (0.27, 0.24), (0.22, 0.19), sides=8)       # focinho grande e claro
+    H.frustum("head", "hoof", (0, 1.96, 0.99), (0, 1.94, 1.08), (0.2, 0.17), (0.17, 0.14), sides=8)          # disco do nariz
     H.frustum("head", "gold", (0, 2.26, 0.5), (0, 2.4, 0.46), (0.32, 0.17), (0.32, 0.17), sides=4)        # faixa da testa: o acento no alto
     H.frustum("head", "mane", (0, 2.2, 0.05), (0, 2.5, -0.15), (0.24, 0.22), (0.14, 0.12), sides=6)
     for s in (-1, 1):
-        H.chain("head", "tusk", [(s * 0.17, 1.86, 0.76), (s * 0.34, 1.95, 0.95), (s * 0.32, 2.28, 0.97)],
-                [(0.12, 0.12), (0.1, 0.1), (0.03, 0.03)], sides=4)
+        H.chain("head", "tusk", [(s * 0.22, 1.84, 0.78), (s * 0.44, 1.92, 0.98), (s * 0.5, 2.2, 1.04), (s * 0.44, 2.44, 1.0)],
+                [(0.15, 0.15), (0.14, 0.14), (0.1, 0.1), (0.04, 0.04)], sides=4)       # presas grossas para fora do vulto da cabeca
         H.chain("head", "quill", [(s * 0.28, 2.2, 0.2), (s * 0.48, 2.4, 0.15), (s * 0.44, 2.66, 0.08)],
                 [(0.12, 0.11), (0.09, 0.08), (0.02, 0.02)], sides=4)
         H.frustum("head", "ear", (s * 0.22, 2.3, 0.25), (s * 0.3, 2.48, 0.2), (0.1, 0.04), (0.02, 0.01), sides=4)
@@ -47,9 +47,13 @@ def torso():
     H.frustum("spine", "skin", (0, 1.25, 0.02), (0, 1.8, 0.1), (0.5, 0.4), (0.64, 0.44), sides=8)
     H.frustum("spine", "skin", (0, 1.8, 0.1), (0, 2.05, 0.15), (0.64, 0.44), (0.34, 0.3), sides=8)
     H.frustum("spine", "mane", (0, 1.1, -0.36), (0, 2.15, -0.34), (0.3, 0.14), (0.54, 0.17), sides=6)
-    for y, z, w in ((2.2, -0.26, 0.34), (1.95, -0.38, 0.4), (1.68, -0.42, 0.36), (1.42, -0.42, 0.3), (1.18, -0.4, 0.24)):
-        for x in (-w, 0, w):        # leque de espinhos: tres por fileira, da nuca a cintura
-            H.frustum("spine", "quill", (x, y, z), (x * 1.7, y + 0.3, z - 0.78), (0.13, 0.11), (0.02, 0.02), sides=4)
+    # sete espinhos separados e grossos, raiz escura e ponta clara, abrindo para cima e para fora (nao uma placa)
+    for x, y, z in ((-0.4, 2.12, -0.26), (0.0, 2.2, -0.3), (0.4, 2.12, -0.26), (-0.3, 1.68, -0.42), (0.3, 1.68, -0.42),
+                    (-0.2, 1.24, -0.42), (0.2, 1.24, -0.42)):
+        tip = (x * 2.1, y + 0.5, z - 0.62)
+        half = tuple(a + (b - a) * 0.42 for a, b in zip((x, y, z), tip))
+        H.frustum("spine", "quill_dk", (x, y, z), half, (0.16, 0.15), (0.11, 0.1), sides=4)
+        H.frustum("spine", "quill", half, tip, (0.11, 0.1), (0.025, 0.025), sides=4)
     H.frustum("pelvis", "skin_dk", (0, 0.7, 0), (0, 1.0, 0), (0.42, 0.36), (0.44, 0.38), sides=8)
     H.frustum("pelvis", "club", (0, 0.92, 0.02), (0, 1.06, 0.03), (0.5, 0.48), (0.51, 0.49), sides=8)       # cinturao de couro
     H.frustum("pelvis", "band", (0, 0.9, 0.5), (0, 1.08, 0.52), (0.12, 0.05), (0.1, 0.05), sides=4)         # fivela

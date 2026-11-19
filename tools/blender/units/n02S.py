@@ -26,7 +26,7 @@ SH_X, SH_Y = 0.55, 2.0
 HEAD_Z = 0.38
 # besta: coronha atras das maos, arco no eixo do corpo, virote-bomba na ponta
 BUTT, TIP = Vector((0.24, 1.6, -0.66)), Vector((0.0, 1.5, 1.3))
-ELBOW = {"L": (0.7, 1.5, -0.3), "R": (-0.62, 1.45, 0.25)}
+ELBOW = {"L": (0.78, 1.46, -0.26), "R": (-0.76, 1.4, 0.28)}      # cotovelos abertos: de frente os dois bracos aparecem dos lados da besta
 WRIST = {"L": tuple(BUTT.lerp(TIP, 0.27) + Vector((0.04, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.58) + Vector((-0.06, 0.03, 0)))}
 
 
@@ -83,12 +83,12 @@ def shovel():
 def arm(s, side):
     a, f = f"arm.{side}", f"forearm.{side}"
     elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
-    H.frustum(a, "fur", (s * 0.52, 1.9, 0), (s * 0.58, 2.1, 0), (0.17, 0.17), (0.15, 0.15), sides=8)
-    H.frustum(a, "fur", (s * SH_X, SH_Y, 0), elbow, (0.17, 0.17), (0.12, 0.12), sides=6)
-    H.frustum(f, "fur", elbow, elbow.lerp(wrist, 0.82), (0.145, 0.14), (0.1, 0.1), sides=6)        # cotovelo marcado, pulso fino
+    H.frustum(a, "ear", (s * 0.52, 1.9, 0), (s * 0.6, 2.1, 0), (0.19, 0.19), (0.16, 0.16), sides=8)
+    H.frustum(a, "ear", (s * SH_X, SH_Y, 0), elbow, (0.19, 0.19), (0.15, 0.15), sides=6)       # bracos em pelo escuro: destacam do tronco creme e da besta
+    H.frustum(f, "ear", elbow, elbow.lerp(wrist, 0.82), (0.165, 0.16), (0.12, 0.12), sides=6)        # cotovelo marcado, pulso fino
     # mao de verdade na besta: luva-mitene fechada em volta da coronha e polegar por cima dela
-    H.frustum(f, "fur_dk", elbow.lerp(wrist, 0.78), elbow.lerp(wrist, 1.12), (0.12, 0.11), (0.16, 0.13), sides=6)
-    H.frustum(f, "fur_dk", wrist + Vector((-s * 0.1, 0.12, -0.04)), wrist + Vector((-s * 0.2, 0.2, 0.12)), (0.06, 0.06), (0.045, 0.045), sides=4)
+    H.frustum(f, "mane", elbow.lerp(wrist, 0.78), elbow.lerp(wrist, 1.14), (0.14, 0.13), (0.19, 0.16), sides=6)
+    H.frustum(f, "mane", wrist + Vector((-s * 0.1, 0.14, -0.04)), wrist + Vector((-s * 0.22, 0.22, 0.12)), (0.075, 0.075), (0.055, 0.055), sides=4)
 
 
 def legs():

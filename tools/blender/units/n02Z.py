@@ -68,8 +68,8 @@ def head():
     # olhos claros dos dois lados, fenda da boca laranja ao longo do focinho
     H.frustum("head", "brown", (0, 0.48, 0.46), (0, 0.45, 0.82), (0.28, 0.17), (0.22, 0.13))       # cranio
     H.frustum("head", "brown", (0, 0.45, 0.82), (0, 0.39, 1.06), (0.22, 0.13), (0.11, 0.06))       # focinho em cunha
-    H.frustum("head", "dark", (0, 0.62, 0.44), (0, 0.57, 0.8), (0.19, 0.07), (0.14, 0.06), sides=6)   # placa do capacete
-    H.frustum("head", "dark", (0, 0.57, 0.8), (0, 0.46, 0.99), (0.14, 0.06), (0.07, 0.035), sides=6)  # nasal
+    H.frustum("head", "back", (0, 0.62, 0.44), (0, 0.57, 0.8), (0.15, 0.06), (0.11, 0.05), sides=6)   # crista do cranio no tom claro do dorso (sem placa escura)
+    H.frustum("head", "back", (0, 0.57, 0.8), (0, 0.46, 0.99), (0.11, 0.05), (0.06, 0.035), sides=6)  # nasal
     for s in (-1, 1):
         H.frustum("head", "glow", (s * 0.17, 0.55, 0.72), (s * 0.26, 0.65, 0.74), (0.075, 0.075), (0.05, 0.05), sides=6)  # olho
     H.frustum("head", "orange", (0, 0.37, 0.62), (0, 0.3, 1.04), (0.27, 0.05), (0.14, 0.075), sides=4)  # boca aberta: garganta laranja visivel de lado
