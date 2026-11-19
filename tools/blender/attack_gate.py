@@ -24,10 +24,18 @@ Per attack action (attack, attack2, ...) of the model:
            rest length or more: an arm or a robe pulled into a band. Both come from joints that do
            not sit where the mesh bends (anim_refresh refits them) or from a pose the skin cannot
            take; an action over GAP or RIBBON fails whatever its kind.
+- sweep    (a spin only) the widest turn, in degrees seen from above, an effector makes round the
+           root's vertical axis in one direction while it stays REACH body heights or more from that
+           axis and within LEVEL body heights of one height: the weapon held out while the body
+           turns. Where the turn ends does not matter (a spin never stops in a contact pose, and a
+           blade carried on the shoulder comes to rest behind the root). The head is no weapon: a
+           plume that goes round with the body does not count.
 The clips named last (the unit's attack pick of data/unit_anim.tsv, one per attack action) say what
 each action is (kind_of): a shot, a spell or a machine's recoil only has to show (MOVES of move, or
 a torso or root that visibly rocks); a strike made with the body itself (a bite, a headbutt, a kick,
-a pounce) needs BODY of strike, its root within LEAP. Everything else is a melee strike:
+a pounce) needs BODY of strike, its root within LEAP; a spin (spin_2h) needs SPIN degrees of sweep,
+its root within ROOT (strike, line, arm and torso are printed but not judged). Everything else is a
+melee strike:
 PASS: a thrust (line >= STRAIGHT, or a bare limb: no blade reaching ARMED body heights past the
 joint) travels THRUST or more, a swing SWING or more, ARM of it or
 more by the limb; the root stays within ROOT and the torso within TORSO. Exit code 1 when any attack fails.
@@ -60,6 +68,8 @@ RANGED = ("bow", "shoot", "burst", "cast", "keyed_spit", "keyed_recoil", "keyed_
 BODIES = ("bite", "headbutt", "keyed_ram", "keyed_pounce", "jump", "keyed_rear_up", "keyed_spike_gore", "kick",
           "mount_kick", "lunge", "strike", "keyed_lash", "keyed_arm_slam", "pinch", "sting", "wyvern_sting", "claw",
           "charge", "keyed_sting", "mount_bite", "maul", "gore", "paw_slam", "keyed_bite_volley")
+SPINS = ("spin",)               # clips whose body turns once on the spot, the weapon held out
+SPIN, REACH, LEVEL = 240.0, 0.3, 0.5    # degrees one way; body heights from the root's axis; body heights of rise or fall
 ARM = 0.5                       # share of the strike the limb makes, the trunk held still
 ROOT, TORSO = 0.15, 35.0        # body heights, degrees
 NOT_STRIKING = ("wing", "tail", "foot", "shin", "thigh", "wheel")
@@ -89,6 +99,26 @@ def strike(points, height, window=WINDOW):
     return best
 
 
+def sweep(points, height):
+    """Degrees of the widest turn a point makes round the vertical axis (points are measured from
+    the root) in one direction, over consecutive frames in which it stays REACH body heights or
+    more from the axis and within LEVEL body heights of one height. A chop that goes over the top
+    and is carried back round the side turns as far seen from above, but is not level."""
+    steps = [math.degrees(math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]))
+             for a, b in zip(points, points[1:])]
+    out = [math.hypot(p[0], p[1]) < REACH * height for p in points]
+    best = 0.0
+    for i in range(len(points)):
+        turned, low, high = 0.0, points[i][2], points[i][2]
+        for j in range(i + 1, len(points)):
+            low, high = min(low, points[j][2]), max(high, points[j][2])
+            if out[j - 1] or out[j] or high - low > LEVEL * height or turned * steps[j - 1] < 0.0:
+                break
+            turned += steps[j - 1]
+            best = max(best, abs(turned))
+    return best
+
+
 def pitch_range(directions):
     """Range in degrees of the pitch (side view: forward -y, up z) of a bone's direction."""
     angles = [math.degrees(math.atan2(-d[1], d[2])) for d in directions]
@@ -110,15 +140,25 @@ def grade(tips, limbs, root, torso, height, window=WINDOW, kind="melee", armed=N
            "root": max(math.hypot(p[0] - root[0][0], p[1] - root[0][1]) for p in root) / height,
            "torso": pitch_range(torso), "kind": kind, "armed": armed is None or name in armed,
            "move": max(math.dist(p, pts[0]) for pts in tips.values() for p in pts) / height}
+    if kind == "spin":
+        out["sweep"], out["sweeper"] = max((sweep(from_root(pts), height), name) for name, pts in tips.items()
+                                           if not name.startswith("head"))
     out["fails"] = fails(out, kind)
     return out
 
 
 def kind_of(clip):
-    """"ranged", "body" or "melee": what an attack clip of the motion library has to show."""
+    """"ranged", "body", "spin" or "melee": what an attack clip of the motion library has to show."""
     if clip.startswith(RANGED):
         return "ranged"
+    if clip.startswith(SPINS):
+        return "spin"
     return "body" if clip.startswith(BODIES) else "melee"
+
+
+def _fails_spin(m):
+    return ([f"sweep {m['sweep']:.0f} < {SPIN:.0f}"] if m["sweep"] < SPIN else []) + (
+        [f"root {m['root']:.2f} > {ROOT}"] if m["root"] > ROOT else [])
 
 
 def _fails_other(m, kind):
@@ -137,6 +177,8 @@ def torn(m):
 
 def fails(m, kind="melee"):
     """What a graded attack fails, as short reasons (empty: PASS)."""
+    if kind == "spin":
+        return torn(m) + _fails_spin(m)
     return torn(m) + (_fails_other(m, kind) if kind != "melee" else _fails_melee(m))
 
 
@@ -157,7 +199,8 @@ def _fails_melee(m):
 
 def line(name, m):
     verdict = "PASS" if not m["fails"] else "FAIL (" + "; ".join(m["fails"]) + ")"
-    return (f"{name:10s} {m.get('clip', '')} [{m.get('kind', 'melee')}] strike {m['strike']:.2f} H ({m['effector']}, line {m['line']:.2f}, arm {m['arm']:.2f}, "
+    spun = f"sweep {m['sweep']:.0f} deg ({m['sweeper']})  " if "sweep" in m else ""
+    return (f"{name:10s} {m.get('clip', '')} [{m.get('kind', 'melee')}] {spun}strike {m['strike']:.2f} H ({m['effector']}, line {m['line']:.2f}, arm {m['arm']:.2f}, "
             f"from frame {m['at'] + 1})  root {m['root']:.2f} H  torso {m['torso']:.0f} deg  {verdict}")
 
 

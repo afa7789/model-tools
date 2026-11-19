@@ -105,7 +105,8 @@ HAND_SET=0 UNIT_HEIGHT=<u do brief> tools/blender/hand_review.sh <id> <família>
 #   -> artifacts/model-sheets/hand/<id>/{model.glb,sheet.png,review.png,clips.png,overlay.png,silhouette.txt}
 blender -b -P tools/blender/attack_gate.py -- artifacts/model-sheets/hand/<id>/model.glb /tmp/<id>-attack.json <ataque>
 #   <ataque> = a coluna attack da unidade em data/unit_anim.tsv (ex.: shoot_2h, stab_2h+slice_2h): sem ela um tiro é
-#   julgado como golpe corpo a corpo e reprova
+#   julgado como golpe corpo a corpo e reprova; um giro (spin_2h) é julgado pela varredura (>= 240 graus nivelados em
+#   volta da raiz, arma a >= 0,3 H do eixo), não pela pose final: vale também no papel `shoulder`
 python3.14 tools/blender/mesh_lint.py artifacts/model-sheets/hand/<id>/model.glb
 ```
 
