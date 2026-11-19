@@ -8,6 +8,7 @@ knee caps, belt pouches. Everything is hand_unit frusta: flat colour per piece, 
     P.mitten("forearm.L", "glove", wrist, tip, 0.11, thumb=(0, 0, 1))
     P.fist("forearm.R", "glove", grip_point, haft_direction, 0.1)
     P.boot("foot.L", "boot", "sole", x, ankle_y)
+    P.shoulder("arm.L", "sleeve", joint, 0.3)
 
 Coordinates are the families' (x left +, y up, z front, metres).
 """
@@ -99,3 +100,12 @@ def pouch(bone, tone, flap, p, size=0.1, out=(0, 0, 1)):
 def strap(bone, tone, a, b, w=0.05, t=0.03):
     """A flat strap from a to b (a bandolier, a sling): two of them across the chest read from the match camera."""
     return H.frustum(bone, tone, a, b, (w, t), (w, t), sides=4)
+
+
+def shoulder(bone, tone, joint, r, sides=8):
+    """A faceted ball centred on the arm bone's head (the shoulder joint), rigid on the arm: turning about its own
+    centre it never leaves the trunk, so a rigid arm stretched all the way out keeps a piece overlapping the torso
+    instead of opening a gap. `r` a little over the upper arm's girth."""
+    x, y, z = joint
+    rings = [(-r, 0.3), (-r * 0.6, 0.8), (0.0, 1.0), (r * 0.6, 0.8), (r, 0.3)]
+    return H.chain(bone, tone, [(x, y + dy, z) for dy, _ in rings], [(r * k, r * k) for _, k in rings], sides=sides)

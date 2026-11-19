@@ -10,6 +10,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # tronco umbra escuro sob a copa roxa (as irmas: builder ardosia, n01I ferrugem, n01H osso)
@@ -93,6 +94,11 @@ def arm(s, side):
     el, wr = (s * EL[0], EL[1], EL[2]), (s * WR[0], WR[1], WR[2])
     H.frustum(a, "wood_lt", (s * 0.5, 2.0, 0.0), (s * 0.88, 2.3, 0.0), (0.22, 0.22), (0.13, 0.13), sides=6)    # ombro pontudo
     H.frustum(a, "wood", (s * 0.58, 2.12, 0.0), el, (0.3, 0.3), (0.24, 0.24), sides=8)
+    # leva seq: o braco esticado lia solto do ombro (madeira escura sobre chao marrom, peca rigida). Bola de musgo
+    # roxo no eixo do ombro (gira no lugar, nunca abre vao) e manga de musgo ate meio braco: a copa continua no braco
+    PP.shoulder(a, "purple", (s * SH[0], SH[1], SH[2]), 0.4)
+    mid = tuple(sh * 0.45 + e * 0.55 for sh, e in zip((s * SH[0], SH[1], SH[2]), el))
+    H.frustum(a, "purple_dk", (s * SH[0], SH[1], SH[2]), mid, (0.36, 0.36), (0.3, 0.3), sides=8)
     H.frustum(a, "wood_dk", (el[0], el[1] + 0.12, el[2] - 0.1), (el[0], el[1] - 0.1, el[2] + 0.06), (0.3, 0.3), (0.27, 0.27), sides=6)        # no do cotovelo
     H.frustum(f, "wood_lt", el, wr, (0.24, 0.24), (0.3, 0.28), sides=8)                                # antebraco claro: sai do tronco
     H.frustum(f, "claw", wr, (wr[0], wr[1] - 0.24, wr[2] + 0.12), (0.32, 0.26), (0.28, 0.18), sides=6)        # mao
