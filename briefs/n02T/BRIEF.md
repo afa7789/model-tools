@@ -20,7 +20,7 @@
 | `n02S` ~ `n02T` | iguais (hastes areia) | `n02T` capuz laranja-queimado; `n02S` cinza-creme; besta na horizontal nos dois |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): capuz laranja-queimado com manto sobre os ombros (o que o separa do `n02S` cinza-creme); segundo: besta com virote em chamas na ponta, nivelada à frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): laranja-queimado (capuz e manto) / cáqui-marrom escuro (túnica, calça) / chumbo-petróleo com cintas claras (barril); topo = capuz laranja e máscara creme; acento = lentes e chama amarelo-laranja do virote; sem areia, sem preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos na besta (esquerda atrás, direita à frente), besta aponta à frente passando do focinho da máscara; barril deitado nas costas (fica: decisão do usuário); sem pá, balde ou forcado; tronco curvado
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas de calça escura e botas

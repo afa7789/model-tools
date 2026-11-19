@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): bico de águia amarelo-laranja 1,5x projetado à frente do peito sob a sobrancelha pesada escura; esfera de areia creme-clara sobre a mão direita à frente. Par n035 (Monstrous Sandkin): ele é ameixa-escuro com juba em meio anel creme e esfera laranja; este é laranja-castanho sem juba
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): laranja-castanho (corpo, maior superfície vista de cima) / castanho escuro (costas, ombros) / creme (peito, face, canelas); crista e penas violeta; claro = esfera creme-clara; acento = bico amarelo-laranja; carvão-marrom nas garras no lugar do preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): caster: mão direita aberta à frente do peito com a esfera pairando sobre a palma (abaixo do bico, perto do centro: lê dos dois lados); braço esquerdo solto balança; tronco reto
+- Locomoção visível (pernas, rodas, asas): pernas de ave com canela creme e garras

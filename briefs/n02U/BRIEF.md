@@ -17,7 +17,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): leque de espinhos claros sobre juba vinho, da nuca à cintura (1,5x, três por fileira); segundo: clava de cabeça grossa com cintas claras deitada no ombro, e presas 2x em creme
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): laranja-ferrugem (couro) / vinho (juba) / creme-osso (espinhos, presas, focinho, barriga); pernas ferrugem escuro, cascos marrom-escuro; acento = faixa amarela da testa; sem areia, sem preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita segura a clava à frente do ombro direito, cabeça da clava para trás e para cima (55 graus); braço esquerdo pende e balança; tronco reto, cabeça à frente
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas com cascos

@@ -17,7 +17,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): juba de penas 1,3x fechada num meio anel creme deitado sobre os ombros (redemoinho do Sandshield); bico creme em gancho 1,5x à frente, cabeça baixa entre os ombros. Par n030 (Sandkin): ele é laranja-castanho de bico amarelo, sem juba, esfera creme; este é escuro com anel creme e esfera laranja
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ameixa-escuro (corpo; saiu o marrom-terra) / creme (juba e bico: topo claro, maior superfície vista de cima) / ferro cinza-claro (ombreiras, algemas, corrente); penas violeta (saiu o índigo, perto do azul de time); acento = esfera de areia laranja e olhos laranja; carvão no lugar do preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): caster: mão direita aberta à frente com a esfera laranja sobre a palma, corrente pendendo do pulso; braço esquerdo solto balança; tronco reto; altura/escala não mudam (decisão do usuário)
+- Locomoção visível (pernas, rodas, asas): pernas de ave com canela creme e garras

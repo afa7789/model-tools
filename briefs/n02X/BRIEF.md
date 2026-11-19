@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): capuz pontudo com gola-capa ferrugem escuro sobre os ombros, óculos quadrados de lente âmbar e focinho de máscara creme à frente; chave de volante 1,4x deitada no ombro. Par n02Y (Ogre Lord): ele tem duas cabeças creme, gola clara, escudo e marreta; este tem uma cabeça de capuz escuro
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ferrugem escuro (capuz e gola-capa, maior superfície vista de cima) / pele laranja-cobre / calça e botas marrom-escuras; claro = focinho creme e chave de aço clara; acento = lentes âmbar; carvão no lugar do preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): shoulder: mão direita segura o cabo à frente do ombro direito, a chave deita no ombro e aponta para trás e para cima (50 graus), volante na ponta; mão esquerda vazia balança; tronco reto
+- Locomoção visível (pernas, rodas, asas): pernas grossas de bota

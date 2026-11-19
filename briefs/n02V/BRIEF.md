@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): crina de espinhos claros grossos em duas fileiras sobre o dorso inteiro (1,5x), sobre faixa vinho; segundo: presas 1,5x em creme curvadas para cima
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): laranja-ferrugem (couro) / vinho (faixa da crina) / creme-osso (espinhos, presas, focinho, barriga); pernas ferrugem escuro, cascos marrom-escuros; acento = tufo de chama amarelo-laranja do rabo erguido; sem areia, sem preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): quadrúpede, sem arma: cabeça baixa à frente com as presas, rabo erguido
+- Locomoção visível (pernas, rodas, asas): quatro pernas com cascos escuros

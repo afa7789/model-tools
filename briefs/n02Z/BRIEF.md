@@ -15,7 +15,7 @@
   Veredito: manter: as chamas da lanterna leem; anéis creme cortados
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): lanterna da cauda 1,3x com vidro laranja vivo nos quatro lados, erguida sobre o dorso; barbatanas dorsais âmbar na mesma cor
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): corpo petróleo-esverdeado (fora da areia e da terra) com faixa dorsal mais clara / capacete e patas carvão-azulado / barriga creme; acento = laranja vivo da lanterna, das barbatanas e da fenda da boca; sem preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (quadrúpede): cabeça blindada baixa à frente, cauda de escorpião erguida com a lanterna sobre a anca
+- Locomoção visível (pernas, rodas, asas): quatro pernas abertas de lagarto

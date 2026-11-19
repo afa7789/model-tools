@@ -2,19 +2,23 @@
 
 Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termina com `hand_review.sh` e olhar o `review.png`.
 
-- [ ] 0. Ler BRIEF.md, `tools/blender/units/n02S.py`, a sheet atual (`artifacts/model-sheets/hand/n02S/sheet.png` do
+- [x] 0. Ler BRIEF.md, `tools/blender/units/n02S.py`, a sheet atual (`artifacts/model-sheets/hand/n02S/sheet.png` do
       checkout antigo) e preencher "A preencher" do brief.
-- [ ] 1. SILHUETA primeiro: pose do papel, peça de identidade, arma na horizontal, anti-caixa (ombro > cintura > quadril,
+- [x] 1. SILHUETA primeiro: pose do papel, peça de identidade, arma na horizontal, anti-caixa (ombro > cintura > quadril,
       cunhas e chanfros, cabeça nunca caixa ou cilindro puro, pernas um pouco mais longas, ombro sem 90 graus).
       Julgar só a linha 1 do review.png (preto no branco: frente, lado, câmera de partida).
-- [ ] 2. COR: slots da paleta (64x64, uma cor por peça, sem contorno preto), topo claro, acento saturado no alto,
+- [x] 2. COR: slots da paleta (64x64, uma cor por peça, sem contorno preto), topo claro, acento saturado no alto,
       corpo fora do azul/vermelho de time. Julgar as linhas 2 e 3.
-- [ ] 3. ESCALA DE PARTIDA: linhas 3 e 4 do review.png. O que não aparece ali sai ou engrossa.
-- [ ] 4. Clipes: `clips.png` (idle, walk, ataque), `attack_gate.py`, `mesh_lint.py`.
-- [ ] 5. REVISOR CEGO: aprova ou lista correções (prompt em docs/MODEL-IMPROVE-METHOD.md). Repetir de 1 a 4 até passar
+- [x] 3. ESCALA DE PARTIDA: linhas 3 e 4 do review.png. O que não aparece ali sai ou engrossa.
+- [x] 4. Clipes: `clips.png` (idle, walk, ataque), `attack_gate.py`, `mesh_lint.py`.
+- [x] 5. REVISOR CEGO: aprova ou lista correções (prompt em docs/MODEL-IMPROVE-METHOD.md). Repetir de 1 a 4 até passar
       ou até a 5a iteração.
-- [ ] 6. Relatar: iterações, veredito do revisor, norm/escala, tris, o que ficou de fora e por quê.
+- [x] 6. Relatar: iterações, veredito do revisor, norm/escala, tris, o que ficou de fora e por quê.
 
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose fwd: besta com arco de aço e virote-bomba nas duas mãos (braços por joints), pá deitada nas costas, pelo cinza-creme, lenço verde-água (acréscimo do builder: acento e separação do par), pernas marrom-carvão (sem preto); besta baixa e apontando para o chão; off disc 0,15; gate throw PASS (0,94 H); 892 tris | sem revisor (olho do builder: besta escondida sob a cabeça) |
+| 2 | besta nivelada e mais alta, passando do focinho; off disc 0,18; gate throw PASS (0,90 H); 892 tris | FAIL R3, R8 (besta com 1 a 2 px, lê como corpo a corpo) |
+| 3 | besta 1,5x mais grossa e mais longa, coronha marrom-carvão, virote-bomba e chama maiores, cabeça recuada (HEAD_Z 0,38), lâmina da pá para trás como contrapeso; off disc 0,16; gate throw PASS (0,97 H); 900 tris | sem revisor (olho do builder: arco claro some no pelo creme) |
+| 4 | arco da besta em azul-petróleo; off disc 0,16; gate throw PASS (0,97 H; a mão direita solta a besta e arremessa, a besta fica nivelada na esquerda); 900 tris | PASS 7/8 (R8 parcial: do outro lado a besta fica atrás do corpo) |

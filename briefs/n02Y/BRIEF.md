@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): duas cabeças de capuz creme lado a lado numa gola-funil única, larga e clara, no topo e no centro; escudo redondo de aro grosso com bossa laranja à frente. Par n02X (Ogre): ele tem uma cabeça de capuz ferrugem escuro e a chave no ombro; este é claro no topo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): creme (capuzes) e cinza-claro (gola-funil): topo claro, maior superfície vista de cima / ombreiras ardósia com friso dourado (saiu o preto) / jaqueta ferrugem da raça (saiu o oliva) e pele laranja; calça e botas marrom-escuras; acento = bossa laranja do escudo e fendas âmbar dos olhos
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): shield: braço esquerdo dobrado com o escudo redondo à frente do corpo; mão direita baixa com a marreta de cabeça 1,3x cinza-clara apontando à frente ao lado do escudo; tronco 6 graus (clipe)
+- Locomoção visível (pernas, rodas, asas): pernas grossas de bota

@@ -179,6 +179,11 @@ Para cada FAIL, uma correção concreta (qual peça engrossar, mover, clarear, t
 6. Retorno: uma linha por id, `<id> | iterações N | revisor PASS/FAIL (itens) | gate <ataque>: PASS/FAIL | off disc X |
    tris T | ícone a refazer: sim/não | nota`. Ícone a refazer = a cor de topo ou a peça de identidade mudou a ponto de
    o ícone atual não bater.
+7. Detalhes que já custaram uma rodada: a linha do Registro começa com `| <número> |`; sem `refs/<id>/sheet.jpg` o
+   `hand_review.sh` aborta: `SHEET_ID=<id da sheet mais próxima>`; gate que reprova: reconstruir o script do HEAD no
+   scratchpad e dizer se já reprovava (só a regressão se conserta); `mesh_lint`: degenerate/flipped/boundary_edges = 0;
+   o último `model.glb` de cada id é o da versão final do script; o `root` dos clipes da família `mounted` reprova em
+   todos os cavaleiros (não é do modelo); ruff RUF100 no `# noqa: E402` vem de todos os scripts, o portão é o C901.
 
 ### Variante B (experimento: modelar rico e decimar)
 

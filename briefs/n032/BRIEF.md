@@ -20,7 +20,7 @@
 | `n02W` ~ `n032` ~ `n034` | `n034` resolvido por cor; as outras duas marrom x roxo | `n02W` crista e borda da asa mostarda; `n032` forro violeta por cima |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): orbe rosa-magenta 2x no topo de um cajado grosso de osso inclinado à frente, adiante do bico; crista lilás, gola e face de cima das asas em violeta
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): corpo marrom-chocolate / asas violeta (coberteiras violeta escuro, pontas lilás claras) / cajado, bico e osso marfim; topo claro = crista lilás; acento saturado = orbe rosa-magenta; pés ocre escuro; sem preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família): cajado inclinado para a frente junto da mão esquerda, orbe adiante do bico; o cajado vai no osso do tronco (sem papel, o walk da família balançava o cajado); com o papel `caster`, trocar `STAFF_BONE` para `forearm.L`
+- Locomoção visível (pernas, rodas, asas): pernas de ave e asas penduradas dos ombros, varridas para trás

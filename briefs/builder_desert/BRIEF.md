@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): capuz-turbante ocre saturado sobre cabeça e ombros, com o focinho comprido creme e os óculos redondos de aro de latão à frente; vela de chama 1,5x no topo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ocre saturado (capuz-turbante, maior superfície vista de cima; saiu o areia) / pelo cinza-toupeira e capa marrom-vinho / calça carvão; claro = focinho creme; pontas da picareta em aço claro (saiu o quase-preto); acento = chama laranja no ponto mais alto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família): picareta nas duas mãos em diagonal à frente do corpo, cabeça de aço claro em arco deitado, baixa, à frente e ao centro (abaixo do focinho); o cabo (0,17 m) sobe para a mão direita, que o segura perto da ponta de trás; segunda picareta nas costas; corcunda
+- Locomoção visível (pernas, rodas, asas): pernas curtas de toupeira com pés de garras

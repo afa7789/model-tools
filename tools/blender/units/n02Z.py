@@ -11,8 +11,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "brown": 0x70573E, "brown_dk": 0x5C4630, "tan": 0xC2A878, "dark": 0x383A3C, "orange": 0xF28A1E,
-    "dial": 0xD4B886,
+    # fora da areia e da terra: corpo petroleo-esverdeado com faixa dorsal clara; barbatanas, fenda e lanterna laranja
+    "brown": 0x2F6660, "brown_dk": 0x234B4A, "back": 0x4C9486, "tan": 0xC9B48A, "dark": 0x3A3E48, "orange": 0xFF8A14,
+    "glow": 0xFFC83A,
 }
 
 # juntas (x, y, z) do ombro/quadril, cotovelo/joelho e tornozelo: pernas abertas de lagarto
@@ -30,31 +31,36 @@ def trunk():
     H.frustum("spine.1", "brown", (0, 0.47, -0.05), (0, 0.5, -0.5), (0.27, 0.28), (0.3, 0.3))
     H.frustum("spine.2", "tan", (0, 0.27, 0.42), (0, 0.27, -0.05), (0.2, 0.09), (0.24, 0.1), sides=6)
     H.frustum("spine.1", "tan", (0, 0.27, -0.05), (0, 0.28, -0.5), (0.24, 0.1), (0.24, 0.1), sides=6)
+    H.frustum("spine.2", "back", (0, 0.62, 0.44), (0, 0.66, -0.05), (0.15, 0.12), (0.18, 0.12), sides=6)
+    H.frustum("spine.1", "back", (0, 0.66, -0.05), (0, 0.7, -0.5), (0.18, 0.12), (0.2, 0.12), sides=6)
     for s in (-1, 1):       # anca grossa: a bola redonda que se ve atras e de cima
         H.frustum("spine.1", "brown", (s * 0.3, 0.5, -0.28), (s * 0.31, 0.5, -0.62), (0.2, 0.18), (0.16, 0.15))
         H.chain("spine.2", "brown_dk", [(s * 0.25, 0.52, 0.42), (s * 0.31, 0.4, 0.25), (s * 0.31, 0.46, 0.0), (s * 0.3, 0.4, -0.2)],
-                [(0.035, 0.035)] * 4)       # tubo de gas do capacete ate a anca
+                [(0.05, 0.05)] * 4)       # tubo de gas do capacete ate a anca
     for z, top in ((0.3, 0.9), (0.0, 0.92), (-0.28, 0.84)):
-        H.frustum("spine.2" if z > -0.1 else "spine.1", "dark", (0, 0.68, z), (0, top, z - 0.04), (0.04, 0.1), (0.025, 0.07), sides=4)
-    H.frustum("spine.1", "dark", (0, 0.7, -0.46), (0, 0.82, -0.5), (0.04, 0.07), (0.025, 0.05), sides=4)
+        H.frustum("spine.2" if z > -0.1 else "spine.1", "orange", (0, 0.68, z), (0, top, z - 0.06), (0.08, 0.14), (0.045, 0.08), sides=4)
+    H.frustum("spine.1", "orange", (0, 0.72, -0.44), (0, 0.86, -0.5), (0.07, 0.09), (0.04, 0.06), sides=4)
 
 
 def tail():
     H.frustum("tail.1", "brown", (0, 0.55, -0.5), (0, 0.78, -0.76), (0.2, 0.2), (0.14, 0.14))
     H.frustum("tail.1", "tan", (0, 0.5, -0.6), (0, 0.76, -0.84), (0.1, 0.06), (0.07, 0.05), sides=4)
     H.frustum("tail.2", "brown", (0, 0.76, -0.74), (0, 1.0, -0.88), (0.14, 0.14), (0.1, 0.1))
-    H.frustum("tail.2", "brown", (0, 1.0, -0.88), (0, 1.14, -0.78), (0.1, 0.1), (0.07, 0.07))
-    H.box("tail.2", "dark", (0, 1.2, -0.62), (0.22, 0.18, 0.2))                    # caixa do bocal
-    H.frustum("tail.2", "dial", (0, 1.22, -0.51), (0, 1.22, -0.5), (0.06, 0.06), (0.06, 0.06), sides=8)
-    H.frustum("tail.2", "orange", (0, 1.2, -0.52), (0, 1.2, -0.38), (0.04, 0.04), (0.07, 0.07))   # bico brilhante
-    H.chain("tail.2", "brown_dk", [(0, 1.1, -0.74), (0, 1.14, -0.58), (0, 1.0, -0.5)], [(0.03, 0.03)] * 3)
+    H.frustum("tail.2", "brown", (0, 1.0, -0.88), (0, 1.1, -0.8), (0.1, 0.1), (0.08, 0.08))
+    # lanterna 1,3x: vidro laranja vivo nos quatro lados, tampa e base carvao, miolo claro por cima; cresce para os
+    # lados e para baixo (o topo fica onde estava: 1,29 m)
+    H.frustum("tail.2", "dark", (0, 0.98, -0.6), (0, 1.03, -0.6), (0.1, 0.1), (0.17, 0.17), sides=4)
+    H.box("tail.2", "orange", (0, 1.13, -0.6), (0.3, 0.2, 0.3))
+    H.frustum("tail.2", "dark", (0, 1.23, -0.6), (0, 1.29, -0.6), (0.2, 0.2), (0.1, 0.1), sides=4)
+    H.frustum("tail.2", "glow", (0, 1.08, -0.44), (0, 1.08, -0.38), (0.09, 0.07), (0.05, 0.04), sides=4)   # bico da chama, a frente
+    H.chain("tail.2", "brown_dk", [(0, 1.1, -0.8), (0, 1.0, -0.66), (0, 0.98, -0.6)], [(0.05, 0.05)] * 3)
 
 
 def head():
     H.frustum("head", "dark", (0, 0.52, 0.46), (0, 0.5, 0.9), (0.3, 0.19), (0.24, 0.15))          # capacete
     H.frustum("head", "dark", (0, 0.5, 0.86), (0, 0.46, 1.0), (0.24, 0.15), (0.2, 0.1))
     H.frustum("head", "dark", (0, 0.66, 0.66), (0, 0.63, 1.02), (0.17, 0.04), (0.1, 0.03), sides=4)  # viseira
-    H.frustum("head", "orange", (0, 0.39, 0.9), (0, 0.39, 1.0), (0.22, 0.03), (0.19, 0.03), sides=4)  # fenda da boca
+    H.frustum("head", "orange", (0, 0.39, 0.9), (0, 0.39, 1.0), (0.23, 0.05), (0.2, 0.05), sides=4)  # fenda da boca
     H.frustum("head", "tan", (0, 0.35, 0.48), (0, 0.36, 0.9), (0.21, 0.06), (0.16, 0.05), sides=6)
     H.frustum("head", "brown", (0, 0.48, 0.3), (0, 0.5, 0.52), (0.2, 0.22), (0.3, 0.19))           # pescoco
 
