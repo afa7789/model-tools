@@ -15,7 +15,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): boca do morteiro com aro de latão 1,2x, à frente e no alto, no eixo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): caldeira carvão-azulado / carreta de bambu palha / cintas vinho; aro de latão saturado = acento; vapor claro na chaminé = topo claro; preto virou carvão, vermelho virou vinho
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem braços: morteiro inclinado à frente sobre a caldeira, chaminé atrás
+- Locomoção visível (pernas, rodas, asas): duas rodas grandes de madeira com cubo dourado

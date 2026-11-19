@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): leque de guerra aberto creme 1,3x, deitado à frente do corpo (semicírculo em planta), borda da frente erguida
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): manto ameixa / calça castanha / botas palha; cabeça creme clara no topo; acento = cachecol e lentes ciano; leque creme; bule cobre; sem azul-cobalto nem vermelho vivo
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão esquerda segura o leque aberto à frente do peito (parada); mão direita pende com o bule; tronco reto (caster)
+- Locomoção visível (pernas, rodas, asas): pernas curtas de calça castanha e botas claras

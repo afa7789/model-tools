@@ -5,19 +5,26 @@
 import pathlib
 import sys
 
+from mathutils import Vector
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "fur": 0xDDDFE8, "fur_dk": 0xC4C7D2, "patch": 0x50566A, "ear": 0x4A4F5E, "nose": 0x2A2A32, "eye": 0x5CD25C,
-    "hat": 0x5C4F47, "hat_rim": 0xC9A978, "vest": 0x6A3328, "cream": 0xE8D8B0, "belly": 0xA85A40,
+    "fur": 0xDDDFE8, "fur_dk": 0xC4C7D2, "patch": 0x50566A, "ear": 0x4A4F5E, "nose": 0x34343E, "eye": 0x5CD25C,
+    "hat": 0x2C6A5A, "hat_lt": 0x3F8872, "hat_rim": 0xE6DDB8, "brass": 0xF0B428, "vest": 0x6A3328, "cream": 0xE8D8B0, "belly": 0xA85A40,
     "arm": 0x434858, "arm_dk": 0x383D4B, "leg": 0x4F5565, "paw": 0x3F4452, "wood": 0x6B4430, "wood_dk": 0x4F3222,
     "steel": 0x6A6866, "blade": 0xCFD8D6, "barrel": 0x7B6A55, "band": 0x4A3E34, "flask": 0xB0A08A, "cap": 0x5A4A38,
 }
 
 HIP, WAIST, NECK, TOP = 0.8, 1.15, 1.9, 2.6
 KNEE, ANKLE, LEG_X = 0.42, 0.14, 0.35
-GUN_X, GUN_Z = -0.92, 0.27
+SH_X, SH_Y = 0.55, 1.88
+# papel fwd (idle_fwd / walk_fwd): fuzil-pique em guarda baixa nas duas mãos, coronha atrás do quadril esquerdo, baioneta
+# clara 1,3x passando do corpo à frente e para baixo
+BUTT, TIP = Vector((0.62, 1.46, -0.95)), Vector((-0.22, 0.8, 1.42))
+ELBOW = {"L": (0.92, 1.42, -0.3), "R": (-0.74, 1.42, 0.48)}
+WRIST = {"L": tuple(BUTT.lerp(TIP, 0.27) + Vector((0.05, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.6) + Vector((-0.06, 0.03, 0)))}
 
 
 def head():
@@ -30,8 +37,9 @@ def head():
         H.box("head", "eye", (s * 0.14, 2.1, 0.345), (0.06, 0.05, 0.02))
         H.frustum("head", "ear", (s * 0.3, 2.4, -0.04), (s * 0.34, 2.62, -0.04), (0.16, 0.12), (0.13, 0.1), sides=6)
     H.frustum("head", "hat_rim", (0, 2.17, 0.0), (0, 2.23, 0.0), (0.76, 0.76), (0.74, 0.74), sides=8)         # chapéu cônico
-    H.frustum("head", "hat", (0, 2.22, 0.0), (0, 2.46, 0.0), (0.74, 0.74), (0.3, 0.3), sides=8)
-    H.frustum("head", "hat", (0, 2.46, 0.0), (0, 2.56, 0.0), (0.3, 0.3), (0.08, 0.08), sides=8)
+    H.frustum("head", "hat", (0, 2.22, 0.0), (0, 2.46, 0.0), (0.74, 0.74), (0.3, 0.3), sides=8)             # jade escuro
+    H.frustum("head", "hat_lt", (0, 2.46, 0.0), (0, 2.56, 0.0), (0.3, 0.3), (0.12, 0.12), sides=8)
+    H.frustum("head", "brass", (0, 2.54, 0.0), (0, 2.7, 0.0), (0.14, 0.14), (0.05, 0.05), sides=6)           # ponteira de latão: o acento no alto
 
 
 def torso():
@@ -56,37 +64,28 @@ def legs(s, side):
     H.frustum(f"foot.{side}", "paw", (x, 0.12, 0.04), (x, 0.09, 0.46), (0.26, 0.15), (0.22, 0.1), sides=4)
 
 
-def arm_left():
-    H.frustum("arm.L", "arm", (0.46, 1.9, 0), (0.8, 1.5, 0.03), (0.27, 0.3), (0.31, 0.32), sides=6)
-    H.frustum("arm.L", "arm", (0.8, 1.5, 0.03), (0.82, 1.36, 0.05), (0.31, 0.32), (0.28, 0.3), sides=6)
-    H.frustum("forearm.L", "arm_dk", (0.86, 1.4, 0.05), (0.74, 1.04, 0.1), (0.28, 0.28), (0.29, 0.29), sides=6)
-    H.frustum("forearm.L", "arm_dk", (0.74, 1.04, 0.1), (0.62, 0.74, 0.16), (0.3, 0.3), (0.2, 0.2), sides=6)     # punho
-    H.frustum("forearm.L", "flask", (0.54, 0.5, 0.24), (0.54, 0.74, 0.24), (0.12, 0.1), (0.22, 0.18), sides=8)    # cantil
-    H.frustum("forearm.L", "flask", (0.54, 0.74, 0.24), (0.54, 0.9, 0.24), (0.22, 0.18), (0.08, 0.08), sides=8)
-    H.frustum("forearm.L", "cap", (0.54, 0.9, 0.24), (0.54, 0.97, 0.24), (0.08, 0.08), (0.06, 0.06), sides=6)
-
-
-def arm_right():
-    H.frustum("arm.R", "arm", (-0.46, 1.9, 0), (-0.84, 1.58, 0.08), (0.27, 0.3), (0.31, 0.32), sides=6)
-    H.frustum("arm.R", "arm", (-0.84, 1.58, 0.08), (-0.9, 1.5, 0.12), (0.31, 0.32), (0.29, 0.3), sides=6)
-    H.frustum("forearm.R", "arm_dk", (-0.9, 1.6, 0.1), (-0.92, 1.4, 0.26), (0.28, 0.28), (0.3, 0.3), sides=6)
-    H.frustum("forearm.R", "arm_dk", (-0.92, 1.4, 0.26), (-0.92, 1.18, 0.27), (0.31, 0.3), (0.22, 0.2), sides=6)   # punho no fuzil
+def arms():
+    for s, side in ((1, "L"), (-1, "R")):
+        elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
+        H.frustum(f"arm.{side}", "arm", (s * 0.48, SH_Y + 0.02, 0), elbow, (0.27, 0.3), (0.27, 0.28), sides=6)
+        H.frustum(f"forearm.{side}", "arm_dk", elbow, elbow.lerp(wrist, 0.8), (0.27, 0.28), (0.25, 0.26), sides=6)
+        H.frustum(f"forearm.{side}", "arm_dk", elbow.lerp(wrist, 0.75), elbow.lerp(wrist, 1.15), (0.27, 0.28), (0.22, 0.23), sides=6)   # punho
+    H.frustum("pelvis", "flask", (0.66, 0.5, -0.3), (0.66, 0.74, -0.3), (0.12, 0.1), (0.22, 0.18), sides=8)    # cantil, agora no cinto
+    H.frustum("pelvis", "flask", (0.66, 0.74, -0.3), (0.66, 0.9, -0.3), (0.22, 0.18), (0.08, 0.08), sides=8)
 
 
 def rifle():
-    b = "forearm.R"
-    H.frustum(b, "wood", (GUN_X, 0.0, GUN_Z), (GUN_X, 0.8, GUN_Z), (0.13, 0.17), (0.09, 0.1), sides=4)       # coronha
-    H.frustum(b, "wood", (GUN_X, 0.8, GUN_Z), (GUN_X, 2.3, GUN_Z), (0.085, 0.1), (0.07, 0.07), sides=6)
-    H.frustum(b, "steel", (GUN_X, 1.0, GUN_Z), (GUN_X, 1.3, GUN_Z), (0.1, 0.11), (0.1, 0.11), sides=6)      # culatra
-    H.frustum(b, "wood_dk", (GUN_X, 2.3, GUN_Z), (GUN_X, 2.56, GUN_Z), (0.085, 0.085), (0.075, 0.075), sides=6)  # anel da baioneta
-    H.frustum(b, "blade", (GUN_X, 2.56, GUN_Z), (GUN_X, 3.3, GUN_Z), (0.055, 0.04), (0.012, 0.01), sides=4)
+    b = "forearm.L"
+    grip, ring = BUTT.lerp(TIP, 0.5), BUTT.lerp(TIP, 0.62)
+    H.frustum(b, "wood", BUTT, grip, (0.17, 0.22), (0.13, 0.15), sides=4)        # coronha larga atrás das mãos
+    H.frustum(b, "steel", grip, ring, (0.14, 0.14), (0.13, 0.13), sides=6)
+    H.frustum(b, "blade", ring, TIP, (0.22, 0.13), (0.09, 0.06), sides=4)         # baioneta 1,3x, clara
 
 
 def make():
     head()
     torso()
-    arm_left()
-    arm_right()
+    arms()
     for s, side in ((1, "L"), (-1, "R")):
         legs(s, side)
     rifle()
@@ -94,9 +93,10 @@ def make():
 
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
-           "head": ((0, NECK, 0), (0, TOP, 0)),
-           "arm.L": ((0.55, 1.88, 0), (0.86, 1.4, 0.05)), "forearm.L": ((0.86, 1.4, 0.05), (0.62, 0.78, 0.16)),
-           "arm.R": ((-0.55, 1.88, 0), (-0.9, 1.6, 0.1)), "forearm.R": ((-0.9, 1.6, 0.1), (-0.92, 1.2, 0.27))}
+           "head": ((0, NECK, 0), (0, TOP, 0))}
+    for s, side in ((1, "L"), (-1, "R")):
+        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), ELBOW[side])
+        out[f"forearm.{side}"] = (ELBOW[side], WRIST[side])
     for s, side in ((1, "L"), (-1, "R")):
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
@@ -104,4 +104,5 @@ def joints():
     return out
 
 
-H.build("n03G", "biped", PALETTE, make, joints())
+_W = Vector(WRIST["L"])
+H.build("n03G", "biped", PALETTE, make, joints(), hand=f"L:{TIP.x - _W.x:.2f},{TIP.z - _W.z:.2f},{TIP.y - _W.y:.2f}")

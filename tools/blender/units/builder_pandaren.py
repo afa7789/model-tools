@@ -11,9 +11,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "white": 0xF2F2F0, "sleeve": 0x484A4E, "nose": 0x1A1A1E, "pink": 0xD13A6E, "green": 0x14A06E,
+    "white": 0xF2F2F0, "sleeve": 0x484A4E, "nose": 0x302E36, "pink": 0xD13A6E, "green": 0x14A06E,
     "hat": 0xD2AE6B, "hat_dk": 0xB08A48, "tan": 0xE9BE96, "wood": 0x6B4A30, "iron": 0x3F3430,
     "brazier": 0x6A4A3A, "flame": 0xE0522A, "flame_hi": 0xFF9A3A, "rope": 0x4A3426,
+    "pole": 0x8A5A30, "bucket": 0xC08A4A, "hoop": 0x5A4030, "water": 0xF4EAC8,      # vara de ombro com dois baldes
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.68, 0.38, 0.12, 0.26
@@ -83,8 +84,20 @@ def mallet():
     H.box("forearm.R", "wood", (-1.02, 0.6, 0.12), (0.54, 0.08, 0.52))
 
 
+def yoke():
+    """Vara atravessada nos ombros, atrás do pescoço, com um balde pendurado em cada ponta (simétrica: lê dos dois lados)."""
+    y, z, x = 1.9, -0.16, 1.36
+    H.frustum("spine", "pole", (-x - 0.12, y, z), (x + 0.12, y, z), (0.1, 0.1), (0.1, 0.1), sides=6)
+    for s in (-1, 1):
+        H.frustum("spine", "hoop", (s * x, y - 0.42, z), (s * x, y + 0.02, z), (0.06, 0.06), (0.06, 0.06), sides=4)     # corda
+        H.frustum("spine", "bucket", (s * x, y - 0.9, z), (s * x, y - 0.42, z), (0.21, 0.21), (0.27, 0.27), sides=8)
+        H.frustum("spine", "hoop", (s * x, y - 0.72, z), (s * x, y - 0.62, z), (0.25, 0.25), (0.26, 0.26), sides=8)
+        H.frustum("spine", "water", (s * x, y - 0.42, z), (s * x, y - 0.38, z), (0.23, 0.23), (0.2, 0.2), sides=8)    # topo claro do balde
+
+
 def make():
     head()
+    yoke()
     torso()
     for s, side in ((1, "L"), (-1, "R")):
         leg(s, side)

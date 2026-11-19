@@ -15,7 +15,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): vara de madeira atravessada nos ombros (atrás do pescoço) com um balde de topo claro pendurado em cada ponta; chapéu cônico de palha mantido.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): tronco magenta (primário, mantido), mangas/pernas cinza-carvão (secundário), faixa verde na cintura (terciário); topo claro = chapéu de palha e topo creme dos baldes; acento saturado no alto = magenta do tronco e chama do braseiro; orelhas e manchas em carvão no lugar do preto.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel: idle/walk da família, braços soltos; malho na mão direita; a vara vai presa ao tronco.
+- Locomoção visível (pernas, rodas, asas): pernas curtas cinza com pés claros.

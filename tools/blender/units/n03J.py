@@ -5,19 +5,26 @@
 import pathlib
 import sys
 
+from mathutils import Vector
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
     "fur": 0xDDE1EC, "fur_dk": 0xC3C8D6, "patch": 0x3C4458, "ear": 0x4A5368, "navy": 0x4A5368, "navy_dk": 0x3A4256,
-    "maroon": 0x6B3026, "brass": 0xC9A03A, "pauld": 0xA07848, "rim": 0x6B6560, "glove": 0x4E453F, "glove_lt": 0x5E534B,
-    "boot": 0x2B2523, "sole": 0x1B1818, "pole": 0x8A8085, "pole_dk": 0x6A6065, "cream": 0xE7D2A0, "red": 0xB85C3E,
-    "black": 0x17161A, "nose": 0x2A2A30, "eye": 0xF2F2F2,
+    "maroon": 0x6E2A58, "maroon_lt": 0x8A3A70, "brass": 0xF2B62A, "pauld": 0xE0A83A, "rim": 0x6B6560, "glove": 0x4E453F, "glove_lt": 0x5E534B,
+    "boot": 0x2B2523, "sole": 0x2A2424, "pole": 0x9A7A52, "pole_dk": 0x5E4A3A, "paddle": 0xE9DDBE, "cream": 0xE7D2A0, "red": 0x8A3A70,
+    "nose": 0x34343C, "eye": 0xF2F2F2,
 }
 
 HIP, WAIST, NECK, TOP = 0.85, 1.4, 2.12, 2.72
 KNEE, ANKLE, LEG_X = 0.55, 0.17, 0.39
-POLE_X, POLE_Z = -0.93, 0.3
+SH_X, SH_Y = 0.68, 2.02
+# papel fwd (idle_fwd / walk_fwd): pá de mosto nas duas mãos, cabo atrás do quadril direito, cabeça em T clara 1,3x
+# inclinada à frente e para cima, passando do corpo pelo centro
+BUTT, TIP = Vector((-1.0, 1.05, -0.75)), Vector((0.0, 1.75, 1.4))
+ELBOW = {"L": (0.6, 1.52, 0.5), "R": (-1.0, 1.55, -0.32)}
+WRIST = {"L": tuple(BUTT.lerp(TIP, 0.64) + Vector((0.08, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.3) + Vector((-0.05, 0.03, 0)))}
 
 
 def head():
@@ -39,8 +46,8 @@ def torso():
     H.frustum("spine", "maroon", (0, 2.14, 0.4), (0, 1.5, 0.52), (0.28, 0.08), (0.5, 0.09), sides=4)    # avental
     H.frustum("pelvis", "maroon", (0, 1.5, 0.52), (0, 0.62, 0.42), (0.5, 0.09), (0.54, 0.08), sides=4)
     H.frustum("pelvis", "brass", (0, 1.0, 0.54), (0, 0.98, 0.44), (0.17, 0.01), (0.17, 0.01), sides=4)
-    for x in (-0.33, 0, 0.33):
-        H.frustum("pelvis", "brass", (x, 0.8, 0.45), (x, 0.8, 0.52), (0.11, 0.11), (0.1, 0.1), sides=8)
+    for x in (-0.34, 0, 0.34):         # três tachas octogonais douradas na barra do avental
+        H.frustum("pelvis", "brass", (x, 0.8, 0.45), (x, 0.8, 0.54), (0.15, 0.15), (0.13, 0.13), sides=8)
     H.frustum("spine", "brass", (0.03, 1.55, 0.6), (0.03, 1.78, 0.6), (0.08, 0.08), (0.13, 0.12), sides=6)   # cantil
     H.frustum("spine", "brass", (0.03, 1.78, 0.6), (0.03, 1.92, 0.6), (0.13, 0.12), (0.06, 0.06), sides=6)
     H.frustum("pelvis", "cream", (0, 1.1, 0), (0, 1.24, 0), (0.6, 0.58), (0.6, 0.58), sides=8)         # cinto
@@ -65,28 +72,21 @@ def pauldron(s, side):
     H.frustum(bone, "pauld", (s * 0.7, 2.06, 0), (s * 0.84, 1.96, 0), (0.29, 0.29), (0.2, 0.2), sides=8)
 
 
-def arm_left():
-    H.frustum("arm.L", "navy", (0.62, 2.04, 0), (0.8, 1.7, 0.02), (0.22, 0.25), (0.26, 0.27), sides=6)
-    H.frustum("arm.L", "navy", (0.8, 1.7, 0.02), (0.86, 1.5, 0.03), (0.26, 0.27), (0.22, 0.23), sides=6)
-    H.frustum("forearm.L", "navy_dk", (0.86, 1.52, 0.03), (0.86, 1.2, 0.05), (0.2, 0.22), (0.21, 0.23), sides=6)
-    H.frustum("forearm.L", "glove", (0.86, 1.3, 0.05), (0.86, 1.0, 0.07), (0.2, 0.22), (0.27, 0.27), sides=6)   # manopla
-    H.frustum("forearm.L", "glove_lt", (0.86, 1.0, 0.07), (0.86, 0.78, 0.1), (0.27, 0.27), (0.2, 0.2), sides=6)  # punho
-
-
-def arm_right():
-    H.frustum("arm.R", "navy", (-0.62, 2.04, 0), (-0.8, 1.78, 0.04), (0.22, 0.25), (0.26, 0.27), sides=6)
-    H.frustum("arm.R", "navy", (-0.8, 1.78, 0.04), (-0.84, 1.62, 0.1), (0.26, 0.27), (0.23, 0.24), sides=6)
-    H.frustum("forearm.R", "glove", (-0.86, 1.72, 0.14), (-0.92, 1.5, 0.3), (0.22, 0.23), (0.28, 0.28), sides=6)
-    H.frustum("forearm.R", "glove_lt", (-0.92, 1.52, 0.3), (-0.92, 1.26, 0.3), (0.28, 0.28), (0.22, 0.22), sides=6)
+def arms():
+    for s, side in ((1, "L"), (-1, "R")):
+        elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
+        H.frustum(f"arm.{side}", "navy", (s * 0.62, 2.04, 0), elbow, (0.24, 0.26), (0.23, 0.24), sides=6)
+        H.frustum(f"forearm.{side}", "navy_dk", elbow, elbow.lerp(wrist, 0.6), (0.22, 0.23), (0.21, 0.23), sides=6)
+        H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.5), elbow.lerp(wrist, 0.9), (0.22, 0.23), (0.28, 0.28), sides=6)   # manopla
+        H.frustum(f"forearm.{side}", "glove_lt", elbow.lerp(wrist, 0.9), elbow.lerp(wrist, 1.2), (0.28, 0.28), (0.2, 0.2), sides=6)
 
 
 def pole():
     b = "forearm.R"
-    H.frustum(b, "pole", (POLE_X, 0.0, POLE_Z), (POLE_X, 2.86, POLE_Z), (0.055, 0.055), (0.05, 0.05), sides=6)
-    H.frustum(b, "pole_dk", (POLE_X, 2.42, POLE_Z), (POLE_X, 2.66, POLE_Z), (0.1, 0.1), (0.1, 0.1), sides=6)   # luva do cabo
-    H.frustum(b, "pole_dk", (POLE_X, 2.78, POLE_Z), (POLE_X, 2.84, POLE_Z), (0.14, 0.14), (0.2, 0.2), sides=8)
-    H.frustum(b, "pole", (POLE_X, 2.82, POLE_Z), (POLE_X, 2.9, POLE_Z), (0.4, 0.4), (0.4, 0.4), sides=8)      # cabeça do pilão
-    H.frustum(b, "pole_dk", (POLE_X, 2.9, POLE_Z), (POLE_X, 2.97, POLE_Z), (0.4, 0.4), (0.34, 0.34), sides=8)
+    neck = BUTT.lerp(TIP, 0.9)
+    H.frustum(b, "pole", BUTT, neck, (0.12, 0.12), (0.12, 0.12), sides=6)
+    H.frustum(b, "pole_dk", BUTT.lerp(TIP, 0.76), neck, (0.16, 0.16), (0.17, 0.17), sides=6)       # luva do cabo
+    H.frustum(b, "paddle", neck, TIP + (TIP - neck) * 0.6, (0.62, 0.17), (0.72, 0.13), sides=4)       # travessa do T, clara e larga
 
 
 def make():
@@ -94,8 +94,7 @@ def make():
     torso()
     pauldron(1, "L")
     pauldron(-1, "R")
-    arm_left()
-    arm_right()
+    arms()
     for s, side in ((1, "L"), (-1, "R")):
         legs(s, side)
     pole()
@@ -103,9 +102,10 @@ def make():
 
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
-           "head": ((0, NECK, 0), (0, TOP, 0)),
-           "arm.L": ((0.68, 2.02, 0), (0.86, 1.52, 0.03)), "forearm.L": ((0.86, 1.52, 0.03), (0.86, 0.9, 0.08)),
-           "arm.R": ((-0.68, 2.02, 0), (-0.84, 1.66, 0.1)), "forearm.R": ((-0.84, 1.66, 0.1), (-0.92, 1.3, 0.3))}
+           "head": ((0, NECK, 0), (0, TOP, 0))}
+    for s, side in ((1, "L"), (-1, "R")):
+        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), ELBOW[side])
+        out[f"forearm.{side}"] = (ELBOW[side], WRIST[side])
     for s, side in ((1, "L"), (-1, "R")):
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
@@ -113,4 +113,5 @@ def joints():
     return out
 
 
-H.build("n03J", "biped", PALETTE, make, joints())
+_W = Vector(WRIST["R"])
+H.build("n03J", "biped", PALETTE, make, joints(), hand=f"R:{_W.x - TIP.x:.2f},{TIP.z - _W.z:.2f},{TIP.y - _W.y:.2f}")

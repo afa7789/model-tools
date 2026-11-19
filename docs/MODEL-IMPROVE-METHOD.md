@@ -157,6 +157,25 @@ VEREDITO: PASS se R1, R2, R3 e R5 passam e no máximo um dos outros falha; senã
 Para cada FAIL, uma correção concreta (qual peça engrossar, mover, clarear, trocar de cor). Sem pedidos de polimento.
 ```
 
+### Prompt do builder (o coordenador manda só os ids e as decisões do usuário; o resto é isto)
+
+1. Ler este documento inteiro (com Read, não `cat`), depois, por unidade: `briefs/<id>/BRIEF.md`, `briefs/<id>/TASK.md`,
+   `tools/blender/units/<id>.py` e o antes em `artifacts/model-sheets/hand/<id>/review-before.png`. Estilo de script já
+   aprovado: `units/hfoo.py` (fwd), `h03A.py` (shield), `u005.py` (caster), `n00L.py` (brute), `h03B.py` (rider),
+   `e00B.py` (sem papel). A linha do par confundível vale para as duas pontas: ler o brief da outra.
+2. Preencher "A preencher" do BRIEF antes de modelar; iterar pelas fases do TASK; cada iteração vira uma linha do
+   "Registro" do TASK.md: o que mudou; `off disc`; `attack_gate` por ataque; tris | veredito do revisor.
+3. Só o script da unidade muda (`H.build(..., hand=...)` se o grip errar). Nada de ferramenta compartilhada, nada na
+   worktree do jogo nem nos checkouts principais, nada de `unit_anim.tsv`/`models.tsv`, nada de instalar, commit ou
+   rodar o jogo. Um Blender por vez (comandos em sequência, nunca em background). Temporários no scratchpad.
+4. Revisor cego: um subagente NOVO por revisão (modelo `sonnet`), com o prompt acima e o Passo 2 tirado do BRIEF.
+   No máximo 4 revisões por unidade; se a 4a falhar, fica a melhor versão construída e o registro diz "não aprovada".
+5. A decisão do usuário vale sobre o brief gerado (ex.: chapéu do Brewmaster fica; cilindros de `n02T`/`o00F` ficam;
+   casco bordô de `n007` fica; Twins pequenos; lendária ganha peça de topo e acento, nunca altura).
+6. Retorno: uma linha por id, `<id> | iterações N | revisor PASS/FAIL (itens) | gate <ataque>: PASS/FAIL | off disc X |
+   tris T | ícone a refazer: sim/não | nota`. Ícone a refazer = a cor de topo ou a peça de identidade mudou a ponto de
+   o ícone atual não bater.
+
 ### Variante B (experimento: modelar rico e decimar)
 
 `H.build(..., decimate=<razão>)` colapsa cada peça com mais de 12 faces antes da junção. O script da variante fica em

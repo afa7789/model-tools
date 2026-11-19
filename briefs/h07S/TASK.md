@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | vela vermelha -> ocre-alaranjada com 4 ripas escuras atravessando a vela, vela quase na linha da quilha (lê dos dois lados); fumaça e bocas em carvão; off disc 0,04; attack_gate keyed_strafe PASS | PASS 8/8 (ressalvas: bico de cobre funde no disco vermelho; lanças de bambu ~1 px) |

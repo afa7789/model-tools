@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | capuz e gola ocre-mostarda no lugar do chapéu (orelhas sob o capuz), pote vinho-escuro com tampa clara, concha 1,5x mais grossa nivelada à frente com bojo de brasa, pose fwd, preto para carvão; off disc 0,09; throw PASS; 1228 tris | PASS 8/8 (R4, R7, R8 marginais; fogareiro sem brasa por cima, tampa com centro escuro) |

@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose brute (punhos à frente, galão verde 1,3x no punho direito à frente/centro), barril 1,4x com aros claros e tampa âmbar, mangueira grossa carvão, chapéu mantido em creme com faixa âmbar; off disc 0,03; chop+slice_horizontal PASS; 1544 tris | PASS 8/8 (R5 e R8 marginais; risco: barril e chapéu de valor parecido, galão pequeno em 3b) |

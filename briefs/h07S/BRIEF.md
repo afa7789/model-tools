@@ -15,7 +15,7 @@
   Veredito: manter: vela vermelha viva é a maior área vermelha da raça: ocre confirmado
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): vela de junco ocre-alaranjada com quatro ripas escuras, no topo, quase na linha da quilha (lê dos dois lados)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ocre-alaranjado (vela) / madeira castanha do barril / cobre; convés palha claro no topo; acento = vela ocre; fumaça e bocas em carvão, sem vermelho vivo
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem braços: barril-bule voador, bico de cobre à frente, chaminé atrás, lanças de bambu apontando à frente
+- Locomoção visível (pernas, rodas, asas): voa: casco suspenso com vela e cesto pendurado

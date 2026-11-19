@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose fwd (fuzil-pique em guarda baixa nas duas mãos, baioneta clara grossa à frente), chapéu jade escuro com aba creme e ponteira de latão, cantil no cinto; off disc 0,06; chop_2h PASS, stab_2h FAIL (swing 0,57 < 0,7; 2 ajustes de grip/pose sem efeito; o modelo antigo passava com 1,02); 952 tris | PASS 8/8 (riscos: chapéu lê jade médio, arma lê lâmina curta) |

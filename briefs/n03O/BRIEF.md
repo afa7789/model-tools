@@ -20,7 +20,7 @@
 | pandas de chapéu (`n03E`, `n03T`, `n03G`, `n03O`, `n03M`, builder) | seis discos laranja | `n03O` sem chapéu (decisão), `n03T` capuz ocre, `n03M` chapéu laqueado jade, `n03G` chapéu jade escuro; `n03E` e builder ficam de palha |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): barril grande nas costas (1,4x, aros claros, tampa âmbar acesa que passa da altura do ombro) ligado por mangueira grossa ao galão verde (1,3x) que o punho direito traz à frente do corpo. DECISÃO DO USUÁRIO (vale sobre a linha "tirar o chapéu" acima e sobre o "sem chapéu" do par): o chapéu FICA; ele é creme claro com faixa âmbar larga, diferente da palha ocre lisa de `n03E`/builder.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pelo ferrugem (primário), barril e barriletes de madeira clara (secundário), galão verde-esmeralda (terciário); topo claro = chapéu creme e aros do barril; acento saturado no alto = âmbar (faixa e ponta do chapéu, tampa do barril); mangueira e cinto em carvão.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): brute: ombros largos, punhos escuros pendendo à frente dos joelhos; o punho direito segura o galão à frente e perto do centro; tronco inclinado 16 graus pelo clipe.
+- Locomoção visível (pernas, rodas, asas): pernas curtas e grossas de panda, pés escuros.

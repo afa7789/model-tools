@@ -20,7 +20,7 @@
 | pandas de chapéu (`n03E`, `n03T`, `n03G`, `n03O`, `n03M`, builder) | seis discos laranja | `n03O` sem chapéu (decisão), `n03T` capuz ocre, `n03M` chapéu laqueado jade, `n03G` chapéu jade escuro; `n03E` e builder ficam de palha |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): cabeça do cajado em espiral dourada 1,5x (disco dourado saturado virado para cima), à frente do chapéu, perto do eixo do corpo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): túnica carvão-quente / capa-cachecol vinho larga nos ombros / dourado; chapéu de palha claro no topo com botão vinho; acento = espiral dourada; sem vermelho vivo, preto virou carvão
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão esquerda segura o cajado grosso inclinado à frente (cabo passa para trás do corpo); mão direita pende; tronco reto (caster)
+- Locomoção visível (pernas, rodas, asas): pernas largas de túnica com barra dourada e botas carvão

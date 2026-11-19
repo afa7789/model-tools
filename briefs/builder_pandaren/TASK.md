@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | vara atravessada nos ombros com dois baldes de topo claro (simétrica), orelhas/manchas de preto para carvão; chapéu de palha, tronco magenta e braços mantidos; off disc 0,03; tool_hammer PASS; 1200 tris | PASS 8/8 (ressalvas: perfil em escorço, malho lê como bloco escuro) |

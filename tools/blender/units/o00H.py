@@ -10,8 +10,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "black": 0x2A2A2E, "red": 0x9B2128, "tan": 0xB08A55, "tan_dk": 0x8E6B3E, "gold": 0xE3A92B,
-    "grey": 0x7C8084, "cream": 0xEFE4C0, "tyre": 0x35333A, "bore": 0x121214,
+    "black": 0x3C3D48, "red": 0x8A2038, "tan": 0xB08A55, "tan_dk": 0x8E6B3E, "gold": 0xEDB52E,
+    "grey": 0x8E9298, "cream": 0xEFE4C0, "tyre": 0x35333A, "bore": 0x2C282E, "steam": 0xE6E8E4, "steam_dk": 0xC8CCCC,
 }
 
 R = 0.5
@@ -45,6 +45,8 @@ def boiler():
     H.frustum("hull", "cream", (0, BY + 0.1, -0.9), (0, BY + 0.1, -0.97), (0.14, 0.14), (0.14, 0.14), sides=8)   # manômetro
     H.frustum("hull", "black", (0, 1.2, -0.51), (0, 1.58, -0.51), (0.1, 0.1), (0.085, 0.085), sides=8)         # chaminé
     H.frustum("hull", "gold", (0, 1.56, -0.51), (0, 1.66, -0.51), (0.14, 0.14), (0.15, 0.15), sides=8)
+    for y, z, size, tone in ((1.76, -0.56, 0.3, "steam"), (1.93, -0.72, 0.24, "steam_dk"), (2.04, -0.9, 0.18, "steam")):
+        H.box("hull", tone, (0, y, z), (size, size * 0.8, size))                                      # vapor claro em blocos
     H.frustum("hull", "gold", (0, 1.28, -0.22), (0, 1.4, -0.22), (0.03, 0.03), (0.03, 0.03), sides=6)       # válvula
     H.frustum("hull", "gold", (-0.11, 1.42, -0.22), (0.11, 1.42, -0.22), (0.025, 0.025), (0.025, 0.025), sides=6)
 
@@ -65,8 +67,8 @@ def tube():
     base = TUBE_PIVOT
     tip = add(base, TUBE_DIR, TUBE_LEN)
     H.frustum("head", "grey", base, tip, (0.25, 0.25), (0.26, 0.26), sides=8)
-    H.frustum("head", "gold", add(tip, TUBE_DIR, -0.04), add(tip, TUBE_DIR, 0.07), (0.31, 0.31), (0.33, 0.33), sides=8)
-    H.frustum("head", "bore", add(tip, TUBE_DIR, 0.05), add(tip, TUBE_DIR, 0.075), (0.2, 0.2), (0.2, 0.2), sides=8)
+    H.frustum("head", "gold", add(tip, TUBE_DIR, -0.08), add(tip, TUBE_DIR, 0.08), (0.37, 0.37), (0.4, 0.4), sides=8)      # aro de latão 1,2x
+    H.frustum("head", "bore", add(tip, TUBE_DIR, 0.06), add(tip, TUBE_DIR, 0.085), (0.22, 0.22), (0.22, 0.22), sides=8)
     H.frustum("head", "black", add(base, TUBE_DIR, 0.0), add(base, TUBE_DIR, 0.2), (0.3, 0.3), (0.27, 0.27), sides=8)   # colar
 
 

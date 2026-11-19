@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | manto azul-cobalto -> ameixa; leque de guerra creme 1,3x deitado à frente na mão esquerda (papel caster; 1a tentativa deu off disc 0,20 OVER, leque recuado e mais erguido -> 0,16); lentes ciano 1,3x; cachecol ciano; bule cobre; attack_gate cast_shoot PASS | PASS 7/8 (R7: cabeça retangular, tronco sem afinar) |

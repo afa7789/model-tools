@@ -10,17 +10,20 @@ from mathutils import Vector
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
-    "cream": 0xEEE4CC, "patch": 0x1C1B20, "ear": 0x1C1B20, "nose": 0x1C1B20, "whisker": 0xF4F4F0,
-    "hat": 0xA67F36, "hat_dk": 0x8A6A2C, "robe": 0x58585E, "robe_dk": 0x4A4A50, "red": 0xB32424,
-    "gold": 0xA67F36, "belt": 0x1A1A1E, "glove": 0x7C7E88, "boot": 0x1A1A1E, "sock": 0xF2F2F0,
-    "staff": 0xC02626, "disc": 0x4A4448, "disc_dk": 0x38333A,
+PALETTE = {     # cores lidas da prancha; vermelho vivo -> vinho, preto -> carvão, topo de palha claro
+    "cream": 0xEEE4CC, "patch": 0x33313A, "ear": 0x33313A, "nose": 0x33313A,
+    "hat": 0xDDB960, "hat_dk": 0xA88238, "robe": 0x5A565E, "robe_dk": 0x47434C, "wine": 0x8A1F3A, "wine_dk": 0x6A1830,
+    "gold": 0xB98C34, "belt": 0x33313A, "glove": 0x8A8C96, "boot": 0x33313A, "sock": 0xF2F2F0,
+    "staff": 0x7A2030, "spiral": 0xF2B824, "spiral_dk": 0xA86A14, "spiral_lt": 0xFFE27A,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 1.05, 0.55, 0.17, 0.29
 WAIST, NECK, TOP = 1.36, 2.0, 2.72
-HAND_Y = 1.3
-BOT, TIP = Vector((0.74, 0.0, -0.15)), Vector((0.74, 2.3, 0.8))
+# pose do papel caster: cajado inclinado à frente na mão esquerda, a cabeça dele (espiral dourada) à frente do chapéu,
+# perto do eixo do corpo; o cabo passa para trás do corpo e equilibra a caixa
+BOT, TIP = Vector((0.85, 0.35, -0.7)), Vector((0.25, 2.65, 1.0))
+SH_L, ELBOW_L = (0.6, 1.95, 0.0), (0.82, 1.6, -0.15)
+WRIST_L = tuple(BOT.lerp(TIP, 0.5))
 
 
 def head():
@@ -30,11 +33,10 @@ def head():
     H.box("head", "nose", (0, 2.24, 0.44), (0.1, 0.07, 0.05))
     for s in (-1, 1):
         H.box("head", "patch", (s * 0.13, 2.32, 0.27), (0.14, 0.11, 0.07))
-        H.frustum("head", "whisker", (s * 0.08, 2.14, 0.44), (s * 0.1, 1.62, 0.46), (0.03, 0.025), (0.015, 0.012), sides=4)
         H.frustum("head", "ear", (s * 0.34, 2.54, 0.0), (s * 0.4, 2.74, 0.0), (0.13, 0.1), (0.1, 0.08), sides=6)
     H.frustum("head", "hat_dk", (0, 2.36, 0.0), (0, 2.42, 0.0), (0.56, 0.6), (0.54, 0.58), sides=8)          # aba
     H.frustum("head", "hat", (0, 2.42, 0.0), (0, 2.62, 0.0), (0.54, 0.58), (0.26, 0.28), sides=8)
-    H.frustum("head", "ear", (0, 2.6, 0.0), (0, 2.72, 0.0), (0.08, 0.07), (0.05, 0.05), sides=6)
+    H.frustum("head", "wine", (0, 2.6, 0.0), (0, 2.74, 0.0), (0.14, 0.14), (0.08, 0.08), sides=6)          # botão vinho no topo
 
 
 def torso():
@@ -42,8 +44,8 @@ def torso():
     H.frustum("pelvis", "belt", (0, WAIST - 0.14, 0), (0, WAIST + 0.04, 0), (0.4, 0.34), (0.39, 0.33), sides=8)
     H.box("pelvis", "gold", (0, WAIST - 0.05, 0.34), (0.16, 0.14, 0.04))
     H.frustum("spine", "robe", (0, WAIST, 0), (0, 1.85, 0), (0.4, 0.36), (0.46, 0.38), sides=8)
-    H.frustum("spine", "red", (0, 1.8, 0), (0, 2.0, 0), (0.62, 0.44), (0.5, 0.38), sides=8)           # capa vermelha
-    H.frustum("spine", "red", (0, 2.0, 0), (0, 2.14, 0), (0.5, 0.38), (0.3, 0.28), sides=8)
+    H.frustum("spine", "wine", (0, 1.74, 0), (0, 2.0, 0), (0.74, 0.56), (0.56, 0.44), sides=8)        # cachecol/capa vinho, larga: aparece em volta do chapéu
+    H.frustum("spine", "wine_dk", (0, 2.0, 0), (0, 2.14, 0), (0.56, 0.44), (0.3, 0.28), sides=8)
     H.frustum("spine", "belt", (0, 2.0, 0.2), (0, 1.8, 0.3), (0.08, 0.02), (0.16, 0.02), sides=4)      # peito escuro
 
 
@@ -58,10 +60,11 @@ def legs(s, side):
 
 
 def arm_left():
-    H.frustum("arm.L", "robe", (0.5, 1.92, 0), (0.68, 1.42, 0.04), (0.24, 0.26), (0.26, 0.27), sides=6)
-    H.frustum("arm.L", "gold", (0.7, 1.46, 0.04), (0.72, 1.3, 0.08), (0.27, 0.27), (0.27, 0.27), sides=6)
-    H.frustum("forearm.L", "robe", (0.72, 1.4, 0.06), (0.72, 1.22, 0.2), (0.25, 0.26), (0.22, 0.22), sides=6)
-    H.frustum("forearm.L", "glove", (0.72, 1.3, 0.16), (0.74, 1.18, 0.36), (0.2, 0.2), (0.24, 0.24), sides=6)   # punho no cabo
+    elbow, wrist = Vector(ELBOW_L), Vector(WRIST_L)
+    H.frustum("arm.L", "robe", (0.5, 1.92, 0), elbow, (0.24, 0.26), (0.25, 0.26), sides=6)
+    H.frustum("forearm.L", "robe", elbow, elbow.lerp(wrist, 0.6), (0.25, 0.26), (0.23, 0.23), sides=6)
+    H.frustum("forearm.L", "gold", elbow.lerp(wrist, 0.5), elbow.lerp(wrist, 0.72), (0.26, 0.26), (0.26, 0.26), sides=6)
+    H.frustum("forearm.L", "glove", elbow.lerp(wrist, 0.7), elbow.lerp(wrist, 1.25), (0.2, 0.2), (0.23, 0.23), sides=6)   # punho no cabo
 
 
 def arm_right():
@@ -74,11 +77,14 @@ def arm_right():
 
 def staff():
     b = "forearm.L"
-    H.frustum(b, "staff", BOT, TIP, (0.065, 0.065), (0.065, 0.065), sides=6)
-    d = (TIP - BOT).normalized() * 0.09
-    H.frustum(b, "disc", TIP - d, TIP + d, (0.3, 0.3), (0.3, 0.3), sides=8)
-    H.frustum(b, "disc_dk", TIP + d, TIP + d * 1.7, (0.2, 0.2), (0.12, 0.12), sides=8)
-    H.frustum(b, "staff", TIP + d * 1.7, TIP + d * 2.4, (0.07, 0.07), (0.05, 0.05), sides=6)
+    H.frustum(b, "staff", BOT, TIP, (0.13, 0.13), (0.13, 0.13), sides=6)       # cabo grosso (0,26 m): 3 pixels de jogo
+    d = (TIP - BOT).normalized()
+    # cabeça: espiral dourada 1,5x (disco de 0,46 m de raio virado para cima e para a frente, voltas em relevo)
+    H.frustum(b, "spiral_dk", TIP - d * 0.1, TIP + d * 0.06, (0.46, 0.46), (0.46, 0.46), sides=10)
+    H.frustum(b, "spiral", TIP + d * 0.06, TIP + d * 0.16, (0.46, 0.46), (0.38, 0.38), sides=10)
+    H.frustum(b, "spiral_dk", TIP + d * 0.16, TIP + d * 0.2, (0.3, 0.3), (0.3, 0.3), sides=10)
+    H.frustum(b, "spiral", TIP + d * 0.2, TIP + d * 0.28, (0.24, 0.24), (0.18, 0.18), sides=10)
+    H.frustum(b, "spiral_lt", TIP + d * 0.28, TIP + d * 0.36, (0.12, 0.12), (0.07, 0.07), sides=6)
 
 
 def make():
@@ -94,7 +100,7 @@ def make():
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0)),
-           "arm.L": ((0.6, 1.95, 0), (0.7, 1.42, 0.04)), "forearm.L": ((0.7, 1.42, 0.04), (0.74, 0.98, 0.34)),
+           "arm.L": (SH_L, ELBOW_L), "forearm.L": (ELBOW_L, WRIST_L),
            "arm.R": ((-0.6, 1.95, 0), (-0.74, 1.3, 0)), "forearm.R": ((-0.74, 1.3, 0), (-0.82, 0.74, 0.07))}
     for s, side in ((1, "L"), (-1, "R")):
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
