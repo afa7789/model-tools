@@ -520,8 +520,8 @@ def den(p, size, mouth_w, mouth_h):
     cyl("cap_brim", p["moss_lt"], (-0.25, 0, top - 0.12), r1 * 1.08, 0.24, sides=8, bevel=0.0)
     cone = [(-0.25, 0, top + 0.05), (-0.25, -r1 * 0.55, top + 0.8), (-0.2, -r1 * 1.3, top + 0.75), (-0.15, -r1 * 1.75, top + 0.15)]
     radii = (r1 * 0.98, r1 * 0.6, r1 * 0.34, 0.12)
-    for i in range(3):
-        root("nightcap", p["moss" if i != 1 else "moss_dk"], cone[i], cone[i + 1], radii[i], radii[i + 1], sides=7)
+    # Uma peça só dobrada (kit.sweep): junta em meia-esquadria, sem o disco da ponta de cada gomo à mostra.
+    kit.sweep("nightcap", [p["moss"], p["moss_dk"], p["moss"]], cone, radii, sides=7)
     glow_bulb(p, (cone[3][0], cone[3][1] - 0.05, cone[3][2] + 0.1), r=0.3)
     # Cobertor de musgo nas costas.
     for i in range(5):

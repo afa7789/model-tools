@@ -161,6 +161,50 @@ def merlons(material, a, b, z, count, size, along_x):
         box("merlon", material, pos, dims, bevel=0.02)
 
 
+def _mitre_rings(points, radii, sides):
+    """One ring of `sides` points per path point: a circle square to the path at the two ends and, at every
+    bend, the previous ring slid along its segment onto the plane that halves the bend (a mitre joint)."""
+    pts = [Vector(q) for q in points]
+    dirs = [(b - a).normalized() for a, b in itertools.pairwise(pts)]
+    frame = dirs[0].to_track_quat("Z", "Y").to_matrix()
+    rings = [[pts[0] + frame @ Vector((math.cos(k * math.tau / sides), math.sin(k * math.tau / sides), 0.0)) * radii[0] for k in range(sides)]]
+    for i, d in enumerate(dirs):
+        end = pts[i + 1]
+        plane = (d + dirs[i + 1]).normalized() if i + 1 < len(dirs) else d
+        grow = radii[i + 1] / radii[i]
+        ring_ = []
+        for v in rings[-1]:
+            hit = v + d * ((end - v).dot(plane) / d.dot(plane))  # along the segment, onto the joint plane
+            ring_.append(end + (hit - end) * grow)
+        rings.append(ring_)
+    return rings
+
+
+def sweep(name, materials, points, radii, sides=6, bevel=0.0):
+    """Bent, tapering solid through `points` (nightcap, arm, lip): the round sections meet on mitre joints, so a
+    knee shows neither a gap nor the flat end of a segment. materials = one material, or one per segment; each
+    run of segments of one colour is its own closed solid (the game draws one mesh per colour)."""
+    n = len(points) - 1
+    mats = list(materials) if isinstance(materials, (list, tuple)) else [materials] * n
+    rings = _mitre_rings(points, [max(r, 1e-3) for r in radii], sides)
+    obs, start = [], 0
+    for i in range(1, n + 1):
+        if i < n and mats[i] == mats[start]:
+            continue
+        bm = bmesh.new()
+        loops = [[bm.verts.new(v) for v in ring_] for ring_ in rings[start : i + 1]]
+        bm.faces.new(reversed(loops[0]))
+        bm.faces.new(loops[-1])
+        for lo, hi in itertools.pairwise(loops):
+            for k in range(sides):
+                j = (k + 1) % sides
+                bm.faces.new((lo[k], lo[j], hi[j], hi[k]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        obs.append(_finish(bm, name, mats[start], bevel))
+        start = i
+    return obs
+
+
 def ring(name, material, center, radius, height, thick=0.04, sides=12):
     """Cinta em volta de um tanque/chaminé."""
     return cyl(name, material, center, radius + thick, height, sides=sides, bevel=0.0)
@@ -645,8 +689,23 @@ def reset():
     _part_count.clear()
 
 
+def close_solid(mesh):
+    """Every kit piece leaves as a closed solid facing out: the game culls back faces, so an open rim (a dome
+    without its underside) or an inward face shows the background through the piece. Holes are capped flat."""
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    rim = [e for e in bm.edges if e.is_boundary]
+    if rim:
+        bmesh.ops.holes_fill(bm, edges=rim, sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    return len(rim)
+
+
 def bake():
-    """Aplica modificadores, sombreia chapado e junta por material (um mesh por cor = poucas draw calls)."""
+    """Aplica modificadores, fecha cada peça (close_solid), sombreia chapado e junta por material (um mesh por
+    cor = poucas draw calls)."""
     obs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     bpy.ops.object.select_all(action="DESELECT")
     for o in obs:
@@ -655,6 +714,7 @@ def bake():
     bpy.ops.object.convert(target="MESH")
     by_mat = {}
     for o in obs:
+        close_solid(o.data)
         for p in o.data.polygons:
             p.use_smooth = False
         by_mat.setdefault((o.get("part", ""), o.data.materials[0].name), []).append(o)

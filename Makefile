@@ -3,7 +3,7 @@
 PY ?= python3.14
 CF_GAME ?=
 
-.PHONY: build run clean lint test link install
+.PHONY: build run clean lint test link install building-holes-check
 
 link:
 	CF_GAME=$(CF_GAME) scripts/link_game.sh
@@ -20,6 +20,11 @@ test:
 
 lint:
 	uvx ruff check --select C901 --config 'lint.mccabe.max-complexity = 10' --extend-exclude tools/blender/vendor tools tests
+
+# every building GLB the game ships is made of closed, outward-facing solids (the game culls back faces):
+# no open rim, inverted piece or single-sided sheet (tools/blender/building_holes.py; --report writes the table)
+building-holes-check:
+	$(PY) tools/blender/building_holes.py $(if $(CF_GAME),$(CF_GAME),game)/assets/buildings --check
 
 # copy the hand GLBs (+ palettes) and output GLBs the game still points at into $(CF_GAME)/assets/units/<id>/
 install:
