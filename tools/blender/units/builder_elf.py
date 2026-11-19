@@ -1,11 +1,15 @@
 """Elf Hooded Ranger Builder (builder_elf): medido em artifacts/model-sheets/refs/builder_elf/sheet.jpg.
 
     blender -b --factory-startup -P tools/blender/units/builder_elf.py -- <out.glb>
+
+Agrimensor esguio: casaco longo acinturado, oculos de latao na testa, cajado de agrimensor com tripe na mao esquerda,
+prancheta na direita, tubo de plantas nas costas. Golpeia com a ponta de baixo do cajado (o tripe).
 """
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
@@ -15,10 +19,10 @@ PALETTE = {
     "book": 0x6A4A28, "lens": 0xD8FFF4, "eye": 0xBFF5E8, "strap": 0x5A3E1C, "lamp": 0xFF9A1E, "thigh": 0x2C6A68, "ear": 0xF6E2C4,
 }
 
-HIP, KNEE, ANKLE, LEG_X = 1.12, 0.62, 0.14, 0.17
+HIP, KNEE, ANKLE, LEG_X = 1.12, 0.62, 0.14, 0.16
 WAIST, NECK, TOP = 1.66, 2.26, 2.72
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.40, 2.14, 0.5, 1.62, 1.25
-STAFF_X, STAFF_Z = 0.54, 0.3
+SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.36, 2.14, 0.47, 1.62, 1.25
+STAFF_X, STAFF_Z = 0.6, 0.3
 
 
 def hem(p):
@@ -37,39 +41,48 @@ def head():
         H.frustum("head", "brass", (s * 0.11, 2.59, 0.04), (s * 0.11, 2.6, 0.28), (0.115, 0.115), (0.125, 0.125), sides=6)
         H.frustum("head", "lens", (s * 0.11, 2.6, 0.28), (s * 0.11, 2.6, 0.3), (0.105, 0.105), (0.105, 0.105), sides=6)
         H.box("head", "eye", (s * 0.075, 2.5, 0.17), (0.07, 0.03, 0.03))
-    H.frustum("head", "coat", (0, 2.2, 0), (0, 2.34, 0), (0.22, 0.2), (0.3, 0.24), sides=8)           # gola alta
-    H.frustum("head", "coat", (0, 2.34, -0.02), (0, 2.44, -0.1), (0.3, 0.1), (0.25, 0.08), sides=4)
+    H.frustum("head", "coat", (0, 2.2, 0), (0, 2.34, 0), (0.2, 0.18), (0.27, 0.22), sides=8)           # gola alta
+    H.frustum("head", "coat", (0, 2.34, -0.02), (0, 2.44, -0.1), (0.27, 0.1), (0.22, 0.08), sides=4)
 
 
 def torso():
-    H.frustum("spine", "coat", (0, WAIST - 0.04, 0), (0, SH_Y + 0.02, 0), (0.3, 0.23), (0.43, 0.27), sides=8)
-    H.frustum("spine", "coat", (0, SH_Y - 0.06, 0), (0, NECK + 0.04, 0), (0.43, 0.27), (0.16, 0.15), sides=8)
-    H.frustum("spine", "sash", (0, 1.72, 0.24), (0, 2.12, 0.25), (0.22, 0.05), (0.28, 0.05), sides=4)       # peitilho creme
-    H.box("spine", "teal", (0, 2.18, 0.24), (0.12, 0.14, 0.05))
+    H.frustum("spine", "coat", (0, WAIST - 0.04, 0), (0, SH_Y + 0.02, 0), (0.25, 0.2), (0.36, 0.24), sides=8)
+    H.frustum("spine", "coat", (0, SH_Y - 0.06, 0), (0, NECK + 0.04, 0), (0.36, 0.24), (0.15, 0.14), sides=8)
+    H.frustum("spine", "sash", (0, 1.72, 0.2), (0, 2.12, 0.22), (0.19, 0.05), (0.25, 0.05), sides=4)       # peitilho creme
+    H.frustum("spine", "teal", (0, 2.1, 0.22), (0, 2.26, 0.2), (0.07, 0.03), (0.05, 0.03), sides=4)
     for s in (-1, 1):
-        H.box("spine", "teal", (s * 0.15, 1.95, 0.27), (0.08, 0.62, 0.05))
-    H.frustum("pelvis", "sash", (0, WAIST - 0.12, 0), (0, WAIST + 0.1, 0), (0.35, 0.28), (0.34, 0.27), sides=8)
-    skirt = H.frustum("pelvis", "coat", (0, 0.68, 0), (0, WAIST - 0.1, 0), (0.5, 0.38), (0.36, 0.27), sides=8)
+        H.frustum("spine", "teal", (s * 0.11, 1.64, 0.23), (s * 0.16, 2.26, 0.24), (0.04, 0.03), (0.045, 0.03), sides=4)   # correias
+    H.frustum("pelvis", "sash", (0, WAIST - 0.12, 0), (0, WAIST + 0.1, 0), (0.3, 0.25), (0.28, 0.23), sides=8)
+    H.frustum("pelvis", "brass", (0, WAIST - 0.08, 0.24), (0, WAIST + 0.06, 0.24), (0.07, 0.03), (0.07, 0.03), sides=4)   # fivela
+    skirt = H.frustum("pelvis", "coat", (0, 0.68, 0), (0, WAIST - 0.1, 0), (0.46, 0.36), (0.3, 0.24), sides=8)
     H.soft(skirt, hem)
-    H.frustum("pelvis", "teal", (0, 0.68, 0.0), (0, 0.8, 0.0), (0.51, 0.39), (0.49, 0.37), sides=8)
-    H.frustum("pelvis", "teal", (0, 0.9, 0), (0, 1.2, 0), (0.28, 0.22), (0.3, 0.23), sides=8)
+    H.soft(H.frustum("pelvis", "teal", (0, 0.68, 0.0), (0, 0.8, 0.0), (0.47, 0.37), (0.45, 0.35), sides=8), hem)
+    H.soft(H.frustum("pelvis", "coat_dk", (0, 0.7, 0.33), (0, 1.5, 0.22), (0.1, 0.05), (0.05, 0.04), sides=4), hem)   # abertura do casaco
+    H.frustum("pelvis", "teal", (0, 0.9, 0), (0, 1.2, 0), (0.26, 0.2), (0.28, 0.21), sides=8)
 
 
 def leg(s, side):
     kx = s * LEG_X
-    H.frustum(f"thigh.{side}", "thigh", (kx, KNEE - 0.02, 0), (kx, HIP + 0.04, 0), (0.11, 0.12), (0.15, 0.16), sides=6)
-    H.frustum(f"shin.{side}", "boot", (kx, ANKLE, 0), (kx, KNEE + 0.04, 0), (0.13, 0.15), (0.19, 0.2), sides=6)
-    H.frustum(f"shin.{side}", "boot_dk", (kx, 0.34, 0), (kx, 0.4, 0), (0.17, 0.18), (0.17, 0.18), sides=6)
-    H.frustum(f"foot.{side}", "boot", (kx, 0.03, -0.05), (kx, ANKLE + 0.04, -0.05), (0.14, 0.15), (0.13, 0.14), sides=6)
-    H.frustum(f"foot.{side}", "boot", (kx, 0.08, 0.0), (kx, 0.07, 0.42), (0.14, 0.1), (0.12, 0.07), sides=4)
+    P.limb(f"thigh.{side}", "thigh", (kx, HIP + 0.04, 0), (kx, KNEE, 0.02), (0.14, 0.15), (0.11, 0.12))
+    P.limb(f"shin.{side}", "boot", (kx, KNEE + 0.06, 0.02), (kx, ANKLE, 0), (0.15, 0.16), (0.115, 0.125), at=0.3)   # cano alto
+    P.cap(f"shin.{side}", "boot_dk", (kx, KNEE + 0.02, 0.05), 0.12)
+    H.frustum(f"shin.{side}", "boot_dk", (kx, 0.32, 0.005), (kx, 0.4, 0.008), (0.14, 0.15), (0.145, 0.155), sides=6)    # fivela do cano
+    P.boot(f"foot.{side}", "boot", "boot_dk", kx, ANKLE, w=0.14, length=0.42)
 
 
 def arm(s, side):
-    H.frustum(f"arm.{side}", "coat", (s * (SH_X + 0.03), SH_Y + 0.02, 0), (s * EL_X, EL_Y, 0.04), (0.17, 0.17), (0.13, 0.13), sides=6)
-    wx, wz = s * (EL_X if s < 0 else STAFF_X - 0.04), (0.1 if s < 0 else STAFF_Z - 0.04)
-    H.frustum(f"forearm.{side}", "coat", (s * EL_X, EL_Y + 0.03, 0.04), (wx, WR_Y + 0.12, wz * 0.8), (0.14, 0.14), (0.13, 0.13), sides=6)
-    H.frustum(f"forearm.{side}", "teal", (wx, WR_Y + 0.14, wz * 0.8), (wx, WR_Y, wz), (0.13, 0.13), (0.14, 0.14), sides=6)
-    H.frustum(f"forearm.{side}", "skin", (wx, WR_Y + 0.02, wz), (wx, WR_Y - 0.18, wz + 0.02), (0.13, 0.13), (0.1, 0.1), sides=6)
+    """Braco fino de agrimensor: o esquerdo dobra a frente ate o cajado (punho fechado nele), o direito pende com a
+    prancheta."""
+    elbow = (s * EL_X, EL_Y, 0.04)
+    wrist = (STAFF_X - 0.02, WR_Y + 0.1, STAFF_Z - 0.1) if s > 0 else (s * EL_X, WR_Y + 0.06, 0.1)
+    P.limb(f"arm.{side}", "coat", (s * (SH_X + 0.02), SH_Y + 0.02, 0), elbow, (0.125, 0.135), (0.1, 0.105))
+    cuff = tuple(elbow[i] + (wrist[i] - elbow[i]) * 0.55 for i in range(3))
+    P.limb(f"forearm.{side}", "coat", elbow, cuff, (0.105, 0.11), (0.095, 0.1))
+    H.frustum(f"forearm.{side}", "teal", cuff, wrist, (0.11, 0.115), (0.1, 0.105), sides=6)                # punho de couro
+    if s > 0:
+        P.fist(f"forearm.{side}", "skin", (STAFF_X, WR_Y + 0.02, STAFF_Z), (0, 1, 0), 0.105, knuckles=(0, 0, 1))
+    else:
+        P.mitten(f"forearm.{side}", "skin", wrist, (wrist[0], WR_Y - 0.2, wrist[2] + 0.03), 0.095, thumb=(0, 0, 1))
 
 
 def staff():
@@ -81,17 +94,18 @@ def staff():
     H.frustum("forearm.L", "brass", (x, 2.58, z - 0.12), (x, 2.58, z + 0.4), (0.09, 0.09), (0.11, 0.11), sides=6)    # luneta
     H.frustum("forearm.L", "lamp", (x, 2.58, z + 0.4), (x, 2.58, z + 0.45), (0.1, 0.1), (0.1, 0.1), sides=6)
     H.frustum("forearm.L", "lamp", (x, 2.4, z), (x, 2.5, z), (0.14, 0.14), (0.14, 0.14), sides=6)                # anel ambar
+    H.frustum("forearm.L", "brass", (x, 0.5, z), (x, 0.62, z), (0.11, 0.11), (0.1, 0.1), sides=6)                # cubo do tripe
     for dx, dz in ((0, 0.34), (0.3, -0.22), (-0.3, -0.22)):       # tripé
         H.frustum("forearm.L", "wood", (x, 0.58, z), (x + dx, 0.0, z + dz), (0.075, 0.075), (0.065, 0.065), sides=4)
 
 
 def carry():
-    H.box("forearm.R", "book", (-0.6, 1.2, 0.14), (0.12, 0.54, 0.46))
-    H.box("forearm.R", "paper", (-0.63, 1.2, 0.14), (0.1, 0.48, 0.4))
-    H.frustum("forearm.R", "paper", (-0.42, 1.55, -0.12), (-0.42, 1.55, 0.34), (0.08, 0.08), (0.08, 0.08), sides=8)   # pergaminhos
+    H.frustum("forearm.R", "book", (-0.59, 0.93, 0.14), (-0.59, 1.47, 0.14), (0.06, 0.23), (0.06, 0.21), sides=4)       # prancheta
+    H.frustum("forearm.R", "paper", (-0.63, 0.97, 0.14), (-0.63, 1.43, 0.14), (0.04, 0.2), (0.04, 0.18), sides=4)
+    H.frustum("forearm.R", "paper", (-0.4, 1.55, -0.12), (-0.4, 1.55, 0.34), (0.08, 0.08), (0.07, 0.07), sides=8)   # pergaminhos
     # tubo de plantas grande nas costas, na diagonal, passando do ombro: diz onde sao as costas (a frente e o peitilho)
-    H.frustum("spine", "book", (0.3, 1.36, -0.34), (-0.22, 2.3, -0.4), (0.12, 0.12), (0.12, 0.12), sides=6)
-    H.frustum("spine", "strap", (-0.2, 2.26, -0.4), (-0.25, 2.36, -0.41), (0.135, 0.135), (0.135, 0.135), sides=6)
+    H.frustum("spine", "book", (0.3, 1.36, -0.31), (-0.22, 2.3, -0.37), (0.12, 0.12), (0.11, 0.11), sides=6)
+    H.frustum("spine", "strap", (-0.2, 2.26, -0.37), (-0.25, 2.36, -0.38), (0.125, 0.125), (0.12, 0.12), sides=6)
 
 
 def make():
@@ -116,4 +130,8 @@ def joints():
     return out
 
 
-H.build("builder_elf", "biped", PALETTE, make, joints())
+# o cajado golpeia com a ponta de BAIXO (o tripe), abaixo da mao esquerda: fora, frente, cima, em metros. A medida da
+# malha tomava o topo (a luneta) e o tripe ia para tras: o portao mede a ponta mais longe do cotovelo, que e o tripe.
+# E o eixo do proprio cajado (reto para baixo): medido quadro a quadro, e a palavra que deixa a parte de cima do cajado
+# longe da cabeca nos quadros de contato dos dois golpes (com +-0,05 para fora ela encosta na cabeca num deles).
+H.build("builder_elf", "biped", PALETTE, make, joints(), hand="L:0,0,-1.25")
