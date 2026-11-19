@@ -12,8 +12,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "iron": 0x5A5D61, "iron_dk": 0x3E4044, "barrel": 0x74787C, "barrel_dk": 0x4C4F53, "gold": 0xB9954F,
-    "bore": 0x2C2D31, "red": 0xE23A1C, "wood": 0x6E4A2E,
+    "iron": 0x73777D, "iron_dk": 0x565A60, "barrel": 0x959BA2, "barrel_dk": 0x6C7077, "gold": 0xB9954F,
+    "bore": 0x55585E, "sole": 0x2A2B2F, "jerkin": 0x8A4E30, "jerkin_dk": 0x6A3A24, "red": 0xE23A1C, "wood": 0x6E4A2E,
     "skin": 0xC9937A, "beard": 0x7A4E2C, "apron": 0xC4A06A, "brown": 0x5C3D28, "boot": 0x40281A, "steel": 0x8A8E93,
     "plate": 0x757A80, "white": 0xDEDCD2,
     "khaki": 0x6F7560, "khaki_dk": 0x565A4C, "helmet_lt": 0xB9BEC8,      # o cáqui e o aço claro da raça (hfoo)
@@ -82,7 +82,7 @@ def boots_legs(cx, cz, leg, gap):
     """Pernas curtas de anão: bota com sola, biqueira em cunha e cano, canela, joelho marcado, coxa mais grossa."""
     for s in (-1, 1):
         x = cx + s * gap
-        H.frustum("hull", "bore", (x, 0.045, cz - 0.14), (x, 0.045, cz + 0.36), (0.17, 0.03), (0.14, 0.03), sides=4)      # sola
+        H.frustum("hull", "sole", (x, 0.045, cz - 0.14), (x, 0.045, cz + 0.36), (0.17, 0.03), (0.14, 0.03), sides=4)      # sola
         H.frustum("hull", "boot", (x, 0.12, cz - 0.1), (x, 0.09, cz + 0.34), (0.16, 0.09), (0.12, 0.05), sides=5)      # biqueira
         tower("boot", x, cz, [(0.05, 0.16, 0.17), (0.2, 0.145, 0.15), (0.3, 0.165, 0.17)])
         tower(leg, x, cz + 0.01, [(0.27, 0.14, 0.14), (0.4, 0.15, 0.155)])
@@ -135,32 +135,40 @@ def big_dwarf(cx, cz):
     brodie(cx, cz, 1.44, 0.21)
 
 
+def kettle(cx, cz, y, r):
+    """Chapéu de ferro escuro de copa chata com faixa dourada: outro capacete, para o segundo tripulante não se
+    confundir com o primeiro."""
+    tower("iron_dk", cx, cz, [(y - 0.02, r * 1.45, r * 1.45), (y + 0.02, r * 1.2, r * 1.2)], 8)
+    tower("gold", cx, cz, [(y + 0.02, r * 1.04, r * 1.04), (y + 0.08, r, r)], 8)
+    tower("iron", cx, cz, [(y + 0.08, r, r), (y + 0.2, r * 0.8, r * 0.8), (y + 0.23, r * 0.5, r * 0.5)], 8)
+
+
 def small_dwarf(cx, cz):
-    """O de capacete, armadura e martelo (1,3 m): couraça que afina, ombreiras, braços com cotovelo, mão direita
-    fechada no cabo do martelo."""
+    """O segundo tripulante, afastado do primeiro e diferente dele: gibão de couro ferrugem (sem as ombreiras gordas),
+    barba branca, chapéu de ferro escuro com faixa dourada, martelo em pé na mão direita."""
     boots_legs(cx, cz, "khaki_dk", 0.13)
-    tower("plate", cx, cz, [(0.6, 0.29, 0.22), (0.86, 0.38, 0.26), (1.08, 0.33, 0.22)])
-    tower("brown", cx, cz, [(0.62, 0.3, 0.23), (0.7, 0.325, 0.24)])                                   # cinto
-    H.frustum("hull", "gold", (cx, 0.62, cz + 0.235), (cx, 0.7, cz + 0.24), (0.06, 0.02), (0.06, 0.02), sides=4)
+    tower("jerkin", cx, cz, [(0.6, 0.27, 0.21), (0.9, 0.36, 0.25), (1.06, 0.3, 0.21)])                # ombro > cintura
+    tower("jerkin_dk", cx, cz, [(1.04, 0.31, 0.215), (1.12, 0.17, 0.15)])                             # ombros em rampa
+    tower("brown", cx, cz, [(0.62, 0.28, 0.22), (0.7, 0.305, 0.23)])                                   # cinto
+    H.frustum("hull", "gold", (cx, 0.62, cz + 0.225), (cx, 0.7, cz + 0.23), (0.06, 0.02), (0.06, 0.02), sides=4)
     for s in (-1, 1):
-        x = cx + s * 0.4
-        tower("steel", x, cz, [(1.1, 0.1, 0.12), (1.04, 0.18, 0.18), (0.96, 0.17, 0.17)])              # ombreira
-        tower("plate", x, cz, [(0.98, 0.15, 0.15), (0.84, 0.125, 0.125)])
-        tower("khaki_dk", x, cz + 0.03, [(0.87, 0.135, 0.135), (0.8, 0.125, 0.125)])                   # cotovelo
-        tower("skin", x, cz + 0.05, [(0.82, 0.115, 0.115), (0.7, 0.1, 0.1)])
-        tower("skin", x, cz + 0.07, [(0.72, 0.1, 0.11), (0.64, 0.13, 0.13), (0.58, 0.1, 0.11)])        # punho fechado
-    hx = cx - 0.4
+        x = cx + s * 0.38
+        tower("jerkin_dk", x, cz, [(1.06, 0.1, 0.11), (0.98, 0.135, 0.135), (0.84, 0.115, 0.115)])     # manga
+        tower("khaki_dk", x, cz + 0.03, [(0.87, 0.125, 0.125), (0.8, 0.115, 0.115)])                   # cotovelo
+        tower("skin", x, cz + 0.05, [(0.82, 0.105, 0.105), (0.7, 0.095, 0.095)])
+        tower("skin", x, cz + 0.07, [(0.72, 0.1, 0.11), (0.64, 0.125, 0.125), (0.58, 0.1, 0.11)])      # punho fechado
+    hx = cx - 0.38
     H.frustum("hull", "wood", (hx, 0.2, cz + 0.08), (hx, 1.5, cz + 0.08), (0.045, 0.045), (0.04, 0.04), sides=4)
     H.frustum("hull", "gold", (hx, 1.5, cz - 0.1), (hx, 1.5, cz + 0.26), (0.13, 0.1), (0.14, 0.1), sides=6)    # cabeça do martelo, facetada
-    H.frustum("hull", "steel", (hx, 1.5, cz - 0.03), (hx, 1.5, cz + 0.19), (0.15, 0.115), (0.15, 0.115), sides=6)   # cinta de aço
+    H.frustum("hull", "steel", (hx, 1.5, cz - 0.03), (hx, 1.5, cz + 0.19), (0.15, 0.115), (0.15, 0.115), sides=6)
     tower("white", cx, cz + 0.1, [(1.05, 0.16, 0.08), (0.9, 0.22, 0.12), (0.7, 0.1, 0.05)])        # barba
     tower("skin", cx, cz + 0.02, [(1.04, 0.12, 0.12), (1.2, 0.17, 0.16)])
-    brodie(cx, cz, 1.19, 0.2)
+    kettle(cx, cz, 1.19, 0.19)
 
 
 def crew():
-    big_dwarf(0.45, -1.1)
-    small_dwarf(-0.45, -1.15)
+    big_dwarf(0.5, -1.1)
+    small_dwarf(-0.62, -0.98)
 
 
 def make():

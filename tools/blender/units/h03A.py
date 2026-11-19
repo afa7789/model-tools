@@ -5,6 +5,7 @@
 Casaco verde comprido, capacete de ferro com viseira, escudo de torre no braco esquerdo (antebraco para a frente),
 faca curta na mao direita, lampiao no cinto. Olha para +z; o escudo fica a frente do corpo.
 """
+import math
 import pathlib
 import sys
 
@@ -16,7 +17,7 @@ import hand_unit as H  # noqa: E402
 PALETTE = {     # cores da prancha, com carvão no lugar do preto e topo claro (capacete, ombros, borda do escudo)
     "coat": 0x55624C, "coat_dk": 0x3F4838, "coat_lt": 0x74826A, "helmet": 0xB4B9C0, "helmet_dk": 0x80858C, "visor": 0x33363C,
     "shield": 0x5A6172, "shield_dk": 0x454A58, "shield_lt": 0x8990A0, "cross": 0xE9DCC0, "strap": 0x5B3E2B, "pouch": 0x4A4C36,
-    "boot": 0x3A3632, "breech": 0x3C4040, "glove": 0x5A3E2C, "blade": 0xD2D6DA, "lamp": 0xFFB02A, "lamp_fr": 0x5A4630,
+    "boot": 0x3A3632, "breech": 0x3C4040, "glove": 0x5A3E2C, "blade": 0xDDE1E5, "lamp": 0xFFB02A, "lamp_fr": 0x5A4630,
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_Z = 1.12, 0.62, 0.17, 0.22, 0.05
@@ -24,8 +25,9 @@ WAIST, NECK, TOP = 1.4, 2.15, 2.7
 SKIRT_MID = 1.0
 ZC = -0.03
 # braços: o esquerdo dobra à frente até a barra de trás do escudo, o direito desce com a faca; mesmos comprimentos
-SH_L, EL_L, WR_L = (0.5, 2.12, 0.0), (0.6, 1.62, 0.04), (0.47, 1.6, 0.5)
-SH_R, EL_R, WR_R = (-0.5, 2.12, 0.0), (-0.6, 1.57, 0.02), (-0.68, 1.1, 0.2)
+SH_L, EL_L, WR_L = (0.5, 2.12, 0.0), (0.6, 1.62, 0.02), (0.46, 1.52, 0.5)
+# o direito dobra à frente na altura do cinto, antebraço na linha da faca de trincheira (a estocada sai do braço todo)
+SH_R, EL_R, WR_R = (-0.5, 2.12, 0.0), (-0.66, 1.52, -0.22), (-0.6, 1.42, 0.44)
 
 
 def hem(p):
@@ -84,63 +86,75 @@ def sleeve(side, shoulder, elbow, wrist):
     H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.78), wrist, (0.14, 0.15), (0.135, 0.145), sides=6)       # canhão da luva
 
 
-SHIELD_X, SHIELD_Y, SHIELD_Z, SHIELD_H, SHIELD_W = 0.14, 1.32, 0.66, 1.85, 0.31
+SHIELD_C, SHIELD_H, SHIELD_W, SHIELD_T = (0.14, 1.3, 0.78), 1.8, 0.33, 0.22
+PITCH = math.radians(24)        # topo para trás, pé para a frente: a câmera alta vê a face dos DOIS lados
+
+
+def sp(x, y, z=0.0):
+    """Ponto do escudo (x para o lado, y ao longo da face, z para fora dela) em metros do modelo."""
+    c, s = math.cos(PITCH), math.sin(PITCH)
+    return (SHIELD_C[0] + x, SHIELD_C[1] + y * c + z * s, SHIELD_C[2] + z * c - y * s)
 
 
 def shield_plate(fa):
-    """Escudo-torre com contorno: cumeeira no topo, cantos de baixo chanfrados, abas dobradas para trás (de perfil ele
-    tem corpo), borda clara nas duas águas do topo, borda escura embaixo."""
-    x, y, z, w = SHIELD_X, SHIELD_Y, SHIELD_Z, SHIELD_W
-    top, bot = y + SHIELD_H / 2, y - SHIELD_H / 2
-    H.panel(fa, "shield", [(x - w, bot + 0.22, z), (x - 0.13, bot, z), (x + 0.13, bot, z), (x + w, bot + 0.22, z),
-                           (x + w, top - 0.2, z), (x, top, z), (x - w, top - 0.2, z)], thickness=0.16)
+    """Escudo-torre grosso, inclinado e afastado do tronco: cumeeira no topo, cantos de baixo chanfrados, abas abertas
+    para trás, borda CLARA saliente em toda a volta."""
+    w, top, bot = SHIELD_W, SHIELD_H / 2, -SHIELD_H / 2
+    outline = [(-w, bot + 0.22), (-0.13, bot), (0.13, bot), (w, bot + 0.22), (w, top - 0.2), (0, top), (-w, top - 0.2)]
+    H.panel(fa, "shield", [sp(x, y) for x, y in outline], thickness=SHIELD_T)
     for s in (-1, 1):
-        H.panel(fa, "shield_dk", [(x + s * w, bot + 0.22, z + 0.04), (x + s * w, top - 0.2, z + 0.04),
-                                  (x + s * 0.56, top - 0.36, z - 0.2), (x + s * 0.56, bot + 0.36, z - 0.2)], thickness=0.14)
-        H.frustum(fa, "shield_lt", (x + s * (w + 0.04), top - 0.24, z - 0.02), (x, top + 0.02, z - 0.02), (0.06, 0.13), (0.06, 0.13), sides=4)
-        H.frustum(fa, "shield_dk", (x + s * (w + 0.02), bot + 0.24, z + 0.01), (x + s * 0.12, bot - 0.0, z + 0.01), (0.05, 0.1), (0.05, 0.1), sides=4)
-    H.frustum(fa, "shield_dk", (x - 0.14, bot + 0.02, z + 0.01), (x + 0.14, bot + 0.02, z + 0.01), (0.1, 0.05), (0.1, 0.05), sides=4)
+        H.panel(fa, "shield_dk", [sp(s * w, bot + 0.22, 0.02), sp(s * w, top - 0.2, 0.02),
+                                  sp(s * 0.64, top - 0.34, -0.14), sp(s * 0.64, bot + 0.34, -0.14)], thickness=0.16)
+        H.frustum(fa, "shield_lt", sp(s * 0.66, bot + 0.3, -0.12), sp(s * 0.66, top - 0.3, -0.12), (0.06, 0.13), (0.06, 0.13), sides=4)   # borda das abas
+        H.frustum(fa, "shield_lt", sp(s * (w + 0.04), top - 0.24, 0.06), sp(0, top + 0.03, 0.06), (0.07, 0.15), (0.07, 0.15), sides=4)
+        H.frustum(fa, "shield_lt", sp(s * (w + 0.03), bot + 0.25, 0.06), sp(s * 0.11, bot - 0.02, 0.06), (0.06, 0.14), (0.06, 0.14), sides=4)
+    H.frustum(fa, "shield_lt", sp(-0.15, bot + 0.01, 0.06), sp(0.15, bot + 0.01, 0.06), (0.14, 0.06), (0.14, 0.06), sides=4)
 
 
 def shield_face(fa):
-    """Cruz creme larga, umbo de aço claro no cruzamento, lanterna âmbar na cumeeira."""
-    x, y, z = SHIELD_X, SHIELD_Y + 0.14, SHIELD_Z + 0.09
-    H.box(fa, "cross", (x, y, z), (0.54, 0.2, 0.03))
-    H.box(fa, "cross", (x, y, z), (0.2, 0.84, 0.03))
-    H.frustum(fa, "helmet_dk", (x, y, z), (x, y, z + 0.06), (0.15, 0.15), (0.13, 0.13), sides=8)       # umbo
-    H.frustum(fa, "helmet", (x, y, z + 0.06), (x, y, z + 0.13), (0.11, 0.11), (0.045, 0.045), sides=8)
-    top, zl = SHIELD_Y + SHIELD_H / 2, SHIELD_Z - 0.02
-    H.frustum(fa, "lamp_fr", (x, top - 0.04, zl), (x, top + 0.1, zl), (0.2, 0.18), (0.18, 0.16), sides=6)
-    H.frustum(fa, "lamp", (x, top + 0.08, zl), (x, top + 0.34, zl), (0.19, 0.18), (0.17, 0.16), sides=6)
-    H.frustum(fa, "lamp_fr", (x, top + 0.34, zl), (x, top + 0.42, zl), (0.19, 0.18), (0.08, 0.08), sides=6)
+    """Faixa creme larga que dá a volta nas abas (lê dos dois lados), haste da cruz, umbo de aço claro, lanterna
+    âmbar em pé na cumeeira."""
+    z = SHIELD_T / 2 + 0.02
+    H.frustum(fa, "cross", sp(0, -0.02, z), sp(0, 0.3, z), (SHIELD_W + 0.01, 0.03), (SHIELD_W + 0.01, 0.03), sides=4)        # faixa
+    for s in (-1, 1):
+        H.panel(fa, "cross", [sp(s * SHIELD_W, -0.02, 0.06), sp(s * SHIELD_W, 0.3, 0.06),
+                              sp(s * 0.67, 0.28, -0.1), sp(s * 0.67, 0.0, -0.1)], thickness=0.2)
+    H.frustum(fa, "cross", sp(0, -0.38, z), sp(0, 0.62, z), (0.11, 0.03), (0.11, 0.03), sides=4)                              # haste
+    H.frustum(fa, "helmet_dk", sp(0, 0.14, z), sp(0, 0.14, z + 0.07), (0.17, 0.17), (0.15, 0.15), sides=8)       # umbo
+    H.frustum(fa, "helmet", sp(0, 0.14, z + 0.07), sp(0, 0.14, z + 0.16), (0.13, 0.13), (0.05, 0.05), sides=8)
+    x, y, zl = sp(0, SHIELD_H / 2 - 0.04, -0.02)
+    H.frustum(fa, "lamp_fr", (x, y - 0.04, zl), (x, y + 0.1, zl), (0.2, 0.18), (0.18, 0.16), sides=6)
+    H.frustum(fa, "lamp", (x, y + 0.08, zl), (x, y + 0.34, zl), (0.19, 0.18), (0.17, 0.16), sides=6)
+    H.frustum(fa, "lamp_fr", (x, y + 0.34, zl), (x, y + 0.42, zl), (0.19, 0.18), (0.08, 0.08), sides=6)
 
 
 def left_arm_shield():
     fa = "forearm.L"
     sleeve("L", SH_L, EL_L, WR_L)
-    # barra de empunhadura atrás do escudo e a luva fechada nela (palma, dedos por cima, polegar)
-    grip = Vector((WR_L[0] - 0.02, WR_L[1], SHIELD_Z - 0.13))
-    H.frustum(fa, "strap", (SHIELD_X - 0.2, grip.y, grip.z), (grip.x + 0.1, grip.y, grip.z), (0.045, 0.045), (0.045, 0.045), sides=4)
+    # barra de empunhadura atrás do escudo e a luva fechada nela
+    grip = Vector(sp(0.3, 0.38, -SHIELD_T / 2 - 0.1))
+    H.frustum(fa, "strap", sp(-0.2, 0.38, -SHIELD_T / 2 - 0.1), sp(0.4, 0.38, -SHIELD_T / 2 - 0.1), (0.045, 0.045), (0.045, 0.045), sides=4)
     H.frustum(fa, "glove", grip + Vector((-0.12, -0.02, -0.04)), grip + Vector((0.1, -0.02, -0.04)), (0.15, 0.1), (0.14, 0.09), sides=6)
     H.frustum(fa, "glove", grip + Vector((-0.1, 0.1, 0.0)), grip + Vector((0.08, 0.1, 0.0)), (0.05, 0.08), (0.045, 0.07), sides=4)
     shield_plate(fa)
     shield_face(fa)
 
 
-KNIFE = (0.12, 0.97, -0.2)      # para fora, para a frente, para cima: a faca aponta à frente, baixa, ao lado do escudo
+KNIFE = (0.06, 0.98, 0.1)       # para fora, para a frente, para cima: faca de trincheira longa, à frente na altura do cinto
 
 
 def right_arm_knife():
     fa = "forearm.R"
     sleeve("R", SH_R, EL_R, WR_R)
-    grip = Vector((-0.68, 1.08, 0.2))
+    grip = Vector(WR_R) + Vector((0, -0.02, 0.06))
     aim = Vector((-KNIFE[0], KNIFE[2], KNIFE[1])).normalized()
-    # luva fechada no cabo: punho em cunha, dedos por fora, polegar por cima; guarda em cruz antes da lâmina
+    # luva fechada no cabo; guarda larga; lâmina de 0,9 m, 0,4 m de largura, em aço bem claro
     H.frustum(fa, "glove", grip - aim * 0.13, grip + aim * 0.11, (0.13, 0.15), (0.12, 0.135), sides=6)
     H.frustum(fa, "glove", grip + Vector((0.04, 0.13, 0)) - aim * 0.04, grip + Vector((0.04, 0.13, 0)) + aim * 0.12, (0.05, 0.05), (0.04, 0.04), sides=4)
-    H.frustum(fa, "strap", grip - aim * 0.2, grip + aim * 0.2, (0.07, 0.07), (0.07, 0.07), sides=4)
-    H.frustum(fa, "helmet_dk", grip + aim * 0.17, grip + aim * 0.24, (0.2, 0.06), (0.2, 0.06), sides=4)
-    H.frustum(fa, "blade", grip + aim * 0.2, grip + aim * 0.95, (0.16, 0.06), (0.03, 0.02), sides=4)     # lâmina larga e clara
+    H.frustum(fa, "strap", grip - aim * 0.22, grip + aim * 0.2, (0.07, 0.07), (0.07, 0.07), sides=4)
+    H.frustum(fa, "helmet_dk", grip + aim * 0.16, grip + aim * 0.25, (0.27, 0.08), (0.27, 0.08), sides=4)
+    H.frustum(fa, "blade", grip + aim * 0.23, grip + aim * 0.74, (0.2, 0.085), (0.19, 0.07), sides=6)
+    H.frustum(fa, "blade", grip + aim * 0.74, grip + aim * 0.95, (0.19, 0.07), (0.03, 0.02), sides=4)
 
 
 def make():
@@ -155,7 +169,7 @@ def make():
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)), "head": ((0, NECK, 0), (0, TOP, 0)),
            "arm.L": (SH_L, EL_L), "forearm.L": (EL_L, (EL_L[0], EL_L[1] - 0.41, EL_L[2])),
-           "arm.R": ((-0.5, 2.14, 0), (-0.6, 1.55, 0.02)), "forearm.R": ((-0.6, 1.55, 0.02), (-0.68, 1.08, 0.2))}
+           "arm.R": (SH_R, EL_R), "forearm.R": (EL_R, WR_R)}
     for s, side in ((1, "L"), (-1, "R")):
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, KNEE_Z))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, KNEE_Z), (s * LEG_X, ANKLE, 0))

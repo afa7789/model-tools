@@ -14,7 +14,7 @@ PALETTE = {     # cores lidas da prancha
     "tunic": 0x565A4C, "tunic_dk": 0x464A3F, "breech": 0x40443A, "helmet": 0x6C6F7A, "helmet_dk": 0x54565F,
     "strap": 0x6E4A32, "pouch": 0x4E3F2E, "gold": 0xE2AA20, "skin": 0xA8826F, "blue": 0x4A70C8,
     "puttee": 0xB8A87E, "puttee_dk": 0x93845E, "boot": 0x4A352E, "sole": 0x1F1D1F, "black": 0x17161A, "eye": 0xFFD23C,
-    "wood": 0x8A5A34, "steel": 0x7C818B, "blade": 0xE8E4D4,
+    "wood": 0xB58450, "steel": 0x9AA0AA, "blade": 0xE8E4D4,
     "helmet_lt": 0xB9BEC8, "tunic_lt": 0x6F7560, "scarf": 0x93845E,       # topo claro: a câmera de partida vê capacete e ombros
 }
 
@@ -23,12 +23,12 @@ HIP, KNEE, ANKLE, LEG_X, KNEE_X, KNEE_Z = 1.08, 0.50, 0.17, 0.23, 0.30, 0.06    
 WAIST, NECK, TOP = 1.36, 2.10, 2.70
 SH_X, SH_Y = 0.56, 2.02
 # pose do papel (arma à frente, idle_fwd / walk_fwd): baioneta em guarda baixa, as duas mãos no fuzil, que passa do corpo
-BUTT, TIP = Vector((0.30, 1.50, -0.60)), Vector((0.02, 1.10, 1.67))      # fuzil curto (2,3 m): o mais curto dos atiradores da raça (hrif 2,80 m; h05C 3,06 m)
+BUTT, TIP = Vector((0.30, 1.42, -0.50)), Vector((0.02, 1.12, 1.77))      # fuzil curto (2,3 m): o mais curto dos atiradores da raça (hrif 2,80 m; h05C 3,06 m)
 AXIS = (TIP - BUTT).normalized()
 # cotovelo esquerdo atrás do quadril, antebraço quase na linha do fuzil (coronha debaixo do braço): a estocada
 # (stab_2h) sai com o braço inteiro em vez de dobrar no punho
-ELBOW = {"L": (0.54, 1.56, -0.42), "R": (-0.55, 1.52, 0.40)}
-WRIST = {"L": tuple(BUTT.lerp(TIP, 0.31) + Vector((0.03, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.58) + Vector((-0.06, 0.03, 0)))}
+ELBOW = {"L": (0.50, 1.52, -0.34), "R": (-0.55, 1.50, 0.36)}
+WRIST = {"L": tuple(BUTT.lerp(TIP, 0.31) + Vector((0.03, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.52) + Vector((-0.06, 0.03, 0)))}
 SKIRT_MID = (0.98 + WAIST - 0.05) / 2
 
 
@@ -47,8 +47,8 @@ def head():
         H.box("head", "eye", (s * 0.09, 2.31, 0.255), (0.07, 0.045, 0.02))
     H.frustum("head", "scarf", (0, 2.04, 0), (0, 2.22, 0), (0.25, 0.24), (0.3, 0.28), sides=8)
     H.frustum("head", "helmet", (0, 2.36, 0), (0, 2.42, 0), (0.45, 0.43), (0.37, 0.35), sides=8)          # aba
-    H.frustum("head", "helmet_lt", (0, 2.42, 0), (0, 2.60, 0), (0.29, 0.28), (0.24, 0.23), sides=8)       # copa clara
-    H.frustum("head", "gold", (0, 2.42, 0), (0, 2.51, 0), (0.31, 0.30), (0.285, 0.275), sides=8)          # faixa dourada: o acento no alto
+    H.frustum("head", "gold", (0, 2.42, 0), (0, 2.58, 0), (0.35, 0.34), (0.29, 0.28), sides=8)            # faixa dourada alta e saliente: o acento no alto (3 px)
+    H.frustum("head", "helmet_lt", (0, 2.58, 0), (0, 2.60, 0), (0.26, 0.25), (0.24, 0.23), sides=8)       # copa clara
     H.frustum("head", "helmet_lt", (0, 2.60, 0), (0, 2.70, 0), (0.24, 0.23), (0.12, 0.12), sides=8)
 
 
@@ -73,6 +73,9 @@ def torso():
             [(0.09, 0.09), (0.135, 0.135), (0.135, 0.135), (0.09, 0.09)], sides=6)
     for s in (-1, 1):
         H.frustum("spine", "strap", (s * 0.17, 1.99, -0.45), (s * 0.23, 1.99, -0.45), (0.15, 0.15), (0.15, 0.15), sides=6)
+    # mochila de lona debaixo da manta: contrapeso do fuzil levado mais à frente (o corpo fica no disco)
+    H.frustum("spine", "puttee_dk", (0, 1.42, -0.52), (0, 1.86, -0.5), (0.3, 0.22), (0.25, 0.17), sides=4)
+    H.frustum("spine", "pouch", (0, 1.66, -0.54), (0, 1.88, -0.52), (0.29, 0.21), (0.26, 0.18), sides=4)
 
 
 def coat():
@@ -121,13 +124,16 @@ def rifle():
     culatra de aço por cima, lâmina clara larga. Grosso o bastante para a câmera de partida (menos de ~0,24 m some)."""
     def at(t, up=0.0, out=0.0):
         return BUTT.lerp(TIP, t) + Vector((out, up, 0))
-    H.frustum("forearm.L", "wood", at(0), at(0.26), (0.14, 0.22), (0.12, 0.13), sides=4)        # coronha larga atrás das mãos
-    H.frustum("forearm.L", "wood", at(0.26), at(0.62), (0.12, 0.13), (0.125, 0.12), sides=6)    # telha de madeira debaixo do cano
-    H.frustum("forearm.L", "steel", at(0.30, 0.11), at(0.44, 0.11), (0.11, 0.09), (0.10, 0.08), sides=6)     # culatra
-    H.frustum("forearm.L", "steel", at(0.38, 0.14, -0.02), at(0.40, 0.04, -0.24), (0.045, 0.045), (0.07, 0.07), sides=5)    # alavanca do ferrolho
-    H.frustum("forearm.L", "steel", at(0.44, 0.10), at(0.64, 0.08), (0.08, 0.075), (0.07, 0.065), sides=6)   # cano
-    H.frustum("forearm.L", "steel", at(0.62), at(0.69), (0.14, 0.14), (0.12, 0.12), sides=6)                # braçadeira da boca
-    H.frustum("forearm.L", "blade", at(0.68), at(1.0), (0.17, 0.10), (0.06, 0.04), sides=4)
+    H.frustum("forearm.L", "wood", at(0), at(0.26), (0.15, 0.24), (0.14, 0.15), sides=4)        # coronha larga atrás das mãos
+    H.frustum("forearm.L", "wood", at(0.26), at(0.66), (0.14, 0.15), (0.15, 0.14), sides=6)     # telha de madeira clara debaixo do cano
+    H.frustum("forearm.L", "steel", at(0.30, 0.12), at(0.44, 0.12), (0.12, 0.09), (0.11, 0.08), sides=6)     # culatra
+    H.frustum("forearm.L", "steel", at(0.38, 0.15, -0.02), at(0.40, 0.05, -0.26), (0.045, 0.045), (0.07, 0.07), sides=5)    # alavanca do ferrolho
+    H.frustum("forearm.L", "steel", at(0.44, 0.12), at(0.72, 0.1), (0.1, 0.085), (0.09, 0.075), sides=6)     # cano
+    H.frustum("forearm.L", "steel", at(0.66), at(0.74), (0.17, 0.16), (0.16, 0.14), sides=6)                # braçadeira da boca
+    # baioneta em folha: larga (0,4 m) em quase todo o comprimento, clara; a ponta é a mesma
+    H.frustum("forearm.L", "blade", at(0.72), at(0.78), (0.1, 0.07), (0.2, 0.085), sides=6)
+    H.frustum("forearm.L", "blade", at(0.78), at(0.93), (0.2, 0.085), (0.18, 0.075), sides=6)
+    H.frustum("forearm.L", "blade", at(0.93), at(1.0), (0.18, 0.075), (0.06, 0.04), sides=4)
 
 
 def make():

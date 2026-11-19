@@ -95,10 +95,13 @@ def tail():
     fr("tail.3", "beak", (0, 0.9, -1.9), (0, 0.9, -2.35), (0.12, 0.05), (0.01, 0.01), sides=4)
 
 
-# asa (lado +x): borda de ataque SH -> WR -> TIP, borda de fuga ROOT -> TM -> TT
-SH, WR, TIP = (0.5, 1.5, 0.1), (1.3, 2.6, -0.1), (2.5, 3.3, -0.9)
-BACK = [(0.45, 1.2, -0.75), (1.4, 1.55, -1.3), (2.2, 2.0, -1.9)]
-BANDS = ((0.0, 0.55, "red"), (0.55, 0.68, "cream"), (0.68, 0.8, "dark"), (0.8, 0.9, "cream"), (0.9, 1.0, "dark"))
+# asa (lado +x): borda de ataque SH -> WR -> TIP, borda de fuga ROOT -> TM -> TT. Varrida para trás e AFILADA (a ponta é
+# mais estreita e mais baixa que antes: o garfo do piloto fica acima do contorno das asas); faixas mais finas; a borda
+# de fuga é recortada em penas (FEATHERS cunhas por segmento), não uma laje de ponta quadrada. SH e WR não mudam (ossos).
+SH, WR, TIP = (0.5, 1.5, 0.1), (1.3, 2.6, -0.1), (2.42, 2.95, -1.2)
+BACK = [(0.45, 1.2, -0.75), (1.35, 1.65, -1.45), (2.3, 2.68, -1.7)]
+BANDS = ((0.0, 0.36, "red"), (0.36, 0.44, "cream"), (0.44, 0.58, "red"), (0.58, 0.66, "cream"), (0.66, 0.78, "dark"))
+FEATHERS, FEATHER_FROM, FEATHER_TO = 2, 0.76, 1.12
 
 
 def lerp(a, b, t):
@@ -114,21 +117,33 @@ def weigh(p):
     return {"low": low, "up": 1.0 - low}
 
 
+def wing_point(lead, back, i, u, c):
+    """Ponto da asa: fração u ao longo do segmento i (raiz -> ponta), fração c da corda (ataque -> fuga)."""
+    return lerp(lerp(lead[i], lead[i + 1], u), lerp(back[i], back[i + 1], u), c)
+
+
 def wing(s, n):
     up, low = f"wing{n}.upper", f"wing{n}.lower"
     lead = [flip(p, s) for p in (SH, WR, TIP)]
     back = [flip(p, s) for p in BACK]
+
+    def blend(p, up=up, low=low):
+        return {low: weigh(p)["low"], up: weigh(p)["up"]}
+
     fr(up, "dark", lead[0], lead[1], (0.17, 0.15), (0.12, 0.11), sides=6)
-    fr(low, "dark", lead[1], lead[2], (0.11, 0.1), (0.03, 0.03), sides=6)
+    fr(low, "dark", lead[1], lead[2], (0.11, 0.1), (0.04, 0.04), sides=6)
     for i in range(2):
         for s0, s1, tone in BANDS:
             quad = [lerp(lead[i], back[i], s0), lerp(lead[i + 1], back[i + 1], s0),
                     lerp(lead[i + 1], back[i + 1], s1), lerp(lead[i], back[i], s1)]
-            obj = panel(up, tone, quad, 0.05)
-            H.soft(obj, lambda p, up=up, low=low: {low: weigh(p)["low"], up: weigh(p)["up"]})
-    for k in range(4):     # dedos de penas na ponta
-        a = lerp(lead[1], lead[2], 0.35 + 0.2 * k)
-        fr(low, "dark", a, lerp(a, lerp(back[1], back[2], 0.35 + 0.2 * k), 1.0), (0.04, 0.03), (0.015, 0.015), sides=4)
+            H.soft(panel(up, tone, quad, 0.05), blend)
+        for k in range(FEATHERS):       # penas da borda de fuga: cunhas que apontam para trás e para a ponta
+            u0, u1 = k / FEATHERS, (k + 1) / FEATHERS
+            tri = [wing_point(lead, back, i, u0, FEATHER_FROM), wing_point(lead, back, i, u1, FEATHER_FROM),
+                   wing_point(lead, back, i, min(1.0, u1 + 0.08), FEATHER_TO)]
+            H.soft(panel(up, "cream" if (i * FEATHERS + k) % 2 else "dark", tri, 0.05), blend)
+    tip = [wing_point(lead, back, 1, 0.82, 0.0), lerp(lead[2], back[2], 1.0), lerp(lead[2], lerp(lead[1], lead[2], 1.1), 1.0)]
+    H.soft(panel(up, "dark", tip, 0.05), blend)      # pena da ponta: a asa acaba em bico
 
 
 def wing_roots():
@@ -184,21 +199,22 @@ def arms():
 
 
 def fork():
-    """Garfo de tempestade (a peça de identidade), mais grosso e mais curto (o piloto cresceu, o topo não): haste de aço
-    gorda, bobina dourada, travessa larga, duas pontas e a centelha em ciano vivo com o dobro do diâmetro (0,36)."""
+    """Garfo de tempestade (a peça de identidade): haste de aço comprida e gorda que sobe bem acima da cabeça do piloto
+    e do contorno das asas, bobina dourada, travessa na diagonal, duas pontas e a centelha em ciano vivo (3 pixels de
+    jogo cada ponta)."""
     x, z = -0.85, 0.2
-    fr("rider.forearm.R", "steel", (x, 2.84, z), (x, 3.74, z), (0.17, 0.17), (0.19, 0.19), sides=6)
-    fr("rider.forearm.R", "gold", (x, 2.78, z), (x, 2.86, z), (0.21, 0.21), (0.19, 0.19), sides=6)        # pomo
-    fr("rider.forearm.R", "gold", (x, 3.46, z), (x, 3.62, z), (0.28, 0.28), (0.28, 0.28), sides=6)        # bobina
+    fr("rider.forearm.R", "steel", (x, 2.84, z), (x, 3.88, z), (0.19, 0.19), (0.22, 0.22), sides=6)
+    fr("rider.forearm.R", "gold", (x, 2.78, z), (x, 2.86, z), (0.23, 0.23), (0.21, 0.21), sides=6)        # pomo
+    fr("rider.forearm.R", "gold", (x, 3.54, z), (x, 3.72, z), (0.3, 0.3), (0.3, 0.3), sides=6)            # bobina
     # travessa na diagonal (x e z): as duas pontas se separam tanto de frente como de perfil
-    dx, dz = 0.36, 0.3
-    fr("rider.forearm.R", "gold", (x - dx * 1.3, 3.77, z - dz * 1.3), (x + dx * 1.3, 3.77, z + dz * 1.3), (0.16, 0.11), (0.16, 0.11), sides=6)
-    for s in (-1, 1):       # pontas gordas em ciano vivo (a 20 pixels de jogo uma ponta fina some)
+    dx, dz = 0.38, 0.32
+    fr("rider.forearm.R", "gold", (x - dx * 1.3, 3.9, z - dz * 1.3), (x + dx * 1.3, 3.9, z + dz * 1.3), (0.17, 0.12), (0.17, 0.12), sides=6)
+    for s in (-1, 1):       # pontas gordas em ciano vivo
         px, pz = x + s * dx, z + s * dz
-        fr("rider.forearm.R", "steel", (px, 3.82, pz), (px, 3.92, pz), (0.2, 0.2), (0.22, 0.22), sides=6)
-        chain("rider.forearm.R", "cyan", [(px, 3.9, pz), (px + s * 0.03, 4.04, pz + s * 0.02), (px + s * 0.05, 4.215, pz + s * 0.04)],
-              [(0.22, 0.22), (0.36, 0.36), (0.06, 0.06)])
-    chain("rider.forearm.R", "cyan", [(x, 3.84, z), (x, 3.96, z), (x, 4.12, z)], [(0.1, 0.1), (0.16, 0.16), (0.04, 0.04)])   # centelha entre as pontas
+        fr("rider.forearm.R", "steel", (px, 3.94, pz), (px, 4.04, pz), (0.2, 0.2), (0.23, 0.23), sides=6)
+        chain("rider.forearm.R", "cyan", [(px, 4.02, pz), (px + s * 0.03, 4.16, pz + s * 0.02), (px + s * 0.05, 4.33, pz + s * 0.04)],
+              [(0.23, 0.23), (0.39, 0.39), (0.07, 0.07)])
+    chain("rider.forearm.R", "cyan", [(x, 3.96, z), (x, 4.08, z), (x, 4.24, z)], [(0.1, 0.1), (0.17, 0.17), (0.04, 0.04)])   # centelha entre as pontas
 
 
 def make():

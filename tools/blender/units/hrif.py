@@ -1,6 +1,9 @@
 """Sniper (hrif): medido em artifacts/model-sheets/refs/hrif/sheet.jpg; pose do papel fwd (fuzil longo nivelado).
 
     blender -b --factory-startup -P tools/blender/units/hrif.py -- <out.glb>
+
+Atirador ALTO e FINO (tronco estreito, pernas compridas) de casaco verde comprido, capa curta marrom só nos ombros e
+capuz claro em ponta; fuzil longo e fino nivelado na altura do peito, fora da capa.
 """
 import pathlib
 import sys
@@ -11,25 +14,25 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "coat": 0x565F4F, "coat_dk": 0x464E41, "pants": 0x4D5646, "boot": 0x34343B, "glove": 0x3A3A42, "sole": 0x2A2A31,
-    "cape": 0x8A6440, "cape_lt": 0xB89868, "cape_dk": 0x5E4530, "sleeve": 0x6A4E36,       # capa de camuflagem marrom, topo claro
+    "coat": 0x56634C, "coat_dk": 0x424C3B, "pants": 0x454D3F, "boot": 0x2F2F36, "glove": 0x3A3A42, "sole": 0x25252B,
+    "cape": 0x8A6440, "cape_lt": 0xC9AA78, "cape_dk": 0x5E4530, "sleeve": 0x4C5743,       # capa curta marrom, capuz claro
     "helmet": 0x5A5C66, "skin": 0xD1A084, "belt": 0x5A4030, "pack": 0x9A8460, "buckle": 0xC9A23C,
-    "lantern": 0x4F8CFF, "lantern_fr": 0x3A3A42, "wood": 0x6A4028, "wood_lt": 0x8A5A34, "steel": 0xA2A8B2, "bipod": 0x5C6068,
+    "lantern": 0x4F8CFF, "lantern_fr": 0x3A3A42, "wood": 0x6A4028, "wood_lt": 0x8A5A34, "steel": 0xAEB4BE, "bipod": 0x5C6068,
 }
 
-HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.10, 0.52, 0.17, 0.23, 0.28
-KNEE_Z = 0.06                   # joelho um pouco à frente: pose menos dura
-WAIST, NECK, TOP = 1.42, 2.16, 2.70
-SH_X, SH_Y = 0.50, 2.04
-SH_Z = {"L": -0.06, "R": 0.08}  # ombro direito à frente: o atirador fica meio de lado para o alvo
-# pose do papel (idle_fwd / walk_fwd): fuzil longo (2,8 m) NIVELADO nas duas mãos e EQUILIBRADO em volta do corpo: a
-# coronha sai 0,4 m para trás da capa; o fuzil corre encostado no flanco esquerdo (não atravessa o tronco), a mão esquerda
-# no punho da coronha e a direita cruza à frente do peito até a telha
-BUTT, TIP = Vector((0.62, 1.56, -1.05)), Vector((0.12, 1.52, 1.75))
-GRIP_T = {"L": 0.36, "R": 0.58}
-ELBOW = {"L": (0.84, 1.55, -0.40), "R": (-0.30, 1.47, 0.44)}
+HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.30, 0.68, 0.17, 0.17, 0.2      # pernas compridas (quadril a 47% da altura)
+KNEE_Z = 0.05
+WAIST, NECK, TOP = 1.58, 2.18, 2.72
+SH_X, SH_Y = 0.36, 2.02                                              # tronco estreito
+SH_Z = {"L": -0.04, "R": 0.06}
+# pose do papel (idle_fwd / walk_fwd): fuzil longo (2,6 m) NIVELADO na altura do peito, abaixo da barra da capa curta:
+# o comprimento todo lê de perfil. Coronha debaixo do braço esquerdo, tão para trás quanto o cano vai para a frente
+# permite (o jogo centra a caixa no disco); mão esquerda no punho, direita na telha, antebraços apontando para a frente
+BUTT, TIP = Vector((0.5, 1.72, -0.8)), Vector((0.1, 1.72, 1.74))
+GRIP_T = {"L": 0.3, "R": 0.56}
+ELBOW = {"L": (0.62, 1.6, -0.5), "R": (-0.3, 1.56, 0.36)}
 WRIST = {side: tuple(BUTT.lerp(TIP, t)) for side, t in GRIP_T.items()}
-SKIRT_MID = 1.05
+SKIRT_MID = 1.2
 UP = Vector((0, 1, 0))
 
 
@@ -44,108 +47,101 @@ def at(t):
 
 
 def head():
-    """Capuz-capa por cima do capacete: planos claros (testa em pala, laterais, bico caído para a esquerda), topo claro."""
-    H.frustum("head", "skin", (0, 2.12, 0.05), (0, 2.40, 0.05), (0.17, 0.19), (0.19, 0.2), sides=6)
-    H.frustum("head", "coat_dk", (0, 2.06, 0.04), (0, 2.2, 0.06), (0.24, 0.25), (0.2, 0.23), sides=6)         # cachecol sobe ao queixo
-    H.frustum("head", "helmet", (0, 2.36, 0.08), (0, 2.46, 0.04), (0.26, 0.28), (0.22, 0.22), sides=6)        # borda do capacete sob o capuz
-    H.frustum("head", "cape", (0, 2.06, -0.08), (0, 2.46, -0.06), (0.4, 0.34), (0.33, 0.3), sides=7)
-    H.frustum("head", "cape_lt", (0, 2.46, -0.06), (0.03, 2.62, -0.12), (0.33, 0.3), (0.22, 0.2), sides=7)
-    H.frustum("head", "cape_lt", (0.03, 2.62, -0.12), (0.05, 2.70, -0.2), (0.22, 0.2), (0.08, 0.07), sides=7)
-    H.frustum("head", "cape_lt", (0, 2.5, 0.12), (0, 2.42, 0.4), (0.27, 0.09), (0.15, 0.04), sides=4)          # pala do capuz sobre o rosto
-    H.frustum("head", "cape", (0.12, 2.5, -0.26), (0.26, 2.3, -0.56), (0.2, 0.12), (0.06, 0.04), sides=4)      # bico do capuz, caído para a esquerda
+    """Capuz CLARO em ponta (a ponta cai para trás), pala sobre o rosto, cachecol escuro; a base do capuz é a gola da capa."""
+    H.frustum("head", "skin", (0, 2.14, 0.04), (0, 2.42, 0.04), (0.14, 0.16), (0.16, 0.17), sides=6)
+    H.frustum("head", "coat_dk", (0, 2.1, 0.03), (0, 2.24, 0.06), (0.2, 0.21), (0.17, 0.2), sides=6)           # cachecol
+    H.frustum("head", "cape_lt", (0, 2.12, -0.06), (0, 2.46, -0.05), (0.28, 0.27), (0.25, 0.25), sides=7)
+    H.frustum("head", "cape_lt", (0, 2.46, -0.05), (0, 2.62, -0.12), (0.25, 0.25), (0.15, 0.16), sides=7)
+    H.frustum("head", "cape_lt", (0, 2.62, -0.12), (0, 2.72, -0.26), (0.15, 0.16), (0.03, 0.03), sides=7)       # ponta
+    H.frustum("head", "cape_lt", (0, 2.5, 0.1), (0, 2.42, 0.34), (0.22, 0.08), (0.12, 0.03), sides=4)           # pala
 
 
 def cape():
-    """Capa larga, irregular e ASSIMÉTRICA (vista de cima é a maior superfície: marrom): cai comprida do ombro esquerdo,
-    curta e rasgada no direito."""
-    H.frustum("spine", "cape", (0.12, 1.56, -0.06), (0.1, 1.74, -0.05), (0.72, 0.5), (0.8, 0.56), sides=7)        # barra virada para dentro
-    H.frustum("spine", "cape", (0.1, 1.74, -0.05), (0, 2.02, -0.02), (0.8, 0.56), (0.58, 0.42), sides=7)
-    H.frustum("spine", "cape_lt", (0, 2.02, -0.02), (0, 2.28, -0.04), (0.58, 0.42), (0.36, 0.3), sides=7)             # ombros em rampa até o capuz (sem degrau)
-    H.frustum("spine", "cape_dk", (0.26, 1.7, -0.42), (0.2, 0.92, -0.62), (0.5, 0.1), (0.26, 0.05), sides=4)    # aba rasgada nas costas, mais comprida à esquerda
-    H.frustum("spine", "cape", (0.66, 1.7, -0.1), (0.9, 1.12, -0.2), (0.16, 0.36), (0.05, 0.14), sides=4)       # pano comprido do ombro esquerdo
-    H.frustum("spine", "cape_dk", (0.6, 1.68, 0.26), (0.82, 1.3, 0.34), (0.14, 0.2), (0.04, 0.08), sides=4)     # tira da frente, lado esquerdo
-    H.frustum("spine", "cape_dk", (-0.5, 1.7, -0.24), (-0.62, 1.42, -0.32), (0.14, 0.22), (0.04, 0.08), sides=4)  # dente curto do lado direito
+    """Capa CURTA só nos ombros (não engole o corpo): rampa dos ombros até o capuz, barra rasgada e assimétrica (um
+    dente comprido atrás à esquerda, dois curtos)."""
+    H.frustum("spine", "cape", (0.03, 1.9, -0.03), (0, 2.1, -0.02), (0.54, 0.38), (0.34, 0.28), sides=7)
+    H.frustum("spine", "cape_lt", (0, 2.1, -0.02), (0, 2.2, -0.04), (0.34, 0.28), (0.24, 0.22), sides=7)
+    H.frustum("spine", "cape_dk", (0.2, 1.94, -0.3), (0.26, 1.5, -0.38), (0.3, 0.06), (0.12, 0.03), sides=4)     # dente comprido atrás
+    H.frustum("spine", "cape_dk", (-0.36, 1.94, -0.12), (-0.46, 1.72, -0.16), (0.08, 0.2), (0.03, 0.08), sides=4)
+    H.frustum("spine", "cape_dk", (0.38, 1.94, 0.14), (0.5, 1.74, 0.18), (0.08, 0.16), (0.03, 0.06), sides=4)
 
 
 def lantern():
-    """Lanterna azul acesa no alto das costas (o acento), maior e quase no centro: os dois lados a veem; tampa pequena
-    para a câmera de partida ver o vidro por cima."""
-    x, z = -0.14, -0.58
-    H.frustum("spine", "pack", (-0.1, 1.5, -0.42), (-0.1, 1.98, -0.5), (0.32, 0.14), (0.3, 0.15), sides=4)
-    H.frustum("spine", "lantern_fr", (x, 1.98, z), (x, 2.05, z), (0.25, 0.25), (0.24, 0.24), sides=6)
-    H.frustum("spine", "lantern", (x, 2.05, z), (x, 2.42, z), (0.25, 0.25), (0.2, 0.2), sides=6)
-    H.frustum("spine", "buckle", (x, 2.42, z), (x, 2.5, z), (0.1, 0.1), (0.03, 0.03), sides=6)
+    """Lanterna azul acesa (o acento, no ALTO: atrás do ombro), sobre uma mochila pequena."""
+    x, z = -0.16, -0.42
+    H.frustum("spine", "pack", (-0.12, 1.62, -0.28), (-0.12, 1.92, -0.32), (0.2, 0.09), (0.18, 0.1), sides=4)
+    H.frustum("spine", "lantern_fr", (x, 1.96, z), (x, 2.02, z), (0.2, 0.2), (0.2, 0.2), sides=6)
+    H.frustum("spine", "lantern", (x, 2.02, z), (x, 2.36, z), (0.21, 0.21), (0.17, 0.17), sides=6)
+    H.frustum("spine", "buckle", (x, 2.36, z), (x, 2.43, z), (0.09, 0.09), (0.03, 0.03), sides=6)
 
 
 def torso():
-    H.frustum("spine", "coat", (0, WAIST - 0.04, 0), (0, 2.05, 0), (0.37, 0.31), (0.5, 0.36), sides=8)        # ombro > cintura
-    H.frustum("pelvis", "belt", (0, WAIST - 0.1, 0), (0, WAIST + 0.06, 0), (0.39, 0.33), (0.4, 0.33), sides=8)
-    H.frustum("pelvis", "buckle", (0, WAIST - 0.1, 0.33), (0, WAIST + 0.06, 0.33), (0.1, 0.03), (0.1, 0.03), sides=4)
-    for s in (-1, 1):       # cartucheiras no cinto
-        H.frustum("pelvis", "pack", (s * 0.3, WAIST - 0.2, 0.26), (s * 0.3, WAIST + 0.04, 0.24), (0.11, 0.08), (0.12, 0.09), sides=4)
-    skirt = H.frustum("pelvis", "coat", (0, 0.66, 0), (0, WAIST - 0.05, 0), (0.6, 0.42), (0.41, 0.34), sides=8)
+    """Casaco verde comprido: peito estreito que afina até a cintura, cinto, saia que abre até o joelho com dobras."""
+    H.frustum("spine", "coat", (0, WAIST - 0.04, 0), (0, 2.02, 0), (0.27, 0.22), (0.39, 0.27), sides=8)
+    H.frustum("spine", "coat", (0, 2.02, 0), (0, 2.14, 0), (0.39, 0.27), (0.2, 0.18), sides=8)                  # ombros em rampa
+    H.frustum("pelvis", "belt", (0, WAIST - 0.09, 0), (0, WAIST + 0.05, 0), (0.29, 0.24), (0.29, 0.235), sides=8)
+    H.frustum("pelvis", "buckle", (0, WAIST - 0.09, 0.24), (0, WAIST + 0.05, 0.235), (0.08, 0.025), (0.08, 0.025), sides=4)
+    H.frustum("pelvis", "pack", (-0.24, WAIST - 0.26, 0.18), (-0.24, WAIST - 0.04, 0.17), (0.09, 0.07), (0.1, 0.08), sides=4)   # cartucheira
+    skirt = H.frustum("pelvis", "coat", (0, 0.8, 0), (0, WAIST - 0.05, 0), (0.44, 0.36), (0.29, 0.24), sides=8)
     H.soft(skirt, hem)
-    # dobras da saia do casaco: abertura da frente e duas pregas atrás, um tom abaixo, acompanhando as coxas
-    for x, z, w in ((0.0, 0.4, 0.1), (-0.3, -0.34, 0.12), (0.3, -0.34, 0.12)):
-        fold = H.frustum("pelvis", "coat_dk", (x * 1.25, 0.64, z * 1.08), (x * 0.8, WAIST - 0.12, z * 0.84), (w, 0.05), (w * 0.5, 0.04), sides=4)
+    for x, z, w in ((0.0, 0.34, 0.07), (-0.24, -0.28, 0.09), (0.24, -0.28, 0.09)):      # abertura da frente e pregas de trás
+        fold = H.frustum("pelvis", "coat_dk", (x * 1.25, 0.78, z * 1.08), (x * 0.8, WAIST - 0.12, z * 0.7), (w, 0.04), (w * 0.5, 0.03), sides=4)
         H.soft(fold, hem)
-    H.frustum("pelvis", "pants", (0, 0.84, 0), (0, 1.12, 0), (0.38, 0.3), (0.42, 0.34), sides=8)
+    H.frustum("pelvis", "pants", (0, 1.0, 0), (0, 1.32, 0), (0.28, 0.22), (0.3, 0.24), sides=8)
 
 
 def leg(s, side):
-    """Coxa e canela em cunhas de raios diferentes, joelho à vista (um pouco à frente), bota com biqueira e sola."""
+    """Perna comprida e fina: coxa, joelho marcado um pouco à frente, canela que afina, bota escura com biqueira e sola."""
     kx = s * KNEE_X
-    H.frustum(f"thigh.{side}", "pants", (kx, KNEE - 0.02, KNEE_Z), (s * LEG_X, HIP + 0.04, 0), (0.2, 0.22), (0.24, 0.27), sides=6)
-    H.frustum(f"shin.{side}", "pants", (kx, KNEE - 0.08, KNEE_Z + 0.02), (kx, KNEE + 0.1, KNEE_Z + 0.04), (0.21, 0.22), (0.17, 0.18), sides=6)   # joelho
-    H.frustum(f"shin.{side}", "pants", (kx, 0.3, 0), (kx, KNEE, KNEE_Z), (0.16, 0.17), (0.2, 0.2), sides=6)
-    H.frustum(f"shin.{side}", "boot", (kx, 0.08, -0.02), (kx, 0.4, 0), (0.2, 0.23), (0.17, 0.19), sides=6)      # cano da bota
-    H.frustum(f"shin.{side}", "glove", (kx, 0.36, 0), (kx, 0.43, 0), (0.19, 0.21), (0.2, 0.22), sides=6)        # dobra do cano
-    H.frustum(f"foot.{side}", "boot", (kx, 0.13, 0.02), (kx, 0.1, 0.44), (0.2, 0.12), (0.15, 0.06), sides=5)    # biqueira em cunha
-    H.frustum(f"foot.{side}", "sole", (kx, 0.03, -0.18), (kx, 0.03, 0.47), (0.2, 0.035), (0.16, 0.035), sides=4)
+    H.frustum(f"thigh.{side}", "pants", (kx, KNEE - 0.02, KNEE_Z), (s * LEG_X, HIP + 0.04, 0), (0.15, 0.16), (0.18, 0.2), sides=6)
+    H.frustum(f"shin.{side}", "pants", (kx, KNEE - 0.09, KNEE_Z + 0.02), (kx, KNEE + 0.09, KNEE_Z + 0.03), (0.16, 0.17), (0.14, 0.15), sides=6)   # joelho
+    H.frustum(f"shin.{side}", "pants", (kx, 0.4, 0), (kx, KNEE, KNEE_Z), (0.12, 0.13), (0.15, 0.15), sides=6)
+    H.frustum(f"shin.{side}", "boot", (kx, 0.08, -0.02), (kx, 0.5, 0), (0.15, 0.18), (0.135, 0.15), sides=6)      # cano alto da bota
+    H.frustum(f"shin.{side}", "glove", (kx, 0.46, 0), (kx, 0.53, 0), (0.15, 0.165), (0.16, 0.175), sides=6)       # dobra do cano
+    H.frustum(f"foot.{side}", "boot", (kx, 0.13, 0.02), (kx, 0.1, 0.4), (0.16, 0.11), (0.12, 0.06), sides=5)      # biqueira
+    H.frustum(f"foot.{side}", "sole", (kx, 0.03, -0.16), (kx, 0.03, 0.43), (0.16, 0.035), (0.13, 0.035), sides=4)
 
 
 def arm(s, side):
-    """Braço fino de atirador (metade da largura do tronco ou menos): ombro, cotovelo marcado, antebraço que afina,
-    mão em luva fechada em volta do fuzil com o polegar por cima."""
+    """Braço FINO de atirador (um terço da largura do tronco): manga verde, cotovelo, antebraço que afina e aponta para
+    a frente, luva fechada em volta do fuzil com o polegar por cima."""
     axis = (TIP - BUTT).normalized()
     shoulder, elbow, wrist = Vector((s * SH_X, SH_Y, SH_Z[side])), Vector(ELBOW[side]), Vector(WRIST[side])
-    H.frustum(f"arm.{side}", "sleeve", shoulder, elbow, (0.19, 0.21), (0.15, 0.16), sides=6)
-    H.frustum(f"forearm.{side}", "sleeve", elbow + (elbow - shoulder).normalized() * 0.05, elbow.lerp(wrist, 0.3), (0.17, 0.18), (0.16, 0.16), sides=6)   # cotovelo
-    H.frustum(f"forearm.{side}", "sleeve", elbow.lerp(wrist, 0.25), elbow.lerp(wrist, 0.82), (0.15, 0.16), (0.12, 0.13), sides=6)
-    H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.74), elbow.lerp(wrist, 0.9), (0.14, 0.15), (0.13, 0.14), sides=6)     # punho da luva
-    H.frustum(f"forearm.{side}", "glove", wrist - axis * 0.13, wrist + axis * 0.13, (0.21, 0.2), (0.2, 0.19), sides=6)              # mão fechada no fuzil
-    thumb = wrist + UP * 0.17
-    H.frustum(f"forearm.{side}", "glove", thumb - axis * 0.1, thumb + axis * 0.12, (0.08, 0.05), (0.05, 0.04), sides=4)             # polegar
+    H.frustum(f"arm.{side}", "sleeve", shoulder, elbow, (0.135, 0.145), (0.11, 0.115), sides=6)
+    H.frustum(f"forearm.{side}", "sleeve", elbow + (elbow - shoulder).normalized() * 0.04, elbow.lerp(wrist, 0.3), (0.12, 0.125), (0.115, 0.115), sides=6)
+    H.frustum(f"forearm.{side}", "sleeve", elbow.lerp(wrist, 0.25), elbow.lerp(wrist, 0.84), (0.11, 0.115), (0.09, 0.095), sides=6)
+    H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.78), elbow.lerp(wrist, 0.92), (0.1, 0.105), (0.1, 0.1), sides=6)
+    H.frustum(f"forearm.{side}", "glove", wrist - axis * 0.1, wrist + axis * 0.1, (0.17, 0.165), (0.165, 0.16), sides=6)       # mão fechada no fuzil
+    thumb = wrist + UP * 0.14
+    H.frustum(f"forearm.{side}", "glove", thumb - axis * 0.08, thumb + axis * 0.1, (0.07, 0.04), (0.05, 0.03), sides=4)
 
 
 def rifle():
-    """Fuzil de precisão nivelado, sem lâmina: coronha funda em cunha, punho fino, caixa do ferrolho, telha de madeira
-    clara, cano de aço que AFINA até um freio de boca pequeno (cano em tubo uniforme com freio gordo lia como bazuca),
-    bipé aberto pendurado sob o cano (aço médio)."""
+    """Fuzil de precisão longo e fino (mas com 3 pixels de jogo no cano): coronha em cunha com soleira, punho, caixa do
+    ferrolho escura, telha clara, cano de aço claro comprido que afina, freio de boca curto, bipé aberto pendurado."""
     axis = (TIP - BUTT).normalized()
-    H.frustum("forearm.L", "wood", BUTT - UP * 0.14, at(0.2), (0.13, 0.3), (0.12, 0.17), sides=4)       # coronha em cunha, soleira caída
-    H.frustum("forearm.L", "glove", BUTT - UP * 0.14 - axis * 0.04, BUTT - UP * 0.14 + axis * 0.05, (0.14, 0.31), (0.14, 0.31), sides=4)   # soleira
-    H.frustum("forearm.L", "wood", at(0.2), at(0.4), (0.12, 0.15), (0.14, 0.13), sides=6)               # punho
-    H.frustum("forearm.L", "bipod", at(0.4), at(0.52), (0.16, 0.16), (0.16, 0.15), sides=6)             # caixa do ferrolho
-    H.frustum("forearm.L", "wood_lt", at(0.52), at(0.7), (0.17, 0.15), (0.15, 0.13), sides=6)           # telha
-    H.frustum("forearm.L", "steel", at(0.7), TIP - axis * 0.18, (0.15, 0.135), (0.13, 0.12), sides=6)   # cano que afina
-    H.frustum("forearm.L", "glove", TIP - axis * 0.16, TIP, (0.16, 0.145), (0.15, 0.14), sides=6)         # freio de boca curto
-    hinge = at(0.84) - UP * 0.1
-    for s in (-1, 1):           # bipé aberto: duas pernas para baixo e para os lados, um pouco para trás
-        H.frustum("forearm.L", "bipod", hinge, hinge + Vector((s * 0.26, -0.42, -0.14)), (0.07, 0.07), (0.05, 0.05), sides=4)
+    H.frustum("forearm.L", "wood", BUTT - UP * 0.1, at(0.16), (0.1, 0.25), (0.1, 0.14), sides=4)
+    H.frustum("forearm.L", "glove", BUTT - UP * 0.1 - axis * 0.04, BUTT - UP * 0.1 + axis * 0.04, (0.11, 0.26), (0.11, 0.26), sides=4)   # soleira
+    H.frustum("forearm.L", "wood", at(0.16), at(0.32), (0.1, 0.13), (0.12, 0.12), sides=6)              # punho
+    H.frustum("forearm.L", "bipod", at(0.32), at(0.44), (0.14, 0.14), (0.14, 0.13), sides=6)            # caixa do ferrolho
+    H.frustum("forearm.L", "wood_lt", at(0.44), at(0.62), (0.145, 0.13), (0.135, 0.12), sides=6)        # telha
+    H.frustum("forearm.L", "steel", at(0.62), TIP - axis * 0.14, (0.14, 0.125), (0.125, 0.115), sides=6)   # cano comprido
+    H.frustum("forearm.L", "glove", TIP - axis * 0.15, TIP, (0.155, 0.14), (0.145, 0.135), sides=6)     # freio de boca
+    hinge = at(0.84) - UP * 0.09
+    for s in (-1, 1):
+        H.frustum("forearm.L", "bipod", hinge, hinge + Vector((s * 0.24, -0.4, -0.12)), (0.06, 0.06), (0.045, 0.045), sides=4)
 
 
 def scope():
-    """Luneta grossa sobre a caixa do ferrolho e a telha: tubo escuro, sinos nas pontas, lente azul à frente (segundo ponto do
-    acento, à vista dos dois lados), dois anéis."""
+    """Luneta sobre a caixa e a telha, à frente da capa: tubo escuro, sinos, lente azul à frente."""
     axis = (TIP - BUTT).normalized()
-    low, high = at(0.46) + UP * 0.3, at(0.74) + UP * 0.3      # à frente da capa: de cima e de perfil o tubo aparece sobre a telha
-    H.frustum("forearm.L", "lantern_fr", low, high, (0.1, 0.1), (0.1, 0.1), sides=6)
-    H.frustum("forearm.L", "lantern_fr", low - axis * 0.02, low + axis * 0.14, (0.13, 0.13), (0.1, 0.1), sides=6)
-    H.frustum("forearm.L", "lantern_fr", high - axis * 0.16, high, (0.1, 0.1), (0.15, 0.15), sides=6)
-    H.frustum("forearm.L", "lantern", high, high + axis * 0.05, (0.13, 0.13), (0.11, 0.11), sides=6)
-    for t in (0.5, 0.68):       # anéis da luneta
-        H.frustum("forearm.L", "bipod", at(t) + UP * 0.12, at(t) + UP * 0.22, (0.06, 0.05), (0.06, 0.05), sides=4)
+    low, high = at(0.38) + UP * 0.26, at(0.62) + UP * 0.26
+    H.frustum("forearm.L", "lantern_fr", low, high, (0.09, 0.09), (0.09, 0.09), sides=6)
+    H.frustum("forearm.L", "lantern_fr", low - axis * 0.02, low + axis * 0.12, (0.12, 0.12), (0.09, 0.09), sides=6)
+    H.frustum("forearm.L", "lantern_fr", high - axis * 0.14, high, (0.09, 0.09), (0.135, 0.135), sides=6)
+    H.frustum("forearm.L", "lantern", high, high + axis * 0.05, (0.12, 0.12), (0.1, 0.1), sides=6)
+    for t in (0.42, 0.58):
+        H.frustum("forearm.L", "bipod", at(t) + UP * 0.1, at(t) + UP * 0.19, (0.05, 0.05), (0.05, 0.05), sides=4)
 
 
 def make():

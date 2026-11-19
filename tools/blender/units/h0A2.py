@@ -11,10 +11,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "coat": 0x3E4636, "coat_dk": 0x2E352A, "hood": 0x5E664E, "belt": 0x6A4630, "steel": 0x3A3C42,
-    "steel_lt": 0x6E7078, "gold": 0xD0A040, "skin": 0x6E4A38, "trouser": 0x6E4C38, "boot": 0x5A5D66,
+    "coat": 0x485241, "coat_dk": 0x2B3127, "hood": 0x8C946E, "belt": 0x6A4630, "steel": 0x8D919B,
+    "steel_lt": 0x6E7078, "gold": 0xD0A040, "skin": 0x6E4A38, "trouser": 0x6E4C38, "boot": 0x33363D,
     "sole": 0x25262A, "wood": 0x6A4630, "black": 0x17181B, "brass_lt": 0xF0C860,
-    "barrel": 0x494C54, "coat_lt": 0x4C5542, "wood_dk": 0x4E3324,       # canos um tom acima da caixa: o feixe lê em faixas
+    "barrel": 0xB9BDC6, "coat_lt": 0x67704F, "steel_dk": 0x4A4D55, "wood_dk": 0x4E3324,       # canos um tom acima da caixa: o feixe lê em faixas
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_Z = 0.95, 0.55, 0.2, 0.4, 0.06
@@ -67,17 +67,17 @@ def crate():
 def pelvis():
     H.frustum("pelvis", "belt", (0, WAIST - 0.1, 0), (0, WAIST + 0.06, 0), (0.56, 0.47), (0.54, 0.45), sides=8)
     H.frustum("pelvis", "trouser", (0, 0.8, 0), (0, 1.1, 0), (0.45, 0.35), (0.5, 0.4), sides=8)
-    H.soft(H.frustum("pelvis", "coat", (0, 0.66, 0), (0, WAIST - 0.06, 0), (0.64, 0.52), (0.5, 0.44), sides=8), hem)
+    H.soft(H.frustum("pelvis", "coat_dk", (0, 0.66, 0), (0, WAIST - 0.06, 0), (0.64, 0.52), (0.5, 0.44), sides=8), hem)
     for s in (-1, 1):       # panos da frente um tom acima, abertos sobre as coxas; prega escura atrás
-        H.soft(H.frustum("pelvis", "coat_lt", (s * 0.36, 0.62, 0.36), (s * 0.24, WAIST - 0.08, 0.36), (0.26, 0.17), (0.2, 0.1), sides=4), hem)
-    H.soft(H.frustum("pelvis", "coat_dk", (0, 0.64, -0.42), (0, WAIST - 0.08, -0.38), (0.22, 0.09), (0.08, 0.07), sides=4), hem)
+        H.soft(H.frustum("pelvis", "coat_dk", (s * 0.36, 0.62, 0.36), (s * 0.24, WAIST - 0.08, 0.36), (0.26, 0.17), (0.2, 0.1), sides=4), hem)
+    H.soft(H.frustum("pelvis", "sole", (0, 0.64, -0.42), (0, WAIST - 0.08, -0.38), (0.22, 0.09), (0.08, 0.07), sides=4), hem)
 
 
 def leg(s, side):
     kx = s * LEG_X
     H.frustum(f"thigh.{side}", "trouser", (kx, KNEE - 0.04, KNEE_Z), (kx, HIP + 0.04, 0), (0.27, 0.29), (0.33, 0.33), sides=6)
     H.frustum(f"shin.{side}", "boot", (kx, ANKLE - 0.02, 0), (kx, 0.5, KNEE_Z), (0.2, 0.22), (0.25, 0.27), sides=6)
-    H.frustum(f"shin.{side}", "steel_lt", (kx, 0.42, KNEE_Z), (kx, 0.54, KNEE_Z), (0.26, 0.28), (0.27, 0.29), sides=6)        # cano da bota
+    H.frustum(f"shin.{side}", "steel_dk", (kx, 0.42, KNEE_Z), (kx, 0.54, KNEE_Z), (0.26, 0.28), (0.27, 0.29), sides=6)        # cano da bota
     H.frustum(f"foot.{side}", "boot", (kx, 0.03, -0.05), (kx, ANKLE + 0.05, -0.05), (0.23, 0.27), (0.2, 0.24), sides=6)
     H.frustum(f"foot.{side}", "boot", (kx, 0.13, 0.05), (kx, 0.1, 0.5), (0.23, 0.14), (0.18, 0.09), sides=4)
     H.frustum(f"foot.{side}", "sole", (kx, 0.02, -0.25), (kx, 0.02, 0.52), (0.24, 0.025), (0.2, 0.025), sides=4)
@@ -87,7 +87,7 @@ def arm(s, side):
     """Manga bufante que afina até o cotovelo, antebraço para a frente e manopla cinza fechada na barra da arma
     (punho largo, dedos por cima da barra, polegar por dentro). Braço de 0,5 m contra 1,4 m de tronco."""
     shoulder, elbow, wrist = Vector((s * SH_X, SH_Y, 0)), Vector((s * EL[0], EL[1], EL[2])), Vector((s * WR[0], WR[1], WR[2]))
-    H.frustum(f"arm.{side}", "coat", (s * (SH_X - 0.1), 2.02, 0), (s * SH_X, 1.84, 0), (0.25, 0.28), (0.28, 0.3), sides=6)
+    H.frustum(f"arm.{side}", "coat_lt", (s * (SH_X - 0.1), 2.02, 0), (s * SH_X, 1.84, 0), (0.25, 0.28), (0.28, 0.3), sides=6)
     H.frustum(f"arm.{side}", "coat", (s * SH_X, 1.86, 0), elbow, (0.28, 0.3), (0.21, 0.22), sides=6)
     H.frustum(f"forearm.{side}", "coat", elbow.lerp(wrist, -0.14), elbow.lerp(wrist, 0.22), (0.21, 0.22), (0.23, 0.24), sides=6)   # cotovelo
     H.frustum(f"forearm.{side}", "coat", elbow.lerp(wrist, 0.22), elbow.lerp(wrist, 0.62), (0.23, 0.24), (0.18, 0.19), sides=6)
@@ -104,11 +104,11 @@ def barrels(f):
     def on(t, x=0.0, up=0.0):
         return BREECH + AIM * t + Vector((x, 0, 0)) + UP * up
     H.frustum(f, "steel", on(0.0), on(0.55), (0.25, 0.25), (0.31, 0.31), sides=8)                 # culatra
-    H.frustum(f, "steel", on(0.55), on(GUN_LEN - 0.3), (0.09, 0.09), (0.09, 0.09), sides=6)        # eixo
+    H.frustum(f, "steel_dk", on(0.55), on(GUN_LEN - 0.3), (0.09, 0.09), (0.09, 0.09), sides=6)        # eixo
     for x, up in ((0.0, 0.19), (0.19, -0.1), (-0.19, -0.1)):
         H.frustum(f, "barrel", on(0.5, x, up), on(GUN_LEN - 0.1, x, up), (0.12, 0.12), (0.11, 0.11), sides=6)
         H.frustum(f, "brass_lt", on(GUN_LEN - 0.1, x, up), on(GUN_LEN, x, up), (0.11, 0.11), (0.085, 0.085), sides=6)
-    H.frustum(f, "steel", on(1.0), on(1.1), (0.32, 0.32), (0.32, 0.32), sides=8)                   # braçadeira
+    H.frustum(f, "steel_dk", on(1.0), on(1.1), (0.32, 0.32), (0.32, 0.32), sides=8)                   # braçadeira
     H.frustum(f, "brass_lt", on(GUN_LEN - 0.24), on(GUN_LEN - 0.14), (0.31, 0.31), (0.31, 0.31), sides=8)     # anel da boca
 
 
@@ -118,7 +118,7 @@ def gun():
     f = "forearm.L"
     barrels(f)
     H.frustum(f, "steel", (0, 1.2, 0.1), (0, 1.6, 0.55), (0.3, 0.26), (0.32, 0.3), sides=6)
-    H.wheel(f, "steel", (0.44, 1.2, 0.5), 0.3, 0.26, sides=8)                                       # tambor
+    H.wheel(f, "steel_dk", (0.44, 1.2, 0.5), 0.3, 0.26, sides=8)                                       # tambor
     H.wheel(f, "steel_lt", (0.59, 1.2, 0.5), 0.2, 0.05, sides=8)
     H.frustum(f, "gold", (0.44, 1.46, 0.56), (0.24, 1.66, 0.62), (0.1, 0.04), (0.1, 0.04), sides=4)   # a fita entra na caixa
     H.frustum(f, "steel_lt", (-0.96, BAR_Y, BAR_Z), (0.96, BAR_Y, BAR_Z), (0.07, 0.07), (0.07, 0.07), sides=6)

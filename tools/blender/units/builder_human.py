@@ -12,10 +12,10 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "coat": 0x5E6A44, "coat_dk": 0x485338, "puttee": 0x7D7656, "puttee_dk": 0x5F5A40, "boot": 0x3A3634,
-    "helmet": 0x9298A0, "helmet_dk": 0x5E636A, "steel": 0x7C858E, "steel_dk": 0x5A636B, "wood": 0x6B5238,
+    "helmet": 0x9298A0, "helmet_dk": 0x5E636A, "steel": 0x7C858E, "steel_dk": 0x5A636B, "wood": 0xA67C4A,
     "skin": 0xB58A72, "beard": 0x4A3A30, "mask": 0x34343A, "lens": 0x6A7078, "khaki": 0x948A64,
     "khaki_dk": 0x6E664A, "band": 0xE6DCC0, "coat_lt": 0x7A8660, "belt": 0x4A3A2A, "lantern": 0x8A8E92,
-    "glow": 0xFFA61A, "sole": 0x2A2726,       # âmbar saturado: a lâmpada do capacete é o acento no alto
+    "glow": 0xFFA61A, "sole": 0x2A2726, "spade": 0xC6CCD2,       # âmbar saturado: a lâmpada do capacete é o acento no alto
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_Z = 0.85, 0.46, 0.15, 0.3, 0.05
@@ -23,9 +23,12 @@ WAIST, NECK, TOP = 1.2, 1.95, 2.5
 SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.6, 1.85, 0.72, 1.3, 0.95
 # pá no ombro direito, em diagonal por trás da nuca (não atravessa mais o pescoço): cabo à frente e embaixo, lâmina
 # atrás e acima da cabeça
-BUTT, BLADE_TIP = Vector((-0.95, 1.6, 0.72)), Vector((0.8, 2.5, -1.02))
+BUTT, BLADE_TIP = Vector((-0.95, 1.55, 0.72)), Vector((1.0, 2.42, -1.15))
 AXIS = (BLADE_TIP - BUTT).normalized()
-HAND = BUTT.lerp(BLADE_TIP, 0.22)            # mão direita, ombro alto, fechada no cabo
+HAND = BUTT.lerp(BLADE_TIP, 0.2)            # mão direita, ombro alto, fechada no cabo
+
+
+ELBOW_R = (-0.76, 1.38, 0.2)
 
 
 def hem(p):
@@ -114,25 +117,28 @@ def arm_left():
 
 
 def arm_right():
-    wrist = HAND + Vector((-0.03, -0.16, -0.1))
-    sleeve("R", (-SH_X - 0.03, SH_Y, 0), (-0.74, EL_Y, 0.05), wrist)
+    wrist = HAND + Vector((-0.03, -0.17, -0.06))
+    sleeve("R", (-SH_X - 0.03, SH_Y, 0), ELBOW_R, wrist)
     # mão fechada no cabo: palma por baixo, dedos por cima, polegar do lado de dentro
-    palm = HAND + Vector((-0.02, -0.08, -0.02))
-    H.frustum("forearm.R", "skin", palm - AXIS * 0.13, palm + AXIS * 0.13, (0.15, 0.11), (0.14, 0.1), sides=6)
-    fingers = HAND + Vector((-0.04, 0.1, 0.03))
+    palm = HAND + Vector((-0.03, -0.11, -0.02))
+    H.frustum("forearm.R", "skin", palm - AXIS * 0.13, palm + AXIS * 0.13, (0.17, 0.11), (0.16, 0.1), sides=6)
+    fingers = HAND + Vector((-0.06, 0.14, 0.03))
     H.frustum("forearm.R", "skin", fingers - AXIS * 0.12, fingers + AXIS * 0.11, (0.1, 0.05), (0.09, 0.045), sides=4)
-    thumb = HAND + Vector((0.1, 0.03, -0.06))
+    thumb = HAND + Vector((0.14, 0.03, -0.06))
     H.frustum("forearm.R", "skin", thumb - AXIS * 0.02, thumb + AXIS * 0.14, (0.05, 0.055), (0.04, 0.045), sides=4)
 
 
 def shovel():
+    """Pá de trincheira deitada no ombro direito, por fora do capacete: cabo grosso e claro (0,26 m), punho em T à
+    frente da mão, lâmina larga e clara atrás e para fora da cabeça."""
     at = lambda t: tuple(BUTT + (BLADE_TIP - BUTT) * t)       # noqa: E731
-    H.frustum("forearm.R", "wood", at(0.0), at(0.38), (0.085, 0.085), (0.095, 0.095), sides=6)       # cabo
-    H.frustum("forearm.R", "wood", at(0.38), at(0.72), (0.095, 0.095), (0.085, 0.085), sides=6)
-    H.frustum("forearm.R", "steel_dk", at(-0.03), at(0.06), (0.09, 0.07), (0.07, 0.07), sides=4)  # punho em T
-    H.frustum("forearm.R", "steel_dk", at(0.64), at(0.72), (0.12, 0.08), (0.12, 0.08), sides=4)
-    H.frustum("forearm.R", "steel", at(0.7), at(0.92), (0.2, 0.03), (0.36, 0.035), sides=4)     # lâmina
-    H.frustum("forearm.R", "steel", at(0.92), at(1.06), (0.36, 0.035), (0.04, 0.015), sides=4)
+    H.frustum("forearm.R", "wood", at(0.0), at(0.4), (0.12, 0.12), (0.13, 0.13), sides=6)       # cabo
+    H.frustum("forearm.R", "wood", at(0.4), at(0.7), (0.13, 0.13), (0.12, 0.12), sides=6)
+    H.frustum("forearm.R", "steel_dk", at(-0.04), at(0.05), (0.2, 0.1), (0.14, 0.12), sides=4)  # punho em T
+    H.frustum("forearm.R", "steel_dk", at(0.62), at(0.72), (0.17, 0.13), (0.2, 0.1), sides=4)   # encaixe
+    H.frustum("forearm.R", "spade", at(0.7), at(0.8), (0.22, 0.05), (0.42, 0.055), sides=4)     # lâmina
+    H.frustum("forearm.R", "spade", at(0.8), at(0.98), (0.42, 0.055), (0.38, 0.05), sides=4)
+    H.frustum("forearm.R", "spade", at(0.98), at(1.08), (0.38, 0.05), (0.06, 0.02), sides=4)
 
 
 def make():
@@ -151,7 +157,7 @@ def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        ex = EL_X if s > 0 else 0.74
+        ex = EL_X if s > 0 else -ELBOW_R[0]
         out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * ex, EL_Y, 0))
         out[f"forearm.{side}"] = ((s * ex, EL_Y, 0), (s * ex, WR_Y, 0))
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, KNEE_Z))

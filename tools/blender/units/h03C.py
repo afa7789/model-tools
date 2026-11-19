@@ -11,12 +11,12 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "horse": 0xC0834F, "horse_dk": 0xA06A3E, "mane": 0x2E2A2C, "muzzle": 0xB5764A,
-    "eye": 0xE0A040, "hoof": 0xB9B9C8, "coat": 0x565A3A, "coat_dk": 0x44482F, "olive": 0x6F7240, "pad": 0xC9A23C,
+    "horse": 0x7E5230, "horse_dk": 0x5E3C24, "mane": 0x2E2A2C, "muzzle": 0x5A3A26,
+    "eye": 0xE0A040, "hoof": 0x302A28, "coat": 0x3F4529, "coat_dk": 0x30351F, "olive": 0x5E6234, "pad": 0xC9A23C,
     "leather": 0x5E4330, "boot": 0x2B2625, "iron": 0x8A8C92, "skin": 0xD0906E,
-    "helmet": 0xB4BAC4, "steel": 0xDCE1E8, "steel_dk": 0x4A4E57, "wood": 0x6B4A33, "wrap": 0x7C8048,      # lâmina mais clara (sumia na pedra), dorso escuro
-    "gold": 0xE0B030, "gold_lt": 0xF2D262, "gold_dk": 0xA87C22,       # barda dourada: o separador do par h03B/h03C
-    "banner": 0x7A3FB0, "band": 0xF2D262,                              # pano do estandarte violeta (solta do dourado da barda), faixa ouro claro
+    "helmet": 0xB4BAC4, "steel": 0xC4CAD3, "bevel": 0xE4E8EE, "steel_dk": 0x4A4E57, "wood": 0x6B4A33, "wrap": 0x3E2C20,      # lâmina mais clara (sumia na pedra), dorso escuro
+    "gold": 0xDC9C12, "gold_lt": 0xF0C234, "gold_dk": 0x8E5E12,       # barda dourada: o separador do par h03B/h03C
+    "banner": 0x8B2BD6, "band": 0xF2D262,                              # pano do estandarte violeta (solta do dourado da barda), faixa ouro claro
 }
 
 BACK = 1.26
@@ -68,17 +68,25 @@ def head():
 
 
 def tack():
-    # barda dourada: garupeira (topo claro chanfrado, flancos que abrem, traseira com barra escura) e manta dourada sob a sela
-    H.frustum("spine.1", "gold_lt", (0, BACK + 0.015, -0.42), (0, BACK + 0.105, -0.42), (0.37, 0.38), (0.32, 0.34), sides=4)
-    H.frustum("spine.1", "gold_dk", (0, BACK + 0.09, -0.42), (0, BACK + 0.13, -0.42), (0.08, 0.35), (0.06, 0.33), sides=4)     # espinha da garupeira
-    H.frustum("spine.1", "gold", (0, BACK + 0.07, -0.78), (0, 0.8, -0.86), (0.34, 0.03), (0.33, 0.03), sides=4)
-    H.frustum("spine.2", "gold", (0, BACK - 0.01, -0.02), (0, BACK + 0.05, -0.02), (0.38, 0.4), (0.35, 0.37), sides=4)
+    """Barda dourada em PLACAS chanfradas (não lajes): garupeira em octógono com espinha, cada flanco em duas placas
+    sobrepostas (a de cima ouro, a de baixo ouro escuro: a faixa de meio-tom) com barra em bicos, traseira em bico,
+    manta dourada sob a sela."""
+    H.frustum("spine.1", "gold_lt", (0, BACK + 0.01, -0.42), (0, BACK + 0.11, -0.42), (0.39, 0.42), (0.28, 0.33), sides=8)
+    H.frustum("spine.1", "gold_dk", (0, BACK + 0.09, -0.42), (0, BACK + 0.14, -0.42), (0.08, 0.34), (0.05, 0.3), sides=4)       # espinha
+    H.frustum("spine.1", "gold", (0, BACK + 0.07, -0.78), (0, 0.98, -0.86), (0.33, 0.03), (0.28, 0.03), sides=4)
+    H.frustum("spine.1", "gold_dk", (0, 0.99, -0.86), (0, 0.78, -0.88), (0.28, 0.032), (0.08, 0.03), sides=4)                   # traseira em bico
+    H.frustum("spine.2", "gold", (0, BACK - 0.01, -0.02), (0, BACK + 0.05, -0.02), (0.39, 0.4), (0.33, 0.34), sides=8)
     H.frustum("spine.2", "leather", (0, BACK + 0.03, -0.02), (0, BACK + 0.11, -0.02), (0.2, 0.24), (0.16, 0.2), sides=6)       # sela
     H.frustum("spine.2", "leather", (0, BACK + 0.07, -0.22), (0, BACK + 0.2, -0.27), (0.16, 0.045), (0.12, 0.035), sides=4)    # arção de trás
     for s in (-1, 1):
-        H.frustum("spine.1", "gold", (s * 0.34, BACK + 0.08, -0.42), (s * 0.39, 0.74, -0.42), (0.03, 0.37), (0.03, 0.36), sides=4)
-        H.frustum("spine.1", "gold_dk", (s * 0.385, 0.84, -0.42), (s * 0.397, 0.72, -0.42), (0.034, 0.365), (0.034, 0.37), sides=4)
-        H.frustum("spine.2", "gold", (s * 0.34, 1.24, 0.0), (s * 0.4, 0.8, 0.0), (0.03, 0.34), (0.03, 0.3), sides=4)
+        H.frustum("spine.1", "gold", (s * 0.33, BACK + 0.09, -0.42), (s * 0.4, 1.02, -0.42), (0.035, 0.38), (0.045, 0.34), sides=4)    # placa de cima
+        H.frustum("spine.1", "gold_dk", (s * 0.385, 1.06, -0.42), (s * 0.41, 0.86, -0.42), (0.035, 0.33), (0.035, 0.27), sides=4)      # placa de baixo: meio-tom
+        for half in (-1, 1):        # barra em dois bicos
+            z = -0.42 + half * 0.14
+            H.frustum("spine.1", "gold", (s * 0.41, 0.88, z), (s * 0.425, 0.72, z + half * 0.02), (0.035, 0.13), (0.035, 0.04), sides=4)
+        H.frustum("spine.1", "gold_lt", (s * 0.37, 1.16, -0.42), (s * 0.39, 1.16, -0.42), (0.03, 0.1), (0.03, 0.07), sides=6)          # rebite grande
+        H.frustum("spine.2", "gold", (s * 0.34, 1.24, 0.0), (s * 0.4, 1.0, 0.0), (0.03, 0.34), (0.04, 0.3), sides=4)
+        H.frustum("spine.2", "gold_dk", (s * 0.39, 1.03, 0.0), (s * 0.41, 0.82, 0.0), (0.03, 0.29), (0.03, 0.2), sides=4)
 
 
 def legs():
@@ -122,16 +130,17 @@ def rider_arms():
     """Ombreiras oliva com placa dourada, braços de armadura (mais grossos no ombro, cotovelo marcado, menos de metade do
     tronco), luva direita fechada no cabo do facão, esquerda nas rédeas, que vão até a boca do cavalo."""
     for s in (-1, 1):
-        H.frustum("rider.spine", "olive", (s * 0.2, 2.02, 0.06), (s * 0.5, 1.84, 0.06), (0.1, 0.22), (0.1, 0.24), sides=4)
-        H.frustum("rider.spine", "pad", (s * 0.3, 2.07, 0.06), (s * 0.58, 1.9, 0.06), (0.05, 0.19), (0.05, 0.2), sides=4)
+        H.frustum("rider.spine", "olive", (s * 0.18, 2.03, 0.06), (s * 0.42, 1.94, 0.06), (0.06, 0.18), (0.15, 0.23), sides=6)
+        H.frustum("rider.spine", "olive", (s * 0.42, 1.94, 0.06), (s * 0.56, 1.72, 0.06), (0.15, 0.23), (0.12, 0.17), sides=6)      # a ombreira desce sobre o braço
+        H.frustum("rider.spine", "pad", (s * 0.26, 2.07, 0.06), (s * 0.5, 1.97, 0.06), (0.04, 0.14), (0.06, 0.18), sides=6)
         H.frustum("rider.spine", "gold", (s * 0.56, 1.88, 0.2), (s * 0.57, 1.88, 0.26), (0.06, 0.06), (0.05, 0.05), sides=6)
-    H.frustum("rider.arm.R", "coat", (-0.44, 1.8, 0.06), ELBOW_R, (0.13, 0.135), (0.1, 0.105), sides=6)
-    H.frustum("rider.arm.L", "coat", (0.44, 1.8, 0.06), (0.5, 1.4, 0.08), (0.13, 0.135), (0.1, 0.105), sides=6)
-    H.frustum("rider.forearm.L", "coat", (0.51, 1.37, 0.06), (0.34, 1.38, 0.29), (0.108, 0.108), (0.085, 0.085), sides=6)
+    H.frustum("rider.arm.R", "iron", (-0.44, 1.8, 0.06), ELBOW_R, (0.16, 0.165), (0.125, 0.13), sides=6)
+    H.frustum("rider.arm.L", "iron", (0.44, 1.8, 0.06), (0.5, 1.4, 0.08), (0.16, 0.165), (0.125, 0.13), sides=6)
+    H.frustum("rider.forearm.L", "coat", (0.51, 1.37, 0.06), (0.34, 1.38, 0.29), (0.13, 0.13), (0.105, 0.105), sides=6)
     H.frustum("rider.forearm.L", "olive", (0.36, 1.38, 0.26), (0.3, 1.38, 0.34), (0.093, 0.093), (0.09, 0.09), sides=6)         # punho
     H.frustum("rider.forearm.L", "leather", (0.3, 1.38, 0.34), (0.25, 1.35, 0.52), (0.085, 0.09), (0.07, 0.075), sides=5)       # luva na rédea
     # antebraço direito erguido: do cotovelo para a frente e para cima, luva fechada no cabo
-    H.frustum("rider.forearm.R", "coat", (-0.76, 1.52, -0.06), (-0.715, 1.75, 0.21), (0.108, 0.108), (0.085, 0.085), sides=6)
+    H.frustum("rider.forearm.R", "coat", (-0.76, 1.52, -0.06), (-0.715, 1.75, 0.21), (0.13, 0.13), (0.105, 0.105), sides=6)
     H.frustum("rider.forearm.R", "olive", (-0.72, 1.73, 0.19), (-0.71, 1.78, 0.25), (0.093, 0.093), (0.09, 0.09), sides=6)      # punho
     H.frustum("rider.forearm.R", "leather", (-0.712, 1.76, 0.22), (-0.69, 1.89, 0.4), (0.095, 0.1), (0.09, 0.095), sides=5)     # luva fechada em volta do cabo
     H.frustum("rider.forearm.R", "leather", (-0.6, 1.82, 0.28), (-0.59, 1.88, 0.38), (0.035, 0.04), (0.028, 0.032), sides=4)    # polegar
@@ -150,27 +159,31 @@ def rider_legs():
 
 
 def machete():
-    """Facão comprido (1,2 m, 1,5x) de ponta chanfrada, erguido à frente por cima do pescoço do cavalo, face quase
-    deitada: a câmera de partida o vê largo dos dois lados. Lâmina em aço quase branco com o dorso escuro e grosso (o aço
-    médio sumia na pedra)."""
-    p0, p1, wide = (-0.68, 1.9, 0.46), (-0.62, 2.2, 1.62), (-0.3, -0.09, 0.02)
-    low0 = tuple(a + b for a, b in zip(p0, wide))
-    low1 = tuple(a + 0.78 * (b - a) + w for a, b, w in zip(p0, p1, wide))
+    """Facão comprido e LARGO (1,45 m x 0,5 m: 3 pixels de jogo ou mais) de ponta chanfrada, erguido à frente por cima
+    do pescoço do cavalo, face quase deitada: face em aço, bisel claro no fio, dorso escuro e grosso, guarda dourada."""
+    p0, p1, wide = (-0.68, 1.9, 0.46), (-0.6, 2.24, 1.86), (-0.5, -0.14, 0.02)
+
+    def off(p, k, t=1.0):
+        return tuple(a + t * (b - a) + k * w for a, b, w in zip(p0, p, wide))
+
     H.frustum("rider.forearm.R", "steel_dk", (-0.71, 1.8, 0.26), p0, (0.07, 0.07), (0.1, 0.07), sides=4)
-    H.frustum("rider.forearm.R", "gold", (-0.685, 1.885, 0.42), (-0.68, 1.91, 0.49), (0.12, 0.08), (0.12, 0.08), sides=4)       # guarda dourada
-    H.panel("rider.forearm.R", "steel", [p0, p1, low1, low0], thickness=0.09)
-    H.frustum("rider.forearm.R", "steel_dk", p0, p1, (0.06, 0.07), (0.03, 0.04), sides=4)                                       # dorso escuro
+    H.frustum("rider.forearm.R", "gold", (-0.685, 1.885, 0.42), (-0.68, 1.91, 0.49), (0.14, 0.09), (0.14, 0.09), sides=4)       # guarda dourada
+    H.panel("rider.forearm.R", "steel", [p0, p1, off(p1, 0.7, 0.86), off(p0, 0.7)], thickness=0.1)
+    H.panel("rider.forearm.R", "bevel", [off(p0, 0.68), off(p1, 0.68, 0.86), off(p1, 1.0, 0.8), off(p0, 1.0)], thickness=0.05)   # bisel do fio
+    H.frustum("rider.forearm.R", "steel_dk", p0, p1, (0.07, 0.08), (0.04, 0.05), sides=4)                                       # dorso escuro
 
 
 def banner():
-    """Estandarte alto, haste nas costas; o pano (plano y-z, cai para trás) fica todo ACIMA da linha do capacete: mais
-    curto e mais largo que antes, em cunha, com a faixa ouro claro e a barra em bico."""
-    H.frustum("rider.spine", "steel_dk", (0, 1.5, -0.2), (0, 3.16, -0.2), (0.055, 0.055), (0.05, 0.05), sides=4)
-    H.frustum("rider.spine", "gold", (0, 3.12, -0.2), (0, 3.26, -0.2), (0.09, 0.09), (0.02, 0.02), sides=4)
-    H.frustum("rider.spine", "gold", (0, 2.5, -0.2), (0, 2.56, -0.2), (0.075, 0.075), (0.075, 0.075), sides=4)                   # anel sob o pano
-    H.frustum("rider.spine", "banner", (0, 3.12, -0.62), (0, 2.72, -0.62), (0.07, 0.43), (0.07, 0.43), sides=4)
-    H.frustum("rider.spine", "banner", (0, 2.72, -0.62), (0, 2.58, -0.72), (0.07, 0.43), (0.06, 0.2), sides=4)                   # barra em bico
-    H.frustum("rider.spine", "band", (0, 2.98, -0.62), (0, 2.82, -0.62), (0.085, 0.435), (0.085, 0.435), sides=4)
+    """Estandarte alto, haste nas costas: o acento e a peça de identidade. Pano violeta VIVO (plano y-z, cai para trás),
+    todo acima da linha do capacete, grande (1,0 x 0,62 m), em cunha com a barra em dois bicos e faixa ouro claro."""
+    H.frustum("rider.spine", "steel_dk", (0, 1.5, -0.2), (0, 3.16, -0.2), (0.06, 0.06), (0.055, 0.055), sides=4)
+    H.frustum("rider.spine", "gold", (0, 3.12, -0.2), (0, 3.26, -0.2), (0.1, 0.1), (0.02, 0.02), sides=4)
+    H.frustum("rider.spine", "gold", (0, 2.46, -0.2), (0, 2.52, -0.2), (0.08, 0.08), (0.08, 0.08), sides=4)                      # anel sob o pano
+    H.frustum("rider.spine", "banner", (0, 3.14, -0.7), (0, 2.7, -0.7), (0.08, 0.5), (0.08, 0.5), sides=4)
+    for half in (-1, 1):        # barra em dois bicos
+        z = -0.7 + half * 0.25
+        H.frustum("rider.spine", "banner", (0, 2.71, z), (0, 2.52, z + half * 0.08), (0.08, 0.25), (0.07, 0.08), sides=4)
+    H.frustum("rider.spine", "band", (0, 3.0, -0.7), (0, 2.86, -0.7), (0.095, 0.505), (0.095, 0.505), sides=4)
 
 
 def make():
