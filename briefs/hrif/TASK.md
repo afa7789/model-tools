@@ -20,6 +20,7 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 |---|---|---|
 | 1 | pose fwd: fuzil 3,4 m nivelado (coronha atrás do corpo), capuz-capa marrom larga com topo claro, lanterna azul-clara no alto das costas, bipé claro em V sob o cano, botas/luvas carvão | FAIL: R3 (cano 1-2 px, aço afunda na pedra), R8 (bipé claro lê como baioneta) |
 | 2 | cano e telha com o dobro da espessura (3 px), aço claro A2A8B2 com freio de boca carvão, bipé curto em aço médio colado sob o cano junto da telha | PASS 8/8 (ressalvas: lê quase bazuca, lanterna azul fraca na praça, ombros da capa simétricos) |
+| 3 (disco) | correção de disco: fuzil encurtado de 3,36 para 2,80 m e recuado (coronha em cunha 0,4 m para trás da capa, mãos do meio para a frente, bipé junto da boca); off disc 0,38 -> 0,14 u; 0,8 x profundidade 2,29 <= 2,75; attack_gate shoot_2h PASS; hand= calculado do pulso à boca | PASS (só R7 falha: ombros em degrau em 1a; R6 marginal: lanterna azul fraca; ressalva: cano lê tubo) |
 | B1 | variante B (tools/blender/variants/hrif_b.py): mesma pose/paleta/peças, frusta de 11-12 lados, membros e capa em 2-3 segmentos, chanfros; 1972 tris antes, decimate=0.3 -> 708 | PASS 8/8 (R6 fraco) |
 
 Experimento A/B: A (cunhas) 704 tris, B (rico + decimar 0,3) 708 tris. Revisor pareado cego, 2 rodadas com a ordem trocada: 2 x 0 para A,

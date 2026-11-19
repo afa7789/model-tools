@@ -23,9 +23,10 @@ WAIST, NECK, TOP = 1.22, 1.90, 2.52
 SH_X, SH_Y = 0.56, 1.82
 # pose do papel (idle_fwd / walk_fwd): o fuzil mais longo da raça (1,5x o antigo: 4,26 m) NIVELADO à frente, mão
 # direita atrás no punho, esquerda à frente; coronha recuada para trás do corpo
-BUTT, TIP = Vector((-0.30, 1.42, -1.15)), Vector((0.0, 1.38, 3.10))
+# (2026-11-19: encurtado para 3,06 m e equilibrado em volta do corpo: cabe em 0,8 x profundidade <= altura e fica no disco)
+BUTT, TIP = Vector((-0.30, 1.42, -1.08)), Vector((0.0, 1.38, 1.98))
 ELBOW = {"R": (-0.68, 1.36, -0.34), "L": (0.56, 1.34, 0.36)}
-WRIST = {"R": tuple(BUTT.lerp(TIP, 0.27) + Vector((-0.05, 0.02, 0))), "L": tuple(BUTT.lerp(TIP, 0.44) + Vector((0.07, 0.0, 0)))}
+WRIST = {"R": tuple(BUTT.lerp(TIP, 0.35) + Vector((-0.05, 0.02, 0))), "L": tuple(BUTT.lerp(TIP, 0.58) + Vector((0.07, 0.0, 0)))}
 
 
 def hem(p):
@@ -90,19 +91,19 @@ def rifle():
     """Fuzil de ferrolho com luneta, nivelado, no antebraço direito: luneta âmbar grande em cima, à frente do capacete
     (a câmera de partida vê o tubo inteiro)."""
     axis = (TIP - BUTT).normalized()
-    stock, fore = BUTT.lerp(TIP, 0.22), BUTT.lerp(TIP, 0.55)
-    H.frustum("forearm.R", "wood", BUTT, stock, (0.14, 0.22), (0.13, 0.16), sides=4)
-    H.frustum("forearm.R", "wood", stock, fore, (0.18, 0.17), (0.17, 0.16), sides=6)
-    H.frustum("forearm.R", "steel", fore, TIP - axis * 0.24, (0.16, 0.15), (0.15, 0.14), sides=6)       # cano grosso, aço claro
-    H.frustum("forearm.R", "steel_dk", TIP - axis * 0.24, TIP, (0.2, 0.19), (0.2, 0.19), sides=6)       # boca escura
-    up = Vector((0, 0.36, 0))
-    a, b = BUTT.lerp(TIP, 0.40) + up, BUTT.lerp(TIP, 0.62) + up
-    H.frustum("forearm.R", "brass", a, a + axis * 0.12, (0.24, 0.24), (0.24, 0.24), sides=8)            # ocular
-    H.frustum("forearm.R", "amber", a + axis * 0.12, b - axis * 0.14, (0.2, 0.2), (0.23, 0.23), sides=8)
-    H.frustum("forearm.R", "brass", b - axis * 0.14, b, (0.27, 0.27), (0.27, 0.27), sides=8)        # objetiva
-    for t in (0.44, 0.58):      # suportes da luneta
+    stock, fore = BUTT.lerp(TIP, 0.3), BUTT.lerp(TIP, 0.63)
+    H.frustum("forearm.R", "wood", BUTT + Vector((0, -0.12, 0)), stock, (0.17, 0.3), (0.16, 0.19), sides=4)    # coronha em cunha, mais grossa que o cano
+    H.frustum("forearm.R", "wood", stock, fore, (0.2, 0.19), (0.18, 0.17), sides=6)
+    H.frustum("forearm.R", "steel", fore, TIP - axis * 0.14, (0.14, 0.14), (0.13, 0.13), sides=6)       # cano mais fino que a coronha, aço claro
+    H.frustum("forearm.R", "steel_dk", TIP - axis * 0.14, TIP, (0.16, 0.16), (0.16, 0.16), sides=6)       # boca escura
+    up = Vector((0, 0.52, 0))      # folga visível entre a luneta e o cano
+    a, b = BUTT.lerp(TIP, 0.5) + up, BUTT.lerp(TIP, 0.78) + up
+    H.frustum("forearm.R", "brass", a, a + axis * 0.12, (0.22, 0.22), (0.22, 0.22), sides=8)            # ocular
+    H.frustum("forearm.R", "amber", a + axis * 0.12, b - axis * 0.14, (0.19, 0.19), (0.21, 0.21), sides=8)
+    H.frustum("forearm.R", "brass", b - axis * 0.14, b, (0.25, 0.25), (0.25, 0.25), sides=8)        # objetiva
+    for t in (0.55, 0.72):      # suportes da luneta
         m = BUTT.lerp(TIP, t)
-        H.frustum("forearm.R", "steel_dk", m, m + up * 0.6, (0.07, 0.07), (0.07, 0.07), sides=4)
+        H.frustum("forearm.R", "steel_dk", m, m + up * 0.7, (0.07, 0.07), (0.07, 0.07), sides=4)
 
 
 def make():
@@ -127,4 +128,5 @@ def joints():
 
 
 # o fuzil mudou de carregamento (era 50 graus para cima, linha antiga de data/hand_grip.tsv): do pulso direito à boca
-H.build("h05C", "biped", PALETTE, make, joints(), hand="R:-0.27,3.10,-0.05")
+_W = Vector(WRIST["R"])
+H.build("h05C", "biped", PALETTE, make, joints(), hand=f"R:{_W.x - TIP.x:.2f},{TIP.z - _W.z:.2f},{TIP.y - _W.y:.2f}")

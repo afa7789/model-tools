@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): frasco grande de líquido laranja vivo erguido à frente na mão esquerda + revólver grosso apontado à frente na direita; gola e lapelas largas em vinho.
+- Peça de identidade (uma, grande, no topo ou à frente): frasco grande de líquido laranja vivo erguido à frente na mão esquerda + revólver curto e grosso (0,66 m do pulso à boca; era 1,2 m e tirava o corpo do disco) apontado à frente na direita; gola e lapelas largas em vinho.
 - Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário carvão do sobretudo (45454F, ombros 64646F, topo da máscara 7A7A88); secundário vinho de gola, lapelas e forro (8A2740 / 641E32); terciário metal claro do revólver; acentos = líquido laranja (FF7A10) no alto e lentes hexagonais vermelhas.
 - Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): antebraço direito nivelado à frente com o revólver; esquerdo dobrado para cima e à frente com o frasco na altura da cabeça; tronco do clipe (4 graus).
 - Locomoção visível (pernas, rodas, asas): pernas (calça carvão escuro, botas) sob a barra do sobretudo.

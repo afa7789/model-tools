@@ -20,7 +20,7 @@
 | casacos marrons do Undead (`u005`, `u009`, e invocadas) | blocos marrons; `u00D` isolado já lê claro | uma cor por função, como no passe 2: carvão, roxo, osso/gelo, oleado petróleo, ferrugem, cinza-campanha, cinza-chumbo |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): cúpula de vidro verde-gelo 1,5x com a caveira creme (topo), mais cristais verdes nos ombros quadrados
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário branco-osso/cinza-gelo (casaco), secundário cinza-gelo azulado (barra, mangas), terciário dourado/latão; topo = cúpula verde-gelo clara; acento = verde vivo (cristais dos ombros, botijão do cajado, olhos); botas carvão
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita segura o cajado grosso inclinado à frente (botijão verde na ponta alta, passando do corpo); mão esquerda pende com o livro; tronco reto
+- Locomoção visível (pernas, rodas, asas): pernas de osso com botas carvão

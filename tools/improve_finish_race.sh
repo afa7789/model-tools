@@ -13,6 +13,7 @@ REVIEW="$GAME/artifacts/review/models-improve/$RACE"
 python3.14 tools/models_improve_install.py --game "$GAME" "$@" | grep -v MODEL_CLIPS
 tools/improve_contact.sh "$OLD" "$REVIEW" "$@" | tail -1
 (cd "$GAME" && SHOTS="crowd close" tools/model_race_shots.sh "$RACE" "$REVIEW/after" | tail -3)
+rm -f "$REVIEW"/after/*-1.jpg "$REVIEW"/after/*-2.jpg      # one frame per shot is enough in git
 if [ -f "$REVIEW/before/crowd-3.jpg" ]; then
     magick "$REVIEW/before/crowd-3.jpg" "$REVIEW/after/crowd-3.jpg" -append -quality 88 "$REVIEW/crowd-before-after.jpg"
 fi

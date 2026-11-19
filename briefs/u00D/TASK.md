@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | casaco marrom -> branco-osso/cinza-gelo, ombros quadrados 1,3x com cristais verdes, cúpula verde-gelo 1,5x, cajado grosso inclinado à frente (caster), sem fiapos nos pés; off disc 0,09; attack_gate PASS (staff_point, cast_shoot); 1240 tris | PASS 8/8 (obs.: caveira só de perto; livro baixo) |

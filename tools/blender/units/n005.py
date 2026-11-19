@@ -23,8 +23,9 @@ HIP, KNEE, ANKLE, LEG_X = 0.98, 0.52, 0.17, 0.3
 WAIST, NECK, TOP = 1.3, 2.1, 2.72
 SH_X, SH_Y = 0.72, 2.2
 # pose do papel (idle_fwd / walk_fwd): antebraço direito nivelado à frente com o revólver; esquerdo erguido com o frasco
-ELBOW = {"R": (-0.84, 1.62, 0.02), "L": (0.88, 1.66, 0.16)}
-WRIST = {"R": (-0.66, 1.56, 0.74), "L": (0.72, 1.85, 0.74)}
+# (revólver curto e mãos perto do corpo: o jogo centra a caixa do modelo no disco de time)
+ELBOW = {"R": (-0.84, 1.62, -0.06), "L": (0.88, 1.66, 0.1)}
+WRIST = {"R": (-0.66, 1.56, 0.6), "L": (0.72, 1.85, 0.64)}
 SKIRT_MID = 0.95
 
 
@@ -79,8 +80,8 @@ def revolver():
     """Na mão direita (antebraço R), nivelado e apontado à frente: tambor gordo, cano grosso e claro."""
     x, y, z = WRIST["R"]
     H.frustum("forearm.R", "metal_dk", (x, y - 0.28, z + 0.02), (x, y - 0.02, z + 0.1), (0.1, 0.1), (0.11, 0.12), sides=4)     # cabo
-    H.frustum("forearm.R", "metal_dk", (x, y + 0.04, z + 0.05), (x, y + 0.04, z + 0.5), (0.2, 0.21), (0.2, 0.2), sides=6)      # tambor
-    H.frustum("forearm.R", "metal", (x, y + 0.08, z + 0.5), (x, y + 0.08, z + 1.2), (0.14, 0.14), (0.13, 0.13), sides=6)       # cano
+    H.frustum("forearm.R", "metal_dk", (x, y + 0.04, z + 0.05), (x, y + 0.04, z + 0.36), (0.22, 0.23), (0.22, 0.22), sides=6)      # tambor
+    H.frustum("forearm.R", "metal", (x, y + 0.08, z + 0.36), (x, y + 0.08, z + 0.66), (0.16, 0.16), (0.15, 0.15), sides=6)       # cano curto e grosso
 
 
 def flask():
@@ -116,4 +117,4 @@ def joints():
 
 
 # só a direita atira (do pulso à boca do revólver); o frasco da esquerda não é arma
-H.build("n005", "biped", PALETTE, make, joints(), hand="R:0,1.2,0.08")
+H.build("n005", "biped", PALETTE, make, joints(), hand="R:0,0.66,0.08")

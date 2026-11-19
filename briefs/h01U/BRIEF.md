@@ -20,7 +20,7 @@
 | `h01U` ~ `h05H` | iguais (roxo-preto) | `h01U` gola em leque de forro vinho; `h05H` asas abertas com nervura dourada |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): gola alta em leque atrás da cabeça (forro vinho, borda dourada), acima do topo da cabeça
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário roxo dos vampiros (casaco), secundário carvão-ameixa (capuz, punhos, botas), terciário vinho (forro da gola); topo = borda dourada da gola e ombros roxo-claros; acento = dourado da gola e olhos verde-limão; garras creme
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos à frente do corpo com as garras creme 1,5x abertas apontando à frente; tronco inclinado 12 graus pelo clipe
+- Locomoção visível (pernas, rodas, asas): pernas com botas carvão sob a barra do casaco
