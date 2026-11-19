@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): halo largo (aro aço-claro) em volta do obelisco-cabeça, com quatro gemas grandes dos elementos: laranja à frente, ciano atrás, ocre e branca nos lados; chama no topo do obelisco (peça de topo de lendária)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): rocha cinza-quente (corpo) / pedra clara (obelisco e ombros) / castanho (botas); topo claro = obelisco e halo; acentos = as quatro gemas, a chama do obelisco e a brasa da cabeça do cajado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): cajado grosso inclinado à frente na mão direita, com a cabeça acesa (brasa e chama) à frente e acima do halo; braço esquerdo pende ao lado; igual parado e andando
+- Locomoção visível (pernas, rodas, asas): duas pernas de rocha com botas castanhas

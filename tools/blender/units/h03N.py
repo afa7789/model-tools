@@ -2,8 +2,9 @@
 
     blender -b --factory-startup -P tools/blender/units/h03N.py -- <out.glb>
 
-Bruto de pedra com ombros enormes, veio de lava no peito e nas costas, argolas de aco nos pulsos,
-cabeca com tres lajes, broca de ferrugem no peito e viga de madeira amarrada nas costas. Sem arma: punhos grandes.
+Papel brute (idle_brute / walk_brute): bruto de arenito ocre com ombros enormes, punhos nus à frente dos joelhos com
+argolas de cobre claro, crista de três lajes claras em leque ao longo da cabeça (frente-trás), veio de lava no peito e
+tora de madeira em diagonal amarrada nas costas. Par: h034 (laje clara atravessada nos ombros, sem tora).
 """
 import pathlib
 import sys
@@ -11,62 +12,74 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
-    "stone": 0x5F5757, "stone_dk": 0x3A302F, "stone_mid": 0x4B4141, "slab": 0x74625B, "rust": 0x8A4A30,
-    "beam": 0x7B4130, "ring": 0x5F7378, "lava": 0xFF7A1E,
+PALETTE = {     # o ocre do h034; crista em pedra clara = cor de topo; lava = acento; tora castanho-avermelhada
+    "sand": 0xC8963E, "sand_lt": 0xDDB45A, "sand_dk": 0x96702F, "deep": 0x5E4526, "crest": 0xEFE6CC, "crest_dk": 0xCDBF9A,
+    "rust": 0x8A4A30, "beam": 0x7A3A26, "beam_lt": 0xA2583A, "ring": 0xF0A66A, "lava": 0xFF7A1E,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.98, 0.54, 0.2, 0.3
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.92, 2.1, 1.0, 1.32, 0.62
+WAIST, NECK = 1.3, 2.05
+# pose do papel: cotovelo à frente, pulso e punho à frente dos joelhos (o clipe inclina o tronco 16 graus)
+SHOULDER, ELBOW, WRIST, FIST = (0.92, 2.1, 0.0), (1.08, 1.5, 0.3), (1.02, 1.0, 0.74), (1.02, 0.66, 0.92)
 ZC = -0.05
+BEAM_A, BEAM_B = (0.95, 0.8, -0.6), (-0.9, 2.5, -0.56)      # tora: do quadril esquerdo até acima do ombro direito
+
+
+def mirror(p, s):
+    return (s * p[0], p[1], p[2])
+
+
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
 def head():
-    H.frustum("head", "stone_dk", (0, 2.06, 0.22), (0, 2.34, 0.2), (0.2, 0.2), (0.25, 0.23), sides=6)
-    H.frustum("head", "stone", (0, 2.34, 0.2), (0, 2.5, 0.12), (0.25, 0.23), (0.22, 0.24), sides=6)
-    H.frustum("head", "stone_mid", (0, 1.95, 0.0), (0, 2.3, 0.05), (0.4, 0.34), (0.34, 0.3), sides=6)      # pescoco grosso
+    H.frustum("head", "sand_dk", (0, 2.02, 0.26), (0, 2.3, 0.26), (0.2, 0.2), (0.26, 0.24), sides=6)
+    H.frustum("head", "sand_lt", (0, 2.3, 0.26), (0, 2.46, 0.16), (0.26, 0.24), (0.2, 0.22), sides=6)
+    H.frustum("head", "sand", (0, 1.95, 0.0), (0, 2.3, 0.05), (0.4, 0.34), (0.34, 0.3), sides=6)       # pescoço grosso
+    H.box("head", "lava", (0, 2.24, 0.5), (0.36, 0.09, 0.06))                                            # fenda dos olhos
+    # crista: três lajes verticais em leque, correndo da testa à nuca; brasa na raiz
+    H.frustum("head", "lava", (0, 2.3, 0.0), (0, 2.54, 0.0), (0.3, 0.4), (0.44, 0.34), sides=4)
+    H.frustum("head", "crest", (0, 2.24, 0.0), (0, 2.68, 0.0), (0.12, 0.58), (0.1, 0.42), sides=4)
     for s in (-1, 1):
-        H.box("head", "lava", (s * 0.1, 2.3, 0.42), (0.09, 0.04, 0.03))
-        H.box("head", "slab", (s * 0.27, 2.62, 0.1), (0.22, 0.12, 0.7))
-    H.box("head", "slab", (0, 2.66, 0.1), (0.26, 0.14, 0.76))
+        H.frustum("head", "crest_dk", (s * 0.26, 2.24, 0.0), (s * 0.54, 2.58, 0.0), (0.12, 0.5), (0.09, 0.34), sides=4)
 
 
 def torso():
-    rings = [(0.95, 0.42, 0.32), (1.3, 0.66, 0.42), (1.8, 0.84, 0.48), (2.25, 0.88, 0.44), (2.5, 0.5, 0.32)]
-    for (y0, w0, d0), (y1, w1, d1) in zip(rings, rings[1:]):
-        H.frustum("spine", "stone", (0, y0, ZC), (0, y1, ZC), (w0, d0), (w1, d1), sides=8)
-    H.frustum("spine", "stone_mid", (0, 1.1, ZC), (0, 1.8, ZC), (0.6, 0.44), (0.72, 0.5), sides=8)     # ventre escuro
-    H.box("spine", "lava", (0, 1.62, 0.395), (0.07, 0.95, 0.05))
-    H.box("spine", "lava", (0, 1.7, -0.5), (0.07, 1.1, 0.05))
-    H.frustum("spine", "rust", (0, 1.45, 0.38), (0, 1.42, 0.9), (0.2, 0.2), (0.012, 0.012), sides=6)   # broca do peito
-    H.box("spine", "beam", (0, 1.05, -0.5), (1.9, 0.24, 0.16))                                         # viga nas costas
-    H.frustum("spine", "rust", (0, 1.3, -0.45), (0, 1.35, -1.0), (0.1, 0.1), (0.01, 0.01), sides=6)
-    H.frustum("pelvis", "stone_dk", (0, 0.78, 0), (0, 1.12, 0), (0.4, 0.3), (0.46, 0.34), sides=8)
+    rings = [(0.95, 0.42, 0.32), (1.3, 0.66, 0.42), (1.8, 0.84, 0.48), (2.25, 0.88, 0.44), (2.48, 0.5, 0.32)]
+    tones = ("sand_dk", "sand_dk", "sand", "sand_lt")
+    for tone, (y0, w0, d0), (y1, w1, d1) in zip(tones, rings, rings[1:]):
+        H.frustum("spine", tone, (0, y0, ZC), (0, y1, ZC), (w0, d0), (w1, d1), sides=8)
+    H.frustum("spine", "lava", (0, 1.3, 0.4), (0, 2.1, 0.42), (0.08, 0.05), (0.18, 0.05), sides=4)     # veio do peito
+    H.frustum("spine", "rust", (0, 1.42, 0.38), (0, 1.4, 0.74), (0.2, 0.2), (0.06, 0.06), sides=6)     # broca do peito
+    H.frustum("pelvis", "deep", (0, 0.78, 0), (0, 1.12, 0), (0.4, 0.3), (0.46, 0.34), sides=8)
+    # tora em diagonal nas costas, com as duas pontas para fora do vulto e duas cintas
+    H.frustum("spine", "beam", BEAM_A, BEAM_B, (0.17, 0.17), (0.17, 0.17), sides=6)
+    for t in (-0.01, 0.97):
+        H.frustum("spine", "beam_lt", lerp(BEAM_A, BEAM_B, t), lerp(BEAM_A, BEAM_B, t + 0.04), (0.15, 0.15), (0.15, 0.15), sides=6)
+    for t in (0.34, 0.66):
+        H.frustum("spine", "rust", lerp(BEAM_A, BEAM_B, t - 0.04), lerp(BEAM_A, BEAM_B, t + 0.04), (0.2, 0.2), (0.2, 0.2), sides=6)
 
 
-def shoulder_arm(s, side):
-    a = f"arm.{side}"
-    H.frustum(a, "stone", (s * 0.9, 1.6, ZC), (s * SH_X, 2.2, ZC), (0.32, 0.34), (0.42, 0.4), sides=8)      # ombro enorme
-    H.frustum(a, "stone", (s * SH_X, 2.2, ZC), (s * 0.78, 2.4, ZC), (0.42, 0.4), (0.32, 0.3), sides=8)
-    H.frustum(a, "stone_dk", (s * 0.96, 2.0, 0), (s * EL_X, EL_Y, 0), (0.3, 0.32), (0.28, 0.3), sides=8)
-
-
-def forearm_fist(s, side):
-    b, x = f"forearm.{side}", s * 0.99
-    H.frustum(b, "stone_dk", (x, EL_Y + 0.05, 0), (x, 0.95, 0.02), (0.28, 0.3), (0.31, 0.32), sides=8)
-    H.frustum(b, "ring", (x, 0.88, 0.02), (x, 1.0, 0.02), (0.37, 0.37), (0.37, 0.37), sides=8)
-    H.frustum(b, "stone", (x, 0.92, 0.02), (x, 0.7, 0.06), (0.3, 0.3), (0.34, 0.34), sides=8)
-    H.frustum(b, "stone_dk", (x, 0.72, 0.06), (x, 0.46, 0.1), (0.34, 0.34), (0.28, 0.3), sides=8)       # punho
+def arm(s, side):
+    sh, el, wr, fi = (mirror(p, s) for p in (SHOULDER, ELBOW, WRIST, FIST))
+    a, b = f"arm.{side}", f"forearm.{side}"
+    H.frustum(a, "sand", (s * 0.9, 1.6, ZC), (s * 0.92, 2.2, ZC), (0.32, 0.34), (0.42, 0.4), sides=8)        # ombro enorme
+    H.frustum(a, "sand_lt", (s * 0.92, 2.2, ZC), (s * 0.78, 2.4, ZC), (0.42, 0.4), (0.3, 0.28), sides=8)
+    H.frustum(a, "sand_dk", sh, el, (0.3, 0.32), (0.28, 0.3), sides=8)
+    H.frustum(b, "sand_dk", el, wr, (0.28, 0.3), (0.31, 0.32), sides=8)
+    H.frustum(b, "ring", (wr[0], wr[1] + 0.08, wr[2] - 0.04), (wr[0], wr[1] - 0.06, wr[2] + 0.03), (0.38, 0.38), (0.38, 0.38), sides=8)
+    H.frustum(b, "deep", (wr[0], wr[1] - 0.04, wr[2] + 0.02), fi, (0.31, 0.32), (0.35, 0.36), sides=8)       # punho
+    H.frustum(b, "deep", fi, (fi[0], fi[1] - 0.16, fi[2] + 0.05), (0.35, 0.36), (0.24, 0.26), sides=8)
 
 
 def legs():
     for s, side in ((1, "L"), (-1, "R")):
         x = s * LEG_X
-        H.frustum(f"thigh.{side}", "stone_dk", (x, KNEE, 0), (x, HIP + 0.06, 0), (0.24, 0.26), (0.32, 0.32), sides=6)
-        H.frustum(f"thigh.{side}", "stone", (x, KNEE + 0.1, 0.02), (x, KNEE + 0.4, 0.02), (0.26, 0.28), (0.3, 0.3), sides=6)
-        H.frustum(f"shin.{side}", "stone_dk", (x, ANKLE, 0), (x, KNEE + 0.04, 0), (0.25, 0.27), (0.28, 0.3), sides=6)
-        H.frustum(f"foot.{side}", "stone", (x, 0.1, -0.12), (x, 0.09, 0.5), (0.3, 0.2), (0.25, 0.1), sides=6)
-        H.frustum(f"foot.{side}", "stone_dk", (x, 0.02, -0.16), (x, 0.03, 0.52), (0.31, 0.05), (0.26, 0.05), sides=6)
+        H.frustum(f"thigh.{side}", "sand_dk", (x, KNEE, 0), (x, HIP + 0.06, 0), (0.24, 0.26), (0.32, 0.32), sides=6)
+        H.frustum(f"shin.{side}", "sand_dk", (x, ANKLE, 0), (x, KNEE + 0.04, 0), (0.25, 0.27), (0.28, 0.3), sides=6)
+        H.frustum(f"foot.{side}", "deep", (x, 0.1, -0.12), (x, 0.09, 0.5), (0.3, 0.2), (0.25, 0.1), sides=6)
+        H.frustum(f"foot.{side}", "deep", (x, 0.02, -0.16), (x, 0.03, 0.52), (0.31, 0.05), (0.26, 0.05), sides=6)
 
 
 def make():
@@ -74,19 +87,18 @@ def make():
     torso()
     legs()
     for s, side in ((1, "L"), (-1, "R")):
-        shoulder_arm(s, side)
-        forearm_fist(s, side)
+        arm(s, side)
 
 
 def joints():
-    out = {"pelvis": ((0, HIP, 0), (0, 1.3, 0)), "spine": ((0, 1.3, 0), (0, 2.05, 0)), "head": ((0, 2.05, 0.1), (0, 2.5, 0.1))}
+    out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)), "head": ((0, NECK, 0.1), (0, 2.5, 0.1))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * (EL_X - 0.02), WR_Y, 0))
+        out[f"arm.{side}"] = (mirror(SHOULDER, s), mirror(ELBOW, s))
+        out[f"forearm.{side}"] = (mirror(ELBOW, s), mirror(WRIST, s))
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * LEG_X, ANKLE, 0), (s * LEG_X, 0.06, 0.5))
     return out
 
 
-H.build("h03N", "biped", PALETTE, make, joints())
+H.build("h03N", "biped", PALETTE, make, joints(), hand="L:-;R:-")       # punhos nus

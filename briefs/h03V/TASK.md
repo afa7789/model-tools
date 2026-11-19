@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose caster: cajado grosso (0,2 m) inclinado à frente na mão direita com cabeça de brasa e chama (grip medido na malha: aponta a cabeça acesa); halo 1,5x (raio 0,7 m, aro 0,2 m, aço-claro médio) com quatro gemas de 0,45 m: laranja à frente, ciano atrás, ocre e branca nos lados; ombros de rocha 1,4x com brasa; obelisco 1,2x mais largo e claro, chama 2x na largura (altura igual: topo em 2,98 m); rocha um tom acima do carvão; saem manômetro, raio, bolsas, dedos e tiras finas; off disc 0,06; gate cast_shoot PASS (0,36 H), staff_point PASS (0,60 H, linha 0,74); lint 0/0/0; 996 tris; altura 3,05 m (HEAD 3,05) | PASS 7/8 (R4: tronco e halo com valor parecido) |

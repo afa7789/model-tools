@@ -2,19 +2,20 @@
 
 Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termina com `hand_review.sh` e olhar o `review.png`.
 
-- [ ] 0. Ler BRIEF.md, `tools/blender/units/h02Z.py`, a sheet atual (`artifacts/model-sheets/hand/h02Z/sheet.png` do
+- [x] 0. Ler BRIEF.md, `tools/blender/units/h02Z.py`, a sheet atual (`artifacts/model-sheets/hand/h02Z/sheet.png` do
       checkout antigo) e preencher "A preencher" do brief.
-- [ ] 1. SILHUETA primeiro: pose do papel, peça de identidade, arma na horizontal, anti-caixa (ombro > cintura > quadril,
+- [x] 1. SILHUETA primeiro: pose do papel, peça de identidade, arma na horizontal, anti-caixa (ombro > cintura > quadril,
       cunhas e chanfros, cabeça nunca caixa ou cilindro puro, pernas um pouco mais longas, ombro sem 90 graus).
       Julgar só a linha 1 do review.png (preto no branco: frente, lado, câmera de partida).
-- [ ] 2. COR: slots da paleta (64x64, uma cor por peça, sem contorno preto), topo claro, acento saturado no alto,
+- [x] 2. COR: slots da paleta (64x64, uma cor por peça, sem contorno preto), topo claro, acento saturado no alto,
       corpo fora do azul/vermelho de time. Julgar as linhas 2 e 3.
-- [ ] 3. ESCALA DE PARTIDA: linhas 3 e 4 do review.png. O que não aparece ali sai ou engrossa.
-- [ ] 4. Clipes: `clips.png` (idle, walk, ataque), `attack_gate.py`, `mesh_lint.py`.
-- [ ] 5. REVISOR CEGO: aprova ou lista correções (prompt em docs/MODEL-IMPROVE-METHOD.md). Repetir de 1 a 4 até passar
+- [x] 3. ESCALA DE PARTIDA: linhas 3 e 4 do review.png. O que não aparece ali sai ou engrossa.
+- [x] 4. Clipes: `clips.png` (idle, walk, ataque), `attack_gate.py`, `mesh_lint.py`.
+- [x] 5. REVISOR CEGO: aprova ou lista correções (prompt em docs/MODEL-IMPROVE-METHOD.md). Repetir de 1 a 4 até passar
       ou até a 5a iteração.
-- [ ] 6. Relatar: iterações, veredito do revisor, norm/escala, tris, o que ficou de fora e por quê.
+- [x] 6. Relatar: iterações, veredito do revisor, norm/escala, tris, o que ficou de fora e por quê.
 
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | Âmbar claro no lugar do laranja/vermelho, sem poça vermelha: barra em 5 gotas laranja fundo; crosta de basalto carvão-vinho nos ombros e nas costas; chama amarela 2x varrida para trás; olhos maiores; dedos e tiras finas removidos; off disc 0,02; throw PASS 0,76; mesh_lint 0/0/0; 896 tris | PASS (R8 falha: máscara e olhos não leem de perfil) |

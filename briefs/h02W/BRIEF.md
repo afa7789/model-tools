@@ -18,7 +18,7 @@
 | `h02W` ~ `h02X` ~ `h02Y` | iguais (ciano), somem no disco azul | três valores: teal claro, ciano dessaturado com espuma branca, azul-esverdeado escuro com poça |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): a crista da onda: fita verde-água que sobe e quebra à frente num rolo de espuma (o corpo é só a onda, sem tronco e sem anel de base)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): verde-água claro (mint) no corpo / teal saturado nas clavas e no pé / espuma quase branca no topo; acento esmeralda saturado no lombo do arco (três anéis). Separa do h02X por matiz (verde contra ciano-cinza) e peça; em valor os dois ficaram próximos, o h02Y é o escuro
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família wraith); dois braços em clava longos pendem ao lado e à frente, pontas quase no chão; a crista em balanço aponta a frente
+- Locomoção visível (pernas, rodas, asas): sem pernas (wraith): pé d'água que desliza, com esteira afilada para trás (centra o corpo no disco); sem anel no chão

@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | ocre do h034 no lugar do cinza, pose brute (`hand="L:-;R:-"`), crista de três lajes creme em leque ao longo da cabeça (testa-nuca) com núcleo de brasa laranja, argolas de pulso em cobre claro, tora 0,34 m de diâmetro em diagonal nas costas com as pontas fora do vulto, veio de lava do peito engrossado, broca curta e grossa; sai o espigão fino das costas; off disc 0,08; gate punch PASS (1,00 H), keyed_overhead PASS (1,47 H); lint 0/0/0; 944 tris; altura 2,78 m (HEAD 2,83; a primeira crista dava 2,95 e foi baixada antes da revisão) | PASS 7/8 (R7: cabeça e ombros quadrados de frente) |

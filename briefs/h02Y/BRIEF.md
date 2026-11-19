@@ -20,7 +20,7 @@
 | `h02W` ~ `h02X` ~ `h02Y` | iguais (ciano), somem no disco azul | três valores: teal claro, ciano dessaturado com espuma branca, azul-esverdeado escuro com poça |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): ombreiras marrons com conchas laranja grandes (uma por ombro, viradas para cima e para fora) sob uma crista de espuma alta
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): azul-esverdeado escuro (petróleo) no corpo / marrom nas ombreiras / poça clara verde-água na base e espuma clara (azul-gelo) no topo; acento laranja saturado nas conchas dos ombros. É o mais escuro dos três de água
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família wraith); braços gigantes pendem ao lado, punhos escuros; crista quebra à frente
+- Locomoção visível (pernas, rodas, asas): sem pernas (wraith): pé d'água que abre numa poça circular clara

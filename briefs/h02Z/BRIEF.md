@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): chama amarela grande no topo da cabeça, varrida para trás, sobre capuz de lava com máscara escura de dois olhos claros
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): âmbar/amarelo-alaranjado claro no corpo / crosta de basalto carvão-vinho nos ombros e nas costas / laranja fundo nas gotas da barra; acento amarelo vivo na chama do topo. Sem vermelho em área grande; mais claro e amarelo que o u00F
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família wraith); braços grossos pendem ao lado, punhos de lava; rosto escuro à frente, chama varrida para trás
+- Locomoção visível (pernas, rodas, asas): sem pernas (wraith): manto de lava que escorre em 5 gotas na barra, sem disco liso

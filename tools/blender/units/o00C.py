@@ -13,13 +13,14 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "steel": 0x6E7D8B, "steel_dk": 0x56646F, "edge": 0xDDE3EC, "cloud": 0xDBDEE7, "cloud_sh": 0xB6BCC9,
+    "steel": 0x5A626B, "steel_dk": 0x4A515A, "edge": 0x8B96A1, "cloud": 0xD0D5DF, "cloud_sh": 0x8A93A3,
     "amber": 0xD6A24F, "amber_dk": 0xB07C2E, "brown": 0x5A4332, "eye": 0xF4A21C,
 }
 
-# caco longo (wing2) e caco curto (wing1): base na ponta do V, meio, topo
-LONG = [(0.0, 0.0, 0.4), (-0.22, 0.8, 0.05), (-0.43, 1.55, -0.35), (-0.55, 2.1, -0.72), (-0.65, 2.45, -0.9)]
-SHORT = [(0.0, 0.0, 0.4), (0.3, 0.9, 0.1), (0.62, 1.65, -0.18), (0.7, 1.82, -0.22)]
+# caco longo (wing2) e caco curto (wing1): base na ponta do V, meio, topo. Camera de partida: V aberto a 60 graus para
+# tras e para a frente (de perfil, o lado que a pista mostra, as duas laminas aparecem), com pouca abertura para os lados
+LONG = [(0.0, 0.0, 0.0), (-0.16, 0.8, -0.44), (-0.32, 1.6, -0.88), (-0.44, 2.2, -1.21), (-0.52, 2.6, -1.43)]
+SHORT = [(0.0, 0.0, 0.0), (0.2, 1.0, 0.55), (0.38, 1.9, 1.05), (0.44, 2.2, 1.21)]
 
 
 def puff(tone, c, r, bone="body"):
@@ -33,26 +34,35 @@ def cloud():
     for c, r in (((0, 1.25, 0.0), 0.58), ((-0.4, 1.42, 0.0), 0.34), ((0.4, 1.38, 0.0), 0.34),
                  ((0, 1.72, -0.05), 0.34), ((-0.25, 0.98, 0.12), 0.34), ((0.3, 1.0, 0.0), 0.34),
                  ((0.0, 1.2, 0.36), 0.38), ((0.0, 1.3, -0.36), 0.34)):
-        puff("cloud", c, r)
+        puff("cloud" if c[1] > 1.1 else "cloud_sh", c, r)      # metade de baixo em cinza-claro
     puff("cloud_sh", (0.0, 0.95, -0.05), 0.3)
     H.frustum("body", "eye", (0, 1.0, 0.55), (0, 1.22, 0.6), (0.07, 0.04), (0.02, 0.02), sides=4)
 
 
-def blade(bones, pts, width, thick, tone, edge_x):
+FLAP = 0.2      # parte do bater da asa que o caco segue: o V fica reconhecivel andando (inteiro, o caco caia para baixo do corpo)
+
+
+def flap(pieces, wing):
+    """Prende as pecas ao corpo, com FLAP do osso de cima da asa: bate pouco, sem sair do V."""
+    for piece in pieces:
+        H.soft(piece, lambda _p: {"body": 1 - FLAP, wing: FLAP})
+
+
+def blade(wing, pts, width, thick, tone, edge_x):
     """Caco: troncos achatados de largura quase constante que fecham numa ponta curta, fio claro na borda de fora."""
     mid = [(width * 0.4, thick * 0.8), (width, thick), (width * 1.05, thick)]
     radii = [mid[min(i, 2)] for i in range(len(pts) - 1)] + [(0.02, 0.012)]
-    H.chain(bones, tone, pts, radii, sides=4)
     edge = [(p[0] + edge_x * width * 0.85, p[1], p[2] + 0.02) for p in pts]
-    H.chain(bones, "edge", edge, [(0.04, 0.08)] * (len(pts) - 1) + [(0.01, 0.01)], sides=4)
+    flap(H.chain("body", tone, pts, radii, sides=4), wing)
+    flap(H.chain("body", "edge", edge, [(0.04, 0.08)] * (len(pts) - 1) + [(0.01, 0.01)], sides=4), wing)
 
 
 def jag():
     """Topo serrilhado do caco curto."""
     x, y, z = SHORT[2]
     for dx, dy in ((-0.12, 0.0), (0.1, 0.1), (0.0, 0.2)):
-        H.frustum("wing1.lower", "steel", (x + dx, y - 0.1, z), (x + dx * 1.2, y + dy + 0.12, z - 0.03),
-                  (0.1, 0.05), (0.01, 0.01), sides=4)
+        flap([H.frustum("body", "steel", (x + dx, y - 0.1, z), (x + dx * 1.2, y + dy + 0.12, z - 0.03),
+                        (0.1, 0.05), (0.01, 0.01), sides=4)], "wing1.upper")
 
 
 def swirl():
@@ -69,8 +79,8 @@ def stub():
 
 
 def make():
-    blade(["wing2.upper", "wing2.lower", "wing2.lower", "wing2.lower"], LONG, 0.17, 0.06, "steel", -1)
-    blade(["wing1.upper", "wing1.lower", "wing1.lower"], SHORT, 0.17, 0.06, "steel_dk", 1)
+    blade("wing2.upper", LONG, 0.2, 0.1, "steel", -1)
+    blade("wing1.upper", SHORT, 0.2, 0.1, "steel_dk", 1)
     jag()
     cloud()
     swirl()

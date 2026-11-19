@@ -14,18 +14,18 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "stone": 0x9AA3AD, "stone_dk": 0x7F8993, "ice": 0xCDEEF2, "keel": 0x3A3B41, "keel_lt": 0x55565E,
-    "amber": 0xDC9A2C, "cloud": 0xA9B5BE, "cloud_lt": 0xD4EDF2,
+    # camera de partida: laje em pedra media (era branca sobre nuvem branca), fenda laranja larga
+    "stone": 0x8A94A0, "stone_dk": 0x5C6570, "ice": 0xCDEEF2, "keel": 0x3A3B41, "keel_lt": 0x55565E,
+    "amber": 0xF28A1C, "cloud": 0xA9B5BE, "cloud_lt": 0xD4EDF2,
 }
 
 FIN_Y = (2.2, 1.95, 1.7)        # aleta de cima (mais longa) para a de baixo
-FIN_REACH = (1.15, 1.0, 0.8)
-FIN_Z = -0.25                   # centro das aletas no eixo da frente
-CROWN = [  # (bone, z, x, topo, meia largura em z): pilares em degraus, o da frente e o mais alto
-    ("plate.1", 0.62, 0.0, 3.9, 0.1), ("plate.1", 0.45, 0.14, 3.65, 0.1), ("plate.1", 0.4, -0.12, 3.75, 0.1),
-    ("plate.2", 0.1, 0.1, 3.6, 0.12), ("plate.2", -0.1, -0.1, 3.7, 0.12), ("plate.2", -0.3, 0.12, 3.55, 0.12),
-    ("plate.3", -0.5, -0.08, 3.5, 0.12), ("plate.3", -0.62, 0.1, 3.45, 0.1),
+FIN_REACH = (0.85, 0.74, 0.6)     # mais curtas: de cima nao tapam as faces largas da laje
+FIN_Z = -0.38                   # centro das aletas no eixo da frente
+CROWN = [  # (bone, z, base, topo, meia largura em z): blocos em degraus so na frente, o da frente com o dobro dos outros
+    ("plate.1", 0.66, 3.5, 4.45, 0.17), ("plate.1", 0.34, 3.4, 3.95, 0.15), ("plate.2", 0.02, 3.1, 3.55, 0.14),
 ]
+SLASH = [(2.95, -0.5), (2.2, 0.12), (2.0, -0.14), (1.25, 0.48)]     # (y, z) do rasgo laranja nas faces largas
 
 
 def puff(c, r, tone="cloud"):
@@ -37,15 +37,19 @@ def puff(c, r, tone="cloud"):
 
 def monolith():
     """A laje: base que estreita, corpo cheio, ombro chanfrado no topo."""
-    H.frustum("body", "stone", (0, 0.9, 0.0), (0, 1.7, 0.0), (0.2, 0.62), (0.25, 0.7), sides=4)
-    H.frustum("body", "stone", (0, 1.65, 0.0), (0, 2.8, 0.0), (0.25, 0.7), (0.26, 0.72), sides=4)
-    H.frustum("body", "stone_dk", (0, 2.75, 0.0), (0, 3.3, 0.0), (0.26, 0.72), (0.22, 0.66), sides=4)
-    for s in (-1, 1):       # fio de gelo nas quinas da frente
-        H.frustum("body", "ice", (s * 0.25, 1.0, 0.0), (s * 0.27, 3.2, 0.0), (0.03, 0.66), (0.03, 0.62), sides=4)
-    for z, tone in ((0.72, "amber"), (-0.74, "amber")):     # veio ambar, torto, nas duas faces estreitas
-        xs = (0.0, 0.05, -0.04, 0.06, -0.03, 0.0)
-        ys = (0.95, 1.5, 2.0, 2.5, 2.95, 3.3)
-        H.chain("body", tone, [(x, y, z) for x, y in zip(xs, ys)], [(0.05, 0.03)] * 6, sides=4)
+    H.frustum("body", "stone_dk", (0, 0.9, 0.0), (0, 1.7, 0.0), (0.2, 0.62), (0.25, 0.7), sides=4)
+    H.frustum("body", "stone", (0, 1.65, 0.0), (0, 2.6, 0.12), (0.25, 0.7), (0.26, 0.72), sides=4)
+    # topo em cunha: a laje tomba e sobe para a frente, cai para tras (da a frente e quebra a caixa)
+    H.frustum("body", "stone", (0, 2.55, 0.12), (0, 3.7, 0.56), (0.26, 0.72), (0.2, 0.26), sides=4)
+    xs = (0.0, 0.05, -0.04, 0.06)      # fenda laranja larga, torta, nas duas faces estreitas
+    ys = (0.95, 1.5, 2.0, 2.6)
+    H.chain("body", "amber", [(x, y, 0.72 + 0.1 * (y - 1.65) * (y > 1.65)) for x, y in zip(xs, ys)], [(0.15, 0.04)] * 4, sides=4)
+    H.frustum("body", "amber", (0.06, 2.6, 0.84), (0, 3.6, 0.8), (0.15, 0.04), (0.15, 0.04), sides=4)
+    H.chain("body", "amber", [(x, y, -0.74 + 0.1 * (y - 1.65) * (y > 1.65)) for x, y in zip(xs, ys)], [(0.15, 0.04)] * 4, sides=4)
+    # a fenda continua na face de cima (o chanfro de tras da cunha), da coroa ate a face de tras
+    H.frustum("body", "amber", (0, 3.72, 0.3), (0, 2.6, -0.63), (0.17, 0.05), (0.17, 0.05), sides=4)
+    for s in (-1, 1):       # e rasga as duas faces largas em zigue-zague: a pista mostra a unidade de lado
+        H.chain("body", "amber", [(s * 0.265, y, z) for y, z in SLASH], [(0.04, 0.18)] * 3 + [(0.04, 0.06)], sides=4)
 
 
 def keel():
@@ -55,9 +59,9 @@ def keel():
 
 
 def crown():
-    for bone, z, x, top, hz in CROWN:
-        H.frustum(bone, "stone", (x, 3.2, z), (x, top - 0.08, z), (0.16, hz * 1.4), (0.13, hz), sides=4)
-        H.frustum(bone, "ice", (x, top - 0.1, z), (x, top, z), (0.13, hz), (0.05, hz * 0.5), sides=4)
+    for bone, z, base, top, hz in CROWN:
+        H.frustum(bone, "stone_dk", (0, base, z), (0, top - 0.28, z), (0.21, hz * 1.2), (0.18, hz), sides=4)
+        H.frustum(bone, "ice", (0, top - 0.3, z), (0, top, z), (0.2, hz * 1.1), (0.07, hz * 0.5), sides=4)
 
 
 def fins():
@@ -77,6 +81,8 @@ def clouds():
             puff((s * 0.5, 1.3 - 0.04 * i, z), 0.26)
             puff((s * 0.8, 1.38, z - 0.1), 0.2, "cloud_lt")
     puff((0, 1.15, -0.5), 0.2)
+    for z, r in ((-1.0, 0.32), (-1.38, 0.24), (-1.68, 0.15)):       # rastro de nuvem para tras: diz para onde ela vai
+        puff((0, 1.35 - 0.1 * z, z), r, "cloud_lt")
 
 
 def make():
@@ -92,8 +98,8 @@ def joints():
     for s, w in ((1, "wing1"), (-1, "wing2")):
         out[f"{w}.upper"] = ((s * 0.2, 2.0, FIN_Z), (s * 0.7, 2.0, FIN_Z))
         out[f"{w}.lower"] = ((s * 0.7, 2.0, FIN_Z), (s * 1.15, 2.0, FIN_Z - 0.05))
-    out["plate.1"] = ((0, 3.2, 0.5), (0, 3.8, 0.5))
-    out["plate.2"] = ((0, 3.2, -0.05), (0, 3.7, -0.05))
+    out["plate.1"] = ((0, 3.5, 0.5), (0, 4.3, 0.5))
+    out["plate.2"] = ((0, 3.1, 0.02), (0, 3.55, 0.02))
     out["plate.3"] = ((0, 3.2, -0.55), (0, 3.5, -0.55))
     return out
 

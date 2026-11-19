@@ -2,19 +2,21 @@
 
 Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termina com `hand_review.sh` e olhar o `review.png`.
 
-- [ ] 0. Ler BRIEF.md, `tools/blender/units/u00F.py`, a sheet atual (`artifacts/model-sheets/hand/u00F/sheet.png` do
+- [x] 0. Ler BRIEF.md, `tools/blender/units/u00F.py`, a sheet atual (`artifacts/model-sheets/hand/u00F/sheet.png` do
       checkout antigo) e preencher "A preencher" do brief.
-- [ ] 1. SILHUETA primeiro: pose do papel, peça de identidade, arma na horizontal, anti-caixa (ombro > cintura > quadril,
+- [x] 1. SILHUETA primeiro: pose do papel, peça de identidade, arma na horizontal, anti-caixa (ombro > cintura > quadril,
       cunhas e chanfros, cabeça nunca caixa ou cilindro puro, pernas um pouco mais longas, ombro sem 90 graus).
       Julgar só a linha 1 do review.png (preto no branco: frente, lado, câmera de partida).
-- [ ] 2. COR: slots da paleta (64x64, uma cor por peça, sem contorno preto), topo claro, acento saturado no alto,
+- [x] 2. COR: slots da paleta (64x64, uma cor por peça, sem contorno preto), topo claro, acento saturado no alto,
       corpo fora do azul/vermelho de time. Julgar as linhas 2 e 3.
-- [ ] 3. ESCALA DE PARTIDA: linhas 3 e 4 do review.png. O que não aparece ali sai ou engrossa.
-- [ ] 4. Clipes: `clips.png` (idle, walk, ataque), `attack_gate.py`, `mesh_lint.py`.
-- [ ] 5. REVISOR CEGO: aprova ou lista correções (prompt em docs/MODEL-IMPROVE-METHOD.md). Repetir de 1 a 4 até passar
+- [x] 3. ESCALA DE PARTIDA: linhas 3 e 4 do review.png. O que não aparece ali sai ou engrossa.
+- [x] 4. Clipes: `clips.png` (idle, walk, ataque), `attack_gate.py`, `mesh_lint.py`.
+- [x] 5. REVISOR CEGO: aprova ou lista correções (prompt em docs/MODEL-IMPROVE-METHOD.md). Repetir de 1 a 4 até passar
       ou até a 5a iteração.
-- [ ] 6. Relatar: iterações, veredito do revisor, norm/escala, tris, o que ficou de fora e por quê.
+- [x] 6. Relatar: iterações, veredito do revisor, norm/escala, tris, o que ficou de fora e por quê.
 
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | Caveira e chifres creme (órbitas escuras), costelas creme grossas, sem vermelho (base de rocha, coroa amarela), punhos de rocha 1,3x com fendas amarelas; off disc 0,01; punch PASS 0,59, dual_chop PASS 0,89; 1184 tris | FAIL (R1 perfil sem direção, R5 rocha escura some nos discos, R8 caveira escondida pela coroa) |
+| 2 | Caveira maior e adiantada, chifres grossos abertos à frente, coroa recuada e varrida para trás, punhos adiantados, rocha mais clara e quente, tronco de lava mais grosso, base menor; punch regrediu (0,48) e voltou com `hand="L:-;R:-"`; off disc 0,02; punch PASS 0,72, dual_chop PASS 0,75; mesh_lint 0/0/0; 1184 tris | PASS (R8 parcial: de perfil a caveira é uma lasca creme) |

@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): monólito de pedra com fenda laranja larga: nas duas faces estreitas, continuada na face de cima (o chanfro de trás) e rasgando em zigue-zague as duas faces largas; coroa de blocos em degraus só na frente (o da frente tem o dobro dos outros)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): laje pedra média 0x8A94A0 / base escura 0x5C6570 / quilha carvão 0x3A3B41; topo claro: pontas de gelo 0xCDEEF2 nos blocos da coroa; acento: fenda laranja 0xF28A1C; nuvens cinza 0xA9B5BE e gelo embaixo; sem azul nem vermelho de time, sem preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel e sem braços (família shard, idle = walk = voo): monólito em pé, fino de frente e largo de perfil, com o topo em cunha que sobe para a frente; coroa em degraus do lado da frente
+- Locomoção visível (pernas, rodas, asas): flutua sobre uma fileira de nuvens, com um rastro de nuvem para trás; três aletas planas curtas de cada lado batem como asas; quilha em ponta embaixo

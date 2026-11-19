@@ -20,7 +20,7 @@
 | `h03P` ~ `h03R` | iguais (índigo + nuvem branca) | `h03P` estrela ciano-branca no topo; `h03R` raio grosso como cauda e aros dourados |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): estrela de oito pontas ciano-branca, grande, deitada no topo da cabeça (raio 0,6 m, miolo branco), repetida no peito (2,5x)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): corpo ardósia 0x5C6870 / sombras 0x48535B / braços carvão-azulado 0x3D464F; topo: cabeça-nuvem cinza-claro 0xB9BFC7; acento: estrela ciano 0x4FE4FF com miolo branco, raios 0x8FEFFF; ombreira carvão com friso dourado; sem azul de time, sem preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família wraith): braços longos soltos à frente, uma faísca em cada punho; dois raios-antena saem dos ombros para cima e para trás (presos ao tronco); tronco reto
+- Locomoção visível (pernas, rodas, asas): espírito flutuante sem pernas: um só raio grosso como cauda embaixo do corpo, varrido para trás

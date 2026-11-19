@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): caveira creme com dois chifres creme abertos, sob coroa de fogo amarela; punhos de rocha escura com fendas amarelas
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): laranja fundo no corpo de lava / rocha carvão-vinho nas ombreiras, braços e punhos / creme na caveira e nos chifres; acento amarelo vivo na coroa de fogo. Sem vermelho em área grande; mais escuro e mais rochoso que o h02Z
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família wraith); braços de rocha pendem ao lado com punhos enormes à frente; caveira olha a frente, coroa de fogo varrida para trás
+- Locomoção visível (pernas, rodas, asas): sem pernas (wraith): cauda de lava em trombeta sobre placas de rocha

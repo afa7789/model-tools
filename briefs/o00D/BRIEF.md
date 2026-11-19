@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): núcleo laranja grande (2x), facetado, virado para a frente na junção do V, e duas fitas de vento teal grossas saindo para trás (ícone de Gale)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): nuvem teal-pálido 0xC4DDD9 / sombra 0x9DBDBA; lajes do V cinza-escuro 0x5B5C63 e 0x46474E; acento: núcleo laranja 0xFF8A1E com ponta clara e fitas teal 0x21B3A4 / 0x178C86 no alto; sem azul nem vermelho de time, sem preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel e sem braços (família shard, idle = walk = voo): nuvem no vão das duas lajes em V, núcleo à frente, fitas para trás presas ao corpo
+- Locomoção visível (pernas, rodas, asas): flutua: as duas lajes batem de leve como asas (20% do bater da família, para o V não se desfazer andando); as fitas de vento para trás dizem a direção

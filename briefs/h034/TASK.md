@@ -18,3 +18,7 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | arenito ocre no lugar do cinza-escuro, pose brute (punhos à frente dos joelhos, `hand="L:-;R:-"`), tronco em cunha 1,2x no alto, pernas 0,85x (quadril 1,12 -> 1,0, ombros no lugar), laje creme 2,66 x 0,7 m atravessada nos ombros com cristal laranja; saem espinho, garras e broca finos, fenda preta vira castanho; off disc 0,13; gate chop_2h PASS, big_arm_swipe PASS; lint 0/0/0; 676 tris | FAIL (R3, R8: no perfil a laje lê como tábua em pé) |
+| 2 | laje mais funda e mais curta (2,36 x 1,12 m), recuada sobre ombros e costas, mais baixa; off disc 0,06; gates PASS; 676 tris | FAIL (R5: laje tapa o corpo e some na pedra clara; R7: laje em caixa) |
+| 3 | laje octogonal chanfrada 2,44 x 1,0 m em creme-ocre (menos branca), cintura mais estreita; off disc 0,10; gates PASS; 708 tris | FAIL (R4: ocres do corpo se fundem; R8: no perfil a laje lê como placa em pé e esconde a cabeça) |
+| 4 | laje recuada 0,2 m, cabeça maior e 0,1 m à frente, tronco e braços em ocre escuro saturado (ombros e cabeça claros); BRIEF descreve como a laje aparece no perfil de partida; off disc 0,06; gate chop_2h PASS (0,97 H), big_arm_swipe PASS (1,01 H); lint 0/0/0; 708 tris; altura 2,69 m (HEAD 2,77 com o espinho: -3%, corpo igual) | PASS 8/8 (ressalva R8: punhos quase não aparecem de perfil) |

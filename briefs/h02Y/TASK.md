@@ -2,19 +2,21 @@
 
 Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termina com `hand_review.sh` e olhar o `review.png`.
 
-- [ ] 0. Ler BRIEF.md, `tools/blender/units/h02Y.py`, a sheet atual (`artifacts/model-sheets/hand/h02Y/sheet.png` do
+- [x] 0. Ler BRIEF.md, `tools/blender/units/h02Y.py`, a sheet atual (`artifacts/model-sheets/hand/h02Y/sheet.png` do
       checkout antigo) e preencher "A preencher" do brief.
-- [ ] 1. SILHUETA primeiro: pose do papel, peça de identidade, arma na horizontal, anti-caixa (ombro > cintura > quadril,
+- [x] 1. SILHUETA primeiro: pose do papel, peça de identidade, arma na horizontal, anti-caixa (ombro > cintura > quadril,
       cunhas e chanfros, cabeça nunca caixa ou cilindro puro, pernas um pouco mais longas, ombro sem 90 graus).
       Julgar só a linha 1 do review.png (preto no branco: frente, lado, câmera de partida).
-- [ ] 2. COR: slots da paleta (64x64, uma cor por peça, sem contorno preto), topo claro, acento saturado no alto,
+- [x] 2. COR: slots da paleta (64x64, uma cor por peça, sem contorno preto), topo claro, acento saturado no alto,
       corpo fora do azul/vermelho de time. Julgar as linhas 2 e 3.
-- [ ] 3. ESCALA DE PARTIDA: linhas 3 e 4 do review.png. O que não aparece ali sai ou engrossa.
-- [ ] 4. Clipes: `clips.png` (idle, walk, ataque), `attack_gate.py`, `mesh_lint.py`.
-- [ ] 5. REVISOR CEGO: aprova ou lista correções (prompt em docs/MODEL-IMPROVE-METHOD.md). Repetir de 1 a 4 até passar
+- [x] 3. ESCALA DE PARTIDA: linhas 3 e 4 do review.png. O que não aparece ali sai ou engrossa.
+- [x] 4. Clipes: `clips.png` (idle, walk, ataque), `attack_gate.py`, `mesh_lint.py`.
+- [x] 5. REVISOR CEGO: aprova ou lista correções (prompt em docs/MODEL-IMPROVE-METHOD.md). Repetir de 1 a 4 até passar
       ou até a 5a iteração.
-- [ ] 6. Relatar: iterações, veredito do revisor, norm/escala, tris, o que ficou de fora e por quê.
+- [x] 6. Relatar: iterações, veredito do revisor, norm/escala, tris, o que ficou de fora e por quê.
 
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | Repintado azul-esverdeado escuro, poça clara 1,25x, crista de espuma maior (mesma altura de caixa), conchas laranja 1,2x, um espinho grosso por ombro, espinhos de punho e tiras finas removidos; off disc 0,00; chop_2h PASS 0,89, spin_2h PASS 0,81 (no HEAD reprovava: arm 0,41); 956 tris | FAIL (R4 espuma branca grande e poucos valores, R8 ombreiras/conchas só de um lado) |
+| 2 | Espuma mais estreita e menos branca, peitorais/onda mais claros, punhos mais escuros, ombreiras maiores e marrom mais claro, conchas viradas para cima e para fora; off disc 0,00; chop_2h PASS 0,89, spin_2h PASS 0,81; mesh_lint 0/0/0; 956 tris | PASS (R4 falha: crista quase branca, punhos muito escuros) |

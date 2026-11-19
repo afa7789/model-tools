@@ -20,7 +20,7 @@
 | `h034` ~ `h03N` | iguais, só o tamanho difere | `h034` ocre com laje clara; `h03N` mantém a tora e ganha crista |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): crista de três lajes claras (creme) em leque no topo da cabeça, correndo da testa à nuca, com brasa laranja entre elas; segunda marca: tora de madeira castanho-avermelhada em diagonal nas costas
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): arenito ocre (corpo) / ocre claro (ombros) / marrom-terra (punhos e pés); topo = crista creme; acento = brasa laranja entre as lajes da crista, fenda dos olhos e veio do peito; argolas de pulso em cobre claro; tora castanho-avermelhada
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): bruto sem arma: os dois punhos enormes pendem à frente dos joelhos, ombros enormes, tronco inclinado à frente; igual parado e andando
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas de pedra

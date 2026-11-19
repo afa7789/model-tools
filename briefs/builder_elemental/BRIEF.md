@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): fenda de brasa laranja viva que sobe do peito por cima da cabeça e dos ombros; laje de pedra clara deitada no ombro esquerdo, sobrando para trás; picareta com cabeça de aço claro empunhada à frente na mão direita
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): barro terracota (corpo) / pedra clara (cabeça e ombros), laje em pedra bege / castanho-escuro (pernas e pés); topo claro = cabeça de pedra; acento = fenda de brasa laranja na cabeça, nos ombros e no peito; cabeça da picareta em aço claro
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): construtor (sem papel de combate; idle e walk comuns da família): a mão direita leva a picareta à frente e acima, com a cabeça de aço deitada; o braço esquerdo segura por baixo a laje deitada no ombro (laje e braço esquerdo não balançam; o braço da picareta balança ao andar)
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas e grossas de barro
