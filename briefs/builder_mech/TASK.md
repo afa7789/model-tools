@@ -20,3 +20,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 |---|---|---|
 | 1 | sem mudança de malha (nenhuma pedida); off disc 0,04; gate tool_hammer PASS; 780 tris | FAIL (R2, R3, R8): martelo colado ao flanco, some de um lado |
 | 2 | braço direito dobrado à frente, martelo atravessado diante do peito com cabeça 1,5x e cabo grosso; antena amarela mais alta; off disc 0,14; gate tool_hammer PASS (0,79 H; a 1a tentativa com cabo curto deu 0,65 e foi alongada); clips.png: idle e walk limpos, no ataque o martelo passa rente à cabeça; 760 tris | PASS 8/8 (ressalva: antena só de um lado) |
+| 3 | p3c perna 2 (polimento): braços em cunha, antebraço esquerdo de verdade, luva aberta com polegar, punho no cabo do martelo, topo da cabeça mais claro. tool_hammer PASS; tris 944 | 7/10 FAIL (R4 corpo num valor só, R7, R10). NÃO aprovada |

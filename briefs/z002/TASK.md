@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | pose do papel fwd: lança-chamas nivelado à frente nas duas mãos (botijão de contrapeso atrás da mão direita, cano, camisa de latão, boca em sino, chama-piloto laranja 2x); capacete e ombreiras em cobre queimado (matiz próprio visto de cima), chifres dourados 1,3x curvados para cima, sem crista; preto trocado por carvão/vinho; hand=R:-0.36,1.54,-0.11 no build; off disc 0,13; attack_gate hipfire_sweep PASS; mesh_lint 0/0/0; 1168 tris | PASS (R1-R8 PASS) |
+| 2 | p3c perna 2 (polimento): braços finos de goblin em cunha, cotoveleiras, punhos fechados no bico. hipfire_sweep PASS; off disc 0,13; tris 1432 | PASS 10/10 |

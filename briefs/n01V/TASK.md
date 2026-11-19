@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | tampa do barril em creme com X vermelho; barril 0,12 m mais à frente e aba do chapéu menor para a tampa ficar à vista de cima; pavio e faísca 2x na frente da tampa; chapéu de azul-cinza para palha clara; capa de quase preto para vinho escuro; braços alongados para continuar abraçando o barril (joints iguais); off disc 0,07; attack_gate keyed_ram PASS; mesh_lint 0/0/0; 1156 tris | PASS (R7 FAIL: de lado tronco e barril formam bloco; R1-R6, R8 PASS) |
+| 2 | p3c perna 2 (polimento): braços finos em cunha, mãos abertas com polegar no barril. keyed_ram PASS; off disc 0,07; tris 1300 | 9/10 na folha, FAIL R10: a foto de jogo saiu vazia (a unidade explode no alvo antes da foto). NÃO aprovada |

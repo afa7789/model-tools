@@ -13,6 +13,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
@@ -86,9 +87,12 @@ def arm(s, side):
     elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
     H.frustum("spine", "plate_lt", (s * 0.34, 2.2, -0.03), (s * 0.9, 1.82, -0.03), (0.2, 0.33), (0.2, 0.31), sides=6)      # ombreira em cunha
     H.frustum("spine", "gold", (s * 0.86, 1.86, -0.03), (s * 0.94, 1.78, -0.03), (0.2, 0.33), (0.18, 0.31), sides=6)
-    H.frustum(a, "tunic", (s * SH[0], SH[1] - 0.05, SH[2]), elbow, (0.22, 0.24), (0.2, 0.21), sides=6)
-    H.frustum(f, "tunic_dk", elbow, elbow.lerp(wrist, 0.75), (0.21, 0.22), (0.19, 0.2), sides=6)
-    H.frustum(f, "skin", elbow.lerp(wrist, 0.7), elbow.lerp(wrist, 1.12), (0.18, 0.19), (0.17, 0.18), sides=6)     # punho
+    grip = wrist + Vector((s * 0.11, -0.06, 0))                                             # a mão fecha no flanco do cano
+    PP.limb(a, "tunic", (s * SH[0], SH[1] - 0.05, SH[2]), tuple(elbow), (0.19, 0.2), (0.15, 0.16))      # braço fino de goblin
+    PP.cap(f, "tunic", tuple(elbow), 0.15, front=(s * 0.5, 0, -0.85))                                  # cotovelo
+    PP.limb(f, "tunic_dk", tuple(elbow), tuple(elbow.lerp(grip, 0.7)), (0.16, 0.17), (0.14, 0.15))
+    H.frustum(f, "skin", elbow.lerp(grip, 0.66), elbow.lerp(grip, 0.92), (0.13, 0.14), (0.12, 0.13), sides=6)     # pulso
+    PP.fist(f, "skin", tuple(grip), tuple(TIP - BUTT), 0.16, knuckles=(s, 0, 0))                         # punho fechado no cano
 
 
 def flamethrower():

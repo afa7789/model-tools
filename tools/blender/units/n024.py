@@ -10,6 +10,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
@@ -65,7 +66,8 @@ def shoulder_arm(s, side):
     H.frustum(f"arm.{side}", "steel", (s * 0.56, 1.76, 0), (s * 0.62, 1.94, 0), (0.24, 0.22), (0.35, 0.28), sides=8)    # domo
     H.frustum(f"arm.{side}", "gold", (s * 0.62, 1.94, 0), (s * 0.62, 2.06, 0), (0.36, 0.29), (0.33, 0.27), sides=8)     # faixa do ombro
     H.frustum(f"arm.{side}", "steel_lt", (s * 0.62, 2.06, 0), (s * 0.56, 2.24, 0), (0.32, 0.26), (0.15, 0.13), sides=8)
-    H.frustum(f"arm.{side}", "steel_dk", (s * 0.66, 1.96, 0), el, (0.17, 0.17), (0.16, 0.16), sides=6)
+    PP.limb(f"arm.{side}", "steel_dk", (s * 0.66, 1.96, 0), el, (0.2, 0.2), (0.16, 0.17))                 # braço incha e afina
+    PP.cap(f"arm.{side}", "gold_dk", (el[0], el[1] + 0.04, el[2] - 0.1), 0.19, front=(0, 0, -1))          # cotoveleira
 
 
 def forearm_fist(s, side):
@@ -76,6 +78,8 @@ def forearm_fist(s, side):
     H.frustum(b, "gold", wr, (wr[0], wr[1] - 0.1, wr[2] + 0.06), (0.3, 0.3), (0.3, 0.3), sides=8)
     H.frustum(b, "steel_lt", (wr[0], wr[1] - 0.08, wr[2] + 0.05), fi, (0.27, 0.27), (0.33, 0.33), sides=6)   # punho
     H.frustum(b, "steel", fi, (fi[0], fi[1] - 0.16, fi[2] + 0.06), (0.33, 0.33), (0.22, 0.23), sides=6)
+    H.frustum(b, "steel_dk", (fi[0] - s * 0.3, wr[1] - 0.14, wr[2] + 0.12), (fi[0] - s * 0.33, fi[1] - 0.06, fi[2] + 0.02),
+              (0.13, 0.14), (0.08, 0.09), sides=4)                                                       # polegar por dentro
 
 
 def legs():
@@ -84,7 +88,8 @@ def legs():
         H.frustum(f"thigh.{side}", "steel", (x, KNEE, 0), (x, HIP + 0.05, 0), (0.18, 0.19), (0.23, 0.24), sides=6)
         H.frustum(f"shin.{side}", "steel_dk", (x, ANKLE, 0), (x, KNEE + 0.02, 0), (0.2, 0.2), (0.17, 0.17), sides=6)
         H.frustum(f"shin.{side}", "gold_dk", (x, 0.46, 0), (x, 0.68, 0), (0.2, 0.2), (0.2, 0.2), sides=6)
-        H.frustum(f"foot.{side}", "steel_dk", (x, 0.11, -0.12), (x, 0.11, 0.34), (0.24, 0.12), (0.22, 0.09), sides=8)
+        H.chain(f"foot.{side}", "steel_dk", [(x, 0.13, -0.14), (x, 0.15, 0.08), (x, 0.08, 0.4)],
+                [(0.2, 0.13), (0.25, 0.16), (0.2, 0.06)], sides=6)                                       # calcanhar, peito do pé, biqueira em cunha
         H.frustum(f"foot.{side}", "sole", (x, 0.02, -0.14), (x, 0.03, 0.36), (0.25, 0.04), (0.23, 0.04), sides=8)
 
 

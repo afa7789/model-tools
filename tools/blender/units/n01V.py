@@ -6,6 +6,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
@@ -74,11 +75,13 @@ def leg(s, side):
 
 
 def arm(s, side):
-    H.frustum(f"arm.{side}", "skin_dk", (s * SH_X, SH_Y + 0.04, 0), (s * EL_X, EL_Y, 0.04), (0.18, 0.2), (0.15, 0.16), sides=6)
-    H.frustum(f"forearm.{side}", "skin", (s * EL_X, EL_Y + 0.03, 0.03), (s * (EL_X - 0.04), WR_Y, 0.5), (0.15, 0.15), (0.14, 0.14), sides=6)
-    glove = (s * (EL_X - 0.06), WR_Y, 0.56)
-    H.frustum(f"forearm.{side}", "brown", (s * (EL_X - 0.04), WR_Y + 0.02, 0.46), glove, (0.16, 0.16), (0.25, 0.23), sides=6)
-    H.frustum(f"forearm.{side}", "brown", glove, (s * (EL_X - 0.12), WR_Y - 0.02, 0.76), (0.25, 0.23), (0.2, 0.15), sides=6)
+    PP.limb(f"arm.{side}", "skin_dk", (s * SH_X, SH_Y + 0.04, 0), (s * EL_X, EL_Y, 0.04), (0.16, 0.17), (0.13, 0.14))      # braço fino de goblin
+    PP.limb(f"forearm.{side}", "skin", (s * EL_X, EL_Y + 0.03, 0.03), (s * (EL_X - 0.04), WR_Y, 0.46), (0.14, 0.14), (0.11, 0.12))
+    H.frustum(f"forearm.{side}", "brown", (s * (EL_X - 0.04), WR_Y + 0.01, 0.4), (s * (EL_X - 0.04), WR_Y, 0.5), (0.14, 0.15), (0.16, 0.19), sides=6)   # punho da luva
+    # luva aberta de palma no flanco do barril: fina em x, alta em y, dedos dobrando para dentro, polegar por cima
+    H.chain(f"forearm.{side}", "brown", [(s * (EL_X - 0.04), WR_Y, 0.48), (s * (EL_X - 0.08), WR_Y, 0.66), (s * (EL_X - 0.18), WR_Y - 0.02, 0.82)],
+            [(0.11, 0.16), (0.1, 0.22), (0.07, 0.13)], sides=6)
+    H.frustum(f"forearm.{side}", "brown", (s * (EL_X - 0.1), WR_Y + 0.17, 0.54), (s * (EL_X - 0.2), WR_Y + 0.27, 0.72), (0.07, 0.07), (0.04, 0.04), sides=4)
     hx, hz = s * (EL_X - 0.08), 0.62
     if s < 0:   # detonador na mao direita do goblin
         H.box(f"forearm.{side}", "grey", (hx, WR_Y + 0.18, hz), (0.14, 0.34, 0.1))

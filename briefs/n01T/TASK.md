@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | pose brute (serras à frente dos joelhos), serras 1,5x em aço claro com dentes, deitadas 40 graus para fora; manômetro creme no topo traseiro; grade laranja 1,3x; preto vira carvão; off disc 0,11; gate dual_chop PASS; 1512 tris | PASS 8/8 (ressalva: no perfil só a serra de perto aparece) |
+| 2 | p3c perna 2 (polimento): braço em cunha. dual_chop PASS; off disc 0,11; tris 1536 | 8/10 FAIL (R3, R8: de perfil só uma das duas serras lê; a outra fica atrás do corpo). NÃO aprovada |

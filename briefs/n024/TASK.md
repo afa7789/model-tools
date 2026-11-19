@@ -20,3 +20,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 |---|---|---|
 | 1 | pose brute (`hand="L:-;R:-"`), aço claro, fornalha tirada, chifres brancos 1,5x, aro-coroa, faixas de ombro, gema laranja nas costas; off disc 0,12; gate keyed_overhead/keyed_sweep PASS; 1248 tris | FAIL (R3, R8): chifres finos, no perfil só um pico; coroa não lê |
 | 2 | chifres de touro grossos (abrem e curvam para a frente), aro-coroa maior, gema mais vermelha com engaste maior; off disc 0,12; gate keyed_overhead/keyed_sweep PASS; 1248 tris | PASS 8/8 |
+| 3 | p3c perna 2 (polimento): braço em cunha, cotoveleira, polegar nos punhos, pé em calcanhar/peito/bico. gates PASS; off disc 0,12; tris 1416 | PASS 10/10 |

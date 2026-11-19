@@ -13,6 +13,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
@@ -117,7 +118,7 @@ def gauge():
 def arm(side, s):
     bone, fore = "arm." + side, "forearm." + side
     sh, el, wr = S(s, SHOULDER), S(s, ELBOW), S(s, WRIST)
-    H.frustum(bone, "tan", (sh[0], sh[1] + 0.08, sh[2]), el, (0.15, 0.15), (0.13, 0.13), sides=8)           # braço
+    PP.limb(bone, "tan", (sh[0], sh[1] + 0.08, sh[2]), el, (0.18, 0.18), (0.13, 0.13), swell=1.2)          # braço incha e afina
     H.frustum(bone, "black", (el[0] - s * 0.1, el[1], el[2]), (el[0] + s * 0.1, el[1], el[2]), (0.13, 0.13), (0.13, 0.13), sides=8)
     H.frustum(fore, "brown", (el[0], el[1] + 0.06, el[2]), wr, (0.17, 0.2), (0.19, 0.22), sides=4)         # carcaça da serra
     H.frustum(fore, "brown_dk", wr, S(s, HUB), (0.15, 0.17), (0.12, 0.14), sides=4)

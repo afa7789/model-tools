@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | pose do papel fwd: tubo de foguete 1,5x no ombro direito, nivelado à frente (no bone spine), ogiva laranja-vermelha saindo da boca, funil dourado do escape atrás, mão direita no punho e esquerda apoiando a frente; tubo em verde-azinhavre claro (matiz próprio visto de cima); elmo-domo de aba larga 1,2x em aço claro; jaqueta e ombreiras de vermelho para petróleo-verde; off disc 0,09; attack_gate keyed_back_tube_fire PASS (mas o clipe curva o tronco 84 graus e o tubo do ombro aponta para o chão: ver pendência); mesh_lint 0/0/0; 1300 tris | PASS (R7 FAIL: de frente a cabeça com aba larga e o ombro do tubo leem como bloco; R1-R6, R8 PASS) |
+| 2 | p3c perna 2: sem mudança de malha | R10 no ciclo de ataque: PASS |

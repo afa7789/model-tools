@@ -6,11 +6,13 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "body": 0x4A4E5C, "body_dk": 0x3A3D49, "cuff": 0x7A7E8A, "glove": 0x4E3C2C, "boot": 0x483828, "belt": 0x6A4A22,
     "gold": 0xC09030, "gold_dk": 0x946E22, "lens": 0x6A4A1A, "glow": 0xFFE850, "steel": 0x80848C, "handle": 0xA07828,
+    "body_lt": 0x5E6272,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.78, 0.42, 0.15, 0.25
@@ -24,7 +26,7 @@ HEAD_C = (-0.1, 1.5, 0.74)
 def head():
     H.frustum("head", "body", (0, 1.52, 0.02), (0, 1.95, 0.02), (0.28, 0.26), (0.4, 0.34), sides=8)    # mandíbula -> crânio
     H.frustum("head", "body", (0, 1.95, 0.02), (0, 2.2, 0.0), (0.4, 0.34), (0.32, 0.29), sides=8)
-    H.frustum("head", "body", (0, 2.2, 0.0), (0, 2.3, 0.0), (0.3, 0.28), (0.14, 0.14), sides=8)
+    H.frustum("head", "body_lt", (0, 2.2, 0.0), (0, 2.3, 0.0), (0.3, 0.28), (0.14, 0.14), sides=8)         # topo claro
     H.frustum("head", "body_dk", (0, 1.76, 0.28), (0, 1.84, 0.44), (0.07, 0.06), (0.05, 0.05), sides=4)  # nariz
     H.box("head", "gold", (0, 1.98, 0.3), (0.56, 0.26, 0.1))                                            # óculos
     H.box("head", "lens", (0, 1.98, 0.36), (0.46, 0.17, 0.05))
@@ -58,16 +60,18 @@ def leg(s, side):
 
 
 def arm(s, side):
-    H.frustum(f"arm.{side}", "body", (s * (SH_X + 0.03), SH_Y + 0.04, 0), (s * EL_X, EL_Y, 0.02), (0.2, 0.2), (0.15, 0.15), sides=6)
-    H.frustum(f"forearm.{side}", "body_dk", (s * EL_X, EL_Y + 0.04, 0.02), (s * EL_X, EL_Y - 0.1, 0.04), (0.16, 0.16), (0.2, 0.2), sides=6)
-    H.frustum(f"forearm.{side}", "glove", (s * EL_X, EL_Y - 0.06, 0.04), (s * (EL_X + 0.03), 0.5, 0.06), (0.26, 0.22), (0.2, 0.19), sides=6)  # luva
+    PP.limb(f"arm.{side}", "body", (s * (SH_X + 0.03), SH_Y + 0.04, 0), (s * EL_X, EL_Y, 0.02), (0.18, 0.18), (0.14, 0.14))       # braço fino
+    PP.limb(f"forearm.{side}", "body_dk", (s * EL_X, EL_Y + 0.04, 0.02), (s * (EL_X + 0.02), 0.76, 0.05), (0.15, 0.15), (0.13, 0.13))
+    H.frustum(f"forearm.{side}", "glove", (s * (EL_X + 0.02), 0.8, 0.05), (s * (EL_X + 0.02), 0.72, 0.05), (0.16, 0.16), (0.19, 0.18), sides=6)  # punho da luva
+    PP.mitten(f"forearm.{side}", "glove", (s * (EL_X + 0.02), 0.74, 0.05), (s * (EL_X + 0.03), 0.46, 0.1), 0.19, thumb=(0, 0, 1), curl=0.05)    # luva aberta com polegar
 
 
 def hammer_arm():
     sh = (-(SH_X + 0.03), SH_Y + 0.04, 0)
-    H.frustum("arm.R", "body", sh, ELBOW_R, (0.2, 0.2), (0.16, 0.16), sides=6)
-    H.frustum("forearm.R", "body_dk", ELBOW_R, (-0.62, 0.96, 0.26), (0.17, 0.17), (0.2, 0.2), sides=6)
-    H.frustum("forearm.R", "glove", (-0.62, 0.96, 0.24), (-0.56, 0.9, 0.56), (0.24, 0.24), (0.2, 0.2), sides=6)     # luva
+    PP.limb("arm.R", "body", sh, ELBOW_R, (0.18, 0.18), (0.14, 0.14))                                              # braço fino
+    PP.limb("forearm.R", "body_dk", ELBOW_R, (-0.6, 0.93, 0.3), (0.15, 0.15), (0.13, 0.13))
+    H.frustum("forearm.R", "glove", (-0.61, 0.94, 0.24), (-0.58, 0.92, 0.34), (0.16, 0.16), (0.19, 0.19), sides=6)   # punho da luva
+    PP.fist("forearm.R", "glove", (-0.54, 0.91, 0.44), (0.56, 0.76, 0.38), 0.19, knuckles=(0, 0, 1))                # luva fechada no cabo
     H.frustum("forearm.R", "handle", (-0.66, 0.74, 0.36), HEAD_C, (0.08, 0.08), (0.08, 0.08), sides=6)             # cabo
     hx, hy, hz = HEAD_C
     H.frustum("forearm.R", "gold", (hx + 0.3, hy - 0.22, hz), (hx - 0.3, hy + 0.22, hz), (0.24, 0.24), (0.24, 0.24), sides=4)

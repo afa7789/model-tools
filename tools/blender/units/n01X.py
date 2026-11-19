@@ -10,6 +10,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
@@ -44,9 +45,12 @@ def furnace():
 
 def stack():
     """Chaminé no topo do barril, atrás da cabeça e inclinada para trás, com a brasa laranja na boca (acento visto de cima)."""
-    H.frustum("spine", "copper", (0, 2.08, -0.26), (0, 2.6, -0.98), (0.28, 0.28), (0.24, 0.24), sides=8)
-    H.frustum("spine", "soot", (0, 2.57, -0.94), (0, 2.68, -1.09), (0.31, 0.31), (0.33, 0.33), sides=8)
-    H.frustum("spine", "ember", (0, 2.68, -1.09), (0, 2.73, -1.16), (0.27, 0.27), (0.17, 0.17), sides=8)
+    H.frustum("spine", "copper", (0, 2.08, -0.3), (0, 2.5, -0.45), (0.36, 0.36), (0.26, 0.26), sides=8)      # p3c: base larga que afunila
+    H.frustum("spine", "copper", (0, 2.5, -0.45), (0, 2.8, -0.55), (0.26, 0.26), (0.22, 0.22), sides=8)      # p3c: mais grossa e quase em pe (deitada para tras lia como canhao no ombro)
+    H.frustum("spine", "soot", (0, 2.76, -0.54), (0, 2.88, -0.58), (0.26, 0.26), (0.32, 0.32), sides=8)
+    H.frustum("spine", "ember", (0, 2.88, -0.58), (0, 2.95, -0.6), (0.27, 0.27), (0.16, 0.16), sides=8)
+    for s in (-1, 1):       # p3c: respiros acesos nos flancos: a fornalha le tambem de perfil
+        H.frustum("spine", "fire", (s * 0.46, 1.5, 0.02), (s * 0.5, 1.95, 0.02), (0.05, 0.14), (0.05, 0.2), sides=4)
 
 
 def torso():
@@ -74,12 +78,15 @@ def arm(s, side):
     px = sh[0]
     H.frustum(f"arm.{side}", "iron", (px, 1.9, 0.02), (px + s * 0.04, 2.12, 0.02), (0.26, 0.28), (0.3, 0.3), sides=8)   # ombreira
     H.frustum(f"arm.{side}", "iron_lt", (px + s * 0.04, 2.12, 0.02), (px, 2.36, 0.02), (0.3, 0.3), (0.15, 0.17), sides=8)
-    H.frustum(f"arm.{side}", "iron_dk", (s * 0.68, 2.0, 0.04), el, (0.16, 0.17), (0.15, 0.16), sides=6)
+    PP.limb(f"arm.{side}", "iron_dk", (s * 0.68, 2.0, 0.04), el, (0.2, 0.2), (0.15, 0.16))                  # braço incha e afina
+    PP.cap(f"arm.{side}", "brass_dk", (el[0], el[1] + 0.04, el[2] - 0.1), 0.18, front=(0, 0, -1))           # cotoveleira
     H.frustum(f"arm.{side}", "brass", (el[0], el[1] + 0.1, el[2] - 0.04), (el[0], el[1] - 0.04, el[2] + 0.02), (0.19, 0.2), (0.19, 0.2), sides=6)
     H.frustum(f"forearm.{side}", "iron", el, wr, (0.2, 0.21), (0.25, 0.26), sides=6)                         # manopla
     H.frustum(f"forearm.{side}", "brass", wr, (wr[0], wr[1] - 0.1, wr[2] + 0.05), (0.28, 0.29), (0.28, 0.29), sides=6)
     H.frustum(f"forearm.{side}", "iron_lt", (wr[0], wr[1] - 0.08, wr[2] + 0.04), fi, (0.26, 0.27), (0.33, 0.33), sides=6)   # punho
     H.frustum(f"forearm.{side}", "iron", fi, (fi[0], fi[1] - 0.16, fi[2] + 0.06), (0.33, 0.33), (0.22, 0.23), sides=6)
+    H.frustum(f"forearm.{side}", "iron_dk", (fi[0] - s * 0.3, wr[1] - 0.14, wr[2] + 0.12), (fi[0] - s * 0.33, fi[1] - 0.06, fi[2] + 0.02),
+              (0.13, 0.14), (0.08, 0.09), sides=4)                                                         # polegar por dentro
 
 
 def make():

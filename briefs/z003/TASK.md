@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | pose do papel fwd: lança-chamas de dois canos de latão nivelado à frente nas duas mãos (botijão atrás da mão direita, duas chamas-piloto); topo claro: capacete osso, gola alta, ombreiras e peitoral de aço claro sobre túnica petróleo; crista de cinco espigões dourados em leque 2x, sem chifres (par z002: cobre e chifres); preto trocado por carvão/vinho; hand=R:-0.36,1.54,-0.11; off disc 0,13; attack_gate hipfire_sweep PASS; mesh_lint 0/0/0; 1188 tris | PASS (R1-R8 PASS; ressalva: os dois canos leem como um tubo grosso) |
+| 2 | p3c perna 2 (polimento): igual ao z002. hipfire_sweep PASS; off disc 0,13; tris 1452 | PASS 10/10 |
