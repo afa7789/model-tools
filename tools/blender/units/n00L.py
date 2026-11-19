@@ -14,9 +14,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "muscle": 0x7E1424, "muscle_lt": 0x982432, "wine": 0x5E1226, "recess": 0x3E1420, "hoof": 0x33161C,
+    "muscle": 0x8E1826, "muscle_lt": 0xA62C36, "wine": 0x521024, "recess": 0x3A121E, "hoof": 0x33161C,
     "tendon": 0xDCC3A4, "tendon_dk": 0xB89A82, "bone": 0xEADFC4, "eye": 0xFFD23C,
-    "blood": 0xB40C1A, "pool": 0x5A0C18, "heart": 0xFF5A1E, "heart_dk": 0xC2301A,
+    "blood": 0xA40A16, "pool": 0x5A0C18, "heart": 0xFF5A1E, "heart_dk": 0xC2301A,
 }
 
 HIP, KNEE_Y, ANKLE, WAIST, NECK, TOP = 1.1, 0.64, 0.17, 1.36, 2.0, 2.5
@@ -30,10 +30,10 @@ def mirror(p, s):
     return (s * p[0], p[1], p[2])
 
 
-def drip(bone, x, y, z, drop=0.34):
-    """Um fio de sangue que engorda numa gota pendurada: desce `drop` a partir de (x, y, z)."""
-    H.chain(bone, "blood", [(x, y, z), (x, y - drop * 0.55, z), (x, y - drop * 0.85, z), (x, y - drop, z)],
-            [(0.07, 0.07), (0.08, 0.08), (0.16, 0.16), (0.07, 0.07)], sides=4)
+def drip(bone, x, y, z, drop=0.4, r=0.17):
+    """Uma gota gorda pendurada, presa à peça de cima: pescoço largo, barriga redonda, fundo rombudo (sem ponta)."""
+    H.chain(bone, "blood", [(x, y, z), (x, y - drop * 0.3, z), (x, y - drop * 0.68, z), (x, y - drop * 0.92, z), (x, y - drop, z)],
+            [(r * 0.62, r * 0.62), (r * 0.74, r * 0.74), (r, r), (r * 0.8, r * 0.8), (r * 0.42, r * 0.42)], sides=6)
 
 
 def head():
@@ -44,7 +44,7 @@ def head():
         H.box("head", "eye", (s * 0.1, 2.06, 0.66), (0.09, 0.06, 0.06))
         H.frustum("head", "bone", (s * 0.14, 2.14, 0.34), (s * 0.5, 2.24, 0.36), (0.08, 0.08), (0.11, 0.11), sides=6)  # chifre
     H.frustum("head", "bone", (0, 2.3, 0.18), (0, 2.92, 0.12), (0.23, 0.23), (0.05, 0.05), sides=6)        # espigão de osso
-    drip("head", 0, 1.8, 0.84, drop=0.36)                                                                 # gota do queixo
+    drip("head", 0, 1.84, 0.82, drop=0.42, r=0.16)                                                                 # gota do queixo
 
 
 def fangs():
@@ -59,7 +59,8 @@ def shoulder(s):
     H.frustum("spine", "bone", (s * 0.82, 2.18, 0.06), (s * 0.88, 2.44, 0.06), (0.27, 0.27), (0.15, 0.15), sides=6)
     for dx, dz, tone in ((0.02, 0.26, "muscle_lt"), (0.24, 0.02, "muscle"), (0.0, -0.22, "wine")):
         H.frustum("spine", tone, (s * (0.84 + dx), 2.26, 0.06 + dz), (s * (0.9 + dx * 0.6), 1.74, 0.1 + dz * 0.7),
-                  (0.19, 0.19), (0.1, 0.1), sides=4)
+                  (0.21, 0.21), (0.12, 0.12), sides=4)
+    H.frustum("spine", "tendon", (s * 1.0, 2.24, 0.2), (s * 1.0, 1.8, 0.2), (0.07, 0.07), (0.06, 0.06), sides=4)
 
 
 def torso():
@@ -71,10 +72,13 @@ def torso():
     H.frustum("spine", "muscle", (0, 2.1, 0.1), (0, 2.3, 0.1), (0.72, 0.45), (0.4, 0.3), sides=8)
     fangs()
     for s in (-1, 1):
+        # peitoral: um feixe carmim grosso de cada lado da cabeça, tendão claro na borda de fora
+        H.frustum("spine", "muscle_lt", (s * 0.44, 1.98, 0.4), (s * 0.48, 2.3, 0.3), (0.25, 0.15), (0.2, 0.13), sides=4)
+        H.frustum("spine", "tendon", (s * 0.72, 2.0, 0.34), (s * 0.7, 2.3, 0.26), (0.06, 0.12), (0.06, 0.1), sides=4)
         # trapézio: dois feixes do pescoço ao ombro, por cima (o que a câmera de partida vê)
         H.frustum("spine", "muscle_lt", (s * 0.16, 2.4, 0.16), (s * 0.7, 2.24, 0.24), (0.12, 0.16), (0.1, 0.2), sides=4)
         H.frustum("spine", "wine", (s * 0.16, 2.4, -0.12), (s * 0.7, 2.24, -0.16), (0.12, 0.16), (0.1, 0.2), sides=4)
-        H.frustum("spine", "tendon", (s * 0.2, 2.42, 0.02), (s * 0.66, 2.3, 0.04), (0.07, 0.06), (0.07, 0.06), sides=4)
+        H.frustum("spine", "tendon", (s * 0.2, 2.43, 0.02), (s * 0.66, 2.31, 0.04), (0.1, 0.07), (0.1, 0.07), sides=4)
         shoulder(s)
     H.frustum("pelvis", "recess", (0, 0.9, 0), (0, WAIST, 0), (0.3, 0.24), (0.33, 0.26), sides=8)
     H.frustum("pelvis", "wine", (0, 1.06, 0.18), (0, 1.3, 0.2), (0.12, 0.05), (0.2, 0.06), sides=4)
@@ -95,6 +99,8 @@ def legs():
     for s, side in ((1, "L"), (-1, "R")):
         H.frustum(f"thigh.{side}", "muscle", (s * 0.42, KNEE_Y, 0.02), (s * 0.27, HIP + 0.06, 0.02), (0.22, 0.2), (0.29, 0.25), sides=6)
         H.frustum(f"thigh.{side}", "wine", (s * 0.5, KNEE_Y + 0.02, -0.1), (s * 0.4, HIP + 0.04, -0.12), (0.14, 0.16), (0.17, 0.2), sides=4)
+        H.frustum(f"thigh.{side}", "muscle_lt", (s * 0.56, KNEE_Y + 0.04, 0.1), (s * 0.46, HIP + 0.02, 0.12), (0.12, 0.15), (0.15, 0.18), sides=4)
+        H.frustum(f"thigh.{side}", "tendon", (s * 0.4, KNEE_Y + 0.06, 0.2), (s * 0.3, HIP - 0.02, 0.24), (0.08, 0.05), (0.09, 0.05), sides=4)
         H.frustum(f"thigh.{side}", "tendon", (s * 0.42, KNEE_Y - 0.01, 0), (s * 0.42, KNEE_Y + 0.1, 0), (0.17, 0.17), (0.17, 0.17), sides=8)
         H.frustum(f"shin.{side}", "wine", (s * 0.4, ANKLE, 0), (s * 0.42, KNEE_Y + 0.03, 0), (0.13, 0.13), (0.2, 0.2), sides=6)
         H.frustum(f"foot.{side}", "hoof", (s * 0.4, 0.03, -0.04), (s * 0.4, ANKLE + 0.04, -0.04), (0.18, 0.2), (0.14, 0.15), sides=6)
@@ -107,7 +113,10 @@ def hand(side, s, wr, fi):
     for dx in (-0.22, 0.0, 0.22):                                                                           # garras de osso
         H.frustum(f"forearm.{side}", "bone", (fi[0] + dx, fi[1] - 0.04, fi[2] + 0.2), (fi[0] + dx, fi[1] - 0.46, fi[2] + 0.34),
                   (0.11, 0.12), (0.04, 0.04), sides=4)
-    drip(f"forearm.{side}", fi[0] + s * 0.04, fi[1] - 0.1, fi[2] - 0.08, drop=0.38)
+    # o fio passa por cima do punho e pinga por fora dele (fora do vulto das garras)
+    H.frustum(f"forearm.{side}", "blood", (wr[0] + s * 0.06, wr[1] + 0.12, wr[2] + 0.2), (fi[0] + s * 0.22, fi[1] + 0.12, fi[2] + 0.2),
+              (0.1, 0.08), (0.1, 0.08), sides=4)
+    drip(f"forearm.{side}", fi[0] + s * 0.36, fi[1] + 0.14, fi[2] + 0.1, drop=0.46, r=0.18)
 
 
 def arms():
@@ -117,15 +126,15 @@ def arms():
         H.frustum(f"arm.{side}", "muscle", (sh[0], sh[1], sh[2] + 0.1), (el[0], el[1], el[2] + 0.08), (0.22, 0.17), (0.18, 0.14), sides=6)
         H.frustum(f"arm.{side}", "wine", (sh[0], sh[1], sh[2] - 0.12), (el[0], el[1], el[2] - 0.1), (0.21, 0.17), (0.17, 0.14), sides=6)
         H.frustum(f"arm.{side}", "tendon", (el[0], el[1] + 0.12, el[2] - 0.03), el, (0.23, 0.24), (0.23, 0.24), sides=6)   # cotovelo
-        drip(f"arm.{side}", el[0] + s * 0.06, el[1] - 0.02, el[2] - 0.24, drop=0.46)
+        drip(f"arm.{side}", el[0] + s * 0.2, el[1] + 0.06, el[2] - 0.2, drop=0.48, r=0.18)
         H.frustum(f"arm.{side}", "blood", (sh[0] + s * 0.2, sh[1] - 0.2, sh[2]), (el[0] + s * 0.19, el[1] + 0.1, el[2] - 0.02),
-                  (0.07, 0.1), (0.08, 0.12), sides=4)
+                  (0.07, 0.1), (0.08, 0.11), sides=4)
         H.frustum(f"forearm.{side}", "muscle", (el[0] - s * 0.09, el[1], el[2]), (wr[0] - s * 0.1, wr[1], wr[2]), (0.14, 0.21), (0.14, 0.22), sides=6)
         H.frustum(f"forearm.{side}", "muscle_lt", (el[0] + s * 0.09, el[1], el[2]), (wr[0] + s * 0.1, wr[1], wr[2]), (0.14, 0.21), (0.14, 0.22), sides=6)
-        # sangue escorrendo por fora do antebraço até a manilha de tendão do pulso
-        H.frustum(f"forearm.{side}", "blood", (el[0] + s * 0.2, el[1] - 0.06, el[2] + 0.06), (wr[0] + s * 0.22, wr[1] + 0.04, wr[2] + 0.04),
-                  (0.07, 0.1), (0.08, 0.12), sides=4)
         H.frustum(f"forearm.{side}", "tendon", wr, (wr[0], wr[1] - 0.1, wr[2] + 0.04), (0.25, 0.26), (0.25, 0.26), sides=6)
+        # sangue grosso escorrendo por cima do antebraço (a face que a câmera vê), passando sobre a manilha do pulso
+        H.frustum(f"forearm.{side}", "blood", (el[0] + s * 0.06, el[1] + 0.1, el[2] + 0.12), (wr[0] + s * 0.06, wr[1] + 0.12, wr[2] + 0.2),
+                  (0.1, 0.08), (0.1, 0.08), sides=4)
         hand(side, s, wr, fi)
 
 
