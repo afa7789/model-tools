@@ -24,7 +24,7 @@ PALETTE = {     # teal profundo, fora do azul de time; base petroleo, espuma qua
 SH_X = 0.95
 ARM_Z = 0.26
 
-K = 0.8      # o corpo novo e mais alto em metros que o anterior: K devolve a altura que a unidade tinha na partida
+K = 0.85      # o corpo novo e mais alto em metros que o anterior: K devolve a altura que a unidade tinha na partida
 
 
 def _scaled(make_frustum):

@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "steel": 0x5A626B, "steel_dk": 0x4A515A, "edge": 0xC4CED8, "steel_lt": 0x76828F, "cloud": 0xD0D5DF, "cloud_md": 0xA3ACBC, "cloud_sh": 0x687389,
+    "steel": 0x5A626B, "steel_dk": 0x4A515A, "edge": 0xC4CED8, "steel_lt": 0x76828F, "cloud": 0xD0D5DF, "cloud_sh": 0x8A93A3,
     "amber": 0xD6A24F, "amber_dk": 0xB07C2E, "brown": 0x5A4332, "eye": 0xF4A21C,
 }
 
@@ -26,8 +26,7 @@ SHORT = [(0.0, 0.0, 0.0), (0.2, 1.0, 0.55), (0.38, 1.9, 1.05), (0.44, 2.2, 1.21)
 def puff(tone, c, r, bone="body"):
     """Bola facetada de nuvem: dois troncos, cintura larga no meio."""
     x, y, z = c
-    under = {"cloud": "cloud_md", "cloud_md": "cloud_sh"}.get(tone, tone)      # cada tufo: topo claro, barriga um tom abaixo
-    H.frustum(bone, under, (x, y - r * 0.8, z), (x, y, z), (r * 0.62, r * 0.62), (r, r), sides=6)
+    H.frustum(bone, tone, (x, y - r * 0.8, z), (x, y, z), (r * 0.62, r * 0.62), (r, r), sides=6)
     H.frustum(bone, tone, (x, y, z), (x, y + r * 0.8, z), (r, r), (r * 0.6, r * 0.6), sides=6)
 
 
@@ -35,8 +34,7 @@ def cloud():
     for c, r in (((0, 1.25, 0.0), 0.58), ((-0.4, 1.42, 0.0), 0.34), ((0.4, 1.38, 0.0), 0.34),
                  ((0, 1.72, -0.05), 0.34), ((-0.25, 0.98, 0.12), 0.34), ((0.3, 1.0, 0.0), 0.34),
                  ((0.0, 1.2, 0.36), 0.38), ((0.0, 1.3, -0.36), 0.34)):
-        # de cima só se vê o topo de cada tufo: os de cima claros, o miolo cinza médio, os de baixo cinza escuro
-        puff("cloud" if c[1] > 1.32 else "cloud_md" if c[1] > 1.1 else "cloud_sh", c, r)
+        puff("cloud" if c[1] > 1.1 else "cloud_sh", c, r)      # metade de baixo em cinza-claro
     puff("cloud_sh", (0.0, 0.95, -0.05), 0.3)
     H.frustum("body", "eye", (0, 1.0, 0.55), (0, 1.22, 0.6), (0.07, 0.04), (0.02, 0.02), sides=4)
 
