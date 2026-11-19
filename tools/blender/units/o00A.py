@@ -13,9 +13,9 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # câmera de partida: pele turquesa e gola dourada larga (o matiz dele; a irmã n015 é manto índigo com capuz),
     # crista creme-gelo varrida para trás, tabardo e capa vinho (saiu o preto), orbe âmbar no gancho do cajado
-    "skin": 0x4E9A98, "skin_dk": 0x3F8483, "hair": 0xE6E4CE, "tusk": 0xEDE2C2, "eye": 0xFFFFFF, "gold": 0xC89E3C,
+    "skin": 0x62B2AC, "skin_dk": 0x4C9692, "hair": 0xE6E4CE, "tusk": 0xEDE2C2, "eye": 0xFFFFFF, "gold": 0xC89E3C,
     "gold_hi": 0xF29A20, "black": 0x55283A, "pants": 0x3E3A44, "maroon": 0x703A3C, "boot": 0x2E4858,
-    "orb": 0xF29A20, "sole": 0x1E2E3A, "skin_lt": 0x66B2AE,
+    "orb": 0xF29A20, "sole": 0x1E2E3A, "skin_lt": 0x80CCC4,
 }
 
 SH_X = 0.55
@@ -85,11 +85,11 @@ def hands():
 
 def staff():
     f = "forearm.R"
-    H.frustum(f, "gold", BUTT, HEAD, (0.1, 0.1), (0.1, 0.1), sides=6)
+    H.frustum(f, "gold", BUTT, HEAD, (0.13, 0.13), (0.13, 0.13), sides=6)     # 3 px na partida
     x, y, z = HEAD
-    H.chain(f, "gold", [HEAD, (x, y + 0.14, z + 0.22), (x, y + 0.02, z + 0.42)], [(0.1, 0.1), (0.1, 0.1), (0.08, 0.08)], sides=6)   # gancho
-    H.frustum(f, "orb", (x, y - 0.42, z + 0.42), (x, y - 0.2, z + 0.42), (0.14, 0.14), (0.24, 0.24), sides=6)          # orbe âmbar pendurado
-    H.frustum(f, "orb", (x, y - 0.2, z + 0.42), (x, y + 0.0, z + 0.42), (0.24, 0.24), (0.12, 0.12), sides=6)
+    H.chain(f, "gold", [HEAD, (x, y + 0.14, z + 0.22), (x, y + 0.02, z + 0.42)], [(0.13, 0.13), (0.13, 0.13), (0.1, 0.1)], sides=6)   # gancho
+    H.frustum(f, "orb", (x, y - 0.42, z + 0.42), (x, y - 0.2, z + 0.42), (0.18, 0.18), (0.31, 0.31), sides=6)          # orbe âmbar pendurado, maior
+    H.frustum(f, "orb", (x, y - 0.2, z + 0.42), (x, y + 0.0, z + 0.42), (0.31, 0.31), (0.15, 0.15), sides=6)
 
 
 def make():

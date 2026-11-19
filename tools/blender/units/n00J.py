@@ -15,8 +15,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # violeta-índigo (a cor das pintas do ícone) no lugar do azul vivo, que sumia no disco azul
-    "green": 0x6A3FB0, "green_dk": 0x55329A, "olive": 0x9A6EE0, "lime": 0x7B4CC4, "pale": 0x9CE6D8,
+PALETTE = {     # p3b r2: o violeta-índigo ainda derretia no disco azul: violeta-magenta mais claro em cima (crânio orquídea)
+    "green": 0x9C48B4, "green_dk": 0x7A3696, "olive": 0xCC88E2, "lime": 0xAE5EC6, "pale": 0x9CE6D8,
     "fin": 0x3CF0B4, "teal": 0x1FB5B0, "eye": 0xF4E06A, "tooth": 0xF2DDA0, "mouth": 0x7A1228, "tongue": 0xD84A5A,
     "pink": 0xF4E06A, "rope": 0xD9A857, "stone": 0xA9ABAF, "wood": 0x6B4428, "web": 0xC9D3D8, "band": 0x4A3A30,
 }
@@ -27,7 +27,7 @@ SH, EL_L, WR_L = (0.62, 1.62, -0.05), (0.8, 1.05, 0.1), (0.4, 0.45, 0.35)
 # pose do papel shoulder (idle_shoulder / walk_shoulder): cotovelo direito dobrado, punho à frente do ombro, a marreta
 # deita no ombro e aponta para trás e para cima (a cabeça de pedra fica alta atrás da cabeça, ao lado dos espinhos)
 EL_R, HAND_R = (0.95, 1.25, 0.2), (-0.85, 1.7, 0.5)
-AIM = Vector((0.2, 0.5, -1.0)).normalized()
+AIM = Vector((0.0, 0.6, -1.0)).normalized()      # r2: marreta mais alta e reta para trás, solta do corpo
 
 
 def mx(s, p):
@@ -140,4 +140,4 @@ def joints():
 
 
 # a marreta mudou de pegada (era em pé na mão): do punho para trás e para cima, sobre o ombro direito
-H.build("n00J", "biped", PALETTE, make, joints(), hand="R:-0.35,-1.76,0.88")
+H.build("n00J", "biped", PALETTE, make, joints(), hand="R:0,-1.76,1.06")

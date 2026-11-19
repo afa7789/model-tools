@@ -28,35 +28,51 @@ def cz(y):
 SH_Y, EL_Y, WR_Y = 1.66, 1.10, 0.62
 TAIL_Z = [CX, -0.18, -0.36, -0.54, -0.7, -0.82, -0.9]       # cauda mais curta e mais reta: fica dentro do disco
 TAIL_X = [0, 0, 0.0, 0.03, 0.08, 0.16, 0.26]
-TAIL_Y = [0.3, 0.28, 0.27, 0.25, 0.21, 0.17, 0.12]
-TAIL_R = [0.3, 0.3, 0.28, 0.25, 0.22, 0.18, 0.12]
+TAIL_Y = [0.28, 0.25, 0.22, 0.19, 0.16, 0.13, 0.09]
+TAIL_R = [0.33, 0.3, 0.27, 0.23, 0.19, 0.15, 0.09]           # p3b r2: afina de verdade, um cone que flui (eram caixas iguais)
 
 
 def tail():
     pts = [(TAIL_X[i], TAIL_Y[i], TAIL_Z[i]) for i in range(7)]
-    radii = [(r, r * 0.95) for r in TAIL_R]
+    radii = [(r, r * 0.82) for r in TAIL_R]
     bones = [f"tail.{i}" for i in range(1, 7)]
-    H.chain(bones, "scale_dk", pts, radii, sides=8)                 # a base escurece
-    for i in range(1, 6):       # faixa dourada sob a cauda
-        m = [(pts[i][k] + pts[i + 1][k]) / 2 for k in range(3)]
-        H.frustum(bones[i], "gold", (m[0], 0.05, m[2] + 0.12), (m[0], 0.05, m[2] - 0.12), (TAIL_R[i] * 0.8, 0.04), (TAIL_R[i] * 0.8, 0.04), sides=4)
+    H.chain(bones, "scale_dk", pts, radii, sides=10)                # a base escurece
+    for i in range(1, 6):       # faixa dourada sob a cauda, em cunhas que afinam com ela
+        a, b = pts[i], pts[i + 1]
+        H.frustum(bones[i], "gold", (a[0], 0.04, a[2]), (b[0], 0.04, b[2]), (TAIL_R[i] * 0.85, 0.04), (TAIL_R[i + 1] * 0.85, 0.04), sides=6)
+    for i in range(0, 5):       # serrilha dorsal lima: uma cunha por segmento, deitada para trás (liga os segmentos)
+        a, b = pts[i], pts[i + 1]
+        top = TAIL_R[i] * 0.78
+        H.frustum(bones[i], "fin_dk", (a[0], a[1] + top - 0.04, a[2] - 0.02), (b[0], b[1] + top + 0.1, b[2] - 0.04), (0.07, 0.1), (0.015, 0.02), sides=4)
     tip = pts[6]        # a ponta da cauda abre numa nadadeira lima deitada
-    H.frustum("tail.6", "fin_dk", (tip[0], 0.12, tip[2]), (tip[0] + 0.12, 0.08, tip[2] - 0.32), (0.12, 0.07), (0.28, 0.04), sides=4)
+    H.frustum("tail.6", "fin_dk", (tip[0], 0.1, tip[2]), (tip[0] + 0.12, 0.08, tip[2] - 0.32), (0.1, 0.06), (0.28, 0.04), sides=4)
 
 
 def P(x, y, dz=0.0):
     return (x, y, cz(y) + dz)
 
 
+def girth(y):
+    """Meia largura do corpo na altura y: quadril largo, cintura fina, peito largo."""
+    pts = ((0.3, 0.37), (0.72, 0.29), (0.98, 0.22), (1.2, 0.27), (1.5, 0.42), (1.72, 0.47))
+    for (y0, w0), (y1, w1) in zip(pts, pts[1:]):
+        if y <= y1:
+            return w0 + (w1 - w0) * max(y - y0, 0.0) / (y1 - y0)
+    return pts[-1][1]
+
+
 def column():
-    H.frustum("root", "scale_dk", P(0, 0.3), P(0, 0.72), (0.33, 0.3), (0.27, 0.26), sides=8)
-    H.frustum("spine", "scale", P(0, 0.65), P(0, 1.2), (0.27, 0.26), (0.25, 0.25), sides=8)        # cintura fina
-    for y, tone in ((0.42, "ochre_dk"), (0.66, "ochre"), (0.9, "ochre_dk"), (1.1, "ochre")):      # ventre em ocre: a lâmina é o ouro claro      # placas do ventre
-        H.frustum("root" if y < 0.7 else "spine", tone, P(0, y - 0.11, 0.22), P(0, y + 0.11, 0.22), (0.25, 0.09), (0.28, 0.1), sides=4)
+    # p3b r2: quadril > cintura < peito numa coluna só que flui (eram dois cilindros e quatro caixas de ventre)
+    H.frustum("root", "scale_dk", P(0, 0.26), P(0, 0.72), (girth(0.3), girth(0.3) * 0.9), (girth(0.72), girth(0.72) * 0.9), sides=10)
+    H.chain("spine", "scale", [P(0, 0.68), P(0, 0.98), P(0, 1.2)], [(girth(y), girth(y) * 0.9) for y in (0.68, 0.98, 1.2)], sides=10)
+    for i, y in enumerate((0.38, 0.58, 0.78, 0.97, 1.15)):      # escudos do ventre: cunhas sobrepostas que seguem a cintura
+        w = girth(y + 0.08) * 0.78
+        H.frustum("root" if y < 0.7 else "spine", "ochre" if i % 2 else "ochre_dk", P(0, y - 0.12, girth(y) * 0.72), P(0, y + 0.11, girth(y + 0.1) * 0.72),
+                  (w * 0.7, 0.05), (w, 0.1), sides=6)
 
 
 def torso():
-    H.frustum("spine", "scale", P(0, 1.15), P(0, 1.72), (0.25, 0.25), (0.44, 0.34), sides=8)
+    H.chain("spine", "scale", [P(0, 1.15), P(0, 1.5), P(0, 1.72)], [(0.27, 0.25), (0.42, 0.32), (0.47, 0.34)], sides=10)
     H.frustum("spine", "ochre", P(0, 1.28, 0.15), P(0, 1.76, 0.12), (0.32, 0.2), (0.4, 0.18), sides=6)       # peitoral
     H.frustum("spine", "tabard", P(0, 1.16, 0.3), P(0, 1.62, 0.3), (0.2, 0.05), (0.26, 0.05), sides=4)      # tabardo creme com cruz
     H.box("spine", "scale", P(0, 1.4, 0.34), (0.1, 0.36, 0.05))
@@ -69,9 +85,9 @@ def torso():
 def fan():
     """Crista em leque radial com membrana lima atrás da cabeça: sete cunhas num plano deitado 50 graus para trás
     (semicírculo em planta: a câmera de partida vê a face do leque)."""
-    base, tilt = (0, 2.1, -0.2), math.radians(50)
+    base, tilt = (0, 2.05, -0.2), math.radians(50)       # r2: leque 5 cm mais baixo e 4% mais curto (a estocada é medida em alturas do corpo)
     for i, deg in enumerate((-66, -44, -22, 0, 22, 44, 66)):        # sem raios deitados: o pescoço aparece entre leque e ombro
-        a, ln = math.radians(deg), 0.92 - 0.1 * abs(deg) / 66
+        a, ln = math.radians(deg), 0.88 - 0.1 * abs(deg) / 66
         d = (math.sin(a), math.cos(a) * math.cos(tilt), -math.cos(a) * math.sin(tilt))
         tip = tuple(base[k] + d[k] * ln for k in range(3))
         H.frustum("head", "fin" if i % 2 == 0 else "fin_dk", base, tip, (0.08, 0.07), (0.17, 0.05), sides=4)

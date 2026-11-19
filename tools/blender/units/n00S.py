@@ -10,10 +10,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # violeta, coral e creme (sai o azul do tronco e o laranja das barbatanas)
-    "skin": 0x9A5CC8, "skin_dk": 0x7C46AE, "claw": 0xF4E6C0, "tail": 0x6638A0, "tail_dk": 0x522C88,
+PALETTE = {     # orquídea, coral e creme. p3b r2: o violeta afundava no disco azul: tronco lavanda-rosado claro, cauda magenta-ameixa
+    "skin": 0xCE8EDC, "skin_dk": 0xA862BC, "claw": 0xF4E6C0, "tail": 0x93409C, "tail_dk": 0x6E2C7A, "hood": 0xE6C0F0,
     "belly": 0xF0DEAE, "belly_dk": 0xDCC690, "hair": 0xFF8468, "hair_dk": 0xE8644E, "snake": 0xF4E6C0,
-    "horn": 0xF4E6C0, "fin": 0xD9B4F2, "collar": 0xC89A3A, "eye": 0xFFD23C,
+    "horn": 0xF4E6C0, "fin": 0xEBC8F4, "collar": 0xC89A3A, "eye": 0xFFD23C,
 }
 
 RING_R, RING_Z = 0.52, -0.46              # a cauda enrola no chão num anel atrás do tronco
@@ -45,8 +45,8 @@ def tail():
 
 
 def column():
-    H.frustum("root", "tail", (0, 0.25, 0.0), (0, 0.8, cz(0.8)), (0.34, 0.31), (0.31, 0.28), sides=8)
-    H.frustum("spine", "tail", (0, 0.7, cz(0.7)), (0, 1.3, cz(1.3)), (0.31, 0.28), (0.2, 0.17), sides=8)
+    H.frustum("root", "tail_dk", (0, 0.25, 0.0), (0, 0.8, cz(0.8)), (0.36, 0.32), (0.32, 0.28), sides=8)        # barra escura
+    H.frustum("spine", "tail", (0, 0.7, cz(0.7)), (0, 1.3, cz(1.3)), (0.32, 0.28), (0.24, 0.2), sides=8)
     for y, tone in ((0.4, "belly"), (0.6, "belly_dk"), (0.8, "belly"), (1.0, "belly_dk"), (1.18, "belly")):    # placas do ventre
         bone = "root" if y < 0.75 else "spine"
         w = 0.25 - 0.1 * max(y - 0.7, 0)
@@ -56,9 +56,12 @@ def column():
 
 
 def torso():
-    H.frustum("spine", "skin", (0, 1.22, cz(1.22)), (0, 1.62, cz(1.62)), (0.2, 0.16), (0.31, 0.19), sides=8)
-    H.frustum("spine", "skin", (0, 1.58, cz(1.58)), (0, 1.76, cz(1.76)), (0.32, 0.19), (0.16, 0.13), sides=8)       # ombros
-    H.frustum("spine", "skin_dk", (0, 1.4, cz(1.4) + 0.1), (0, 1.58, cz(1.58) + 0.1), (0.15, 0.08), (0.2, 0.07), sides=6)   # busto
+    # p3b r2: tronco mais largo (era uma lasca sob a coroa) e capelo de naja lavanda atrás dos ombros
+    H.frustum("spine", "skin", (0, 1.22, cz(1.22)), (0, 1.62, cz(1.62)), (0.24, 0.19), (0.39, 0.24), sides=8)
+    H.frustum("spine", "skin", (0, 1.58, cz(1.58)), (0, 1.78, cz(1.78)), (0.4, 0.24), (0.2, 0.15), sides=8)       # ombros
+    H.chain("spine", "hood", [(0, 1.3, cz(1.3) - 0.2), (0, 1.7, cz(1.7) - 0.22), (0, 2.02, cz(2.0) - 0.26)],
+            [(0.24, 0.05), (0.52, 0.07), (0.34, 0.05)], sides=6)
+    H.frustum("spine", "skin_dk", (0, 1.4, cz(1.4) + 0.1), (0, 1.58, cz(1.58) + 0.14), (0.19, 0.08), (0.26, 0.07), sides=6)   # busto
 
 
 def head():
@@ -96,7 +99,7 @@ def hair_snakes():
 
 def arm(side, s):
     # p3b: braço fino de conjuradora em cunhas (ombro -> cotovelo marcado -> punho fino), mão grande com polegar e garras
-    x_sh, x_el, x_wr = s * 0.27, s * 0.42, s * 0.52
+    x_sh, x_el, x_wr = s * 0.34, s * 0.5, s * 0.58
     zs, ze, zw = cz(SH_Y), cz(EL_Y) + 0.04, cz(WR_Y) + 0.18
     el, wr = (x_el, EL_Y, ze), (x_wr, WR_Y + 0.04, zw)
     H.frustum(f"arm.{side}", "skin", (x_sh - s * 0.03, SH_Y + 0.06, zs), (x_sh + s * 0.04, SH_Y - 0.1, zs), (0.1, 0.12), (0.125, 0.125), sides=6)     # ombro
@@ -129,8 +132,8 @@ def joints():
     for i in range(2, 7):
         out[f"tail.{i}"] = (pts[i - 1], pts[i])
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * 0.27, SH_Y, cz(SH_Y)), (s * 0.42, EL_Y, cz(EL_Y) + 0.04))
-        out[f"forearm.{side}"] = ((s * 0.42, EL_Y, cz(EL_Y) + 0.04), (s * 0.52, WR_Y, cz(WR_Y) + 0.18))
+        out[f"arm.{side}"] = ((s * 0.34, SH_Y, cz(SH_Y)), (s * 0.5, EL_Y, cz(EL_Y) + 0.04))
+        out[f"forearm.{side}"] = ((s * 0.5, EL_Y, cz(EL_Y) + 0.04), (s * 0.58, WR_Y, cz(WR_Y) + 0.18))
     return out
 
 
