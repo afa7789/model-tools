@@ -12,9 +12,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # pele verde um tom acima (sumia na grama), elmo de aço claro com faixa creme, chifres creme grossos
-    "skin": 0x5E7350, "skin_dk": 0x485A40, "helm": 0x9A9EA8, "helm_dk": 0x5C5E68, "gold": 0xD9A21E, "horn": 0xEFE4C4,
-    "band": 0xEFE4C4, "eye": 0xFF6A1E, "strap": 0x3A2E2A, "kilt": 0x5E2A24, "boot": 0x3A302C, "wood": 0x6B4630,
-    "axe": 0x8A8C96, "edge": 0xEFE4C4,
+    "skin": 0x5E7350, "skin_dk": 0x485A40, "helm": 0x9A9EA8, "helm_dk": 0x5C5E68, "gold": 0xD9A21E, "horn": 0xD3C6A0,
+    "band": 0xD3C6A0, "eye": 0xFF6A1E, "strap": 0x3A2E2A, "kilt": 0x5E2A24, "boot": 0x2C2422, "wood": 0x6B4630,
+    "axe": 0x7C7E8A, "edge": 0xB4B6BE, "plume": 0xF0541A,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.98, 0.52, 0.14, 0.33
@@ -42,6 +42,10 @@ def head():
     H.chain("head", "band", [(0, 2.44, 0.46), (0, 2.68, 0.3), (0, 2.8, 0.06), (0, 2.66, -0.2), (0, 2.4, -0.32)],
             [(0.12, 0.05), (0.12, 0.05), (0.12, 0.05), (0.12, 0.05), (0.12, 0.05)], sides=4)
     H.frustum("head", "helm_dk", (0, 2.3, 0.28), (0, 2.1, 0.5), (0.2, 0.17), (0.14, 0.12), sides=6)         # snout mask
+    # penacho laranja-vivo de crina atrás da faixa, caindo para a nuca: o acento saturado no alto, no eixo
+    H.chain("head", "plume", [(0, 2.62, -0.12), (0, 2.84, -0.34), (0, 2.66, -0.66), (0, 2.3, -0.8)],
+            [(0.13, 0.1), (0.2, 0.17), (0.17, 0.14), (0.05, 0.05)], sides=6)
+    H.frustum("head", "eye", (-0.2, 2.38, 0.4), (0.2, 2.38, 0.4), (0.05, 0.05), (0.04, 0.04), sides=4)          # fenda dos olhos acesa
     for s in (-1, 1):
         H.frustum("head", "eye", (s * 0.1, 2.35, 0.42), (s * 0.13, 2.41, 0.42), (0.06, 0.03), (0.04, 0.02), sides=4)
         H.chain("head", "horn", [(s * 0.3, 2.52, 0.06), (s * 0.62, 2.62, 0.08), (s * 0.78, 2.98, 0.1)],
@@ -51,38 +55,40 @@ def head():
 
 
 def torso():
-    H.frustum("spine", "skin", (0, WAIST - 0.05, 0), (0, 1.85, 0.02), (0.45, 0.52), (0.8, 0.66), sides=8)
-    H.frustum("spine", "skin_dk", (0, 1.85, 0.02), (0, 2.2, 0.06), (0.8, 0.66), (0.45, 0.45), sides=8)
+    H.frustum("spine", "skin", (0, WAIST - 0.05, 0), (0, 1.85, 0.02), (0.4, 0.46), (0.76, 0.62), sides=8)
+    H.frustum("spine", "skin_dk", (0, 1.85, 0.02), (0, 2.2, 0.06), (0.76, 0.62), (0.36, 0.38), sides=8)
     for s in (-1, 1):   # crossed bandoliers
         H.frustum("spine", "strap", (s * 0.4, 2.06, 0.64), (-s * 0.4, 1.36, 0.66), (0.1, 0.06), (0.1, 0.06), sides=4)
     H.frustum("pelvis", "skin", (0, 0.9, 0), (0, WAIST, 0), (0.46, 0.5), (0.5, 0.52), sides=8)
-    H.frustum("pelvis", "strap", (0, WAIST - 0.02, 0), (0, WAIST + 0.14, 0), (0.52, 0.56), (0.48, 0.54), sides=8)
-    H.frustum("pelvis", "gold", (0, WAIST - 0.06, 0.54), (0, WAIST + 0.18, 0.54), (0.12, 0.05), (0.16, 0.04), sides=6)
-    kilt = H.frustum("pelvis", "kilt", (0, 0.55, 0), (0, WAIST - 0.02, 0), (0.64, 0.6), (0.48, 0.52), sides=8)
+    H.frustum("pelvis", "strap", (0, WAIST - 0.02, 0), (0, WAIST + 0.14, 0), (0.46, 0.5), (0.42, 0.48), sides=8)
+    H.frustum("pelvis", "gold", (0, WAIST - 0.06, 0.48), (0, WAIST + 0.18, 0.48), (0.12, 0.05), (0.16, 0.04), sides=6)
+    kilt = H.frustum("pelvis", "kilt", (0, 0.55, 0), (0, WAIST - 0.02, 0), (0.64, 0.6), (0.43, 0.47), sides=8)
     H.soft(kilt, hem)
     for z in (0.58, -0.58):     # abas de couro à frente e atrás: o saiote em painéis
-        H.soft(H.frustum("pelvis", "strap", (0, 0.48, z * 1.08), (0, WAIST - 0.04, z * 0.92), (0.16, 0.04), (0.25, 0.05), sides=4), hem)
+        H.soft(H.frustum("pelvis", "strap", (0, 0.48, z * 1.08), (0, WAIST - 0.04, z * 0.82), (0.16, 0.04), (0.25, 0.05), sides=4), hem)
 
 
 def leg(s, side):
+    """Perna com joelho marcado: coxa que afina até o joelho, joelho em cunha, bota escura que afina até o tornozelo,
+    pé escuro com bico."""
     x = s * LEG_X
-    H.frustum(f"thigh.{side}", "skin", (x, KNEE - 0.04, 0), (s * 0.28, HIP - 0.04, 0), (0.26, 0.27), (0.25, 0.31), sides=6)
-    H.frustum(f"shin.{side}", "skin_dk", (x, KNEE - 0.1, 0), (x, KNEE + 0.04, 0), (0.28, 0.28), (0.27, 0.27), sides=6)
-    H.frustum(f"shin.{side}", "boot", (x, ANKLE - 0.02, 0), (x, KNEE - 0.1, 0), (0.28, 0.28), (0.34, 0.35), sides=6)
-    H.frustum(f"foot.{side}", "skin", (x, 0.14, -0.06), (x, 0.09, 0.46), (0.3, 0.22), (0.25, 0.09), sides=6)
-    H.frustum(f"foot.{side}", "boot", (x, 0.03, -0.18), (x, 0.03, 0.42), (0.3, 0.04), (0.27, 0.04), sides=4)
+    H.frustum(f"thigh.{side}", "skin", (x, KNEE + 0.02, 0.02), (s * 0.28, HIP - 0.04, 0), (0.2, 0.22), (0.25, 0.31), sides=6)
+    H.frustum(f"shin.{side}", "skin_dk", (x, KNEE - 0.12, 0.08), (x, KNEE + 0.08, 0.06), (0.2, 0.2), (0.24, 0.24), sides=6)       # joelho
+    H.frustum(f"shin.{side}", "boot", (x, ANKLE - 0.02, 0), (x, KNEE - 0.08, 0.02), (0.19, 0.2), (0.27, 0.28), sides=6)
+    H.frustum(f"foot.{side}", "boot", (x, 0.14, -0.06), (x, 0.09, 0.46), (0.26, 0.2), (0.2, 0.08), sides=6)
+    H.frustum(f"foot.{side}", "strap", (x, 0.03, -0.18), (x, 0.03, 0.44), (0.27, 0.04), (0.22, 0.04), sides=4)
 
 
 def arm(s, side):
     """Ombro em cunha (deltoide em rampa a partir do pescoço), cotovelo marcado, antebraço grosso que afina até o
     punho fechado no cabo."""
     elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
-    H.chain(f"arm.{side}", "skin", [(s * 0.5, 2.1, 0.0), (s * 0.88, 1.86, 0.02), (s * 1.0, 1.68, 0.04)],
-            [(0.13, 0.26), (0.22, 0.35), (0.28, 0.33)], sides=6)
-    H.frustum(f"arm.{side}", "skin_dk", (s * 1.0, 1.68, 0.04), elbow, (0.28, 0.33), (0.27, 0.28), sides=6)
-    H.frustum(f"forearm.{side}", "skin", elbow, elbow.lerp(wrist, 0.58), (0.31, 0.31), (0.28, 0.28), sides=6)
-    H.frustum(f"forearm.{side}", "strap", elbow.lerp(wrist, 0.52), elbow.lerp(wrist, 0.8), (0.3, 0.3), (0.26, 0.26), sides=6)     # braçadeira
-    H.frustum(f"forearm.{side}", "skin", elbow.lerp(wrist, 0.78), wrist, (0.24, 0.24), (0.2, 0.2), sides=6)
+    H.chain(f"arm.{side}", "skin", [(s * 0.46, 2.08, 0.0), (s * 0.84, 1.84, 0.02), (s * 0.98, 1.66, 0.04)],
+            [(0.1, 0.24), (0.2, 0.32), (0.27, 0.3)], sides=6)
+    H.frustum(f"arm.{side}", "skin_dk", (s * 0.98, 1.66, 0.04), elbow, (0.27, 0.3), (0.22, 0.23), sides=6)
+    H.frustum(f"forearm.{side}", "skin", elbow, elbow.lerp(wrist, 0.58), (0.27, 0.27), (0.23, 0.23), sides=6)
+    H.frustum(f"forearm.{side}", "strap", elbow.lerp(wrist, 0.52), elbow.lerp(wrist, 0.8), (0.25, 0.25), (0.2, 0.2), sides=6)     # braçadeira
+    H.frustum(f"forearm.{side}", "skin", elbow.lerp(wrist, 0.78), wrist, (0.19, 0.19), (0.16, 0.16), sides=6)
     fist(side, BUTT.lerp(TIP, 0.64 if side == "L" else 0.3), (TIP - BUTT).normalized())
 
 
@@ -90,7 +96,7 @@ def fist(side, grip, along):
     """Mão fechada em volta do cabo: a palma em cunha ao longo do cabo e o polegar atravessado por cima."""
     across = along.cross(Vector((0, 1, 0))).normalized()
     up = across.cross(along).normalized()
-    H.frustum(f"forearm.{side}", "skin_dk", grip - along * 0.19, grip + along * 0.19, (0.21, 0.23), (0.24, 0.25), sides=6)
+    H.frustum(f"forearm.{side}", "skin_dk", grip - along * 0.17, grip + along * 0.17, (0.18, 0.2), (0.21, 0.22), sides=6)
     H.frustum(f"forearm.{side}", "skin", grip + along * 0.2 - across * 0.2 + up * 0.14, grip + along * 0.28 + across * 0.2 + up * 0.14,
               (0.09, 0.1), (0.06, 0.07), sides=4)
 

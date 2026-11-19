@@ -134,7 +134,7 @@ def shield():
     """Escudo redondo de couro ferrugem com aro e umbo de aço, à frente do corpo no antebraço esquerdo, deitado para
     trás (a face olha para a frente e para cima: a câmera de partida a vê de perfil também)."""
     c, n = Vector((0.5, 1.62, 1.0)), Vector((0.2, 0.72, 0.66)).normalized()
-    H.frustum("forearm.L", "axe", c - n * 0.1, c + n * 0.02, (0.66, 0.7), (0.66, 0.7), sides=10)        # aro
+    H.frustum("forearm.L", "socket", c - n * 0.1, c + n * 0.02, (0.63, 0.67), (0.67, 0.71), sides=10)        # aro
     H.frustum("forearm.L", "face", c + n * 0.02, c + n * 0.12, (0.56, 0.6), (0.46, 0.5), sides=10)
     H.frustum("forearm.L", "horn", c + n * 0.12, c + n * 0.34, (0.3, 0.3), (0.1, 0.1), sides=6)     # umbo
 
