@@ -12,7 +12,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha; vermelho vivo -> vinho, preto -> carvão, topo de palha claro
     "cream": 0xEEE4CC, "patch": 0x33313A, "ear": 0x33313A, "nose": 0x33313A,
-    "hat": 0xDDB960, "hat_dk": 0xA88238, "robe": 0x5A565E, "robe_dk": 0x47434C, "wine": 0x8A1F3A, "wine_dk": 0x6A1830,
+    "hat": 0xDDB960, "hat_dk": 0xA88238, "robe": 0x78747E, "robe_dk": 0x47434C, "wine": 0x8A1F3A, "wine_dk": 0x6A1830,
     "gold": 0xB98C34, "belt": 0x33313A, "glove": 0x8A8C96, "boot": 0x33313A, "sock": 0xF2F2F0,
     "staff": 0x7A2030, "spiral": 0xF2B824, "spiral_dk": 0xA86A14, "spiral_lt": 0xFFE27A,
 }

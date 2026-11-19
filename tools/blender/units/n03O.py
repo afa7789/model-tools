@@ -14,7 +14,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha; preto chapado virou carvão
     "fur": 0x7A3F28, "fur_lt": 0x96553A, "fur_dk": 0x3E2420, "white": 0xF2EEEA, "white_dk": 0xD8D2CC,
-    "tan": 0xC9A262, "tan_dk": 0x9A7A46, "can": 0x35B07E, "can_dk": 0x237A58, "can_lt": 0x7FE0B0, "hose": 0x3A3238,
+    "tan": 0xC9A262, "tan_dk": 0x9A7A46, "can": 0x35B07E, "can_dk": 0x237A58, "can_lt": 0x7FE0B0, "hose": 0x2A2228,
     "patch": 0x6F7A48, "eye": 0x7FC4D4, "nose": 0x4A2A20,
     "hat": 0xF1E6BE, "hat_dk": 0xD9C894, "amber": 0xFF9A1C, "amber_dk": 0xD9741A, "hoop": 0xEFE6C8,
 }
@@ -76,8 +76,8 @@ def backpack():
     H.frustum("spine", "hose", (0, 1.7, z + 0.42), (0, 1.9, -0.45), (0.4, 0.06), (0.4, 0.06), sides=4)     # correias
     # mangueira grossa: da tampa do barril, por cima do ombro direito, até o galão
     H.chain(["spine", "spine", "arm.R", "forearm.R", "forearm.R"], "hose",
-            [(-0.2, 2.56, z + 0.1), (-0.72, 2.5, -0.3), (-1.08, 2.02, 0.2), (-1.0, 1.55, 0.62), (-0.66, 1.3, 1.0),
-             (CAN[0], CAN[1] + 0.42, CAN[2] + 0.1)], [(0.12, 0.12)] * 6, sides=6)
+            [(-0.2, 2.56, z + 0.1), (-0.5, 2.86, z + 0.3), (-0.8, 2.7, 0.3), (-0.72, 1.9, 0.86), (-0.6, 1.4, 1.02),
+             (CAN[0], CAN[1] + 0.42, CAN[2] + 0.1)], [(0.07, 0.07)] * 6, sides=6)      # p3c: fina e escura, em laço alto sobre o ombro e solta à frente do peito (colada ao braço lia como braço fino)
 
 
 def legs(s, side):

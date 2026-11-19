@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | pose fwd (pá de mosto nas duas mãos, cabo grosso, travessa em T creme 1,3x à frente), avental e mochila de vermelho para ameixa, tachas douradas maiores, ombreiras em latão; off disc 0,16; chop_2h e spin_2h PASS; 1088 tris | PASS (R6 falha: latão das ombreiras some na linha 3) |
+| 2 | p3c perna 2 (polimento): braços em cunha com cotoveleiras, punhos fechados na vara, joelheiras, bota com bico. chop_2h+spin_2h PASS; off disc 0,16; tris 1376 | 9/10 FAIL R10 (no giro a pá fica longe das mãos em alguns quadros). NÃO aprovada pela regra |

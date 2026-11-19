@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | vara atravessada nos ombros com dois baldes de topo claro (simétrica), orelhas/manchas de preto para carvão; chapéu de palha, tronco magenta e braços mantidos; off disc 0,03; tool_hammer PASS; 1200 tris | PASS 8/8 (ressalvas: perfil em escorço, malho lê como bloco escuro) |
+| 2 | p3c perna 2 (polimento): braços mais finos, mão esquerda com polegar, punho direito no cabo do malho (malho 0,18 mais baixo), bico do pé em cunha. tool_hammer PASS; tris 1264 | 8/10 FAIL (R3 vara fina, R10 bloco do malho lê solto). NÃO aprovada |

@@ -6,6 +6,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
@@ -77,18 +78,19 @@ def legs(s, side):
 
 
 def arm_left():
-    H.frustum("arm.L", "navy", (0.5, 1.7, 0), (0.78, 1.32, 0.0), (0.2, 0.24), (0.27, 0.27), sides=6)
-    H.frustum("forearm.L", "navy", (0.78, 1.36, 0), (0.82, 1.02, 0.0), (0.26, 0.26), (0.23, 0.23), sides=6)
-    H.frustum("forearm.L", "navy_dk", (0.82, 1.04, 0), (0.82, 0.88, 0.0), (0.23, 0.23), (0.19, 0.19), sides=6)   # punho da manga
-    H.frustum("forearm.L", "skin", (0.82, 0.9, 0), (0.82, 0.62, 0.02), (0.14, 0.15), (0.12, 0.13), sides=6)       # mão
+    """Manga fina de conjurador, punho escuro e a mão livre aberta com polegar."""
+    PP.limb("arm.L", "navy", (0.5, 1.7, 0), (0.78, 1.34, 0.0), (0.18, 0.21), (0.19, 0.2))
+    PP.limb("forearm.L", "navy", (0.78, 1.36, 0), (0.82, 1.02, 0.0), (0.2, 0.2), (0.19, 0.19), swell=1.08)
+    H.frustum("forearm.L", "navy_dk", (0.82, 1.04, 0), (0.82, 0.9, 0.0), (0.2, 0.2), (0.15, 0.15), sides=6)   # punho da manga
+    PP.mitten("forearm.L", "skin", (0.82, 0.92, 0), (0.82, 0.6, 0.04), 0.13, thumb=(0, 0, 1), curl=0.05)
 
 
 def arm_right():
     elbow, wrist = Vector(ELBOW_R), Vector(WRIST_R)
-    H.frustum("arm.R", "navy", (-0.5, 1.7, 0), elbow, (0.2, 0.24), (0.26, 0.26), sides=6)
-    H.frustum("forearm.R", "navy", elbow, elbow.lerp(wrist, 0.6), (0.26, 0.26), (0.22, 0.22), sides=6)
-    H.frustum("forearm.R", "navy_dk", elbow.lerp(wrist, 0.55), elbow.lerp(wrist, 0.8), (0.21, 0.21), (0.18, 0.18), sides=6)
-    H.frustum("forearm.R", "skin", elbow.lerp(wrist, 0.75), elbow.lerp(wrist, 1.25), (0.16, 0.16), (0.15, 0.15), sides=6)  # punho no cabo
+    PP.limb("arm.R", "navy", (-0.5, 1.7, 0), tuple(elbow), (0.18, 0.21), (0.19, 0.2))
+    PP.limb("forearm.R", "navy", tuple(elbow), tuple(elbow.lerp(wrist, 0.62)), (0.2, 0.2), (0.19, 0.19), swell=1.08)
+    H.frustum("forearm.R", "navy_dk", elbow.lerp(wrist, 0.58), elbow.lerp(wrist, 0.82), (0.2, 0.2), (0.15, 0.15), sides=6)
+    PP.fist("forearm.R", "skin", tuple(wrist), tuple(TIP - BOT), 0.17, knuckles=(-1, 0, 0))                  # mão fechada no cabo
 
 
 def glaive():

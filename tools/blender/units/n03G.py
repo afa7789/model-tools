@@ -22,8 +22,8 @@ KNEE, ANKLE, LEG_X = 0.42, 0.14, 0.35
 SH_X, SH_Y = 0.55, 1.88
 # papel fwd (idle_fwd / walk_fwd): fuzil-pique em guarda baixa nas duas mãos, coronha atrás do quadril esquerdo, baioneta
 # clara 1,3x passando do corpo à frente e para baixo
-BUTT, TIP = Vector((0.62, 1.46, -0.95)), Vector((-0.3, 0.74, 1.64))      # p3c: baioneta 10% mais longa
-ELBOW = {"L": (0.92, 1.42, -0.3), "R": (-0.74, 1.42, 0.48)}
+BUTT, TIP = Vector((0.6, 1.5, -1.0)), Vector((-0.24, 1.2, 1.78))      # p3c: fuzil quase nivelado a frente do peito e mais longo (em guarda baixa a camera de partida via uma faca curta)
+ELBOW = {"L": (0.92, 1.5, -0.4), "R": (-0.76, 1.5, 0.3)}
 WRIST = {"L": tuple(BUTT.lerp(TIP, 0.27) + Vector((0.05, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.6) + Vector((-0.06, 0.03, 0)))}
 
 
@@ -78,8 +78,8 @@ def rifle():
     b = "forearm.L"
     grip, ring = BUTT.lerp(TIP, 0.5), BUTT.lerp(TIP, 0.62)
     H.frustum(b, "wood", BUTT, grip, (0.17, 0.22), (0.13, 0.15), sides=4)        # coronha larga atrás das mãos
-    H.frustum(b, "steel", grip, ring, (0.14, 0.14), (0.13, 0.13), sides=6)
-    H.frustum(b, "blade", ring, TIP, (0.22, 0.13), (0.09, 0.06), sides=4)         # baioneta 1,3x, clara
+    H.frustum(b, "steel", grip, ring, (0.15, 0.15), (0.14, 0.14), sides=6)
+    H.frustum(b, "blade", ring, TIP, (0.3, 0.16), (0.1, 0.07), sides=4)         # baioneta 1,3x, clara
 
 
 def make():

@@ -8,6 +8,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
@@ -61,8 +62,10 @@ def legs(s, side):
     H.frustum(f"shin.{side}", "navy_dk", (x, 0.4, -0.02), (x, KNEE + 0.04, -0.02), (0.2, 0.21), (0.23, 0.24), sides=6)
     H.frustum(f"shin.{side}", "boot", (x, 0.03, -0.06), (x, 0.4, -0.04), (0.22, 0.24), (0.27, 0.28), sides=6)
     H.frustum(f"shin.{side}", "boot", (x, 0.4, -0.04), (x, 0.58, -0.04), (0.27, 0.28), (0.3, 0.3), sides=6)  # cano alargado
-    H.frustum(f"foot.{side}", "boot", (x, 0.11, 0.02), (x, 0.09, 0.3), (0.26, 0.14), (0.22, 0.09), sides=4)
-    H.frustum(f"foot.{side}", "sole", (x, 0.02, -0.34), (x, 0.02, 0.32), (0.26, 0.02), (0.23, 0.02), sides=4)
+    PP.cap(f"shin.{side}", "navy", (x, KNEE + 0.1, 0.2), 0.15)                                              # joelheira
+    H.frustum(f"foot.{side}", "boot", (x, 0.13, 0.02), (x, 0.1, 0.24), (0.26, 0.16), (0.24, 0.12), sides=4)
+    H.frustum(f"foot.{side}", "glove", (x, 0.1, 0.22), (x, 0.06, 0.42), (0.24, 0.12), (0.17, 0.05), sides=4)   # biqueira em cunha
+    H.frustum(f"foot.{side}", "sole", (x, 0.02, -0.34), (x, 0.02, 0.42), (0.26, 0.02), (0.19, 0.02), sides=4)
 
 
 def pauldron(s, side):
@@ -73,12 +76,15 @@ def pauldron(s, side):
 
 
 def arms():
-    for s, side in ((1, "L"), (-1, "R")):
+    """Braços em cunha, cotoveleira, manopla pesada e as duas mãos fechadas no cabo da pá."""
+    haft = tuple(TIP - BUTT)
+    for s, side, t in ((1, "L", 0.64), (-1, "R", 0.3)):
         elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
-        H.frustum(f"arm.{side}", "navy", (s * 0.62, 2.04, 0), elbow, (0.24, 0.26), (0.23, 0.24), sides=6)
-        H.frustum(f"forearm.{side}", "navy_dk", elbow, elbow.lerp(wrist, 0.6), (0.22, 0.23), (0.21, 0.23), sides=6)
-        H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.5), elbow.lerp(wrist, 0.9), (0.22, 0.23), (0.28, 0.28), sides=6)   # manopla
-        H.frustum(f"forearm.{side}", "glove_lt", elbow.lerp(wrist, 0.9), elbow.lerp(wrist, 1.2), (0.28, 0.28), (0.2, 0.2), sides=6)
+        PP.limb(f"arm.{side}", "navy", (s * 0.62, 2.04, 0), tuple(elbow), (0.25, 0.27), (0.19, 0.2))
+        PP.cap(f"forearm.{side}", "rim", tuple(elbow), 0.17, front=(s, 0, 0))
+        H.frustum(f"forearm.{side}", "navy_dk", elbow, elbow.lerp(wrist, 0.55), (0.2, 0.21), (0.2, 0.21), sides=6)
+        H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.45), elbow.lerp(wrist, 0.86), (0.21, 0.22), (0.28, 0.28), sides=6)   # manopla
+        PP.fist(f"forearm.{side}", "glove_lt", tuple(BUTT.lerp(TIP, t)), haft, 0.21, knuckles=(0, 1, 0))
 
 
 def pole():

@@ -13,7 +13,7 @@ import hand_unit as H  # noqa: E402
 PALETTE = {     # cores lidas da prancha; chapéu de palha trocado por capuz e gola ocre, pote vinho-escuro, preto vira carvão
     "coat": 0x6A6A72, "coat_dk": 0x55555C, "gold": 0xC89A3C, "red": 0x6A1C34, "red_dk": 0x4A1226, "lid": 0xECE2C6,
     "black": 0x35323C, "white": 0xF0ECE6, "hood": 0xB46C18, "hood_lt": 0xCE8626, "hood_dk": 0x8A5212,       # ocre queimado: longe da palha dourada clara de n03E
-    "iron": 0x4A454C, "iron_dk": 0x353138, "glow": 0xFF6A2A, "ladle": 0x4A454C, "glove": 0x77777F,
+    "iron": 0x7C7882, "iron_dk": 0x4E4A54, "glow": 0xFF6A2A, "ladle": 0x5A5660, "glove": 0x77777F,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.78, 0.42, 0.1, 0.28
@@ -75,7 +75,8 @@ def pot():
 def stove():
     H.box("pelvis", "iron", (0, 0.92, 0.76), (0.88, 0.5, 0.68))
     H.box("pelvis", "iron_dk", (0, 1.2, 0.76), (0.94, 0.07, 0.74))
-    H.box("pelvis", "glow", (0, 0.88, 1.12), (0.46, 0.3, 0.04))
+    H.box("pelvis", "glow", (0, 0.88, 1.12), (0.56, 0.34, 0.05))
+    H.box("pelvis", "glow", (0, 1.25, 0.8), (0.6, 0.05, 0.44))                 # p3c: brasa tambem por cima (a camera de partida ve o tampo)
     H.frustum("pelvis", "iron", (-0.05, 1.2, 0.7), (-0.05, 1.62, 0.7), (0.08, 0.08), (0.07, 0.07), sides=4)
     H.frustum("pelvis", "iron_dk", (-0.05, 1.58, 0.7), (-0.05, 1.64, 0.7), (0.1, 0.1), (0.1, 0.1), sides=4)
     for sx in (-1, 1):
@@ -96,19 +97,19 @@ def leg(s, side):
 def arms():
     for s, side in ((1, "L"), (-1, "R")):
         elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
-        H.frustum(f"arm.{side}", "coat", (s * (SH_X - 0.04), SH_Y + 0.04, 0), elbow, (0.196, 0.209), (0.196, 0.196), sides=6)
-        H.frustum(f"forearm.{side}", "gold", elbow, elbow.lerp(wrist, 0.2), (0.202, 0.202), (0.188, 0.188), sides=6)    # punho da manga
-        H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.2), elbow.lerp(wrist, 1.15), (0.161, 0.161), (0.146, 0.153), sides=6)
+        H.frustum(f"arm.{side}", "coat", (s * (SH_X - 0.04), SH_Y + 0.04, 0), elbow, (0.172, 0.184), (0.172, 0.172), sides=6)
+        H.frustum(f"forearm.{side}", "gold", elbow, elbow.lerp(wrist, 0.2), (0.178, 0.178), (0.165, 0.165), sides=6)    # punho da manga
+        H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.2), elbow.lerp(wrist, 1.15), (0.142, 0.142), (0.128, 0.135), sides=6)
 
 
 def ladle():
     """Concha 1,5x mais grossa, nivelada à frente: cabo dourado, bojo de ferro com brasa (o acento à frente)."""
     b = "forearm.L"
     neck = BUTT.lerp(BOWL, 0.86)
-    H.frustum(b, "gold", BUTT, neck, (0.14, 0.14), (0.14, 0.14), sides=6)
+    H.frustum(b, "gold", BUTT, neck, (0.17, 0.17), (0.17, 0.17), sides=6)
     H.frustum(b, "ladle", neck, BOWL, (0.13, 0.13), (0.15, 0.15), sides=6)
-    H.frustum(b, "ladle", BOWL + Vector((0, -0.2, 0.05)), BOWL + Vector((0, 0.12, 0.05)), (0.22, 0.22), (0.36, 0.36), sides=8)
-    H.frustum(b, "glow", BOWL + Vector((0, 0.12, 0.05)), BOWL + Vector((0, 0.17, 0.05)), (0.3, 0.3), (0.24, 0.24), sides=8)
+    H.frustum(b, "ladle", BOWL + Vector((0, -0.2, 0.05)), BOWL + Vector((0, 0.12, 0.05)), (0.26, 0.26), (0.42, 0.42), sides=8)
+    H.frustum(b, "glow", BOWL + Vector((0, 0.12, 0.05)), BOWL + Vector((0, 0.17, 0.05)), (0.36, 0.36), (0.28, 0.28), sides=8)
 
 
 def make():

@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | chapéu de palha -> laqueado jade claro com botão dourado (anel de contas jade mantido sob a aba); papel caster: glaive grossa inclinada à frente na mão direita, lâmina de jade larga 1,3x à frente do chapéu; preto -> carvão; off disc 0,09; attack_gate PASS nos dois | PASS 8/8 (ressalvas: túnica ardósia perto do azul em 3b; lâmina mais fina em 3c) |
+| 2 | p3c perna 2 (polimento): mangas mais finas em cunha, punho fechado na haste, mão esquerda com polegar. gates PASS; off disc 0,09; tris 1228 | PASS 10/10 |

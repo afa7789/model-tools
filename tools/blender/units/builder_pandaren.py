@@ -8,6 +8,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
@@ -68,20 +69,26 @@ def leg(s, side):
     H.frustum(f"thigh.{side}", "sleeve", (x, KNEE + 0.05, 0.02), (x, KNEE + 0.2, 0.02), (0.24, 0.25), (0.28, 0.28), sides=6)
     H.frustum(f"shin.{side}", "sleeve", (x, ANKLE - 0.02, 0), (x, KNEE + 0.02, 0.02), (0.2, 0.21), (0.23, 0.23), sides=6)
     H.frustum(f"foot.{side}", "tan", (x, 0.03, -0.04), (x, ANKLE + 0.04, 0.02), (0.22, 0.24), (0.2, 0.2), sides=6)
-    H.frustum(f"foot.{side}", "tan", (x, 0.1, 0.06), (x, 0.08, 0.42), (0.23, 0.18), (0.2, 0.1), sides=4)
+    H.frustum(f"foot.{side}", "tan", (x, 0.1, 0.06), (x, 0.07, 0.44), (0.23, 0.17), (0.16, 0.06), sides=4)
 
 
 def arm(s, side, ex):
-    H.frustum(f"arm.{side}", "sleeve", (s * (SH_X - 0.02), SH_Y + 0.04, 0.02), (s * 0.74, 1.38, 0.04), (0.28, 0.3), (0.3, 0.3), sides=6)
-    H.frustum(f"arm.{side}", "sleeve", (s * 0.74, 1.4, 0.04), (s * ex, 1.15, 0.06), (0.3, 0.3), (0.27, 0.27), sides=6)
-    H.frustum(f"forearm.{side}", "sleeve", (s * ex, 1.2, 0.06), (s * (ex + 0.06), 0.92, 0.1), (0.28, 0.28), (0.23, 0.23), sides=6)
-    H.frustum(f"forearm.{side}", "tan", (s * (ex + 0.06), 0.94, 0.1), (s * (ex + 0.08), 0.62, 0.14), (0.2, 0.22), (0.23, 0.21), sides=6)
+    PP.limb(f"arm.{side}", "sleeve", (s * (SH_X - 0.02), SH_Y + 0.04, 0.02), (s * ex, 1.17, 0.06), (0.23, 0.25), (0.2, 0.2))
+    if side == "L":         # braço livre: manga até o pulso e a pata aberta com polegar
+        H.frustum("forearm.L", "sleeve", (ex, 1.2, 0.06), (ex + 0.06, 0.92, 0.1), (0.21, 0.21), (0.18, 0.18), sides=6)
+        PP.mitten("forearm.L", "tan", (ex + 0.06, 0.94, 0.1), (ex + 0.08, 0.62, 0.14), 0.17, thumb=(0, 0, 1), curl=0.05)
+    else:                   # a direita fecha no cabo do malho, acima da cabeça do malho
+        H.frustum("forearm.R", "sleeve", (-ex, 1.2, 0.06), (-0.97, 0.98, 0.1), (0.21, 0.21), (0.18, 0.18), sides=6)
+        PP.fist("forearm.R", "tan", GRIP, (0.04, 0.4, 0), 0.18, knuckles=(0, 0, 1))
+
+
+GRIP = (-0.98, 0.88, 0.12)
 
 
 def mallet():
-    H.frustum("forearm.R", "wood", (-0.98, 0.82, 0.12), (-0.8, 1.06, 0.1), (0.06, 0.06), (0.05, 0.05), sides=6)
-    H.box("forearm.R", "iron", (-1.02, 0.6, 0.12), (0.5, 0.6, 0.48))
-    H.box("forearm.R", "wood", (-1.02, 0.6, 0.12), (0.54, 0.08, 0.52))
+    H.frustum("forearm.R", "wood", (-1.0, 0.66, 0.12), (-0.96, 1.12, 0.12), (0.06, 0.06), (0.05, 0.05), sides=6)
+    H.box("forearm.R", "iron", (-1.02, 0.42, 0.12), (0.5, 0.6, 0.48))
+    H.box("forearm.R", "wood", (-1.02, 0.42, 0.12), (0.54, 0.08, 0.52))
 
 
 def yoke():
