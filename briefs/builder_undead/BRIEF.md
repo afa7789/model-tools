@@ -15,7 +15,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): capuz erguido cinza-escuro com bico à frente e cordão verde, sobre o manto creme
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): manto creme (primário) / capuz cinza-escuro 0x4C4E56 e topo 0x5F626C (pedido do brief) / couro marrom; pano carvão sobre a boca; acento: cordão e broche verdes; gancho de ferro cinza
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família): braços pendem; gancho de ferro 1,5x mais grosso (0,23 m) na mão direita, ponta para fora e à frente
+- Locomoção visível (pernas, rodas, asas): pernas à vista sob a túnica, botas escuras

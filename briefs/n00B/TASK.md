@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pele creme -> verde-acinzentada com faixas creme (crânio, ombros, antebraços), túnica/calça ferrugem, ombros largos e punhos à frente dos joelhos (brute), enxada -> pá grossa arrastada atrás, frasco verde maior no peito; off disc 0,03; attack_gate PASS (chop, slice_horizontal); 896 tris | PASS 7/8 (R6 falha: frasco verde do peito não aparece na câmera de partida; cabo da pá ~2 px) |

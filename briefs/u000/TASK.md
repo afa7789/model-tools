@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 2 | sem mudança no brief: preto chapado -> carvão-índigo, osso mais claro, membrana roxa -> azul-gelo acinzentado; it. 2 = cauda mais curta e grossa (off disc 0,35 OVER -> 0,17); attack_gate PASS (breath); 1464 tris | PASS 8/8 (R1/R6 marginais: cabeça pequena) |

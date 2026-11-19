@@ -15,7 +15,16 @@ PALETTE = {     # cores lidas da prancha
     "purple": 0x7B35C0, "eye": 0xBDF4FF,
 }
 
-ARM_X = 0.45
+# braços abertos para os lados (revisão final): ombro, cotovelo, pulso e ponta da garra do lado esquerdo (+x)
+SHOULDER, ELBOW, WRIST, CLAW = (0.36, 2.0, 0.0), (0.76, 1.86, 0.06), (1.12, 1.74, 0.2), (1.36, 1.64, 0.34)
+
+
+def mir(p, s):
+    return (s * p[0], p[1], p[2])
+
+
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
 def dress():
@@ -52,16 +61,17 @@ def head():
 
 
 def arms():
-    """Manga cheia, cotovelo que sai pro lado, luva cinza que aponta para a frente e abre num punho."""
+    """Manga cheia aberta para o lado, luva cinza grossa que termina em garra."""
     for s, side in ((1, "L"), (-1, "R")):
         arm, fore = f"arm.{side}", f"forearm.{side}"
-        H.frustum(arm, "teal", (s * 0.36, 2.0, 0), (s * 0.46, 1.9, 0.02), (0.14, 0.14), (0.17, 0.17), sides=8)
-        H.frustum(arm, "teal", (s * 0.46, 1.9, 0.02), (s * 0.5, 1.76, 0.06), (0.17, 0.17), (0.14, 0.14), sides=8)
-        H.frustum(fore, "teal", (s * 0.48, 1.78, 0.06), (s * 0.4, 1.72, 0.2), (0.14, 0.14), (0.16, 0.16), sides=8)
-        H.frustum(fore, "grey", (s * 0.42, 1.72, 0.18), (s * 0.3, 1.66, 0.4), (0.12, 0.12), (0.15, 0.15), sides=8)
-        H.frustum(fore, "grey_dk", (s * 0.3, 1.66, 0.38), (s * 0.24, 1.62, 0.56), (0.17, 0.17), (0.13, 0.13), sides=6)
+        sh, el, wr, cl = (mir(p, s) for p in (SHOULDER, ELBOW, WRIST, CLAW))
+        H.frustum(arm, "teal", sh, el, (0.15, 0.16), (0.18, 0.18), sides=8)
+        H.frustum(fore, "teal", el, lerp(el, wr, 0.55), (0.18, 0.18), (0.17, 0.17), sides=8)
+        H.frustum(fore, "grey", lerp(el, wr, 0.5), wr, (0.16, 0.16), (0.18, 0.18), sides=8)
+        H.frustum(fore, "grey_dk", wr, lerp(wr, cl, 0.5), (0.19, 0.19), (0.15, 0.15), sides=6)
         for k in (-1, 1):   # dedos em garra
-            H.frustum(fore, "grey", (s * (0.24 + 0.05 * k), 1.64, 0.52), (s * (0.24 + 0.06 * k), 1.54, 0.64), (0.045, 0.04), (0.02, 0.02), sides=4)
+            a = lerp(wr, cl, 0.45)
+            H.frustum(fore, "grey", (a[0], a[1], a[2] + 0.07 * k), (cl[0], cl[1], cl[2] + 0.12 * k), (0.07, 0.07), (0.02, 0.02), sides=4)
 
 
 def make():
@@ -74,8 +84,8 @@ def make():
 def joints():
     out = {}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * ARM_X, 1.98, 0.02), (s * ARM_X, 1.74, 0.02))
-        out[f"forearm.{side}"] = ((s * ARM_X, 1.74, 0.02), (s * ARM_X, 1.3, 0.02))
+        out[f"arm.{side}"] = (mir(SHOULDER, s), mir(ELBOW, s))
+        out[f"forearm.{side}"] = (mir(ELBOW, s), mir(WRIST, s))
     return out
 
 

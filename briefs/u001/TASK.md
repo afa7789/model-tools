@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | braços abertos para os lados (joints nos cotovelos/pulsos reais), sem mudança de cor nem olhos novos; off disc 0,03; keyed_pulse PASS; 788 tris | PASS 8/8 (R4 no limite: base clara no perfil) |

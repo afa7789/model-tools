@@ -20,7 +20,7 @@
 | `u007` ~ `n00E` | rosa enorme x escuro com dourado: **já separam em cor**; `u007` lê como "carne" | `u007` verde-doente para bater com as skills |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): incensário de latão 1,5x erguido na corrente pela mão direita à frente do peito, com fumaça verde viva subindo acima do punho (topo)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário pele verde-doente (amarelado), secundário avental cinza-chumbo, terciário latão do incensário e vinho (antebraço enfaixado); topo = cabeça/ombros verde-claros e fumaça; acento = fumaça verde viva no alto (incensário e cano do ombro); botas carvão
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): punho esquerdo pendendo à frente do joelho; braço direito erguido segura a corrente do incensário à frente do peito; tronco 16 graus pelo clipe
+- Locomoção visível (pernas, rodas, asas): pernas grossas com botas carvão

@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | asas novas (3 panos + nervuras douradas grossas), chifres 1,2x, braços na pose stealth, paleta sem preto; off disc 0,00; dual_chop PASS; 1136 tris | PASS 8/8 (obs.: de frente a membrana fica de canto) |

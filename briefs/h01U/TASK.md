@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | gola em leque (3 placas, forro vinho, borda dourada) acima da cabeça, garras creme 1,5x com as duas mãos à frente (stealth), ombros mais largos, preto -> carvão-ameixa; off disc 0,15; attack_gate PASS (chop, dual_slice); 936 tris | PASS 8/8 (R7/R8 marginais: de perfil a gola lê como placa alta) |

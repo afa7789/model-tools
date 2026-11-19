@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): pá arrastada atrás do corpo (lâmina clara no chão, dá a direção) e cabeça enfaixada projetada à frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário pele verde-acinzentada, secundário ferrugem (túnica e calça), terciário creme (faixas na cabeça, ombros e antebraços); topo = faixa creme do crânio; acento = frasco verde vivo no peito; luvas e bota marrom-carvão
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): punhos pesados pendendo à frente dos joelhos, ombros largos, corcunda; a mão direita arrasta a pá para trás
+- Locomoção visível (pernas, rodas, asas): pernas magras, calça ferrugem, uma bota e um pé descalço

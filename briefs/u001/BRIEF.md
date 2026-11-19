@@ -18,7 +18,7 @@ Não fazer (cortado na revisão):
 - Véu plissado longo em violeta arrastando para trás (ícone) e aba do chapéu 1,3x em violeta-escuro sobre o corpo água (sem mudança de cor: teal com roxo: a mais legível do Undead; véu só se sobrar)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): chapéu de aba larga e vestido teal + braços abertos para os lados com luvas cinza em garra
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): sem mudança: teal (primário) / azul-marinho / cinza das luvas; gota roxa embaixo
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família wraith): braços modelados abertos para os lados (ombro, cotovelo, pulso reais nos joints); olhos novos não adicionados (cortado)
+- Locomoção visível (pernas, rodas, asas): flutua: vestido afina até a gota roxa

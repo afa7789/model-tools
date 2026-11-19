@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | braços na pose brute, ombreiras na coluna, chifres 1,3x claros, mandíbula de presas creme, sem azul, carvão-vinho no lugar do preto; off disc 0,13; chop e cast_shoot PASS; 1320 tris | PASS (falhou só R6: olho vermelho não aparece na linha 3; sugestão: fenda de visor vermelha em volta do elmo) |

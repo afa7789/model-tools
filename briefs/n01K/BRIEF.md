@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): forcado 1,3x nivelado à frente (travessa e três dentes claros passando da cabeça) e saco creme 1,2x na cabeça
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário ardósia-esverdeado (poncho, calça), secundário pele pálida esverdeada, terciário madeira; topo = saco creme; acento = válvula/bolsa do respirador em turquesa (nuca do saco e peito); botas carvão-esverdeado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos no forcado nivelado à frente (mão esquerda atrás no cabo, direita à frente), dentes à frente do corpo; corcunda, tronco 4 graus pelo clipe
+- Locomoção visível (pernas, rodas, asas): pernas com bermuda rasgada e botas

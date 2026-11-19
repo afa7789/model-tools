@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | capuz cinza-escuro maior + pano escuro na boca, gancho 1,5x (0,23 m), cordão/broche verde; off disc 0,08; tool_pickaxe PASS; 840 tris | PASS 8/8 (fracos: bico do capuz em 1d, cordão em 3c) |

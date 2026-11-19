@@ -10,22 +10,31 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "robe": 0x5E3A30, "robe_dk": 0x3A2420, "skin": 0xDCC4A8, "skin_dk": 0xB89E84, "pants": 0x33201C, "boot": 0x45342D,
-    "sole": 0xA68B5E, "cane": 0x6A655F, "cane_dk": 0x45423E, "glow": 0x2FD47C, "cover": 0xA88A5E, "pages": 0xE6D2AE,
-    "eye": 0x2B2220,
+PALETTE = {     # manto carvão-esverdeado (a cor do necromante comum), capuz um tom acima, lanterna verde no alto, livro creme
+    "robe": 0x414D46, "robe_dk": 0x303A34, "hood": 0x5C6A60, "skin": 0xDCC4A8, "skin_dk": 0xB89E84, "pants": 0x2E3531,
+    "boot": 0x45342D, "sole": 0x8A7350, "cane": 0x7A756E, "cane_dk": 0x4A4742, "glow": 0x2FE07C, "glow_lt": 0xA8FFC8,
+    "cover": 0x8A6A44, "pages": 0xEADDBA, "eye": 0x2B2A28,
 }
 
 HIP, KNEE, ANKLE, LEG_X, FOOT_X = 1.1, 0.62, 0.18, 0.24, 0.24
 WAIST, NECK, TOP = 1.42, 2.0, 2.6
-CANE_X, CANE_Z = -0.58, 0.46
+# pose do papel (caster): bengala inclinada à frente na mão direita, lanterna verde 1,5x ACIMA do ombro e perto do centro;
+# livro creme aberto à frente do peito (preso à coluna: o braço esquerdo só o apoia, não o balança)
+BUTT, HEAD = (-0.56, 0.3, -0.2), (-0.22, 2.78, 1.0)
+EL_R, WR_R = (-0.62, 1.6, 0.04), (-0.42, 1.52, 0.36)
+EL_L, WR_L = (0.58, 1.56, 0.04), (0.34, 1.42, 0.42)
+BOOK = (0.12, 1.5, 0.6)
+
+
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
 def head():
     H.frustum("head", "skin", (0, 2.08, 0.26), (0, 2.42, 0.28), (0.15, 0.14), (0.17, 0.15), sides=8)         # face
     H.box("head", "skin_dk", (0, 2.26, 0.43), (0.06, 0.14, 0.08))                                          # nose
     H.box("head", "eye", (0, 2.33, 0.41), (0.3, 0.05, 0.04))                                               # heavy brows
-    H.chain("head", "robe", [(0, 1.96, 0.02), (0, 2.28, 0.06), (0, 2.5, 0.1), (0, 2.66, 0.02)],
+    H.chain("head", "hood", [(0, 1.96, 0.02), (0, 2.28, 0.06), (0, 2.5, 0.1), (0, 2.66, 0.02)],
             [(0.36, 0.3), (0.34, 0.3), (0.26, 0.24), (0.06, 0.06)], sides=8)                               # hood
     H.frustum("head", "robe_dk", (0, 2.1, -0.02), (0, 2.42, 0.02), (0.2, 0.2), (0.22, 0.2), sides=6)       # hood lining
 
@@ -50,28 +59,29 @@ def leg(s, side):
 
 
 def arm_l():
-    H.chain("arm.L", "robe", [(0.4, 2.1, 0), (0.5, 1.8, 0), (0.54, 1.45, 0.0)], [(0.18, 0.2), (0.17, 0.2), (0.16, 0.18)], sides=6)
-    H.chain("forearm.L", "robe", [(0.54, 1.5, 0), (0.55, 1.35, 0.0), (0.56, 1.22, 0.0)], [(0.16, 0.17), (0.15, 0.16), (0.14, 0.14)], sides=6)
-    H.frustum("forearm.L", "skin", (0.57, 1.2, 0.0), (0.58, 1.0, 0.04), (0.12, 0.1), (0.13, 0.1), sides=6)    # hand
-    H.box("forearm.L", "cover", (0.52, 1.1, 0.04), (0.16, 0.4, 0.5))                                     # book
-    H.box("forearm.L", "pages", (0.52, 1.1, 0.04), (0.12, 0.36, 0.46))
-    H.box("forearm.L", "cover", (0.6, 1.1, 0.04), (0.04, 0.42, 0.52))
+    H.frustum("arm.L", "robe", (0.4, 2.1, 0), EL_L, (0.18, 0.2), (0.17, 0.18), sides=6)
+    H.frustum("forearm.L", "robe", EL_L, lerp(EL_L, WR_L, 0.8), (0.17, 0.17), (0.15, 0.15), sides=6)
+    H.frustum("forearm.L", "skin", lerp(EL_L, WR_L, 0.75), lerp(EL_L, WR_L, 1.15), (0.13, 0.12), (0.12, 0.11), sides=6)
+    # livro aberto 1,3x, deitado (a câmera de partida vê as páginas creme de cima), no centro à frente do peito
+    x, y, z = BOOK
+    H.frustum("spine", "cover", (x, y - 0.06, z - 0.3), (x, y - 0.16, z + 0.3), (0.42, 0.05), (0.42, 0.05), sides=4)
+    for sx in (-1, 1):
+        H.frustum("spine", "pages", (x + sx * 0.2, y + 0.02, z - 0.27), (x + sx * 0.2, y - 0.08, z + 0.27), (0.18, 0.06), (0.18, 0.06), sides=4)
 
 
 def arm_r():
-    H.chain("arm.R", "robe", [(-0.4, 2.1, 0), (-0.52, 1.82, 0), (-0.6, 1.55, 0.0)], [(0.18, 0.2), (0.17, 0.2), (0.16, 0.18)], sides=6)
-    H.chain("forearm.R", "robe", [(-0.6, 1.58, 0.0), (-0.59, 1.5, 0.2), (-0.58, 1.42, 0.36)], [(0.17, 0.17), (0.15, 0.15), (0.14, 0.14)], sides=6)
-    H.frustum("forearm.R", "skin", (CANE_X, 1.28, CANE_Z - 0.04), (CANE_X, 1.54, CANE_Z - 0.04), (0.13, 0.14), (0.15, 0.14), sides=6)   # hand on cane
+    H.frustum("arm.R", "robe", (-0.4, 2.1, 0), EL_R, (0.18, 0.2), (0.17, 0.18), sides=6)
+    H.frustum("forearm.R", "robe", EL_R, lerp(EL_R, WR_R, 0.8), (0.17, 0.17), (0.15, 0.15), sides=6)
+    H.frustum("forearm.R", "skin", lerp(EL_R, WR_R, 0.7), lerp(EL_R, WR_R, 1.25), (0.14, 0.14), (0.13, 0.13), sides=6)   # mão na bengala
 
 
 def cane():
-    x, z = CANE_X, CANE_Z
-    H.chain("forearm.R", "cane", [(x, 0.04, z), (x, 0.7, z), (x, 1.5, z)], [(0.06, 0.06), (0.04, 0.04), (0.045, 0.045)], sides=6)
-    H.frustum("forearm.R", "cane_dk", (x, 0.0, z), (x, 0.1, z), (0.05, 0.05), (0.07, 0.07), sides=6)       # ferrule
-    H.box("forearm.R", "glow", (x, 1.04, z), (0.2, 0.3, 0.2))                                              # lantern
-    for y in (0.87, 1.21):
-        H.box("forearm.R", "cane_dk", (x, y, z), (0.25, 0.06, 0.25))
-    H.box("forearm.R", "cane", (x, 1.56, z), (0.12, 0.08, 0.1))
+    H.frustum("forearm.R", "cane", BUTT, lerp(BUTT, HEAD, 0.74), (0.11, 0.11), (0.11, 0.11), sides=6)
+    H.frustum("forearm.R", "cane_dk", lerp(BUTT, HEAD, -0.03), lerp(BUTT, HEAD, 0.04), (0.1, 0.1), (0.11, 0.11), sides=6)      # ponteira
+    # lanterna verde no topo: corpo aceso grosso entre duas tampas escuras
+    H.frustum("forearm.R", "cane_dk", lerp(BUTT, HEAD, 0.72), lerp(BUTT, HEAD, 0.77), (0.27, 0.27), (0.27, 0.27), sides=6)
+    H.frustum("forearm.R", "glow", lerp(BUTT, HEAD, 0.77), lerp(BUTT, HEAD, 0.97), (0.24, 0.24), (0.24, 0.24), sides=6)
+    H.frustum("forearm.R", "glow_lt", lerp(BUTT, HEAD, 0.97), lerp(BUTT, HEAD, 1.04), (0.24, 0.24), (0.1, 0.1), sides=6)       # topo claro da lanterna
 
 
 def make():
@@ -87,8 +97,8 @@ def make():
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0.05)),
            "head": ((0, NECK, 0.05), (0, TOP, 0.12)),
-           "arm.L": ((0.42, 2.02, 0), (0.54, 1.48, 0)), "forearm.L": ((0.54, 1.48, 0), (0.56, 1.0, 0)),
-           "arm.R": ((-0.42, 2.02, 0), (-0.6, 1.56, 0)), "forearm.R": ((-0.6, 1.56, 0), (-0.58, 1.1, 0.4))}
+           "arm.L": ((0.42, 2.02, 0), EL_L), "forearm.L": (EL_L, WR_L),
+           "arm.R": ((-0.42, 2.02, 0), EL_R), "forearm.R": (EL_R, WR_R)}
     for s, side in ((1, "L"), (-1, "R")):
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * 0.25, KNEE, 0.02))
         out[f"shin.{side}"] = ((s * 0.25, KNEE, 0.02), (s * FOOT_X, ANKLE, 0))

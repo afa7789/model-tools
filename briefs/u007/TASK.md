@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 2 | pele rosa -> verde-doente amarelado, avental cinza-chumbo, punho esquerdo à frente do joelho (brute), gancho -> incensário de latão 1,5x erguido na corrente à frente do peito com fumaça verde viva no topo, nuvem do cano do ombro maior; it. 2 = incensário mais à frente; off disc 0,19; attack_gate PASS (chop, slice_horizontal); 1108 tris | PASS 8/8 (obs.: a corrente não lê; três manchas verdes) |

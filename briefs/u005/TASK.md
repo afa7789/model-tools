@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | manto carvão-esverdeado, bengala inclinada com lanterna 1,5x no alto, livro creme deitado à frente do peito (2 renders: lanterna mais à frente no 2o); off disc 0,14; staff_point PASS; 832 tris | PASS 8/8 (obs.: do lado 3c a lanterna sai menos do vulto) |

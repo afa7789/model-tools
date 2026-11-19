@@ -63,7 +63,7 @@ def torso():
 
 def legs():
     for s, side in ((1, "L"), (-1, "R")):
-        H.frustum(f"thigh.{side}", "skin", (s * KNEE_X, KNEE - 0.04, LZ), (s * LEG_X, HIP + 0.05, 0.08), (0.1, 0.11), (0.15, 0.15), sides=6)
+        H.frustum(f"thigh.{side}", "tunic_dk", (s * KNEE_X, KNEE - 0.04, LZ), (s * LEG_X, HIP + 0.05, 0.08), (0.14, 0.15), (0.19, 0.19), sides=6)       # calça ferrugem rasgada
         H.frustum(f"thigh.{side}", "skin_dk", (s * KNEE_X, KNEE - 0.06, LZ), (s * KNEE_X, KNEE + 0.06, LZ), (0.12, 0.12), (0.1, 0.1), sides=6)
         H.frustum(f"shin.{side}", "skin", (s * KNEE_X, ANKLE - 0.02, LZ), (s * KNEE_X, KNEE + 0.02, LZ), (0.08, 0.08), (0.11, 0.12), sides=6)
     # perna direita: bota; esquerda: pé descalço com corda no tornozelo

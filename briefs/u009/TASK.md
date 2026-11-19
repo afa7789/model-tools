@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | manto roxo-ameixa, chifres creme 1,5x, cajado inclinado com cristal grosso, fogo da mão livre erguido, ombreiras na coluna; off disc 0,12; cast_shoot e staff_point PASS; 1248 tris | PASS (falhou só R7 leve: ombreiras quase retas; obs.: chifres leem como ponta única de perfil) |

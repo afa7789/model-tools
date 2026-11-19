@@ -18,7 +18,7 @@
 | `u007` ~ `n00E` | rosa enorme x escuro com dourado: **já separam em cor**; `u007` lê como "carne" | `u007` verde-doente para bater com as skills |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): elmo carvão com dois chifres claros 1,3x e mandíbula de presas creme; ombreiras escuras de borda dourada
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): carne rosada (primário) / carvão-vinho de elmo, ombreiras e grevas / cinza das manoplas; chifres claros no topo; dourado nas bordas, olho vermelho; faixas azuis das canelas removidas
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): brute: cotovelos à frente, punho de manopla (direita) e gancho (esquerda) pendendo à frente dos joelhos; ombreiras na coluna; o clipe inclina o tronco 16 graus
+- Locomoção visível (pernas, rodas, asas): pernas grossas à vista

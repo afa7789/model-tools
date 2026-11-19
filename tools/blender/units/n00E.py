@@ -9,15 +9,24 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "skin": 0xD48F7C, "skin_dk": 0xA06272, "face": 0x5A3F45, "armor": 0x30262F, "gold": 0xE0A83A,
-    "gauntlet": 0x8A8D92, "gauntlet_dk": 0x5F6166, "blue": 0x2B3A6E, "cloth": 0x1E1A22, "foot": 0x9A8F98,
-    "horn": 0x9EA0A8, "helm": 0x2A2229, "eye": 0xFF2A2A, "tooth": 0xEEE8D8, "hook": 0x4A4D52, "blood": 0x7A1E22,
+PALETTE = {     # escuro com dourado; sem preto chapado (carvão-vinho), sem azul nas canelas
+    "skin": 0xD48F7C, "skin_dk": 0xA06272, "face": 0x5A3F45, "armor": 0x43363F, "gold": 0xE0A83A,
+    "gauntlet": 0x8A8D92, "gauntlet_dk": 0x5F6166, "greave": 0x4A3E46, "cloth": 0x38313A, "foot": 0x9A8F98,
+    "horn": 0xD2D0CC, "helm": 0x3E343D, "eye": 0xFF2A2A, "tooth": 0xEEE2C4, "hook": 0x55585E, "blood": 0x7A1E22,
 }
 
 LEG_X, KNEE_X, FOOT_X, HIP, KNEE, ANKLE = 0.3, 0.34, 0.38, 1.08, 0.6, 0.2
 WAIST, NECK, TOP = 1.2, 2.05, 2.6
-SH_X, SH_Y, EL_X, EL_Y, WR_X, WR_Y = 0.62, 2.0, 0.8, 1.62, 0.86, 0.98
+# pose do papel (brute): ombros largos, cotovelo à frente, punho e gancho pendendo à frente dos joelhos
+SHOULDER, ELBOW, WRIST, FIST = (0.62, 2.0, 0.0), (0.88, 1.5, 0.22), (0.88, 1.04, 0.52), (0.88, 0.74, 0.7)
+
+
+def mir(p, s):
+    return (s * p[0], p[1], p[2])
+
+
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
 def band(bone, y, r, h=0.07, x=0.0, tone="gold"):
@@ -26,16 +35,15 @@ def band(bone, y, r, h=0.07, x=0.0, tone="gold"):
 
 def head():
     H.frustum("head", "face", (0, 2.0, 0.08), (0, 2.34, 0.1), (0.21, 0.22), (0.23, 0.22), sides=8)
-    H.frustum("head", "helm", (0, 2.2, 0), (0, 2.38, 0), (0.27, 0.27), (0.27, 0.27), sides=8)
-    H.frustum("head", "helm", (0, 2.38, 0), (0, 2.58, 0), (0.27, 0.27), (0.14, 0.14), sides=8)
+    H.frustum("head", "helm", (0, 2.2, 0), (0, 2.38, 0), (0.29, 0.29), (0.27, 0.27), sides=8)
+    H.frustum("head", "helm", (0, 2.38, 0), (0, 2.6, 0), (0.27, 0.27), (0.12, 0.13), sides=8)
     H.box("head", "horn", (0, 2.4, 0.26), (0.06, 0.3, 0.05))
-    H.box("head", "cloth", (0, 2.13, 0.3), (0.22, 0.12, 0.04))
-    H.box("head", "tooth", (0, 2.17, 0.32), (0.2, 0.04, 0.03))
-    H.box("head", "tooth", (0, 2.08, 0.32), (0.16, 0.04, 0.03))
+    H.frustum("head", "tooth", (0, 1.98, 0.3), (0, 2.2, 0.36), (0.25, 0.1), (0.21, 0.08), sides=6)       # mandíbula de presas creme (ícone)
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.1, 2.3, 0.31), (0.1, 0.05, 0.03))
-        H.chain("head", "horn", [(s * 0.24, 2.38, 0), (s * 0.4, 2.44, 0), (s * 0.46, 2.62, 0), (s * 0.36, 2.8, 0)],
-                [(0.1, 0.1), (0.09, 0.09), (0.07, 0.07), (0.012, 0.012)], sides=6)
+        H.frustum("head", "tooth", (s * 0.17, 2.12, 0.36), (s * 0.2, 2.38, 0.42), (0.07, 0.07), (0.015, 0.015), sides=4)   # presas para cima
+        H.chain("head", "horn", [(s * 0.24, 2.4, 0), (s * 0.46, 2.48, 0), (s * 0.56, 2.72, 0), (s * 0.42, 3.0, 0)],     # chifres 1,3x
+                [(0.14, 0.14), (0.125, 0.125), (0.1, 0.1), (0.02, 0.02)], sides=6)
 
 
 def torso():
@@ -53,44 +61,41 @@ def leg(s, side):
     H.chain(f"thigh.{side}", "skin", [(s * LEG_X, HIP + 0.05, 0), (s * 0.32, 0.85, 0), (s * KNEE_X, KNEE + 0.03, 0)],
             [(0.27, 0.34), (0.26, 0.32), (0.25, 0.3)])
     H.frustum(f"shin.{side}", "skin", (s * KNEE_X, ANKLE, 0), (s * KNEE_X, KNEE + 0.02, 0), (0.23, 0.28), (0.27, 0.3), sides=6)
-    H.frustum(f"shin.{side}", "blue", (s * KNEE_X, 0.3, 0), (s * KNEE_X, 0.58, 0), (0.29, 0.29), (0.3, 0.3), sides=8)
-    band(f"shin.{side}", 0.27, 0.31, 0.05, s * KNEE_X)
+    H.frustum(f"shin.{side}", "greave", (s * KNEE_X, 0.3, 0), (s * KNEE_X, 0.58, 0), (0.29, 0.29), (0.3, 0.3), sides=8)
     band(f"shin.{side}", 0.57, 0.31, 0.05, s * KNEE_X)
     H.frustum(f"foot.{side}", "foot", (s * FOOT_X, 0.1, -0.12), (s * FOOT_X, 0.1, 0.38), (0.28, 0.14), (0.24, 0.1), sides=8)
-    H.frustum(f"foot.{side}", "skin", (s * FOOT_X, 0.02, -0.14), (s * FOOT_X, 0.03, 0.42), (0.28, 0.04), (0.25, 0.04), sides=8)
+    H.frustum(f"foot.{side}", "skin_dk", (s * FOOT_X, 0.02, -0.14), (s * FOOT_X, 0.03, 0.42), (0.28, 0.04), (0.25, 0.04), sides=8)
 
 
-def pauldron(s, side):
-    b = f"arm.{side}"
-    H.frustum(b, "gold", (s * 0.66, 1.84, 0), (s * 0.66, 1.93, 0), (0.42, 0.4), (0.42, 0.4), sides=8)
-    H.frustum(b, "armor", (s * 0.66, 1.93, 0), (s * 0.62, 2.22, 0), (0.41, 0.39), (0.35, 0.33), sides=8)
-    H.frustum(b, "armor", (s * 0.62, 2.22, 0), (s * 0.5, 2.42, 0), (0.35, 0.33), (0.16, 0.15), sides=8)
+def pauldron(s):
+    """Ombreira na coluna (o braço dobra por baixo dela): cunha escura de borda dourada."""
+    H.frustum("spine", "gold", (s * 0.68, 1.84, 0), (s * 0.68, 1.93, 0), (0.42, 0.4), (0.42, 0.4), sides=8)
+    H.frustum("spine", "armor", (s * 0.68, 1.93, 0), (s * 0.63, 2.22, 0), (0.41, 0.39), (0.35, 0.33), sides=8)
+    H.frustum("spine", "armor", (s * 0.63, 2.22, 0), (s * 0.5, 2.42, 0), (0.35, 0.33), (0.16, 0.15), sides=8)
 
 
 def arm(s, side):
-    H.chain(f"arm.{side}", "skin", [(s * SH_X, SH_Y, 0), (s * 0.74, 1.82, 0), (s * EL_X, EL_Y, 0)],
-            [(0.3, 0.3), (0.29, 0.29), (0.27, 0.27)])
-    pauldron(s, side)
-    b, x = f"forearm.{side}", s * WR_X
-    H.frustum(b, "gauntlet", (x, EL_Y + 0.04, 0), (x, 1.2, 0), (0.29, 0.3), (0.3, 0.3), sides=8)
-    H.frustum(b, "gauntlet", (x, 1.2, 0), (x, WR_Y + 0.04, 0), (0.3, 0.3), (0.27, 0.27), sides=8)
-    band(b, 1.52, 0.32, 0.09, x)
-    band(b, 1.06, 0.31, 0.09, x)
+    sh, el, wr = (mir(p, s) for p in (SHOULDER, ELBOW, WRIST))
+    H.frustum(f"arm.{side}", "skin", sh, el, (0.3, 0.3), (0.27, 0.27), sides=6)
+    pauldron(s)
+    b = f"forearm.{side}"
+    H.frustum(b, "gauntlet", el, wr, (0.29, 0.3), (0.28, 0.28), sides=8)
+    for t in (0.12, 0.82):
+        H.frustum(b, "gold", lerp(el, wr, t), lerp(el, wr, t + 0.14), (0.32, 0.32), (0.31, 0.31), sides=8)
 
 
 def fist(s, side):
-    b, x = f"forearm.{side}", s * WR_X
-    H.frustum(b, "gauntlet_dk", (x, 1.0, 0.0), (x, 0.78, 0.03), (0.27, 0.27), (0.31, 0.3), sides=6)
-    H.frustum(b, "gauntlet", (x, 0.8, 0.03), (x, 0.56, 0.07), (0.31, 0.3), (0.26, 0.27), sides=6)
-    H.box(b, "gauntlet_dk", (x, 0.66, 0.26), (0.34, 0.22, 0.14))
+    b, wr, fi = f"forearm.{side}", mir(WRIST, s), mir(FIST, s)
+    H.frustum(b, "gauntlet_dk", wr, fi, (0.28, 0.28), (0.34, 0.34), sides=6)
+    H.frustum(b, "gauntlet", fi, (fi[0], fi[1] - 0.2, fi[2] + 0.12), (0.34, 0.34), (0.26, 0.27), sides=6)
 
 
 def hook(s, side):
-    b, x = f"forearm.{side}", s * WR_X
-    H.frustum(b, "cloth", (x, 1.0, 0), (x, 0.78, 0.01), (0.2, 0.2), (0.17, 0.17), sides=6)
-    pts = [(x - 0.03, 0.82, 0.02), (x - 0.02, 0.52, 0.06), (x + 0.03, 0.34, 0.24), (x + 0.04, 0.24, 0.5), (x + 0.0, 0.4, 0.74)]
-    H.chain(b, "hook", pts, [(0.11, 0.11), (0.1, 0.1), (0.1, 0.1), (0.085, 0.085), (0.02, 0.02)])
-    H.frustum(b, "blood", (x, 0.36, 0.68), (x, 0.48, 0.82), (0.05, 0.05), (0.01, 0.01), sides=4)
+    b, wr, fi = f"forearm.{side}", mir(WRIST, s), mir(FIST, s)
+    H.frustum(b, "cloth", wr, lerp(wr, fi, 0.6), (0.22, 0.22), (0.18, 0.18), sides=6)
+    x = wr[0]
+    pts = [lerp(wr, fi, 0.5), (x, 0.52, 0.72), (x, 0.3, 0.86), (x, 0.26, 1.08), (x, 0.5, 1.2)]
+    H.chain(b, "hook", pts, [(0.13, 0.13), (0.12, 0.12), (0.12, 0.12), (0.1, 0.1), (0.03, 0.03)])
 
 
 def make():
@@ -107,8 +112,8 @@ def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * WR_X, WR_Y, 0))
+        out[f"arm.{side}"] = (mir(SHOULDER, s), mir(ELBOW, s))
+        out[f"forearm.{side}"] = (mir(ELBOW, s), mir(WRIST, s))
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * KNEE_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * KNEE_X, KNEE, 0), (s * KNEE_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * KNEE_X, ANKLE, 0), (s * FOOT_X, 0.08, 0.5))

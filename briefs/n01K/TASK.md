@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | corpo azul vivo -> ardósia-esverdeado, saco creme 1,2x, forcado 1,3x grosso nivelado à frente nas duas mãos (fwd) com dentes claros, válvula turquesa na nuca do saco (acento visto de cima); off disc 0,15; attack_gate PASS (chop_2h, slice_2h); 968 tris | PASS 8/8 (R7/R8 marginais: dentes fundem num bloco no lado direito) |

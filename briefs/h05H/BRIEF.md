@@ -18,7 +18,7 @@
 | `h01U` ~ `h05H` | iguais (roxo-preto) | `h01U` gola em leque de forro vinho; `h05H` asas abertas com nervura dourada |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): asas de morcego abertas 1,2x, varridas para trás e inclinadas (leem de perfil dos dois lados), membrana violeta com nervuras douradas de 0,26-0,30 m
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): roxo 0x4A2C6E (primário) / carvão-violeta da armadura / violeta 0x6A3A86 da membrana; cabelo lilás claro no topo; acento: dourado das nervuras e pontas dos chifres; garras creme; preto chapado trocado por carvão-violeta
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): stealth: os dois braços dobrados à frente, garras creme 1,5x adiante do corpo; o clipe inclina o tronco 12 graus; gola alta rebaixada (a gola em leque é do h01U)
+- Locomoção visível (pernas, rodas, asas): pernas e botas com garras à vista sob o manto; asas
