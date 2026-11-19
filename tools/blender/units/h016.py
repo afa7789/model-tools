@@ -20,7 +20,7 @@ PALETTE = {
 
 
 # Montaria na escala da prancha (x S); piloto menor (x R) sentado no dorso, arma exagerada (coordenadas locais do piloto).
-S, R = 1.5, 0.9
+S, R = 1.5, 1.05          # piloto 0,9 -> 1,05: a 20 pixels de jogo ele e o garfo tinham 1-2 px (o topo do garfo não subiu)
 MOUNT = {"k": S, "piv": (0.0, 0.0, 0.0), "org": (0.0, 0.0, 0.0)}
 RIDER = {"k": R, "piv": (0.0, 1.25, 0.0), "org": (0.0, 1.25 * S, 0.0)}
 XF = dict(MOUNT)
@@ -63,13 +63,18 @@ def neck_head():
     fr("neck.1", "ivory_dk", (0, 1.05, 0.6), (0, 1.4, 0.85), (0.38, 0.36), (0.32, 0.32))
     fr("neck.1", "cream", (0, 0.85, 0.82), (0, 1.4, 1.0), (0.3, 0.2), (0.22, 0.14))
     fr("neck.2", "ivory_dk", (0, 1.35, 0.8), (0, 1.74, 0.98), (0.32, 0.32), (0.28, 0.28))
-    fr("head", "ivory", (0, 1.72, 0.9), (0, 1.74, 1.3), (0.29, 0.29), (0.23, 0.25))
-    fr("head", "tan_dk", (0, 1.88, 0.95), (0, 1.9, 1.35), (0.2, 0.06), (0.16, 0.06), sides=4)
+    # cabeça de águia em planos: nuca cheia, crânio que afina até a base do bico, sobrancelhas inclinadas (cenho),
+    # penas da bochecha para trás, bico em gancho com cera e mandíbula
+    chain("head", "ivory", [(0, 1.74, 0.82), (0, 1.75, 1.02), (0, 1.73, 1.32)], [(0.24, 0.24), (0.3, 0.3), (0.2, 0.22)])
     chain("head", "beak", [(0, 1.74, 1.22), (0, 1.7, 1.5), (0, 1.54, 1.68), (0, 1.38, 1.65)],
             [(0.15, 0.16), (0.12, 0.14), (0.07, 0.08), (0.02, 0.02)])
+    fr("head", "eye", (0, 1.76, 1.26), (0, 1.74, 1.36), (0.17, 0.17), (0.15, 0.16), sides=6)            # cera do bico
+    fr("head", "tan_dk", (0, 1.58, 1.26), (0, 1.52, 1.52), (0.1, 0.06), (0.04, 0.03), sides=4)          # mandíbula
     for s in (-1, 1):
+        fr("head", "tan_dk", (s * 0.12, 1.96, 0.98), (s * 0.2, 1.86, 1.34), (0.12, 0.05), (0.07, 0.04), sides=4)     # sobrancelha
         fr("head", "eye", (s * 0.2, 1.8, 1.2), (s * 0.27, 1.8, 1.3), (0.06, 0.05), (0.04, 0.04), sides=6)
         fr("head", "ivory", (s * 0.16, 1.95, 0.95), (s * 0.24, 2.18, 0.85), (0.06, 0.05), (0.01, 0.01), sides=4)
+        fr("head", "ivory_dk", (s * 0.26, 1.66, 1.0), (s * 0.36, 1.56, 0.74), (0.06, 0.14), (0.02, 0.05), sides=4)   # penas da bochecha
 
 
 def legs():
@@ -126,18 +131,33 @@ def wing(s, n):
         fr(low, "dark", a, lerp(a, lerp(back[1], back[2], 0.35 + 0.2 * k), 1.0), (0.04, 0.03), (0.015, 0.015), sides=4)
 
 
+def wing_roots():
+    """Ombro da asa: um músculo que liga o tronco à raiz de cada asa (a raiz saía seca da quina do tronco) e uma
+    fileira de penas creme sobre ele. As asas em si não mudam."""
+    for s in (-1, 1):
+        fr("spine.2", "tan_dk", (s * 0.3, 1.22, -0.02), (s * 0.54, 1.5, 0.08), (0.26, 0.32), (0.17, 0.2), sides=6)
+        fr("spine.2", "cream", (s * 0.4, 1.42, -0.1), (s * 0.5, 1.32, -0.5), (0.14, 0.06), (0.06, 0.03), sides=4)
+
+
 def rider_body():
-    fr("rider.spine", "pants", (0, 1.25, 0.0), (0, 1.7, 0.0), (0.4, 0.34), (0.38, 0.3))
-    fr("rider.spine", "jacket", (0, 1.65, 0.0), (0, 2.52, 0.0), (0.38, 0.3), (0.52, 0.34))
-    fr("rider.spine", "strap", (0.28, 2.4, -0.3), (-0.28, 1.8, -0.32), (0.06, 0.04), (0.06, 0.04), sides=4)
-    fr("rider.spine", "strap", (-0.28, 2.4, -0.3), (0.28, 1.8, -0.32), (0.06, 0.04), (0.06, 0.04), sides=4)
+    """Piloto: tronco que alarga da cintura aos ombros, jaqueta carvão com gola de pele, cinto com fivela, correias em X
+    nas costas; touca de aviador em planos (copa em dois degraus, abas das orelhas), faixa dourada, óculos, barba."""
+    fr("rider.spine", "pants", (0, 1.25, 0.0), (0, 1.7, 0.0), (0.4, 0.34), (0.36, 0.29))
+    fr("rider.spine", "jacket", (0, 1.65, 0.0), (0, 2.4, 0.0), (0.36, 0.29), (0.53, 0.35))
+    fr("rider.spine", "jacket", (0, 2.4, 0.0), (0, 2.56, 0.0), (0.53, 0.35), (0.34, 0.28))                # ombros caídos
+    fr("rider.spine", "strap", (0, 1.66, 0.0), (0, 1.8, 0.0), (0.385, 0.31), (0.39, 0.315))               # cinto
+    fr("rider.spine", "gold", (0, 1.66, 0.31), (0, 1.8, 0.31), (0.1, 0.03), (0.1, 0.03), sides=4)         # fivela
+    fr("rider.spine", "strap", (0.28, 2.4, -0.32), (-0.28, 1.8, -0.32), (0.06, 0.04), (0.06, 0.04), sides=4)
+    fr("rider.spine", "strap", (-0.28, 2.4, -0.32), (0.28, 1.8, -0.32), (0.06, 0.04), (0.06, 0.04), sides=4)
     fr("rider.spine", "cream", (0, 2.46, 0.0), (0, 2.66, 0.02), (0.4, 0.34), (0.3, 0.28))
-    fr("rider.head", "skin", (0, 2.62, 0.02), (0, 2.95, 0.04), (0.28, 0.28), (0.3, 0.3))
-    fr("rider.head", "cream", (0, 2.66, 0.2), (0, 2.9, 0.3), (0.2, 0.08), (0.12, 0.06), sides=6)
-    fr("rider.head", "helmet", (0, 2.86, 0.02), (0, 3.22, 0.02), (0.34, 0.33), (0.22, 0.22))
+    fr("rider.head", "skin", (0, 2.62, 0.02), (0, 2.95, 0.04), (0.27, 0.27), (0.3, 0.3), sides=6)
+    fr("rider.head", "cream", (0, 2.9, 0.22), (0, 2.6, 0.34), (0.2, 0.08), (0.1, 0.05), sides=4)          # barba em cunha
+    fr("rider.head", "helmet", (0, 2.86, 0.02), (0, 3.08, 0.02), (0.34, 0.33), (0.3, 0.29))
+    fr("rider.head", "helmet", (0, 3.08, 0.02), (0, 3.22, 0.0), (0.3, 0.29), (0.14, 0.15))
     fr("rider.head", "gold", (0, 2.9, 0.04), (0, 3.0, 0.04), (0.36, 0.35), (0.36, 0.35))
     for s in (-1, 1):
-        fr("rider.head", "steel", (s * 0.12, 2.95, 0.3), (s * 0.12, 2.95, 0.4), (0.1, 0.1), (0.1, 0.1), sides=6)
+        fr("rider.head", "helmet", (s * 0.31, 2.92, -0.02), (s * 0.34, 2.64, 0.0), (0.06, 0.16), (0.05, 0.1), sides=4)     # aba da orelha
+        fr("rider.head", "cyan", (s * 0.13, 2.96, 0.3), (s * 0.13, 2.96, 0.4), (0.11, 0.11), (0.1, 0.1), sides=6)         # lentes acesas
 
 
 def rider_legs():
@@ -149,24 +169,36 @@ def rider_legs():
 
 def arms():
     # direito (x-): erguido com o garfo; esquerdo: na rédea, a frente
-    fr("rider.arm.R", "jacket", (-0.55, 2.4, 0.0), (-0.95, 2.85, 0.1), (0.27, 0.26), (0.21, 0.21), sides=6)
-    fr("rider.forearm.R", "jacket", (-0.95, 2.85, 0.1), (-0.85, 3.2, 0.2), (0.22, 0.22), (0.2, 0.2), sides=6)
-    fr("rider.forearm.R", "boot", (-0.85, 3.12, 0.2), (-0.85, 3.42, 0.2), (0.2, 0.2), (0.16, 0.16), sides=6)
-    fr("rider.arm.L", "jacket", (0.55, 2.4, 0.0), (0.72, 1.95, 0.22), (0.27, 0.26), (0.21, 0.21), sides=6)
-    fr("rider.forearm.L", "jacket", (0.72, 1.95, 0.22), (0.52, 1.62, 0.5), (0.22, 0.22), (0.2, 0.2), sides=6)
-    fr("rider.forearm.L", "boot", (0.52, 1.64, 0.5), (0.45, 1.5, 0.62), (0.18, 0.18), (0.15, 0.15), sides=6)
+    # braços com menos de metade da largura do tronco, ombro mais grosso que o cotovelo, cotovelo marcado, luva fechada
+    fr("rider.arm.R", "jacket", (-0.5, 2.42, 0.0), (-0.95, 2.85, 0.1), (0.25, 0.25), (0.19, 0.19), sides=6)
+    fr("rider.forearm.R", "jacket", (-1.0, 2.78, 0.08), (-0.86, 3.14, 0.19), (0.21, 0.21), (0.17, 0.17), sides=6)
+    fr("rider.forearm.R", "strap", (-0.87, 3.08, 0.18), (-0.855, 3.16, 0.2), (0.185, 0.185), (0.18, 0.18), sides=6)       # punho da luva
+    fr("rider.forearm.R", "boot", (-0.855, 3.14, 0.2), (-0.85, 3.4, 0.2), (0.22, 0.22), (0.2, 0.2), sides=6)              # luva fechada na haste
+    fr("rider.forearm.R", "boot", (-0.66, 3.2, 0.26), (-0.64, 3.36, 0.28), (0.06, 0.08), (0.05, 0.06), sides=4)           # polegar
+    fr("rider.arm.L", "jacket", (0.5, 2.42, 0.0), (0.72, 1.95, 0.22), (0.25, 0.25), (0.19, 0.19), sides=6)
+    fr("rider.forearm.L", "jacket", (0.76, 2.0, 0.18), (0.54, 1.66, 0.47), (0.21, 0.21), (0.17, 0.17), sides=6)
+    fr("rider.forearm.L", "strap", (0.56, 1.69, 0.45), (0.52, 1.63, 0.5), (0.185, 0.185), (0.18, 0.18), sides=6)
+    fr("rider.forearm.L", "boot", (0.52, 1.64, 0.5), (0.45, 1.5, 0.62), (0.19, 0.19), (0.15, 0.15), sides=6)              # luva na rédea
+    for s in (-1, 1):       # rédeas: da luva esquerda ao peitoral do grifo
+        fr("spine.2", "strap", (0.45, 1.5, 0.62), (s * 0.3, 1.3, 1.0), (0.04, 0.05), (0.035, 0.04), sides=4)
 
 
 def fork():
+    """Garfo de tempestade (a peça de identidade), mais grosso e mais curto (o piloto cresceu, o topo não): haste de aço
+    gorda, bobina dourada, travessa larga, duas pontas e a centelha em ciano vivo com o dobro do diâmetro (0,36)."""
     x, z = -0.85, 0.2
-    fr("rider.forearm.R", "steel", (x, 2.95, z), (x, 3.95, z), (0.1, 0.1), (0.11, 0.11), sides=6)
-    fr("rider.forearm.R", "gold", (x, 3.5, z), (x, 3.74, z), (0.2, 0.2), (0.2, 0.2), sides=6)
-    fr("rider.forearm.R", "gold", (x, 3.9, z), (x, 4.02, z), (0.4, 0.14), (0.4, 0.14), sides=4)
-    for s in (-1, 1):       # pontas 1,5x em ciano vivo, gordas (a 20 pixels de jogo uma ponta fina some); o topo do garfo não subiu
-        fr("rider.forearm.R", "steel", (x + s * 0.14, 4.0, z), (x + s * 0.3, 4.2, z), (0.11, 0.11), (0.1, 0.1), sides=6)
-        chain("rider.forearm.R", "cyan", [(x + s * 0.3, 4.16, z), (x + s * 0.34, 4.34, z), (x + s * 0.36, 4.7, z)],
-              [(0.1, 0.1), (0.18, 0.18), (0.03, 0.03)])
-    chain("rider.forearm.R", "cyan", [(x, 4.02, z), (x, 4.16, z), (x, 4.34, z)], [(0.06, 0.06), (0.13, 0.13), (0.02, 0.02)])   # centelha entre as pontas
+    fr("rider.forearm.R", "steel", (x, 2.84, z), (x, 3.74, z), (0.17, 0.17), (0.19, 0.19), sides=6)
+    fr("rider.forearm.R", "gold", (x, 2.78, z), (x, 2.86, z), (0.21, 0.21), (0.19, 0.19), sides=6)        # pomo
+    fr("rider.forearm.R", "gold", (x, 3.46, z), (x, 3.62, z), (0.28, 0.28), (0.28, 0.28), sides=6)        # bobina
+    # travessa na diagonal (x e z): as duas pontas se separam tanto de frente como de perfil
+    dx, dz = 0.36, 0.3
+    fr("rider.forearm.R", "gold", (x - dx * 1.3, 3.77, z - dz * 1.3), (x + dx * 1.3, 3.77, z + dz * 1.3), (0.16, 0.11), (0.16, 0.11), sides=6)
+    for s in (-1, 1):       # pontas gordas em ciano vivo (a 20 pixels de jogo uma ponta fina some)
+        px, pz = x + s * dx, z + s * dz
+        fr("rider.forearm.R", "steel", (px, 3.82, pz), (px, 3.92, pz), (0.2, 0.2), (0.22, 0.22), sides=6)
+        chain("rider.forearm.R", "cyan", [(px, 3.9, pz), (px + s * 0.03, 4.04, pz + s * 0.02), (px + s * 0.05, 4.215, pz + s * 0.04)],
+              [(0.22, 0.22), (0.36, 0.36), (0.06, 0.06)])
+    chain("rider.forearm.R", "cyan", [(x, 3.84, z), (x, 3.96, z), (x, 4.12, z)], [(0.1, 0.1), (0.16, 0.16), (0.04, 0.04)])   # centelha entre as pontas
 
 
 def make():
@@ -177,6 +209,7 @@ def make():
     tail()
     wing(1, 1)
     wing(-1, 2)
+    wing_roots()
     use(RIDER)
     rider_body()
     rider_legs()
