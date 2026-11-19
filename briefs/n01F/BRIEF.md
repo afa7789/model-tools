@@ -18,7 +18,7 @@
 | `n01E` ~ `n01F` | só vi um (preto/amarelo com presas) | `n01F` amarelo dominante; `n01E` proa laranja e dois canos |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): gema verde em caixão deitada no topo, atrás do cano, sobre casco amarelo de cano listrado
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário amarelo-ouro (casco, chapa traseira, boca do cano), secundário carvão (cintas, listras do cano, máscara da proa), terciário ouro escuro; osso creme nas garras e chifres; acento verde saturado na gema em caixão no topo; olhos verdes na máscara (o concept mostra)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): máquina sem mãos: canhão listrado inclinado para cima e para a frente; garras de osso na proa
+- Locomoção visível (pernas, rodas, asas): duas rodas grandes douradas de raios, uma de cada lado, com pino verde fora do centro que mostra o giro

@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | Paleta sem preto chapado (casco e chapa carvão-vinho, canos e cintas ferro cinza-vinho, ouro só nas rodas); caveira de demônio com chifres em laranja-brasa na boca do canhão (osso `head`, recua no tiro); segundo cano curto ao lado (x+, um pouco acima); chapa traseira escura de borda vermelha fina; presas de osso 1,3x. off disc 0,23 OVER; tris 1460 | sem revisor (ajuste antes) |
+| 2 | Presas recolhidas (abrem para fora e para baixo em vez de avançar) e chifres da caveira mais baixos e abertos. off disc 0,19; attack_gate keyed_fire PASS (já passava no HEAD); mesh_lint degenerate/flipped/boundary = 0; tris 1460 | PASS 8/8 (ressalva: segundo cano pouco distinto a 720p) |

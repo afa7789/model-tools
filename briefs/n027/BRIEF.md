@@ -17,7 +17,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): copa roxa larga recuada para as costas com rasgo verde vivo no topo (peça de topo e acento de lendária, sem ganhar altura: topo continua em 3,58 m) + rosto de caveira amarelo-madeira à frente, com fenda verde na testa e olhos verdes inclinados 1,5x
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): copa roxa 0x9A4A8E (maior superfície de cima) / tronco e braços umbra escuro 0x5E4632 no lugar do oliva / caveira amarelo-madeira; garras vinho-carvão; acento = verde do rasgo, dos olhos e da joia
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): brute: braços longos com as garras à frente dos joelhos, ombros pontudos largos; tronco inclinado pelo clipe
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas

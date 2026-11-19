@@ -17,7 +17,7 @@
   Veredito: mudar: só o aro no topo dos chifres e os crescentes creme; olhos da máscara cortados (<2 px)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): chifres em lira bem abertos com pontas creme e um aro verde deitado entre as pontas, no topo da cabeça; mais os dois crescentes creme grandes, um em cada mão
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário violeta (pele), secundário oliva escuro (capa, gola de pele), terciário latão (máscara); chifres carvão-vinho com pontas creme; crescentes das mãos em creme; acento verde saturado no aro do topo dos chifres (repetido na joia do peito); sem olhos na máscara
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): braços abertos para os lados, um crescente em cada mão pendendo e curvando para a frente (gancho à frente do corpo); tronco ereto
+- Locomoção visível (pernas, rodas, asas): duas pernas (bípede de família harpy, sem asas no concept)

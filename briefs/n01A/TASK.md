@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | núcleo verde 2x saindo pelo vão de cima até o topo (2,4 m, altura mantida); pétala alta rebaixada para 2,2 m; 4 fitas largas (0,22 m) no lugar das hastes; pétalas do índigo para o violeta; miolo sem preto. off disc 0,00; gate keyed_pulse PASS (HEAD PASS); 456 tris | FAIL (R1 coluna sem frente, R4 poucos blocos de valor, R8 fitas viram 2 blocos) |
+| 2 | ponta do núcleo verde projetada para a frente (diz para onde olha); bulbo lilás das costas maior; pétalas em 3 tons (base escura, pontas claras); fitas abertas para fora, com a metade de baixo escura. off disc 0,03; gate keyed_pulse PASS; lint 0/0/0; 416 tris | PASS 7/8 (R4: pés pouco escuros) |

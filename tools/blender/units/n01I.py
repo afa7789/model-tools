@@ -1,77 +1,89 @@
-"""Corrupted Ent (n01I): tronco-bruto de pernas curtas, cabeça de toco oco com olho verde, braço esquerdo
-preto e enorme com garras que arrastam no chão, braço direito curto e grosso. Medido em
-artifacts/model-sheets/refs/n01I/sheet.jpg.
+"""Corrupted Ent (n01I): tronco-bruto de pernas curtas em casca ferrugem, cabeça de toco oco com aro claro lascado
+e brasa lima no fundo, braço esquerdo carvão e enorme com garras que arrastam à frente, braço direito curto e grosso.
+Medido em artifacts/model-sheets/refs/n01I/sheet.jpg. Papel brute: punhos à frente dos joelhos.
 
     blender -b --factory-startup -P tools/blender/units/n01I.py -- <out.glb>
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "moss": 0x5D5A32, "moss_dk": 0x4B4A2A, "collar": 0x4A3D30, "collar_lt": 0x5E4E3C, "rim": 0xA89A6A,
-    "inner": 0x241E16, "glow": 0x5CFF30, "black": 0x1A1410, "black_lt": 0x2C231B, "stone": 0x6C6B68,
-    "bark": 0x5B4B38, "rust": 0x9A4A2C, "spike": 0x3B3022,
+PALETTE = {     # casca ferrugem (as irmãs: builder ardósia, n01H osso, n027 chapéu roxo)
+    "bark": 0x8E4A2A, "bark_dk": 0x6C3721, "bark_lt": 0xAA5E36, "collar": 0x4E3428, "collar_lt": 0x6A4634,
+    "rim": 0xE2D2A0, "inner": 0x3A2A2C, "glow": 0x6CFF30, "coal": 0x3A2C33, "coal_lt": 0x55424A, "foot": 0x4A3830,
+    "leg": 0x5E3A28,
 }
 HIP, KNEE, ANKLE, WAIST, NECK, TOP = 0.6, 0.35, 0.1, 0.95, 1.75, 2.45
 LEG_X = 0.32
 SH_X, SH_Y = 0.62, 1.7
-R_EL = (-0.8, 1.2, 0.0)
-R_WR = (-0.76, 0.78, 0.05)
-L_EL = (0.86, 1.15, 0.05)
-L_WR = (0.9, 0.58, 0.15)
+R_EL = (-0.82, 1.22, 0.2)
+R_WR = (-0.78, 0.82, 0.52)
+L_EL = (0.88, 1.2, 0.24)
+L_WR = (0.9, 0.66, 0.62)
+HEAD_Z = 0.26
+
+
+def rim():
+    """Aro claro e lascado do toco oco: o que a câmera de partida vê de cima. Brasa lima no fundo."""
+    z = HEAD_Z
+    H.frustum("head", "rim", (0, TOP - 0.1, z), (0, TOP, z), (0.46, 0.43), (0.5, 0.47), sides=8)
+    H.frustum("head", "inner", (0, TOP - 0.02, z), (0, TOP + 0.02, z), (0.33, 0.3), (0.33, 0.3), sides=8)
+    H.frustum("head", "glow", (0, TOP, z), (0, TOP + 0.05, z), (0.2, 0.18), (0.17, 0.15), sides=6)
+    for deg, up in ((20, 0.3), (150, 0.2), (265, 0.36)):                    # lascas
+        cx, cz = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+        H.frustum("head", "rim", (cx * 0.41, TOP - 0.06, z + cz * 0.38), (cx * 0.46, TOP + up, z + cz * 0.43),
+                  (0.15, 0.1), (0.03, 0.03), sides=4)
 
 
 def head():
-    H.frustum("head", "moss", (0, 1.78, 0.2), (0, 2.2, 0.3), (0.34, 0.33), (0.4, 0.36), sides=8)
-    H.frustum("head", "moss", (0, 2.2, 0.3), (0, TOP, 0.3), (0.4, 0.36), (0.37, 0.34), sides=8)
-    H.frustum("head", "rim", (0, TOP - 0.03, 0.3), (0, TOP + 0.03, 0.3), (0.37, 0.34), (0.37, 0.34), sides=8)
-    H.frustum("head", "inner", (0, TOP + 0.02, 0.3), (0, TOP + 0.04, 0.3), (0.29, 0.27), (0.29, 0.27), sides=8)
-    H.frustum("head", "glow", (0, 2.02, 0.55), (0, 2.02, 0.65), (0.13, 0.13), (0.11, 0.11), sides=8)
+    H.frustum("head", "bark", (0, 1.78, 0.2), (0, 2.15, HEAD_Z), (0.34, 0.33), (0.4, 0.37), sides=8)
+    H.frustum("head", "bark_lt", (0, 2.15, HEAD_Z), (0, TOP - 0.08, HEAD_Z), (0.4, 0.37), (0.45, 0.42), sides=8)
+    rim()
+    H.frustum("head", "glow", (0, 2.02, 0.52), (0, 2.02, 0.66), (0.14, 0.14), (0.11, 0.11), sides=8)           # olho único
     H.frustum("head", "collar", (0, 1.7, 0.05), (0, 1.84, 0.1), (0.62, 0.55), (0.5, 0.46), sides=8)            # gola de casca
     H.frustum("head", "collar_lt", (0, 1.84, 0.1), (0, 1.96, 0.14), (0.46, 0.42), (0.38, 0.36), sides=8)
-    H.chain("head", "spike", [(-0.22, 1.95, -0.22), (-0.32, 2.4, -0.2), (-0.42, 2.95, -0.1)],
-            [(0.11, 0.1), (0.08, 0.07), (0.02, 0.02)], sides=4)       # galho quebrado nas costas
+    H.chain("head", "collar", [(-0.2, 1.9, -0.26), (-0.3, 2.4, -0.3), (-0.4, 2.95, -0.26)],
+            [(0.17, 0.15), (0.12, 0.11), (0.03, 0.03)], sides=4)       # galho quebrado nas costas
 
 
 def torso():
-    H.frustum("pelvis", "moss_dk", (0, 0.58, 0.05), (0, WAIST, 0.05), (0.4, 0.34), (0.5, 0.4), sides=8)
-    H.frustum("spine", "moss", (0, WAIST - 0.05, 0.02), (0, 1.4, 0.03), (0.5, 0.4), (0.62, 0.42), sides=8)
-    H.frustum("spine", "moss", (0, 1.4, 0.03), (0, 1.74, 0.05), (0.62, 0.42), (0.66, 0.38), sides=8)
-    H.frustum("spine", "moss", (0, 1.74, 0.05), (0, 1.88, 0.08), (0.66, 0.38), (0.38, 0.3), sides=8)
-    H.frustum("spine", "rust", (0.02, 1.28, 0.42), (0.02, 1.46, 0.42), (0.09, 0.03), (0.07, 0.03), sides=4)    # machadinha cravada
+    H.frustum("pelvis", "bark_dk", (0, 0.58, 0.05), (0, WAIST, 0.05), (0.4, 0.34), (0.5, 0.4), sides=8)
+    H.frustum("spine", "bark", (0, WAIST - 0.05, 0.02), (0, 1.4, 0.03), (0.5, 0.4), (0.64, 0.44), sides=8)
+    H.frustum("spine", "bark", (0, 1.4, 0.03), (0, 1.74, 0.05), (0.64, 0.44), (0.7, 0.4), sides=8)
+    H.frustum("spine", "bark_lt", (0, 1.74, 0.05), (0, 1.88, 0.08), (0.7, 0.4), (0.4, 0.3), sides=8)
 
 
 def leg(s, side):
     x = s * LEG_X
-    H.frustum(f"thigh.{side}", "bark", (x, KNEE - 0.02, 0.02), (x, HIP + 0.1, 0.02), (0.2, 0.22), (0.27, 0.28), sides=6)
-    H.frustum(f"shin.{side}", "bark", (x, ANKLE + 0.05, 0), (x, KNEE + 0.02, 0.02), (0.22, 0.22), (0.2, 0.2), sides=6)
-    H.frustum(f"foot.{side}", "stone", (x, 0.02, -0.02), (x, ANKLE + 0.12, -0.02), (0.3, 0.28), (0.21, 0.2), sides=8)
-    for dx, dz in ((-0.2, 0.34), (0.0, 0.46), (0.2, 0.34)):
-        H.chain(f"foot.{side}", "stone", [(x, 0.1, 0.02), (x + dx * 0.6, 0.07, dz * 0.55), (x + dx, 0.03, dz)],
-                [(0.11, 0.09), (0.08, 0.05), (0.03, 0.02)], sides=4)
+    H.frustum(f"thigh.{side}", "leg", (x, KNEE - 0.02, 0.02), (x, HIP + 0.1, 0.02), (0.2, 0.22), (0.27, 0.28), sides=6)
+    H.frustum(f"shin.{side}", "leg", (x, ANKLE + 0.05, 0), (x, KNEE + 0.02, 0.02), (0.22, 0.22), (0.2, 0.2), sides=6)
+    H.frustum(f"foot.{side}", "foot", (x, 0.02, -0.02), (x, ANKLE + 0.12, -0.02), (0.3, 0.28), (0.21, 0.2), sides=8)
+    H.frustum(f"foot.{side}", "foot", (x, 0.1, 0.0), (x, 0.05, 0.46), (0.26, 0.1), (0.16, 0.04), sides=4)
 
 
 def right_arm():
-    H.frustum("arm.R", "moss", (-SH_X, SH_Y + 0.08, 0), (R_EL[0], R_EL[1], 0), (0.26, 0.28), (0.21, 0.23), sides=6)
-    H.frustum("forearm.R", "moss", (R_EL[0], R_EL[1] + 0.06, 0), (-0.78, 0.9, 0.03), (0.22, 0.23), (0.2, 0.21), sides=6)
-    H.frustum("forearm.R", "moss_dk", (-0.78, 0.92, 0.03), (R_WR[0], 0.6, 0.08), (0.2, 0.21), (0.17, 0.18), sides=6)      # punho
-    H.frustum("forearm.R", "moss", (R_WR[0], 0.7, 0.07), (R_WR[0], 0.52, 0.1), (0.22, 0.2), (0.14, 0.14), sides=6)
+    """Braço curto e grosso, punho à frente do joelho."""
+    H.frustum("arm.R", "bark", (-SH_X, SH_Y + 0.1, 0), R_EL, (0.28, 0.3), (0.23, 0.25), sides=6)
+    H.frustum("forearm.R", "bark_dk", R_EL, R_WR, (0.24, 0.25), (0.24, 0.25), sides=6)
+    H.frustum("forearm.R", "bark_lt", R_WR, (R_WR[0], R_WR[1] - 0.26, R_WR[2] + 0.16), (0.27, 0.27), (0.2, 0.2), sides=6)   # punho
 
 
 def claw(x, tip_x, tip_z):
-    H.chain("forearm.L", "black", [(x, 0.55, 0.12), (x + (tip_x - x) * 0.5, 0.28, 0.12 + tip_z * 0.4), (tip_x, 0.03, tip_z)],
-            [(0.07, 0.06), (0.055, 0.045), (0.012, 0.012)], sides=4)
+    wy, wz = L_WR[1] - 0.14, L_WR[2] + 0.12
+    H.chain("forearm.L", "coal_lt", [(x, wy, wz), (x + (tip_x - x) * 0.5, 0.24, wz + (tip_z - wz) * 0.55), (tip_x, 0.04, tip_z)],
+            [(0.12, 0.11), (0.1, 0.08), (0.03, 0.03)], sides=4)
 
 
 def left_arm():
-    H.frustum("arm.L", "moss", (SH_X, SH_Y + 0.08, 0), (L_EL[0], L_EL[1] + 0.04, 0.03), (0.26, 0.28), (0.22, 0.24), sides=6)
-    H.frustum("arm.L", "black_lt", (0.74, 1.5, 0.02), (L_EL[0], L_EL[1] - 0.04, 0.05), (0.2, 0.22), (0.22, 0.24), sides=6)
-    H.frustum("forearm.L", "black", (L_EL[0], L_EL[1] + 0.05, 0.05), (0.88, 0.8, 0.1), (0.23, 0.25), (0.2, 0.22), sides=6)
-    H.frustum("forearm.L", "black", (0.88, 0.82, 0.1), (L_WR[0], L_WR[1] - 0.04, 0.14), (0.2, 0.22), (0.18, 0.2), sides=6)
-    for x, tx, tz in ((0.72, 0.62, 0.7), (0.84, 0.82, 0.78), (0.96, 1.02, 0.62), (1.04, 1.2, 0.35)):
+    """Braço enorme em carvão: ombro largo, antebraço que engrossa para a mão, quatro garras grossas à frente."""
+    H.frustum("arm.L", "bark", (SH_X, SH_Y + 0.12, 0), (0.78, 1.46, 0.12), (0.32, 0.34), (0.28, 0.3), sides=6)
+    H.frustum("arm.L", "coal", (0.76, 1.5, 0.1), L_EL, (0.27, 0.29), (0.27, 0.29), sides=6)
+    H.frustum("forearm.L", "coal", L_EL, L_WR, (0.27, 0.29), (0.31, 0.31), sides=6)
+    H.frustum("forearm.L", "coal", L_WR, (L_WR[0], L_WR[1] - 0.2, L_WR[2] + 0.14), (0.33, 0.3), (0.3, 0.22), sides=6)       # mão
+    for x, tx, tz in ((0.64, 0.5, 1.12), (0.82, 0.8, 1.26), (1.0, 1.1, 1.14), (1.14, 1.4, 0.82)):
         claw(x, tx, tz)
 
 

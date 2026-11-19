@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): aro creme lascado do toco oco no topo, com brasa lima no fundo (centro, lê dos dois lados) + braço esquerdo enorme em carvão com 4 garras grossas à frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): casca ferrugem 0x8E4A2A / gola marrom escura / braço-garra carvão arroxeado; topo claro = aro creme; pés marrom escuro; acento = lima no topo e no olho único (tamanho antigo, 1,3x cortado no veredito)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): brute: punho direito curto à frente do joelho, garra esquerda grande estendida à frente e para baixo; tronco inclinado pelo clipe
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas com pé em cunha

@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | corpo mais escuro; chifres creme 1,5x e mais grossos; espinhos rosa 1,5x em fileira única da nuca à cauda (espigão rosa do punho da asa saiu); verde subido para a garganta inteira e a boca (aberta); garras sem preto. off disc 0,16; gate breath PASS (HEAD PASS); 1172 tris | não revisada (só conferência própria das linhas 3 e 4) |
+| 2 | cauda 0,3 m mais curta para o corpo ficar sobre o disco. off disc 0,10; gate breath PASS; lint 0/0/0; 1172 tris | PASS 8/8 |

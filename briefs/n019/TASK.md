@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | bulbo verde vivo (0,5 m) na ponta da antena, topo mantido em 2,14 m; antena mais grossa; 3 pernas-tentáculo grossas em oliva claro passando do raio da cúpula; casco e pupila sem preto (carvão-violeta, verde-garrafa); corpo um pouco mais claro. off disc 0,09; gate keyed_pulse PASS (no HEAD também PASS); lint 0/0/0; 608 tris | PASS 7/8 (R8: o olho da frente não aparece no perfil da partida; o bulbo lê dos dois lados) |

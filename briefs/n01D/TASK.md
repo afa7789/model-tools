@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | membrana das asas violeta-clara no lugar do oliva; ventre, garganta, mandíbula e sob a cauda em creme; corpo violeta mais claro; olhos verdes maiores (acento); chifres e garras sem preto; cauda mais curta. off disc 0,23 OVER (HEAD 0,34 OVER); gate breath PASS (HEAD PASS); 1056 tris | não revisada (off disc acima de 0,20) |
+| 2 | cabeça e pescoço 0,12 m à frente, cauda e pinça mais curtas: corpo sobre o disco. off disc 0,17; gate breath PASS; lint 0/0/0; 1056 tris | PASS 8/8 |

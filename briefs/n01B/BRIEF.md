@@ -20,7 +20,7 @@
 | `n01B` ~ `n01D` | iguais (roxo, asa oliva) | `n01D` membrana violeta-clara e ventre creme; `n01B` escuro, espinhos rosa |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): fileira única de espinhos rosa grandes da nuca à cauda e dois chifres creme longos; garganta e boca verdes
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): roxo muito escuro (corpo) / oliva (membrana das asas) / malva (ventre); chifres creme; acentos rosa (espinhos) e verde vivo (garganta e boca)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem mãos: dragão quadrúpede, pescoço erguido, cabeça horizontal à frente, asas abertas, cauda para trás; idle e walk da família drake
+- Locomoção visível (pernas, rodas, asas): quatro patas e duas asas abertas que batem

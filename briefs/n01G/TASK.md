@@ -18,3 +18,7 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | Espinhos do dorso grossos em osso-creme (3 + par lateral) sobre crista verde-fel; coleira escura com 3 placas creme; cabeça em cunha 1,2x mais longa e baixa; violeta mais saturado, focinho ameixa-carvão no lugar do preto; costelas finas viram uma placa de flanco. off disc 0,01; attack_gate keyed_pounce PASS (já passava no HEAD); mesh_lint 0/0/0; tris 1120 | FAIL (R4 pés médios, R8 coleira não lê, focinho cônico) |
+| 2 | Patas escuras, pernas de baixo violeta escuro, ombros violeta claro; placas da coleira maiores; focinho achatado (mais largo que alto). off disc 0,01; keyed_pounce PASS; mesh_lint 0/0/0; tris 1104 | FAIL (R3 cabeça funde no corpo, R8) |
+| 3 | Cabeça mais longa (focinho até z 1,38), focinho ameixa mais claro, coleira à frente e mais alta, espinhos recuados. off disc 0,05; keyed_pounce PASS; mesh_lint 0/0/0; tris 1104 | FAIL (R3, R8: coleira confunde com os espinhos) |
+| 4 | Cabeça em violeta claro com ponta ameixa, mais longa e larga (até z 1,52); coleira de 3 placas maiores em fileira logo atrás da cabeça; dorso com 2 espinhos grossos recuados (par lateral sai); cauda mais grossa e longa como contrapeso. off disc 0,03; keyed_pounce PASS; mesh_lint degenerate/flipped/boundary = 0; tris 1068 | PASS 8/8 (obs.: a 720p coleira e espinhos são manchas de 2 a 3 px) |

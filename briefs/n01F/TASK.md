@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | Casco e chapa traseira amarelos (cintas e máscara da proa em carvão), cano listrado carvão/amarelo em 6 faixas, gema verde em caixão hexagonal deitada no topo atrás do cano (osso `hull`), chapa traseira mais baixa para apoiar o caixão; sem preto chapado. off disc 0,11; attack_gate keyed_fire PASS (já passava no HEAD); mesh_lint degenerate/flipped/boundary = 0; tris 1532 | PASS 8/8 |

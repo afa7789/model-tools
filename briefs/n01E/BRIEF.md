@@ -20,7 +20,7 @@
 | `n01E` ~ `n01F` | só vi um (preto/amarelo com presas) | `n01F` amarelo dominante; `n01E` proa laranja e dois canos |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): caveira de demônio com chifres em laranja-brasa na boca do canhão (proa), mais o segundo cano curto ao lado do principal
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário carvão-vinho (casco, chapa traseira), secundário ferro cinza-vinho (canos, cintas), terciário ouro só nas rodas; osso creme nas presas e chifres; acento laranja-brasa saturado na caveira da boca do canhão (o ponto mais alto); borda vermelha fina na chapa traseira; olhos e gema verdes pequenos na máscara (o concept mostra)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): máquina sem mãos: canhão inclinado para cima e para a frente sobre o casco; presas de osso (1,3x) abrindo da proa
+- Locomoção visível (pernas, rodas, asas): duas rodas grandes douradas de raios, uma de cada lado, com pino laranja fora do centro que mostra o giro

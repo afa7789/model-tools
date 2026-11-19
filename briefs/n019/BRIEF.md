@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): bulbo verde vivo na ponta da antena, no ponto mais alto (0,5 m de diâmetro); olho verde grande na frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): roxo-violeta (corpo) / carvão-violeta (casco nas costas) / oliva claro (antena e pernas); acento verde vivo no bulbo e no olho
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem mãos: bolha com um olho à frente, antena vertical com o bulbo; idle e walk da família pod
+- Locomoção visível (pernas, rodas, asas): 3 pernas-tentáculo grossas saindo da base para os lados, passando do raio do corpo

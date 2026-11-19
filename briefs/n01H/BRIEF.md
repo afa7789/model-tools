@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): dois galhos grossos bifurcados creme (meia-espessura 0,13 a 0,15 m = 0,11 a 0,12 u de diâmetro) saindo da nuca para os lados e para trás, com a cabeça-lanterna verde 1,3x aberta para cima entre eles; sem capuz, sem barras
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): madeira morta cor de osso 0xA2966E / capa de folhas roxa / garras e pés vinho-carvão; topo claro = galhada creme; acento = luz verde da cabeça
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): brute: os dois braços caídos com as garras à frente dos joelhos; tronco inclinado pelo clipe
+- Locomoção visível (pernas, rodas, asas): duas pernas, canela um tom abaixo, pés escuros

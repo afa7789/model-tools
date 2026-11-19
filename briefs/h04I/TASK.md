@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | Chifres em lira mais abertos e grossos, carvão-vinho com pontas creme; aro verde deitado no topo dos chifres; orelhas pontudas longas; crescentes das mãos 1,5x, mais grossos, em creme; olhos da máscara cortados; pele violeta (fora do azul de time), máscara latão mais clara, sem preto chapado. off disc 0,10; tris 1124 | sem revisor (o aro cobria os chifres) |
+| 2 | Aro menor e mais fino entre os chifres; chifres 1,4x mais abertos com pontas creme para fora do aro. off disc 0,10; attack_gate dual_slice PASS, dual_chop PASS (já passavam no HEAD); mesh_lint degenerate/flipped/boundary = 0; tris 1124 | PASS 8/8 (obs.: violeta baixo em valor sobre o disco azul) |

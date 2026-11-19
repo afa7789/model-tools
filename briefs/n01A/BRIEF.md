@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): núcleo verde vivo saindo pelo vão de cima da vagem, no ponto mais alto, com a ponta inclinada para a frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): violeta (pétalas) / lilás (bulbo nas costas) / oliva claro (fitas); miolo vinho-carvão; acento verde vivo no núcleo do topo
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem mãos: vagem alta e estreita de duas pétalas entreabertas, bulbo lilás nas costas; idle e walk da família pod
+- Locomoção visível (pernas, rodas, asas): 4 fitas largas pendentes da base até o chão (ondulam ao andar)

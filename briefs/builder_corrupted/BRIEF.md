@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): lanterna grande de chama verde pendurada no centro do peito (osso do tronco: igual parada e andando, lê dos dois lados) + capuz pontudo de olhos verdes; cajado de gancho em madeira clara
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ardósia-esverdeado escuro 0x35483F (manto) / capuz e ombros um tom acima / cajado madeira clara; vazio do rosto petróleo, ferro cinza-chumbo; acento = verde da lanterna e dos olhos. Irmãs: n01I ferrugem, n01H osso, n027 copa roxa sobre umbra
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família wraith); lanterna no peito, mão esquerda no cajado alto, mão direita na corrente
+- Locomoção visível (pernas, rodas, asas): flutua; barra em 6 farrapos longos abertos em estrela (os de trás arrastam mais)
