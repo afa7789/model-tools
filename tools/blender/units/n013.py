@@ -10,6 +10,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
@@ -30,6 +31,7 @@ def head():
     H.frustum("head", "purple_dk", (0, 1.62, 0.7), (0, 1.74, 1.08), (0.2, 0.16), (0.2, 0.15), sides=6)       # mandibula
     H.box("head", "mouth", (0, 1.78, 1.1), (0.26, 0.1, 0.05))
     H.frustum("head", "fur", (0, 2.05, 0.55), (0, 2.28, 0.8), (0.16, 0.3), (0.06, 0.1), sides=6)             # testa alta
+    H.frustum("head", "fur_dk", (-0.26, 2.1, 0.96), (0.26, 2.1, 0.96), (0.06, 0.08), (0.06, 0.08), sides=4)    # arcada da testa
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.12, 2.04, 1.0), (0.1, 0.05, 0.05))
         H.frustum("head", "tusk", (s * 0.15, 1.74, 1.04), (s * 0.15, 1.58, 1.2), (0.05, 0.05), (0.01, 0.01), sides=4)
@@ -62,22 +64,32 @@ def torso():
 
 def arm(s, side):
     a, f = f"arm.{side}", f"forearm.{side}"
+    el, wr = (s * EL[0], EL[1], EL[2]), (s * WR[0], WR[1], WR[2])
     H.frustum(a, "fur", (s * 0.7, 2.05, 0.3), (s * 0.97, 1.8, 0.35), (0.34, 0.34), (0.3, 0.3), sides=8)       # ombro/deltoide
-    H.frustum(a, "fur", (s * SH[0], 1.95, SH[2]), (s * EL[0], EL[1] + 0.05, EL[2]), (0.32, 0.3), (0.26, 0.25), sides=8)
-    H.frustum(f, "fur", (s * EL[0], EL[1] + 0.05, EL[2]), (s * 0.95, 0.92, 0.72), (0.28, 0.27), (0.32, 0.3), sides=8)
-    H.frustum(f, "purple", (s * 0.95, 0.94, 0.7), (s * WR[0], WR[1], WR[2]), (0.4, 0.34), (0.36, 0.3), sides=6)   # punho roxo
-    H.frustum(f, "purple_dk", (s * WR[0], WR[1] + 0.04, WR[2]), (s * WR[0], WR[1] - 0.14, WR[2] + 0.06), (0.32, 0.26), (0.3, 0.2), sides=6)
+    P.limb(a, "fur", (s * SH[0], 1.95, SH[2]), (el[0], el[1] + 0.05, el[2]), (0.32, 0.3), (0.25, 0.24), sides=8)
+    P.cap(f, "fur_dk", el, 0.22, front=(s * 0.5, 0, -0.85))                                                  # cotovelo
+    P.limb(f, "fur", (el[0], el[1] + 0.05, el[2]), (s * 0.95, 0.92, 0.72), (0.26, 0.25), (0.31, 0.29), sides=8, swell=1.08, at=0.5)
+    H.chain(f, "purple", [(s * 0.95, 0.96, 0.7), (s * 0.94, 0.72, 0.82), wr],
+            [(0.3, 0.27), (0.4, 0.33), (0.33, 0.25)], sides=6)                                              # punho roxo: nós largos
+    H.frustum(f, "purple", (wr[0] - s * 0.3, wr[1] + 0.34, wr[2] - 0.12), (wr[0] - s * 0.4, wr[1] + 0.04, wr[2] + 0.08),
+              (0.12, 0.12), (0.07, 0.07), sides=4)                                                           # polegar
+    H.frustum(f, "purple_dk", (wr[0], wr[1] + 0.04, wr[2]), (wr[0], wr[1] - 0.14, wr[2] + 0.06), (0.32, 0.24), (0.28, 0.16), sides=6)
     for dx in (-0.2, 0.0, 0.2):
-        H.frustum(f, "claw", (s * WR[0] + dx, WR[1] - 0.08, WR[2] + 0.12), (s * WR[0] + dx * 1.2, WR[1] - 0.36, WR[2] + 0.34),
+        H.frustum(f, "claw", (wr[0] + dx, wr[1] - 0.08, wr[2] + 0.12), (wr[0] + dx * 1.2, wr[1] - 0.36, wr[2] + 0.34),
                   (0.1, 0.1), (0.025, 0.025), sides=4)
 
 
 def leg(s, side):
-    H.frustum(f"thigh.{side}", "fur", (s * KNEE[0], KNEE[1] - 0.05, KNEE[2]), (s * HIP[0], HIP[1] + 0.05, HIP[2]), (0.26, 0.28), (0.34, 0.36), sides=6)
-    H.frustum(f"shin.{side}", "fur", (s * ANKLE[0], 0.3, ANKLE[2]), (s * KNEE[0], KNEE[1] + 0.03, KNEE[2]), (0.24, 0.24), (0.27, 0.27), sides=6)
-    H.frustum(f"shin.{side}", "purple", (s * ANKLE[0], 0.1, ANKLE[2]), (s * ANKLE[0], 0.4, ANKLE[2]), (0.26, 0.26), (0.3, 0.3), sides=6)
-    H.frustum(f"foot.{side}", "purple", (s * ANKLE[0], 0.12, -0.2), (s * ANKLE[0], 0.1, 0.3), (0.28, 0.26), (0.26, 0.14), sides=6)
-    H.frustum(f"foot.{side}", "purple_dk", (s * ANKLE[0], 0.02, -0.25), (s * ANKLE[0], 0.02, 0.42), (0.28, 0.02), (0.26, 0.02), sides=4)
+    x = s * ANKLE[0]
+    P.limb(f"thigh.{side}", "fur", (s * HIP[0], HIP[1] + 0.05, HIP[2]), (s * KNEE[0], KNEE[1] - 0.03, KNEE[2]), (0.34, 0.36), (0.25, 0.26))
+    P.cap(f"shin.{side}", "fur_dk", (s * KNEE[0], KNEE[1], KNEE[2] + 0.1), 0.22)                             # joelho
+    P.limb(f"shin.{side}", "fur", (s * KNEE[0], KNEE[1] + 0.03, KNEE[2]), (x, 0.34, ANKLE[2]), (0.27, 0.27), (0.22, 0.22), swell=1.15, at=0.3)
+    H.frustum(f"shin.{side}", "purple", (x, 0.1, ANKLE[2]), (x, 0.4, ANKLE[2]), (0.23, 0.24), (0.27, 0.27), sides=6)     # tornozelo roxo em cunha
+    H.chain(f"foot.{side}", "purple", [(x, 0.13, -0.26), (x, 0.15, 0.06), (x, 0.08, 0.4)],
+            [(0.2, 0.13), (0.28, 0.16), (0.24, 0.07)], sides=6)                                             # pé de macaco em cunha
+    H.frustum(f"foot.{side}", "purple_dk", (x, 0.02, -0.25), (x, 0.02, 0.42), (0.26, 0.02), (0.24, 0.02), sides=4)
+    for dx in (-0.14, 0.0, 0.14):
+        H.frustum(f"foot.{side}", "claw", (x + dx, 0.08, 0.36), (x + dx * 1.2, 0.03, 0.52), (0.06, 0.05), (0.02, 0.02), sides=4)
 
 
 def make():

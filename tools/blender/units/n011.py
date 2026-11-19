@@ -10,6 +10,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # câmera de partida: parka ocre-mostarda (o matiz da unidade), capuz um tom acima, pelo creme (nada de branco puro),
@@ -23,18 +24,21 @@ SH, RSH = (0.55, 1.5, 0.0), (-0.55, 1.5, 0.0)
 HIP, KNEE, ANK, LEG_X = 0.62, 0.36, 0.1, 0.26
 # pose do papel (idle_fwd / walk_fwd): lança de gelo grossa nas duas mãos, nivelada à frente (~12 graus para cima),
 # cabo passando atrás do quadril esquerdo, ponta no centro à frente do peito
-BUTT, TIP = Vector((0.45, 1.08, -0.9)), Vector((-0.08, 1.62, 1.8))
-ELBOW = {"L": (0.8, 1.2, -0.3), "R": (-0.52, 1.15, 0.38)}
-WRIST = {"L": tuple(BUTT.lerp(TIP, 0.3) + Vector((0.03, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.52) + Vector((-0.06, 0.03, 0)))}
+# p3b: a lança atravessava o tronco; agora passa POR FORA do quadril esquerdo (mão esquerda atrás, no quadril) e a mão
+# direita cruza à frente da barriga até a haste; a ponta continua perto do centro, à frente
+BUTT, TIP = Vector((0.95, 1.05, -0.95)), Vector((-0.05, 1.62, 1.7))
+GRIP = {"L": 0.3, "R": 0.57}
+ELBOW = {"L": (0.86, 1.3, -0.42), "R": (-0.32, 1.3, 0.6)}
+WRIST = {"L": tuple(BUTT.lerp(TIP, GRIP["L"]) + Vector((0.03, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, GRIP["R"]) + Vector((-0.06, 0.03, 0)))}
 
 
 def head():
-    H.frustum("head", "hood", (0, 1.62, -0.05), (0, 2.0, -0.12), (0.42, 0.4), (0.38, 0.38), sides=8)      # capuz
+    H.chain("head", "hood", [(0, 1.6, -0.05), (0, 1.84, -0.08), (0, 2.0, -0.12)], [(0.35, 0.35), (0.43, 0.41), (0.38, 0.38)], sides=8)   # capuz em gota
     H.frustum("head", "hood", (0, 2.0, -0.12), (0, 2.3, -0.3), (0.38, 0.38), (0.08, 0.1), sides=8)       # ponta caída para trás
     H.frustum("head", "fur", (0, 1.66, 0.18), (0, 2.16, 0.16), (0.34, 0.16), (0.32, 0.16), sides=6)       # aro de pelo creme
     H.frustum("head", "face_dk", (0, 1.72, 0.25), (0, 2.1, 0.3), (0.26, 0.22), (0.24, 0.2), sides=8)      # rosto
     H.frustum("head", "skin", (0, 1.62, 0.34), (0, 1.88, 0.52), (0.2, 0.15), (0.17, 0.12), sides=8)       # focinho
-    H.box("head", "orange", (0, 1.99, 0.5), (0.4, 0.13, 0.06))                                         # óculos âmbar
+    H.frustum("head", "orange", (-0.2, 1.99, 0.5), (0.2, 1.99, 0.5), (0.05, 0.075), (0.05, 0.075), sides=6)   # óculos âmbar facetados
     H.frustum("head", "face_dk", (0, 1.9, 0.5), (0, 1.84, 0.62), (0.07, 0.06), (0.05, 0.04), sides=6)     # nariz
     for s in (-1, 1):
         H.frustum("head", "cream", (s * 0.1, 1.72, 0.56), (s * 0.11, 1.36, 0.6), (0.07, 0.07), (0.03, 0.03), sides=6)
@@ -50,19 +54,26 @@ def torso():
     H.frustum("pelvis", "rope", (0, 1.0, 0.48), (0, 1.0, 0.56), (0.24, 0.24), (0.24, 0.24), sides=8)     # rolo de corda
     H.frustum("pelvis", "ochre_dk", (0, 1.0, 0.56), (0, 1.0, 0.6), (0.12, 0.12), (0.12, 0.12), sides=8)
     # mochila: caixa escura e boia laranja
-    H.box("spine", "pack", (0.0, 1.4, -0.55), (0.7, 0.55, 0.3))
+    H.frustum("spine", "pack", (0, 1.12, -0.55), (0, 1.68, -0.52), (0.37, 0.17), (0.3, 0.13), sides=4)       # mochila em cunha
+    P.strap("spine", "belt", (0.3, 1.74, 0.36), (0.36, 1.12, 0.47), 0.05, 0.03)                               # alças da mochila
+    P.strap("spine", "belt", (-0.3, 1.74, 0.36), (-0.36, 1.12, 0.47), 0.05, 0.03)
+    P.pouch("pelvis", "pack", "fur", (-0.42, 0.9, 0.3), 0.11)
+    for x, z in ((-0.3, 0.5), (0.3, 0.5), (-0.68, 0.0), (0.68, 0.0), (-0.3, -0.5), (0.3, -0.5)):          # dobras da saia da parka
+        H.frustum("pelvis", "ochre_dk", (x, 0.4, z), (x * 0.82, 0.9, z * 0.9), (0.07, 0.04), (0.025, 0.02), sides=4)
     H.frustum("spine", "orange", (-0.34, 1.6, -0.68), (0.34, 1.6, -0.68), (0.14, 0.14), (0.14, 0.14), sides=6)
 
 
 def arms_spear():
     """As duas mãos na lança: esquerda atrás junto ao quadril, direita à frente; a lança vai no osso da mão esquerda."""
-    for s, side in ((1, "L"), (-1, "R")):
+    aim = TIP - BUTT
+    for s, side, t in ((1, "L", GRIP["L"]), (-1, "R", GRIP["R"])):
         elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
         H.frustum("spine", "ochre", (s * 0.4, 1.66, 0.0), (s * 0.72, 1.46, 0.0), (0.2, 0.26), (0.14, 0.22), sides=6)        # ombro caído
-        H.frustum(f"arm.{side}", "ochre", (s * SH[0], 1.52, 0), elbow, (0.24, 0.25), (0.2, 0.2), sides=6)
-        H.frustum(f"forearm.{side}", "ochre", elbow, elbow.lerp(wrist, 0.7), (0.2, 0.2), (0.2, 0.2), sides=6)
-        H.frustum(f"forearm.{side}", "fur", elbow.lerp(wrist, 0.62), elbow.lerp(wrist, 0.86), (0.23, 0.23), (0.23, 0.23), sides=6)   # punho de pelo
-        H.frustum(f"forearm.{side}", "skin", elbow.lerp(wrist, 0.84), elbow.lerp(wrist, 1.12), (0.2, 0.19), (0.18, 0.17), sides=6)
+        P.limb(f"arm.{side}", "ochre", (s * SH[0], 1.52, 0), elbow, (0.22, 0.23), (0.18, 0.18))
+        P.cap(f"forearm.{side}", "ochre_dk", elbow, 0.17, front=(s * 0.6, 0, -0.8))                                       # cotovelo
+        P.limb(f"forearm.{side}", "ochre", elbow, elbow.lerp(wrist, 0.72), (0.18, 0.18), (0.17, 0.17), swell=1.18, at=0.3)
+        H.frustum(f"forearm.{side}", "fur", elbow.lerp(wrist, 0.62), elbow.lerp(wrist, 0.88), (0.2, 0.2), (0.22, 0.22), sides=6)   # punho de pelo
+        P.fist(f"forearm.{side}", "skin", BUTT.lerp(TIP, t), aim, 0.17, knuckles=(s, 0, 0))                                # as duas mãos fechadas na lança
     neck, barb = BUTT.lerp(TIP, 0.72), BUTT.lerp(TIP, 0.82)
     H.frustum("forearm.L", "wood", BUTT, neck, (0.09, 0.09), (0.09, 0.09), sides=6)
     H.frustum("forearm.L", "orange", BUTT.lerp(TIP, 0.64), neck, (0.13, 0.13), (0.13, 0.13), sides=6)       # amarra laranja
@@ -72,11 +83,9 @@ def arms_spear():
 
 def legs(s, side):
     x = s * LEG_X
-    H.frustum(f"thigh.{side}", "pelt", (x, KNEE - 0.04, 0), (x, HIP + 0.1, 0), (0.2, 0.2), (0.26, 0.26), sides=6)
-    H.frustum(f"shin.{side}", "pelt", (x, 0.28, 0.0), (x, KNEE + 0.06, 0.0), (0.2, 0.2), (0.22, 0.22), sides=6)
-    H.frustum(f"shin.{side}", "boot", (x, ANK - 0.06, 0.02), (x, 0.3, 0.02), (0.2, 0.2), (0.25, 0.24), sides=6)
-    H.frustum(f"foot.{side}", "boot", (x, 0.12, -0.1), (x, 0.1, 0.38), (0.25, 0.24), (0.2, 0.12), sides=6)
-    H.frustum(f"foot.{side}", "face_dk", (x, 0.01, -0.12), (x, 0.01, 0.4), (0.26, 0.02), (0.22, 0.02), sides=4)
+    P.limb(f"thigh.{side}", "pelt", (x, HIP + 0.1, 0), (x, KNEE - 0.02, 0.02), (0.26, 0.26), (0.2, 0.2))
+    P.limb(f"shin.{side}", "pelt", (x, KNEE + 0.05, 0.01), (x, 0.22, 0), (0.21, 0.21), (0.18, 0.18), swell=1.15, at=0.3)
+    P.boot(f"foot.{side}", "boot", "face_dk", x, 0.22, w=0.21, length=0.42, cuff="fur")
 
 
 def make():

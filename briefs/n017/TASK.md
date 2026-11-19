@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | sem mudança no script (decisão: lobo fica como está; tufos e faixa dorsal cortados na revisão). off disc 0,05; gate bite FAIL (body strike 0,26 < 0,3) no script do HEAD, sem regressão; 1296 tris; mesh_lint 0/0/0 | PASS 7/8 (R4: poucos blocos de valor, branco em área grande; correção sugerida não aplicada: mudança mínima) |
+| 2 | p3b: focinho 6 cm mais longo (nariz = ponto mais à frente), orelhas um pouco deitadas, garupa e coxas traseiras um tom abaixo (mais um bloco de valor, o R4 que faltava), tronco e cabeça na direção de descanso da família (o lobo empinava 10 graus a mais no idle e na mordida); off disc 0,03; gate bite PASS (strike 0,36 H, root 0,46; antes FAIL 0,26); mesh_lint 0/0/0; tris 1296 | autoavaliação estrita: ok |

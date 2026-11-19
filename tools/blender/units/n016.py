@@ -9,6 +9,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # câmera de partida: juba creme (a peça mais clara, no topo), corpo cinza-gelo (nada de branco puro:
@@ -47,7 +48,7 @@ def torso():
     H.frustum("spine.3", "fur", (0, 1.5, 0.85), (0, 2.0, 0.95), (0.5, 0.42), (0.6, 0.42))
     H.frustum("spine.3", "fur", (0, 2.0, 0.95), (0, 2.5, 1.02), (0.6, 0.42), (0.52, 0.38))
     H.frustum("spine.3", "belt", (0, 1.6, 0.85), (0, 1.74, 0.9), (0.55, 0.46), (0.56, 0.46))
-    H.box("spine.3", "orange", (0, 1.9, 1.38), (0.18, 0.2, 0.05))
+    H.frustum("spine.3", "orange", (0, 1.8, 1.38), (0, 2.0, 1.38), (0.06, 0.03), (0.11, 0.03), sides=4)          # placa em cunha
     mane()
 
 
@@ -73,13 +74,18 @@ def head():
 
 
 def arm(s, side):
-    x = s * ARM_X
-    H.frustum(f"arm.{side}", "mane", (s * 0.4, 2.7, SH_Z + 0.05), (x, 2.42, SH_Z), (0.3, 0.32), (0.37, 0.37), sides=8)
-    H.frustum(f"arm.{side}", "blue", (x, 2.5, SH_Z), (x, 2.0, SH_Z), (0.33, 0.34), (0.37, 0.34), sides=8)
-    H.frustum(f"arm.{side}", "blue_dk", (x, 2.05, SH_Z), (x, 1.72, SH_Z + 0.02), (0.37, 0.34), (0.27, 0.27), sides=8)
-    H.frustum(f"forearm.{side}", "blue", (x, 1.76, SH_Z + 0.02), (x, 1.4, SH_Z + 0.04), (0.26, 0.26), (0.28, 0.28), sides=8)
-    H.frustum(f"forearm.{side}", "blue_dk", (x, 1.45, SH_Z + 0.04), (x, 1.12, SH_Z + 0.06), (0.28, 0.28), (0.38, 0.34), sides=8)
-    H.frustum(f"forearm.{side}", "blue", (x, 1.15, SH_Z + 0.06), (x, 0.9, SH_Z + 0.1), (0.38, 0.34), (0.24, 0.22), sides=8)
+    x, a, f = s * ARM_X, f"arm.{side}", f"forearm.{side}"
+    H.frustum(a, "mane", (s * 0.4, 2.7, SH_Z + 0.05), (x, 2.42, SH_Z), (0.3, 0.32), (0.37, 0.37), sides=8)
+    P.limb(a, "blue", (x, 2.5, SH_Z), (x, 1.76, SH_Z), (0.33, 0.34), (0.25, 0.26), sides=8)                       # braço grosso que afina
+    P.cap(f, "blue_dk", (x, 1.75, SH_Z), 0.25, front=(0, 0, -1))                                              # cotovelo
+    P.limb(f, "blue", (x, 1.78, SH_Z + 0.02), (x, 1.2, SH_Z + 0.06), (0.25, 0.26), (0.24, 0.24), sides=8, swell=1.24, at=0.3)
+    H.frustum(f, "belt", (x, 1.36, SH_Z + 0.05), (x, 1.16, SH_Z + 0.06), (0.27, 0.27), (0.3, 0.29), sides=8)      # braçal
+    if side == "L":         # punho livre: nós largos e polegar
+        H.chain(f, "blue_dk", [(x, 1.18, SH_Z + 0.06), (x, 1.02, SH_Z + 0.1), (x, 0.86, SH_Z + 0.12)],
+                [(0.24, 0.22), (0.32, 0.28), (0.24, 0.18)], sides=6)
+        H.frustum(f, "blue_dk", (x - 0.26, 1.14, SH_Z + 0.12), (x - 0.3, 0.94, SH_Z + 0.24), (0.1, 0.1), (0.06, 0.06), sides=4)
+    else:                   # punho fechado no cabo do martelo
+        P.fist(f, "blue_dk", GRIP, AIM, 0.27, knuckles=(-1, 0, 0))
 
 
 # o martelo fica no eixo em torno do qual o antebraço gira entre o idle e o walk da família (medido no GLB: a direção
