@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | trapos de sobretudo de marrom para carvão, com manto nos ombros (quebra o osso inteiro); capacete e escudo em aço claro, faixa verde no capacete; papel shield x pedido 'clava no ombro': os dois braços ficam parados no idle_shield, então o escudo vai à frente do corpo (três facetas, borda de cima clara) E a clava deita no ombro direito, apontando para trás e para cima, com 5 cravos claros curtos e grossos; ossos arm/forearm no cotovelo e punho modelados; off disc 0,07; attack_gate chop PASS (1,56 H), slice_horizontal PASS (1,49 H); mesh_lint 0/0/0; 1076 tris | revisor 1: PASS (R1 a R8 PASS; ressalva: no 3c o escudo lê mais fraco que no 3b) |

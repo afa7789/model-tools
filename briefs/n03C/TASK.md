@@ -18,3 +18,6 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | modelo novo a partir do u001 (wraith): sem chapéu, mortalha creme-osso com capuz, barra em 8 tiras, rosto oco com dois olhos âmbar (cor do ícone), braços estendidos à frente; o idle da família erguia os braços acima da cabeça; off disc 0,12; gate keyed_pulse PASS; 544 tris: sem revisão | - |
+| 2 | braços caídos à frente no descanso (idle e walk mais próximos); saia e farrapos em cinza; hand="L:-" (os farrapos mediam como lâmina; o u001 mede mãos vazias); off disc 0,05; gate keyed_pulse PASS (u001 também PASS); mesh_lint 0/0/0; 544 tris | FAIL (R4: bege uniforme na linha 3; R8: capuz, tiras e mangas não se leem) |
+| 3 | degraus de valor: capuz e peito creme, saia cinza-pedra, 6 tiras mais longas e largas em cinza-pedra e cinza-ferro; borda escura do capuz em volta do rosto, olhos maiores; mangas mais grossas com punho e farrapos escuros; off disc 0,04; gate keyed_pulse PASS; mesh_lint 0/0/0; 580 tris | PASS (falha só R8: tiras e mangas não se distinguem no perfil a 22 px) |

@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose fwd: fuzil de ferrolho nivelado à frente nas duas mãos (coronha atrás do quadril), engrossado para 19 px (raio 0,09 a 0,13 m); ossos arm/forearm no cotovelo e punho modelados; cano em aço claro; off disc 0,19; attack_gate shoot_2h PASS; 992 tris | sem revisor (iteração de pose) |
+| 2 | faixa verde viva no quepe (acento no alto), quepe marrom médio; off disc 0,19; attack_gate shoot_2h PASS; mesh_lint 0/0/0; 992 tris | revisor 1: PASS (R1 a R8 PASS; R7 parcial: quepe achatado) |

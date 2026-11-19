@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | capa de chuva em oleado verde-petróleo (era marrom), capuz um tom acima; pose caster: cajado inclinado à frente na mão direita, lanterna verde grossa acima do capuz; mão esquerda pendendo; off disc 0,08; gate staff_point PASS, cast_shoot PASS; mesh_lint 0/0/0; 920 tris | PASS (R1 a R8; ressalva: petróleo com pouco contraste no disco azul) |

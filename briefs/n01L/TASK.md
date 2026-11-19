@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | casaco de marrom para cinza-campanha azulado (ombros um tom acima, capacete de aço claro), carvão no lugar do preto; pose fwd: fuzil longo 2,85 m (1,5x) nivelado à frente nas duas mãos, coronha larga atrás do quadril, freio de boca claro; mochila oliva-escura com a lanterna verde no topo, no eixo do corpo; ossos arm/forearm no cotovelo e punho modelados; off disc 0,14; attack_gate shoot_2h PASS; mesh_lint 0/0/0; 892 tris | revisor 1: PASS (R1 a R8 PASS; ressalvas: pés claros como pede o brief, walk pouco distinto do idle) |

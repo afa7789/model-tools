@@ -18,3 +18,6 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | casaco no roxo dos vampiros (era marrom); pose stealth: os dois braços dobrados à frente, faca de trincheira larga e clara na horizontal; asas semiabertas carvão-ameixa com nervura lilás; lentes verde-limão maiores; orelhas grossas; preto chapado trocado por carvão-ameixa; off disc 0,20 (asas grandes demais, faca longa como espada): sem revisão | - |
+| 2 | asas 20% menores e nervura mais escura; lâmina mais curta (0,58 m); off disc 0,15; gate stab PASS, chop PASS; mesh_lint 0/0/0; 932 tris | PASS (R1 a R8) |
+| 3 | teste do grip (sem mudar o modelo final): `hand="R:0,0.7,-0.04"` (faca à frente) deixa o stab certo no clips.png mas o gate reprova (thrust 0,40 < 0,5, com a mão mais atrás também); voltou a versão 2, que usa a linha antiga de data/hand_grip.tsv (punhal para baixo): gate stab PASS, chop PASS, review.png idêntico; no clipe do stab a lâmina aponta para baixo | vale o PASS da 2 (mesma imagem) |

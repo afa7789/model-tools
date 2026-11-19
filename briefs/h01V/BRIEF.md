@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): duas asas pequenas de morcego semiabertas, escuras, subindo atrás dos ombros (simétricas); 2a pista: faca de trincheira larga e clara à frente do corpo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): casaco no roxo dos vampiros (primário), asas carvão-ameixa com nervura lilás (secundário), pele pálida creme (cabeça calva, mãos); topo = cabeça pálida; acento = lentes verde-limão dos óculos na testa; lâmina aço claro; botas carvão-ameixa
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): stealth: os dois braços dobrados à frente; mão direita com a faca apontando à frente, na horizontal; mão esquerda aberta adiante do corpo; o clipe inclina o tronco 12 graus
+- Locomoção visível (pernas, rodas, asas): pernas e botas sob a barra do casaco; asas pequenas

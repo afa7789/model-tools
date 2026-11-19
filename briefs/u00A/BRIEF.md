@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): lanterna verde grossa na ponta do cajado inclinado à frente, acima do capuz e perto do centro
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): capa de chuva em verde-petróleo escuro (primário), capuz petróleo um tom acima, osso creme (mãos, canister da máscara no peito); acento = lanterna verde viva com topo verde-claro; pés em osso escuro
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): caster: mão direita segura o cajado inclinado à frente (ponteira atrás do pé, lanterna à frente e acima da cabeça); mão esquerda livre pendendo; tronco reto
+- Locomoção visível (pernas, rodas, asas): duas pernas de osso sob a barra da capa

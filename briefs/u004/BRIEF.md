@@ -15,7 +15,7 @@
   Veredito: mudar: só as vértebras escuras no dorso; focinheira cortada
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): a fileira de vértebras escuras (castanho-escuro) ao longo do dorso arqueado, da nuca ao cós, sobre a pele clara
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pele verde-acinzentada pálida (primário, mais clara no crânio e na corcunda) / calça verde-oliva escura (secundário) / vértebras e garras castanho-escuro (terciário); placa de aço cinza no antebraço direito; acento: olhos verdes vivos na cabeça
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos grandes com garras pendem à frente dos joelhos, quase no chão (anda sobre os nós dos dedos); sem arma; tronco curvado para a frente
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas dobradas, de calça escura, e os braços longos apoiados à frente

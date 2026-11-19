@@ -10,19 +10,23 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "bone": 0xD6CDB0, "bone_dk": 0xA89C78, "cap": 0x6B4A33, "cap_dk": 0x4A3222, "strap": 0x5A3A26,
-    "cart": 0xEDEBE3, "wood": 0x6A4228, "steel": 0x2F3136, "eye": 0x35E04A, "black": 0x15151A,
+    "bone": 0xD6CDB0, "bone_dk": 0xA89C78, "cap": 0x8A6444, "cap_dk": 0x5A3E2A, "band": 0x35E04A, "strap": 0x5A3A26,
+    "cart": 0xEDEBE3, "wood": 0x6A4228, "steel": 0x8A8E96, "eye": 0x35E04A, "black": 0x15151A,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 1.3, 0.74, 0.16, 0.2
 WAIST, NECK, TOP = 1.55, 2.12, 2.74
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.4, 2.06, 0.5, 1.58, 1.1
-BUTT, MUZZLE = (-0.68, 1.1, -0.12), (0.85, 2.3, 0.9)
-HAND_R, HAND_L = (-0.3, 1.4, 0.14), (0.27, 1.84, 0.51)
+SH_X, SH_Y = 0.4, 2.06
+# pose do papel (idle_fwd / walk_fwd): fuzil nivelado à frente nas duas mãos, coronha atrás do quadril esquerdo
+BUTT, MUZZLE = (0.26, 1.58, -0.62), (0.0, 1.42, 1.66)
+ELBOW = {"L": (0.54, 1.62, -0.26), "R": (-0.48, 1.6, 0.3)}
 
 
 def on_rifle(t):
     return tuple(BUTT[i] + (MUZZLE[i] - BUTT[i]) * t for i in range(3))
+
+
+HAND_L, HAND_R = on_rifle(0.3), on_rifle(0.56)
 
 
 def head():
@@ -32,8 +36,8 @@ def head():
         H.box("head", "black", (s * 0.1, 2.4, 0.27), (0.13, 0.13, 0.05))
         H.box("head", "eye", (s * 0.1, 2.4, 0.3), (0.08, 0.08, 0.03))
     H.box("head", "black", (0, 2.3, 0.28), (0.05, 0.08, 0.04))
-    H.frustum("head", "cap_dk", (0, 2.5, 0), (0, 2.58, 0), (0.3, 0.3), (0.3, 0.3), sides=8)
-    H.frustum("head", "cap", (0, 2.58, 0), (0, 2.74, 0), (0.3, 0.3), (0.34, 0.34), sides=8)
+    H.frustum("head", "band", (0, 2.48, 0), (0, 2.61, 0), (0.31, 0.31), (0.31, 0.31), sides=8)      # faixa verde: o acento no alto
+    H.frustum("head", "cap", (0, 2.61, 0), (0, 2.74, 0), (0.3, 0.3), (0.34, 0.34), sides=8)
     H.frustum("head", "cap_dk", (0, 2.56, 0.26), (0, 2.58, 0.42), (0.2, 0.05), (0.18, 0.03), sides=4)
     H.chain("head", "bone", [(0, 2.0, 0), (0, 2.08, 0), (0, 2.16, 0)], [(0.1, 0.1), (0.085, 0.085), (0.1, 0.1)])
 
@@ -70,23 +74,22 @@ def leg(s, side):
 
 
 def arm(s, side, hand):
-    H.chain(f"arm.{side}", "bone", [(s * SH_X, SH_Y, 0), (s * 0.46, 1.84, 0.02), (s * EL_X, EL_Y, 0.06)],
-            [(0.13, 0.13), (0.095, 0.095), (0.12, 0.12)])
-    mid = ((s * EL_X + hand[0]) / 2, (EL_Y + hand[1]) / 2, (0.06 + hand[2]) / 2)
-    H.chain(f"forearm.{side}", "bone", [(s * EL_X, EL_Y, 0.06), mid, (hand[0], hand[1], hand[2] - 0.03)],
-            [(0.11, 0.11), (0.09, 0.09), (0.1, 0.1)])
-    H.frustum(f"forearm.{side}", "bone_dk", (hand[0], hand[1] - 0.1, hand[2]), (hand[0], hand[1] + 0.1, hand[2]),
-              (0.13, 0.12), (0.14, 0.12), sides=6)
+    elbow = ELBOW[side]
+    H.chain(f"arm.{side}", "bone", [(s * SH_X, SH_Y, 0), tuple((s * SH_X, SH_Y, 0)[i] * 0.5 + elbow[i] * 0.5 for i in range(3)), elbow],
+            [(0.13, 0.13), (0.1, 0.1), (0.12, 0.12)])
+    mid = tuple((elbow[i] + hand[i]) / 2 for i in range(3))
+    H.chain(f"forearm.{side}", "bone", [elbow, mid, hand], [(0.12, 0.12), (0.1, 0.1), (0.11, 0.11)])
+    H.frustum(f"forearm.{side}", "bone_dk", (hand[0], hand[1] - 0.12, hand[2]), (hand[0], hand[1] + 0.12, hand[2]),
+              (0.15, 0.15), (0.16, 0.15), sides=6)
 
 
 def rifle():
-    stock, wrist, hand_wood, tip = on_rifle(0.0), on_rifle(0.3), on_rifle(0.72), on_rifle(1.0)
-    H.frustum("forearm.L", "wood", stock, wrist, (0.1, 0.16), (0.07, 0.1), sides=4)
-    H.frustum("forearm.L", "steel", wrist, on_rifle(0.5), (0.07, 0.08), (0.06, 0.07), sides=4)
-    H.frustum("forearm.L", "wood", on_rifle(0.5), hand_wood, (0.065, 0.08), (0.06, 0.07), sides=4)
-    H.frustum("forearm.L", "steel", hand_wood, tip, (0.05, 0.055), (0.04, 0.045), sides=6)
-    c = on_rifle(0.38)
-    H.box("forearm.L", "steel", (c[0], c[1] + 0.08, c[2]), (0.06, 0.08, 0.08))      # bolt knob
+    """Fuzil de ferrolho grosso o bastante para 19 pixels de jogo: coronha larga, cano em aço claro."""
+    H.frustum("forearm.L", "wood", on_rifle(0.0), on_rifle(0.34), (0.13, 0.2), (0.12, 0.14), sides=4)
+    H.frustum("forearm.L", "wood", on_rifle(0.34), on_rifle(0.7), (0.12, 0.14), (0.11, 0.12), sides=4)
+    H.frustum("forearm.L", "steel", on_rifle(0.7), on_rifle(1.0), (0.1, 0.1), (0.09, 0.09), sides=6)
+    c = on_rifle(0.42)
+    H.box("forearm.L", "steel", (c[0], c[1] + 0.14, c[2]), (0.12, 0.1, 0.24))      # ferrolho
 
 
 def make():
@@ -105,8 +108,8 @@ def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * EL_X, WR_Y, 0))
+        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), ELBOW[side])
+        out[f"forearm.{side}"] = (ELBOW[side], {"L": HAND_L, "R": HAND_R}[side])
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * LEG_X, ANKLE, 0), (s * LEG_X, 0.06, 0.5))

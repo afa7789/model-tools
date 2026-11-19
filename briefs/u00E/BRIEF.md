@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): o reservatório de vidro verde vivo de pé entre as omoplatas, por cima do manto castanho; garras brancas longas nas duas mãos
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): manto e luvas de pele castanha (primário) / osso creme de crânio, braços e pernas (secundário) / garras brancas (terciário); aro e tampa de latão no reservatório; acento: o verde vivo do reservatório (e dos olhos)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): os dois antebraços de pele com garras brancas pendem à frente dos joelhos, garras apontando para a frente e para baixo; sem arma; tronco curvado para a frente
+- Locomoção visível (pernas, rodas, asas): duas pernas finas de osso dobradas, com botas escuras, e os braços longos apoiados à frente

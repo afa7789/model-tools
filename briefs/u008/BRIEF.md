@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): o colar de aço grosso em volta da caveira pequena (um anel de aço visto de cima) e as duas correntes de aço escuro cruzadas em X no dorso
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): corpo creme-rosado (primário) / manoplas de couro castanho-escuro com garras ocre (secundário) / aço cinza do colar e aço escuro das correntes, com elos claros (terciário); caveira branca no topo; acento: olhos verdes vivos na caveira
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas manoplas com garras pendem à frente dos joelhos; sem arma; tronco curvado para a frente, ombros largos
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas dobradas e os braços de gorila apoiados à frente

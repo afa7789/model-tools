@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): fuzil longo nivelado à frente (coronha de madeira larga, cano de aço escuro, freio de boca claro), passando bem do corpo; lanterna verde no topo da mochila, atrás da cabeça
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): casaco cinza-campanha azulado claro (primário), capacete de aço claro no topo (secundário), madeira do fuzil e mochila oliva-escura (terciário); pés de osso creme; lanterna verde viva no topo da mochila (acento no alto); sem azul vivo, vermelho ou preto em área grande
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos no fuzil, nivelado à frente à altura do peito, coronha saindo atrás do quadril; tronco inclinado 4 graus
+- Locomoção visível (pernas, rodas, asas): duas pernas de osso sob a barra do casaco

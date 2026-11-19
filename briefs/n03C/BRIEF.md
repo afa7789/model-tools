@@ -7,7 +7,7 @@
 - Disco de time azul ou vermelho, mais largo que a unidade, embaixo dela: pés e acentos baixos não existem.
 
 ## Rig e papel
-- Família: `?`; ataque `?`; nota: -
+- Família: `wraith`; ataque `keyed_pulse`; nota: ghost of sorrow: own model, pale torn shroud, no hat, two hollow glowing eyes (summon)
 - Papel: nenhum (idle e walk atuais da família).
 
 ## Mudanças pedidas (revisão final)
@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): mortalha clara com capuz (sem chapéu) e barra rasgada em tiras; braços caídos à frente com mangas em farrapo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): mortalha creme-osso pálida (primário), dobras e tiras cinza-pedra quente (secundário), rosto oco carvão-ameixa (terciário); topo = capuz creme; acento = dois olhos âmbar brilhantes no rosto oco; cauda escurece até o cinza-ferro
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família wraith): os dois braços estendidos à frente e caídos, mangas rasgadas pendendo; sem arma
+- Locomoção visível (pernas, rodas, asas): flutua: a mortalha afina em tiras rasgadas e numa cauda, sem pernas

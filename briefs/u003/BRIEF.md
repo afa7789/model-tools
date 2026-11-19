@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): cajado bifurcado com arco verde entre os dentes, inclinado à frente e acima do capuz; 2a pista: dois isoladores cerâmicos creme com faísca verde no topo da mochila-tambor
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): manto marrom-ferrugem (primário), capuz um tom acima, ombreiras cáqui e mochila cinza-esverdeada; topo = isoladores creme; acento = arco verde vivo da forquilha e faísca entre os isoladores; osso creme (crânio, mãos, pés)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): caster: mão direita segura o cajado inclinado à frente (ponteira atrás do pé, forquilha à frente e acima da cabeça); mão esquerda livre pendendo; tronco reto
+- Locomoção visível (pernas, rodas, asas): duas pernas de osso sob a barra do manto

@@ -15,7 +15,7 @@
   Veredito: manter: preto chapado some na sombra do chão
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): a caixa torácica de ferro creme-aço: três costelas largas no peito e, nas costas, a espinha com costelas por cima da corcunda e dos ombros
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): corpo piche-avermelhado (vinho escuro, primário) / ferro creme-aço das costelas e da espinha (secundário, o topo claro) / piche mais escuro em pés e pingos (terciário); acento: fenda vermelha viva no alto da cabeça e brasa vermelha entre as costelas
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): os dois punhos grandes de piche pendem à frente dos joelhos; sem arma; ombros largos, cabeça afundada à frente do peito
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas com pés largos

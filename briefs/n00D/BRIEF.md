@@ -16,7 +16,7 @@ Não fazer (cortado na revisão):
 - Bandoleira de cartuchos 1,3x em latão claro na diagonal (ícone) (cortar: detalhe com menos de 2 px de jogo (~0,09 u) na câmera de partida)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): fuzil de ferrolho grosso nivelado à frente (coronha de madeira marrom, cano de aço claro), passando do corpo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): osso creme no corpo inteiro (primário), quepe marrom médio no topo (secundário), madeira do fuzil (terciário); faixa verde viva em volta do quepe (acento no alto); sem azul, vermelho ou preto em área grande
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos no fuzil, nivelado à frente à altura do peito, coronha atrás do quadril; tronco inclinado 4 graus
+- Locomoção visível (pernas, rodas, asas): duas pernas de osso

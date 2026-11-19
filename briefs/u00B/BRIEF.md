@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): marreta de duas mãos deitada no ombro direito: cabo grosso de madeira e cabeça larga de ferro escuro atravessada atrás da cabeça, apontando para trás e para cima
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): aço claro no chapéu de aba, nas ombreiras e no peitoral (primário, topo claro), osso creme nos braços e pernas (secundário), ferro escuro da marreta e madeira do cabo (terciário); faixa verde viva em volta do chapéu (acento no alto); sem azul, vermelho ou preto em área grande
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): a mão direita segura o cabo à frente do ombro direito, a marreta deita no ombro e aponta para trás e para cima; o braço esquerdo pende livre e balança ao andar; tronco reto
+- Locomoção visível (pernas, rodas, asas): duas pernas de osso
