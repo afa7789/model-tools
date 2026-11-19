@@ -13,7 +13,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # casaco cinza-campanha azulado (era marrom), capacete de aço claro, lanterna verde no topo da mochila; carvão no lugar do preto
     "coat": 0x72838C, "coat_dk": 0x55646D, "coat_lt": 0x93A2AA, "collar": 0x55646D, "strap": 0x8A7556, "bone": 0xE8E1C8, "bone_dk": 0xB5A885,
-    "helmet": 0xAAB0B8, "helmet_dk": 0x6E737B, "eye": 0x35E04A, "black": 0x2C2E33, "wood": 0x6A4A32,
+    "helmet": 0xC2C8CE, "boot": 0x3E3832, "helmet_dk": 0x6E737B, "eye": 0x35E04A, "black": 0x2C2E33, "wood": 0x6A4A32,
     "steel": 0x5A5E66, "steel_lt": 0xB4B9C0, "glow": 0x2FE06A, "pack": 0x4A4F45,
 }
 
@@ -69,8 +69,10 @@ def leg(s, side):
     H.frustum(f"shin.{side}", "bone_dk", (s * KNEE_X, KNEE + 0.06, 0), (s * KNEE_X, KNEE - 0.08, 0), (0.17, 0.17), (0.15, 0.15), sides=6)
     H.chain(f"shin.{side}", "bone", [(s * KNEE_X, KNEE - 0.04, 0), (s * 0.38, 0.34, 0), (s * FOOT_X, ANKLE, 0)],
             [(0.14, 0.14), (0.1, 0.1), (0.13, 0.13)])
-    H.frustum(f"foot.{side}", "bone", (s * FOOT_X, 0.03, -0.1), (s * FOOT_X, 0.2, -0.02), (0.18, 0.2), (0.14, 0.14), sides=6)
-    H.frustum(f"foot.{side}", "bone", (s * FOOT_X, 0.09, 0.0), (s * FOOT_X, 0.07, 0.42), (0.2, 0.1), (0.24, 0.07), sides=6)
+    # (revisor r2: pés creme eram o mais claro) botinas e polainas escuras
+    H.frustum(f"shin.{side}", "boot", (s * FOOT_X, ANKLE - 0.02, 0), (s * 0.39, 0.42, 0), (0.16, 0.16), (0.13, 0.13), sides=6)
+    H.frustum(f"foot.{side}", "boot", (s * FOOT_X, 0.03, -0.1), (s * FOOT_X, 0.2, -0.02), (0.18, 0.2), (0.14, 0.14), sides=6)
+    H.frustum(f"foot.{side}", "boot", (s * FOOT_X, 0.09, 0.0), (s * FOOT_X, 0.07, 0.42), (0.2, 0.1), (0.24, 0.07), sides=6)
 
 
 def arm(s, side, hand):
@@ -97,11 +99,12 @@ def rifle():
 
 def lantern():
     """Mochila nas costas com a lanterna verde no topo, no eixo do corpo: aparece dos dois lados e de cima."""
-    H.frustum("spine", "pack", (0, 1.5, -0.56), (0, 2.14, -0.54), (0.36, 0.2), (0.32, 0.18), sides=6)
+    # (revisor r2: a tampa preta subia acima da cabeça) mochila e lanterna mais baixas e menores: topo abaixo da aba do capacete
+    H.frustum("spine", "pack", (0, 1.4, -0.56), (0, 1.92, -0.54), (0.36, 0.2), (0.32, 0.18), sides=6)
     z = -0.54
-    H.frustum("spine", "black", (0, 2.12, z), (0, 2.2, z), (0.22, 0.2), (0.2, 0.18), sides=6)
-    H.frustum("spine", "glow", (0, 2.2, z), (0, 2.56, z), (0.2, 0.18), (0.2, 0.18), sides=6)
-    H.frustum("spine", "black", (0, 2.56, z), (0, 2.66, z), (0.22, 0.2), (0.08, 0.08), sides=6)
+    H.frustum("spine", "black", (0, 1.9, z), (0, 1.97, z), (0.2, 0.18), (0.18, 0.16), sides=6)
+    H.frustum("spine", "glow", (0, 1.97, z), (0, 2.26, z), (0.18, 0.16), (0.18, 0.16), sides=6)
+    H.frustum("spine", "black", (0, 2.26, z), (0, 2.33, z), (0.2, 0.18), (0.08, 0.08), sides=6)
 
 
 def make():

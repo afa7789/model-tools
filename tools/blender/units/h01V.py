@@ -50,11 +50,12 @@ def head():
 
 
 def torso():
-    H.frustum("spine", "coat", (0, WAIST - 0.05, 0), (0, SH_Y, 0), (0.34, 0.26), (0.42, 0.28), sides=8)
-    H.frustum("spine", "coat_lt", (0, SH_Y, 0), (0, 1.9, 0), (0.42, 0.28), (0.26, 0.2), sides=8)
-    skirt = H.frustum("pelvis", "coat", (0, HEM, 0), (0, SKIRT_TOP, 0), (0.4, 0.3), (0.33, 0.26), sides=8)
+    # (revisor r2: tronco em bloco, ombros quadrados) cintura fina, peito largo, ombros caídos até a gola; barra que abre
+    H.chain("spine", "coat", [(0, WAIST - 0.05, 0), (0, 1.56, 0), (0, SH_Y - 0.04, 0)], [(0.29, 0.23), (0.4, 0.28), (0.37, 0.26)], sides=8)
+    H.frustum("spine", "coat_lt", (0, SH_Y - 0.04, 0), (0, 1.92, 0), (0.37, 0.26), (0.2, 0.18), sides=8)
+    skirt = H.frustum("pelvis", "coat", (0, HEM, 0), (0, SKIRT_TOP, 0), (0.46, 0.34), (0.3, 0.24), sides=8)
     H.soft(skirt, hem)
-    H.frustum("pelvis", "coat_dk", (0, WAIST - 0.1, 0), (0, WAIST + 0.04, 0), (0.37, 0.28), (0.37, 0.28), sides=8)    # cinto
+    H.frustum("pelvis", "coat_dk", (0, WAIST - 0.1, 0), (0, WAIST + 0.04, 0), (0.32, 0.25), (0.31, 0.24), sides=8)    # cinto
 
 
 def leg(s, side):
@@ -74,7 +75,7 @@ def mir(p, s):
 
 def arm(s, side):
     el, wr, hd = (mir(p, s) for p in (ELBOW, WRIST, HAND))
-    H.frustum(f"arm.{side}", "coat", (s * SH_X, SH_Y + 0.05, 0), el, (0.18, 0.18), (0.16, 0.16), sides=6)
+    H.frustum(f"arm.{side}", "coat", (s * (SH_X - 0.04), SH_Y - 0.02, 0), el, (0.15, 0.16), (0.14, 0.14), sides=6)       # ombro mais baixo e fino: sem canto de 90 graus
     H.frustum(f"forearm.{side}", "coat", el, wr, (0.16, 0.16), (0.15, 0.15), sides=6)
     H.frustum(f"forearm.{side}", "coat_dk", (wr[0], wr[1], wr[2] - 0.08), wr, (0.18, 0.18), (0.18, 0.18), sides=6)    # punho dobrado
     H.frustum(f"forearm.{side}", "skin", wr, hd, (0.14, 0.14), (0.12, 0.12), sides=6)
@@ -90,15 +91,18 @@ def dagger():
 
 
 def wings():
-    """Asas pequenas FECHADAS nas costas (spine): duas folhas que pendem dos ombros como uma capa que afina até a barra,
-    coladas às costas e abaixo da cabeça (abertas liam como duas placas com pontas acima da cabeça); dedo lilás no topo."""
+    """Asas de morcego meio abertas atrás dos ombros (spine), abaixo do topo da cabeça: quatro dedos escuros em leque a
+    partir do ombro e três membranas lilás mais claras entre eles, com a borda de baixo recortada em arcos."""
+    fingers = [(0.5, 2.3), (0.86, 2.02), (0.82, 1.5), (0.44, 1.12)]
     for s in (1, -1):
         def pt(x, y):
-            return (s * x, y, -0.27 - x * 0.12)
-        outline = [(0.0, 1.92), (0.4, 1.98), (0.52, 1.7), (0.48, 1.15), (0.28, 0.72), (0.0, 0.9)]
-        H.panel("spine", "wing", [pt(x, y) for x, y in outline], thickness=0.14)
-        for (x0, y0), (x1, y1), r in (((0.04, 1.92), (0.4, 1.98), 0.07), ((0.4, 1.98), (0.52, 1.7), 0.06), ((0.52, 1.7), (0.48, 1.15), 0.05)):
-            H.frustum("spine", "wing_dk", pt(x0, y0), pt(x1, y1), (r, r), (r, r), sides=4)
+            return (s * x, y, -0.25 - (x - 0.1) * 0.5)
+        root = (0.1, 1.86)
+        for (x0, y0), (x1, y1) in zip(fingers, fingers[1:]):
+            notch = ((x0 + x1) / 2 * 0.8 + root[0] * 0.2, (y0 + y1) / 2 * 0.8 + root[1] * 0.2)       # recorte entre dois dedos
+            H.panel("spine", "wing_dk", [pt(*root), pt(x0, y0), pt(*notch), pt(x1, y1)], thickness=0.08)
+        for x, y in fingers:
+            H.frustum("spine", "wing", pt(*root), pt(x, y), (0.07, 0.07), (0.04, 0.04), sides=4)
 
 
 def make():

@@ -14,8 +14,8 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # capa e quepe em ferrugem (eram marrons), ombreiras de aço claro, faixa verde no quepe; carvão no lugar do preto
     "bone": 0xE8E2CC, "bone_dk": 0xB5A885, "plate": 0x7C7F88, "plate_dk": 0x5A5D66, "plate_lt": 0xAEB3BB, "cape": 0xB86A2C, "cape_dk": 0x8A4C20,
-    "boot": 0x4A3A34, "cap": 0xB8642A, "cap_band": 0x35E04A, "eye": 0x35E04A, "black": 0x2A2B30, "blade": 0xD2D6DC, "blade_dk": 0x8A8E96,
-    "glow": 0x2FE06A, "visor": 0x5C3A26, "badge": 0xE2DCC6, "cap_lt": 0xD08440,
+    "boot": 0x4A3A34, "cap": 0x4E5646, "cap_band": 0x35E04A, "eye": 0x35E04A, "black": 0x2A2B30, "blade": 0xD2D6DC, "blade_dk": 0x8A8E96,
+    "glow": 0x2FE06A, "visor": 0x2E2A28, "badge": 0xE2DCC6, "cap_lt": 0x6E7662,
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X, FOOT_X = 1.25, 0.76, 0.2, 0.28, 0.4, 0.5
@@ -39,11 +39,11 @@ def hem(p):
 
 
 def head():
-    H.frustum("head", "bone", (0, 2.2, 0.03), (0, 2.52, 0.03), (0.21, 0.23), (0.23, 0.24), sides=8)        # skull
+    H.chain("head", "bone", [(0, 2.14, 0.08), (0, 2.3, 0.07), (0, 2.52, 0.05)], [(0.2, 0.22), (0.28, 0.3), (0.27, 0.28)], sides=8)   # skull: maior e clara (revisor r2)
     H.frustum("head", "bone_dk", (0, 2.08, 0.1), (0, 2.24, 0.08), (0.1, 0.1), (0.16, 0.15), sides=6)       # jaw
     H.frustum("head", "bone", (0, 1.98, -0.02), (0, 2.14, -0.02), (0.08, 0.08), (0.11, 0.11), sides=6)     # neck
     for s in (-1, 1):
-        H.box("head", "eye", (s * 0.1, 2.38, 0.27), (0.1, 0.1, 0.04))
+        H.box("head", "eye", (s * 0.12, 2.36, 0.38), (0.09, 0.09, 0.04))
     # quepe de oficial: faixa verde justa, copa que abre para um tampo largo e claro, erguido à frente (o cone lia como capuz),
     # aba curta de couro escuro caindo à frente
     # (revisor r1: de cima o tampo claro lia como cabeça nua) faixa verde MAIS LARGA que a copa: anel verde visto de cima;
@@ -51,10 +51,11 @@ def head():
     H.frustum("head", "cap_band", (0, 2.46, 0), (0, 2.62, 0), (0.47, 0.48), (0.45, 0.46), sides=8)
     H.frustum("head", "cap", (0, 2.6, 0), (0, 2.84, 0.06), (0.4, 0.4), (0.36, 0.36), sides=8)
     H.frustum("head", "cap_lt", (0, 2.84, 0.06), (0, 2.93, 0.03), (0.36, 0.36), (0.22, 0.22), sides=8)
-    H.frustum("head", "visor", (0, 2.52, 0.34), (0, 2.4, 0.92), (0.42, 0.07), (0.3, 0.05), sides=4)
+    H.frustum("head", "visor", (0, 2.54, 0.34), (0, 2.48, 0.72), (0.42, 0.07), (0.32, 0.05), sides=4)        # aba mais curta e alta: a caveira aparece por baixo
     H.box("head", "badge", (0, 2.74, 0.4), (0.16, 0.16, 0.05))
     for s in (-1, 1):                                                                                     # órbitas escuras da caveira
-        H.box("head", "black", (s * 0.1, 2.38, 0.25), (0.15, 0.15, 0.04))
+        H.box("head", "black", (s * 0.12, 2.36, 0.35), (0.17, 0.17, 0.04))
+    H.box("head", "black", (0, 2.22, 0.33), (0.07, 0.09, 0.04))
 
 
 def torso():
@@ -77,8 +78,7 @@ def leg(s, side):
     k = s * KNEE_X
     H.frustum(f"thigh.{side}", "bone", (k, KNEE + 0.02, 0), (s * LEG_X, HIP, 0), (0.12, 0.12), (0.12, 0.12), sides=6)
     H.frustum(f"thigh.{side}", "bone_dk", (k, KNEE - 0.04, 0.02), (k, KNEE + 0.12, 0.02), (0.17, 0.17), (0.14, 0.14), sides=6)  # knee
-    H.frustum(f"shin.{side}", "plate", (s * 0.44, ANKLE + 0.06, 0), (k, KNEE + 0.04, 0.02), (0.17, 0.19), (0.25, 0.25), sides=6)  # greave
-    H.frustum(f"shin.{side}", "plate_dk", (k, KNEE - 0.2, 0.2), (k, KNEE + 0.1, 0.22), (0.17, 0.05), (0.2, 0.05), sides=4)
+    H.frustum(f"shin.{side}", "bone", (s * 0.44, ANKLE + 0.06, 0), (k, KNEE + 0.04, 0.02), (0.1, 0.1), (0.14, 0.14), sides=6)     # canela de osso à mostra (era greva)
     f = s * FOOT_X
     H.frustum(f"foot.{side}", "boot", (f, 0.03, -0.12), (f, ANKLE + 0.12, -0.04), (0.24, 0.24), (0.2, 0.2), sides=6)
     H.frustum(f"foot.{side}", "boot", (f, 0.1, 0.0), (f, 0.09, 0.48), (0.25, 0.14), (0.22, 0.09), sides=6)
@@ -93,7 +93,6 @@ def arm(s, side, hand, bracer, elbow):
     mid = tuple((elbow[i] + hand[i]) / 2 for i in range(3))
     H.chain(f"forearm.{side}", "bone", [elbow, mid, tuple(elbow[i] + (hand[i] - elbow[i]) * 0.9 for i in range(3))],
             [(0.11, 0.11), (0.1, 0.1), (0.1, 0.1)])
-    H.frustum(f"forearm.{side}", "plate_dk", elbow, mid, bracer, (bracer[0] - 0.02, bracer[1] - 0.02), sides=6)
     if side == "R":        # punho fechado no cabo da espada, polegar ao longo dele
         P.fist("forearm.R", "bone", hand, AIM, 0.16, knuckles=(-0.3, 0.2, 1))
     else:                  # mão livre aberta: palma, dedos e polegar à frente
@@ -114,9 +113,9 @@ def sword():
 def lantern():
     """Lanterna verde presa ao cinto, no quadril esquerdo à frente: não balança com o braço livre."""
     x, y, z = 0.46, 1.2, 0.3
-    H.box("pelvis", "glow", (x, y, z), (0.34, 0.42, 0.32))
-    H.box("pelvis", "black", (x, y + 0.24, z), (0.38, 0.06, 0.36))
-    H.box("pelvis", "black", (x, y - 0.24, z), (0.38, 0.06, 0.36))
+    H.box("pelvis", "glow", (x, y, z), (0.18, 0.22, 0.18))        # pequena: o bloco verde grande lia como peça solta
+    H.box("pelvis", "black", (x, y + 0.13, z), (0.22, 0.05, 0.22))
+    H.box("pelvis", "black", (x, y - 0.13, z), (0.22, 0.05, 0.22))
 
 
 def make():
