@@ -20,7 +20,7 @@
 | `n022` ~ `n023` | iguais, um tom de diferença | `n023` capuz, lenço e arco dourados |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): capuz com bico e murça (gola do capuz sobre os ombros) em teal claro com barra lima, no topo e no centro; o arco longo de madeira clara deitado é a arma
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ardósia esverdeada (ombros, casaco) / teal claro (capuz e murça, topo) / madeira clara e creme (arco, orelhas, penas da aljava, polainas); acento lima saturado na faixa do capuz e na barra da murça; pés escuros; sem preto chapado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): braços pendurados; arco deitado (horizontal, de frente para trás) atravessado no punho direito, ao lado da coxa; aljava alta nas costas; tronco ereto; idle e walk da família
+- Locomoção visível (pernas, rodas, asas): duas pernas (coxa teal, canela e bota escuras) abaixo do casaco

@@ -2,6 +2,7 @@
 
     blender -b --factory-startup -P tools/blender/units/h00W.py -- <out.glb>
 """
+import itertools
 import math
 import pathlib
 import sys
@@ -13,12 +14,16 @@ PALETTE = {     # cores lidas da prancha
     "coat": 0xE4EFE6, "coat_dk": 0xC3D3C9, "glass": 0x49B2D6, "glass_lt": 0x7FCDE0, "face": 0x2F7C86,
     "gold": 0x9A7A30, "gold_lt": 0xC49E42, "strap": 0x1F3A40, "trouser": 0x1E4A4C, "boot": 0x173F42,
     "trim": 0x3AA8D6, "flask": 0x3A3F48, "orange": 0xE8832A, "sole": 0x10282A,
+    "lining": 0xF29A26, "orb": 0x35D0F0, "orb_lt": 0xB8F6FF, "skin": 0xE8C8A0,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 1.05, 0.58, 0.16, 0.18
 WAIST, NECK, TOP = 1.4, 2.1, 2.78
 SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.3, 2.0, 0.36, 1.5, 1.0
-ORB = (0.24, 1.56, 0.5)
+ORB = (0.25, 1.36, 0.66)
+# pose do papel (caster): cajado de latão inclinado à frente na mão direita, orbe ciano acima do ombro, puxado ao centro
+BUTT, TIP = (-0.54, 0.3, -0.3), (-0.22, 2.3, 0.95)
+EL_R, WR_R = (-0.52, 1.58, 0.06), (-0.37, 1.42, 0.4)
 ZB = 0.08       # o corpo da prancha fica adiantado em relação ao esqueleto: desloca todas as peças e juntas
 
 
@@ -78,31 +83,54 @@ def leg(s, side):
     H.frustum(f"foot.{side}", "sole", (kx, 0.02, -0.18), (kx, 0.02, 0.44), (0.19, 0.02), (0.16, 0.02), sides=4)
 
 
-def ring(bone, centre, axis, radius):
-    """Anel do astrolábio: 8 segmentos num plano; axis = 0 (yz), 1 (xz) ou 2 (xy)."""
-    pts = []
-    for i in range(9):
-        a = 2 * math.pi * i / 8
-        c, s = radius * math.cos(a), radius * math.sin(a)
-        d = [(0, c, s), (c, 0, s), (c, s, 0)][axis]
-        pts.append(tuple(centre[k] + d[k] for k in range(3)))
-    H.chain(bone, "gold_lt", pts, [(0.03, 0.03)] * 9, sides=4)
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
-def astrolabe():
-    for axis in (0, 1, 2):
-        ring("forearm.L", ORB, axis, 0.21)
-    H.frustum("forearm.L", "gold", (ORB[0], ORB[1] - 0.07, ORB[2]), (ORB[0], ORB[1] + 0.07, ORB[2]), (0.07, 0.07), (0.07, 0.07), sides=6)
+def fan_collar():
+    """Gola alta aberta em leque atrás da cúpula (peça de topo da lendária): meia-taça que abre para cima e para os
+    lados, casaco branco por fora, forro laranja-dourado por dentro (o forro é o que as duas câmeras de perfil veem)."""
+    cz, steps = ZB - 0.04, [math.radians(a) for a in (-115, -69, -23, 23, 69, 115)]
+
+    def rim(radius, y, a):       # ângulo medido a partir das costas (-z)
+        return (radius * math.sin(a), y, cz - radius * math.cos(a))
+
+    for a0, a1 in itertools.pairwise(steps):
+        H.panel("spine", "coat", [rim(0.34, 2.0, a0), rim(0.34, 2.0, a1), rim(0.7, 2.68, a1), rim(0.7, 2.68, a0)], 0.07)
+        H.panel("spine", "lining", [rim(0.29, 2.04, a0), rim(0.29, 2.04, a1), rim(0.66, 2.72, a1), rim(0.66, 2.72, a0)], 0.07)
 
 
-def arm(s, side):
+def gadget():
+    """Astrolábio da mão esquerda, fundido numa esfera de latão (os anéis finos sumiam na partida)."""
+    x, y, z = ORB
+    H.chain("forearm.L", "gold_lt", [(x, y - 0.17, z), (x, y - 0.06, z), (x, y + 0.06, z), (x, y + 0.17, z)],
+            [(0.08, 0.08), (0.18, 0.18), (0.18, 0.18), (0.08, 0.08)], sides=6)
+    H.frustum("forearm.L", "gold", (x, y - 0.03, z), (x, y + 0.03, z), (0.21, 0.21), (0.21, 0.21), sides=6)
+
+
+def arm_l():
     # manga larga que desce do ombro, punho do casaco, mão clara
-    H.frustum(f"arm.{side}", "coat", (s * SH_X, SH_Y + 0.05, 0), (s * EL_X, EL_Y - 0.02, 0), (0.15, 0.16), (0.14, 0.15), sides=6)
-    wrist = (s * 0.26, EL_Y - 0.08, 0.46)
-    H.frustum(f"forearm.{side}", "coat", (s * EL_X, EL_Y + 0.03, 0), wrist, (0.15, 0.16), (0.14, 0.14), sides=6)
-    cuff_a = (s * 0.3, EL_Y - 0.07, 0.34)
-    H.frustum(f"forearm.{side}", "coat_dk", cuff_a, (s * 0.26, EL_Y - 0.09, 0.46), (0.15, 0.15), (0.16, 0.16), sides=6)
-    H.frustum(f"forearm.{side}", "coat", (s * 0.26, EL_Y - 0.09, 0.44), (s * 0.25, EL_Y - 0.12, 0.62), (0.15, 0.1), (0.13, 0.09), sides=6)
+    H.frustum("arm.L", "coat", (SH_X, SH_Y + 0.05, 0), (EL_X, EL_Y - 0.02, 0), (0.15, 0.16), (0.14, 0.15), sides=6)
+    H.frustum("forearm.L", "coat", (EL_X, EL_Y + 0.03, 0), (0.26, EL_Y - 0.08, 0.46), (0.15, 0.16), (0.14, 0.14), sides=6)
+    H.frustum("forearm.L", "coat_dk", (0.3, EL_Y - 0.07, 0.34), (0.26, EL_Y - 0.09, 0.46), (0.15, 0.15), (0.16, 0.16), sides=6)
+    H.frustum("forearm.L", "coat", (0.26, EL_Y - 0.09, 0.44), (0.25, EL_Y - 0.12, 0.62), (0.15, 0.1), (0.13, 0.09), sides=6)
+
+
+def arm_r():
+    H.frustum("arm.R", "coat", (-SH_X, SH_Y + 0.05, 0), EL_R, (0.15, 0.16), (0.15, 0.15), sides=6)
+    H.frustum("forearm.R", "coat", (EL_R[0], EL_R[1] + 0.03, EL_R[2]), lerp(EL_R, WR_R, 0.75), (0.15, 0.15), (0.14, 0.14), sides=6)
+    H.frustum("forearm.R", "coat_dk", lerp(EL_R, WR_R, 0.7), lerp(EL_R, WR_R, 0.88), (0.16, 0.16), (0.16, 0.16), sides=6)
+    H.frustum("forearm.R", "skin", lerp(EL_R, WR_R, 0.85), lerp(EL_R, WR_R, 1.25), (0.13, 0.13), (0.12, 0.12), sides=6)   # mão no cajado
+
+
+def staff():
+    f = "forearm.R"
+    H.frustum(f, "gold", BUTT, lerp(BUTT, TIP, 0.84), (0.085, 0.085), (0.085, 0.085), sides=6)
+    H.frustum(f, "strap", lerp(BUTT, TIP, -0.03), lerp(BUTT, TIP, 0.05), (0.1, 0.1), (0.1, 0.1), sides=6)       # ponteira
+    H.frustum(f, "gold_lt", lerp(BUTT, TIP, 0.8), lerp(BUTT, TIP, 0.87), (0.14, 0.14), (0.22, 0.22), sides=6)   # taça do orbe
+    H.chain(f, "orb", [lerp(BUTT, TIP, 0.86), lerp(BUTT, TIP, 0.94), lerp(BUTT, TIP, 1.04)],
+            [(0.19, 0.19), (0.25, 0.25), (0.22, 0.22)], sides=6)                                                    # orbe ciano
+    H.frustum(f, "orb_lt", lerp(BUTT, TIP, 1.04), lerp(BUTT, TIP, 1.11), (0.22, 0.22), (0.08, 0.08), sides=6)
 
 
 def make():
@@ -111,17 +139,21 @@ def make():
     coat_skirt()
     leg(1, "L")
     leg(-1, "R")
-    arm(1, "L")
-    arm(-1, "R")
-    astrolabe()
+    arm_l()
+    arm_r()
+    gadget()
+    staff()
+    fan_collar()
 
 
 def joints():
     out = {"pelvis": ((0, HIP, ZB), (0, WAIST, ZB)), "spine": ((0, WAIST, ZB), (0, NECK, ZB)),
            "head": ((0, NECK, ZB), (0, TOP, ZB))}
+    out["arm.L"] = ((SH_X, SH_Y, ZB), (SH_X, EL_Y, ZB))
+    out["forearm.L"] = ((EL_X, EL_Y, ZB), (EL_X, WR_Y, ZB))
+    out["arm.R"] = ((-SH_X, SH_Y, ZB), (EL_R[0], EL_R[1], EL_R[2] + ZB))
+    out["forearm.R"] = ((EL_R[0], EL_R[1], EL_R[2] + ZB), (WR_R[0], WR_R[1], WR_R[2] + ZB))
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, ZB), (s * SH_X, EL_Y, ZB))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, ZB), (s * EL_X, WR_Y, ZB))
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, ZB), (s * LEG_X, KNEE, ZB))
         out[f"shin.{side}"] = ((s * 0.18, KNEE, ZB), (s * 0.18, ANKLE, ZB))
         out[f"foot.{side}"] = ((s * 0.18, ANKLE, ZB), (s * 0.18, 0.06, 0.5 + ZB))

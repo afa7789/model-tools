@@ -14,10 +14,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "teal": 0x3E9AA0, "teal_dk": 0x2F7C83, "skirt": 0x1F2E2E, "pants": 0x5A6B66, "boot": 0x536663,
-    "sash": 0xB5BDB5, "wrap": 0xDDE3D8, "bow": 0x7C8A84, "bow_dk": 0x5D6A65, "gold": 0xC49A3A,
-    "skin": 0xB79088, "mask": 0xD9E0D2, "hood": 0x243434, "lens": 0x35B5C8, "black": 0x111818,
-    "quiver": 0x1B2B2C, "arrow": 0xC9A04A, "bottle": 0xDDE5D6, "cork": 0x8A6040, "tablet": 0xD0DBCB,
+    # cor de topo: capuz, lenco e arco DOURADOS (o separador do n022, que e teal claro sobre marinho); sem preto chapado
+    "teal": 0x358F92, "scarf": 0xE0AE2C, "skirt": 0x2B4245, "pants": 0x5A6B66, "boot": 0x47575A,
+    "sash": 0xB5BDB5, "wrap": 0xDDE3D8, "bow": 0xE8B830, "bow_dk": 0x8A5A22, "gold": 0xC49A3A,
+    "skin": 0xB79088, "mask": 0xE6E8DA, "hood": 0xF0C23A, "neck": 0x2E4447, "lens": 0x35E0F0, "black": 0x2A3D40,
+    "quiver": 0x33484A, "arrow": 0xC9A04A, "bottle": 0xDDE5D6, "cork": 0x8A6040, "tablet": 0xD0DBCB,
     "frame": 0x707B78, "string": 0xE6E8E2,
 }
 
@@ -41,8 +42,9 @@ def head():
 def torso():
     H.frustum("spine", "teal", (0, 1.5, 0), (0, 2.0, 0), (0.31, 0.23), (0.43, 0.26), sides=8)
     H.frustum("spine", "teal", (0, 2.0, 0), (0, 2.18, 0), (0.43, 0.26), (0.27, 0.21), sides=8)
-    H.frustum("spine", "teal_dk", (0, 2.08, -0.02), (0, 2.4, -0.02), (0.31, 0.25), (0.34, 0.27), sides=6)     # gola alta
-    H.frustum("spine", "hood", (0, 2.08, 0.02), (0, 2.34, 0.02), (0.2, 0.2), (0.17, 0.17), sides=6)          # pescoco
+    H.frustum("spine", "scarf", (0, 2.06, -0.02), (0, 2.4, -0.02), (0.38, 0.29), (0.33, 0.27), sides=6)      # lenco dourado
+    H.frustum("spine", "scarf", (0, 2.3, -0.26), (0, 1.75, -0.4), (0.16, 0.07), (0.1, 0.05), sides=4)         # ponta do lenco
+    H.frustum("spine", "neck", (0, 2.08, 0.02), (0, 2.34, 0.02), (0.2, 0.2), (0.17, 0.17), sides=6)          # pescoco
     H.box("spine", "black", (0, 1.9, 0.255), (0.16, 0.4, 0.04))                  # peito escuro no V da jaqueta
     H.frustum("pelvis", "sash", (0, 1.42, 0), (0, 1.64, 0), (0.35, 0.27), (0.34, 0.26), sides=8)         # faixa
     H.frustum("pelvis", "pants", (0, 1.0, 0), (0, 1.3, 0), (0.4, 0.3), (0.37, 0.28), sides=8)
@@ -96,14 +98,15 @@ def bow():
     """Arco de 2,5 m deitado ao longo de z, atravessado no punho: as pontas mais altas que o cabo, a corda por cima
     (vira para o arqueiro quando o braco aponta para o alvo); a luneta por fora, junto do cabo."""
     x, y = GRIP_X, GRIP_Y
-    pts = [(x, y + 0.24, 1.3), (x, y + 0.1, 0.85), (x, y + 0.02, 0.4), (x, y, GRIP_Z + 0.14), (x, y, GRIP_Z - 0.14),
-           (x, y + 0.02, -0.3), (x, y + 0.1, -0.75), (x, y + 0.24, -1.2)]
-    rad = [(0.035, 0.025), (0.05, 0.04), (0.07, 0.065), (0.075, 0.07), (0.075, 0.07), (0.07, 0.065), (0.05, 0.04), (0.035, 0.025)]
+    pts = [(x, y + 0.12, 1.3), (x, y + 0.24, 1.12), (x, y + 0.1, 0.8), (x, y + 0.02, 0.4), (x, y, GRIP_Z + 0.14),
+           (x, y, GRIP_Z - 0.14), (x, y + 0.02, -0.3), (x, y + 0.1, -0.7), (x, y + 0.24, -1.02), (x, y + 0.12, -1.2)]
+    rad = [(0.07, 0.06), (0.09, 0.08), (0.11, 0.1), (0.13, 0.12), (0.13, 0.12),
+           (0.13, 0.12), (0.13, 0.12), (0.11, 0.1), (0.09, 0.08), (0.07, 0.06)]       # 2x mais grosso, pontas recurvadas
     H.chain("forearm.L", "bow", pts, rad, sides=4)
-    H.frustum("forearm.L", "bow_dk", (x, y, GRIP_Z + 0.16), (x, y, GRIP_Z - 0.16), (0.075, 0.065), (0.075, 0.065), sides=6)     # cabo
-    H.frustum("forearm.L", "string", (x, y + 0.24, 1.28), (x, y + 0.24, -1.18), (0.012, 0.012), (0.012, 0.012), sides=4)
+    H.frustum("forearm.L", "bow_dk", (x, y, GRIP_Z + 0.16), (x, y, GRIP_Z - 0.16), (0.135, 0.125), (0.135, 0.125), sides=6)     # cabo
+    H.frustum("forearm.L", "string", (x, y + 0.26, 1.12), (x, y + 0.26, -1.02), (0.02, 0.02), (0.02, 0.02), sides=4)
     # luneta de tres tubos presa ao arco, por fora
-    sx, z0 = x + 0.14, GRIP_Z - 0.38
+    sx, z0 = x + 0.2, GRIP_Z - 0.38
     H.chain("forearm.L", "gold", [(sx, y, z0), (sx, y, z0 + 0.3), (sx, y, z0 + 0.6), (sx, y, z0 + 0.88)],
             [(0.07, 0.07), (0.05, 0.05), (0.07, 0.07), (0.05, 0.05)], sides=6)
     for z in (z0 + 0.28, z0 + 0.62):

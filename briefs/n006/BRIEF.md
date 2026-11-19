@@ -21,7 +21,7 @@ Não fazer (cortado na revisão):
 | `n006` ~ `n00Y` | iguais (teal, elmo dourado) | `n006` katana horizontal; `n00Y` aba larga com coroa, espada azul no ombro |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): katana 1,4x de lâmina clara, larga, empunhada na horizontal à frente nas duas mãos (guarda redonda dourada); elmo-cúpula dourado
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): jade (casaco) / dourado (elmo, saia, grevas) / creme-esverdeado (colete e ombros em cunha); topo claro = elmo dourado e ombros creme; acento = braçadeiras ciano nos dois braços e olho de vidro ciano no centro do elmo; lâmina quase branca com dorso cinza; bainha vinho; botas e rosto em petróleo-carvão (sai o preto)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): fwd: as duas mãos no cabo à altura da cintura, a katana sai do quadril esquerdo para a frente e passa do corpo; a bainha no quadril esquerdo aponta para trás e equilibra a caixa; o livro saiu da mão e foi para o cinto; tronco ereto
+- Locomoção visível (pernas, rodas, asas): pernas (grevas douradas, botas escuras)

@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | gola alta em leque (meia-taça atrás e em volta da cúpula, mais larga que os ombros, forro laranja-dourado) como peça de topo e acento da lendária, sem mudar a altura; cajado de latão inclinado à frente na mão direita com orbe ciano (haste raio 0,085); anéis finos do astrolábio fundidos numa esfera de latão na mão esquerda; `off disc` 0,08; `attack_gate` cast_shoot PASS; 1316 tris; mesh_lint degenerate/flipped/boundary 0 | PASS (R1 a R8; ressalvas: casaco quase branco puro, branco de fora da gola pouco visível) |

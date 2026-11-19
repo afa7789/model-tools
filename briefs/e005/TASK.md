@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | mudança mínima (brief: sem mudança, lê muito bem): só o escape passa de preto chapado (0x1E1C1C) para carvão (0x3B3A3D); `off disc` 0,06; `attack_gate` keyed_recoil PASS; 1512 tris; mesh_lint degenerate/flipped/boundary 0 | PASS (R4 falha: rodas douradas claras, base não escura; não corrigido: as rodas douradas são a locomoção legível e o brief corta mudanças) |

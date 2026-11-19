@@ -20,7 +20,7 @@
 | `n006` ~ `n00Y` | iguais (teal, elmo dourado) | `n006` katana horizontal; `n00Y` aba larga com coroa, espada azul no ombro |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): elmo-chaleira de aba 1,8x larga e clara (disco creme em planta) com coroa de 5 pontas douradas grossas no topo; espada 1,4x de lâmina ciano viva no ombro direito, apontando para trás
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ameixa (casaco; par com o jade do n006) / creme (aba e copa do elmo) / latão (peitoral, bordas das ombreiras); topo claro = aba creme; acento = coroa dourada e lâmina ciano (fio mais claro em cima); luvas claras; botas e motor do punho em carvão (sai o preto)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): shoulder: a direita segura o punho-motor à frente do peito, a lâmina deita na ombreira direita e aponta para trás e para cima (30 graus); a esquerda pende e balança no walk; tronco ereto
+- Locomoção visível (pernas, rodas, asas): pernas (botas altas carvão, joelheiras de latão)

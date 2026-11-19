@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | vestido de vermelho-vinho vivo para vinho-ameixa escuro (0x5A1A36); cabelo louro-claro longo e largo do topo da cabeça ao quadril; cajado inclinado à frente na mão esquerda (haste raio 0,085, bobinas de cobre e cristal ciano 2x, ponta clara); braço direito baixado; barra dourada mais alta; `off disc` 0,09; `attack_gate` cast_shoot PASS; 888 tris; mesh_lint degenerate/flipped/boundary 0 | PASS (R1 a R8) |
+| 2 | cabelo da cabeça recuado (meia-profundidade 0,19 -> 0,15): o louro cobria queixo e boca e lia como barba de frente; `off disc` 0,09; `attack_gate` cast_shoot PASS; 888 tris; mesh_lint degenerate/flipped/boundary 0 | PASS (R1 a R8; observação: a mão livre abre no idle da família, o descanso do modelo tem o braço baixo) |

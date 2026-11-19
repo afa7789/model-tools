@@ -16,7 +16,7 @@ Não fazer (cortado na revisão):
 - Virote carregado 1,3x com ponta clara passando da proa (sem mudança: lê muito bem)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): besta gigante no topo do casco: dois braços de arco dourados abertos para os lados com pontas em crescente, e um virote central de ponta clara larga passando da proa, penas azuis atrás
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): casco castanho (primário), frisos, arco e rodas dourados (secundário, o mais claro no topo), ponta do virote branco-gelo; acento saturado = penas azuis do virote, pequenas e no alto; escape em carvão
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): máquina sem mãos; a besta e o virote apontam para a frente, nivelados
+- Locomoção visível (pernas, rodas, asas): quatro rodas douradas com cubo claro pontudo, fora do casco

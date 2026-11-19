@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): cabelo longo e liso louro-claro, do topo da cabeça até o quadril pelas costas (a maior superfície clara vista de cima), mais o cajado inclinado à frente com cristal ciano grande entre bobinas de cobre
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): vestido vinho-ameixa escuro (primário), cabelo louro-claro (secundário, topo claro), barra e cinto dourados e bobinas de cobre (terciário); acento saturado = cristal ciano do cajado, no alto e à frente
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão esquerda segura o cajado inclinado à frente (ponta de baixo atrás, cristal à frente e acima do ombro); mão direita baixa ao lado da saia; tronco ereto
+- Locomoção visível (pernas, rodas, asas): duas pernas sob a barra da saia, que acompanha o passo

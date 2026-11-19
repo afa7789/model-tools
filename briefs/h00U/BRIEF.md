@@ -18,7 +18,7 @@ Não fazer (cortado na revisão):
 - Uma lente redonda clara grande num só olho da máscara (ícone): assimetria no rosto (cortar: detalhe com menos de 2 px de jogo (~0,09 u) na câmera de partida)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): glaive da skill: estrela de 4 pontas em cruz 1,5x, lâminas ciano-claras e cubo dourado, deitada (face para cima) no eixo do corpo, à frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): azul-petróleo (casaco; ombros e braços um tom acima) / latão (máscara-elmo, braçais, botas) / turquesa (cinta e faixas); topo claro = elmo de latão e ombros; acento = estrela ciano-clara e elmo de latão; faixa lima no peito; sem preto (sai a haste preta)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): fwd: os dois braços dobrados à frente, as duas mãos na ponta de trás da estrela, uma ponta à frente e duas abertas para os lados; faixas da cinta voam para trás e equilibram a caixa; tronco ereto
+- Locomoção visível (pernas, rodas, asas): pernas (botas de latão escuro, coxas petróleo)
