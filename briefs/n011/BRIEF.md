@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): lança com ponta de gelo ciano larga, nivelada à frente do corpo, com a ponta no centro
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): parka ocre-mostarda (primário); capuz pontudo ocre claro e gola e punhos de pelo creme (topo claro); calça castanha, botas e mochila castanho-escuras; acentos: ponta de gelo ciano vivo, óculos e boia âmbar-laranja
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos na lança (esquerda atrás junto ao quadril, direita à frente); a lança aponta para a frente e um pouco para cima, com o cabo passando para trás do corpo; tronco quase reto
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas de botas escuras sob a saia da parka

@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | casaco vinho-ameixa, ombreiras douradas nos dois ombros; lança de cristal de cabo dourado nivelada à frente nas duas mãos (papel fwd; saem lanterna e manivela); aljava alta no lugar da mochila e do tanque, três lanças de cristal ciano 1,5x em leque acima da cabeça (peça de topo, mesma altura de antes); presas e óculos como estavam; off disc 0,09; gate throw PASS; mesh_lint 0/0/0; tris 1044 | PASS (R1 a R8) |

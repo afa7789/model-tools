@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): juba creme grande e desgrenhada em volta da cabeça e sobre os ombros (maior peça vista de cima), com duas presas de marfim longas à frente e o martelo de guerra na mão direita
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pelo cinza-gelo quente no corpo de bode (primário, não é branco puro) / juba creme (secundário, o mais claro, no topo) / braços e cabeça em cinza-ardósia (terciário); bigorna e martelo em aço carvão; cascos e canelas carvão; acento: olhos e fivela laranja vivos na cabeça e no peito; nada de azul vivo, sem preto chapado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita segura o martelo-bigorna erguido ao ombro, cabo subindo para trás e cabeça grande de aço atrás do ombro direito (parado e andando); braço esquerdo solto com o punho pendendo; tronco de pé sobre o corpo de quatro patas, ombros largos, cabeça baixa à frente com as presas para baixo
+- Locomoção visível (pernas, rodas, asas): quatro patas de bode com canelas escuras e cascos, rabo curto atrás

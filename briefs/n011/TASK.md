@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | parka de oliva para ocre-mostarda, capuz ocre claro com aro e gola de pelo creme (sem branco puro), calça castanha; lança grossa nivelada à frente nas duas mãos (papel fwd), ponta de gelo ciano larga; saem lanterna e ganchos finos; off disc 0,15; tris 908 | sem revisor (lança curta, lia como megafone) |
+| 2 | lança mais longa (cabo atrás do quadril, ponta 0,26), parka um tom abaixo do capuz; off disc 0,18; gate throw PASS; mesh_lint 0/0/0; tris 908 | PASS (R1 a R8) |

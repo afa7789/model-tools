@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | cor: pelo de branco para creme (gola, punhos, barra), barba gelo-acinzentada, cabeça da picareta em aço mais claro, cabo marrom; capuz escuro inteiro com aro de pelo creme em ferradura em volta do rosto; cabo da picareta de 0,05 para 0,11 de raio e cabeça 1,4x; off disc 0,06; tris 1128 | não enviado (aro fino na linha 3, topo escuro) |
+| 2 | aro mais grosso (0,20) e deitado para trás no alto (de cima lê como arco creme); óculos e pose sem mudança; off disc 0,06; gate tool_pickaxe PASS, tool_chop PASS; mesh_lint 0/0/0; tris 1128 | PASS 7/8 (R6: lanterna âmbar baixa e pequena; acento no alto não inventado, óculos âmbar cortados pelo usuário); aprovada, fica esta |

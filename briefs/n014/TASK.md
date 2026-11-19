@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | casaco de roxo para violeta-orquídea, gola-capa e barra lilás-gelo (sem branco puro), botas carvão-ameixa; coroa de 5 pontas grossas; cajado grosso inclinado à frente na mão direita (papel caster) com a lanterna ciano 1,5x no topo; off disc 0,13; tris 724 | sem revisor (cajado passava da altura da coroa) |
+| 2 | cabeça do cajado baixada (altura do modelo igual à de antes); off disc 0,13; gate cast_shoot PASS; mesh_lint 0/0/0; tris 724 | PASS (R1 a R8) |

@@ -20,7 +20,7 @@
 | `n012` ~ `n013` ~ `n018` ~ `n017` | quatro brancos | `n012` manto marrom; `n013` sela cinza-azulada e espinhos ciano; `n018` arnês escuro largo |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): fileira de espinhos de gelo ciano-esverdeado, grossos, da nuca à cintura (no centro das costas) sobre uma sela de pelo cinza-azulado escuro; dois chifres curtos de gelo na cabeça
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): branco-lilás (cabeça, ombros, braços, pernas) / cinza-azulado escuro (sela: corcova dos ombros e dorso) / roxo (face, punhos, pés); topo = cabeça e ombros claros; acento = espinhos e chifres ciano-esverdeado saturado no alto, olhos laranja; nada de azul ou vermelho vivo em área grande
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem arma (papel brute): os dois punhos roxos enormes com garras creme pendem à frente dos joelhos; ombros muito largos, tronco curvado para a frente, cabeça baixa à frente
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas brancas com pés roxos

@@ -15,7 +15,7 @@
   Veredito: manter: violeta/azul lê por contraste com o branco da raça; no time azul o corpo some: violeta confirmado
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): par de asas grandes de membrana lilás clara com dedos e bordo azul-gelo, erguidas sobre o corpo violeta; à frente, pescoço longo com garganta creme e cabeça de chifres azul-gelo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): violeta (dorso, pescoço, cauda: primário) / lilás claro nas membranas das asas, com a placa interna ameixa (secundário, o mais claro, no topo) / creme na garganta, peito e ventre (terciário); patas violeta-escuro; azul-gelo só em chifres, garras, dedos e bordo das asas; acento: crista magenta viva no dorso e na cabeça, olhos e sopro ciano; nada de azul vivo em área grande, sem preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem arma e sem braços; quadrúpede alado de pescoço erguido e cabeça à frente, asas erguidas no descanso; anda voando: no walk as asas batem (abrem para os lados e descem) e o corpo plana
+- Locomoção visível (pernas, rodas, asas): duas asas grandes que batem, quatro patas violeta e cauda longa

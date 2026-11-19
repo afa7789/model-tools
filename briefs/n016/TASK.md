@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | cor: juba creme grande (gola sobre os ombros, corcova, mechas em cunha) no lugar das ombreiras azuis, braços e cabeça cinza-ardósia, corpo cinza-gelo (sem branco puro), carvão no lugar do preto; presas 1,3x; martelo de cabeça grande no eixo de e006 (cabeça à frente e para baixo); off disc 0,11; gate chop PASS, slice_horizontal PASS; mesh_lint 0/0/0; tris 1468 | FAIL (R2: martelo muda de pose entre idle e walk; R8: presas e martelo não lidos na linha 3) |
+| 2 | martelo-bigorna erguido ao ombro, no eixo que menos muda entre idle e walk medido no GLB (cabo sobe para trás, cabeça 1,3x em aço médio atrás do ombro direito); presas mais grossas, abertas para fora e marfim mais claro; caixa igual (altura 3,14); off disc 0,09; gate chop PASS, slice_horizontal PASS; mesh_lint 0/0/0; tris 1468; C901 ok | PASS 8/8 (ressalva: presas com ~2 px); aprovada, fica esta |

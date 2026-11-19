@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | cor: corpo de azul vivo para violeta, patas violeta-escuro, membranas lilás claras com placa interna ameixa, garganta/peito/ventre creme mais largos, azul-gelo só em chifres, garras, dedos e bordo das asas, crista magenta viva maior; cabeça, pescoço, cauda, patas e dedos das asas engrossados (nada abaixo de 3 px), garras em cunha única; caixa igual (altura 2,33); off disc 0,03; gate breath PASS; mesh_lint 0/0/0; tris 972 | PASS 7/8 (R4: poucos blocos de valor, creme da garganta pouco visível de cima, patas não separam do corpo); aprovada, fica esta |

@@ -15,7 +15,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): coroa dourada alta de cinco pontas no topo da cabeça, mais a lanterna ciano grande na cabeça do cajado
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): casaco longo violeta-orquídea (primário); gola-capa e barra lilás-gelo claras; coroa e aros dourados (topo claro); botas e luvas carvão-ameixa; acento: lanterna ciano viva do cajado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita segura o cajado inclinado à frente, com a lanterna ciano acima do ombro e perto do centro; braço esquerdo solto ao lado do corpo; tronco reto
+- Locomoção visível (pernas, rodas, asas): duas pernas de botas escuras sob a barra do casaco

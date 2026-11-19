@@ -18,7 +18,7 @@
 | `n012` ~ `n013` ~ `n018` ~ `n017` | quatro brancos | `n012` manto marrom; `n013` sela cinza-azulada e espinhos ciano; `n018` arnês escuro largo |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): manto de pelo marrom cobrindo os ombros e o alto das costas (ombreiras e corcunda rombuda, sem espinhos), no mesmo marrom dos antebraços; em cima da mochila, a lanterna laranja
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): branco-lilás (cabeça, peito, braços) / marrom quente (manto, ombreiras, antebraços) / roxo-acinzentado (focinho, punhos, pés); topo = cabeça clara à frente do manto; acento = lanterna laranja no alto das costas e olhos laranja; madeira cinza da mochila; nada de azul ou vermelho
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem arma (papel brute): os dois punhos roxos com garras creme pendem à frente dos joelhos, cotovelos um pouco abertos; tronco curvado para a frente, cabeça afundada entre os ombros
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas e grossas (cinza-lilás) com pés roxos

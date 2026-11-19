@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): leque de três lanças de cristal ciano acima da cabeça, saindo de uma aljava alta nas costas (peça de topo da lendária), mais a lança de cristal larga nivelada à frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): casaco vinho-ameixa (primário); ombreiras douradas nos dois ombros e cabeça salmão (topo claro); botas castanhas escuras; acento: cristal ciano vivo no leque do topo e na lâmina da lança
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): as duas mãos na lança de cabo dourado (esquerda atrás junto ao quadril, direita à frente da barriga); a lâmina de cristal aponta para a frente, o pomo dourado passa para trás do corpo; tronco quase reto
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas de botas castanhas

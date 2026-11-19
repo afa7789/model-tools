@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): gola dourada larga em asa sobre os ombros, com a crista de cabelo creme-gelo varrida para trás no topo da cabeça
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pele turquesa (primário); gola dourada larga e crista creme-gelo (topo claro); tabardo e capa vinho; calça carvão e botas ardósia-escuras; acento: orbe âmbar-laranja pendurado no gancho do cajado dourado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita segura o cajado dourado de gancho inclinado à frente, com o orbe âmbar acima do ombro; braço esquerdo solto ao lado do corpo, punho grande; tronco reto
+- Locomoção visível (pernas, rodas, asas): duas pernas de calça carvão e botas escuras

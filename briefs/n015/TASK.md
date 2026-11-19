@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | manto de marrom para índigo-sombra com capuz pontudo um tom acima; orelhas turquesa-claras mais grossas saindo do capuz; cajado grosso inclinado à frente na mão direita (papel caster) com o cristal de gelo ciano no topo; saem martelo, lanterna da mão esquerda e tubos de osso finos; bolsas e pernas sem preto; off disc 0,14; tris 740 | sem revisor (índigo azulado demais para o disco azul; altura acima da de antes) |
+| 2 | índigo puxado para o violeta, ponta do capuz e cristal baixados (altura do modelo igual à de antes); off disc 0,14; gate cast_shoot PASS; mesh_lint 0/0/0; tris 740 | PASS (R1 a R8) |

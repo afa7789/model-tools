@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): capuz pontudo índigo com as duas orelhas longas turquesa saindo dos lados, mais o cristal de gelo ciano no topo do cajado
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): manto índigo-sombra escuro (primário); capuz índigo um tom acima; orelhas, rosto e mãos turquesa-claros; gola e aro do cajado creme-osso; pernas índigo-escuras e botas turquesa-escuras; acento: cristal de gelo ciano vivo no topo do cajado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): corpo curvado para a frente; mão direita segura o cajado inclinado à frente, com o cristal acima do ombro; braço esquerdo solto ao lado do corpo
+- Locomoção visível (pernas, rodas, asas): duas pernas escuras de botas turquesa-escuras sob a barra do manto

@@ -4,7 +4,6 @@
 
 Scale read off the profile: 350 px per metre (sheet shown at 1932 px), nose at z=+1.0, ground at y=0.
 """
-import math
 import pathlib
 import sys
 
@@ -13,7 +12,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "fur": 0xE4ECF4, "fur_dk": 0xC9D6E4, "fur_low": 0xB4C6D6, "muzzle": 0xA9B8C6, "paw": 0x3B3733,
-    "claw": 0x25221F, "collar": 0x2B3447, "tag": 0xE8A02A, "nose": 0x1E1E22, "ice": 0x9CC8E6,
+    "claw": 0x25221F, "collar": 0x43322A, "collar_lt": 0x5E4636, "tag": 0xF28A1E, "nose": 0x1E1E22, "ice": 0x9CC8E6,
 }
 
 # hip, knee, ankle (x, y, z) per leg pair, measured on the profile and front/back views
@@ -39,11 +38,11 @@ def trunk():
 
 
 def collar():
-    for i in range(8):
-        t0, t1 = (i - 0.5) * math.pi / 4, (i + 0.5) * math.pi / 4
-        a = (0.33 * math.cos(t0), 1.05 + 0.33 * math.sin(t0), 0.45)
-        b = (0.33 * math.cos(t1), 1.05 + 0.33 * math.sin(t1), 0.45)
-        H.frustum("head", "collar", a, b, (0.07, 0.08), (0.07, 0.08), sides=4)
+    """Arnês escuro largo: faixa no pescoço e cilha atrás dos ombros ligadas por uma tira no dorso; plaqueta laranja na nuca."""
+    H.frustum("spine.2", "collar", (0, 1.067, 0.44), (0, 1.126, 0.14), (0.365, 0.46), (0.49, 0.495), sides=8)    # pescoço
+    H.frustum("spine.1", "collar", (0, 1.14, -0.2), (0, 1.06, -0.42), (0.57, 0.5), (0.56, 0.475), sides=8)      # cilha
+    H.frustum("spine.2", "collar_lt", (0, 1.58, 0.16), (0, 1.6, -0.22), (0.13, 0.04), (0.13, 0.04), sides=4)    # tira do dorso
+    H.frustum("spine.2", "tag", (0, 1.53, 0.47), (0, 1.6, 0.24), (0.17, 0.035), (0.17, 0.035), sides=4)         # plaqueta na nuca
 
 
 def head():
@@ -52,8 +51,6 @@ def head():
     H.frustum("head", "nose", (0, 0.9, 0.98), (0, 0.9, 1.03), (0.07, 0.06), (0.06, 0.05), sides=4)
     for s in (-1, 1):
         H.frustum("head", "fur_dk", (s * 0.16, 1.14, 0.6), (s * 0.19, 1.27, 0.58), (0.07, 0.05), (0.05, 0.04), sides=6)
-    H.frustum("head", "tag", (0, 0.78, 0.58), (0, 0.5, 0.58), (0.06, 0.02), (0.06, 0.02), sides=4)
-    collar()
 
 
 def paw(bone, s, ank, hind):
@@ -77,6 +74,7 @@ def leg(s, geo, n):
 def make():
     trunk()
     head()
+    collar()
     for args in LEGS:
         leg(*args)
 

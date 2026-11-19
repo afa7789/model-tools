@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | tabardo e capa de preto para vinho, botas de azul para ardósia-escura; crista creme-gelo 1,5x varrida para trás; gola dourada mantida, lâminas das costas mais grossas; cajado dourado grosso de gancho inclinado à frente na mão direita (papel caster; osso do antebraço agora aponta para o punho) com um orbe âmbar no lugar dos dois prateados; saem as garras finas dos pés; off disc 0,15; tris 976 | sem revisor (crista passava da altura de antes) |
+| 2 | crista baixada (altura do modelo como a de antes); off disc 0,15; gate cast_shoot PASS; mesh_lint 0/0/0; tris 976 | PASS (R1 a R8; R3 e R7 marginais: haste fina na linha 3) |

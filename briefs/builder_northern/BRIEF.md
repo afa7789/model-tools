@@ -15,7 +15,7 @@
   Veredito: mudar: só o aro de pelo creme; óculos cortados
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): aro grosso de pelo creme em volta do capuz escuro (ferradura em torno do rosto, vista de cima e dos dois lados), com a picareta atravessada no ombro
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): casaco ardósia-escuro (primário) / pelo creme no aro do capuz, gola, punhos e barra (secundário, o mais claro, no topo) / aço azul-acinzentado na cabeça da picareta e barba gelo-acinzentada (terciário); botas e capuz carvão-ardósia; acento: lanterna âmbar no quadril; sem branco puro, sem preto chapado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita erguida segura o cabo da picareta atravessado sobre o ombro direito (cabo em diagonal, cabeça curva de aço atrás do ombro esquerdo, ponta do cabo à frente); braço esquerdo solto ao lado do corpo; tronco reto
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas de botas escuras sob a barra de pelo do casaco

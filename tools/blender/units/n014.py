@@ -3,7 +3,7 @@
     blender -b --factory-startup -P tools/blender/units/n014.py -- <out.glb>
 
 Casaco roxo longo evasê com barra branca, gola-capa branca, capuz, viseira ciano, coroa dourada alta.
-Cajado na mao direita (x negativo, esquerda da imagem de frente): haste com anel, braco dourado com lanterna.
+Cajado inclinado a frente na mao direita (x negativo), com a lanterna ciano 1,5x no topo.
 """
 import math
 import pathlib
@@ -12,17 +12,19 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
-    "purple": 0x62409A, "purple_dk": 0x48307A, "white": 0xEEEAF8, "gold": 0xD4A244, "black": 0x2A2A30,
-    "cyan": 0x2CB8C8, "visor": 0xBDEBEF, "skin": 0xD9A27A, "brown": 0x4A3626,
+PALETTE = {     # câmera de partida: casaco violeta-orquídea (o matiz dela), gola-capa e barra lilás-gelo (nada de branco puro),
+    # coroa dourada alta, lanterna ciano viva 1,5x na cabeça do cajado
+    "purple": 0x8440A8, "purple_dk": 0x5C2C80, "white": 0xD6CCF0, "gold": 0xE0AC38, "black": 0x3A3040,
+    "cyan": 0x22C8E0, "cyan_lt": 0xA0F0F8, "visor": 0xBDEBEF, "skin": 0xD9A27A, "brown": 0x5A4030,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 1.2, 0.6, 0.1, 0.2
 WAIST, NECK, TOP = 1.5, 2.1, 2.72
 SH_X, SH_Y = 0.44, 1.85
-R_EL, R_WR = (-0.5, 1.5, 0.1), (-0.54, 1.28, 0.42)
+R_EL, R_WR = (-0.62, 1.5, 0.1), (-0.42, 1.5, 0.45)
 L_EL, L_WR = (0.5, 1.45, 0.0), (0.54, 1.08, 0.04)
-STAFF_X, STAFF_Z = -0.56, 0.45
+# pose do papel (caster): cajado inclinado à frente na mão direita, lanterna ciano acima do ombro e perto do centro
+BUTT, HEAD = (-0.6, 0.25, -0.15), (-0.2, 2.36, 1.05)
 
 
 def hem(p):
@@ -33,6 +35,10 @@ def hem(p):
     return {"pelvis": 1 - min(1.0, t) * 0.6, "thigh.L" if p[0] > 0 else "thigh.R": min(1.0, t) * 0.6}
 
 
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
 def head():
     H.frustum("head", "purple", (0, 2.08, 0), (0, 2.28, 0), (0.2, 0.2), (0.18, 0.18), sides=8)       # gola alta
     H.frustum("head", "purple", (0, 2.2, 0), (0, 2.52, 0), (0.21, 0.2), (0.21, 0.2), sides=8)       # capuz
@@ -40,11 +46,10 @@ def head():
     H.box("head", "skin", (0, 2.3, 0.15), (0.16, 0.2, 0.06))
     H.box("head", "visor", (0, 2.4, 0.17), (0.33, 0.1, 0.07))
     H.frustum("head", "gold", (0, 2.5, 0), (0, 2.58, 0), (0.23, 0.23), (0.25, 0.25), sides=8)           # aro da coroa
-    for i in range(8):
-        a = i * 0.7854
+    for i in range(5):       # cinco pontas grossas, abertas para fora
+        a = i * 2 * math.pi / 5
         x, z = 0.2 * math.sin(a), 0.2 * math.cos(a)
-        top = 0.72 if i % 2 == 0 else 0.6
-        H.frustum("head", "gold", (x, 2.56, z), (x * 1.15, 2.05 + top, z * 1.15), (0.05, 0.05), (0.03, 0.03), sides=4)
+        H.frustum("head", "gold", (x, 2.54, z), (x * 1.5, 2.77, z * 1.5), (0.1, 0.1), (0.035, 0.035), sides=4)
 
 
 def body():
@@ -70,23 +75,17 @@ def leg(s, side):
 def arm(s, side, el, wr):
     a, f = f"arm.{side}", f"forearm.{side}"
     H.frustum(a, "purple", (s * SH_X, SH_Y + 0.06, 0), (el[0], el[1] + 0.03, el[2]), (0.19, 0.19), (0.15, 0.15), sides=6)
-    H.frustum(f, "purple", (el[0], el[1] + 0.03, el[2]), (wr[0], wr[1] + 0.05, wr[2]), (0.15, 0.15), (0.16, 0.16), sides=6)
-    H.frustum(f, "black", (wr[0], wr[1] + 0.07, wr[2]), (wr[0], wr[1] - 0.1, wr[2] + 0.02), (0.16, 0.16), (0.13, 0.13), sides=6)   # luva
+    H.frustum(f, "purple", (el[0], el[1] + 0.03, el[2]), lerp(el, wr, 0.85), (0.15, 0.15), (0.16, 0.16), sides=6)
+    H.frustum(f, "black", lerp(el, wr, 0.8), lerp(el, wr, 1.25), (0.16, 0.16), (0.14, 0.14), sides=6)   # luva
 
 
 def staff():
     f = "forearm.R"
-    x, z = STAFF_X, STAFF_Z
-    H.frustum(f, "brown", (x, 0.0, z), (x, 2.2, z), (0.055, 0.055), (0.045, 0.045), sides=6)
-    H.frustum(f, "gold", (x, 0.0, z), (x, 0.1, z), (0.08, 0.08), (0.055, 0.055), sides=6)
-    H.frustum(f, "gold", (x, 1.7, z), (x, 1.74, z), (0.19, 0.19), (0.19, 0.19), sides=8)                  # anel
-    H.frustum(f, "gold", (x, 2.15, z), (x, 2.42, z + 0.28), (0.06, 0.06), (0.05, 0.05), sides=6)          # braco dourado
-    H.frustum(f, "gold", (x, 2.42, z + 0.2), (x, 2.42, z + 0.58), (0.06, 0.06), (0.07, 0.07), sides=6)
-    H.frustum(f, "cyan", (x, 2.42, z + 0.55), (x, 2.42, z + 0.66), (0.085, 0.085), (0.085, 0.085), sides=6)
-    lz = z + 0.34
-    H.frustum(f, "brown", (x, 2.28, lz), (x, 2.4, lz), (0.06, 0.06), (0.05, 0.05), sides=6)                # lanterna pendurada
-    H.frustum(f, "cyan", (x, 1.9, lz), (x, 2.28, lz), (0.11, 0.11), (0.12, 0.12), sides=6)
-    H.frustum(f, "brown", (x, 1.82, lz), (x, 1.92, lz), (0.07, 0.07), (0.11, 0.11), sides=6)
+    H.frustum(f, "brown", BUTT, lerp(BUTT, HEAD, 0.76), (0.1, 0.1), (0.1, 0.1), sides=6)
+    H.frustum(f, "gold", lerp(BUTT, HEAD, -0.03), lerp(BUTT, HEAD, 0.05), (0.13, 0.13), (0.11, 0.11), sides=6)       # ponteira
+    H.frustum(f, "gold", lerp(BUTT, HEAD, 0.72), lerp(BUTT, HEAD, 0.78), (0.27, 0.27), (0.27, 0.27), sides=6)        # aro dourado
+    H.frustum(f, "cyan", lerp(BUTT, HEAD, 0.78), lerp(BUTT, HEAD, 0.97), (0.24, 0.24), (0.25, 0.25), sides=6)        # lanterna ciano 1,5x
+    H.frustum(f, "cyan_lt", lerp(BUTT, HEAD, 0.97), lerp(BUTT, HEAD, 1.06), (0.25, 0.25), (0.08, 0.08), sides=6)
 
 
 def make():

@@ -19,7 +19,7 @@ Não fazer (cortado na revisão):
 | `n012` ~ `n013` ~ `n018` ~ `n017` | quatro brancos | `n012` manto marrom; `n013` sela cinza-azulada e espinhos ciano; `n018` arnês escuro largo |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): arnês dourado (anel no pescoço e anel no peito ligados por tiras) sobre o lobo branco esguio; focinho comprido à frente, orelhas em pé e cauda farta para trás
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): branco-gelo (pelo) / cinza (barriga, ponta da cauda, dentro das orelhas) / carvão (meias das patas, nariz); topo claro; acento = arnês dourado no alto do pescoço e do peito, olhos ciano; nenhuma área azul ou vermelha
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): quadrúpede sem papel: cabeça erguida à frente do corpo, cauda estendida para trás; sem arma (ataque de mordida)
+- Locomoção visível (pernas, rodas, asas): quatro patas com meias carvão e patas claras, galope

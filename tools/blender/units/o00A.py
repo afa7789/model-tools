@@ -1,5 +1,5 @@
 """Ice Troll Witch Doctor (o00A): lean teal troll, white tuft, big tusks, gold winged collar and back blades,
-black V tabard and cape, hooked gold staff with silver orbs in the right hand; measured on
+black V tabard and cape, hooked gold staff with an amber orb tilted forward in the right hand; measured on
 artifacts/model-sheets/refs/o00A/sheet.jpg.
 
     blender -b --factory-startup -P tools/blender/units/o00A.py -- <out.glb>
@@ -10,14 +10,21 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "skin": 0x4E9A98, "skin_dk": 0x3F8483, "hair": 0xE8ECF2, "tusk": 0xEDE2C2, "eye": 0xFFFFFF, "gold": 0xC09A44,
-    "gold_hi": 0xF2A830, "black": 0x1E1D22, "pants": 0x39373C, "maroon": 0x703A3C, "boot": 0x3C6488,
-    "orb": 0xB8BCC8,
+PALETTE = {     # câmera de partida: pele turquesa e gola dourada larga (o matiz dele; a irmã n015 é manto índigo com capuz),
+    # crista creme-gelo varrida para trás, tabardo e capa vinho (saiu o preto), orbe âmbar no gancho do cajado
+    "skin": 0x4E9A98, "skin_dk": 0x3F8483, "hair": 0xE6E4CE, "tusk": 0xEDE2C2, "eye": 0xFFFFFF, "gold": 0xC89E3C,
+    "gold_hi": 0xF29A20, "black": 0x55283A, "pants": 0x3E3A44, "maroon": 0x703A3C, "boot": 0x2E4858,
+    "orb": 0xF29A20,
 }
 
 SH_X = 0.55
-STAFF_X, STAFF_Z = -0.87, 0.62
+# pose do papel (caster): cajado de gancho inclinado à frente na mão direita, orbe âmbar acima do ombro
+BUTT, HEAD = (-0.95, 0.2, 0.1), (-0.5, 2.4, 0.95)
+R_EL, R_WR = (-0.76, 1.5, 0.05), (-0.74, 1.42, 0.6)
+
+
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
 def head():
@@ -25,14 +32,14 @@ def head():
     H.frustum("head", "skin", (0, 2.3, 0.1), (0, 2.62, 0.1), (0.22, 0.22), (0.2, 0.2), sides=6)
     H.frustum("head", "skin", (0, 2.2, 0.28), (0, 2.38, 0.3), (0.17, 0.12), (0.19, 0.1), sides=6)          # chin / jaw
     H.chain("head", "skin_dk", [(0, 2.44, 0.3), (0, 2.34, 0.44), (0, 2.26, 0.5)], [(0.06, 0.06), (0.045, 0.045), (0.03, 0.03)], sides=4)
-    H.frustum("head", "hair", (0, 2.52, 0.0), (0, 2.9, -0.08), (0.18, 0.24), (0.09, 0.2), sides=6)         # tuft
+    H.chain("head", "hair", [(0, 2.5, 0.12), (0, 2.7, -0.1), (0, 2.76, -0.62)], [(0.2, 0.2), (0.2, 0.26), (0.06, 0.08)], sides=6)   # crista 1,5x varrida para trás
     H.frustum("head", "hair", (0, 2.62, -0.1), (0, 2.2, -0.26), (0.17, 0.1), (0.1, 0.08), sides=6)         # mane down the back
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.1, 2.46, 0.31), (0.09, 0.04, 0.03))
         H.chain("head", "tusk", [(s * 0.13, 2.22, 0.3), (s * 0.2, 2.08, 0.48), (s * 0.22, 2.22, 0.62)],
-                [(0.07, 0.07), (0.05, 0.05), (0.012, 0.012)], sides=6)
+                [(0.07, 0.07), (0.05, 0.05), (0.02, 0.02)], sides=6)
         H.chain("head", "skin", [(s * 0.2, 2.46, 0.04), (s * 0.5, 2.55, 0.0), (s * 0.85, 2.85, -0.04)],
-                [(0.1, 0.05), (0.08, 0.04), (0.01, 0.01)], sides=4)                                       # long ears
+                [(0.12, 0.07), (0.1, 0.06), (0.03, 0.03)], sides=4)                                       # long ears
 
 
 def torso():
@@ -47,7 +54,7 @@ def torso():
     H.frustum("pelvis", "maroon", (0, 1.32, 0), (0, 1.5, 0), (0.32, 0.26), (0.32, 0.26), sides=8)
     for s in (-1, 1):   # gold blades behind the shoulders
         H.chain("spine", "gold", [(s * 0.22, 2.0, -0.2), (s * 0.4, 2.3, -0.2), (s * 0.58, 2.62, -0.2)],
-                [(0.07, 0.04), (0.07, 0.04), (0.012, 0.012)], sides=4)
+                [(0.13, 0.07), (0.11, 0.07), (0.03, 0.03)], sides=4)
 
 
 def leg(s, side):
@@ -57,8 +64,6 @@ def leg(s, side):
     H.frustum(f"shin.{side}", "pants", (x, 0.3, 0), (x, 0.58, 0.02), (0.19, 0.19), (0.21, 0.21), sides=6)
     H.frustum(f"shin.{side}", "boot", (x, 0.08, 0), (x, 0.5, 0), (0.22, 0.24), (0.28, 0.3), sides=6)
     H.frustum(f"foot.{side}", "boot", (x, 0.1, -0.12), (x, 0.08, 0.36), (0.22, 0.2), (0.2, 0.1), sides=6)
-    for k in (-1, 0, 1):
-        H.frustum(f"foot.{side}", "tusk", (x + k * 0.1, 0.07, 0.34), (x + k * 0.12, 0.05, 0.58), (0.04, 0.04), (0.012, 0.012), sides=4)
 
 
 def left_arm():
@@ -70,17 +75,18 @@ def left_arm():
 
 
 def right_arm():
-    H.frustum("arm.R", "skin", (-SH_X, 2.0, 0), (-0.76, 1.5, 0.05), (0.21, 0.21), (0.18, 0.18), sides=6)
-    H.frustum("forearm.R", "maroon", (-0.76, 1.5, 0.05), (-0.84, 1.42, 0.5), (0.2, 0.2), (0.22, 0.22), sides=6)
-    H.frustum("forearm.R", "skin", (STAFF_X, 1.2, STAFF_Z), (STAFF_X, 1.58, STAFF_Z), (0.2, 0.2), (0.23, 0.22), sides=6)
+    H.frustum("arm.R", "skin", (-SH_X, 2.0, 0), R_EL, (0.21, 0.21), (0.18, 0.18), sides=6)
+    H.frustum("forearm.R", "maroon", R_EL, lerp(R_EL, R_WR, 0.8), (0.2, 0.2), (0.22, 0.22), sides=6)
+    H.frustum("forearm.R", "skin", lerp(R_EL, R_WR, 0.75), lerp(R_EL, R_WR, 1.3), (0.22, 0.22), (0.2, 0.2), sides=6)
 
 
 def staff():
-    H.frustum("forearm.R", "gold", (STAFF_X, 0.04, STAFF_Z), (STAFF_X, 2.3, STAFF_Z), (0.06, 0.06), (0.055, 0.055), sides=6)
-    arc = [(STAFF_X, 2.3), (STAFF_X, 2.46), (-0.7, 2.62), (STAFF_X, 2.76), (-1.08, 2.62), (-1.1, 2.42)]
-    H.chain("forearm.R", "gold", [(x, y, STAFF_Z) for x, y in arc], [(0.06, 0.06)] * 5 + [(0.045, 0.045)], sides=6)
-    for i, (x, y) in enumerate(((-1.1, 2.3), (-1.14, 2.08))):
-        H.frustum("forearm.R", "orb", (x, y - 0.1, STAFF_Z), (x, y + 0.1, STAFF_Z), (0.11, 0.11), (0.11, 0.11), sides=8)
+    f = "forearm.R"
+    H.frustum(f, "gold", BUTT, HEAD, (0.1, 0.1), (0.1, 0.1), sides=6)
+    x, y, z = HEAD
+    H.chain(f, "gold", [HEAD, (x, y + 0.14, z + 0.22), (x, y + 0.02, z + 0.42)], [(0.1, 0.1), (0.1, 0.1), (0.08, 0.08)], sides=6)   # gancho
+    H.frustum(f, "orb", (x, y - 0.42, z + 0.42), (x, y - 0.2, z + 0.42), (0.14, 0.14), (0.24, 0.24), sides=6)          # orbe âmbar pendurado
+    H.frustum(f, "orb", (x, y - 0.2, z + 0.42), (x, y + 0.0, z + 0.42), (0.24, 0.24), (0.12, 0.12), sides=6)
 
 
 def make():
@@ -95,7 +101,7 @@ def make():
 
 def joints():
     return {"arm.L": ((SH_X, 2.0, 0), (0.7, 1.5, 0.02)), "forearm.L": ((0.7, 1.5, 0.02), (0.78, 0.8, 0.1)),
-            "arm.R": ((-SH_X, 2.0, 0), (-0.76, 1.5, 0.05)), "forearm.R": ((-0.76, 1.5, 0.05), (-0.82, 0.95, 0.15))}
+            "arm.R": ((-SH_X, 2.0, 0), R_EL), "forearm.R": (R_EL, R_WR)}
 
 
 H.build("o00A", "biped", PALETTE, make, joints())

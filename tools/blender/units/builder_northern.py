@@ -3,22 +3,25 @@ artifacts/model-sheets/refs/builder_northern/sheet.jpg.
 
     blender -b --factory-startup -P tools/blender/units/builder_northern.py -- <out.glb>
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "coat": 0x3A4152, "coat_lt": 0x566077, "hood": 0x2B303B, "fur": 0xDCDDE2, "beard": 0xDDEBF3,
+PALETTE = {     # câmera de partida: pelo creme (nada de branco puro: some no gelo), barba gelo-acinzentada,
+    # capuz escuro com o aro de pelo creme em volta do rosto, cabeça da picareta em aço mais claro que o casaco
+    "coat": 0x3A4152, "coat_lt": 0x566077, "hood": 0x2F3542, "fur": 0xE6D5A6, "beard": 0xC3D2DC,
     "goggle": 0xA9C8DA, "skin": 0xC9B79A, "belt": 0x242932, "gold": 0xE8A030, "boot": 0x363C4A,
-    "boot_lt": 0x4F596C, "steel": 0x3E4658, "iron": 0x2A303A, "glove": 0x333A49,
+    "boot_lt": 0x4F596C, "steel": 0x7483A0, "iron": 0x4A3C36, "glove": 0x333A49,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.95, 0.56, 0.2, 0.27
 WAIST, NECK, TOP = 1.24, 1.92, 2.72
 SH_X, SH_Y = 0.56, 1.8
 SKIRT_MID = 0.98
+RING_X, RING_Y, RING_R = 0.44, 0.3, 0.2
 
 
 def hem(p):
@@ -29,11 +32,15 @@ def hem(p):
 
 
 def head():
-    H.frustum("head", "hood", (0, 2.0, -0.12), (0, 2.72, -0.12), (0.38, 0.34), (0.2, 0.2), sides=8)
-    H.frustum("head", "fur", (0, 1.96, -0.12), (0, 2.2, -0.12), (0.38, 0.36), (0.46, 0.4), sides=8)
-    H.frustum("head", "fur", (0, 2.2, -0.12), (0, 2.5, -0.12), (0.46, 0.4), (0.44, 0.38), sides=8)
-    H.frustum("head", "fur", (0, 2.5, -0.12), (0, 2.68, -0.12), (0.44, 0.38), (0.26, 0.24), sides=8)
-    H.frustum("head", "hood", (0, 2.4, -0.3), (0, 2.66, -0.3), (0.28, 0.12), (0.18, 0.1), sides=6)
+    H.frustum("head", "hood", (0, 1.96, -0.14), (0, 2.3, -0.14), (0.38, 0.36), (0.43, 0.4), sides=8)
+    H.frustum("head", "hood", (0, 2.3, -0.14), (0, 2.56, -0.16), (0.43, 0.4), (0.36, 0.34), sides=8)
+    H.frustum("head", "hood", (0, 2.56, -0.16), (0, 2.66, -0.2), (0.36, 0.34), (0.2, 0.2), sides=8)
+    # aro de pelo creme em volta do rosto: ferradura grossa, inclinada para trás no alto (de cima a câmera vê o arco)
+    ring = []
+    for i in range(9):
+        t = math.radians(-35 + i * 250 / 8)
+        ring.append((RING_X * math.cos(t), 2.22 + RING_Y * math.sin(t), 0.14 - 0.36 * math.sin(t)))
+    H.chain("head", "fur", ring, [(RING_R, RING_R)] * 9, sides=6)
     H.frustum("head", "skin", (0, 2.1, 0.1), (0, 2.4, 0.1), (0.22, 0.24), (0.23, 0.26), sides=6)
     H.box("head", "goggle", (0, 2.3, 0.36), (0.42, 0.18, 0.1))
     H.frustum("head", "beard", (0, 2.15, 0.26), (0, 1.55, 0.36), (0.3, 0.16), (0.14, 0.12), sides=6)
@@ -83,11 +90,11 @@ def right_arm():
     H.frustum("forearm.R", "glove", (-0.72, 1.6, 0.38), (-0.7, 1.92, 0.48), (0.2, 0.22), (0.27, 0.26), sides=6)
     # pickaxe: handle from the front across the right shoulder, curved head behind the left shoulder
     butt, end = (-1.08, 1.68, 0.92), (0.62, 2.35, -0.57)
-    H.frustum("forearm.R", "iron", butt, end, (0.05, 0.05), (0.05, 0.05), sides=6)
-    H.box("forearm.R", "steel", (-1.08, 1.68, 0.92), (0.22, 0.2, 0.32))
-    H.chain("forearm.R", "steel", [(0.38, 2.66, -0.42), (0.58, 2.42, -0.55), (0.7, 2.1, -0.62), (0.76, 1.8, -0.7)],
-            [(0.07, 0.08), (0.12, 0.12), (0.1, 0.1), (0.03, 0.03)], sides=6)
-    H.box("forearm.R", "steel", (0.6, 2.38, -0.56), (0.18, 0.2, 0.2))
+    H.frustum("forearm.R", "iron", butt, end, (0.11, 0.11), (0.11, 0.11), sides=6)
+    H.box("forearm.R", "steel", (-1.08, 1.68, 0.92), (0.3, 0.28, 0.34))
+    H.chain("forearm.R", "steel", [(0.36, 2.6, -0.4), (0.58, 2.42, -0.55), (0.72, 2.05, -0.64), (0.8, 1.66, -0.74)],
+            [(0.1, 0.11), (0.17, 0.17), (0.15, 0.15), (0.05, 0.05)], sides=6)
+    H.box("forearm.R", "steel", (0.6, 2.38, -0.56), (0.28, 0.28, 0.28))
 
 
 def make():
