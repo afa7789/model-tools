@@ -7,6 +7,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # violeta, coral e creme (sai o azul do tronco e o laranja das barbatanas)
@@ -94,15 +95,17 @@ def hair_snakes():
 
 
 def arm(side, s):
+    # p3b: braço fino de conjuradora em cunhas (ombro -> cotovelo marcado -> punho fino), mão grande com polegar e garras
     x_sh, x_el, x_wr = s * 0.27, s * 0.42, s * 0.52
     zs, ze, zw = cz(SH_Y), cz(EL_Y) + 0.04, cz(WR_Y) + 0.18
-    H.frustum(f"arm.{side}", "skin", (x_sh, SH_Y + 0.04, zs), (x_sh + s * 0.04, SH_Y - 0.1, zs), (0.12, 0.12), (0.12, 0.12), sides=6)
-    H.chain(f"arm.{side}", "skin", [(x_sh, SH_Y - 0.04, zs), ((x_sh + x_el) / 2, (SH_Y + EL_Y) / 2 + 0.02, (zs + ze) / 2), (x_el, EL_Y + 0.04, ze)],
-            [(0.12, 0.12), (0.115, 0.11), (0.12, 0.12)], sides=6)
-    H.frustum(f"forearm.{side}", "skin", (x_el, EL_Y + 0.05, ze), (x_wr, WR_Y + 0.06, zw), (0.13, 0.13), (0.105, 0.1), sides=6)       # antebraço grosso
-    H.frustum(f"forearm.{side}", "skin_dk", (x_el, EL_Y - 0.02, ze), (x_wr, WR_Y + 0.1, zw), (0.1, 0.1), (0.08, 0.07), sides=6)
+    el, wr = (x_el, EL_Y, ze), (x_wr, WR_Y + 0.04, zw)
+    H.frustum(f"arm.{side}", "skin", (x_sh - s * 0.03, SH_Y + 0.06, zs), (x_sh + s * 0.04, SH_Y - 0.1, zs), (0.1, 0.12), (0.125, 0.125), sides=6)     # ombro
+    P.limb(f"arm.{side}", "skin", (x_sh, SH_Y - 0.04, zs), el, (0.12, 0.12), (0.09, 0.09))
+    P.cap(f"forearm.{side}", "skin_dk", el, 0.09, front=(s * 0.5, 0, -0.85))
+    P.limb(f"forearm.{side}", "skin", el, wr, (0.1, 0.1), (0.075, 0.07), swell=1.25, at=0.3)
+    H.frustum(f"forearm.{side}", "collar", (x_wr - s * 0.012, WR_Y + 0.13, zw - 0.02), wr, (0.095, 0.09), (0.09, 0.085), sides=6)         # bracelete
     palm = (x_wr + s * 0.03, WR_Y - 0.22, zw + 0.08)
-    H.frustum(f"forearm.{side}", "skin", (x_wr, WR_Y + 0.05, zw), palm, (0.1, 0.07), (0.15, 0.08), sides=6)                         # mão grande
+    P.mitten(f"forearm.{side}", "skin", wr, palm, 0.15, thumb=(-s * 0.9, 0, 0.45))                                                    # mão grande
     for k, dx in enumerate((-0.09, 0.0, 0.09)):
         tip = (palm[0] + s * (0.04 + 0.04 * k) + dx * 0.4, palm[1] - 0.3, palm[2] + 0.14 + 0.02 * k)
         H.frustum(f"forearm.{side}", "claw", (palm[0] + dx, palm[1] + 0.03, palm[2]), tip, (0.07, 0.06), (0.015, 0.015), sides=4)

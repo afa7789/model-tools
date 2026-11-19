@@ -10,6 +10,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
@@ -63,12 +64,14 @@ def leg(s, side):
 
 
 def arm_l():
+    # p3b: braços finos de murloc (eram 0,31 no ombro: meio tronco); o punho enfaixado continua enorme
     el, wr = Vector(EL_L), Vector(WR_L)
     fist = wr + (wr - el).normalized() * 0.36
-    H.frustum("arm.L", "black", (0.5, 2.0, -0.05), (0.75, 1.65, 0.0), (0.28, 0.3), (0.34, 0.31), sides=6)   # ombro
-    H.frustum("arm.L", "black_lt", (0.75, 1.65, 0.0), el, (0.31, 0.28), (0.23, 0.22), sides=6)
-    H.frustum("forearm.L", "black", el, el.lerp(wr, 0.6), (0.23, 0.22), (0.25, 0.24), sides=6)
-    H.frustum("forearm.L", "teal", el.lerp(wr, 0.5), fist, (0.3, 0.3), (0.36, 0.35), sides=8)                # punho enfaixado
+    H.frustum("arm.L", "black", (0.48, 2.0, -0.05), (0.7, 1.72, -0.02), (0.18, 0.21), (0.23, 0.22), sides=6)   # ombro
+    P.limb("arm.L", "black_lt", (0.66, 1.8, -0.03), EL_L, (0.2, 0.19), (0.14, 0.135))
+    P.cap("forearm.L", "black", EL_L, 0.14, front=(0.6, 0, -0.8))
+    P.limb("forearm.L", "black", EL_L, tuple(el.lerp(wr, 0.7)), (0.145, 0.14), (0.12, 0.115), swell=1.2, at=0.3)
+    H.chain("forearm.L", "teal", [tuple(el.lerp(wr, 0.55)), tuple(wr), tuple(fist)], [(0.17, 0.17), (0.3, 0.29), (0.36, 0.35)], sides=8)   # punho enfaixado
     H.frustum("forearm.L", "teal_dk", fist, fist + (wr - el).normalized() * 0.14, (0.36, 0.35), (0.24, 0.23), sides=8)
 
 
@@ -77,10 +80,11 @@ def arm_r():
 
     def at(d, up=0.0, fwd=0.0):
         return hand + AIM * d + Vector((0, up, fwd))
-    H.frustum("arm.R", "black", (-0.5, 2.0, -0.05), (-0.75, 1.65, -0.02), (0.28, 0.3), (0.34, 0.31), sides=6)
-    H.frustum("arm.R", "black_lt", (-0.75, 1.65, -0.02), el, (0.31, 0.28), (0.23, 0.22), sides=6)
-    H.frustum("forearm.R", "black", el, el.lerp(hand, 0.6), (0.23, 0.22), (0.24, 0.23), sides=6)
-    H.frustum("forearm.R", "teal", el.lerp(hand, 0.55), el.lerp(hand, 1.3), (0.24, 0.23), (0.25, 0.24), sides=6)   # luva
+    H.frustum("arm.R", "black", (-0.48, 2.0, -0.05), (-0.7, 1.72, -0.02), (0.18, 0.21), (0.23, 0.22), sides=6)
+    P.limb("arm.R", "black_lt", (-0.66, 1.8, -0.03), EL_R, (0.2, 0.19), (0.14, 0.135))
+    P.cap("forearm.R", "black", EL_R, 0.14, front=(-0.6, 0, -0.8))
+    P.limb("forearm.R", "black", EL_R, tuple(el.lerp(hand, 0.85)), (0.145, 0.14), (0.12, 0.115), swell=1.2, at=0.3)
+    P.fist("forearm.R", "teal", WR_R, tuple(AIM), 0.2, knuckles=(-1, 0, 0))                                    # luva fechada no gaff
     # gaff 1,5x: haste grossa inclinada à frente, gancho claro com farpa adiante
     H.frustum("forearm.R", "pole", at(-1.3), at(1.0), (0.09, 0.09), (0.09, 0.09), sides=6)
     pts = [at(1.0), at(1.0, 0.22, 0.18), at(1.0, 0.2, 0.42), at(1.0, 0.0, 0.52), at(1.0, -0.18, 0.4)]

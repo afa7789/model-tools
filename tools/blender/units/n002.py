@@ -8,6 +8,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # verde-mar (não o oliva, que some na grama); topo = elmo de aço claro + crista laranja
@@ -87,7 +88,9 @@ def head():
 
 
 SZ, EZ = -0.3, -0.12            # z do ombro e do cotovelo
-R_EL, R_WR = (-0.62, 1.12, -0.13), (-0.64, 0.72, 0.03)      # sem papel: o braço pende como o da família (o walk é dela); a arma é que vai nivelada
+# sem papel: o braço pende como o da família (o walk é dela); a arma é que vai nivelada. p3b: mesmo rumo, braço 11%
+# mais longo (punho na altura do esquerdo): a estocada, agora com o garfo à frente, ganha curso
+R_EL, R_WR = (-0.63, 1.08, -0.12), (-0.653, 0.617, 0.066)
 
 
 def pauldron(side, s):
@@ -108,27 +111,35 @@ def trident(base, tip):
         H.frustum("forearm.R", "steel", a, tip + sx * k * 0.38, (0.11, 0.11), (0.03, 0.03), sides=4)
 
 
+TR_BASE, TR_TIP = Vector((-0.794, 1.067, -0.816)), Vector((-0.477, 0.055, 1.169))       # mesma direção e comprimento; a haste passa pelo punho
+
+
 def arm_right():
     s = -1
     pauldron("R", s)
-    H.frustum("arm.R", "scale", (s * 0.48, 1.64, SZ), R_EL, (0.18, 0.19), (0.17, 0.18), sides=6)
-    H.frustum("forearm.R", "olive", (R_EL[0], R_EL[1] + 0.06, R_EL[2]), (R_WR[0], R_WR[1] + 0.14, R_WR[2]), (0.21, 0.21), (0.2, 0.2), sides=6)
-    H.frustum("forearm.R", "scale", (R_WR[0], R_WR[1] + 0.16, R_WR[2]), (R_WR[0], R_WR[1] - 0.14, R_WR[2] + 0.04), (0.21, 0.21), (0.19, 0.19), sides=6)   # punho
+    # p3b: braço em cunhas (ombro grosso -> cotovelo -> punho), cotoveleira, punho fechado NA haste
+    PP.limb("arm.R", "scale", (s * 0.48, 1.64, SZ), R_EL, (0.18, 0.19), (0.145, 0.155))
+    PP.cap("forearm.R", "olive_dk", R_EL, 0.15, front=(0, 0, -1))
+    PP.limb("forearm.R", "olive", (R_EL[0], R_EL[1] + 0.04, R_EL[2]), (R_WR[0], R_WR[1] + 0.1, R_WR[2]), (0.17, 0.18), (0.14, 0.15), swell=1.2, at=0.3)
     # direção medida: o idle e o walk da família giram o antebraço; apontada 27 graus para baixo no descanso, a arma
     # fica nivelada à frente no idle e é a que menos varre no walk (36 graus)
-    trident(Vector((-0.77, 1.2, -0.8)), Vector((-0.45, 0.18, 1.2)))
+    trident(TR_BASE, TR_TIP)
+    PP.fist("forearm.R", "scale", R_WR, tuple((TR_TIP - TR_BASE).normalized()), 0.19, knuckles=(-1, 0, 0))
 
 
 def arm_left():
     s = 1
     pauldron("L", s)
-    H.frustum("arm.L", "scale", (s * 0.46, 1.62, SZ), (s * 0.6, EL_Y + 0.02, EZ), (0.18, 0.19), (0.17, 0.18), sides=6)
-    H.frustum("forearm.L", "olive", (s * 0.6, EL_Y + 0.06, EZ), (s * 0.6, WR_Y + 0.14, EZ + 0.06), (0.21, 0.21), (0.2, 0.2), sides=6)
-    H.frustum("forearm.L", "scale", (s * 0.6, WR_Y + 0.18, EZ + 0.06), (s * 0.6, WR_Y - 0.14, EZ + 0.1), (0.21, 0.21), (0.18, 0.18), sides=6)   # punho
-    # escudo de trincheira: disco de aço rebitado com cruz creme
-    H.frustum("forearm.L", "steel", (s * 0.74, 0.92, -0.2), (s * 0.86, 0.92, -0.2), (0.42, 0.42), (0.42, 0.42), sides=10)
-    H.box("forearm.L", "cross", (s * 0.89, 0.92, -0.2), (0.06, 0.62, 0.16))
-    H.box("forearm.L", "cross", (s * 0.89, 1.0, -0.2), (0.06, 0.16, 0.5))
+    PP.limb("arm.L", "scale", (s * 0.46, 1.62, SZ), (s * 0.6, EL_Y + 0.02, EZ), (0.18, 0.19), (0.145, 0.155))
+    PP.cap("forearm.L", "olive_dk", (s * 0.6, EL_Y, EZ), 0.15, front=(0, 0, -1))
+    PP.limb("forearm.L", "olive", (s * 0.6, EL_Y + 0.04, EZ), (s * 0.6, WR_Y + 0.1, EZ + 0.08), (0.17, 0.18), (0.14, 0.15), swell=1.2, at=0.3)
+    PP.fist("forearm.L", "scale", (s * 0.6, WR_Y - 0.02, EZ + 0.1), (0, 0, 1), 0.18, knuckles=(1, 0, 0))             # punho na alça do escudo
+    # escudo de trincheira: disco de aço abaulado com umbo e cruz creme (era um cilindro chato)
+    H.chain("forearm.L", "steel", [(s * 0.74, 0.92, -0.2), (s * 0.82, 0.92, -0.2), (s * 0.88, 0.92, -0.2)], [(0.4, 0.4), (0.43, 0.43), (0.34, 0.34)], sides=10)
+    H.frustum("forearm.L", "steel_dk", (s * 0.72, 0.92, -0.2), (s * 0.76, 0.92, -0.2), (0.45, 0.45), (0.45, 0.45), sides=10)      # aro
+    H.box("forearm.L", "cross", (s * 0.9, 0.92, -0.2), (0.06, 0.56, 0.15))
+    H.box("forearm.L", "cross", (s * 0.9, 1.0, -0.2), (0.06, 0.15, 0.46))
+    H.frustum("forearm.L", "steel_dk", (s * 0.9, 0.98, -0.2), (s * 0.99, 0.98, -0.2), (0.1, 0.1), (0.05, 0.05), sides=6)          # umbo
 
 
 def make():
@@ -153,4 +164,5 @@ def joints():
     return out
 
 
-H.build("n002", "naga", PALETTE, make, joints())
+# o garfo é a ponta que golpeia (a medida lia o contrapeso, mais alto que o punho no descanso)
+H.build("n002", "naga", PALETTE, make, joints(), hand="R:-0.18,1.10,-0.56")

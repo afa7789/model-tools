@@ -44,6 +44,8 @@ def claw(s):
     1.2x the sheet's claw and open sideways: the gap between the fingers faces the match camera."""
     bone = "claw.L" if s > 0 else "claw.R"
     H.frustum("body", "dark", (s * 0.18, 0.3, 0.28), (s * 0.3, 0.32, 0.4), (0.09, 0.09), (0.12, 0.11))
+    # p3b: a peça da garra nasce no pivô do osso (dentro do coto do braço): girando, a garra não descola do corpo
+    H.frustum(bone, "dark_lt", (s * 0.2, 0.31, 0.29), (s * 0.3, 0.32, 0.38), (0.07, 0.07), (0.12, 0.11))
     H.frustum(bone, "dark_lt", (s * 0.3, 0.32, 0.38), (s * 0.4, 0.33, 0.52), (0.12, 0.11), (0.15, 0.14))
     H.frustum(bone, "claw", (s * 0.4, 0.34, 0.48), (s * 0.5, 0.36, 0.82), (0.17, 0.17), (0.27, 0.22))        # palm
     H.chain(bone, "claw", [(s * 0.63, 0.36, 0.78), (s * 0.7, 0.36, 0.96), (s * 0.6, 0.36, 1.14)],          # outer finger

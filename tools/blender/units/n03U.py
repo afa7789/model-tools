@@ -22,7 +22,15 @@ PALETTE = {
 
 BODY_Z = (-0.3, 0.0, 0.3, 0.5)
 BODY_R = ((0.2, 0.15), (0.36, 0.21), (0.34, 0.21), (0.26, 0.17))
-TAIL_Z = (-0.3, -0.69, -1.07, -1.46, -1.84)
+TAIL_K = 0.8        # p3b: cauda 20% mais curta (o meio da caixa ficava 0,23 u atrás do disco; limite 0,20)
+
+
+def tz(z):
+    """z de um ponto da cauda antiga na cauda encurtada (a raiz, z = -0.3, fica)."""
+    return -0.3 + (z + 0.3) * TAIL_K
+
+
+TAIL_Z = tuple(tz(z) for z in (-0.3, -0.69, -1.07, -1.46, -1.84))
 TAIL_R = ((0.12, 0.1), (0.085, 0.07), (0.06, 0.05), (0.045, 0.035), (0.03, 0.025))
 TAIL = ("tail.1", "tail.2", "tail.3", "tail.4")
 TAIL_BONES = ("body", "tail.1", "tail.2", "tail.3", "tail.4")
@@ -79,12 +87,13 @@ def tail():
         H.frustum(TAIL[i], "belly", (0, yt(a) - TAIL_R[i][1] * 0.8, a), (0, yt(b) - TAIL_R[i + 1][1] * 0.8, b),
                   (TAIL_R[i][0] * 0.6, 0.04), (TAIL_R[i + 1][0] * 0.6, 0.035), sides=4)
     for s in (-1, 1):     # ivory crescents
-        pts = [(s * 0.04, yt(-1.28), -1.28), (s * 0.2, yt(-1.4), -1.4), (s * 0.3, yt(-1.6), -1.6), (s * 0.26, yt(-1.82), -1.82)]
+        zs = [tz(z) for z in (-1.28, -1.4, -1.6, -1.82)]
+        pts = [(s * x, yt(z), z) for x, z in zip((0.04, 0.2, 0.3, 0.26), zs)]
         H.chain(["tail.3", "tail.4", "tail.4"], "ivory", pts, [(0.04, 0.05), (0.04, 0.05), (0.03, 0.04), (0.008, 0.01)], sides=4)
-    y = yt(-1.7)      # diamond tip
-    H.frustum("tail.4", "blue", (0, y, -1.5), (0, y, -1.7), (0.02, 0.025), (0.12, 0.04), sides=4)
-    H.frustum("tail.4", "blue", (0, y, -1.7), (0, y, -1.92), (0.12, 0.04), (0.01, 0.015), sides=4)
-    H.frustum("tail.4", "cyan", (0, y + 0.03, -1.65), (0, y + 0.03, -1.77), (0.04, 0.025), (0.04, 0.025), sides=4)
+    y = yt(tz(-1.7))      # diamond tip
+    H.frustum("tail.4", "blue", (0, y, tz(-1.5)), (0, y, tz(-1.7)), (0.02, 0.025), (0.12, 0.04), sides=4)
+    H.frustum("tail.4", "blue", (0, y, tz(-1.7)), (0, y, tz(-1.92)), (0.12, 0.04), (0.01, 0.015), sides=4)
+    H.frustum("tail.4", "cyan", (0, y + 0.03, tz(-1.65)), (0, y + 0.03, tz(-1.77)), (0.04, 0.025), (0.04, 0.025), sides=4)
 
 
 def make():

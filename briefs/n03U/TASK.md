@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | corpo violeta (fora do azul do disco), ventre creme, chifres amarelos 1,5x e grossos, terço externo das asas em lilás-creme, verso das asas em lilás; off disc 0.23 OVER (voa a 1,2 m: o disco fica no chão); gate keyed_spit: attack_gate.py quebra (ValueError, sem pontas na família ray) também no script do HEAD, não é regressão; mesh_lint 0/0/0; 840 tris | PASS (R1 a R8) |
+| 2 | p3b (defeito): cauda 20% mais curta (TAIL_K 0,8; ponta de z -1,92 para -1,60; crescentes e losango acompanham), cabeça e asas iguais: o meio da caixa volta para cima do disco. off disc 0,16 (era 0,23 OVER); gate keyed_spit [ranged] PASS (strike 0,88 H em body:tip, root 0,68 H, torso 38 graus: sem membro que golpeia, julgado como tiro); mesh_lint 0/0/0; 840 tris | sem revisor nesta rodada (coordenador) |

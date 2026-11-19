@@ -8,6 +8,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
@@ -19,7 +20,6 @@ PALETTE = {     # verde-petróleo escuro no lugar do preto; vigias ciano grandes
 HIP, KNEE, ANKLE, WAIST, NECK, TOP = 1.05, 0.55, 0.14, 1.4, 2.1, 2.72
 SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.72, 2.0, 0.8, 1.45, 1.05
 LEG_X = 0.3
-POLE_X = -0.66
 
 
 def head():
@@ -28,7 +28,7 @@ def head():
     for s in (-1, 1):
         H.frustum("head", "glass", (s * 0.19, 2.4, 0.38), (s * 0.19, 2.4, 0.46), (0.07, 0.07), (0.06, 0.06), sides=6)
         H.frustum("head", "brass", (s * 0.46, 2.52, 0.14), (s * 0.54, 2.52, 0.14), (0.15, 0.1), (0.12, 0.08), sides=6)
-    H.frustum("head", "brass", (0, 2.3, 0.08), (0, 2.5, 0.08), (0.5, 0.48), (0.5, 0.47), sides=8)        # cuba do capacete
+    H.chain("head", "brass", [(0, 2.26, 0.08), (0, 2.38, 0.08), (0, 2.5, 0.08)], [(0.42, 0.4), (0.52, 0.5), (0.5, 0.47)], sides=8)   # cuba do capacete: bojo, não cilindro
     H.frustum("head", "verdigris", (0, 2.5, 0.08), (0, 2.66, 0.08), (0.5, 0.47), (0.33, 0.31), sides=8)
     H.frustum("head", "brass_dk", (0, 2.66, 0.08), (0, 2.74, 0.08), (0.33, 0.31), (0.3, 0.28), sides=8)   # aro da vigia do topo
     H.frustum("head", "glass", (0, 2.72, 0.08), (0, 2.8, 0.08), (0.24, 0.22), (0.19, 0.17), sides=8)       # vigia do topo (vista de cima)
@@ -53,6 +53,7 @@ def leg(s, side):
     kx = s * LEG_X
     H.frustum(f"thigh.{side}", "coat_dk", (kx, KNEE - 0.04, 0.05), (kx, HIP + 0.05, 0), (0.25, 0.26), (0.3, 0.3), sides=6)
     H.frustum(f"shin.{side}", "coat_dk", (kx, ANKLE + 0.15, 0.05), (kx, KNEE + 0.04, 0.05), (0.2, 0.2), (0.25, 0.26), sides=6)
+    P.cap(f"shin.{side}", "brass_dk", (kx, KNEE, 0.2), 0.17)                                               # joelheira do escafandro
     H.frustum(f"shin.{side}", "skin", (kx, ANKLE - 0.02, 0.05), (kx, ANKLE + 0.2, 0.05), (0.14, 0.14), (0.17, 0.17), sides=6)
     H.frustum(f"foot.{side}", "skin", (kx, 0.07, 0.0), (kx, 0.07, 0.35), (0.2, 0.08), (0.28, 0.05), sides=6)
     for dx in (-0.2, 0, 0.2):      # nadadeira: dedos abertos
@@ -60,20 +61,28 @@ def leg(s, side):
 
 
 def arm_free():
-    H.frustum("arm.L", "coat", (SH_X, SH_Y + 0.08, 0), (EL_X + 0.05, EL_Y - 0.05, 0), (0.28, 0.27), (0.22, 0.22), sides=6)
-    H.frustum("arm.L", "coat", (SH_X, SH_Y + 0.12, 0), (SH_X + 0.02, 1.85, 0), (0.34, 0.3), (0.27, 0.26), sides=6)
-    H.frustum("forearm.L", "coat", (EL_X, EL_Y + 0.03, 0), (EL_X, 1.1, 0), (0.22, 0.22), (0.26, 0.26), sides=6)
-    H.frustum("forearm.L", "skin", (EL_X, 1.12, 0), (EL_X, 0.82, 0.02), (0.15, 0.17), (0.14, 0.15), sides=6)
+    # p3b: mangas finas (eram 0,28 a 0,34: meio tronco), cotovelo marcado, mão grande palmada aberta
+    H.frustum("arm.L", "coat", (SH_X - 0.06, SH_Y + 0.14, 0), (SH_X + 0.04, 1.84, 0), (0.22, 0.24), (0.21, 0.21), sides=6)       # ombro
+    P.limb("arm.L", "coat", (SH_X, SH_Y - 0.04, 0), (EL_X, EL_Y, 0), (0.2, 0.2), (0.15, 0.15))
+    P.cap("forearm.L", "brass_dk", (EL_X, EL_Y, 0), 0.14, front=(0, 0, -1))
+    P.limb("forearm.L", "coat", (EL_X, EL_Y, 0), (EL_X, 1.12, 0), (0.15, 0.15), (0.18, 0.18), swell=1.0, at=0.5)        # punho da manga abre
+    H.frustum("forearm.L", "skin", (EL_X, 1.14, 0), (EL_X, WR_Y - 0.05, 0.01), (0.11, 0.12), (0.1, 0.1), sides=6)
+    P.mitten("forearm.L", "skin", (EL_X, WR_Y - 0.03, 0.01), (EL_X, WR_Y - 0.4, 0.06), 0.17, thumb=(0, 0, 1), curl=0.06)
     H.frustum("forearm.L", "skin_dk", (EL_X + 0.05, 1.2, -0.1), (EL_X + 0.2, 0.96, -0.2), (0.02, 0.09), (0.02, 0.06), sides=4)  # barbatana
 
 
+HAND = (-0.7, WR_Y, 0.45)       # o punho direito (ponta do osso forearm.R): a haste passa por ele
+AIM = (0, 0.87, 0.5)
+
+
 def arm_pole():
-    H.frustum("arm.R", "coat", (-SH_X, SH_Y + 0.12, 0), (-EL_X - 0.02, 1.85, 0), (0.34, 0.3), (0.27, 0.26), sides=6)
-    H.frustum("arm.R", "coat", (-SH_X, 1.95, 0), (-EL_X, EL_Y - 0.05, 0.15), (0.28, 0.27), (0.22, 0.22), sides=6)
-    H.frustum("forearm.R", "coat", (-EL_X, EL_Y + 0.03, 0.15), (-0.7, 1.15, 0.45), (0.22, 0.22), (0.27, 0.26), sides=6)
-    H.frustum("forearm.R", "skin", (-0.7, 1.2, 0.45), (POLE_X, 1.0, 0.6), (0.2, 0.2), (0.21, 0.2), sides=6)    # punho grande
+    H.frustum("arm.R", "coat", (-SH_X + 0.06, SH_Y + 0.14, 0), (-SH_X - 0.04, 1.84, 0), (0.22, 0.24), (0.21, 0.21), sides=6)
+    P.limb("arm.R", "coat", (-SH_X, SH_Y - 0.04, 0), (-EL_X, EL_Y, 0.15), (0.2, 0.2), (0.15, 0.15))
+    P.cap("forearm.R", "brass_dk", (-EL_X, EL_Y, 0.15), 0.14, front=(0, 0, -1))
+    P.limb("forearm.R", "coat", (-EL_X, EL_Y, 0.15), (-0.73, 1.18, 0.38), (0.15, 0.15), (0.18, 0.18), swell=1.0, at=0.5)
+    P.fist("forearm.R", "skin", HAND, AIM, 0.2, knuckles=(-1, 0, 0))                                         # punho grande fechado na haste
     # croque 1,5x mais grosso, inclinado à frente: pé atrás junto ao chão, gancho claro adiante e acima do punho
-    hand, aim = Vector((POLE_X, 1.05, 0.58)), Vector((0, 0.87, 0.5)).normalized()
+    hand, aim = Vector(HAND), Vector(AIM).normalized()
 
     def at(d, out=0.0, up=0.0):
         return hand + aim * d + Vector((-out, up, 0))

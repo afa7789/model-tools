@@ -9,6 +9,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # verde-jade (o petróleo sumia no disco azul); topo = ouro das ombreiras + leque lima
@@ -95,7 +96,10 @@ def head():
 
 
 SZ, EZ = -0.3, -0.12            # z do ombro e do cotovelo
-R_EL, R_WR = (-0.62, 1.12, -0.13), (-0.64, 0.72, 0.03)     # sem papel: o braço pende como o da família
+# sem papel: o braço pende como o da família. p3b: mesmo rumo, braço 11% mais longo (punho na altura do esquerdo):
+# com a lâmina à frente a estocada media 0,48 H; o curso cresce com o braço
+# punho mais à frente (antebraço a 31 graus da haste; era 42): o braço estende mais na estocada
+R_EL, R_WR = (-0.63, 1.08, -0.12), (-0.653, 0.655, 0.165)
 
 
 def pauldron(side, s):
@@ -119,28 +123,34 @@ def glaive(base, tip):
             H.frustum("forearm.R", "gold_dk", a + sx * 0.16 * k, a + sx * 0.44 * k - d * 0.14, (0.09, 0.06), (0.02, 0.02), sides=4)
 
 
+GL_BASE, GL_TIP = Vector((-0.803, 1.140, -0.789)), Vector((-0.492, 0.132, 1.193))       # a haste passa pelo punho direito
+GL_DIR = tuple((GL_TIP - GL_BASE).normalized())
+
+
 def arm_right():
     s = -1
     pauldron("R", s)
-    H.frustum("arm.R", "scale", (s * 0.48, 1.64, SZ), R_EL, (0.18, 0.19), (0.17, 0.18), sides=6)
-    H.frustum("forearm.R", "gold", (R_EL[0], R_EL[1] + 0.06, R_EL[2]), (R_WR[0], R_WR[1] + 0.14, R_WR[2]), (0.21, 0.21), (0.2, 0.2), sides=6)
-    H.frustum("forearm.R", "scale", (R_WR[0], R_WR[1] + 0.16, R_WR[2]), (R_WR[0], R_WR[1] - 0.14, R_WR[2] + 0.04), (0.21, 0.21), (0.19, 0.19), sides=6)   # punho
+    PP.limb("arm.R", "scale", (s * 0.48, 1.64, SZ), R_EL, (0.18, 0.19), (0.145, 0.155))
+    PP.cap("forearm.R", "gold_dk", R_EL, 0.15, front=(0, 0, -1))                                             # cotoveleira
+    PP.limb("forearm.R", "gold", (R_EL[0], R_EL[1] + 0.04, R_EL[2]), (R_WR[0], R_WR[1] + 0.1, R_WR[2]), (0.17, 0.18), (0.14, 0.15), swell=1.2, at=0.3)
     # direção medida no idle/walk da família: 27 graus para baixo no descanso = nivelada à frente no idle e a que
     # menos varre no walk; mais erguida, a estocada perdia curso (0,44 a 0,49 H no attack_gate)
-    # a linha da arma passa junto do cotovelo (o eixo em que o antebraço gira entre idle e walk): assim ela quase não
-    # muda de altura nem de comprimento aparente entre os dois clipes
     # mais curta (2,3 m; era 2,7) na mesma linha: menos glaive fora do disco no walk (com 2,0 m o slice_2h caía a 0,56 H)
-    glaive(Vector((-0.963, 1.33, -0.724)), Vector((-0.652, 0.322, 1.258)))
+    # p3b: a mesma glaive transladada para a linha passar PELO punho (era 0,3 m ao lado dele): o punho fecha na
+    # haste e a segunda mão dos ataques de duas mãos (0,45 antebraço atrás do punho, na linha da arma) cai nela
+    glaive(GL_BASE, GL_TIP)
+    PP.fist("forearm.R", "scale", R_WR, GL_DIR, 0.2, knuckles=(-1, 0, 0))
 
 
 def arm_left():
     s = 1
     pauldron("L", s)
-    H.frustum("arm.L", "scale", (s * 0.46, 1.62, SZ), (s * 0.6, EL_Y + 0.02, EZ), (0.19, 0.2), (0.18, 0.19), sides=6)
+    PP.limb("arm.L", "scale", (s * 0.46, 1.62, SZ), (s * 0.6, EL_Y + 0.02, EZ), (0.18, 0.19), (0.145, 0.155))
     H.frustum("arm.L", "ring", (s * 0.66, 1.64, SZ), (s * 0.76, 1.64, SZ), (0.17, 0.17), (0.17, 0.17), sides=8)      # disco do ombro
-    H.frustum("forearm.L", "scale", (s * 0.6, EL_Y + 0.06, EZ), (s * 0.62, WR_Y + 0.14, EZ + 0.1), (0.21, 0.21), (0.2, 0.2), sides=6)
-    H.frustum("forearm.L", "gold", (s * 0.6, EL_Y - 0.1, EZ + 0.02), (s * 0.62, WR_Y + 0.12, EZ + 0.1), (0.14, 0.2), (0.17, 0.21), sides=6)   # braçal
-    H.frustum("forearm.L", "scale", (s * 0.62, WR_Y + 0.1, EZ + 0.1), (s * 0.62, WR_Y - 0.22, EZ + 0.22), (0.21, 0.2), (0.2, 0.18), sides=6)   # punho fechado, afastado do corpo
+    PP.cap("forearm.L", "gold_dk", (s * 0.6, EL_Y, EZ), 0.15, front=(0, 0, -1))
+    PP.limb("forearm.L", "scale", (s * 0.6, EL_Y + 0.04, EZ), (s * 0.6, WR_Y + 0.06, EZ + 0.1), (0.17, 0.18), (0.14, 0.15), swell=1.2, at=0.3)
+    H.frustum("forearm.L", "gold", (s * 0.6, EL_Y - 0.12, EZ + 0.03), (s * 0.6, WR_Y + 0.12, EZ + 0.09), (0.19, 0.2), (0.16, 0.17), sides=6)   # braçal
+    PP.fist("forearm.L", "scale", (s * 0.6, WR_Y - 0.06, EZ + 0.12), GL_DIR, 0.19, knuckles=(1, 0, 0))            # punho fechado: vai à haste nos ataques
 
 
 def make():
@@ -165,4 +175,5 @@ def joints():
     return out
 
 
-H.build("n00X", "naga", PALETTE, make, joints())
+# a lâmina é a ponta que golpeia (a medida lia o contrapeso, mais alto que o punho no descanso)
+H.build("n00X", "naga", PALETTE, make, joints(), hand="R:-0.16,1.03,-0.52")
