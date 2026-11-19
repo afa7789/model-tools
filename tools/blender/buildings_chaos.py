@@ -412,20 +412,22 @@ def h01m_eraser_l1():
 
 
 def h01w_eraser_l2():
-    """Apagador II: o mesmo tronco com o portal de prensa em cima (duas colunas grossas e travessa de bronze), a língua de brasa saindo do portal (~4,4)."""
+    """Apagador II: o tronco do I com os mesmos quatro pilares, mais altos, e o pórtico de prensa entre eles (friso de bronze, tampas sextavadas 1,5x maiores)."""
     p = dark_pal()
+    b = brass_ramp()
     eraser_trunk(p)
-    for s in (-1, 1):
-        box("column", p["iron_dk"], (-0.1, s * 0.75, 2.05), (0.6, 0.5, 1.6), bevel=0.03)
-        brass_cap((-0.1, s * 0.75, 3.65), 0.3, 0.3)
-    box("beam", p["iron_lt"], (-0.1, 0, 3.65), (0.7, 2.0, 0.35), bevel=0.04)
-    press_head(p, (-0.1, 0, 2.75), w=0.8, drop=0.5)
-    cols = (mat("ember_red", 0x9A1608, emit=1.8), mat("ember_orange", 0xFF5A14, emit=3.0), mat("ember_yellow", 0xFFD23C, emit=3.0))
-    kit.begin_part("anim_glow", unique=True)
-    for i, (cx, w, d) in enumerate(((0.3, 0.8, 1.5), (0.35, 0.6, 1.2), (0.4, 0.4, 0.8))):
-        box("ember_tongue", cols[i], (cx, 0, 2.05 + i * 0.12), (d, w, 0.14), bevel=0.0)
-    kit.end_part()
-    brass_cap((-0.1, 0, 4.0), 0.4, 0.5)
+    ember_core((-0.1, 0, 2.05), 1.2)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("post", p["iron_dk"], (-0.1 + sx * 0.7, sy * 0.7, 2.05), (0.3, 0.3, 1.8), bevel=0.0)
+            brass_cap((-0.1 + sx * 0.7, sy * 0.7, 3.85), 0.3, 0.55)
+    for sx in (-1, 1):
+        beam("lintel", p["iron_lt"], (-0.1 + sx * 0.7, -0.7, 3.5), (-0.1 + sx * 0.7, 0.7, 3.5), thick=0.3)
+    box("frieze_dk", b["dk"], (0.6, 0, 3.64), (0.36, 1.4, 0.06), bevel=0.0)
+    box("frieze", b["md"], (0.6, 0, 3.7), (0.36, 1.4, 0.1), bevel=0.0)
+    box("frieze_lt", b["lt"], (0.6, 0, 3.8), (0.3, 1.4, 0.04), bevel=0.0)
+    press_head(p, (-0.1, 0, 2.5), w=0.8, drop=0.5)
+    cyl("press_rod_up", p["iron_dk"], (-0.1, 0, 2.9), 0.1, 0.6, sides=8, bevel=0.0)
 
 
 def h01x_eraser_l3():

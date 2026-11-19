@@ -803,18 +803,15 @@ def n_h00n_tidal_guardian():
     """Torre de válvula: cotovelo de 90 graus em pé, coroado pela figura de proa; volante mestre no peito e tronco de sifão."""
     p = pal()
     pad(p)
-    skirt(p, 1.5, h=0.3)
-    cyl("foot", p["coral_dk"], (0, 0, 0.1), 1.15, 0.35, sides=10, top_radius=0.95, bevel=0.03)
-    cyl("flange", p["rust_dk"], (0, 0, 0.45), 0.75, 0.14, sides=10, bevel=0.0)
+    skirt(p, 1.1, h=0.3)
+    cyl("foot", p["coral_dk"], (0, 0, 0.1), 0.9, 0.35, sides=10, top_radius=0.72, bevel=0.03)
+    cyl("flange", p["rust_dk"], (0, 0, 0.45), 0.62, 0.14, sides=10, bevel=0.0)
     rivets(p, (0, 0), 0.65, 0.59, count=10)
     cyl("pipe", p["rust"], (0, 0, 0.59), 0.52, 2.35, sides=10, top_radius=0.46, bevel=0.02)
     for z in (1.2, 2.0):
         band(p, (0, 0), 0.5 - (z - 0.6) * 0.03, z, "rust_dk", sides=10, h=0.1)
     brass_band((0, 0), 0.46, 2.62, sides=10, h=0.12)
-    brass_band((0, 0), 0.78, 0.5, sides=10, h=0.1)
-    # Coral subindo pela chapa, no lado do fundo.
-    for k, (a, z) in enumerate(((2.4, 0.6), (3.4, 0.8), (4.0, 0.6), (2.9, 1.5))):
-        coral(p, (math.cos(a) * 0.62, math.sin(a) * 0.62, z), 0.5, n=4, seed=a)
+    brass_band((0, 0), 0.62, 0.5, sides=10, h=0.1)
     # Volante mestre no peito, numa placa rebitada.
     box("chest_plate", p["plate_dk"], (0.42, -0.4, 1.05), (0.14, 0.8, 0.95), bevel=0.03)
     cyl("chest_boss", p["rust_dk"], (0.53, 0, 1.52), 0.16, 0.14, sides=8, bevel=0.0, rot=("Y", math.pi / 2))
@@ -833,19 +830,16 @@ def n_h00n_tidal_guardian():
     kit.end_part()
     # Mandíbula e sobrancelha da figura de proa, e a crista de coral na nuca.
     box("jaw", p["rust_dk"], (1.1, -0.45, 2.92), (0.65, 0.9, 0.16), bevel=0.02, taper=0.8, taper_y=0.5)
-    # Tronco de sifão articulado, subindo atrás até o cotovelo, e outra mangueira sangrando óleo.
-    hose(p, [(-0.7, -0.95, 0.5), (-1.25, -0.5, 1.5), (-0.95, -0.3, 2.5), (-0.6, -0.1, 3.3)], 0.2, "plate", n=4)
-    tube("siphon_collar", p["rust_dk"], (-0.6, -0.1, 3.25), (-0.5, -0.05, 3.5), 0.28, 0.24)
     cyl("bleed", p["oil"], (-1.1, 0.7, 0.1), 0.3, 0.03, sides=8, bevel=0.0)
-    # Tridente de latão: dente central alto, dois laterais curvados para fora, travessa unindo e a joia na frente.
+    # Tridente de latão no topo da torre: dente central alto e dois laterais curvados, grossos e bem separados.
     b = brass_ramp()
-    brass_cap((0.7, 0.0, 3.95), 0.2, 1.25)
+    brass_cap((0.0, 0.0, 4.0), 0.22, 1.2)
     for s_ in (-1, 1):
-        beam("trident_arm", b["md"], (0.7, s_ * 0.2, 4.0), (0.7, s_ * 0.55, 4.4), thick=0.17)
-        beam("trident_arm", b["md"], (0.7, s_ * 0.55, 4.4), (0.7, s_ * 0.8, 4.8), thick=0.15)
-        brass_cap((0.7, s_ * 0.8, 4.75), 0.13, 0.45)
-    box("trident_bar_dk", b["dk"], (0.7, 0.0, 3.92), (0.4, 1.3, 0.08), bevel=0.0)
-    box("trident_bar", b["md"], (0.7, 0.0, 4.0), (0.36, 1.2, 0.14), bevel=0.0)
+        beam("trident_arm", b["md"], (0.0, s_ * 0.25, 4.0), (0.0, s_ * 0.6, 4.4), thick=0.32)
+        beam("trident_arm", b["md"], (0.0, s_ * 0.6, 4.4), (0.0, s_ * 0.66, 4.85), thick=0.3)
+        brass_cap((0.0, s_ * 0.66, 4.8), 0.17, 0.4)
+    box("trident_bar_dk", b["dk"], (0.0, 0.0, 3.9), (0.6, 1.7, 0.1), bevel=0.0)
+    box("trident_bar", b["md"], (0.0, 0.0, 4.0), (0.5, 1.5, 0.16), bevel=0.0)
     kit.begin_part("anim_glow", unique=True)
     box("crown_jewel", p["lens"], (0.95, 0.0, 4.14), (0.3, 0.3, 0.3), bevel=0.0, rot_z=math.pi / 4)
     kit.end_part()

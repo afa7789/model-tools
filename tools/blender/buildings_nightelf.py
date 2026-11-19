@@ -652,14 +652,38 @@ def h03D_rangers_hall():
     casings(p, (0.6, 1.45, 0.1))
 
 
-def matriarch_crescent(p, c):
-    """Crescente enorme de prata em rampa (três camadas de arco, sombra atrás, luz na frente), girado 45 graus em z
-    para ler como lua vista de cima, com a pedra fria presa no copo."""
+def matriarch_crescent(p, c, r=1.2, tilt=40.0):
+    """Crescente gigante de prata: UM arco contínuo de 14 segmentos curtos, deitado para trás (face virada para +x e
+    para cima) para a câmera alta ver a lua de frente. Três camadas (sombra atrás, corpo, luz na face interna) e a
+    pedra ciano forte no copo."""
     g = silver_ramp()
-    for dy, tone, th in ((0.1, "dk", 0.55), (0.0, "md", 0.45), (-0.1, "lt", 0.28)):
-        arc("moon_" + tone, g[tone], (c[0], c[1] + dy, c[2]), 0.85, 130.0, 410.0, thick=th, az=90.0, n=10)
+    t = math.radians(tilt)
+    nrm = Vector((math.cos(t), 0.0, math.sin(t)))
+    up = Vector((-math.sin(t), 0.0, math.cos(t)))
+    cen = Vector(c)
+    n = 14
+    for off, tone, th in ((-0.1, "dk", 0.36), (0.0, "md", 0.3), (0.1, "lt", 0.17)):
+        pts = []
+        for i in range(n + 1):
+            a = math.radians(130 + 280 * i / n)
+            pts.append(cen + nrm * off + Vector((0, 1, 0)) * r * math.cos(a) + up * r * math.sin(a))
+        for i in range(n):
+            k = 0.35 + 0.65 * math.sin(math.pi * (i + 0.5) / n)
+            beam("moon_" + tone, g[tone], pts[i], pts[i + 1], thick=th * k)
+    gem = cen - up * (r * 0.55) + nrm * 0.15
     kit.begin_part("anim_glow", unique=True)
-    box("moon_gem", p["glass"], (c[0] - 0.05, c[1] - 0.15, c[2] - 0.5), (0.3, 0.3, 0.3), bevel=0.0, rot_z=math.pi / 4)
+    box("moon_gem", p["glass"], (gem.x - 0.2, gem.y - 0.2, gem.z - 0.2), (0.4, 0.4, 0.4), bevel=0.0, rot_z=math.pi / 4)
+    kit.end_part()
+
+
+def rosette(p, center):
+    """Escudo-lua de prata na fachada (gira como roda): disco facetado com o crescente em relevo."""
+    g = silver_ramp()
+    x, y, z = center
+    kit.begin_part("anim_wheel", unique=True)
+    cyl("rosette_dk", g["dk"], (x, y, z), 0.34, 0.05, sides=8, bevel=0.0, rot=("Y", math.pi / 2))
+    cyl("rosette", g["md"], (x + 0.04, y, z), 0.3, 0.05, sides=8, bevel=0.0, rot=("Y", math.pi / 2))
+    arc("rosette_moon", g["lt"], (x + 0.1, y, z), 0.17, 130.0, 410.0, thick=0.1, az=0.0, n=8)
     kit.end_part()
 
 
@@ -679,12 +703,11 @@ def h03E_amazons_hall():
     dois beirais e o crescente gigante de prata com a pedra fria no copo."""
     p = pal()
     pad(p)
-    fog(p, ((1.4, 1.2, 0.8, 0.5), (1.45, -1.2, 0.7, 0.45), (0.0, 1.6, 0.8, 0.3)))
     rot = ("Z", math.pi / 4)
     box("terrace_a", p["concrete_dk"], (-0.2, 0, 0.1), (3.0, 3.0, 0.5), bevel=0.0)
     box("terrace_b", p["concrete"], (-0.2, 0, 0.6), (2.5, 2.5, 0.3), bevel=0.0)
-    for i, y in enumerate((-0.9, 0.0, 0.9)):
-        valve_wheel(p, (1.34, y, 0.38), 0.26 if i != 1 else 0.3, az=0.0, tone="silver_dk")
+    for y in (-0.9, 0.0, 0.9):
+        rosette(p, (1.3, y, 0.36))
     box("hall", p["concrete_lt"], (-0.2, 0, 0.9), (2.0, 2.0, 1.8), bevel=0.0)
     box("hall_door", p["soot"], (0.8, 0.0, 0.9), (0.08, 0.8, 1.2), bevel=0.0)
     colonnade(p, -0.2, 1.1, 0.9, 1.8)
@@ -693,8 +716,8 @@ def h03E_amazons_hall():
     cyl("hall_roof", p["violet_dk"], (-0.2, 0, 2.94), 2.05, 0.4, sides=4, top_radius=1.4, bevel=0.0, rot=rot)
     cyl("hall_roof_2", p["violet"], (-0.2, 0, 3.34), 1.4, 0.2, sides=4, top_radius=1.45, bevel=0.0, rot=rot)
     cyl("hall_roof_3", p["violet_dk"], (-0.2, 0, 3.54), 1.35, 0.55, sides=4, top_radius=0.35, bevel=0.0, rot=rot)
-    beam("crown_pole", p["wood_dk"], (-0.2, 0.0, 3.9), (-0.2, 0.0, 4.2), thick=0.25)
-    matriarch_crescent(p, (-0.2, 0.0, 4.3))
+    beam("crown_pole", p["wood_dk"], (-0.2, 0.0, 3.85), (-0.2, 0.0, 4.1), thick=0.25)
+    matriarch_crescent(p, (-0.2, 0.0, 4.38))
     dead_lantern(p, (1.6, 0.0, 0.1), size=1.0)
 
 

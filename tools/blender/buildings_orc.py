@@ -1053,8 +1053,7 @@ def h02N_serpent_rock():
     for i, (u, v) in enumerate(itertools.pairwise(pts)):
         r = min(0.36, 0.12 + 0.12 * i) - 0.1 * i / n
         tone = "rust" if i % 4 == 3 else "scrap"
-        tube(p[tone], u, v, r)
-        tube(p[tone], tuple(Vector(u).lerp(Vector(v), 0.6)), tuple(Vector(v) + (Vector(v) - Vector(u)) * 0.35), r)
+        tube(p[tone], u, tuple(Vector(v) + (Vector(v) - Vector(u)) * 0.3), r, sides=7)
     serpent_head(p, pts[-1])
     # Bolas de piche em chamas já caídas na lama.
     for x, y, sz in ((1.45, 0.95, 0.24), (0.9, -1.45, 0.2)):

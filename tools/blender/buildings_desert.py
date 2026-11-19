@@ -340,11 +340,19 @@ def flame_spike(base, h, lean=(0.0, 0.0), k=1.0):
         kit.spike(c, (base[0] + lean[0] * k, base[1] + lean[1] * k, z), height=h / 3 + 0.02, radius=r, lean=(lean[0] / 3, lean[1] / 3))
 
 
+def bone_spike(base, h, lean=(0.0, 0.0), k=2.4):
+    """Espeto grosso de ferro escuro em rampa de três lances (ferro, ferro claro, osso na ponta)."""
+    cols = (mat("bspk_dk", 0x3A3834), mat("bspk_md", 0x57544C), mat("bspk_hi", 0x9A9488))
+    for i, (c, r) in enumerate(zip(cols, (0.1 * k, 0.075 * k, 0.05 * k))):
+        f = i / 3
+        kit.spike(c, (base[0] + lean[0] * f, base[1] + lean[1] * f, base[2] + h * f), height=h / 3 + 0.02, radius=r, lean=(lean[0] / 3, lean[1] / 3))
+
+
 def matriarch_crown(p, z):
-    """Coroa na borda do ninho: cinco espetos em rampa de brasa de pé na boca da tigela (menos o lado das asas)."""
-    for i in range(7):
-        a = math.radians(-100 + i * 200 / 6)
-        flame_spike((1.38 * math.cos(a), 1.38 * math.sin(a), z), 0.8 + 0.2 * (i % 2), lean=(0.1 * math.cos(a), 0.1 * math.sin(a)), k=1.8)
+    """Coroa na borda do ninho: cinco espetos grossos de ferro escuro em pé na boca da tigela (menos o lado do encosto)."""
+    for i in range(5):
+        a = math.radians(-80 + i * 160 / 4)
+        bone_spike((1.38 * math.cos(a), 1.38 * math.sin(a), z), 1.05 + 0.15 * (i % 2), lean=(0.1 * math.cos(a), 0.1 * math.sin(a)))
 
 
 def thick_mast(p):
@@ -359,25 +367,57 @@ def thick_mast(p):
     box("tower_deck", p["iron_dk"], (0, 0, 3.05), (1.3, 1.3, 0.2), bevel=0.0)
 
 
+def wing_panel(material, a, b, c, thick=0.07):
+    """Gomo de lona: prisma triangular chapado entre três pontos (no plano da asa)."""
+    pts = [Vector(a), Vector(b), Vector(c)]
+    n = (pts[1] - pts[0]).cross(pts[2] - pts[0]).normalized() * (thick / 2)
+    bm = bmesh.new()
+    front = [bm.verts.new(v + n) for v in pts]
+    back = [bm.verts.new(v - n) for v in pts]
+    bm.faces.new(front)
+    bm.faces.new(back[::-1])
+    for i in range(3):
+        j = (i + 1) % 3
+        bm.faces.new((front[j], front[i], back[i], back[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return kit._finish(bm, "wing_panel", material)
+
+
 def matriarch_wings(p):
-    """Par de asas simétricas de lona laranja, varridas para cima e para trás a partir da borda do ninho."""
-    sail = mat("sail_flame", 0xCE5A2C)
+    """Par de asas em leque: quatro varetas por asa a partir do ombro no encosto e gomos de lona entre elas (borda de fuga recortada pelas pontas das varetas)."""
+    light, orange = mat("wing_light", 0xEBD9AE), mat("sail_flame", 0xCE5A2C)
     for s in (-1, 1):
-        a, b = (-0.8, s * 0.7, 3.7), (-1.45, s * 1.2, 4.9)
-        plate("wing", sail, a, b, 1.1, 0.08, hint=(1.0, 0.0, 0.0))
-        beam("wing_spar", p["palm_dk"], a, b, thick=0.18)
+        sh = Vector((-0.95, s * 0.45, 3.95))
+        tips = [Vector((-1.65, s * (0.95 + 0.25 * k), 5.1 - 0.35 * k)) for k in range(4)]
+        for t in tips:
+            beam("wing_spar", p["palm_dk"], sh, t, thick=0.16)
+        for k in range(3):
+            a, b = sh + (tips[k] - sh) * 0.9, sh + (tips[k + 1] - sh) * 0.9
+            wing_panel(light if k % 2 == 0 else orange, sh, a, b)
+
+
+def nest_throne(p):
+    """Encosto alto de galhos trançados do lado das asas e a borda trançada da tigela: o ninho vira trono."""
+    for y in (-0.9, -0.45, 0.0, 0.45, 0.9):
+        beam("back_stick", p["palm_dk"], (-1.3, y, 3.6), (-1.4, y, 4.7 - abs(y) * 0.35), thick=0.22)
+    for z in (4.0, 4.4):
+        beam("back_braid", p["palm"], (-1.35, -1.0, z), (-1.35, 1.0, z), thick=0.2)
+    for i in range(8):
+        a0, a1 = i * math.tau / 8, (i + 1) * math.tau / 8
+        beam("rim_braid", p["palm"], (1.42 * math.cos(a0), 1.42 * math.sin(a0), 3.9), (1.42 * math.cos(a1), 1.42 * math.sin(a1), 3.9), thick=0.2)
 
 
 def g_n031_harpy_matriarch_nest():
-    """Ninho-trono largo sobre torre-pilar: tigela de galhos mais larga que a torre, coroa de espetos na borda, brasa dentro e par de asas varridas."""
+    """Ninho-trono largo sobre torre-pilar: encosto alto de galhos, borda trançada, coroa de espetos de ferro, brasa dentro e asas em leque."""
     p = pal()
     pad(p)
     dust(p, (3.4, 3.4), h=0.34, taper=0.9)
     thick_mast(p)
     nest_bowl(p, (0, 0), 1.45, 0.9, 3.15, 0.75, n=8, gap=False, stick=0.22, wire=0.14)
-    kit.flame(p["flame"], p["flame"], (0, 0, 3.4), 0.55)
+    nest_throne(p)
+    kit.flame(p["flame"], p["flame"], (0.2, 0, 3.4), 0.55)
     kit.begin_part("anim_glow", unique=True)
-    cyl("nest_embers", p["flame"], (0, 0, 3.28), 0.75, 0.12, sides=8, bevel=0.0)
+    cyl("nest_embers", p["flame"], (0.2, 0, 3.28), 0.45, 0.12, sides=8, bevel=0.0)
     kit.end_part()
     matriarch_crown(p, 3.85)
     matriarch_wings(p)
