@@ -126,33 +126,62 @@ def wing(s, n):
 
 
 def rider_body():
-    fr("rider.spine", "wrap", (0, 1.25, 0.0), (0, 1.6, 0.0), (0.4, 0.34), (0.38, 0.3))
-    fr("rider.spine", "skin", (0, 1.55, 0.0), (0, 2.3, 0.0), (0.36, 0.3), (0.52, 0.34))
-    fr("rider.spine", "vest", (0, 1.7, -0.02), (0, 2.25, -0.02), (0.38, 0.33), (0.52, 0.36), sides=4)
-    fr("rider.head", "skin", (0, 2.25, 0.04), (0, 2.8, 0.08), (0.36, 0.32), (0.42, 0.36))
+    """Orc em cunha (quadril -> cintura -> peito largo -> ombros caídos), colete aberto, cinto; cabeça em planos sob o
+    crânio-elmo com tufo amarelo (o topo claro, igual)."""
+    fr("rider.spine", "wrap", (0, 1.25, 0.0), (0, 1.6, 0.0), (0.4, 0.34), (0.34, 0.28))
+    fr("rider.spine", "skin", (0, 1.55, 0.0), (0, 2.14, 0.0), (0.32, 0.27), (0.52, 0.34))
+    fr("rider.spine", "skin", (0, 2.14, 0.0), (0, 2.34, 0.02), (0.52, 0.34), (0.28, 0.24))                 # ombros caídos
+    fr("rider.spine", "vest", (0, 1.7, -0.03), (0, 2.14, -0.03), (0.35, 0.3), (0.54, 0.36))
+    fr("rider.spine", "vest", (0, 2.14, -0.03), (0, 2.3, -0.01), (0.54, 0.36), (0.32, 0.27))
+    fr("rider.spine", "skin", (0, 1.74, 0.3), (0, 2.24, 0.33), (0.07, 0.05), (0.2, 0.05), sides=4)           # colete aberto no peito
+    fr("rider.spine", "mane", (0, 1.54, 0.0), (0, 1.68, 0.0), (0.37, 0.31), (0.35, 0.29))                    # cinto
+    fr("rider.spine", "steel", (0, 1.54, 0.3), (0, 1.68, 0.29), (0.09, 0.03), (0.075, 0.025), sides=4)       # fivela
+    fr("rider.head", "skin_dk", (0, 2.26, 0.04), (0, 2.42, 0.06), (0.24, 0.23), (0.22, 0.22), sides=6)       # pescoço
+    fr("rider.head", "skin", (0, 2.34, 0.07), (0, 2.56, 0.08), (0.28, 0.27), (0.4, 0.35))                    # queixo -> maçãs
+    fr("rider.head", "skin", (0, 2.56, 0.08), (0, 2.8, 0.08), (0.4, 0.35), (0.4, 0.35))
     fr("rider.head", "skull", (0, 2.66, 0.08), (0, 2.86, 0.08), (0.57, 0.52), (0.52, 0.48))       # crânio-elmo 1,3x
     fr("rider.head", "skull", (0, 2.86, 0.08), (0, 3.06, 0.06), (0.52, 0.48), (0.3, 0.3))
     fr("rider.head", "tuft", (0, 3.02, 0.0), (0, 3.3, -0.3), (0.16, 0.2), (0.03, 0.03), sides=4)   # tufo amarelo do ícone, no eixo
-    fr("rider.head", "claw", (0, 2.45, 0.38), (0, 2.62, 0.46), (0.2, 0.08), (0.2, 0.08), sides=4)
+    fr("rider.head", "claw", (0, 2.45, 0.38), (0, 2.62, 0.46), (0.17, 0.08), (0.21, 0.08), sides=4)
     for s in (-1, 1):
         fr("rider.head", "skin", (s * 0.3, 2.5, 0.05), (s * 0.7, 2.62, 0.0), (0.08, 0.06), (0.012, 0.012), sides=4)
         fr("rider.head", "eye", (s * 0.16, 2.55, 0.38), (s * 0.18, 2.55, 0.46), (0.06, 0.04), (0.04, 0.03), sides=4)
+        fr("rider.head", "feather", (s * 0.14, 2.36, 0.36), (s * 0.18, 2.52, 0.46), (0.05, 0.05), (0.015, 0.015), sides=4)   # presas
+        fr("rider.spine", "skin", (s * 0.32, 2.32, 0.0), (s * 0.58, 2.14, 0.0), (0.17, 0.21), (0.2, 0.22), sides=6)        # deltoide
 
 
 def rider_legs():
+    """Coxa e canela em cunha com joelho; bota escura com bico (presas ao dorso do wyvern)."""
     for s in (-1, 1):
         fr("spine.2", "wrap", (s * 0.26, 1.5, 0.0), (s * 0.62, 1.3, 0.38), (0.2, 0.22), (0.16, 0.16), sides=6)
-        fr("spine.2", "skin", (s * 0.62, 1.32, 0.38), (s * 0.7, 0.9, 0.3), (0.17, 0.17), (0.13, 0.13), sides=6)
-        fr("spine.2", "skin_dk", (s * 0.7, 0.95, 0.3), (s * 0.72, 0.65, 0.42), (0.13, 0.13), (0.15, 0.1), sides=6)
+        fr("spine.2", "wrap", (s * 0.62, 1.38, 0.38), (s * 0.64, 1.24, 0.44), (0.17, 0.17), (0.15, 0.15), sides=6)        # joelho
+        fr("spine.2", "skin", (s * 0.62, 1.32, 0.38), (s * 0.7, 0.96, 0.3), (0.16, 0.17), (0.12, 0.13), sides=6)
+        fr("spine.2", "mane", (s * 0.69, 1.04, 0.3), (s * 0.7, 0.92, 0.3), (0.16, 0.17), (0.14, 0.15), sides=6)           # cano dobrado
+        fr("spine.2", "claw", (s * 0.7, 0.96, 0.3), (s * 0.72, 0.7, 0.34), (0.13, 0.14), (0.14, 0.15), sides=6)
+        fr("spine.2", "claw", (s * 0.72, 0.76, 0.36), (s * 0.73, 0.68, 0.66), (0.14, 0.09), (0.1, 0.05), sides=4)          # bico
+
+
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+def limb(bones, shoulder, elbow, wrist):
+    """Braço de orc em duas cunhas (0,40 m no ombro contra 1,04 m de tronco, era 0,54), cotovelo marcado, braçadeira."""
+    upper, fore = bones
+    fr(upper, "skin", shoulder, elbow, (0.2, 0.2), (0.16, 0.16), sides=6)
+    fr(fore, "skin", lerp(elbow, wrist, -0.18), lerp(elbow, wrist, 0.3), (0.17, 0.17), (0.16, 0.16), sides=6)     # cotovelo
+    fr(fore, "mane", lerp(elbow, wrist, 0.25), lerp(elbow, wrist, 0.8), (0.175, 0.175), (0.15, 0.15), sides=6)
+    fr(fore, "skin", lerp(elbow, wrist, 0.78), wrist, (0.135, 0.135), (0.14, 0.14), sides=6)
 
 
 def arms():
-    fr("rider.arm.R", "skin", (-0.5, 2.15, 0.0), (-0.6, 2.2, 0.35), (0.27, 0.25), (0.21, 0.21), sides=6)
-    fr("rider.forearm.R", "skin", (-0.6, 2.2, 0.35), (-0.45, 2.75, 0.6), (0.22, 0.22), (0.2, 0.2), sides=6)
-    fr("rider.forearm.R", "skin_dk", (-0.45, 2.7, 0.58), (-0.45, 2.95, 0.7), (0.19, 0.19), (0.16, 0.16), sides=6)
-    fr("rider.arm.L", "skin", (0.5, 2.15, 0.0), (0.55, 1.85, 0.45), (0.27, 0.25), (0.21, 0.21), sides=6)
-    fr("rider.forearm.L", "skin", (0.55, 1.85, 0.45), (0.32, 1.76, 0.9), (0.17, 0.17), (0.15, 0.15), sides=6)     # mão esquerda na juba
-    fr("rider.forearm.L", "skin_dk", (0.34, 1.77, 0.86), (0.28, 1.75, 1.0), (0.19, 0.19), (0.16, 0.16), sides=6)
+    """Direito erguido com a lança no punho fechado (polegar por baixo do cabo); esquerdo à frente, mão fechada na juba."""
+    limb(("rider.arm.R", "rider.forearm.R"), (-0.5, 2.15, 0.0), (-0.6, 2.2, 0.35), (-0.45, 2.75, 0.6))
+    fr("rider.forearm.R", "skin_dk", (-0.45, 2.94, 0.52), (-0.45, 2.96, 0.84), (0.18, 0.18), (0.16, 0.16), sides=6)   # punho em volta do cabo
+    fr("rider.forearm.R", "skin", (-0.3, 2.84, 0.56), (-0.3, 2.85, 0.8), (0.06, 0.06), (0.045, 0.045), sides=4)       # polegar
+    limb(("rider.arm.L", "rider.forearm.L"), (0.5, 2.15, 0.0), (0.55, 1.85, 0.45), (0.32, 1.76, 0.9))
+    fr("rider.forearm.L", "skin_dk", (0.34, 1.77, 0.84), (0.28, 1.75, 1.02), (0.17, 0.16), (0.15, 0.13), sides=6)
+    fr("rider.forearm.L", "skin", (0.22, 1.9, 0.86), (0.18, 1.87, 1.0), (0.055, 0.055), (0.04, 0.04), sides=4)        # polegar
 
 
 def spear():

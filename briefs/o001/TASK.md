@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | Telhado de couro cru claro com beiral um tom abaixo e cumeeira laranja; caixa de madeira escura alargando para cima; cesto 1,3x; saem as quatro tochas dos cantos; aríete em cunha com duas presas creme na proa; rodas 0,34. off disc 0,05; keyed_recoil PASS; 960 tris; lint 0/0/0 | PASS (8/8) |
+| 2 | p3: sem mudança. Olhei sheet/review de p3-before: telhado em águas, rodas raiadas, presas e braço da catapulta sem bloco solto nem base em pedestal; nenhum defeito real. keyed_recoil 0,41 PASS (medido no p3-before); caixa 2,10 x 3,14 | auto: sem mudança |
