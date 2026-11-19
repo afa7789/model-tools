@@ -14,16 +14,16 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # casca ferrugem (as irmãs: builder ardósia, n01H osso, n027 chapéu roxo)
     "bark": 0x8E4A2A, "bark_dk": 0x6C3721, "bark_lt": 0xAA5E36, "collar": 0x4E3428, "collar_lt": 0x6A4634,
-    "rim": 0xE2D2A0, "inner": 0x3A2A2C, "glow": 0x6CFF30, "coal": 0x3A2C33, "coal_lt": 0x55424A, "foot": 0x4A3830,
-    "leg": 0x5E3A28,
+    "rim": 0xE2D2A0, "inner": 0x3A2A2C, "glow": 0x6CFF30, "coal": 0x3A2C33, "coal_lt": 0x55424A, "foot": 0x6A5440,
+    "leg": 0x8C6C48, "talon": 0xD8C89A,
 }
 HIP, KNEE, ANKLE, WAIST, NECK, TOP = 0.6, 0.35, 0.1, 0.95, 1.75, 2.45
 LEG_X = 0.32
 SH_X, SH_Y = 0.62, 1.7
 R_EL = (-0.82, 1.22, 0.2)
 R_WR = (-0.78, 0.82, 0.52)
-L_EL = (0.88, 1.2, 0.24)
-L_WR = (0.9, 0.66, 0.62)
+L_EL = (1.0, 1.2, 0.22)
+L_WR = (1.04, 0.68, 0.6)
 HEAD_Z = 0.26
 
 
@@ -69,6 +69,7 @@ def leg(s, side):
 def right_arm():
     """Braço curto e grosso, punho à frente do joelho."""
     PP.limb("arm.R", "bark", (-SH_X, SH_Y + 0.1, 0), R_EL, (0.26, 0.28), (0.2, 0.22))
+    PP.shoulder("arm.R", "bark", (-SH_X, SH_Y, 0), 0.31)
     PP.limb("forearm.R", "bark_dk", R_EL, R_WR, (0.22, 0.23), (0.19, 0.2))
     PP.cap("forearm.R", "collar", R_EL, 0.16, front=(-0.6, 0, -0.8))                                          # nó do cotovelo
     PP.mitten("forearm.R", "bark_lt", R_WR, (R_WR[0], R_WR[1] - 0.3, R_WR[2] + 0.18), 0.2, thumb=(1, 0, 0), curl=0.08)   # mão de três dedos
@@ -76,18 +77,21 @@ def right_arm():
 
 def claw(x, tip_x, tip_z):
     wy, wz = L_WR[1] - 0.14, L_WR[2] + 0.12
-    H.chain("forearm.L", "coal_lt", [(x, wy, wz), (x + (tip_x - x) * 0.5, 0.24, wz + (tip_z - wz) * 0.55), (tip_x, 0.04, tip_z)],
-            [(0.12, 0.11), (0.1, 0.08), (0.03, 0.03)], sides=4)
+    H.chain("forearm.L", "talon", [(x, wy, wz), (x + (tip_x - x) * 0.5, 0.24, wz + (tip_z - wz) * 0.55), (tip_x, 0.04, tip_z)],
+            [(0.16, 0.15), (0.14, 0.12), (0.05, 0.05)], sides=4)       # leva seq: garras claras e grossas (arma legivel, diz a frente)
 
 
 def left_arm():
     """Braço enorme em carvão: ombro largo, antebraço que engrossa para a mão, quatro garras grossas à frente."""
-    H.frustum("arm.L", "bark", (SH_X, SH_Y + 0.12, 0), (0.78, 1.46, 0.12), (0.32, 0.34), (0.28, 0.3), sides=6)
-    H.frustum("arm.L", "coal", (0.76, 1.5, 0.1), L_EL, (0.27, 0.29), (0.27, 0.29), sides=6)
-    PP.cap("forearm.L", "coal_lt", L_EL, 0.2, front=(0.5, 0, -0.85))                                          # nó do cotovelo
-    H.frustum("forearm.L", "coal", L_EL, L_WR, (0.27, 0.29), (0.31, 0.31), sides=6)
-    H.frustum("forearm.L", "coal", L_WR, (L_WR[0], L_WR[1] - 0.2, L_WR[2] + 0.14), (0.33, 0.3), (0.3, 0.22), sides=6)       # mão
-    for x, tx, tz in ((0.64, 0.5, 1.12), (0.82, 0.8, 1.26), (1.0, 1.1, 1.14), (1.14, 1.4, 0.82)):
+    H.frustum("arm.L", "bark", (SH_X, SH_Y + 0.12, 0), (0.84, 1.46, 0.12), (0.36, 0.38), (0.33, 0.35), sides=6)
+    H.frustum("arm.L", "coal", (0.82, 1.5, 0.1), L_EL, (0.33, 0.35), (0.34, 0.36), sides=6)
+    # leva seq: bola de casca no eixo do ombro (gira no lugar: o braco erguido nao abre vao) e a mesma no tronco
+    PP.shoulder("arm.L", "bark_lt", (SH_X + 0.04, SH_Y, 0), 0.44)
+    PP.shoulder("spine", "bark", (SH_X - 0.1, SH_Y, 0), 0.36)
+    PP.cap("forearm.L", "coal_lt", L_EL, 0.26, front=(0.5, 0, -0.85))                                          # nó do cotovelo
+    H.frustum("forearm.L", "coal", L_EL, L_WR, (0.34, 0.36), (0.4, 0.4), sides=6)
+    H.frustum("forearm.L", "coal_lt", L_WR, (L_WR[0], L_WR[1] - 0.2, L_WR[2] + 0.14), (0.42, 0.38), (0.38, 0.28), sides=6)       # mão
+    for x, tx, tz in ((0.74, 0.62, 1.1), (1.04, 1.06, 1.22), (1.32, 1.52, 0.98)):
         claw(x, tx, tz)
 
 
