@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | capuz orquídea (cor de topo), lua de prata-clara 2x no plano do perfil (raio 0,40 m), cajado 0,17 m quase a prumo, preto vira carvão-ameixa; off disc 0,09; tool_hammer PASS; 912 tris | PASS 7/8 (R8 falha: do lado 3c a lua lê como pluma, de frente é um traço) |
+| 2 | p3b: cintura fina, braços e pernas em cunha (finos, de elfa), punho fechado no cajado e mão direita aberta, braceletes, capuz em gota com ponta caída, poncho com barra em pontas e ombros um tom acima, lanterna facetada com corrente, aba na bolsa, botas de cano alto com bico, anel sob a lua; capuz orquídea, lua e cajado iguais; off disc 0,08; tool_hammer PASS (1,69 H); lint 0/0/0; 1704 tris | auto-revisão do builder (sheet, review linhas 2-4, clips); sem revisor cego |

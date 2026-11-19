@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | túnica ameixa, pelerine creme 1,3x, cajado inclinado à frente (ELBOW/WRIST + joints), crescente lilás 2x | PASS (8/8) |
+| 2 | p3b: conjurador ereto de braços finos (manga em sino com debrum; eram da largura do tronco), cintura mais fina, pernas mais longas, punho fechado no cajado e mão direita aberta, capuz em gota com topo claro e ponta caída, pontas de pena na pelerine, fivela, bolsa, dobras no casaco, botas com bico, cajado que engrossa no meio com anel; pelerine, crescente lilás e pose iguais; off disc 0,19; cast_shoot PASS (0,50 H); lint 0/0/0; 1760 tris | auto-revisão do builder (sheet, review linhas 2-4, clips); sem revisor cego |

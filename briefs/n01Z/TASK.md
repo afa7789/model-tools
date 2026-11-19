@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | lâmina 1,5x larga azul-clara à frente, capuz âmbar, bainha para trás, preto -> carvão; braço recolhido para o stab passar | PASS (8/8) |
+| 2 | p3b: assassino seco e debruçado (peito +0,05 e cabeça +0,07 à frente; cintura fina, ombros largos), braços finos com cotoveleira, punho fechado no cabo e mão esquerda aberta, capuz em gota com bico e ponta caída, peitoral em V, bandoleira, bolsas, capa com dobras e pontas, botas com bico, pomo e ponteira; lâmina, bainha, ELBOW/WRIST iguais; off disc 0,09; stab PASS (0,60 H) slice_horizontal PASS (1,38 H); lint 0/0/0; 1752 tris | auto-revisão do builder (sheet, review linhas 2-4, clips); sem revisor cego |

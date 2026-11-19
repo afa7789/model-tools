@@ -11,6 +11,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
@@ -64,8 +65,9 @@ def hair():
 
 def head():
     H.frustum("head", "skin", (0, 1.88, 0.0), (0, 2.02, 0.0), (0.07, 0.07), (0.1, 0.1), sides=6)
-    H.frustum("head", "helm", (0, 2.0, 0.0), (0, 2.26, 0.0), (0.14, 0.16), (0.16, 0.18), sides=8)
-    H.frustum("head", "helm", (0, 2.24, 0.0), (0, 2.42, -0.01), (0.16, 0.18), (0.09, 0.12), sides=8)
+    H.chain("head", "helm", [(0, 2.0, 0.0), (0, 2.14, 0.0), (0, 2.28, 0.0), (0, 2.42, -0.02)],
+            [(0.11, 0.13), (0.165, 0.18), (0.16, 0.18), (0.07, 0.1)], sides=8)                               # elmo em gota, nunca cilindro
+    H.frustum("head", "trim", (0, 2.28, -0.06), (0, 2.42, -0.17), (0.03, 0.1), (0.01, 0.02), sides=4)        # crista baixa do elmo
     H.frustum("head", "skin", (0, 2.02, 0.12), (0, 2.22, 0.12), (0.09, 0.05), (0.1, 0.05), sides=6)
     H.frustum("head", "trim", (0, 2.2, 0.15), (0, 2.34, 0.15), (0.1, 0.03), (0.08, 0.03), sides=4)
     H.frustum("head", "gem", (0, 2.27, 0.17), (0, 2.34, 0.17), (0.02, 0.02), (0.035, 0.02), sides=4)
@@ -81,15 +83,15 @@ def pauldron(s, arm):
 
 
 def arms():
-    """Bracos finos mas cheios no biceps, braçadeira prateada em crescente, punho escuro."""
+    """Bracos finos mas cheios no biceps, braçadeira escura, punho fechado no cabo da lamina."""
     for s, side in ((1, "L"), (-1, "R")):
         arm, fore = f"arm.{side}", f"forearm.{side}"
         pauldron(s, arm)
-        H.frustum(arm, "skin", (s * 0.2, 1.84, 0.0), (s * 0.28, 1.62, 0.0), (0.12, 0.12), (0.13, 0.125), sides=6)
-        H.frustum(arm, "skin", (s * 0.28, 1.64, 0.0), (s * 0.32, 1.42, 0.02), (0.13, 0.125), (0.1, 0.1), sides=6)
-        H.frustum(fore, "cuff", (s * 0.32, 1.44, 0.02), (s * 0.34, 1.28, 0.04), (0.11, 0.11), (0.14, 0.13), sides=6)
-        H.frustum(fore, "cuff", (s * 0.34, 1.3, 0.04), (s * 0.4, 1.12, 0.07), (0.13, 0.125), (0.13, 0.13), sides=6)
-        H.frustum(fore, "skin", (s * 0.4, 1.16, 0.07), (s * 0.41, 1.04, 0.1), (0.105, 0.1), (0.085, 0.085), sides=6)
+        P.limb(arm, "skin", (s * 0.2, 1.84, 0.0), (s * 0.32, 1.42, 0.0), (0.11, 0.115), (0.085, 0.09), swell=1.2)
+        P.cap(fore, "cuff", (s * 0.32, 1.43, 0.0), 0.09, front=(0, 0, -1))
+        P.limb(fore, "cuff", (s * 0.32, 1.44, 0.02), (s * 0.4, 1.26, 0.08), (0.09, 0.095), (0.075, 0.08), swell=1.3, at=0.35)
+        H.frustum(fore, "trim", (s * 0.37, 1.34, 0.05), (s * 0.4, 1.27, 0.08), (0.095, 0.1), (0.085, 0.09), sides=6)      # bracelete claro
+        P.fist(fore, "skin", (s * 0.41, 1.2, 0.12), (0, 1, 0.12), 0.085, knuckles=(0, 0, 1))
 
 
 LIFT = 0.42     # as laminas sobem a altura do peito sem remodelar os bracos (sem papel): a curva sobe a partir da mao

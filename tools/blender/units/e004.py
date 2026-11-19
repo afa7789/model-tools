@@ -8,6 +8,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
@@ -15,17 +16,21 @@ PALETTE = {     # cores lidas da prancha
     "brown": 0x8E4A30, "belt": 0x4F2F22, "hair": 0x2F4FA8, "bow": 0xCFE2F4, "string": 0xE6E2EE, "bronze": 0xC08A40,
     "quiver": 0x6B4230, "arrow": 0xF2F2F6, "eye": 0xFF3030, "boot": 0x555961, "mask": 0x34363C, "glove": 0x4A4A66,
     "plume": 0xF4F2EC, "plume_tip": 0xD8344A, "bow_dk": 0x8FA6C4,      # topo da lendária: pluma branca de ponta vermelha, arco lunar claro
+    "sole": 0x3A3C44, "pouch": 0x7A5238, "hood_lt": 0x564E72,
 }
 
-HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.05, 0.62, 0.17, 0.24, 0.27
-WAIST, NECK, TOP = 1.5, 2.12, 2.7
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.5, 2.1, 0.55, 1.5, 1.12
+HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.2, 0.68, 0.18, 0.2, 0.24       # pernas mais longas, tronco mais curto (altura igual)
+WAIST, NECK, TOP = 1.58, 2.12, 2.7
+SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.48, 2.1, 0.56, 1.56, 1.2
+EL_Z, WR_Z = -0.05, 0.12                                            # cotovelo atrás, punho à frente: braço dobrado
 
 
 def head():
     H.frustum("head", "skin", (0, 2.2, 0.03), (0, 2.55, 0.03), (0.14, 0.15), (0.15, 0.16), sides=6)
-    H.frustum("head", "hood", (0, 2.16, -0.07), (0, 2.6, -0.07), (0.2, 0.2), (0.21, 0.21), sides=8)         # capuz
-    H.frustum("head", "hood", (0, 2.6, -0.07), (0, 2.72, -0.08), (0.21, 0.21), (0.1, 0.11), sides=8)
+    H.chain("head", "hood", [(0, 2.14, -0.07), (0, 2.42, -0.07), (0, 2.6, -0.08)],
+            [(0.17, 0.18), (0.22, 0.22), (0.2, 0.2)], sides=8)                                                 # capuz: gota, não cilindro
+    H.frustum("head", "hood_lt", (0, 2.6, -0.08), (0, 2.74, -0.12), (0.2, 0.2), (0.07, 0.09), sides=8)           # topo claro do capuz
+    H.frustum("head", "hood", (0, 2.5, -0.26), (0, 2.3, -0.36), (0.14, 0.1), (0.05, 0.04), sides=4)              # bico do capuz atrás
     H.frustum("head", "mask", (0, 2.2, 0.05), (0, 2.38, 0.05), (0.15, 0.16), (0.15, 0.16), sides=6)
     # pluma grande (3x): nasce no lado do elmo, sobe e cruza o centro para trás; os dois times a veem
     H.chain("head", "plume", [(-0.16, 2.6, -0.04), (-0.14, 2.95, -0.1), (-0.06, 3.22, -0.26), (0.0, 3.34, -0.5)],
@@ -42,16 +47,23 @@ def head():
 
 
 def torso():
-    H.frustum("spine", "armor", (0, WAIST - 0.04, 0.02), (0, 2.0, 0.02), (0.34, 0.22), (0.41, 0.24), sides=8)
-    H.frustum("spine", "armor", (0, 2.0, 0.02), (0, 2.2, 0.02), (0.41, 0.24), (0.24, 0.19), sides=8)
+    H.chain("spine", "armor", [(0, WAIST - 0.04, 0.01), (0, 1.84, 0.03), (0, 2.02, 0.03), (0, 2.2, 0.02)],
+            [(0.27, 0.19), (0.36, 0.24), (0.4, 0.25), (0.24, 0.19)], sides=8)                                  # cintura fina, peito largo
+    H.frustum("spine", "armor_lt", (0, 1.82, 0.2), (0, 2.08, 0.19), (0.2, 0.06), (0.3, 0.07), sides=4)           # placa do peito em cunha
     H.frustum("spine", "armor_dk", (0, 2.1, 0.0), (0, 2.34, 0.0), (0.3, 0.26), (0.2, 0.2), sides=8)             # gola
-    H.frustum("pelvis", "belt", (0, WAIST - 0.12, 0), (0, WAIST + 0.04, 0), (0.37, 0.28), (0.37, 0.28), sides=8)
-    H.frustum("pelvis", "brown", (0, 0.92, 0), (0, WAIST - 0.1, 0), (0.37, 0.27), (0.34, 0.26), sides=8)
-    H.frustum("pelvis", "belt", (0, WAIST - 0.16, 0.14), (0.04, 1.2, 0.22), (0.3, 0.06), (0.1, 0.06), sides=4)
-    for s in (-1, 1):       # ombreiras em cunha, duas camadas
-        H.frustum("spine", "armor_lt", (s * 0.28, 2.3, 0), (s * 0.6, 2.1, 0), (0.17, 0.26), (0.21, 0.28), sides=6)
-        H.frustum("spine", "armor_lt", (s * 0.46, 2.3, 0), (s * 0.5, 2.55, -0.04), (0.06, 0.06), (0.01, 0.01), sides=4)
-        H.frustum("spine", "armor", (s * 0.3, 2.2, 0), (s * 0.58, 1.98, 0), (0.19, 0.27), (0.22, 0.29), sides=6)
+    H.frustum("pelvis", "belt", (0, WAIST - 0.1, 0), (0, WAIST + 0.04, 0), (0.31, 0.24), (0.29, 0.22), sides=8)
+    H.chain("pelvis", "brown", [(0, HIP - 0.2, 0), (0, HIP + 0.06, 0), (0, WAIST - 0.08, 0)],
+            [(0.3, 0.22), (0.35, 0.26), (0.3, 0.23)], sides=8)                                                 # quadril
+    H.frustum("pelvis", "belt", (0, WAIST - 0.14, 0.14), (0.04, HIP + 0.05, 0.22), (0.26, 0.06), (0.1, 0.06), sides=4)
+    P.strap("spine", "belt", (0.3, 2.14, 0.2), (-0.26, WAIST + 0.02, 0.2), 0.05, 0.035)                        # bandoleira da aljava
+    P.strap("spine", "bronze", (0.06, 1.9, 0.235), (0.0, 1.84, 0.235), 0.06, 0.03)                             # fivela
+    P.pouch("pelvis", "pouch", "bronze", (-0.26, WAIST - 0.14, 0.16), 0.09)
+    P.pouch("pelvis", "pouch", "belt", (0.3, WAIST - 0.14, 0.02), 0.085, out=(1, 0, 0))
+    for s in (-1, 1):       # ombreiras em cunha caindo para fora, duas camadas
+        H.frustum("spine", "armor_lt", (s * 0.24, 2.32, 0), (s * 0.6, 2.06, 0), (0.15, 0.24), (0.2, 0.27), sides=6)
+        H.frustum("spine", "armor_lt", (s * 0.44, 2.3, 0), (s * 0.5, 2.55, -0.04), (0.06, 0.06), (0.01, 0.01), sides=4)
+        H.frustum("spine", "armor", (s * 0.3, 2.2, 0), (s * 0.6, 1.92, 0), (0.17, 0.26), (0.2, 0.28), sides=6)
+        H.frustum("spine", "bronze", (s * 0.58, 2.0, 0), (s * 0.63, 1.9, 0), (0.2, 0.28), (0.19, 0.27), sides=6)   # debrum
 
 
 def hem(p):
@@ -59,11 +71,13 @@ def hem(p):
 
 
 def cloak():
-    H.frustum("spine", "cloak", (0, WAIST, -0.27), (0, 2.28, -0.24), (0.5, 0.05), (0.4, 0.05), sides=4)
-    low = H.frustum("pelvis", "cloak", (0, 0.62, -0.32), (0, WAIST, -0.27), (0.66, 0.05), (0.5, 0.05), sides=4)
+    H.frustum("spine", "cloak", (0, WAIST, -0.27), (0, 2.28, -0.24), (0.44, 0.05), (0.36, 0.05), sides=4)
+    low = H.frustum("pelvis", "cloak", (0, 0.62, -0.34), (0, WAIST, -0.27), (0.62, 0.05), (0.44, 0.05), sides=4)
     H.soft(low, hem)
+    for x in (-0.3, 0.02, 0.32):                                                                               # dobras da capa
+        H.soft(H.frustum("pelvis", "armor_lt", (x, 0.7, -0.38), (x * 0.7, WAIST - 0.05, -0.31), (0.05, 0.03), (0.03, 0.02), sides=4), hem)
     for x, d in ((-0.5, 0.2), (-0.25, 0.32), (0.0, 0.14), (0.28, 0.3), (0.5, 0.18)):      # barra rasgada
-        H.soft(H.frustum("pelvis", "cloak", (x, 0.62, -0.32), (x, 0.62 - d, -0.32), (0.13, 0.05), (0.02, 0.04), sides=4), hem)
+        H.soft(H.frustum("pelvis", "cloak", (x, 0.62, -0.34), (x, 0.62 - d, -0.34), (0.13, 0.05), (0.02, 0.04), sides=4), hem)
     H.frustum("spine", "quiver", (0.18, 1.55, -0.34), (-0.3, 2.28, -0.34), (0.1, 0.09), (0.12, 0.1), sides=4)
     for i, x in enumerate((-0.28, -0.4, -0.5)):
         H.frustum("spine", "arrow", (x, 2.25, -0.34), (x - 0.05, 2.6 + 0.04 * i, -0.34), (0.02, 0.02), (0.09, 0.07), sides=6)
@@ -72,29 +86,33 @@ def cloak():
 def legs():
     for s, side in ((1, "L"), (-1, "R")):
         x = s * KNEE_X
-        H.frustum(f"thigh.{side}", "brown", (x, KNEE - 0.05, 0), (s * LEG_X, HIP + 0.05, 0), (0.19, 0.2), (0.26, 0.27), sides=6)
-        H.frustum(f"shin.{side}", "armor_lt", (x, KNEE - 0.1, 0.08), (x, KNEE + 0.14, 0.08), (0.15, 0.13), (0.15, 0.12), sides=6)
-        H.frustum(f"shin.{side}", "armor", (x, ANKLE, 0), (x, KNEE - 0.08, 0), (0.17, 0.18), (0.21, 0.2), sides=6)
-        H.frustum(f"foot.{side}", "boot", (x, 0.03, -0.02), (x, ANKLE + 0.04, -0.02), (0.19, 0.22), (0.17, 0.19), sides=6)
-        H.frustum(f"foot.{side}", "boot", (x, 0.11, 0.06), (x, 0.08, 0.42), (0.19, 0.1), (0.16, 0.06), sides=4)
+        P.limb(f"thigh.{side}", "brown", (s * LEG_X, HIP + 0.04, 0), (x, KNEE - 0.02, 0.02), (0.2, 0.22), (0.14, 0.15))
+        P.cap(f"shin.{side}", "armor_lt", (x, KNEE, 0.07), 0.15)                                             # joelheira
+        P.limb(f"shin.{side}", "armor", (x, KNEE - 0.04, 0.01), (x, ANKLE, 0), (0.15, 0.17), (0.11, 0.12), swell=1.18, at=0.3)
+        H.frustum(f"shin.{side}", "bronze", (x, KNEE - 0.3, 0.13), (x, ANKLE + 0.1, 0.1), (0.07, 0.03), (0.04, 0.03), sides=4)   # friso da greva
+        P.boot(f"foot.{side}", "boot", "sole", x, ANKLE, w=0.15, length=0.42, cuff="armor_lt")
 
 
 def arms():
     for s, side in ((1, "L"), (-1, "R")):
-        z = 0.04 if s > 0 else 0.0
-        H.frustum(f"arm.{side}", "armor_dk", (s * (SH_X + 0.02), SH_Y + 0.02, 0), (s * EL_X, EL_Y - 0.02, 0), (0.15, 0.17), (0.13, 0.14), sides=6)
-        H.frustum(f"forearm.{side}", "armor", (s * EL_X, EL_Y + 0.03, 0), (s * EL_X, WR_Y + 0.02, z), (0.14, 0.15), (0.16, 0.17), sides=6)
-        H.frustum(f"forearm.{side}", "armor_lt", (s * (EL_X + 0.1), EL_Y - 0.04, z), (s * (EL_X + 0.13), WR_Y + 0.05, z), (0.04, 0.12), (0.04, 0.14), sides=4)
-        H.frustum(f"forearm.{side}", "glove", (s * EL_X, WR_Y + 0.03, z), (s * EL_X, WR_Y - 0.2, z + 0.04), (0.14, 0.15), (0.11, 0.12), sides=6)
+        sh, el, wr = (s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, EL_Z), (s * EL_X, WR_Y, WR_Z)
+        P.limb(f"arm.{side}", "armor_dk", sh, el, (0.14, 0.16), (0.1, 0.11))
+        P.cap(f"forearm.{side}", "armor_lt", el, 0.12, front=(0, 0, -1))                                      # cotoveleira
+        P.limb(f"forearm.{side}", "armor", el, wr, (0.1, 0.11), (0.085, 0.09), swell=1.3, at=0.3)
+        H.frustum(f"forearm.{side}", "armor_lt", (s * (EL_X + 0.1), EL_Y - 0.08, EL_Z + 0.03), (s * (EL_X + 0.1), WR_Y + 0.06, WR_Z),
+                  (0.035, 0.11), (0.03, 0.09), sides=4)                                                       # braçadeira
+    P.fist("forearm.L", "glove", (EL_X, WR_Y - 0.08, WR_Z + 0.02), (0, 0, 1), 0.1, knuckles=(1, 0, 0))            # punho fechado no arco
+    P.mitten("forearm.R", "glove", (-EL_X, WR_Y, WR_Z), (-EL_X, WR_Y - 0.26, WR_Z + 0.06), 0.095, thumb=(0, 0, 1), curl=0.05)
 
 
 def bow():
-    x = EL_X
-    pts = [(x, 1.5, 0.95), (x, 1.34, 0.6), (x, 1.2, 0.25), (x, 1.12, 0.04), (x, 1.15, -0.25), (x + 0.04, 1.26, -0.62), (x + 0.08, 1.38, -1.0)]
+    x, y, z = EL_X, WR_Y - 0.08, WR_Z + 0.02
+    pts = [(x, y + 0.38, z + 0.91), (x, y + 0.22, z + 0.56), (x, y + 0.08, z + 0.21), (x, y, z), (x, y + 0.03, z - 0.29),
+           (x + 0.04, y + 0.14, z - 0.66), (x + 0.08, y + 0.26, z - 1.04)]
     rad = [(0.05, 0.06), (0.09, 0.12), (0.11, 0.15), (0.11, 0.16), (0.11, 0.15), (0.09, 0.12), (0.05, 0.06)]     # crescente lunar 2x
     H.chain("forearm.L", "bow", pts, rad, sides=6)
-    H.frustum("forearm.L", "bronze", (x, 1.12, 0.14), (x, 1.12, -0.08), (0.13, 0.18), (0.13, 0.18), sides=6)      # empunhadura
-    H.frustum("forearm.L", "string", (x, 1.5, 0.95), (x + 0.08, 1.38, -1.0), (0.012, 0.012), (0.012, 0.012), sides=4)
+    H.frustum("forearm.L", "bronze", (x, y, z + 0.2), (x, y, z - 0.2), (0.07, 0.09), (0.07, 0.09), sides=6)      # empunhadura
+    H.frustum("forearm.L", "string", pts[0], pts[-1], (0.012, 0.012), (0.012, 0.012), sides=4)
 
 
 def make():
@@ -109,8 +127,8 @@ def make():
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)), "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * EL_X, WR_Y, 0))
+        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, EL_Z))
+        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, EL_Z), (s * EL_X, WR_Y, WR_Z))
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * KNEE_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * KNEE_X, KNEE, 0), (s * KNEE_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * KNEE_X, ANKLE, 0), (s * KNEE_X, 0.06, 0.5))

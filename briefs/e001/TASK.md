@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | capuz em pico até 3,12 m cinza-claro, arco 2x cor de osso, capa ameixa | PASS (R6 falhou: lanterna lilás baixa, 1-2 px) |
+| 2 | p3b: elfa esguia (pernas longas, cintura fina, braços finos com cotoveleira), punho fechado na empunhadura do arco e na argola da lanterna (lanterna facetada com corrente), capuz em gota com aba, peitilho, cintas, bolsa, capa com dobras e pontas, botas com bico; ossos dos braços e arco intocados (palavra do hand_grip.tsv); off disc 0,04; bow PASS (0,69 H); lint 0/0/0; 1688 tris | auto-revisão do builder (sheet, review linhas 2-4, clips); sem revisor cego |
