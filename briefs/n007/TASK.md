@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | casco bordô mantido (decisão do usuário); cabeça, pescoço, patas e cauda de vermelho vivo para laranja-queimado claro (outro valor que o disco vermelho); aro creme do casco mais largo e alto, cúpula um pouco menor (pegada do casco igual à antiga); espinhos creme 1,3x e com base 0,26 m (era 0,16), os do centro mais altos; escudo âmbar no topo (acento); olhos, garras e dentes maiores; boca de quase-preto para vinho; off disc 0,08; gate keyed_spit PASS (0,64 H); mesh_lint 0/0/0; 1392 tris | PASS 8/8 (ressalva: cabeça laranja pequena sobre as patas laranja) |

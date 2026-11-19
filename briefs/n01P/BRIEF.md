@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): três pescoços longos em leque aberto, o do centro mais alto, com placas creme na frente e crista laranja
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): azul-esverdeado escuro (corpo, cabeças) / marrom (pescoços) / creme (placas da frente dos pescoços, ventre); acento laranja na crista dorsal da nuca à cauda e na coroa das cabeças; olhos ciano
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel: quadrúpede pesado, três cabeças olhando para a frente, cauda longa atrás
+- Locomoção visível (pernas, rodas, asas): quatro pernas grossas

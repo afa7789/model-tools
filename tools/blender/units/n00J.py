@@ -2,24 +2,31 @@
 
     blender -b --factory-startup -P tools/blender/units/n00J.py -- <out.glb>
 
-Sapo agachado e curvado, pernas abertas de rã, cabeça enorme de boca aberta, marreta grande de pedra na mão direita, espinhos longos na cabeça e nas costas.
+Sapo agachado e curvado, pernas abertas de rã, cabeça enorme de boca aberta, espinhos longos na cabeça e nas costas.
+Papel shoulder (idle_shoulder / walk_shoulder): marreta grande de pedra deitada no ombro direito. Corpo violeta-índigo
+(fora do azul de time), crânio violeta claro, espinhos aqua vivos.
 """
 import pathlib
 import sys
 
+from mathutils import Vector
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
-    "green": 0x33509F, "green_dk": 0x2A4388, "olive": 0x3454A8, "lime": 0x3454A8, "pale": 0x86D9CF,
-    "fin": 0x1FA97A, "teal": 0x1FB5B0, "eye": 0xB86AE8, "tooth": 0xF2DDA0, "mouth": 0x7A1228, "tongue": 0xD84A5A,
-    "pink": 0xA84FC8, "rope": 0xD9A857, "stone": 0x9A9CA0, "wood": 0x6B4428, "web": 0xC9D3D8, "band": 0x4A3A30,
+PALETTE = {     # violeta-índigo (a cor das pintas do ícone) no lugar do azul vivo, que sumia no disco azul
+    "green": 0x6A3FB0, "green_dk": 0x55329A, "olive": 0x9A6EE0, "lime": 0x7B4CC4, "pale": 0x9CE6D8,
+    "fin": 0x3CF0B4, "teal": 0x1FB5B0, "eye": 0xF4E06A, "tooth": 0xF2DDA0, "mouth": 0x7A1228, "tongue": 0xD84A5A,
+    "pink": 0xF4E06A, "rope": 0xD9A857, "stone": 0xA9ABAF, "wood": 0x6B4428, "web": 0xC9D3D8, "band": 0x4A3A30,
 }
 
 # juntas (família biped): quadril baixo e atrás, joelhos abertos à frente
 HIP, KNEE, ANKLE, TOE = (0.3, 0.95, -0.45), (0.8, 0.68, 0.1), (0.55, 0.15, -0.35), (1.0, 0.07, 0.35)
 SH, EL_L, WR_L = (0.62, 1.62, -0.05), (0.8, 1.05, 0.1), (0.4, 0.45, 0.35)
-EL_R, FIST = (0.8, 1.05, 0.1), (1.0, 1.35, 0.45)
+# pose do papel shoulder (idle_shoulder / walk_shoulder): cotovelo direito dobrado, punho à frente do ombro, a marreta
+# deita no ombro e aponta para trás e para cima (a cabeça de pedra fica alta atrás da cabeça, ao lado dos espinhos)
+EL_R, HAND_R = (0.95, 1.25, 0.2), (-0.85, 1.7, 0.5)
+AIM = Vector((0.2, 0.5, -1.0)).normalized()
 
 
 def mx(s, p):
@@ -44,10 +51,10 @@ def head():
 
 def spikes():
     for s in (-1, 0, 1):          # três espinhos longos no alto da cabeça
-        H.frustum("head", "fin", (s * 0.3, 2.25, 0.05), (s * 0.55 * (1 if s else 0), 2.95 - 0.1 * abs(s), 0.0), (0.09, 0.07), (0.01, 0.01), sides=4)
+        H.frustum("head", "fin", (s * 0.3, 2.25, 0.05), (s * 0.55 * (1 if s else 0), 2.95 - 0.1 * abs(s), 0.0), (0.15, 0.13), (0.03, 0.03), sides=4)
     for i in range(5):            # fileira de espinhos nas costas, deitados para trás
         y, z = 2.0 - 0.17 * i, -0.2 - 0.12 * i
-        H.frustum("spine" if i < 3 else "pelvis", "fin", (0, y, z), (0, y + 0.35, z - 0.45 - 0.05 * i), (0.07, 0.06), (0.01, 0.01), sides=4)
+        H.frustum("spine" if i < 3 else "pelvis", "fin", (0, y, z), (0, y + 0.35, z - 0.45 - 0.05 * i), (0.11, 0.1), (0.02, 0.02), sides=4)
     for s in (-1, 1):
         H.panel("spine", "web", [(s * 0.5, 1.4, -0.45), (s * 0.95, 1.75, -0.8), (s * 0.95, 1.2, -0.85), (s * 0.55, 1.0, -0.55)], thickness=0.04)
 
@@ -91,14 +98,18 @@ def arm_l():
 
 
 def arm_r():
-    H.frustum("arm.R", "green", (-SH[0], SH[1], SH[2]), (-EL_R[0], EL_R[1], EL_R[2]), (0.26, 0.24), (0.17, 0.16), sides=6)
+    """Papel shoulder: a mão direita sobe à frente do ombro, o cabo deita no ombro e a marreta 1,3x fica atrás da cabeça."""
+    el, hand = Vector(mx(-1, EL_R)), Vector(HAND_R)
+
+    def at(d):
+        return hand + AIM * d
+    H.frustum("arm.R", "green", (-SH[0], SH[1], SH[2]), el, (0.26, 0.24), (0.17, 0.16), sides=6)
     H.frustum("arm.R", "green", (-0.5, 1.75, -0.05), (-0.7, 1.45, 0.0), (0.18, 0.2), (0.25, 0.23), sides=6)
-    H.frustum("forearm.R", "lime", (-0.8, 1.05, 0.1), (-0.92, 1.2, 0.3), (0.17, 0.16), (0.16, 0.15), sides=6)
-    H.frustum("forearm.R", "lime", (-0.92, 1.2, 0.3), (-FIST[0], FIST[1] - 0.05, FIST[2]), (0.16, 0.15), (0.21, 0.2), sides=6)
-    H.frustum("forearm.R", "lime", (-FIST[0], FIST[1] - 0.2, FIST[2]), (-FIST[0], FIST[1] + 0.12, FIST[2]), (0.2, 0.2), (0.2, 0.2), sides=6)  # punho
-    # marreta de pedra: cabo na mão, cabeça grande no alto
-    H.frustum("forearm.R", "wood", (-FIST[0], 0.85, FIST[2]), (-FIST[0], 2.05, FIST[2]), (0.07, 0.07), (0.06, 0.06), sides=6)
-    H.frustum("forearm.R", "stone", (-FIST[0], 1.98, FIST[2]), (-FIST[0], 2.5, FIST[2]), (0.3, 0.22), (0.28, 0.21), sides=4)
+    H.frustum("forearm.R", "lime", el, el.lerp(hand, 0.75), (0.17, 0.16), (0.17, 0.16), sides=6)
+    H.frustum("forearm.R", "lime", el.lerp(hand, 0.7), el.lerp(hand, 1.25), (0.2, 0.2), (0.2, 0.2), sides=6)      # punho
+    H.frustum("forearm.R", "wood", at(-0.4), at(1.3), (0.09, 0.09), (0.09, 0.09), sides=6)                        # cabo
+    H.frustum("forearm.R", "band", at(1.14), at(1.3), (0.37, 0.31), (0.37, 0.31), sides=4)                         # cinta de ferro
+    H.frustum("forearm.R", "stone", at(1.22), at(1.86), (0.34, 0.28), (0.32, 0.27), sides=4)                       # marreta 1,3x
 
 
 def make():
@@ -115,7 +126,7 @@ def joints():
     out = {"pelvis": ((0, 0.95, -0.5), (0, 1.25, -0.42)), "spine": ((0, 1.25, -0.42), (0, 1.65, -0.05)),
            "head": ((0, 1.65, -0.05), (0, 1.95, 0.55)),
            "arm.L": (SH, EL_L), "forearm.L": (EL_L, WR_L),
-           "arm.R": (mx(-1, SH), mx(-1, EL_R)), "forearm.R": (mx(-1, EL_R), (-0.95, 0.75, 0.3))}
+           "arm.R": (mx(-1, SH), mx(-1, EL_R)), "forearm.R": (mx(-1, EL_R), HAND_R)}
     for s, side in ((1, "L"), (-1, "R")):
         out[f"thigh.{side}"] = (mx(s, HIP), mx(s, KNEE))
         out[f"shin.{side}"] = (mx(s, KNEE), mx(s, ANKLE))
@@ -123,4 +134,5 @@ def joints():
     return out
 
 
-H.build("n00J", "biped", PALETTE, make, joints())
+# a marreta mudou de pegada (era em pé na mão): do punho para trás e para cima, sobre o ombro direito
+H.build("n00J", "biped", PALETTE, make, joints(), hand="R:-0.35,-1.76,0.88")

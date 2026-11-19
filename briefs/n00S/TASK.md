@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | tronco e braços de azul para violeta, cauda violeta mais escura; coroa de medusa em planta: 8 cobras coral grossas (0,22 m, eram 0,10) em estrela com cabeças creme, as dos lados 1,3x; dois chifres curvos creme grossos; barbatanas de laranja para lilás-claro e 3x mais grossas; garras creme maiores; ombros mais largos; anel da cauda menor e mais perto do tronco (off disc 0,18 -> 0,14); gate dual_stab PASS (0,53 H); mesh_lint 0/0/0; 1504 tris | PASS 7/8 (R4 FAIL: violeta quase uniforme, faltam blocos de valor) |

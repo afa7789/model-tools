@@ -9,11 +9,12 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
-PALETTE = {
-    "coat": 0x1E2527, "coat_dk": 0x14191B, "skin": 0x4F7F80, "skin_dk": 0x3B6667, "brass": 0x9A7A3A, "brass_dk": 0x75602F,
-    "verdigris": 0x4E7A66, "glass": 0x4FE0D8, "rope": 0xA88C58, "rope_dk": 0x7E6842, "wood": 0x6B5638,
-    "steel": 0x8A8E92, "black": 0x101214,
+PALETTE = {     # verde-petróleo escuro no lugar do preto; vigias ciano grandes (frente e topo do capacete)
+    "coat": 0x1F4F49, "coat_dk": 0x173C39, "skin": 0x4F7F80, "skin_dk": 0x3B6667, "brass": 0xB08A3C, "brass_dk": 0x75602F,
+    "verdigris": 0x6BA68A, "glass": 0x4FE0D8, "rope": 0xA88C58, "rope_dk": 0x7E6842, "wood": 0x6B5638,
+    "steel": 0xB4BCC0,
 }
 HIP, KNEE, ANKLE, WAIST, NECK, TOP = 1.05, 0.55, 0.14, 1.4, 2.1, 2.72
 SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.72, 2.0, 0.8, 1.45, 1.05
@@ -29,9 +30,10 @@ def head():
         H.frustum("head", "brass", (s * 0.46, 2.52, 0.14), (s * 0.54, 2.52, 0.14), (0.15, 0.1), (0.12, 0.08), sides=6)
     H.frustum("head", "brass", (0, 2.3, 0.08), (0, 2.5, 0.08), (0.5, 0.48), (0.5, 0.47), sides=8)        # cuba do capacete
     H.frustum("head", "verdigris", (0, 2.5, 0.08), (0, 2.66, 0.08), (0.5, 0.47), (0.33, 0.31), sides=8)
-    H.frustum("head", "brass_dk", (0, 2.66, 0.08), (0, 2.74, 0.08), (0.3, 0.28), (0.24, 0.22), sides=8)
-    H.frustum("head", "brass_dk", (0, 2.45, 0.5), (0, 2.45, 0.62), (0.2, 0.2), (0.18, 0.18), sides=8)      # aro da janela
-    H.frustum("head", "glass", (0, 2.45, 0.6), (0, 2.45, 0.68), (0.13, 0.13), (0.12, 0.12), sides=8)
+    H.frustum("head", "brass_dk", (0, 2.66, 0.08), (0, 2.74, 0.08), (0.33, 0.31), (0.3, 0.28), sides=8)   # aro da vigia do topo
+    H.frustum("head", "glass", (0, 2.72, 0.08), (0, 2.8, 0.08), (0.24, 0.22), (0.19, 0.17), sides=8)       # vigia do topo (vista de cima)
+    H.frustum("head", "brass_dk", (0, 2.45, 0.5), (0, 2.45, 0.62), (0.29, 0.29), (0.27, 0.27), sides=8)    # aro da janela 1,5x
+    H.frustum("head", "glass", (0, 2.45, 0.6), (0, 2.45, 0.7), (0.2, 0.2), (0.18, 0.18), sides=8)
     H.frustum("spine", "brass", (0, 2.0, 0.1), (0, 2.2, 0.1), (0.4, 0.36), (0.44, 0.4), sides=8)           # gola
 
 
@@ -70,14 +72,16 @@ def arm_pole():
     H.frustum("arm.R", "coat", (-SH_X, 1.95, 0), (-EL_X, EL_Y - 0.05, 0.15), (0.28, 0.27), (0.22, 0.22), sides=6)
     H.frustum("forearm.R", "coat", (-EL_X, EL_Y + 0.03, 0.15), (-0.7, 1.15, 0.45), (0.22, 0.22), (0.27, 0.26), sides=6)
     H.frustum("forearm.R", "skin", (-0.7, 1.2, 0.45), (POLE_X, 1.0, 0.6), (0.2, 0.2), (0.21, 0.2), sides=6)    # punho grande
-    # croque: haste com valvula de latao e gancho no alto, o pe da haste no chao
-    base, mid, top = (POLE_X, 0.0, 0.5), (POLE_X, 1.7, 0.62), (POLE_X, 2.62, 0.7)
-    H.frustum("forearm.R", "wood", base, mid, (0.065, 0.065), (0.07, 0.07), sides=6)
-    H.frustum("forearm.R", "steel", mid, top, (0.07, 0.07), (0.06, 0.06), sides=6)
-    H.frustum("forearm.R", "brass", (POLE_X, 1.3, 0.6), (POLE_X, 1.55, 0.61), (0.15, 0.15), (0.15, 0.15), sides=8)
-    H.chain("forearm.R", "steel", [top, (POLE_X - 0.05, 2.78, 0.7), (POLE_X - 0.3, 2.95, 0.7), (POLE_X - 0.5, 2.78, 0.7),
-                                   (POLE_X - 0.5, 2.55, 0.7)],
-            [(0.06, 0.06), (0.07, 0.07), (0.06, 0.06), (0.05, 0.05), (0.01, 0.01)], sides=6)
+    # croque 1,5x mais grosso, inclinado à frente: pé atrás junto ao chão, gancho claro adiante e acima do punho
+    hand, aim = Vector((POLE_X, 1.05, 0.58)), Vector((0, 0.87, 0.5)).normalized()
+
+    def at(d, out=0.0, up=0.0):
+        return hand + aim * d + Vector((-out, up, 0))
+    H.frustum("forearm.R", "wood", at(-1.15), at(0.6), (0.1, 0.1), (0.1, 0.1), sides=6)
+    H.frustum("forearm.R", "steel", at(0.6), at(1.3), (0.1, 0.1), (0.1, 0.1), sides=6)
+    H.frustum("forearm.R", "brass", at(0.35), at(0.6), (0.17, 0.17), (0.17, 0.17), sides=8)
+    H.chain("forearm.R", "steel", [at(1.3), at(1.5, 0.05), at(1.62, 0.32), at(1.45, 0.52), at(1.2, 0.5)],
+            [(0.1, 0.1), (0.11, 0.11), (0.11, 0.11), (0.1, 0.1), (0.03, 0.03)], sides=6)
 
 
 def make():

@@ -2,25 +2,29 @@
 
     blender -b --factory-startup -P tools/blender/units/n00K.py -- <out.glb>
 
-Corpo preto curvado de braços longos, máscara de crânio com joias turquesa, capa esfarrapada verde-azulada,
-gancho (gaff) de haste longa na mão direita e punho esquerdo enorme enfaixado. Sem adagas.
+Papel stealth (idle_stealth / walk_stealth): corpo petróleo-escuro curvado, os dois punhos à frente, gaff grosso
+inclinado à frente na direita (gancho claro adiante), punho esquerdo enorme enfaixado, máscara de crânio com joias
+turquesa, capa e fileira de 4 barbatanas dorsais em teal vivo. Sem adagas.
 """
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
-    "black": 0x211C1B, "black_lt": 0x322A28, "bone": 0xC9AE7E, "bone_dk": 0x8E7650, "socket": 0x2B221C, "tooth": 0xEDE0BC,
-    "teal": 0x587D78, "teal_dk": 0x3F625E, "gem": 0x2BE0CC, "hook": 0x4F7F7A,
+PALETTE = {     # petróleo-escuro no lugar do preto (buraco na sombra); teal vivo na capa, barbatanas e punho: o matiz da unidade
+    "black": 0x1F3E46, "black_lt": 0x2C535C, "bone": 0xD2B888, "bone_dk": 0x8E7650, "socket": 0x3A2A26, "tooth": 0xEDE0BC,
+    "teal": 0x2FA898, "teal_dk": 0x1F7F74, "gem": 0x2BE0CC, "fin": 0x25D8C0, "pole": 0x8A6A3A, "hook": 0xB8C8C8,
 }
 
 HIP, KNEE, ANKLE, TOE = (0.28, 0.98, -0.45), (0.36, 0.55, -0.05), (0.34, 0.12, -0.25), (0.42, 0.05, 0.35)
-SH_L, EL_L, WR_L = (0.6, 1.9, -0.05), (0.78, 1.3, 0.05), (0.82, 0.62, 0.1)
-SH_R, EL_R, WR_R = (-0.6, 1.9, -0.05), (-0.78, 1.3, -0.4), (-0.8, 0.85, -0.65)
-POLE_Z = -0.65
-
+# pose do papel stealth (idle_stealth / walk_stealth: tronco 12 graus à frente, os dois braços parados): os dois punhos
+# à frente do peito; a direita leva o gaff inclinado à frente (gancho claro adiante e acima, cabo para trás: equilíbrio
+# no disco), a esquerda leva o punho enfaixado grande adiante. Sem agachar.
+SH_L, EL_L, WR_L = (0.6, 1.9, -0.05), (0.82, 1.42, 0.12), (0.66, 1.32, 0.62)
+SH_R, EL_R, WR_R = (-0.6, 1.9, -0.05), (-0.82, 1.42, 0.1), (-0.62, 1.5, 0.55)
+AIM = Vector((0.1, 0.45, 1.0)).normalized()
 
 def head():
     H.frustum("head", "bone", (0, 1.95, 0.0), (0, 2.42, 0.18), (0.42, 0.44), (0.34, 0.36), sides=8)            # crânio
@@ -59,30 +63,41 @@ def leg(s, side):
 
 
 def arm_l():
+    el, wr = Vector(EL_L), Vector(WR_L)
+    fist = wr + (wr - el).normalized() * 0.36
     H.frustum("arm.L", "black", (0.5, 2.0, -0.05), (0.75, 1.65, 0.0), (0.28, 0.3), (0.34, 0.31), sides=6)   # ombro
-    H.frustum("arm.L", "black_lt", (0.75, 1.65, 0.0), EL_L, (0.31, 0.28), (0.23, 0.22), sides=6)
-    H.frustum("forearm.L", "black", EL_L, (0.8, 0.95, 0.07), (0.23, 0.22), (0.25, 0.24), sides=6)
-    H.frustum("forearm.L", "teal", (0.8, 1.0, 0.08), (0.82, 0.62, 0.1), (0.3, 0.3), (0.34, 0.33), sides=8)      # punho enfaixado
-    H.frustum("forearm.L", "teal_dk", (0.8, 0.9, 0.08), (0.81, 0.82, 0.09), (0.35, 0.34), (0.35, 0.34), sides=8)
-    H.frustum("forearm.L", "black", (0.82, 0.62, 0.1), (0.82, 0.3, 0.14), (0.22, 0.2), (0.16, 0.14), sides=6)  # punho preto abaixo
+    H.frustum("arm.L", "black_lt", (0.75, 1.65, 0.0), el, (0.31, 0.28), (0.23, 0.22), sides=6)
+    H.frustum("forearm.L", "black", el, el.lerp(wr, 0.6), (0.23, 0.22), (0.25, 0.24), sides=6)
+    H.frustum("forearm.L", "teal", el.lerp(wr, 0.5), fist, (0.3, 0.3), (0.36, 0.35), sides=8)                # punho enfaixado
+    H.frustum("forearm.L", "teal_dk", fist, fist + (wr - el).normalized() * 0.14, (0.36, 0.35), (0.24, 0.23), sides=8)
 
 
 def arm_r():
-    H.frustum("arm.R", "black", (-0.5, 2.0, -0.05), (-0.75, 1.65, -0.1), (0.28, 0.3), (0.34, 0.31), sides=6)
-    H.frustum("arm.R", "black_lt", (-0.75, 1.65, -0.1), EL_R, (0.31, 0.28), (0.23, 0.22), sides=6)
-    H.frustum("forearm.R", "black", EL_R, (-0.8, 1.1, -0.55), (0.23, 0.22), (0.25, 0.24), sides=6)
-    H.frustum("forearm.R", "teal", (-0.8, 1.1, -0.55), (-0.8, 0.9, POLE_Z), (0.21, 0.2), (0.23, 0.22), sides=6)   # luva
-    H.frustum("forearm.R", "teal_dk", (-0.8, 1.0, POLE_Z), (-0.8, 0.8, POLE_Z), (0.25, 0.24), (0.25, 0.24), sides=6)
-    # gaff: haste longa e gancho com farpa
-    H.frustum("forearm.R", "hook", (-0.8, 0.45, POLE_Z), (-0.8, 2.3, POLE_Z), (0.06, 0.06), (0.055, 0.055), sides=6)
-    pts = [(-0.8, 2.3, POLE_Z), (-0.8, 2.55, POLE_Z - 0.05), (-0.8, 2.65, POLE_Z - 0.3), (-0.8, 2.45, POLE_Z - 0.5), (-0.8, 2.25, POLE_Z - 0.45)]
-    H.chain("forearm.R", "hook", pts, [(0.06, 0.06), (0.055, 0.055), (0.05, 0.05), (0.04, 0.04), (0.025, 0.025)], sides=6)
-    H.frustum("forearm.R", "hook", (-0.8, 2.25, POLE_Z - 0.45), (-0.8, 2.48, POLE_Z - 0.4), (0.1, 0.03), (0.01, 0.01), sides=4)   # farpa
+    el, hand = Vector(EL_R), Vector(WR_R)
+
+    def at(d, up=0.0, fwd=0.0):
+        return hand + AIM * d + Vector((0, up, fwd))
+    H.frustum("arm.R", "black", (-0.5, 2.0, -0.05), (-0.75, 1.65, -0.02), (0.28, 0.3), (0.34, 0.31), sides=6)
+    H.frustum("arm.R", "black_lt", (-0.75, 1.65, -0.02), el, (0.31, 0.28), (0.23, 0.22), sides=6)
+    H.frustum("forearm.R", "black", el, el.lerp(hand, 0.6), (0.23, 0.22), (0.24, 0.23), sides=6)
+    H.frustum("forearm.R", "teal", el.lerp(hand, 0.55), el.lerp(hand, 1.3), (0.24, 0.23), (0.25, 0.24), sides=6)   # luva
+    # gaff 1,5x: haste grossa inclinada à frente, gancho claro com farpa adiante
+    H.frustum("forearm.R", "pole", at(-1.3), at(1.0), (0.09, 0.09), (0.09, 0.09), sides=6)
+    pts = [at(1.0), at(1.0, 0.22, 0.18), at(1.0, 0.2, 0.42), at(1.0, 0.0, 0.52), at(1.0, -0.18, 0.4)]
+    H.chain("forearm.R", "hook", pts[:3], [(0.1, 0.1), (0.11, 0.11), (0.11, 0.11)], sides=6)
+    H.chain("forearm.R", "tooth", pts[2:], [(0.11, 0.11), (0.1, 0.1), (0.04, 0.04)], sides=6)                 # ponta clara
+
+
+def fins():
+    """Fileira dorsal: 4 barbatanas-espinho altas em teal vivo nas costas, deitadas para trás (o matiz visto de cima)."""
+    for i, (y, z) in enumerate(((2.05, -0.28), (1.82, -0.46), (1.56, -0.6), (1.3, -0.68))):
+        H.frustum("spine" if i < 3 else "pelvis", "fin", (0, y, z), (0, y + 0.42 - 0.03 * i, z - 0.5), (0.13, 0.24), (0.03, 0.04), sides=4)
 
 
 def make():
     head()
     torso()
+    fins()
     for s, side in ((1, "L"), (-1, "R")):
         leg(s, side)
     arm_l()
@@ -100,4 +115,5 @@ def joints():
     return out
 
 
-H.build("n00K", "biped", PALETTE, make, joints())
+# o gaff mudou de pegada (era em pé, gancho no alto: linha de data/hand_grip.tsv): agora aponta à frente e para cima
+H.build("n00K", "biped", PALETTE, make, joints(), hand="R:-0.14,1.36,0.61")

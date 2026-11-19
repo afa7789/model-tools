@@ -17,7 +17,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): crista em leque radial de membrana lima atrás da cabeça (semicírculo em planta, no eixo: vale dos dois lados); glaive dourada serrilhada de lâmina larga, inclinada à frente.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ouro (ombreiras, elmo, lâmina; ventre em ocre) / petróleo (escamas, braços, cauda) / lima (leque, barbatana das costas, nadadeira da cauda); tabardo creme com cruz no peito; acento = lima do leque, no topo.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita leva a glaive nivelada apontando para a frente, ao lado do corpo; braço esquerdo pende livre; tronco ereto em S (sem papel: idle e walk da família naga, o braço da arma balança no walk).
+- Locomoção visível (pernas, rodas, asas): corpo de serpente: coluna erguida sobre a cauda, que sai para trás e termina numa nadadeira lima.

@@ -17,7 +17,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): marreta grande de pedra cinza-clara deitada no ombro direito, a cabeça de pedra alta atrás da cabeça; três espinhos aqua grossos no alto do crânio; corpo violeta
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário violeta-índigo 0x6A3FB0 e 0x7B4CC4 (corpo e pernas, no lugar do azul vivo) / secundário violeta claro 0x9A6EE0 (crânio, o topo claro) / terciário pedra cinza-clara 0xA9ABAF com cabo marrom; acento: espinhos aqua 0x3CF0B4 no alto da cabeça e nas costas; barriga aqua pálida; sem azul, vermelho ou preto em área grande
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): a mão direita fechada à frente do ombro segura o cabo; a marreta deita no ombro direito e aponta para trás e para cima; a esquerda pende e balança; tronco de sapo curvado, sem inclinação a mais
+- Locomoção visível (pernas, rodas, asas): pernas de rã abertas, joelhos à frente, pés palmados

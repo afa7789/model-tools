@@ -20,7 +20,7 @@
 | `n00H` ~ `n03U` | iguais (delta azul-escuro) | `n00H` verde com divisas lima; `n03U` violeta com chifres amarelos |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): chifres amarelos em crescente na cabeça, sobre corpo de raia violeta
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): violeta-escuro (corpo, raiz das asas, cauda) / lilás-creme claro (faixa na borda das asas) / creme (ventre); acento amarelo nos chifres e olhos
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel: raia voadora plana, cabeça larga à frente, cauda longa atrás
+- Locomoção visível (pernas, rodas, asas): asas de raia que ondulam

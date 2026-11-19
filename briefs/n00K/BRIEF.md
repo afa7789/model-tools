@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): fileira de 4 barbatanas dorsais altas em teal vivo nas costas (no meio: aparece dos dois lados) e gaff grosso de gancho claro apontado à frente; máscara de crânio cor de osso
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário petróleo-escuro 0x1F3E46 e 0x2C535C (corpo, no lugar do preto) / secundário teal vivo 0x2FA898 (capa, punho enfaixado) com barbatanas 0x25D8C0 / terciário osso 0xD2B888 (máscara de crânio, o topo claro); haste marrom 0x8A6A3A e gancho claro 0xB8C8C8 com ponta creme; acento: barbatanas teal e joias turquesa 0x2BE0CC; sem azul, vermelho ou preto em área grande
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): os dois punhos à frente do peito: a direita segura o gaff inclinado à frente (gancho adiante e acima, cabo para trás), a esquerda leva o punho enfaixado grande adiante; tronco inclinado à frente, sem agachar
+- Locomoção visível (pernas, rodas, asas): pernas dobradas de murloc, pés palmados escuros

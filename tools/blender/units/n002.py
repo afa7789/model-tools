@@ -10,10 +10,10 @@ from mathutils import Vector
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "scale": 0x13272B, "scale_lt": 0x1F3A3C, "belly": 0x5AA698, "belly_dk": 0x4A8F82, "olive": 0x6B8456,
-    "olive_dk": 0x56703F, "steel": 0x5B8A85, "steel_dk": 0x44706C, "crest": 0xC98A5E, "fin": 0x4F9488,
-    "shaft": 0x7D7550, "eye": 0xFFD23C, "black": 0x0C1618,
+PALETTE = {     # verde-mar (não o oliva, que some na grama); topo = elmo de aço claro + crista laranja
+    "scale": 0x2A6E68, "scale_lt": 0x3C8A80, "belly": 0x8FD2C0, "belly_dk": 0x6FB5A4, "olive": 0x4FB89C,
+    "olive_dk": 0x2F8A76, "steel": 0xB4CCC4, "steel_dk": 0x7FA39B, "crest": 0xFF8A1E, "crest_dk": 0xE0661A,
+    "fin": 0x4F9488, "shaft": 0x9A7C46, "eye": 0xFFD23C, "cross": 0xEBDDB4,
 }
 
 CX = 0.0                        # z da base da coluna
@@ -24,10 +24,10 @@ def cz(y):
     return -min(max(y - 0.5, 0.0), 1.2) * 0.33
 
 SH_Y, EL_Y, WR_Y = 1.66, 1.10, 0.62
-TAIL_Z = [CX, -0.18, -0.38, -0.58, -0.76, -0.9, -1.0]
-TAIL_X = [0, 0, 0.0, 0.05, 0.15, 0.3, 0.48]
-TAIL_Y = [0.3, 0.28, 0.27, 0.25, 0.21, 0.17, 0.12]
-TAIL_R = [0.3, 0.3, 0.28, 0.25, 0.21, 0.15, 0.07]
+TAIL_Z = [CX, -0.26, -0.52, -0.76, -0.9, -0.84, -0.6]         # mais longa, enrolada para o lado (gancho em planta)
+TAIL_X = [0, 0, 0.08, 0.3, 0.6, 0.9, 1.0]
+TAIL_Y = [0.3, 0.28, 0.27, 0.25, 0.22, 0.19, 0.16]
+TAIL_R = [0.3, 0.3, 0.28, 0.26, 0.23, 0.19, 0.12]
 
 
 def tail():
@@ -40,9 +40,8 @@ def tail():
         a, b = pts[i], pts[i + 1]
         mid = tuple(a[k] + (b[k] - a[k]) * 0.45 for k in range(3))
         H.frustum(bones[i], "steel", (mid[0], mid[1], mid[2] + 0.04), (mid[0], mid[1], mid[2] - 0.04), (r, r), (r, r), sides=10)
-    tip = pts[6]        # a ponta da cauda vira de lado em duas nadadeiras em foice
-    H.frustum("tail.6", "fin", (tip[0] - 0.05, 0.1, tip[2] + 0.1), (tip[0] + 0.38, 0.03, tip[2] - 0.22), (0.05, 0.14), (0.01, 0.01), sides=4)
-    H.frustum("tail.6", "scale_lt", (tip[0] - 0.05, 0.1, tip[2] + 0.1), (tip[0] - 0.75, 0.03, tip[2] - 0.2), (0.05, 0.12), (0.01, 0.01), sides=4)
+    tip = pts[6]        # a ponta da cauda abre numa nadadeira em leque, deitada (vista de cima)
+    H.frustum("tail.6", "fin", (tip[0], 0.14, tip[2]), (tip[0] - 0.1, 0.1, tip[2] + 0.5), (0.14, 0.08), (0.34, 0.04), sides=4)
 
 
 def P(x, y, dz=0.0):
@@ -64,60 +63,72 @@ def torso():
     H.frustum("spine", "scale_lt", P(0, 1.7), P(0, 1.9, 0.08), (0.36, 0.28), (0.22, 0.22), sides=6)          # ombros/pescoço
 
 
+def crest():
+    """Crista de espinhos com membrana laranja, da cabeça ao meio das costas: seis cunhas grossas (lêem de frente)."""
+    fins = ((2.2, 0.02, 0.6), (2.12, -0.24, 0.66), (1.98, -0.44, 0.62), (1.76, -0.54, 0.56), (1.5, -0.56, 0.46), (1.26, -0.52, 0.32))
+    for i, (y, z, h) in enumerate(fins):
+        bone = "head" if i < 2 else "spine"
+        H.frustum(bone, "crest" if i % 2 == 0 else "crest_dk", (0, y - 0.08, z), (0, y + h * 0.8, z - h * (0.3 if i < 2 else 0.62)),
+                  (0.14, 0.24), (0.05, 0.07), sides=4)
+
+
 def head():
     pescoco = [(0, 1.62, cz(1.62)), (0, 1.84, -0.24), (0, 1.94, -0.06)]
     H.chain("head", "scale", pescoco, [(0.25, 0.22), (0.2, 0.19), (0.2, 0.18)], sides=8)
     H.frustum("head", "belly", (0, 1.7, -0.2), (0, 1.88, 0.0), (0.17, 0.08), (0.14, 0.07), sides=6)            # papo
     H.frustum("head", "scale", (0, 1.9, -0.2), (0, 1.93, 0.2), (0.26, 0.2), (0.23, 0.18), sides=8)           # crânio
-    H.frustum("head", "scale", (0, 1.88, 0.18), (0, 1.82, 0.5), (0.22, 0.17), (0.12, 0.09), sides=6)          # focinho
-    H.frustum("head", "olive", (0, 1.76, 0.1), (0, 1.73, 0.42), (0.13, 0.04), (0.08, 0.03), sides=4)         # mandíbula
+    H.frustum("head", "scale_lt", (0, 1.88, 0.18), (0, 1.8, 0.62), (0.23, 0.18), (0.13, 0.1), sides=6)        # focinho
+    H.frustum("head", "belly_dk", (0, 1.76, 0.1), (0, 1.71, 0.52), (0.14, 0.05), (0.09, 0.04), sides=4)      # mandíbula
     for s in (-1, 1):
-        H.box("head", "eye", (s * 0.12, 1.97, 0.2), (0.05, 0.05, 0.06))
-    for z, h in ((0.0, 0.38), (-0.1, 0.34), (-0.2, 0.26)):                         # crista laranja
-        H.frustum("head", "crest", (0, 2.0, z), (0, 2.0 + h, z - 0.12), (0.025, 0.1), (0.005, 0.02), sides=4)
-    H.frustum("head", "fin", (0, 1.98, -0.2), (0, 2.12, -0.46), (0.02, 0.1), (0.01, 0.02), sides=4)
+        H.box("head", "eye", (s * 0.15, 1.97, 0.3), (0.09, 0.08, 0.1))
+    # elmo de trincheira (Brodie): aba larga de aço e calota baixa; a crista sai pelo meio
+    H.frustum("head", "steel", (0, 2.04, -0.04), (0, 2.1, -0.04), (0.4, 0.44), (0.36, 0.4), sides=8)
+    H.frustum("head", "steel_dk", (0, 2.1, -0.04), (0, 2.26, -0.06), (0.27, 0.3), (0.16, 0.2), sides=8)
 
 
 SZ, EZ = -0.3, -0.12            # z do ombro e do cotovelo
+R_EL, R_WR = (-0.62, 1.12, -0.13), (-0.64, 0.72, 0.03)      # sem papel: o braço pende como o da família (o walk é dela); a arma é que vai nivelada
 
 
 def pauldron(side, s):
-    H.frustum(f"arm.{side}", "olive", (s * 0.3, 1.86, SZ), (s * 0.6, 1.64, SZ), (0.16, 0.28), (0.22, 0.3), sides=6)
-    H.frustum(f"arm.{side}", "olive_dk", (s * 0.56, 1.66, SZ), (s * 0.66, 1.4, SZ + 0.05), (0.22, 0.29), (0.15, 0.24), sides=6)
+    H.frustum(f"arm.{side}", "olive", (s * 0.3, 1.9, SZ), (s * 0.62, 1.66, SZ), (0.18, 0.3), (0.25, 0.33), sides=6)
+    H.frustum(f"arm.{side}", "olive_dk", (s * 0.58, 1.68, SZ), (s * 0.7, 1.42, SZ + 0.05), (0.24, 0.31), (0.16, 0.25), sides=6)
 
 
 def trident(base, tip):
+    """Tridente nivelado à frente: haste grossa de latão e garfo de aço claro deitado (os três dentes abrem em x)."""
     d = (tip - base).normalized()
     sx = (Vector((1, 0, 0)) - d * d.x).normalized()
-    head_at = base.lerp(tip, 0.8)
-    H.frustum("forearm.R", "shaft", base, head_at, (0.055, 0.055), (0.045, 0.045), sides=6)
-    H.frustum("forearm.R", "steel", head_at - d * 0.04, head_at + d * 0.1, (0.09, 0.09), (0.07, 0.07), sides=6)
-    H.frustum("forearm.R", "steel_dk", head_at, tip + d * 0.05, (0.05, 0.03), (0.005, 0.005), sides=4)       # ponta central
-    bar = head_at + d * 0.1
-    for k in (-1, 1):       # dentes laterais com farpa
-        a = bar + sx * k * 0.24
-        pts = [bar, a, a + d * 0.2 + sx * k * 0.03, a + d * 0.32 - sx * k * 0.08]
-        H.chain("forearm.R", "steel_dk", pts, [(0.045, 0.04), (0.04, 0.035), (0.035, 0.03), (0.005, 0.005)], sides=4)
+    head_at = base.lerp(tip, 0.72)
+    H.frustum("forearm.R", "shaft", base, head_at, (0.12, 0.12), (0.11, 0.11), sides=6)
+    H.frustum("forearm.R", "steel_dk", base - d * 0.02, base + d * 0.22, (0.15, 0.15), (0.11, 0.11), sides=6)   # contrapeso
+    H.frustum("forearm.R", "steel_dk", head_at - d * 0.06, head_at + d * 0.12, (0.3, 0.12), (0.4, 0.1), sides=4)   # travessa
+    for k in (-1, 0, 1):       # três dentes grossos
+        a = head_at + d * 0.1 + sx * k * 0.3
+        H.frustum("forearm.R", "steel", a, tip + sx * k * 0.38, (0.11, 0.11), (0.03, 0.03), sides=4)
 
 
 def arm_right():
     s = -1
     pauldron("R", s)
-    H.frustum("arm.R", "scale", (s * 0.46, 1.62, SZ), (s * 0.58, EL_Y + 0.02, EZ), (0.18, 0.19), (0.17, 0.18), sides=6)
-    H.frustum("forearm.R", "olive", (s * 0.58, EL_Y + 0.06, EZ), (s * 0.64, 1.0, 0.12), (0.21, 0.21), (0.21, 0.21), sides=6)
-    H.frustum("forearm.R", "scale", (s * 0.64, 1.04, 0.1), (s * 0.67, 0.9, 0.3), (0.2, 0.2), (0.19, 0.19), sides=6)      # punho grande
-    trident(Vector((-0.34, 0.0, -0.25)), Vector((-1.02, 2.1, 0.71)))
+    H.frustum("arm.R", "scale", (s * 0.48, 1.64, SZ), R_EL, (0.18, 0.19), (0.17, 0.18), sides=6)
+    H.frustum("forearm.R", "olive", (R_EL[0], R_EL[1] + 0.06, R_EL[2]), (R_WR[0], R_WR[1] + 0.14, R_WR[2]), (0.21, 0.21), (0.2, 0.2), sides=6)
+    H.frustum("forearm.R", "scale", (R_WR[0], R_WR[1] + 0.16, R_WR[2]), (R_WR[0], R_WR[1] - 0.14, R_WR[2] + 0.04), (0.21, 0.21), (0.19, 0.19), sides=6)   # punho
+    # direção medida: o idle e o walk da família giram o antebraço; apontada 27 graus para baixo no descanso, a arma
+    # fica nivelada à frente no idle e é a que menos varre no walk (36 graus)
+    trident(Vector((-0.77, 1.2, -0.8)), Vector((-0.45, 0.18, 1.2)))
 
 
 def arm_left():
     s = 1
     pauldron("L", s)
     H.frustum("arm.L", "scale", (s * 0.46, 1.62, SZ), (s * 0.6, EL_Y + 0.02, EZ), (0.18, 0.19), (0.17, 0.18), sides=6)
-    H.frustum("arm.L", "steel", (s * 0.66, 1.64, SZ), (s * 0.76, 1.64, SZ), (0.17, 0.17), (0.17, 0.17), sides=8)     # disco do ombro
     H.frustum("forearm.L", "olive", (s * 0.6, EL_Y + 0.06, EZ), (s * 0.6, WR_Y + 0.14, EZ + 0.06), (0.21, 0.21), (0.2, 0.2), sides=6)
     H.frustum("forearm.L", "scale", (s * 0.6, WR_Y + 0.18, EZ + 0.06), (s * 0.6, WR_Y - 0.14, EZ + 0.1), (0.21, 0.21), (0.18, 0.18), sides=6)   # punho
-    H.frustum("forearm.L", "steel", (s * 0.72, 0.86, -0.34), (s * 0.82, 0.86, -0.34), (0.36, 0.36), (0.36, 0.36), sides=10)      # escudo redondo
-    H.frustum("forearm.L", "steel_dk", (s * 0.82, 0.86, -0.34), (s * 0.88, 0.86, -0.34), (0.12, 0.12), (0.08, 0.08), sides=8)    # umbo
+    # escudo de trincheira: disco de aço rebitado com cruz creme
+    H.frustum("forearm.L", "steel", (s * 0.74, 0.92, -0.2), (s * 0.86, 0.92, -0.2), (0.42, 0.42), (0.42, 0.42), sides=10)
+    H.box("forearm.L", "cross", (s * 0.89, 0.92, -0.2), (0.06, 0.62, 0.16))
+    H.box("forearm.L", "cross", (s * 0.89, 1.0, -0.2), (0.06, 0.16, 0.5))
 
 
 def make():
@@ -125,6 +136,7 @@ def make():
     column()
     torso()
     head()
+    crest()
     arm_right()
     arm_left()
 
@@ -134,10 +146,10 @@ def joints():
            "tail.1": ((0, 0.28, CX), (TAIL_X[1], 0.26, TAIL_Z[1]))}
     for i in range(2, 7):
         out[f"tail.{i}"] = ((TAIL_X[i - 1], TAIL_Y[i - 1], TAIL_Z[i - 1]), (TAIL_X[i], TAIL_Y[i], TAIL_Z[i]))
-    for s, side in ((1, "L"), (-1, "R")):
-        x_sh, x_el = s * 0.48, s * (0.6 if s > 0 else 0.58)
-        out[f"arm.{side}"] = ((x_sh, 1.66, SZ), (x_el, EL_Y, EZ))
-        out[f"forearm.{side}"] = ((x_el, EL_Y, EZ), (x_el, WR_Y, EZ + 0.1))
+    out["arm.L"] = ((0.48, 1.66, SZ), (0.6, EL_Y, EZ))
+    out["forearm.L"] = ((0.6, EL_Y, EZ), (0.6, WR_Y, EZ + 0.1))
+    out["arm.R"] = ((-0.48, 1.66, SZ), R_EL)
+    out["forearm.R"] = (R_EL, R_WR)
     return out
 
 

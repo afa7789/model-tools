@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | papo lima 1,5x em cadeia (passa do focinho); off disc 0.13; gate keyed_spit PASS; 1420 tris | FAIL (R3 marginal, R5 disco atrás do corpo, R8) |
+| 2 | cauda encurtada (z -1,57 -> -1,2) para centrar o corpo no disco; papo mais largo e à frente; teal um tom mais claro; off disc 0.02; gate keyed_spit PASS; mesh_lint 0/0/0; 1420 tris | PASS (R1 a R8) |

@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | corpo e braços das asas em verde-esmeralda, membrana em verdes mais claros, 3 divisas lima no dorso (peito alargado), placa-crista 1,3x, antenas 2x mais grossas, preto -> carvão; off disc 0.19; gate keyed_spit PASS; mesh_lint 0/0/0; 988 tris | PASS (R1 a R8) |

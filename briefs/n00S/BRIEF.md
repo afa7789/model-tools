@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): coroa de medusa: oito cobras coral grossas em estrela no alto da cabeça, com cabeças creme nas pontas (em planta, no eixo: vale dos dois lados), e dois chifres curvos creme.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): violeta (tronco, braços e cauda, a cauda mais escura) / coral (cabelo de cobras) / creme (ventre, garras, chifres, pontas das cobras); barbatanas lilás-claro; acento = coral da coroa, no topo.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem arma: os dois braços pendem abertos com garras creme longas (golpeia com as duas garras); tronco ereto em S (sem papel: idle e walk da família naga).
+- Locomoção visível (pernas, rodas, asas): corpo de serpente: coluna erguida sobre a cauda violeta enrolada em anel atrás do tronco, com barbatanas lilás em serrilha.

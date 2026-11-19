@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | corpo violeta (fora do azul do disco), ventre creme, chifres amarelos 1,5x e grossos, terço externo das asas em lilás-creme, verso das asas em lilás; off disc 0.23 OVER (voa a 1,2 m: o disco fica no chão); gate keyed_spit: attack_gate.py quebra (ValueError, sem pontas na família ray) também no script do HEAD, não é regressão; mesh_lint 0/0/0; 840 tris | PASS (R1 a R8) |

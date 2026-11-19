@@ -17,7 +17,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): crista de espinhos com membrana laranja, em cunhas grossas, da cabeça ao meio das costas (no eixo: vale dos dois lados); tridente de aço claro com três dentes nivelado à frente.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): verde-mar claro (armadura e ombreiras) / verde-mar médio (escamas, cauda) / aço claro (elmo de trincheira de aba larga, escudo redondo com cruz creme, garfo do tridente); ventre verde-água claro; acento = laranja da crista, no topo.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita leva o tridente nivelado apontando para a frente, ao lado do corpo; braço esquerdo pende com o escudo redondo; tronco ereto em S (sem papel: idle e walk da família naga, o braço da arma balança no walk).
+- Locomoção visível (pernas, rodas, asas): corpo de serpente: coluna erguida sobre a cauda, que sai para trás e enrola para o lado com nadadeira em leque na ponta.

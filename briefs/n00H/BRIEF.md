@@ -20,7 +20,7 @@
 | `n00H` ~ `n03U` | iguais (delta azul-escuro) | `n00H` verde com divisas lima; `n03U` violeta com chifres amarelos |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): dorso verde com divisas lima e asas de morcego verdes
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): verde-esmeralda (corpo, braços das asas) / verdes claros em faixas (membrana) / ocre (ventre); acento lima nas divisas do dorso, na placa-crista e nas antenas
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel: serpente voadora, cabeça à frente, cauda com leque atrás
+- Locomoção visível (pernas, rodas, asas): duas asas de morcego que batem

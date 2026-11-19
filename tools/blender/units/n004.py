@@ -12,8 +12,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "teal": 0x4B7E74, "teal_dk": 0x3A5D5E, "tan": 0xA89070, "orange": 0xD9702F, "orange_dk": 0xBF5A28,
-    "lime": 0xB8D04A, "cream": 0xF0DDB8, "eye": 0x40D8F0, "mouth": 0x2E3F3C,
+    "teal": 0x569086, "teal_dk": 0x3A5D5E, "tan": 0xA89070, "orange": 0xD9702F, "orange_dk": 0xBF5A28,
+    "lime": 0xCDEB52, "cream": 0xF0DDB8, "eye": 0x40D8F0, "mouth": 0x2E3F3C,
 }
 
 # juntas (metros): (x, y, z) do ombro/quadril, cotovelo/joelho e pulso/tornozelo
@@ -54,9 +54,9 @@ def trunk():
     H.frustum("spine.1", "teal", (0, 0.42, -0.35), (0, 0.4, -0.55), (0.27, 0.16), (0.2, 0.13))
     H.frustum("spine.2", "tan", (0, 0.31, 0.35), (0, 0.27, -0.05), (0.16, 0.09), (0.22, 0.09), sides=6)    # barriga
     H.frustum("spine.1", "tan", (0, 0.27, -0.05), (0, 0.28, -0.45), (0.22, 0.09), (0.17, 0.08), sides=6)
-    H.frustum("tail.1", "teal", (0, 0.38, -0.5), (0, 0.36, -1.0), (0.2, 0.15), (0.09, 0.08))
-    H.frustum("tail.1", "tan", (0, 0.28, -0.5), (0, 0.3, -1.0), (0.1, 0.05), (0.04, 0.03), sides=4)
-    H.frustum("tail.2", "teal", (0, 0.36, -1.0), (0, 0.33, -1.57), (0.09, 0.08), (0.01, 0.01))
+    H.frustum("tail.1", "teal", (0, 0.38, -0.5), (0, 0.36, -0.85), (0.2, 0.15), (0.1, 0.09))
+    H.frustum("tail.1", "tan", (0, 0.28, -0.5), (0, 0.3, -0.85), (0.1, 0.05), (0.04, 0.03), sides=4)
+    H.frustum("tail.2", "teal", (0, 0.36, -0.85), (0, 0.33, -1.2), (0.1, 0.09), (0.01, 0.01))
     spikes()
 
 
@@ -72,8 +72,9 @@ def head():
     H.frustum("head", "teal", (0, 0.48, 0.5), (0, 0.45, 0.99), (0.17, 0.15), (0.075, 0.06))
     H.frustum("head", "teal", (0, 0.46, 0.7), (0, 0.44, 1.0), (0.12, 0.1), (0.07, 0.055))
     H.frustum("head", "mouth", (0, 0.34, 0.52), (0, 0.35, 0.96), (0.13, 0.04), (0.065, 0.03), sides=6)      # mandibula
-    H.frustum("head", "lime", (0, 0.3, 0.78), (0, 0.25, 0.62), (0.09, 0.07), (0.14, 0.1), sides=8)         # papo
-    H.frustum("head", "lime", (0, 0.25, 0.62), (0, 0.27, 0.48), (0.14, 0.1), (0.1, 0.08), sides=8)
+    # papo inflado 1,5x: passa do focinho para os lados e para a frente (visto de cima dos dois lados)
+    H.chain("head", "lime", [(0, 0.3, 0.38), (0, 0.28, 0.6), (0, 0.31, 0.88), (0, 0.38, 1.08)],
+            [(0.14, 0.1), (0.38, 0.23), (0.34, 0.22), (0.12, 0.1)], sides=8)
     for s in (-1, 1):
         H.frustum("head", "eye", (s * 0.1, 0.54, 0.7), (s * 0.18, 0.55, 0.66), (0.03, 0.03), (0.035, 0.03), sides=6)
         for z in (0.62, 0.74, 0.86):
@@ -114,7 +115,7 @@ def joints():
     out = {
         "spine.1": ((0, 0.42, -0.42), (0, 0.44, 0.0)), "spine.2": ((0, 0.44, 0.0), (0, 0.45, 0.5)),
         "head": ((0, 0.46, 0.48), (0, 0.45, 1.0)),
-        "tail.1": ((0, 0.38, -0.5), (0, 0.36, -1.0)), "tail.2": ((0, 0.36, -1.0), (0, 0.33, -1.57)),
+        "tail.1": ((0, 0.38, -0.5), (0, 0.36, -0.85)), "tail.2": ((0, 0.36, -0.85), (0, 0.33, -1.2)),
     }
     for s, geo, n, _ in LEGS:
         hip, knee, ank = (mir(p, s) for p in geo)
