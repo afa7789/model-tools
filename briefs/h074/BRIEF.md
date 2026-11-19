@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): halo: aro dourado vivo horizontal acima da cabeça (tubo >= 0,3 m); segundo: montante 1,4x no ombro
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): branco-osso (tabardo) / dourado (halo, barra e cruz do tabardo, ombreira) / aço claro (armadura, lâmina); topo claro = halo e ombreiras; acento = dourado vivo do halo; sem oliva, sem preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão esquerda segura o montante apoiado no ombro esquerdo (a mão da arma do modelo original), lâmina apontando para trás e para cima a 56 graus; braço direito livre balança; tronco reto
+- Locomoção visível (pernas, rodas, asas): duas pernas com perneiras claras e botas

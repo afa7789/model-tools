@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | escudo-torre centrado à frente em três facetas (abas para trás) com borda clara; lanterna âmbar no topo do escudo; faca larga e clara apontando à frente (`hand=` próprio); capacete e ombros claros; carvão no lugar do preto. 780 tris | PASS (R7 leve: escudo retangular de frente em 1a) |

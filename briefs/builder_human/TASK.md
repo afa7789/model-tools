@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | braçadeira creme ~2x mais larga no lugar da azul; copa do capacete e ombros claros; cabo da pá mais grosso; carvão no lugar do preto. 916 tris | PASS (R6 falha: creme não é saturado e a lanterna âmbar do cinto some) |

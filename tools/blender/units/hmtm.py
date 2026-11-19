@@ -13,9 +13,10 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "iron": 0x5A5D61, "iron_dk": 0x3E4044, "barrel": 0x74787C, "barrel_dk": 0x4C4F53, "gold": 0xB9954F,
-    "black": 0x1C1C1E, "red": 0xB52A22, "wood": 0x6E4A2E,
-    "skin": 0xE8A58A, "ginger": 0xD2641E, "apron": 0xC4A06A, "brown": 0x5C3D28, "boot": 0x40281A, "steel": 0x8A8E93,
-    "plate": 0x757A80, "blue": 0x3F5F8F, "white": 0xE9E9E4,
+    "bore": 0x2C2D31, "red": 0xE23A1C, "wood": 0x6E4A2E,
+    "skin": 0xC9937A, "beard": 0x7A4E2C, "apron": 0xC4A06A, "brown": 0x5C3D28, "boot": 0x40281A, "steel": 0x8A8E93,
+    "plate": 0x757A80, "white": 0xDEDCD2,
+    "khaki": 0x6F7560, "khaki_dk": 0x565A4C, "helmet_lt": 0xB9BEC8,      # o cáqui e o aço claro da raça (hfoo)
 }
 BREECH, MUZZLE = (0.0, 0.34, -0.42), (0.0, 1.36, 0.52)     # eixo do tubo (y, z), inclinado 47 graus
 PIVOT_Y = 0.78
@@ -41,7 +42,7 @@ def barrel():
     ring("barrel", 0.66, 0.9, 0.34, 0.37)
     ring("gold", 0.88, 0.97, 0.4, 0.4)                  # boca com aro
     ring("barrel_dk", 0.95, 1.02, 0.38, 0.36)
-    ring("black", 1.0, 1.03, 0.29, 0.29)                # o furo
+    ring("bore", 1.0, 1.03, 0.29, 0.29)                # o furo
     p = along(0.3)
     for s in (-1, 1):                                    # munhoes
         H.frustum("head", "gold", (s * 0.36, p[1], p[2]), (s * 0.5, p[1], p[2]), (0.1, 0.1), (0.12, 0.12), sides=6)
@@ -84,25 +85,29 @@ def boots_legs(cx, cz, leg, gap):
         tower(leg, x, cz, [(0.24, 0.15, 0.15), (0.45, 0.16, 0.16), (0.64, 0.19, 0.18)])
 
 
+SHELL_Y = 1.98      # o projétil deitado, erguido acima da boca do morteiro (topo do aro em 1,69): o perfil da câmera de partida tem de mostrá-lo solto do tubo
+
+
 def big_dwarf(cx, cz):
-    """O ruivo de avental com o projetil no colo (1,5 m com o topete)."""
+    """O tripulante grande, no cáqui da raça e de capacete claro, ergue o projétil deitado acima da boca do morteiro."""
     boots_legs(cx, cz, "brown", 0.15)
     tower("apron", cx, cz, [(0.5, 0.3, 0.22), (0.78, 0.38, 0.27), (1.0, 0.33, 0.25)])
-    tower("skin", cx, cz, [(0.95, 0.34, 0.25), (1.18, 0.48, 0.28), (1.3, 0.3, 0.22)])
-    for s in (-1, 1):
-        x = cx + s * 0.46
-        tower("skin", x, cz, [(1.2, 0.17, 0.17), (1.08, 0.18, 0.18), (0.95, 0.15, 0.15)])
-        tower("skin", x - s * 0.06, cz + 0.12, [(0.97, 0.14, 0.14), (0.88, 0.13, 0.14), (0.8, 0.16, 0.14)])
-    H.frustum("hull", "iron_dk", (cx - 0.28, 0.96, cz + 0.3), (cx + 0.2, 1.1, cz + 0.32), (0.11, 0.11), (0.11, 0.11), sides=6)
-    H.frustum("hull", "red", (cx + 0.2, 1.1, cz + 0.32), (cx + 0.4, 1.16, cz + 0.32), (0.11, 0.11), (0.02, 0.02), sides=6)
-    tower("skin", cx, cz + 0.02, [(1.28, 0.13, 0.13), (1.36, 0.22, 0.2), (1.52, 0.2, 0.2)])
-    tower("ginger", cx, cz + 0.12, [(1.5, 0.12, 0.08), (1.28, 0.2, 0.1), (1.0, 0.1, 0.04)])      # barba
-    tower("ginger", cx, cz - 0.04, [(1.5, 0.08, 0.08), (1.7, 0.05, 0.05)])                        # topete
+    tower("khaki", cx, cz, [(0.95, 0.34, 0.25), (1.18, 0.48, 0.28), (1.3, 0.3, 0.22)])
+    sx, sz = cx * 0.2, cz + 0.25         # o projétil vai sobre o eixo do tubo, à frente do tripulante
+    for s in (-1, 1):       # braços erguidos: manga cáqui, mão sob o projétil
+        H.frustum("hull", "khaki", (cx + s * 0.44, 1.16, cz), (cx + s * 0.3 - 0.12, 1.58, cz + 0.2), (0.17, 0.17), (0.14, 0.14), sides=5)
+        H.frustum("hull", "skin", (cx + s * 0.3 - 0.12, 1.54, cz + 0.2), (sx + s * 0.12, SHELL_Y - 0.1, sz + 0.2), (0.13, 0.13), (0.12, 0.12), sides=5)
+    H.frustum("hull", "iron_dk", (sx, SHELL_Y, sz), (sx, SHELL_Y, sz + 0.56), (0.145, 0.145), (0.145, 0.145), sides=6)
+    H.frustum("hull", "gold", (sx, SHELL_Y, sz - 0.06), (sx, SHELL_Y, sz + 0.02), (0.11, 0.11), (0.15, 0.15), sides=6)
+    H.frustum("hull", "red", (sx, SHELL_Y, sz + 0.54), (sx, SHELL_Y, sz + 0.92), (0.17, 0.17), (0.03, 0.03), sides=6)   # ogiva 1,3x
+    tower("skin", cx, cz + 0.02, [(1.28, 0.13, 0.13), (1.36, 0.22, 0.2), (1.5, 0.2, 0.2)])
+    tower("beard", cx, cz + 0.12, [(1.46, 0.12, 0.08), (1.28, 0.2, 0.1), (1.0, 0.1, 0.04)])
+    tower("helmet_lt", cx, cz, [(1.44, 0.27, 0.27), (1.47, 0.22, 0.22), (1.56, 0.18, 0.18), (1.61, 0.09, 0.09)], 8)   # capacete claro
 
 
 def small_dwarf(cx, cz):
     """O de capacete, armadura e martelo (1,3 m)."""
-    boots_legs(cx, cz, "blue", 0.13)
+    boots_legs(cx, cz, "khaki_dk", 0.13)
     tower("plate", cx, cz, [(0.6, 0.3, 0.22), (0.86, 0.38, 0.26), (1.08, 0.34, 0.22)])
     for s in (-1, 1):
         x = cx + s * 0.4
@@ -113,8 +118,8 @@ def small_dwarf(cx, cz):
     H.box("hull", "gold", (hx, 1.5, cz + 0.08), (0.28, 0.2, 0.2))
     tower("white", cx, cz + 0.1, [(1.05, 0.16, 0.08), (0.9, 0.22, 0.12), (0.7, 0.1, 0.05)])        # barba
     tower("skin", cx, cz + 0.02, [(1.04, 0.12, 0.12), (1.2, 0.17, 0.16)])
-    tower("steel", cx, cz, [(1.17, 0.22, 0.22), (1.3, 0.22, 0.21), (1.42, 0.12, 0.12)], 8)        # capacete
-    tower("steel", cx, cz + 0.02, [(1.2, 0.27, 0.27), (1.22, 0.29, 0.29)], 8)                       # aba
+    tower("helmet_lt", cx, cz, [(1.17, 0.22, 0.22), (1.3, 0.22, 0.21), (1.42, 0.12, 0.12)], 8)        # capacete
+    tower("helmet_lt", cx, cz + 0.02, [(1.2, 0.27, 0.27), (1.22, 0.29, 0.29)], 8)                       # aba
 
 
 def crew():

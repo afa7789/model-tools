@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): escudo-torre à frente do corpo com cruz creme; lanterna âmbar no topo do escudo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): verde-casaco (corpo) / aço-ardósia (escudo) / aço claro (capacete); topo claro = copa do capacete; acento = lanterna âmbar no topo do escudo; carvão no lugar do preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): braço esquerdo dobrado à frente segurando o escudo-torre diante do corpo; mão direita com faca larga baixa, ao lado/atrás do escudo, apontando à frente; tronco 6 graus
+- Locomoção visível (pernas, rodas, asas): duas pernas com botas, abaixo da barra do casaco

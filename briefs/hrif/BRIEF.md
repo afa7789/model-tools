@@ -20,7 +20,7 @@
 | `hfoo` ~ `hrif` ~ `h05C` | **já separam**: oliva/capacete, capa marrom, casaco ferrugem | só a arma: idle 1 nos três, com comprimentos diferentes |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): fuzil de precisão longo (3,4 m; 1,6x o fuzil do Footman sem a baioneta) NIVELADO à frente, sem lâmina, com bipé dobrado claro sob o cano; em cima, capuz-capa de camuflagem marrom larga e irregular.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário marrom da capa (8A6440, topo claro B89868, tiras escuras 5E4530); secundário oliva do casaco (565F4F); terciário madeira/aço do fuzil; botas e luvas em carvão (34343B); acento = lanterna azul-clara acesa (4F8CFF) no alto das costas.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão esquerda atrás (punho da coronha), direita à frente na telha; fuzil nivelado na altura do peito apontando para a frente, coronha atrás do corpo; tronco do clipe (4 graus).
+- Locomoção visível (pernas, rodas, asas): pernas (calça oliva, botas carvão) sob a barra do casaco.

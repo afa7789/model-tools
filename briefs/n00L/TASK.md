@@ -18,3 +18,10 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 (A) | pose brute (punhos à frente via joints), peitoral 1,2x, presas creme no peito, espigão de osso 2x, bola-caldeira com brasa laranja nas costas, carvão no lugar do quase-preto, tambores cinza-claro | não enviado (punhos pouco à frente em 1d) |
+| 2 (A) | punhos mais à frente; `hand="L:-;R:-"` (a medida lia o punho como lâmina: attack falhava thrust 0,30) | PASS 8/8; ressalvas: punhos altos, espigão fino, presas somem |
+| 3 (A) | punhos mais baixos, espigão mais grosso, mandíbula mais larga. 1100 tris, 51 peças | PASS 8/8 (aprovada = variante A) |
+| B-1 | variants/n00L_b.py: 125 peças de 12 lados, membros em 3 segmentos, decimate=0,22 -> 1036 tris | não enviado: peças curtas viram lascas (silhueta esfarrapada, 12 arestas de borda) |
+| B-2 | 68 peças de 12 lados, membros em 2 segmentos, sem chanfros curtos, decimate=0,40 -> 1112 tris | PASS 8/8 |
+| A/B | pareado cego 2x (ordem trocada): escala de partida empate/empate; silhueta A, depois B; geral A, depois B (quase empate); diferença só de perto | A fica em units/n00L.py |
+| 3 (A), conferência | mesmo review.png, revisor novo com o prompt literal (sem dizer para onde ela olha) | PASS 8/8; ressalva: punhos não saem do vulto no perfil |

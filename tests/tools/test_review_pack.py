@@ -44,8 +44,8 @@ class PackTest(unittest.TestCase):
     def test_pack_has_four_rows_and_no_unit_name(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = R.pack(views(tmp), 1.0)
-            self.assertGreater(out.height, 2 * R.CELL + R.TILE * R.ZOOM // 2)
-            self.assertEqual(out.width, 5 * R.CELL + 4 * 6)
+            self.assertGreater(out.height, 2 * R.CELL + R.TILE * R.ZOOM_SHOWN)
+            self.assertEqual(out.width, 7 * R.TILE * R.ZOOM_SHOWN + 6 * 6)
 
 
 if __name__ == "__main__":

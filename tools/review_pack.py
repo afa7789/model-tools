@@ -9,7 +9,7 @@ Rows, every cell with a neutral label (no unit name: the reviewer must not know 
   1  silhouettes, black on white, idle pose: front, side, match camera three-quarter, match camera profile; walk profile
   2  colour from the match camera: profile idle, profile walk, front idle, front walk; front at eye level
   3  match scale: the profile shrunk to the unit's size in a match (GAME_PX game pixels per unit of height, the
-     pixel-art shader's grid) and shown ZOOM times larger, over stone, grass and the blue and red team discs that sit
+     pixel-art shader's grid) and shown ZOOM_SHOWN times larger, over stone, grass and the blue and red team discs that sit
      under every unit; idle and walk
   4  the same at the true size of a 720p screen (no zoom): what the player gets
 
@@ -25,8 +25,8 @@ from PIL import Image, ImageDraw
 CELL = 300              # rows 1 and 2
 GAME_PX = 22            # game pixels a 1.0 u unit stands tall at zoom 1.0 (measured in match shots)
 SCREEN_PX = 30          # the same on a 720p screen
-ZOOM = 8
-TILE = 44               # game pixels across a match-scale tile
+ZOOM_SHOWN = 4          # times a match-scale tile is enlarged in row 3
+TILE = 60               # game pixels across a match-scale tile: room for a rifle levelled ahead
 DISC = 1.33             # team disc width over the unit's height (40 px under a 30 px unit)
 TILT = math.sin(math.radians(56))       # a ground circle seen from the match camera
 GROUNDS = {"stone": (128, 126, 130), "grass": (84, 110, 58), "plaza": (58, 96, 150)}
@@ -95,7 +95,7 @@ def pack(prefix, height):
              ("idle_hp", "stone", "red", "3c red team"), ("walk_hp", "grass", "blue", "3d walking, grass"),
              ("walk_hp", "plaza", "red", "3e walking, plaza"), ("idle_hf", "stone", "blue", "3f front"),
              ("walk_hf", "grass", "red", "3g front, walking")]
-    big = [labelled(match_tile(view[k], meta["views"][k], scale, GAME_PX, g, t).resize((TILE * ZOOM // 2, TILE * ZOOM // 2), Image.NEAREST), text)
+    big = [labelled(match_tile(view[k], meta["views"][k], scale, GAME_PX, g, t).resize((TILE * ZOOM_SHOWN, TILE * ZOOM_SHOWN), Image.NEAREST), text)
            for k, g, t, text in tiles]
     rows.append(row(big))
     true = [match_tile(view[k], meta["views"][k], scale, SCREEN_PX, g, t) for k, g, t, _ in tiles]

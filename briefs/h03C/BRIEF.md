@@ -20,7 +20,7 @@
 | `h03B` ~ `h03C` | iguais (manta branca, vermelho) | `h03B` vinho + cutelo erguido; `h03C` barda dourada + estandarte |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): barda DOURADA cobrindo o cavalo (garupa, peito, pescoço e testeira) + estandarte alto (1,3x) atrás do cavaleiro, pano virado para o perfil
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): dourado (barda, maior superfície vista de cima) / oliva (casaco e ombreiras do cavaleiro) / baio do cavalo só nas pernas e focinho; topo claro = garupeira em ouro claro + capacete de aço claro; acento = pano violeta do estandarte, com faixa ouro claro, no alto; sem carmim (lia como vermelho de time), sem creme (é do h03B), sem preto (carvão)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): cavaleiro montado, corpo a corpo: mão direita ergue o facão comprido (1,2 m, ponta chanfrada) à frente; mão esquerda na rédea; haste do estandarte presa às costas, vertical. Papel rider (idle_rider/walk_rider): pose modelada direto no descanso
+- Locomoção visível (pernas, rodas, asas): quatro pernas do cavalo com faixas e cascos claros

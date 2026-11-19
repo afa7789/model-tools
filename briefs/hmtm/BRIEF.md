@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): tubo curto e grosso do morteiro com aros dourados, inclinado para a frente, e o projétil de ogiva vermelha (1,3x) erguido deitado acima do tubo (sobre o eixo dele, atrás da boca) pelo tripulante
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): cinza-ferro (tubo e carro) / cáqui-oliva da raça (os dois tripulantes; o grande deixou de ser rosa-pêssego com laranja) / ouro velho (aros); topo claro = capacetes de aço claro dos tripulantes; acento saturado no alto = ogiva vermelho-alaranjada; furo do tubo em carvão (sem preto); calça do segundo tripulante fora do azul
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): máquina: tubo aponta para a frente e para cima; tripulante grande atrás do tubo ergue o projétil deitado (ogiva à frente) acima do tubo; tripulante menor ao lado com o martelo em pé. Sem clipe de papel (vehicle)
+- Locomoção visível (pernas, rodas, asas): quatro rodas de ferro com cubo dourado, visíveis nos dois lados

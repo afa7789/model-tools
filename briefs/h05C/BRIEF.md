@@ -18,7 +18,7 @@
 | `hfoo` ~ `hrif` ~ `h05C` | **já separam**: oliva/capacete, capa marrom, casaco ferrugem | só a arma: idle 1 nos três, com comprimentos diferentes |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): o fuzil mais longo da raça (4,26 m = 1,5x o antigo) NIVELADO à frente, com luneta âmbar grande em cima, à frente do capacete.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário ferrugem do casaco (7A4A38, ombros 96604A); secundário cáqui-oliva de capacete (topo claro A9A76C) e calça; terciário madeira + aço claro do fuzil (boca escura); acento = luneta âmbar (FFAA1E) com anéis de latão.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita atrás no punho, esquerda à frente sob a telha; fuzil nivelado no peito, coronha recuada para trás do corpo; tronco do clipe (4 graus).
+- Locomoção visível (pernas, rodas, asas): pernas (calça cáqui, botas marrons).

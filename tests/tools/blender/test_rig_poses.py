@@ -130,6 +130,15 @@ class Motions(unittest.TestCase):
         sway = M.motion("biped", "walk_brute")["clip"][3]["arm.R"]
         self.assertAlmostEqual(sway[0], base["clip"][3]["arm.R"][0] * M.ROLES["brute"]["swing"])
 
+    def test_a_rider_holds_its_arms_while_the_mount_walks(self):
+        self.assertIn("walk_rider", M.names("mounted"))
+        self.assertNotIn("walk_rider", M.names("biped"))
+        self.assertNotIn("walk_fwd", M.names("mounted"))
+        base, held = M.motion("mounted", "walk"), M.motion("mounted", "walk_rider")
+        for was, now in zip(base["clip"], held["clip"]):
+            self.assertEqual(tuple(abs(c) for c in now["rider.forearm.R"]), (0.0,) * 5)
+            self.assertEqual(now["leg1.upper"], P.pad(was["leg1.upper"]))
+
     def test_a_role_leans_forward(self):
         head = lambda pose: P.joints("biped", pose)["head"][1]      # noqa: E731
         rest, leaned = head(M.motion("biped", "idle")["clip"][0]), head(M.motion("biped", "idle_brute")["clip"][0])

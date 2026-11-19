@@ -18,8 +18,8 @@ FONT=/System/Library/Fonts/Supplemental/Arial.ttf
 
 strip() { # strip <review png> <out>: 2a, 2c at 176 px and the tiles 3b, 3c, 3f
     magick \( "$1" -crop 300x300+0+340 +repage -resize 176x176 \) \( "$1" -crop 300x300+612+340 +repage -resize 176x176 \) \
-        \( "$1" -crop 176x176+182+664 +repage \) \( "$1" -crop 176x176+364+664 +repage \) \
-        \( "$1" -crop 176x176+910+664 +repage \) +append "$2"
+        \( "$1" -crop 240x240+246+664 +repage -crop 176x176+32+48 +repage \) \( "$1" -crop 240x240+492+664 +repage -crop 176x176+32+48 +repage \) \
+        \( "$1" -crop 240x240+1230+664 +repage -crop 176x176+32+48 +repage \) +append "$2"
 }
 
 MATCH=() SHEETS=()

@@ -11,15 +11,19 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "horse": 0xB5895A, "horse_dk": 0x9C7248, "mane": 0x1B1A1C, "mask": 0x4A4E57, "muzzle": 0x6B4A33,
-    "eye": 0xC98B3C, "hoof": 0xB9B9BE, "coat": 0x84202E, "coat_dk": 0x6A1824, "pad": 0xB98A4A,
-    "leather": 0x5E4330, "breech": 0x5A4231, "boot": 0x19181B, "iron": 0x8A8C92, "blue": 0x3F4FC0,
-    "skin": 0xD0906E, "helmet": 0x4C5058, "steel": 0x565A63, "steel_dk": 0x3C3F46, "wood": 0x6B4A33,
+    "horse": 0xB5895A, "horse_dk": 0x9C7248, "mane": 0x2E2A2C, "mask": 0x4A4E57, "muzzle": 0x6B4A33,
+    "eye": 0xC98B3C, "hoof": 0xB9B9BE, "coat": 0x5E1D3A, "coat_dk": 0x47172E, "pad": 0xD9A030,     # casaco vinho (carmim lia vermelho de time)
+    "leather": 0x5E4330, "breech": 0x5A4231, "boot": 0x2B2625, "iron": 0x8A8C92,
+    "skin": 0xD0906E, "helmet": 0xB4BAC4, "steel_dk": 0x4A4E57, "wood": 0x6B4A33,
+    "cream": 0xEADCB6, "cream_dk": 0xCDBB8E, "cross": 0x3A2230, "blade": 0xD3D8DE,                # manta creme com cruz escura; cutelo claro
 }
 
 BACK = 1.26                      # altura do dorso
 HIND_Z, FORE_Z = -0.48, 0.5      # pernas
 SEAT = (0.0, 1.25, 0.06)
+# papel rider (idle_rider / walk_rider seguram os braços do cavaleiro no descanso): o braço direito é modelado NA POSE,
+# arma erguida à frente; rider.arm.R / rider.forearm.R vão ao cotovelo e ao pulso por joints
+ELBOW_R, HAND_R = (-0.57, 1.49, 0.0), (-0.52, 1.74, 0.3)
 
 
 def neck_w(p):
@@ -46,12 +50,18 @@ def mount():
     # cauda preta pendurada
     H.frustum("tail.1", "mane", (0, 1.16, -0.6), (0, 0.9, -0.8), (0.07, 0.09), (0.09, 0.1), sides=6)
     H.frustum("tail.2", "mane", (0, 0.9, -0.8), (0, 0.5, -0.86), (0.09, 0.1), (0.05, 0.07), sides=6)
-    # manta vermelha com debrum azul, sela
-    H.box("spine.2", "coat_dk", (0, BACK + 0.01, 0.0), (0.5, 0.05, 0.62))
+    # manta creme cobrindo a garupa (topo, flancos e traseira), com cruz escura em cima e nos flancos; sela
+    H.box("spine.1", "cream", (0, BACK + 0.03, -0.4), (0.64, 0.09, 0.7))
+    H.box("spine.1", "cross", (0, BACK + 0.085, -0.4), (0.2, 0.03, 0.62))
+    H.box("spine.1", "cross", (0, BACK + 0.085, -0.4), (0.58, 0.03, 0.2))
+    H.frustum("spine.1", "cream_dk", (0, BACK + 0.04, -0.74), (0, 0.84, -0.8), (0.31, 0.03), (0.3, 0.03), sides=4)
+    H.box("spine.2", "cream", (0, BACK + 0.01, 0.0), (0.5, 0.05, 0.62))
     H.box("spine.2", "leather", (0, BACK + 0.06, -0.02), (0.3, 0.07, 0.4))
     for s in (-1, 1):
-        H.frustum("spine.2", "coat_dk", (s * 0.255, 1.24, 0.0), (s * 0.255, 0.85, 0.0), (0.022, 0.3), (0.022, 0.28), sides=4)
-        H.frustum("spine.2", "blue", (s * 0.26, 0.87, 0.0), (s * 0.26, 0.82, 0.0), (0.022, 0.29), (0.022, 0.27), sides=4)
+        H.frustum("spine.1", "cream", (s * 0.31, BACK + 0.05, -0.4), (s * 0.34, 0.78, -0.4), (0.03, 0.35), (0.03, 0.33), sides=4)
+        H.box("spine.1", "cross", (s * 0.35, 1.02, -0.4), (0.03, 0.4, 0.16))
+        H.box("spine.1", "cross", (s * 0.35, 1.08, -0.4), (0.03, 0.14, 0.46))
+        H.frustum("spine.2", "cream_dk", (s * 0.255, 1.24, 0.0), (s * 0.255, 0.85, 0.0), (0.022, 0.3), (0.022, 0.28), sides=4)
         H.frustum("spine.2", "leather", (s * 0.262, 1.24, 0.0), (s * 0.262, 1.12, 0.0), (0.022, 0.3), (0.022, 0.3), sides=4)
     legs()
 
@@ -82,11 +92,15 @@ def rider_body():
     for s, side in ((1, "L"), (-1, "R")):
         # ombreira, braco, antebraco
         H.frustum("rider.spine", "pad", (s * 0.17, 1.82, 0.06), (s * 0.37, 1.7, 0.06), (0.06, 0.15), (0.07, 0.16), sides=4)
+        if side == "R":
+            H.frustum("rider.arm.R", "coat", (-0.27, 1.7, 0.06), ELBOW_R, (0.08, 0.085), (0.065, 0.07), sides=6)
+            continue
         H.frustum(f"rider.arm.{side}", "coat", (s * 0.27, 1.7, 0.06), (s * 0.34, 1.33, 0.08), (0.08, 0.085), (0.065, 0.07), sides=6)
     H.frustum("rider.forearm.L", "coat", (0.34, 1.33, 0.08), (0.2, 1.4, 0.3), (0.065, 0.065), (0.055, 0.055), sides=6)
     H.frustum("rider.forearm.L", "skin", (0.2, 1.4, 0.3), (0.18, 1.4, 0.38), (0.05, 0.05), (0.045, 0.045), sides=6)
-    H.frustum("rider.forearm.R", "coat", (-0.34, 1.33, 0.06), (-0.38, 1.2, -0.02), (0.065, 0.065), (0.055, 0.055), sides=6)
-    H.frustum("rider.forearm.R", "skin", (-0.38, 1.22, -0.02), (-0.39, 1.1, 0.0), (0.055, 0.055), (0.05, 0.05), sides=6)
+    # antebraço direito erguido: do cotovelo para a frente e para cima, mão fechada no cabo
+    H.frustum("rider.forearm.R", "coat", ELBOW_R, (-0.53, 1.69, 0.24), (0.07, 0.07), (0.06, 0.06), sides=6)
+    H.frustum("rider.forearm.R", "skin", (-0.53, 1.67, 0.22), HAND_R, (0.06, 0.06), (0.055, 0.055), sides=6)
 
 
 def rider_legs():
@@ -98,10 +112,13 @@ def rider_legs():
 
 
 def cleaver():
-    H.frustum("rider.forearm.R", "wood", (-0.38, 1.27, -0.02), (-0.44, 1.0, 0.06), (0.03, 0.03), (0.03, 0.03), sides=4)
-    H.frustum("rider.forearm.R", "steel_dk", (-0.44, 1.06, 0.05), (-0.49, 0.9, 0.12), (0.075, 0.06), (0.075, 0.06), sides=4)
-    H.frustum("rider.forearm.R", "steel", (-0.49, 0.92, 0.12), (-0.62, 0.5, 0.3), (0.1, 0.03), (0.105, 0.03), sides=4)
-    H.frustum("rider.forearm.R", "steel_dk", (-0.44, 1.12, 0.0), (-0.4, 1.2, -0.1), (0.03, 0.03), (0.025, 0.025), sides=4)
+    """Cutelo retangular largo (0,83 x 0,43 m), erguido à frente por cima do pescoço do cavalo, com a face quase deitada
+    (virada para cima): a câmera de partida a vê larga dos dois lados. O topo fica abaixo do capacete."""
+    p0, p1, wide = (-0.5, 1.8, 0.44), (-0.47, 2.02, 1.24), (-0.41, -0.12, 0.03)
+    low0, low1 = tuple(a + b for a, b in zip(p0, wide)), tuple(a + b for a, b in zip(p1, wide))
+    H.frustum("rider.forearm.R", "wood", (-0.53, 1.66, 0.18), p0, (0.04, 0.04), (0.04, 0.04), sides=4)
+    H.panel("rider.forearm.R", "blade", [p0, p1, low1, low0], thickness=0.09)
+    H.frustum("rider.forearm.R", "iron", p0, p1, (0.045, 0.06), (0.04, 0.05), sides=4)      # dorso grosso
 
 
 def make():
@@ -121,6 +138,8 @@ def joints():
             out[f"{tag}.lower"] = ((s * 0.13, 0.55, z), (s * 0.13, 0.06, z))
         out[f"rider.arm.{side}"] = ((s * 0.27, 1.7, 0.06), (s * 0.34, 1.33, 0.06))
         out[f"rider.forearm.{side}"] = ((s * 0.34, 1.33, 0.06), (s * 0.34, 1.08, 0.06))
+    out["rider.arm.R"] = ((-0.27, 1.7, 0.06), ELBOW_R)
+    out["rider.forearm.R"] = (ELBOW_R, HAND_R)
     return out
 
 

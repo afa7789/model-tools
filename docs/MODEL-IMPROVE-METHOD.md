@@ -36,6 +36,7 @@ Como levar um modelo feito à mão (`tools/blender/units/<id>.py`) da "sheet bon
 git -C castle_fight worktree add ../castle_fight-models -b models-improve-all main
 cd castle_fight-models && make worktree-assets            # liga assets/models do principal, um link por arquivo
 mkdir -p build && cp ../castle_fight/build/castle_fight build/ && cp -R ../castle_fight/build/assets build/assets
+ln -sfn "$PWD/assets/models" build/assets/models      # SEM isto o binário copiado lê os modelos do checkout principal
 
 # pipeline: worktree própria, saída própria (as sheets antigas ficam intactas em lowpoly-pipeline/output/hand)
 git -C lowpoly-pipeline worktree add ../lowpoly-pipeline-models -b models-improve-all main
@@ -43,6 +44,10 @@ cd lowpoly-pipeline-models && mkdir -p ../lowpoly-pipeline-models-out
 ln -sfn "$PWD/../lowpoly-pipeline/output/refs" ../lowpoly-pipeline-models-out/refs
 CF_PIPELINE_OUT="$PWD/../lowpoly-pipeline-models-out" make link CF_GAME="$PWD/../castle_fight-models"
 ```
+
+O binário procura `assets/models/` ao lado do executável e, se não achar, no caminho absoluto de quem o compilou
+(`CF_ASSET_DIR` = checkout principal), nunca no diretório atual. Sem o link acima a foto "depois" sai igual à "antes".
+Confira sempre uma mudança óbvia de cor na primeira foto de cada raça.
 
 Cuidado que já custou caro: numa worktree do jogo, `assets/models/*` são links para o checkout principal. Quem escreve
 por cima de um link escreve no principal. `hand_review.sh` e `models_improve_install.py` apagam o link antes de gravar;
@@ -94,7 +99,9 @@ Ordem das fases, no máximo 5 iterações:
 # uma iteração (~35 s): GLB + sheet.png (com o perfil na câmera de partida) + review.png + clips.png
 HAND_SET=0 UNIT_HEIGHT=<u do brief> tools/blender/hand_review.sh <id> <família>
 #   -> artifacts/model-sheets/hand/<id>/{model.glb,sheet.png,review.png,clips.png,overlay.png,silhouette.txt}
-blender -b -P tools/blender/attack_gate.py -- artifacts/model-sheets/hand/<id>/model.glb /tmp/<id>-attack.json
+blender -b -P tools/blender/attack_gate.py -- artifacts/model-sheets/hand/<id>/model.glb /tmp/<id>-attack.json <ataque>
+#   <ataque> = a coluna attack da unidade em data/unit_anim.tsv (ex.: shoot_2h, stab_2h+slice_2h): sem ela um tiro é
+#   julgado como golpe corpo a corpo e reprova
 python3.14 tools/blender/mesh_lint.py artifacts/model-sheets/hand/<id>/model.glb
 ```
 
@@ -162,3 +169,28 @@ cd castle_fight-models && tools/model_race_shots.sh <raça> artifacts/review/mod
 
 Divisão de trabalho que funcionou: um coordenador (briefs, `unit_anim.tsv`, instalação, fotos, commits) e até 3
 builders em paralelo, cada um com ids disjuntos, um Blender por vez, e um revisor cego novo por revisão.
+
+## Piloto Human (2026-11-19)
+
+13 unidades (as 12 de Human + `n00L` como bruto do experimento), 3 builders em paralelo, um revisor cego novo por rodada.
+
+- **Revisor cego:** 13 de 13 aprovadas; 1 a 3 iterações por unidade (média 1,8). Itens que mais reprovaram na primeira
+  rodada: R3 (arma fina: 1 a 2 pixels) e R1/R8 (peça de identidade que não se reconhece).
+- **Tempo:** 4 a 15 minutos por unidade (média ~9), mais ~5 do coordenador por lote (instalar, fotos, commit).
+- **A (cunhas) x B (rico + decimar), julgado por revisores pareados sem saber qual é qual:**
+
+| Unidade | tris A / B | escala de partida (linhas 3 e 4) | silhueta de perto | preferência |
+|---|---|---|---|---|
+| `hrif` (atirador) | 704 / 708 (razão 0,30) | empate nas duas rodadas | A nas duas | A 2 x 0 |
+| `n00L` (bruto) | 1100 / 1112 (razão 0,40) | empate nas duas rodadas | 1 x 1 | 1 x 1 (os dois escolheram o "X": viés de posição) |
+
+  **Vale o método A.** Na escala de partida ninguém distingue as duas; de perto a decimação deixa facetas miúdas, boca
+  de cano arredondada e contorno serrilhado, e custa calibrar a razão por unidade (em degraus; peça curta vira lasca;
+  `decimate` só corta peça com mais de 12 faces; `H.soft` + `decimate` não foi testado). `decimate=` fica como opção.
+- **O que aprendemos e já está no método:** arma longa demais lê como bazuca (o `h05C` passou de `0,8 x profundidade <=
+  altura`); o perfil do `review.png` mostra só o lado direito e na partida um time mostra o esquerdo: peça de
+  identidade no centro, no topo ou à frente, nunca só de um lado; `attack_gate.py` precisa do nome do ataque; cavaleiro
+  usa o papel `rider`.
+- **Limites conhecidos:** no `shoot_2h` o braço de apoio sobe acima da cabeça por 2 ou 3 quadros (o segundo punho é
+  posto atrás da mão principal, e nos modelos em pose a mão principal é a de trás); entre o idle do papel e o início de
+  um ataque há um salto de pose; `death` e `spell` partem do braço dobrado. Nada disso aparece a 22 pixels.

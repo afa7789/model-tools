@@ -2,19 +2,25 @@
 
 Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termina com `hand_review.sh` e olhar o `review.png`.
 
-- [ ] 0. Ler BRIEF.md, `tools/blender/units/hrif.py`, a sheet atual (`artifacts/model-sheets/hand/hrif/sheet.png` do
+- [x] 0. Ler BRIEF.md, `tools/blender/units/hrif.py`, a sheet atual (`artifacts/model-sheets/hand/hrif/sheet.png` do
       checkout antigo) e preencher "A preencher" do brief.
-- [ ] 1. SILHUETA primeiro: pose do papel, peça de identidade, arma na horizontal, anti-caixa (ombro > cintura > quadril,
+- [x] 1. SILHUETA primeiro: pose do papel, peça de identidade, arma na horizontal, anti-caixa (ombro > cintura > quadril,
       cunhas e chanfros, cabeça nunca caixa ou cilindro puro, pernas um pouco mais longas, ombro sem 90 graus).
       Julgar só a linha 1 do review.png (preto no branco: frente, lado, câmera de partida).
-- [ ] 2. COR: slots da paleta (64x64, uma cor por peça, sem contorno preto), topo claro, acento saturado no alto,
+- [x] 2. COR: slots da paleta (64x64, uma cor por peça, sem contorno preto), topo claro, acento saturado no alto,
       corpo fora do azul/vermelho de time. Julgar as linhas 2 e 3.
-- [ ] 3. ESCALA DE PARTIDA: linhas 3 e 4 do review.png. O que não aparece ali sai ou engrossa.
-- [ ] 4. Clipes: `clips.png` (idle, walk, ataque), `attack_gate.py`, `mesh_lint.py`.
-- [ ] 5. REVISOR CEGO: aprova ou lista correções (prompt em docs/MODEL-IMPROVE-METHOD.md). Repetir de 1 a 4 até passar
+- [x] 3. ESCALA DE PARTIDA: linhas 3 e 4 do review.png. O que não aparece ali sai ou engrossa.
+- [x] 4. Clipes: `clips.png` (idle, walk, ataque), `attack_gate.py`, `mesh_lint.py`.
+- [x] 5. REVISOR CEGO: aprova ou lista correções (prompt em docs/MODEL-IMPROVE-METHOD.md). Repetir de 1 a 4 até passar
       ou até a 5a iteração.
-- [ ] 6. Relatar: iterações, veredito do revisor, norm/escala, tris, o que ficou de fora e por quê.
+- [x] 6. Relatar: iterações, veredito do revisor, norm/escala, tris, o que ficou de fora e por quê.
 
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose fwd: fuzil 3,4 m nivelado (coronha atrás do corpo), capuz-capa marrom larga com topo claro, lanterna azul-clara no alto das costas, bipé claro em V sob o cano, botas/luvas carvão | FAIL: R3 (cano 1-2 px, aço afunda na pedra), R8 (bipé claro lê como baioneta) |
+| 2 | cano e telha com o dobro da espessura (3 px), aço claro A2A8B2 com freio de boca carvão, bipé curto em aço médio colado sob o cano junto da telha | PASS 8/8 (ressalvas: lê quase bazuca, lanterna azul fraca na praça, ombros da capa simétricos) |
+| B1 | variante B (tools/blender/variants/hrif_b.py): mesma pose/paleta/peças, frusta de 11-12 lados, membros e capa em 2-3 segmentos, chanfros; 1972 tris antes, decimate=0.3 -> 708 | PASS 8/8 (R6 fraco) |
+
+Experimento A/B: A (cunhas) 704 tris, B (rico + decimar 0,3) 708 tris. Revisor pareado cego, 2 rodadas com a ordem trocada: 2 x 0 para A,
+por margem pequena (facetas maiores e mais limpas, boca do fuzil em bloco); na linha 4 (720p) empate nas duas. `units/hrif.py` = variante A.

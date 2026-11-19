@@ -11,10 +11,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "coat": 0x5E6A44, "coat_dk": 0x485338, "puttee": 0x7D7656, "puttee_dk": 0x5F5A40, "boot": 0x232326,
-    "helmet": 0x4A4E54, "helmet_dk": 0x383B40, "steel": 0x7C858E, "steel_dk": 0x5A636B, "wood": 0x6B5238,
-    "skin": 0xB58A72, "beard": 0x2A221E, "mask": 0x1E1E22, "lens": 0x6A7078, "khaki": 0x948A64,
-    "khaki_dk": 0x6E664A, "blue": 0x2040D8, "belt": 0x4A3A2A, "lantern": 0x8A8E92, "glow": 0xFFD060,
+    "coat": 0x5E6A44, "coat_dk": 0x485338, "puttee": 0x7D7656, "puttee_dk": 0x5F5A40, "boot": 0x3A3634,
+    "helmet": 0x9298A0, "helmet_dk": 0x5E636A, "steel": 0x7C858E, "steel_dk": 0x5A636B, "wood": 0x6B5238,
+    "skin": 0xB58A72, "beard": 0x4A3A30, "mask": 0x34343A, "lens": 0x6A7078, "khaki": 0x948A64,
+    "khaki_dk": 0x6E664A, "band": 0xE6DCC0, "coat_lt": 0x7A8660, "belt": 0x4A3A2A, "lantern": 0x8A8E92, "glow": 0xFFD060,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.85, 0.46, 0.15, 0.3
@@ -41,7 +41,7 @@ def head():
 
 def torso():
     H.frustum("spine", "coat", (0, WAIST - 0.05, 0), (0, SH_Y, 0), (0.5, 0.36), (0.62, 0.4), sides=8)
-    H.frustum("spine", "coat", (0, SH_Y, 0), (0, 2.0, 0), (0.62, 0.4), (0.3, 0.26), sides=8)
+    H.frustum("spine", "coat_lt", (0, SH_Y, 0), (0, 2.0, 0), (0.62, 0.4), (0.3, 0.26), sides=8)       # ombros um tom acima
     H.frustum("spine", "mask", (0, 1.56, 0.34), (0, 1.56, 0.52), (0.21, 0.19), (0.16, 0.13), sides=6)
     H.frustum("spine", "mask", (0, 1.4, 0.42), (0, 1.36, 0.58), (0.1, 0.09), (0.09, 0.09), sides=6)
     for s in (-1, 1):
@@ -74,7 +74,7 @@ def leg(s, side):
 
 def arm_left():
     H.frustum("arm.L", "coat", (SH_X + 0.03, SH_Y + 0.05, 0), (EL_X, EL_Y, 0.02), (0.24, 0.24), (0.2, 0.2), sides=6)
-    H.frustum("arm.L", "blue", (SH_X + 0.08, SH_Y - 0.25, 0), (EL_X - 0.02, EL_Y + 0.2, 0.01), (0.26, 0.26), (0.24, 0.24), sides=6)
+    H.frustum("arm.L", "band", (SH_X + 0.07, SH_Y - 0.19, 0), (EL_X - 0.02, EL_Y + 0.14, 0.01), (0.27, 0.27), (0.25, 0.25), sides=6)      # braçadeira creme, 2x mais larga
     H.frustum("forearm.L", "coat_dk", (EL_X, EL_Y + 0.05, 0.02), (EL_X - 0.02, WR_Y + 0.02, 0.08), (0.21, 0.21), (0.2, 0.2), sides=6)
     H.frustum("forearm.L", "skin", (EL_X - 0.02, WR_Y + 0.04, 0.08), (EL_X - 0.02, WR_Y - 0.22, 0.12), (0.17, 0.17), (0.15, 0.15), sides=6)
 
@@ -88,8 +88,8 @@ def arm_right():
 def shovel():
     d = (BLADE_TIP - BUTT).normalized()
     at = lambda t: tuple(BUTT + (BLADE_TIP - BUTT) * t)       # noqa: E731
-    H.frustum("forearm.R", "wood", at(0.0), at(0.38), (0.065, 0.065), (0.065, 0.065), sides=6)       # cabo
-    H.frustum("forearm.R", "wood", at(0.38), at(0.72), (0.065, 0.065), (0.065, 0.065), sides=6)
+    H.frustum("forearm.R", "wood", at(0.0), at(0.38), (0.09, 0.09), (0.09, 0.09), sides=6)       # cabo
+    H.frustum("forearm.R", "wood", at(0.38), at(0.72), (0.09, 0.09), (0.09, 0.09), sides=6)
     H.frustum("forearm.R", "steel_dk", at(-0.03), at(0.06), (0.09, 0.07), (0.07, 0.07), sides=4)  # punho em T
     H.frustum("forearm.R", "steel_dk", at(0.64), at(0.72), (0.12, 0.08), (0.12, 0.08), sides=4)
     H.frustum("forearm.R", "steel", at(0.7), at(0.92), (0.2, 0.03), (0.36, 0.035), sides=4)     # lâmina

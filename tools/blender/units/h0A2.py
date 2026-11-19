@@ -11,7 +11,7 @@ import hand_unit as H  # noqa: E402
 PALETTE = {
     "coat": 0x3E4636, "coat_dk": 0x2E352A, "hood": 0x545B46, "belt": 0x6A4630, "steel": 0x3A3C42,
     "steel_lt": 0x6E7078, "gold": 0xD0A040, "skin": 0x6E4A38, "trouser": 0x6E4C38, "boot": 0x5A5D66,
-    "sole": 0x25262A, "wood": 0x6A4630, "black": 0x17181B,
+    "sole": 0x25262A, "wood": 0x6A4630, "black": 0x17181B, "brass_lt": 0xF0C860,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.95, 0.55, 0.2, 0.4
@@ -77,7 +77,7 @@ def gun():
     breech, muzzle, mid = (0, 1.5, 0.35), (0, 2.3, 1.85), (0, 1.95, 1.1)
     H.frustum(f, "steel", breech, mid, (0.22, 0.22), (0.22, 0.22), sides=8)
     H.frustum(f, "steel", mid, muzzle, (0.22, 0.22), (0.28, 0.28), sides=8)
-    H.frustum(f, "black", (0, 2.2, 1.62), (0, 2.3, 1.85), (0.17, 0.17), (0.13, 0.13), sides=8)
+    H.frustum(f, "brass_lt", (0, 2.27, 1.79), (0, 2.34, 1.94), (0.24, 0.24), (0.2, 0.2), sides=8)      # boca dos canos em latão claro: para onde a arma aponta
     H.frustum(f, "steel", (0, 1.2, 0.1), (0, 1.6, 0.55), (0.3, 0.26), (0.32, 0.3), sides=6)
     H.wheel(f, "steel", (0.74, 1.12, 0.4), 0.34, 0.34, sides=8)
     H.frustum(f, "steel_lt", (-0.85, 1.05, 0.5), (0.7, 1.05, 0.5), (0.07, 0.07), (0.07, 0.07), sides=6)

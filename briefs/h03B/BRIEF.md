@@ -20,7 +20,7 @@
 | `h03B` ~ `h03C` | iguais (manta branca, vermelho) | `h03B` vinho + cutelo erguido; `h03C` barda dourada + estandarte |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): cutelo retangular largo (0,83 x 0,43 m, aço claro, face quase deitada, virada para cima) erguido à frente do cavaleiro, acima da cabeça do cavalo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): baio do cavalo / vinho (casaco do cavaleiro) / creme (manta cobrindo a garupa, com cruz escura em vinho-carvão); topo claro = capacete de aço claro + manta creme; acento = lâmina clara do cutelo e ombreiras ocre; crina, cauda e botas em carvão (sem preto); sem debrum azul
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): cavaleiro montado, corpo a corpo: mão direita ergue o cutelo à frente e para cima (lâmina passa do pescoço do cavalo), mão esquerda na rédea; tronco ereto. Papel rider (idle_rider/walk_rider seguram os braços no descanso): pose modelada direto no descanso
+- Locomoção visível (pernas, rodas, asas): quatro pernas do cavalo, cascos claros

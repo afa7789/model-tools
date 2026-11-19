@@ -18,3 +18,6 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | halo dourado (aro de 10 segmentos, tubo 0,3 m), tabardo branco-osso com cruz e barra douradas, armadura clara, montante 1,4x de lâmina larga no ombro esquerdo (30 graus), braço esquerdo dobrado via joints | FAIL R1 (lâmina quase horizontal lê como estocada para trás; halo tampa a cabeça) |
+| 2 | lâmina a 56 graus, punho mais baixo e à frente, halo 25% menor e recuado. 1080 tris | PASS 8/8 (R1, R3, R8 no limite) |
+| 3 | halo com tubo de 8 lados, 0,3 m entre faces (era 0,26); 1160 tris; attack3 (spin_2h) falha no attack_gate com a pose nova (3 tentativas de `hand=` sem resolver) | PASS (R8 falha: o halo lê como elmo dourado, o furo quase não aparece) |

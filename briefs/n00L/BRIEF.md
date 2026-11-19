@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): bola-caldeira cinza nas costas com brasa laranja no topo + espigão de osso claro no elmo; à frente, mandíbula de presas creme no peito e punhos enormes
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): bordô (peitoral) / carvão arroxeado (membros) / cinza-aço (tambores dos ombros, caldeira, canelas); topo claro = tambores cinza-claro e espigão osso; acento = brasa laranja no topo da caldeira; vermelho vivo só em faixas finas de cotovelo e joelho
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem arma; os dois punhos pendem à frente dos joelhos (cotovelo um pouco à frente, antebraço descendo para a frente); tronco largo curvado 16 graus pelo clipe, cabeça afundada no peito
+- Locomoção visível (pernas, rodas, asas): duas pernas digitígradas com cascos, canela cinza

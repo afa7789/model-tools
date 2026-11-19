@@ -16,7 +16,7 @@ Não fazer (cortado na revisão):
 - Boca dos canos em latão claro (ponto claro na ponta da arma, para onde ela aponta) (sem mudança: metralhadora preta grande lê muito bem; é o modelo de "arma à frente")
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): metralhadora pesada de vários canos, grande e escura, à frente do corpo (cano a 28 graus), com a boca em latão claro; caixa de munição dourada nas costas.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): sem mudança: casaco oliva escuro, capuz oliva claro no topo, aço da arma, couro; acentos = balas douradas no alto das costas e boca dos canos em latão claro (F0C860; pedido do lote, a revisão final tinha cortado).
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem mudança: as duas mãos na barra de empunhadura, arma no quadril na linha do centro apontando à frente e para cima; tronco do clipe (4 graus).
+- Locomoção visível (pernas, rodas, asas): pernas afastadas, botas cinza.
