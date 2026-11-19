@@ -12,9 +12,9 @@ from mathutils import Vector
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # vinho no lugar do preto; topo um tom acima; livro-razão creme; nimbo âmbar = acento da lendária
-    "suit": 0x5C1F33, "suit_dk": 0x3C1424, "suit_lt": 0x7E2F47, "mask": 0xEDE3CF, "red": 0xB5202C, "brow": 0x3A1420,
-    "book": 0xE6D6AE, "page": 0xF6F0DE, "spine": 0x3C1424, "halo": 0xFFB21E, "halo_dk": 0xC47A12, "sole": 0x2A1018,
+PALETTE = {     # terno PRETO, como antes (pedido do usuário: os Twins são pretos); livro-razão creme; nimbo âmbar = acento da lendária
+    "suit": 0x1F1B1D, "suit_dk": 0x151214, "suit_lt": 0x2C2629, "mask": 0xEDE3CF, "red": 0xB5202C, "brow": 0x2A2020,
+    "book": 0xE6D6AE, "page": 0xF6F0DE, "spine": 0x151214, "halo": 0xFFB21E, "halo_dk": 0xC47A12, "sole": 0x100E0F,
 }
 
 # criança alta e fina dentro da mesma altura (TOP 2,72): pernas 1,15x (quadril 0,86 -> 0,99), tronco mais curto

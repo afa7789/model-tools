@@ -146,15 +146,20 @@ def rescale(game, ref, ids):
     return report
 
 
-def unlink_prepared(game, ids):
-    """Drop the prepared copies of `ids` (links into the main checkout in a worktree) and make the tables real files."""
-    models = game / "assets/models"
+def real_tables(game):
+    """Make assets/models/*.tsv real files: in a worktree they are links into the main checkout, and
+    tools/assign_model_clips.py writes manifest.tsv (2026-11-19: it wrote the main checkout's through the link)."""
     for name in TABLES:
-        table = models / name
+        table = game / "assets/models" / name
         if table.is_symlink():
             text = table.read_bytes()
             table.unlink()
             table.write_bytes(text)
+
+
+def unlink_prepared(game, ids):
+    """Drop the prepared copies of `ids` (links into the main checkout in a worktree)."""
+    models = game / "assets/models"
     for unit in ids:
         for suffix in MODEL_FILES:
             (models / f"{unit}{suffix}").unlink(missing_ok=True)
@@ -223,6 +228,7 @@ def main(argv=None):
     I.write(game, text, copies, I.refresh(set())[0])
     for line in rescale(game, args.base, users):
         print(line)
+    real_tables(game)       # before anything writes assets/models/manifest.tsv
     subprocess.run([sys.executable, "tools/assign_model_clips.py"], cwd=game, check=True)
     unlink_prepared(game, users)
     unlink_stale(game)

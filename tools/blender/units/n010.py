@@ -11,10 +11,10 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # câmera de partida: corpo violeta (o azul vivo sumia no disco azul), membranas lilás claras com a placa
-    # interna ameixa, garganta, peito e ventre creme; azul-gelo só em chifres, garras, dedos e bordo das asas
-    "blue": 0x8438C4, "blue_dk": 0x64289C, "edge": 0x9CB8F0, "purple": 0xC090F0, "purple_dk": 0x4C1C8C,
-    "cyan": 0x30E8F0, "cream": 0xEAD9AE, "spine": 0xF040C0, "dark": 0x3A2460, "ring": 0xA8BCF0,
+PALETTE = {     # azure é a identidade dele (pedido do usuário): corpo azul-celeste (mais claro e ciano que o azul de time),
+    # membranas azul-gelo claras com a placa interna azul-marinho, garganta, peito e ventre creme
+    "blue": 0x2090F0, "blue_dk": 0x1560BC, "edge": 0xA8DCFA, "purple": 0x5CB4F4, "purple_dk": 0x164A94,
+    "cyan": 0x30E8F0, "cream": 0xEAD9AE, "spine": 0xF4FAFF, "dark": 0x1E3260, "ring": 0xA8BCF0,
 }
 
 SPINE = [(0, 0.46, -0.2), (0, 0.62, 0.2), (0, 0.95, 0.55)]

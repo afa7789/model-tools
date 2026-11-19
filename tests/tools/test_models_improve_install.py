@@ -44,6 +44,7 @@ class ScaleTest(unittest.TestCase):
             for name in ("hfoo.glb", "manifest.tsv"):
                 (main / name).write_text("main")
                 (game / name).symlink_to(main / name)
+            M.real_tables(tmp / "game")
             M.unlink_prepared(tmp / "game", {"hfoo"})
             self.assertFalse((game / "hfoo.glb").exists())
             self.assertFalse((game / "manifest.tsv").is_symlink())

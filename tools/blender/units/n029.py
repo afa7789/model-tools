@@ -64,15 +64,17 @@ def crest():
 
 
 def head():
-    """Carried low and forward; two thick cream sabre fangs hang in front of the jaw."""
+    """Carried low and forward: skull tapering into a wedge snout, small dark nose, lower jaw, two short fangs."""
     H.frustum("head", "fur", hd((0, 0.88, 0.42)), hd((0, 0.84, 0.8)), (0.34, 0.3), (0.24, 0.22))
-    H.frustum("head", "tan", hd((0, 0.8, 0.76)), hd((0, 0.72, 1.0)), (0.17, 0.14), (0.12, 0.1))
+    H.frustum("head", "fur", hd((0, 0.84, 0.74)), hd((0, 0.8, 0.86)), (0.24, 0.2), (0.17, 0.14), sides=8)     # o crânio afina até o focinho
+    H.frustum("head", "tan", hd((0, 0.8, 0.8)), hd((0, 0.74, 1.02)), (0.16, 0.13), (0.1, 0.08), sides=8)      # focinho em cunha
+    H.frustum("head", "belly", hd((0, 0.7, 0.6)), hd((0, 0.66, 0.96)), (0.15, 0.06), (0.08, 0.035), sides=6)   # mandíbula
     H.frustum("head", "nose", hd((0, 0.77, 0.98)), hd((0, 0.77, 1.03)), (0.07, 0.06), (0.06, 0.05), sides=4)
     for s in (-1, 1):
         H.frustum("head", "fur_dk", hd((s * 0.22, 1.02, 0.52)), hd((s * 0.27, 1.17, 0.5)), (0.1, 0.07), (0.07, 0.05), sides=6)
         H.frustum("head", "eye", hd((s * 0.13, 0.92, 0.76)), hd((s * 0.13, 0.92, 0.82)), (0.045, 0.03), (0.04, 0.025), sides=4)
-        H.chain("head", "fang", [hd((s * 0.22, 0.8, 0.92)), hd((s * 0.28, 0.54, 1.1)), hd((s * 0.3, 0.3, 1.2))],
-                [(0.16, 0.16), (0.14, 0.14), (0.05, 0.05)], sides=4)
+        # presas curtas, dentro da linha da mandíbula (as duas presas-sabre gigantes liam como dois blocos na boca)
+        H.frustum("head", "fang", hd((s * 0.085, 0.71, 0.93)), hd((s * 0.09, 0.58, 0.95)), (0.04, 0.04), (0.008, 0.008), sides=4)
     crest()
 
 

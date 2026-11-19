@@ -10,9 +10,9 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # vinho-castanho manchado no lugar do preto; topo um tom acima; volante em latão (o acento)
-    "suit": 0x6A2F34, "suit_dk": 0x421E24, "suit_lt": 0x8F4E48, "stain": 0x4A2228, "stain_lt": 0xA9783F,
-    "mask": 0xEDE3CF, "rim": 0xB06A55, "brow": 0x3A1A20, "brass": 0xE6A823, "brass_dk": 0xA26E1C, "sole": 0x2E1719,
+PALETTE = {     # terno PRETO manchado, como antes (pedido do usuário: os Twins são pretos); volante em latão (o acento)
+    "suit": 0x1F1B1D, "suit_dk": 0x151214, "suit_lt": 0x2C2629, "stain": 0x151214, "stain_lt": 0x4A4548,
+    "mask": 0xEDE3CF, "rim": 0xB06A55, "brow": 0x2A2020, "brass": 0xE6A823, "brass_dk": 0xA26E1C, "sole": 0x100E0F,
 }
 
 HIP, KNEE, ANKLE = 0.7, 0.4, 0.1

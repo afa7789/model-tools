@@ -14,9 +14,10 @@ import bpy
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # câmera de partida: laranja-queimado + creme (o vermelho sumia no disco vermelho); nada de preto chapado
-    "red": 0xB85A1C, "red_dk": 0x8A4016, "orange": 0xD9822A, "tan": 0xE8D8A8, "wing_arm": 0xE39A2E,
-    "membrane": 0x2E3537, "black": 0x4A262A, "grey": 0x4A4D55, "eye": 0xFFD020, "horn": 0xE8D8A8,
+PALETTE = {     # o vermelho é a identidade dele (pedido do usuário): escamas carmim, membranas bordô, ventre, chifres e
+    # crista creme para separar do disco vermelho; nada de preto chapado
+    "red": 0xD01A1E, "red_dk": 0x8E1218, "orange": 0xE8402A, "tan": 0xF0DCA8, "wing_arm": 0xE8402A,
+    "membrane": 0x6A1424, "black": 0x3E1A20, "grey": 0x4A4D55, "eye": 0xFFD020, "horn": 0xF0DCA8,
     "white": 0xE8E2D0, "mouth": 0xFFB81A,
 }
 

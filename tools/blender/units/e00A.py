@@ -21,13 +21,18 @@ PALETTE = {     # cores lidas da prancha
 
 
 def smoke():
-    """Nuvem escura em que a figura paira: pufes sobrepostos de tres tons."""
-    puffs = [((0, 0.0, 0.0), 0.62, 0.34), ((0.35, 0.05, 0.15), 0.4, 0.46), ((-0.35, 0.05, -0.1), 0.4, 0.44),
-             ((0.0, 0.1, -0.3), 0.4, 0.5), ((0.1, 0.12, 0.35), 0.38, 0.42), ((-0.2, 0.1, 0.3), 0.32, 0.4)]
-    for i, ((x, y, z), r, h) in enumerate(puffs):
-        tone = ("smoke_dk", "smoke", "smoke_dk")[i % 3]
-        H.frustum("root", tone, (x, y, z), (x, y + h, z), (r, r * 0.9), (r * 0.7, r * 0.65), sides=8)
-    H.frustum("root", "smoke_lt", (0, 0.4, 0), (0, 0.6, 0), (0.6, 0.55), (0.4, 0.38), sides=8)
+    """Saia de fumaca espectral no lugar das pernas: abre no quadril, afina e termina numa cauda que roca o chao atras
+    (antes era uma nuvem de pufes com tampa clara: lia como um pedestal). Nada abaixo de y=0."""
+    H.chain("base", "smoke_dk", [(0, 1.02, 0.0), (0, 0.72, -0.03), (0, 0.42, -0.16), (0.04, 0.2, -0.46), (0.1, 0.07, -0.86)],
+            [(0.27, 0.24), (0.42, 0.37), (0.34, 0.3), (0.17, 0.13), (0.02, 0.02)], sides=10)
+    H.chain("base", "smoke", [(0, 0.9, 0.05), (0, 0.6, 0.06), (0, 0.36, -0.06), (0.0, 0.2, -0.3)],
+            [(0.2, 0.2), (0.33, 0.3), (0.24, 0.2), (0.04, 0.04)], sides=8)                    # camada clara da frente
+    tongues = [((0.3, 0.62, 0.12), (0.5, 0.36, 0.2), (0.56, 0.12, 0.05)), ((-0.3, 0.6, 0.1), (-0.52, 0.34, 0.08), (-0.6, 0.1, -0.12)),
+               ((0.22, 0.5, -0.28), (0.4, 0.26, -0.5), (0.42, 0.06, -0.74)), ((-0.2, 0.52, -0.26), (-0.34, 0.3, -0.56), (-0.3, 0.08, -0.8)),
+               ((0.0, 0.56, 0.3), (0.06, 0.32, 0.46), (0.16, 0.1, 0.5))]
+    for i, pts in enumerate(tongues):       # linguas de fumaca que escorrem da saia e afinam antes do chao
+        H.chain("base", ("smoke", "smoke_lt", "smoke_dk")[i % 3], list(pts), [(0.13, 0.11), (0.09, 0.08), (0.015, 0.015)], sides=6)
+    H.frustum("base", "smoke_lt", (0, 0.98, 0.0), (0, 0.84, 0.0), (0.3, 0.27), (0.36, 0.32), sides=10)     # barra clara no alto da saia
 
 
 def legs():
@@ -36,7 +41,6 @@ def legs():
         H.frustum("base", "armor", (s * 0.1, 1.28, 0.0), (s * 0.12, 0.98, 0.02), (0.17, 0.17), (0.14, 0.15), sides=6)
         H.frustum("base", "armor", (s * 0.12, 1.0, 0.02), (s * 0.12, 0.72, 0.03), (0.14, 0.15), (0.12, 0.13), sides=6)
         H.frustum("base", "trim", (s * 0.12, 0.84, 0.08), (s * 0.12, 0.7, 0.1), (0.07, 0.04), (0.06, 0.03), sides=4)
-        H.frustum("base", "armor", (s * 0.12, 0.74, 0.03), (s * 0.12, 0.4, 0.04), (0.12, 0.13), (0.15, 0.15), sides=6)
         H.frustum("base", "trim", (s * 0.12, 0.72, 0.03), (s * 0.12, 0.66, 0.03), (0.155, 0.155), (0.155, 0.155), sides=6)
 
 
