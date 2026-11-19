@@ -16,7 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "skin": 0x7E8A3E, "skin_dk": 0x5F6A2E, "helmet": 0xC2C6C8, "helmet_dk": 0x9A9FA3, "teal": 0x2F7F78, "teal_dk": 0x235F5A,
+    "skin": 0x7E8A3E, "skin_dk": 0x5F6A2E, "helmet": 0xC2C6C8, "helmet_dk": 0x858B92, "teal": 0x2F7F78, "teal_dk": 0x235F5A,
     "gold": 0xD9AE40, "mask": 0x6A4630, "glass": 0xC8CCD4, "glove": 0x85603C, "glove_dk": 0x6A4A2E, "suit": 0x4F525C,
     "apron": 0x4A3030, "wrap": 0xC8B58A, "boot": 0x3A3840, "tube": 0x78BFAE, "tube_dk": 0x2C5C58, "fire": 0xFFA020,
     "strap": 0x6E4A32, "warhead": 0xF0501E, "warhead_lt": 0xFFB030,
@@ -26,8 +26,8 @@ HIP, KNEE, ANKLE, LEG_X = 0.62, 0.35, 0.13, 0.28
 WAIST, NECK, TOP = 0.85, 1.4, 2.16
 SH_X, SH_Y = 0.5, 1.28
 TUBE_X, TUBE_Y, TUBE_R = -0.6, 1.62, 0.25         # o tubo no ombro direito, nivelado: de z = -0.95 (escape) a 1.1 (boca)
-ELBOW = {"L": (0.5, 0.98, 0.4), "R": (-0.78, 0.98, 0.16)}
-WRIST = {"L": (-0.2, 1.3, 0.74), "R": (-0.6, 1.3, 0.4)}
+ELBOW = {"L": (0.34, 1.0, 0.5), "R": (-0.78, 0.98, 0.16)}
+WRIST = {"L": (-0.4, 1.34, 0.76), "R": (-0.6, 1.3, 0.4)}      # a esquerda chega por baixo do tubo
 
 
 def head():
@@ -40,9 +40,10 @@ def head():
         H.frustum("head", "glass", (s * 0.11, 1.72, 0.32), (s * 0.11, 1.72, 0.36), (0.085, 0.085), (0.085, 0.085), sides=8)
         H.frustum("head", "skin", (s * 0.2, 1.8, 0.0), (s * 0.74, 1.9, -0.04), (0.1, 0.16), (0.01, 0.02), sides=4)      # orelha
         H.frustum("head", "skin_dk", (s * 0.2, 1.76, 0.0), (s * 0.5, 1.8, -0.02), (0.06, 0.08), (0.03, 0.04), sides=4)
-    H.frustum("head", "helmet_dk", (0, 1.83, 0.12), (0, 1.9, 0.12), (0.6, 0.66), (0.5, 0.54), sides=8)        # aba 1,2x
-    H.frustum("head", "helmet", (0, 1.9, 0.06), (0, 2.06, 0.06), (0.41, 0.4), (0.36, 0.36), sides=8)          # copa
-    H.frustum("head", "helmet", (0, 2.06, 0.06), (0, 2.16, 0.06), (0.36, 0.36), (0.16, 0.16), sides=8)
+    H.frustum("head", "helmet", (0, 1.82, 0.12), (0, 1.9, 0.1), (0.62, 0.68), (0.46, 0.5), sides=8)           # aba clara, caida
+    H.frustum("head", "helmet_dk", (0, 1.9, 0.06), (0, 2.04, 0.05), (0.4, 0.39), (0.3, 0.3), sides=8)         # copa cinza medio, afunilada
+    H.frustum("head", "helmet_dk", (0, 2.04, 0.05), (0, 2.14, 0.04), (0.3, 0.3), (0.12, 0.12), sides=8)
+    H.frustum("head", "gold", (0, 2.12, 0.04), (0, 2.2, 0.04), (0.07, 0.07), (0.03, 0.03), sides=6)           # botao do topo
 
 
 def torso():
@@ -63,7 +64,7 @@ def tube():
     H.frustum("spine", "tube", at(-0.8), at(1.0), r, r, sides=8)
     for z in (-0.62, 0.52):
         H.frustum("spine", "tube_dk", at(z), at(z + 0.16), (0.28, 0.28), (0.28, 0.28), sides=8)  # cintas
-    H.frustum("spine", "gold", at(0.96), at(1.1), (0.3, 0.3), (0.3, 0.3), sides=8)               # boca
+    H.frustum("spine", "gold", at(0.96), at(1.1), (0.27, 0.27), (0.32, 0.32), sides=8)               # boca em sino
     H.frustum("spine", "warhead", at(1.1), at(1.22), (0.22, 0.22), (0.24, 0.24), sides=8)        # ogiva saindo da boca
     H.frustum("spine", "warhead", at(1.22), at(1.5), (0.24, 0.24), (0.03, 0.03), sides=8)
     H.frustum("spine", "warhead_lt", at(1.4), at(1.52), (0.09, 0.09), (0.02, 0.02), sides=4)

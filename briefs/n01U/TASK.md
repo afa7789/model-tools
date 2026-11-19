@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | chave de corda 1,5x em borboleta dourada (peça única, larga vista de cima); boca da chave inglesa em creme; canhão do ombro 1,3x mais grosso e brasa maior; off disc 0,10; attack_gate keyed_shoot PASS; mesh_lint 0/0/0; 1464 tris | PASS (R8 FAIL: do outro lado o cano escuro perde contraste sobre o disco vermelho; R1-R7 PASS) |
+| 2 | p3c: chave grande erguida 25 graus na luva, cabo grosso e pomo (o cabo fino sumia e a boca creme parecia solta junto ao chão). off disc 0,10; keyed_shoot PASS; tris 1484 | revisor cego p3: 1a FAIL (R4 luvas pretas, R10 chave solta) -> luvas carvão 4A4650, chave curta atrás da luva; 2a PASS 9/10 (R7 tronco em bloco) |
