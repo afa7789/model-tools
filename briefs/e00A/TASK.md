@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | fumaça verde espectral, chama verde no topo do elmo, cabelo verde vivo, crescentes 1,2x mais claros e grossos, preto -> ameixa | PASS (8/8) |

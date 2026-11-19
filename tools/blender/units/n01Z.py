@@ -7,23 +7,32 @@ Uma espada longa na mao DIREITA (forearm.R), inclinada para frente e para fora c
 import pathlib
 import sys
 
+from mathutils import Vector
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "green": 0x7AA56F, "green_dk": 0x4F7E4A, "cape": 0x23513A, "gold": 0xC4A050, "black": 0x1B1B20,
+    "green": 0x7AA56F, "green_dk": 0x4F7E4A, "cape": 0x2C5E44, "gold": 0xC4A050, "black": 0x2F3442,
     "skin": 0x8E6FC0, "hair": 0x2B2A6B, "steel": 0xB4BAC2, "grip": 0x3A2A22, "eye": 0xFFFFFF,
+    "hood": 0xE0A93A, "hood_dk": 0xB07F28, "edge": 0xA6E2FA,       # cor de topo: capuz âmbar; fio azul-claro da lâmina
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.28, 0.78, 0.19, 0.16, 0.17
 WAIST, NECK, TOP = 1.55, 2.14, 2.72
 SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.38, 2.0, 0.44, 1.5, 1.22
+# pose do papel stealth: lâmina longa à frente na mão direita, quase no centro; mão esquerda vazia recolhida; sem agachar
+ELBOW = {"L": (0.5, 1.56, -0.12), "R": (-0.52, 1.56, -0.14)}
+WRIST = {"L": (0.42, 1.3, 0.12), "R": (-0.3, 1.4, 0.24)}
+TIP = Vector((-0.04, 1.32, 1.5))
 
 
 def head():
     H.frustum("head", "skin", (0, 2.2, 0.08), (0, 2.56, 0.08), (0.13, 0.14), (0.14, 0.14), sides=6)
-    H.frustum("head", "cape", (0, 2.12, -0.06), (0, 2.6, -0.06), (0.25, 0.23), (0.25, 0.24), sides=8)      # capuz
-    H.frustum("head", "cape", (0, 2.6, -0.06), (0, 2.76, -0.09), (0.25, 0.24), (0.1, 0.1), sides=8)
+    H.frustum("head", "hood_dk", (0, 2.12, -0.06), (0, 2.5, -0.06), (0.27, 0.25), (0.28, 0.27), sides=8)      # capuz
+    H.frustum("head", "hood", (0, 2.5, -0.06), (0, 2.66, -0.08), (0.28, 0.27), (0.24, 0.24), sides=8)
+    H.frustum("head", "hood", (0, 2.66, -0.08), (0, 2.8, -0.2), (0.24, 0.24), (0.08, 0.1), sides=8)
+    H.frustum("spine", "hood", (0, 2.02, -0.02), (0, 2.2, -0.02), (0.36, 0.27), (0.24, 0.22), sides=8)        # gola do capuz sobre os ombros
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.065, 2.43, 0.215), (0.06, 0.035, 0.03))
         H.chain("head", "skin", [(s * 0.13, 2.46, 0.0), (s * 0.28, 2.54, -0.03), (s * 0.44, 2.6, -0.06)],
@@ -71,19 +80,24 @@ def legs():
 
 def arms():
     for s, side in ((1, "L"), (-1, "R")):
-        H.frustum(f"arm.{side}", "black", (s * (SH_X + 0.03), SH_Y, 0), (s * EL_X, EL_Y - 0.02, 0), (0.12, 0.12), (0.1, 0.1), sides=6)
-        H.frustum(f"arm.{side}", "green", (s * (EL_X + 0.01), EL_Y + 0.14, 0), (s * (EL_X + 0.02), EL_Y - 0.06, 0), (0.12, 0.13), (0.13, 0.13), sides=6)
-        H.frustum(f"forearm.{side}", "black", (s * EL_X, EL_Y + 0.02, 0), (s * EL_X, WR_Y + 0.04, 0.02), (0.1, 0.1), (0.09, 0.09), sides=6)
-        H.frustum(f"forearm.{side}", "green", (s * EL_X, EL_Y - 0.04, 0.02), (s * EL_X, WR_Y + 0.06, 0.03), (0.12, 0.12), (0.14, 0.13), sides=6)
-        H.frustum(f"forearm.{side}", "skin", (s * EL_X, WR_Y + 0.05, 0.03), (s * EL_X, WR_Y - 0.14, 0.05), (0.1, 0.11), (0.1, 0.12), sides=6)
+        elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
+        H.frustum(f"arm.{side}", "black", (s * (SH_X + 0.03), SH_Y, 0), elbow, (0.13, 0.13), (0.12, 0.12), sides=6)
+        H.frustum(f"forearm.{side}", "green", elbow, elbow.lerp(wrist, 0.85), (0.14, 0.14), (0.15, 0.14), sides=6)
+        H.frustum(f"forearm.{side}", "skin", elbow.lerp(wrist, 0.8), elbow.lerp(wrist, 1.25), (0.11, 0.12), (0.11, 0.12), sides=6)
 
 
 def sword():
-    x, y = -EL_X, WR_Y
-    H.frustum("forearm.R", "grip", (x, y + 0.1, 0.03), (x - 0.01, y - 0.04, 0.09), (0.04, 0.04), (0.04, 0.04), sides=6)
-    H.frustum("forearm.R", "gold", (x - 0.12, y - 0.04, 0.09), (x + 0.12, y - 0.04, 0.09), (0.04, 0.045), (0.04, 0.045), sides=4)  # guarda
-    pts = [(x - 0.01, y - 0.05, 0.1), (x - 0.22, y - 0.38, 0.32), (x - 0.43, y - 0.72, 0.58)]
-    H.chain("forearm.R", "steel", pts, [(0.05, 0.04), (0.05, 0.035), (0.012, 0.012)], sides=4)
+    hand = Vector(WRIST["R"])
+    back = hand + (hand - TIP).normalized() * 0.3
+    guard = hand.lerp(TIP, 0.12)
+    H.frustum("forearm.R", "grip", back, guard, (0.06, 0.06), (0.06, 0.06), sides=6)
+    H.frustum("forearm.R", "gold", guard, hand.lerp(TIP, 0.18), (0.24, 0.09), (0.24, 0.09), sides=4)          # guarda
+    H.chain("forearm.R", "edge", [hand.lerp(TIP, 0.18), hand.lerp(TIP, 0.8), TIP], [(0.15, 0.07), (0.14, 0.06), (0.03, 0.03)], sides=4)
+    up = Vector((0, 0.05, 0))
+    H.frustum("forearm.R", "steel", hand.lerp(TIP, 0.18) + up, hand.lerp(TIP, 0.85) + up, (0.06, 0.05), (0.04, 0.04), sides=4)   # dorso
+    # bainha vazia nas costas, apontando para trás: equilibra a lâmina em volta do corpo (disco de time)
+    H.frustum("pelvis", "grip", (0.16, 1.5, -0.16), (0.2, 1.2, -1.0), (0.1, 0.09), (0.07, 0.06), sides=4)
+    H.frustum("pelvis", "gold", (0.16, 1.52, -0.14), (0.17, 1.44, -0.34), (0.12, 0.11), (0.12, 0.11), sides=4)
 
 
 def make():
@@ -99,8 +113,8 @@ def make():
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)), "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * EL_X, WR_Y, 0))
+        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), ELBOW[side])
+        out[f"forearm.{side}"] = (ELBOW[side], WRIST[side])
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * KNEE_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * KNEE_X, KNEE, 0), (s * KNEE_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * KNEE_X, ANKLE, 0), (s * KNEE_X, 0.06, 0.5))

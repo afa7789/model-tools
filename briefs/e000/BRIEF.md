@@ -16,7 +16,7 @@ Não fazer (cortado na revisão):
 - Olhos redondos 1,5x claros (ícone) (sem mudança: magenta/teal lê; cortar "olhos 1,5x")
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): Asas de borboleta magenta/laranja (cor de topo magenta) e cauda verde enrolada.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): Corpo petróleo / asas magenta, laranja, roxo / patas verde-claro. Sem mudança.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): Família drake, sem papel.
+- Locomoção visível (pernas, rodas, asas): Asas (fly/glide) e quatro patas.

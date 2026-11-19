@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | coroa de 8 pregos de osso claro 1,5x em anel, manto âmbar e capuz ferrugem (cor de topo), bata de verde-grama para jade, cajado 0,20 m inclinado à frente (ELBOW/WRIST + joints) com foice de aço claro grande no plano do perfil; off disc 0,11; cast_shoot PASS; 1424 tris | PASS 8/8 (R7 e R8 no limite; riscos: de frente a foice cai sobre o tronco, haste some no disco vermelho) |

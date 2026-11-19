@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | sem mudança no script (revisão: já lê); só rebuild | PASS (R4 falhou: patas claras embaixo) |

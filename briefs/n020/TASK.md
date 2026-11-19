@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | crescente de prata em pé no alto do capuz (plano do perfil), duas adagas largas cruzadas à frente na pose stealth (ELBOW/WRIST + joints; cotovelo recolhido no 3o render para tentar o dual_stab), capa teal 1,2x em trapézio; off disc 0,05; dual_stab FAIL (thrust 0,41 < 0,5; o modelo antigo já falhava: swing 0,46 < 0,7; 2 tentativas de pose/grip); 1040 tris | PASS 7/8 (R6 falha: topo prata não é saturado; riscos: de frente o crescente vira espigão, adagas leem como um bloco) |

@@ -4,20 +4,26 @@
 
 Duas adagas, uma em cada mao (forearm.L e forearm.R), apontando para frente e para fora; foices de prata cruzadas nas costas.
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 PALETTE = {
-    "hood": 0x3E3558, "hood_dk": 0x2A2440, "skin": 0x8E6FC0, "silver": 0xA6AAB2, "cape": 0x2F5E5A,
-    "belt": 0x7A4A2E, "eye": 0xFFFFFF, "pants": 0x2C2438, "boot": 0x40365A, "grip": 0x3A2A22,
+    "hood": 0x3E3558, "hood_dk": 0x2A2440, "skin": 0x8E6FC0, "silver": 0xA6AAB2, "cape": 0x2E7A70,
+    "belt": 0x7A4A2E, "eye": 0xFFFFFF, "pants": 0x2C2438, "boot": 0x40365A, "grip": 0x3A2A22, "moon": 0xDDE2EC, "blade": 0xD2D7E2,     # cor de topo: crescente de prata no alto do capuz
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.2, 0.64, 0.2, 0.18, 0.19
 WAIST, NECK, TOP = 1.65, 2.14, 2.72
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.4, 2.08, 0.45, 1.72, 1.4
+SH_X, SH_Y = 0.4, 2.08
+# pose do papel stealth: cotovelos dobrados, punhos a frente do peito, as duas adagas cruzadas a frente (sem agachar)
+ELBOW = {"L": (0.54, 1.66, -0.12), "R": (-0.54, 1.66, -0.12)}       # cotovelo recolhido atras: a estocada tem curso
+WRIST = {"L": (0.3, 1.62, 0.36), "R": (-0.3, 1.5, 0.36)}
+TIP = {"L": (-0.2, 1.74, 1.12), "R": (0.2, 1.56, 1.12)}
 
 
 def head():
@@ -28,6 +34,10 @@ def head():
         H.box("head", "eye", (s * 0.06, 2.43, 0.205), (0.06, 0.035, 0.03))
         H.chain("head", "skin", [(s * 0.13, 2.46, 0.0), (s * 0.28, 2.55, -0.03), (s * 0.45, 2.62, -0.06)],
                 [(0.07, 0.035), (0.05, 0.025), (0.008, 0.008)], sides=4)
+    # crescente de prata em pe no alto do capuz, no plano do perfil e grosso em x: le dos dois lados e de cima
+    cy, cz, r = 3.0, -0.06, 0.32
+    pts = [(0, cy + r * math.sin(math.radians(t)), cz + r * math.cos(math.radians(t))) for t in range(145, 396, 50)]
+    H.chain("head", "moon", pts, [(0.07, 0.05), (0.11, 0.11), (0.12, 0.14), (0.12, 0.14), (0.11, 0.11), (0.07, 0.05)], sides=6)
 
 
 def torso():
@@ -52,8 +62,8 @@ def hem(p):
 
 
 def cape():
-    H.frustum("spine", "cape", (0, 2.26, -0.2), (0, WAIST, -0.26), (0.36, 0.05), (0.42, 0.06), sides=4)
-    low = H.frustum("pelvis", "cape", (0, WAIST, -0.26), (0, 0.27, -0.55), (0.42, 0.09), (0.68, 0.1), sides=4)
+    H.frustum("spine", "cape", (0, 2.26, -0.2), (0, WAIST, -0.3), (0.4, 0.06), (0.52, 0.08), sides=4)        # capa 1,2x: trapezio em planta
+    low = H.frustum("pelvis", "cape", (0, WAIST, -0.3), (0, 0.27, -0.7), (0.52, 0.1), (0.82, 0.12), sides=4)
     H.soft(low, hem)
     for s in (-1, 1):       # abas laterais da capa
         wing = H.frustum("pelvis", "cape", (s * 0.5, 2.0, -0.08), (s * 0.68, 0.3, -0.1), (0.03, 0.14), (0.03, 0.3), sides=4)
@@ -70,22 +80,21 @@ def legs():
         H.frustum(f"foot.{side}", "boot", (x, 0.11, 0.04), (x, 0.08, 0.44), (0.16, 0.11), (0.13, 0.06), sides=4)
 
 
-def dagger(s, side):
-    x, y = s * EL_X, WR_Y
-    bone = f"forearm.{side}"
-    H.frustum(bone, "grip", (x, y + 0.1, 0.03), (x, y - 0.04, 0.08), (0.04, 0.04), (0.04, 0.04), sides=6)
-    H.frustum(bone, "silver", (x - 0.1, y - 0.04, 0.08), (x + 0.1, y - 0.04, 0.08), (0.04, 0.045), (0.04, 0.045), sides=4)
-    pts = [(x, y - 0.05, 0.1), (x + s * 0.13, y - 0.25, 0.3), (x + s * 0.3, y - 0.5, 0.54)]
-    H.chain(bone, "silver", pts, [(0.05, 0.04), (0.05, 0.035), (0.012, 0.012)], sides=4)
+def dagger(side):
+    bone, wrist, tip = f"forearm.{side}", Vector(WRIST[side]), Vector(TIP[side])
+    back = wrist.lerp(tip, -0.22)
+    H.frustum(bone, "grip", back, wrist.lerp(tip, 0.1), (0.06, 0.06), (0.06, 0.06), sides=6)
+    H.frustum(bone, "silver", wrist.lerp(tip, 0.08), wrist.lerp(tip, 0.16), (0.16, 0.16), (0.16, 0.16), sides=4)     # guarda
+    H.chain(bone, "blade", [wrist.lerp(tip, 0.14), wrist.lerp(tip, 0.6), tip], [(0.13, 0.12), (0.12, 0.1), (0.03, 0.03)], sides=4)
 
 
 def arms():
     for s, side in ((1, "L"), (-1, "R")):
-        H.frustum(f"arm.{side}", "hood", (s * (SH_X + 0.04), SH_Y, 0), (s * EL_X, EL_Y - 0.02, 0), (0.13, 0.13), (0.11, 0.11), sides=6)
-        H.frustum(f"forearm.{side}", "hood", (s * EL_X, EL_Y + 0.02, 0), (s * EL_X, WR_Y + 0.05, 0.03), (0.11, 0.11), (0.1, 0.1), sides=6)
-        H.frustum(f"forearm.{side}", "hood_dk", (s * EL_X, WR_Y + 0.16, 0.02), (s * EL_X, WR_Y + 0.02, 0.04), (0.11, 0.11), (0.14, 0.13), sides=6)   # luva
-        H.frustum(f"forearm.{side}", "hood_dk", (s * EL_X, WR_Y + 0.03, 0.04), (s * EL_X, WR_Y - 0.14, 0.06), (0.13, 0.13), (0.1, 0.11), sides=6)
-        dagger(s, side)
+        elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
+        H.frustum(f"arm.{side}", "hood", (s * (SH_X + 0.04), SH_Y, 0), elbow, (0.13, 0.13), (0.12, 0.12), sides=6)
+        H.frustum(f"forearm.{side}", "hood", elbow, elbow.lerp(wrist, 0.6), (0.12, 0.12), (0.11, 0.11), sides=6)
+        H.frustum(f"forearm.{side}", "hood_dk", elbow.lerp(wrist, 0.55), elbow.lerp(wrist, 1.12), (0.13, 0.13), (0.12, 0.12), sides=6)   # luva
+        dagger(side)
 
 
 def make():
@@ -100,8 +109,8 @@ def make():
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)), "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * EL_X, WR_Y, 0))
+        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), ELBOW[side])
+        out[f"forearm.{side}"] = (ELBOW[side], WRIST[side])
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * KNEE_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * KNEE_X, KNEE, 0), (s * KNEE_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * KNEE_X, ANKLE, 0), (s * KNEE_X, 0.06, 0.5))

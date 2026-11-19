@@ -18,7 +18,7 @@
 | `e001` ~ `e003` ~ `e004` e o resto do Nightelf | 9 vultos iguais | uma cor de topo por unidade: `e001` capuz alto cinza-claro, `e003` rabo de cavalo azul, `e004` pluma branca e arco lunar claro; `n020` crescente de prata |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): Capuz alto em pico (1,4x) cinza-claro.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): Couro ameixa / ombreira cinza / capa ameixa-escura (era quase preta); topo: capuz 0xC6C8D2; acento: lanterna lilás; arco cor de osso.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): Papel nenhum: braços no descanso da família; arco atravessado à frente na mão esquerda (sem remodelar braços).
+- Locomoção visível (pernas, rodas, asas): Pernas.

@@ -15,7 +15,7 @@
   Veredito: mudar: agachar reduz a altura e piora: lâmina longa à frente sem agachar
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): Lâmina única longa e larga à frente, fio azul-claro; cor de topo: capuz âmbar.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): Armadura verde-folha / capa verde-escura / malha carvão (era preto); topo: capuz âmbar 0xE0A93A; lâmina 0xA6E2FA.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): Stealth sem agachar: mão direita recolhida com a lâmina apontada à frente quase no centro; mão esquerda vazia; bainha vazia para trás equilibra o disco; tronco ereto (o clipe inclina 12 graus).
+- Locomoção visível (pernas, rodas, asas): Pernas.

@@ -14,9 +14,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "armor": 0x1C1A24, "skin": 0x3A3646, "trim": 0x8E9099, "hair": 0x15301F, "eye": 0x6BFF2A,
-    "gold": 0xB58A3C, "smoke": 0x4A4850, "smoke_dk": 0x302F37, "smoke_lt": 0x6A6A72, "blade": 0xA3A9AF,
-    "cloth": 0x2C2A38,
+    "armor": 0x363250, "skin": 0x3A3646, "trim": 0x8E9099, "hair": 0x2FBF7A, "eye": 0x6BFF2A,
+    "gold": 0xB58A3C, "smoke": 0x3FD98A, "smoke_dk": 0x1F9E6C, "smoke_lt": 0xA4FFCC, "blade": 0xE2EBEE,
+    "cloth": 0x2C2A38, "wisp": 0x7CFFB4,        # cor de topo: verde espectral (chama no elmo, cabelo, fumaça)
 }
 
 
@@ -58,7 +58,7 @@ def torso():
 
 def hair():
     """Cabelo verde comprido, desce pelas costas ate a coxa."""
-    H.frustum("spine", "hair", (0, 2.05, -0.12), (0, 1.5, -0.17), (0.2, 0.06), (0.24, 0.07), sides=6)
+    H.frustum("spine", "hair", (0, 2.05, -0.14), (0, 1.5, -0.2), (0.24, 0.1), (0.3, 0.12), sides=6)
     H.frustum("spine", "hair", (0, 1.55, -0.17), (0, 1.05, -0.16), (0.24, 0.07), (0.22, 0.06), sides=6)
     H.frustum("spine", "hair", (0, 1.1, -0.16), (0, 0.78, -0.15), (0.18, 0.05), (0.04, 0.02), sides=6)
 
@@ -70,6 +70,7 @@ def head():
     H.frustum("head", "skin", (0, 2.02, 0.12), (0, 2.22, 0.12), (0.09, 0.05), (0.1, 0.05), sides=6)
     H.frustum("head", "trim", (0, 2.2, 0.15), (0, 2.34, 0.15), (0.1, 0.03), (0.08, 0.03), sides=4)
     H.frustum("head", "eye", (0, 2.27, 0.17), (0, 2.34, 0.17), (0.02, 0.02), (0.035, 0.02), sides=4)
+    H.chain("head", "wisp", [(0, 2.34, -0.02), (0, 2.6, -0.08), (0, 2.86, -0.26)], [(0.15, 0.17), (0.13, 0.15), (0.03, 0.04)], sides=6)   # chama espectral: o topo
     for s in (-1, 1):
         H.frustum("head", "eye", (s * 0.06, 2.15, 0.16), (s * 0.06, 2.18, 0.16), (0.04, 0.02), (0.04, 0.02), sides=4)
         H.frustum("head", "skin", (s * 0.12, 2.15, 0.0), (s * 0.3, 2.22, -0.02), (0.03, 0.05), (0.005, 0.01), sides=4)
@@ -97,12 +98,12 @@ def arms():
 
 def crescent(bone, s, x, scale=1.0):
     """Lamina em crescente no plano y-z: sai da mao, desce e sobe de novo; s = +1 pra frente, -1 pra tras."""
-    cz, cy, az, by = 0.5 * scale, 1.28, 0.4 * scale, 0.46 * scale
+    cz, cy, az, by = 0.5 * scale, 1.34, 0.4 * scale, 0.46 * scale
     angles = [math.pi + i * math.pi / 7 for i in range(8)]
     pts = [(x, cy + by * math.sin(t), s * (cz + az * math.cos(t))) for t in angles]
     pts[0], pts[-1] = (x, 1.2, s * 0.1), (x, 1.36, s * 0.95 * scale)
-    widths = [0.012, 0.05, 0.08, 0.1, 0.1, 0.08, 0.05, 0.012]
-    H.chain(bone, "blade", pts, [(0.035, w) for w in widths], sides=4)
+    widths = [0.03, 0.08, 0.12, 0.14, 0.14, 0.12, 0.08, 0.03]
+    H.chain(bone, "blade", pts, [(0.08, w) for w in widths], sides=4)
     H.frustum(bone, "armor", (x, 1.28, s * 0.14), (x, 1.12, s * 0.12), (0.04, 0.04), (0.04, 0.04), sides=6)
 
 
@@ -114,8 +115,8 @@ def make():
     hair()
     head()
     arms()
-    crescent("forearm.L", 1, 0.41)
-    crescent("forearm.R", -1, -0.41)
+    crescent("forearm.L", 1, 0.41, 1.2)
+    crescent("forearm.R", -1, -0.41, 1.2)
 
 
 def joints():

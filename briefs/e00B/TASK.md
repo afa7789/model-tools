@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | corpo ciano espectral, pernas em pontas (sem base), lâminas 1,3x grossas subidas ao peito (aqua, 2 renders: primeiro brancas), chamas violeta grossas; off disc 0,00; dual_slice/chop/stab PASS; 1204 tris | FAIL (R1: a lâmina de trás, alta e reta no idle, lê como arma apontada para trás: frente ambígua) |
+| 2 | as duas lâminas curvam para a frente, rastro espectral em ponta para trás (direção e equilíbrio no disco), cabelo jogado para trás; off disc 0,02; dual_slice e dual_chop PASS, dual_stab FAIL (swing 0,48 < 0,7; passava na iteração 1; 2 tentativas de hand= sem resolver); 1224 tris | PASS 8/8 (justos: R3, R6; rastro some no disco azul, lâminas fecham no walk) |

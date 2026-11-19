@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | capuz em pico até 3,12 m cinza-claro, arco 2x cor de osso, capa ameixa | PASS (R6 falhou: lanterna lilás baixa, 1-2 px) |

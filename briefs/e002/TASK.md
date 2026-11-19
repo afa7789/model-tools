@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | sem mudança no modelo (brief: lê muito bem; a única mudança pedida foi cortada): só regerado e revisto; off disc 0,01; keyed_fire PASS; 1732 tris | PASS 7/8 (R4 falha: rodas em ouro claro com espigões brancos, pés não escuros) |

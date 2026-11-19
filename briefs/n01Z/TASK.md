@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | lâmina 1,5x larga azul-clara à frente, capuz âmbar, bainha para trás, preto -> carvão; braço recolhido para o stab passar | PASS (8/8) |

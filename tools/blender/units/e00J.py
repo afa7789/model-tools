@@ -10,14 +10,18 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 PALETTE = {
-    "robe": 0x5F7A3F, "gold": 0xD9A033, "mantle": 0x9A6A30, "hood": 0x8E5E2E, "mask": 0xEADCBC, "eye": 0x1A1A1A,
-    "beard": 0x1E9A7A, "coil": 0x8A4A3A, "nail": 0xB0B4BA, "boot": 0x4A2C1E, "glove": 0x8E6AAA, "belt": 0x5A3A22,
-    "steel": 0xA0A4AC, "wood": 0x5A3A26, "dark": 0x2A3A1E,
+    "robe": 0x3F7058, "gold": 0xF0C040, "mantle": 0xD88A26, "hood": 0xA85E24, "mask": 0xEADCBC, "eye": 0x2E2A2A,
+    "beard": 0x1E9A7A, "coil": 0x8A4A3A, "nail": 0xF0E4C4, "boot": 0x4A2C1E, "glove": 0x8E6AAA, "belt": 0x5A3A22,
+    "steel": 0xC4C9D2, "wood": 0x5A3A26, "dark": 0x2A3A1E,
 }
 HIP, KNEE, ANKLE, LEG_X = 1.18, 0.56, 0.1, 0.28
-HAND_R = (-0.64, 1.12, 0.48)
+# pose do papel caster: cajado de foice inclinado a frente na mao direita, pe atras do corpo, foice no alto a frente
+BUTT, TIP = Vector((-0.6, 0.25, -0.7)), Vector((-0.45, 2.5, 0.7))
+ELBOW_R = (-0.68, 1.5, -0.05)
+WRIST_R = tuple(BUTT.lerp(TIP, 0.47) + Vector((-0.05, 0, 0)))
 
 
 def hem(p):
@@ -33,8 +37,12 @@ def head():
     H.frustum("head", "mask", (0, 2.02, 0.2), (0, 2.46, 0.2), (0.19, 0.11), (0.17, 0.1), sides=6)
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.07, 2.32, 0.3), (0.06, 0.09, 0.03))
-    for i in (-2.5, -1.5, -0.5, 0.5, 1.5, 2.5):
-        H.frustum("head", "nail", (i * 0.06, 2.52, -0.1), (i * 0.12, 2.72, -0.1), (0.03, 0.03), (0.012, 0.012), sides=4)
+    # coroa: anel de pregos de osso claro em pe, 1,5x e grossos, em volta do alto do capuz (le de cima e dos dois lados)
+    H.frustum("head", "nail", (0, 2.46, -0.1), (0, 2.58, -0.1), (0.27, 0.27), (0.24, 0.24), sides=8)
+    for i in range(8):
+        a = (i + 0.5) * math.pi / 4
+        cx, cz = math.sin(a), math.cos(a)
+        H.frustum("head", "nail", (0.2 * cx, 2.54, -0.1 + 0.2 * cz), (0.34 * cx, 3.0, -0.1 + 0.34 * cz), (0.08, 0.08), (0.02, 0.02), sides=4)
 
 
 def torso():
@@ -74,12 +82,13 @@ def sleeve(side, pts, fist):
 
 
 def staff():
-    x, _, z = HAND_R
-    H.frustum("forearm.R", "wood", (x, 0.0, z), (x, 2.0, z), (0.055, 0.055), (0.05, 0.05), sides=6)
-    H.frustum("forearm.R", "steel", (x, 1.85, z), (x, 2.05, z), (0.08, 0.08), (0.08, 0.08), sides=6)
-    pts = [(x, 2.0, z), (-0.8, 2.12, z), (-0.93, 2.38, z), (-0.88, 2.66, z), (-0.68, 2.84, z), (-0.45, 2.82, z), (-0.3, 2.74, z)]
-    rad = [(0.1, 0.06), (0.1, 0.06), (0.09, 0.06), (0.08, 0.055), (0.06, 0.045), (0.04, 0.03), (0.012, 0.01)]
-    H.chain("forearm.R", "steel", pts, rad, sides=4)
+    H.frustum("forearm.R", "wood", BUTT, TIP, (0.1, 0.1), (0.09, 0.09), sides=6)
+    H.frustum("forearm.R", "gold", BUTT.lerp(TIP, 0.9), TIP, (0.13, 0.13), (0.13, 0.13), sides=6)
+    # foice de aco claro no plano do perfil, grossa em x: lamina larga que sobe e fecha para a frente
+    x, cy, cz, r = TIP.x, TIP.y + 0.42, TIP.z + 0.1, 0.5
+    pts = [Vector((x, cy + r * math.sin(math.radians(t)), cz + r * math.cos(math.radians(t)))) for t in range(-125, 86, 30)]
+    widths = [0.14, 0.2, 0.22, 0.22, 0.2, 0.16, 0.1, 0.04]
+    H.chain("forearm.R", "steel", pts, [(0.12, w) for w in widths], sides=6)
 
 
 def make():
@@ -89,14 +98,14 @@ def make():
     for s, side in ((1, "L"), (-1, "R")):
         boots(s, side)
     sleeve("L", ((0.5, 1.95, 0), (0.62, 1.4, 0.05), (0.56, 1.0, 0.1)), (0.56, 0.98, 0.1))
-    sleeve("R", ((-0.5, 1.95, 0), (-0.6, 1.5, 0.2), (-0.62, 1.15, 0.45)), (-0.64, 1.12, 0.48))
+    sleeve("R", ((-0.5, 1.95, 0), ELBOW_R, WRIST_R), WRIST_R)
     staff()
 
 
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, 1.45, 0)), "spine": ((0, 1.45, 0), (0, 2.1, 0)), "head": ((0, 2.1, 0), (0, 2.72, 0)),
            "arm.L": ((0.5, 1.95, 0), (0.62, 1.4, 0.05)), "forearm.L": ((0.62, 1.4, 0.05), (0.56, 1.0, 0.1)),
-           "arm.R": ((-0.5, 1.95, 0), (-0.6, 1.5, 0.2)), "forearm.R": ((-0.6, 1.5, 0.2), (-0.62, 1.15, 0.45))}
+           "arm.R": ((-0.5, 1.95, 0), ELBOW_R), "forearm.R": (ELBOW_R, WRIST_R)}
     for s, side in ((1, "L"), (-1, "R")):
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))

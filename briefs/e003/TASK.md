@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | rabo de cavalo azul-claro 1,5x grosso nascendo num topete no alto do capuz, fio do arco azul vivo, arco 0,16 m, capa/capuz de quase preto para ameixa-carvão; off disc 0,01; bow PASS; 1068 tris | PASS 8/8 (riscos: flechas brancas da aljava leem como pluma branca da irmã; arco some do lado 3c) |
+| 1b | depois do PASS, só paleta: penas das flechas de branco para castanho 0x9A7A52 (não repetir a pluma branca do e004); sem nova revisão; off disc 0,01 | (não revisto) |

@@ -17,7 +17,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): Crescente lilás vivo 2x na ponta do cajado, no alto e à frente (plano do perfil, grosso em x).
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): Túnica ameixa-escuro / saia musgo / barba verde; topo: pelerine creme quente 1,3x; acento: crescente 0xB57CFF.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): Caster: cajado na mão esquerda inclinado à frente, pé do cajado atrás do corpo; braço direito livre; tronco ereto.
+- Locomoção visível (pernas, rodas, asas): Pernas.

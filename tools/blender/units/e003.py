@@ -11,9 +11,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "armor": 0x6A5AA0, "armor_lt": 0xB9A3E6, "armor_dk": 0x54467F, "skin": 0x8A74C4, "cloak": 0x1D1B27,
-    "brown": 0x6B3E2B, "belt": 0x4F2F22, "hair": 0x2F4FA8, "bow": 0x5A3A2C, "string": 0xE6E2EE,
-    "quiver": 0x56565C, "arrow": 0xF2F2F6, "eye": 0xFFFFFF, "boot": 0x5A4A96, "black": 0x15131C,
+    "armor": 0x6A5AA0, "armor_lt": 0xB9A3E6, "armor_dk": 0x54467F, "skin": 0x8A74C4, "cloak": 0x342E4A,
+    "brown": 0x6B3E2B, "belt": 0x4F2F22, "hair": 0x3FA4F2, "hair_lt": 0x7CC8FF, "bow": 0x5A3A2C, "string": 0x58B8FF,
+    "quiver": 0x56565C, "arrow": 0x9A7A52, "eye": 0xFFFFFF, "boot": 0x5A4A96, "black": 0x2A2634,
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.05, 0.62, 0.17, 0.24, 0.27
@@ -30,8 +30,10 @@ def head():
         H.box("head", "eye", (s * 0.07, 2.42, 0.2), (0.07, 0.035, 0.03))
         H.chain("head", "skin", [(s * 0.14, 2.45, 0.0), (s * 0.3, 2.55, -0.02), (s * 0.46, 2.64, -0.04)],
                 [(0.07, 0.03), (0.05, 0.02), (0.008, 0.008)], sides=4)
-    H.chain("head", "hair", [(0, 2.55, -0.2), (0, 2.5, -0.4), (0, 2.2, -0.52), (0, 1.85, -0.46), (0, 1.55, -0.4)],
-            [(0.07, 0.07), (0.08, 0.08), (0.075, 0.075), (0.05, 0.05), (0.015, 0.015)], sides=6)
+    # cor de topo: rabo de cavalo azul-claro 1,5x, grosso, nasce num topete no alto do capuz e cai para tras
+    H.frustum("head", "hair_lt", (0, 2.62, -0.06), (0, 2.86, -0.14), (0.2, 0.2), (0.15, 0.16), sides=6)
+    H.chain("head", "hair", [(0, 2.8, -0.14), (0, 2.82, -0.42), (0, 2.5, -0.7), (0, 2.0, -0.8), (0, 1.5, -0.74), (0, 1.1, -0.64)],
+            [(0.15, 0.14), (0.17, 0.16), (0.17, 0.16), (0.15, 0.14), (0.11, 0.1), (0.03, 0.03)], sides=6)
 
 
 def torso():
@@ -81,9 +83,9 @@ def arms():
 def bow():
     x = EL_X
     pts = [(x, 1.5, 0.95), (x, 1.34, 0.6), (x, 1.2, 0.25), (x, 1.12, 0.04), (x, 1.15, -0.25), (x + 0.04, 1.26, -0.62), (x + 0.08, 1.38, -1.0)]
-    rad = [(0.04, 0.04), (0.05, 0.05), (0.055, 0.055), (0.06, 0.06), (0.055, 0.055), (0.05, 0.05), (0.04, 0.04)]
+    rad = [(0.05, 0.05), (0.065, 0.065), (0.075, 0.075), (0.08, 0.08), (0.075, 0.075), (0.065, 0.065), (0.05, 0.05)]
     H.chain("forearm.L", "bow", pts, rad, sides=6)
-    H.frustum("forearm.L", "string", (x, 1.5, 0.95), (x + 0.08, 1.38, -1.0), (0.012, 0.012), (0.012, 0.012), sides=4)
+    H.frustum("forearm.L", "string", (x, 1.5, 0.95), (x + 0.08, 1.38, -1.0), (0.035, 0.035), (0.035, 0.035), sides=4)      # fio azul vivo
 
 
 def make():

@@ -12,8 +12,9 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
     "hood": 0x403650, "hood_dk": 0x2E2840, "skin": 0xC9A0E0, "eye": 0xD8C890, "leather": 0x5A4558, "leather_dk": 0x453340,
-    "armor": 0x8C8F9A, "armor_dk": 0x6E717C, "cape": 0x1E1A2C, "boot": 0x4A3A48, "pants": 0x2E2842, "fang": 0xE8DCB0,
-    "glow": 0xB080E0, "bow": 0x9A9CA6, "string": 0xCFCFD6, "glove": 0x4E3A3A, "strap": 0x3C2C36,
+    "armor": 0x8C8F9A, "armor_dk": 0x6E717C, "cape": 0x3A3050, "boot": 0x4A3A48, "pants": 0x2E2842, "fang": 0xE8DCB0,
+    "glow": 0xB080E0, "bow": 0xE2D6AE, "string": 0xCFCFD6, "glove": 0x4E3A3A, "strap": 0x3C2C36,
+    "hood_lt": 0xC6C8D2, "hood_md": 0x9EA1AE,       # cor de topo: capuz alto cinza-claro
 }
 
 HIP, KNEE, ANKLE, LEG_X = 1.1, 0.64, 0.24, 0.25
@@ -39,9 +40,9 @@ def head():
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.07, 2.36, 0.2), (0.07, 0.035, 0.02))
         H.frustum("head", "skin", (s * 0.15, 2.33, 0.04), (s * 0.4, 2.52, 0.0), (0.04, 0.05), (0.005, 0.01), sides=4)  # orelha
-    H.frustum("head", "hood", (0, 2.1, -0.12), (0, 2.42, -0.12), (0.26, 0.26), (0.25, 0.26), sides=8)    # capuz
-    H.frustum("head", "hood", (0, 2.42, -0.12), (0, 2.62, -0.14), (0.25, 0.26), (0.15, 0.17), sides=8)
-    H.frustum("head", "hood", (0, 2.62, -0.14), (0, 2.76, -0.26), (0.15, 0.17), (0.02, 0.03), sides=8)    # ponta atrás
+    H.frustum("head", "hood_md", (0, 2.1, -0.12), (0, 2.42, -0.12), (0.28, 0.28), (0.28, 0.29), sides=8)    # capuz
+    H.frustum("head", "hood_lt", (0, 2.42, -0.12), (0, 2.7, -0.16), (0.28, 0.29), (0.19, 0.21), sides=8)
+    H.frustum("head", "hood_lt", (0, 2.7, -0.16), (0, 3.12, -0.4), (0.19, 0.21), (0.04, 0.05), sides=8)    # pico alto (1,4x), ponta atrás
     H.frustum("head", "fang", (0, 2.08, 0.1), (0, 2.0, 0.12), (0.03, 0.02), (0.01, 0.01), sides=4)        # colar de presas
 
 
@@ -99,9 +100,9 @@ def bow():
     grip = HAND_L
     upper = [grip, (0.55, 1.22, 0.05), (0.72, 1.45, -0.25), (0.8, 1.62, -0.52)]
     lower = [grip, (0.2, 1.2, 0.4), (-0.05, 1.32, 0.58), (-0.22, 1.5, 0.66)]
-    radii = [(0.06, 0.06), (0.06, 0.05), (0.045, 0.04), (0.012, 0.012)]
-    H.chain("forearm.L", "bow", upper, radii, sides=4)
-    H.chain("forearm.L", "bow", lower, radii, sides=4)
+    radii = [(0.13, 0.13), (0.12, 0.11), (0.09, 0.08), (0.03, 0.03)]       # arco 2x
+    H.chain("forearm.L", "bow", upper, radii, sides=6)
+    H.chain("forearm.L", "bow", lower, radii, sides=6)
     H.frustum("forearm.L", "string", upper[-1], lower[-1], (0.012, 0.012), (0.012, 0.012), sides=4)
 
 

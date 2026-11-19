@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pluma 3x branca/carmim cruzando o centro, arco lunar claro 2x, capuz preto -> ameixa-carvão | PASS (R8 falhou: arco some atrás do corpo no outro lado; limite de papel nenhum) |

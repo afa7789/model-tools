@@ -20,7 +20,7 @@
 | `e001` ~ `e003` ~ `e004` e o resto do Nightelf | 9 vultos iguais | uma cor de topo por unidade: `e001` capuz alto cinza-claro, `e003` rabo de cavalo azul, `e004` pluma branca e arco lunar claro; `n020` crescente de prata |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): Pluma grande branca de ponta carmim no topo do elmo (cruza o centro) + arco lunar branco-azulado 2x.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): Aço cinza / saiote castanho / capuz ameixa-carvão (era preto); topo: pluma branca; acento: ponta carmim; arco 0xCFE2F4.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): Papel nenhum: braços no descanso da família; arco deitado na mão esquerda (sem remodelar braços).
+- Locomoção visível (pernas, rodas, asas): Pernas.

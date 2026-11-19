@@ -14,9 +14,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "armor": 0x2E1A3E, "skin": 0x6E4E8F, "trim": 0xB9B8C4, "hair": 0x17201F, "eye": 0xFFFFFF,
-    "gold": 0xB58A3C, "helm": 0x2F7C7A, "blade": 0xC9C8D6, "cloth": 0x7C7B86, "paul": 0x4B3A52,
-    "cuff": 0x3A2450, "flame": 0x8F5FB8, "gem": 0x3C9BF0, "boot": 0x38223F,
+    # cor de topo: corpo espectral ciano-palido (com croma: nao e o branco/prata das irmas), elmo o mais claro
+    "armor": 0x3FA8B0, "skin": 0x62D2C8, "trim": 0xD6FFF4, "hair": 0x2C6F78, "eye": 0xFFFFFF,
+    "gold": 0xB58A3C, "helm": 0xD4FFF2, "blade": 0x9CF0E2, "cloth": 0x5FC4C4, "paul": 0x58BCC0,
+    "cuff": 0x358C9C, "flame": 0xB45CF2, "gem": 0xB45CF2, "boot": 0x49A8B4, "wisp": 0x2F7F92,
 }
 
 
@@ -24,17 +25,19 @@ def flames():
     """Chamas roxas atras dos ombros e dos bracos: tres linguas finas e curvas de cada lado."""
     for s, x, y0, h in ((1, 0.4, 1.6, 0.7), (-1, 0.4, 1.6, 0.7), (1, 0.55, 1.0, 0.4), (-1, 0.55, 1.0, 0.4)):
         pts = [(s * x, y0, -0.12), (s * (x + 0.05), y0 + h * 0.5, -0.14), (s * (x - 0.02), y0 + h, -0.12)]
-        H.chain("spine", "flame", pts, [(0.035, 0.025), (0.03, 0.022), (0.005, 0.005)], sides=4)
+        H.chain("spine", "flame", pts, [(0.11, 0.09), (0.09, 0.08), (0.01, 0.01)], sides=4)       # acento violeta, grosso
 
 
 def legs():
-    """Coxas largas no quadril, botas altas roxas ate o chao com borda prata no joelho e no topo da coxa."""
+    """Sem base: as coxas desfazem em pontas espectrais (tres linguas que afinam ate o chao, a do meio para tras)."""
     for s in (-1, 1):
-        H.frustum("base", "skin", (s * 0.12, 1.26, 0.0), (s * 0.13, 0.98, 0.02), (0.17, 0.17), (0.15, 0.15), sides=6)
-        H.frustum("base", "trim", (s * 0.13, 0.98, 0.02), (s * 0.13, 0.92, 0.02), (0.16, 0.16), (0.16, 0.16), sides=6)
-        H.frustum("base", "boot", (s * 0.13, 0.96, 0.02), (s * 0.13, 0.6, 0.03), (0.15, 0.15), (0.12, 0.13), sides=6)
-        H.frustum("base", "boot", (s * 0.13, 0.62, 0.03), (s * 0.13, 0.12, 0.04), (0.12, 0.13), (0.15, 0.16), sides=6)
-        H.frustum("base", "boot", (s * 0.13, 0.14, 0.04), (s * 0.13, 0.0, 0.12), (0.15, 0.16), (0.15, 0.2), sides=6)
+        H.frustum("base", "skin", (s * 0.12, 1.26, 0.0), (s * 0.13, 0.98, 0.02), (0.17, 0.17), (0.16, 0.16), sides=6)
+        H.chain("base", "boot", [(s * 0.13, 1.0, 0.02), (s * 0.16, 0.62, 0.0), (s * 0.12, 0.3, -0.08)],
+                [(0.16, 0.16), (0.11, 0.12), (0.05, 0.06)], sides=6)
+        H.frustum("base", "wisp", (s * 0.12, 0.32, -0.08), (s * 0.06, 0.0, -0.2), (0.05, 0.06), (0.008, 0.008), sides=6)
+    # rastro espectral para tras: diz para onde ela vai e equilibra as laminas sobre o disco
+    H.chain("base", "wisp", [(0, 1.05, -0.1), (0, 0.7, -0.5), (0, 0.5, -0.95), (0, 0.42, -1.35)],
+            [(0.2, 0.14), (0.17, 0.12), (0.11, 0.09), (0.01, 0.01)], sides=6)
 
 
 def hips():
@@ -56,7 +59,7 @@ def hair():
     """Cabelo verde comprido, desce pelas costas ate a coxa."""
     H.frustum("spine", "hair", (0, 2.05, -0.12), (0, 1.5, -0.17), (0.2, 0.06), (0.24, 0.07), sides=6)
     H.frustum("spine", "hair", (0, 1.55, -0.17), (0, 1.05, -0.16), (0.24, 0.07), (0.22, 0.06), sides=6)
-    H.frustum("spine", "hair", (0, 1.1, -0.16), (0, 0.78, -0.15), (0.18, 0.05), (0.04, 0.02), sides=6)
+    H.frustum("spine", "hair", (0, 1.1, -0.16), (0, 0.9, -0.62), (0.18, 0.07), (0.04, 0.03), sides=6)
 
 
 def head():
@@ -89,14 +92,17 @@ def arms():
         H.frustum(fore, "skin", (s * 0.4, 1.16, 0.07), (s * 0.41, 1.04, 0.1), (0.105, 0.1), (0.085, 0.085), sides=6)
 
 
+LIFT = 0.42     # as laminas sobem a altura do peito sem remodelar os bracos (sem papel): a curva sobe a partir da mao
+
+
 def crescent(bone, s, x, scale=1.0):
     """Lamina em crescente no plano y-z: sai da mao, desce e sobe de novo; s = +1 pra frente, -1 pra tras."""
-    cz, cy, az, by = 0.5 * scale, 1.28, 0.4 * scale, 0.46 * scale
+    cz, cy, az, by = 0.5 * scale, 1.28 + LIFT, 0.4 * scale, 0.46 * scale
     angles = [math.pi + i * math.pi / 7 for i in range(8)]
     pts = [(x, cy + by * math.sin(t), s * (cz + az * math.cos(t))) for t in angles]
-    pts[0], pts[-1] = (x, 1.2, s * 0.1), (x, 1.36, s * 0.95 * scale)
-    widths = [0.012, 0.05, 0.08, 0.1, 0.1, 0.08, 0.05, 0.012]
-    H.chain(bone, "blade", pts, [(0.035, w) for w in widths], sides=4)
+    pts[0], pts[-1] = (x, 1.2, s * 0.1), (x, 1.36 + LIFT, s * 0.95 * scale)
+    widths = [0.03, 0.09, 0.13, 0.15, 0.15, 0.13, 0.08, 0.02]
+    H.chain(bone, "blade", pts, [(0.09, w) for w in widths], sides=4)
     H.frustum(bone, "armor", (x, 1.28, s * 0.14), (x, 1.12, s * 0.12), (0.04, 0.04), (0.04, 0.04), sides=6)
 
 
@@ -108,8 +114,8 @@ def make():
     hair()
     head()
     arms()
-    crescent("forearm.L", 1, 0.41)
-    crescent("forearm.R", -1, -0.41)
+    crescent("forearm.L", 1, 0.41, 1.3)
+    crescent("forearm.R", 1, -0.41, 1.3)       # as duas curvam para a frente: a frente da unidade nao engana
 
 
 def joints():
@@ -120,4 +126,4 @@ def joints():
     return out
 
 
-H.build("e00B", "wraith", PALETTE, make, joints())
+H.build("e00B", "wraith", PALETTE, make, joints(), hand="L:0,1,0;R:0,1,0")      # as duas laminas apontam para a frente

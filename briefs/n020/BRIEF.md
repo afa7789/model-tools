@@ -20,7 +20,7 @@
 | `e001` ~ `e003` ~ `e004` e o resto do Nightelf | 9 vultos iguais | uma cor de topo por unidade: `e001` capuz alto cinza-claro, `e003` rabo de cavalo azul, `e004` pluma branca e arco lunar claro; `n020` crescente de prata |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): cor de topo: crescente de prata em pé no alto do capuz (plano do perfil, 0,24 m de espessura); à frente: duas adagas largas de prata cruzadas, passando do corpo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): capuz e túnica ameixa-escuro 0x3E3558 (primário) / capa teal 0x2E7A70 1,2x em trapézio (secundário) / couraça e ganchos prata; topo: crescente 0xDDE2EC; lâminas 0xD2D7E2; botas ameixa; sem preto chapado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): stealth: cotovelos dobrados, punhos à frente do peito, as duas adagas (0,26 m de largura) cruzadas à frente apontando para a frente; sem agachar (a inclinação de 12 graus vem do clipe)
+- Locomoção visível (pernas, rodas, asas): pernas e botas à vista, capa macia acompanha as coxas

@@ -11,14 +11,15 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "cloak": 0x403B60, "cloak_dk": 0x2D2A47, "trim": 0xA2A4AE, "legs": 0x211D30, "boot": 0x4F446C, "boot_dk": 0x3B3253,
-    "skin": 0x4C4568, "face": 0x14121C, "ear": 0x7A56A4, "eye": 0xD060FF, "staff": 0x2E2842, "silver": 0xB4B7BF,
-    "lantern": 0x17151F, "glow": 0xE6C8FF, "bag": 0x8E9098, "clasp": 0x9A58D0, "belt": 0x2F2A42,
+    "cloak": 0x453C6E, "cloak_dk": 0x332C52, "trim": 0xA2A4AE, "legs": 0x2C2740, "boot": 0x4F446C, "boot_dk": 0x3B3253,
+    "skin": 0x4C4568, "face": 0x2A2438, "ear": 0x7A56A4, "eye": 0xD060FF, "staff": 0x2E2842, "silver": 0xB4B7BF,
+    "lantern": 0x2E2A3C, "glow": 0xE6C8FF, "bag": 0x8E9098, "clasp": 0x9A58D0, "belt": 0x2F2A42,
+    "hood": 0xB060C8, "hood_lt": 0xD08CE4, "moon": 0xDDE2EC,      # cor de topo: capuz orquídea (um tom acima do poncho), lua de prata-clara
 }
 HIP, KNEE, ANKLE, WAIST, NECK, TOP = 1.25, 0.68, 0.2, 1.55, 2.2, 2.72
 LEG_X, SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.2, 0.36, 2.15, 0.42, 1.6, 1.3
 HAND = (0.6, 1.76, 0.47)      # punho esquerdo medido na prancha
-STAFF_A, STAFF_B = (0.4, 0.0, 0.27), (0.69, 2.55, 0.56)    # cajado inclinado: pe e topo
+STAFF_A, STAFF_B = (0.6, 0.0, 0.3), (0.6, 2.72, 0.56)    # cajado quase a prumo, passa pelo punho: pe e topo
 
 
 def head():
@@ -27,9 +28,9 @@ def head():
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.09, 2.42, 0.31), (0.07, 0.035, 0.03))
         H.frustum("head", "ear", (s * 0.2, 2.46, 0), (s * 0.4, 2.62, 0), (0.07, 0.04), (0.01, 0.01), sides=4)
-    H.frustum("head", "cloak", (0, 2.2, -0.08), (0, 2.5, -0.08), (0.29, 0.28), (0.27, 0.27), sides=8)         # capuz
-    H.frustum("head", "cloak", (0, 2.5, -0.08), (0, 2.76, -0.14), (0.27, 0.27), (0.06, 0.07), sides=8)
-    H.frustum("head", "cloak_dk", (0, 2.3, -0.2), (0, 2.6, -0.36), (0.2, 0.16), (0.1, 0.1), sides=6)    # ponta caida
+    H.frustum("head", "hood", (0, 2.2, -0.08), (0, 2.5, -0.08), (0.31, 0.3), (0.3, 0.3), sides=8)         # capuz orquidea
+    H.frustum("head", "hood_lt", (0, 2.5, -0.08), (0, 2.76, -0.14), (0.3, 0.3), (0.08, 0.09), sides=8)
+    H.frustum("head", "hood", (0, 2.3, -0.2), (0, 2.6, -0.4), (0.22, 0.18), (0.11, 0.11), sides=6)    # ponta caida
     H.frustum("head", "trim", (0, 2.36, 0.24), (0, 2.66, 0.2), (0.26, 0.05), (0.15, 0.05), sides=4)
 
 
@@ -70,14 +71,13 @@ def arm_staff():
     H.frustum("arm.L", "cloak_dk", (SH_X, SH_Y + 0.02, 0), (EL_X, EL_Y, 0.04), (0.11, 0.11), (0.09, 0.09), sides=6)
     H.frustum("forearm.L", "skin", (EL_X, EL_Y + 0.02, 0.04), (hx, hy - 0.06, hz - 0.06), (0.09, 0.09), (0.1, 0.1), sides=6)
     H.frustum("forearm.L", "skin", (hx, hy + 0.1, hz), (hx, hy - 0.1, hz), (0.11, 0.11), (0.1, 0.1), sides=6)    # punho
-    # cajado inclinado como na prancha, da ponta no chao ate a lua crescente aberta para fora
+    # cajado grosso (0,17 m) e lua crescente 2x de prata-clara no plano do perfil (a partida ve a unidade de lado),
+    # grossa em x para ler tambem de frente; pontas para cima e a frente
     bx, by, bz = STAFF_B
-    H.frustum("forearm.L", "staff", STAFF_A, STAFF_B, (0.05, 0.05), (0.045, 0.045), sides=6)
-    cx, cy, r = bx + 0.19, by + 0.05, 0.2
-    angles = [40, 90, 135, 180, 225, 270, 320]
-    pts = [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)), bz) for a in angles]
-    H.frustum("forearm.L", "staff", (bx, by, bz), (pts[3][0], pts[3][1], bz), (0.045, 0.045), (0.04, 0.04), sides=6)
-    H.chain("forearm.L", "silver", pts, [(0.02, 0.03), (0.04, 0.045), (0.05, 0.05), (0.055, 0.05), (0.05, 0.05), (0.04, 0.045), (0.02, 0.03)], sides=6)
+    H.frustum("forearm.L", "staff", STAFF_A, STAFF_B, (0.085, 0.085), (0.075, 0.075), sides=6)
+    cy, cz, r = by + 0.3, bz - 0.02, 0.4
+    pts = [(bx, cy + r * math.sin(math.radians(a)), cz + r * math.cos(math.radians(a))) for a in (105, 150, 195, 240, 285, 330, 375)]
+    H.chain("forearm.L", "moon", pts, [(0.05, 0.05), (0.09, 0.1), (0.11, 0.13), (0.12, 0.15), (0.11, 0.13), (0.09, 0.1), (0.05, 0.05)], sides=6)
 
 
 def make():

@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | túnica ameixa, pelerine creme 1,3x, cajado inclinado à frente (ELBOW/WRIST + joints), crescente lilás 2x | PASS (8/8) |

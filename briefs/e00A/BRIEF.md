@@ -17,7 +17,7 @@
   Veredito: mudar: só os crescentes mais claros; gema da testa cortada
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): Base de fumaça e chama do elmo em verde espectral vivo + dois crescentes claros.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): Armadura ameixa-carvão (era preto) / fumaça, cabelo e chama menta 0x3FD98A-0x7CFFB4 / lâminas 0xE2EBEE. Gema da testa não ampliada (cortada).
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): Papel nenhum (wraith): um crescente à frente, outro atrás, na altura do quadril.
+- Locomoção visível (pernas, rodas, asas): Paira na fumaça verde.

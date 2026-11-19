@@ -11,9 +11,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "armor": 0x666A70, "armor_lt": 0x8B8F96, "armor_dk": 0x4E5058, "skin": 0x8A74C4, "cloak": 0x8E9094, "hood": 0x15131C,
-    "brown": 0x8E4A30, "belt": 0x4F2F22, "hair": 0x2F4FA8, "bow": 0x3A3D44, "string": 0xE6E2EE, "bronze": 0xC08A40,
+    "armor": 0x666A70, "armor_lt": 0x8B8F96, "armor_dk": 0x4E5058, "skin": 0x8A74C4, "cloak": 0x8E9094, "hood": 0x3B3550,
+    "brown": 0x8E4A30, "belt": 0x4F2F22, "hair": 0x2F4FA8, "bow": 0xCFE2F4, "string": 0xE6E2EE, "bronze": 0xC08A40,
     "quiver": 0x6B4230, "arrow": 0xF2F2F6, "eye": 0xFF3030, "boot": 0x555961, "mask": 0x34363C, "glove": 0x4A4A66,
+    "plume": 0xF4F2EC, "plume_tip": 0xD8344A, "bow_dk": 0x8FA6C4,      # topo da lendária: pluma branca de ponta vermelha, arco lunar claro
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.05, 0.62, 0.17, 0.24, 0.27
@@ -26,8 +27,10 @@ def head():
     H.frustum("head", "hood", (0, 2.16, -0.07), (0, 2.6, -0.07), (0.2, 0.2), (0.21, 0.21), sides=8)         # capuz
     H.frustum("head", "hood", (0, 2.6, -0.07), (0, 2.72, -0.08), (0.21, 0.21), (0.1, 0.11), sides=8)
     H.frustum("head", "mask", (0, 2.2, 0.05), (0, 2.38, 0.05), (0.15, 0.16), (0.15, 0.16), sides=6)
-    H.chain("head", "arrow", [(-0.05, 2.62, -0.1), (-0.12, 2.85, -0.12), (-0.3, 2.95, -0.1), (-0.5, 2.92, -0.08)],
-            [(0.05, 0.03), (0.07, 0.03), (0.06, 0.03), (0.01, 0.01)], sides=4)
+    # pluma grande (3x): nasce no lado do elmo, sobe e cruza o centro para trás; os dois times a veem
+    H.chain("head", "plume", [(-0.16, 2.6, -0.04), (-0.14, 2.95, -0.1), (-0.06, 3.22, -0.26), (0.0, 3.34, -0.5)],
+            [(0.1, 0.1), (0.15, 0.17), (0.15, 0.19), (0.12, 0.15)], sides=6)
+    H.frustum("head", "plume_tip", (0.0, 3.34, -0.5), (0.03, 3.3, -0.78), (0.12, 0.15), (0.03, 0.04), sides=6)
     H.frustum("head", "bronze", (0, 2.58, 0.12), (0, 2.62, 0.12), (0.16, 0.05), (0.14, 0.05), sides=4)
     H.frustum("head", "hair", (0, 2.5, 0.17), (0, 2.58, 0.15), (0.1, 0.03), (0.08, 0.03), sides=4)           # franja
     for s in (-1, 1):
@@ -88,9 +91,9 @@ def arms():
 def bow():
     x = EL_X
     pts = [(x, 1.5, 0.95), (x, 1.34, 0.6), (x, 1.2, 0.25), (x, 1.12, 0.04), (x, 1.15, -0.25), (x + 0.04, 1.26, -0.62), (x + 0.08, 1.38, -1.0)]
-    rad = [(0.04, 0.04), (0.05, 0.05), (0.055, 0.055), (0.06, 0.06), (0.055, 0.055), (0.05, 0.05), (0.04, 0.04)]
+    rad = [(0.05, 0.06), (0.09, 0.12), (0.11, 0.15), (0.11, 0.16), (0.11, 0.15), (0.09, 0.12), (0.05, 0.06)]     # crescente lunar 2x
     H.chain("forearm.L", "bow", pts, rad, sides=6)
-    H.frustum("forearm.L", "bronze", (x, 1.12, 0.12), (x, 1.12, -0.05), (0.07, 0.07), (0.07, 0.07), sides=6)      # empunhadura
+    H.frustum("forearm.L", "bronze", (x, 1.12, 0.14), (x, 1.12, -0.08), (0.13, 0.18), (0.13, 0.18), sides=6)      # empunhadura
     H.frustum("forearm.L", "string", (x, 1.5, 0.95), (x + 0.08, 1.38, -1.0), (0.012, 0.012), (0.012, 0.012), sides=4)
 
 
