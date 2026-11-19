@@ -122,6 +122,32 @@ def soft(obj, weigh):
     return obj
 
 
+ROUND = 50.0        # degrees: a rounded piece's edges sharper than this stay crisp (the caps of a frustum)
+
+
+def rounded(obj):
+    """Shade one piece smooth round its section (a liquid body, a bubble): its long edges are blended, its caps and
+    any edge over ROUND degrees stay crisp. Everything else in a unit keeps flat facets."""
+    obj["rounded"] = 1
+    return obj
+
+
+def _shade(obj):
+    """Flat facets, or (rounded) smooth faces with the sharp edges marked so the exporter splits them."""
+    if not obj.get("rounded"):
+        for poly in obj.data.polygons:
+            poly.use_smooth = False
+        return
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    for face in bm.faces:
+        face.smooth = True
+    for edge in bm.edges:
+        edge.smooth = len(edge.link_faces) == 2 and edge.calc_face_angle() <= math.radians(ROUND)
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
 def _palette(palette, out):
     names = list(palette)
     if len(names) > CELLS * CELLS:
@@ -175,8 +201,7 @@ def _join(palette, out, decimate=None):
     for obj, bone in PIECES:
         if decimate and len(obj.data.polygons) > 12:        # a box or a 4-sided wedge has nothing to give
             _decimated(obj, decimate)
-        for poly in obj.data.polygons:
-            poly.use_smooth = False
+        _shade(obj)
         for loop in obj.data.uv_layers.new(name="UVMap").data:
             loop.uv = cells[obj["tone"]]
         obj.data.materials.append(mat)
