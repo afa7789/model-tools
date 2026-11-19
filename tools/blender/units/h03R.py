@@ -20,7 +20,9 @@ PALETTE = {     # camera de partida: corpo cinza-violeta de tempestade (o indigo
 
 W = 0.88
 SH_X = 0.85 * W
-BOLT_TAIL = [(0.0, 1.15, -0.1), (-0.5, 0.72, -0.45), (0.45, 1.0, -0.75), (-0.4, 0.48, -1.1), (0.3, 0.7, -1.35), (0.0, 0.2, -1.7)]
+# raio de desenho: trecho longo para trás e para baixo, volta curta para cima, de novo (o Z clássico); dentes em x e em y,
+# começa alto atrás da cintura e sai inteiro do vulto do corpo, igual dos dois lados
+BOLT_TAIL = [(0.0, 1.4, -0.25), (-0.4, 0.84, -0.74), (0.32, 1.22, -0.86), (-0.3, 0.58, -1.28), (0.24, 0.9, -1.38), (0.0, 0.2, -1.72)]
 
 
 def puff(bone, tone, x, y, z, r):
@@ -52,10 +54,10 @@ def head():
 
 def tail():
     """Um unico raio em zigue-zague, 3x mais grosso, como cauda varrida para tras; miolo claro por cima."""
-    radii = [(0.22, 0.2), (0.22, 0.2), (0.22, 0.2), (0.2, 0.18), (0.16, 0.14), (0.02, 0.02)]
+    radii = [(0.2, 0.13), (0.19, 0.12), (0.18, 0.12), (0.17, 0.11), (0.15, 0.1), (0.03, 0.03)]      # fita chata, não cristal
     H.chain("base", "bolt", BOLT_TAIL, radii, sides=4)     # dentes em Z em x (visto de cima) e em y (de perfil)
-    core = [(x, y + 0.2, z) for x, y, z in BOLT_TAIL[1:5]]
-    H.chain("base", "glow", core, [(0.08, 0.04)] * 3 + [(0.02, 0.02)], sides=4)
+    core = [(x, y + 0.12, z) for x, y, z in BOLT_TAIL]
+    H.chain("base", "glow", core, [(0.09, 0.05)] * 5 + [(0.02, 0.02)], sides=4)
 
 
 def arms():

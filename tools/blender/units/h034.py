@@ -20,7 +20,7 @@ PALETTE = {     # arenito ocre (ícones de Earthquake/Aftershock); laje creme = 
 HIP, KNEE, ANKLE, LEG_X = 1.0, 0.56, 0.17, 0.33
 WAIST, NECK = 1.2, 2.0
 # pose do papel: cotovelo à frente, pulso e punho à frente dos joelhos (o clipe inclina o tronco 16 graus)
-SHOULDER, ELBOW, WRIST, FIST = (0.84, 1.98, 0.0), (1.0, 1.46, 0.28), (0.96, 0.98, 0.7), (0.96, 0.64, 0.88)
+SHOULDER, ELBOW, WRIST, FIST = (0.84, 1.98, 0.0), (1.0, 1.46, 0.3), (0.96, 0.98, 0.78), (0.96, 0.64, 1.0)
 ZC = -0.08      # o tronco é jogado para trás: a cabeça sai à frente do peito
 SLAB_Y = 2.36
 
@@ -30,19 +30,21 @@ def mirror(p, s):
 
 
 def head():
-    H.frustum("head", "sand_lt", (0, 1.62, 0.46), (0, 1.9, 0.54), (0.22, 0.22), (0.26, 0.25), sides=6)
-    H.frustum("head", "sand_lt", (0, 1.9, 0.54), (0, 2.2, 0.44), (0.26, 0.25), (0.17, 0.18), sides=6)
-    H.box("head", "gem", (0, 1.97, 0.78), (0.34, 0.1, 0.06))                                         # fenda dos olhos
-    H.frustum("head", "sand", (0, 1.7, 0.1), (0, 2.1, 0.2), (0.3, 0.2), (0.3, 0.24), sides=6)     # pescoço
-    H.box("head", "slit", (0, 1.76, 0.74), (0.26, 0.1, 0.06))                                      # queixo
+    # cabeça de pedregulho maior e mais alta, à frente da laje: queixo ocre, testa em cunha, tampo claro
+    H.frustum("head", "sand", (0, 1.62, 0.5), (0, 1.96, 0.6), (0.25, 0.24), (0.32, 0.3), sides=6)
+    H.frustum("head", "sand", (0, 1.96, 0.6), (0, 2.32, 0.5), (0.32, 0.3), (0.24, 0.24), sides=6)
+    H.frustum("head", "sand_lt", (0, 2.32, 0.5), (0, 2.5, 0.44), (0.24, 0.24), (0.12, 0.14), sides=6)
+    H.box("head", "gem", (0, 2.06, 0.9), (0.4, 0.12, 0.06))                                          # fenda dos olhos
+    H.frustum("head", "sand_dk", (0, 1.7, 0.1), (0, 2.1, 0.24), (0.3, 0.2), (0.3, 0.24), sides=6)  # pescoço
+    H.box("head", "slit", (0, 1.8, 0.84), (0.28, 0.1, 0.06))                                       # queixo
 
 
 def slab():
     """Laje clara deitada sobre os ombros e as costas como um tampo (retângulo em planta, mais larga que os ombros);
     a cabeça sai à frente dela; cristal laranja no meio, visto de cima."""
-    z = ZC - 0.32
-    H.frustum("spine", "slab_dk", (0, SLAB_Y - 0.18, z), (0, SLAB_Y - 0.04, z), (1.0, 0.38), (1.22, 0.5), sides=8)
-    H.frustum("spine", "slab", (0, SLAB_Y - 0.04, z), (0, SLAB_Y + 0.1, z), (1.22, 0.5), (1.08, 0.4), sides=8)
+    z = ZC - 0.42       # mais para trás e mais rasa: a cabeça inteira fica à frente dela
+    H.frustum("spine", "slab_dk", (0, SLAB_Y - 0.18, z), (0, SLAB_Y - 0.04, z), (1.0, 0.32), (1.22, 0.42), sides=8)
+    H.frustum("spine", "slab", (0, SLAB_Y - 0.04, z), (0, SLAB_Y + 0.1, z), (1.22, 0.42), (1.08, 0.34), sides=8)
     H.frustum("spine", "gem", (0, SLAB_Y + 0.08, z), (0, SLAB_Y + 0.26, z), (0.26, 0.26), (0.1, 0.1), sides=6)
 
 
@@ -60,10 +62,14 @@ def arm(s, side):
     a, b = f"arm.{side}", f"forearm.{side}"
     H.frustum(a, "sand_lt", (s * 0.74, 1.66, 0), (s * 0.84, 2.12, 0), (0.3, 0.32), (0.34, 0.34), sides=6)     # pedregulho do ombro
     H.frustum(a, "sand_lt", (s * 0.84, 2.12, 0), (s * 0.7, 2.3, 0), (0.34, 0.34), (0.2, 0.22), sides=6)
-    H.frustum(a, "sand_dk", sh, el, (0.25, 0.27), (0.25, 0.27), sides=6)
-    H.frustum(b, "sand_dk", el, wr, (0.27, 0.29), (0.31, 0.33), sides=6)
-    H.frustum(b, "deep", (wr[0], wr[1] + 0.06, wr[2] - 0.03), fi, (0.32, 0.34), (0.34, 0.36), sides=6)        # punho escuro
-    H.frustum(b, "deep", fi, (fi[0], fi[1] - 0.14, fi[2] + 0.05), (0.34, 0.36), (0.22, 0.24), sides=6)
+    H.frustum(a, "sand_dk", sh, el, (0.27, 0.29), (0.22, 0.24), sides=6)
+    H.frustum(a, "sand", (el[0], el[1] + 0.1, el[2] - 0.08), (el[0], el[1] - 0.08, el[2] - 0.02), (0.25, 0.26), (0.23, 0.24), sides=6)   # cotovelo
+    H.frustum(b, "sand_dk", el, wr, (0.23, 0.25), (0.3, 0.32), sides=6)
+    # punho grande e escuro, com a placa dos nós em pedra clara por cima e à frente (lê de perfil e de cima) e polegar
+    H.frustum(b, "deep", (wr[0], wr[1] + 0.06, wr[2] - 0.03), fi, (0.33, 0.35), (0.38, 0.42), sides=6)
+    H.frustum(b, "deep", fi, (fi[0], fi[1] - 0.16, fi[2] + 0.06), (0.38, 0.42), (0.26, 0.3), sides=6)
+    H.frustum(b, "slab_dk", (fi[0], fi[1] + 0.22, fi[2] + 0.3), (fi[0], fi[1] - 0.1, fi[2] + 0.44), (0.34, 0.12), (0.3, 0.12), sides=4)
+    H.frustum(b, "deep", (fi[0] - s * 0.38, fi[1] + 0.16, fi[2] + 0.12), (fi[0] - s * 0.4, fi[1] - 0.12, fi[2] + 0.2), (0.1, 0.12), (0.08, 0.1), sides=4)
 
 
 def legs():

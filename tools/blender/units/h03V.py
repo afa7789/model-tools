@@ -14,8 +14,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # rocha cinza-quente, obelisco e ombros um tom acima (topo claro), botas castanhas; halo aço-claro
-    "stone": 0x5E5654, "stone_dk": 0x453F3D, "stone_lt": 0x8A8078, "obelisk": 0xA59A8E, "boot": 0x6B4332, "boot_dk": 0x4E3024,
-    "lava": 0xFF9A2E, "flame": 0xFF7A1A, "flame_hi": 0xFFD23C, "ring": 0x9FB6C4, "wood": 0x7A5A40, "glass": 0xF2B84A,
+    "stone": 0x544C4A, "stone_dk": 0x403A38, "stone_lt": 0x8A8078, "obelisk": 0xA59A8E, "boot": 0x6B4332, "boot_dk": 0x4E3024,
+    "lava": 0xFF9A2E, "flame": 0xFF7A1A, "flame_hi": 0xFFD23C, "ring": 0xC2D4DE, "belt": 0x8A5A34, "wood": 0x7A5A40, "glass": 0xF2B84A,
     "gem_fire": 0xFF6A14, "gem_water": 0x2CE4FF, "gem_earth": 0xE0A020, "gem_air": 0xFFFFFF,
 }
 
@@ -23,9 +23,10 @@ HIP, KNEE, ANKLE, LEG_X = 1.05, 0.62, 0.30, 0.22
 WAIST, NECK, TOP = 1.32, 1.90, 2.75
 SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.56, 1.74, 0.66, 1.34, 1.08
 RING_Y, RING_R = 2.26, 0.7
-# pose do papel: cajado inclinado à frente na mão direita (pé atrás do corpo, cabeça acesa à frente e acima do halo)
-BUTT, HEAD = (-0.62, 0.25, -0.3), (-0.34, 2.56, 1.16)
-EL_R, WR_R = (-0.72, 1.42, 0.08), (-0.5, 1.38, 0.4)
+# pose do papel: conjurador ereto, cajado PLANTADO no chão ao lado do pé direito (pouca inclinação: a cabeça acesa fica
+# à frente e acima do halo), mão direita fechada no cabo
+BUTT, HEAD = (-0.78, 0.03, 0.2), (-0.66, 2.74, 0.74)
+EL_R, WR_R = (-0.76, 1.36, 0.02), (-0.715, 1.5, 0.42)
 
 
 def lerp(a, b, t):
@@ -59,7 +60,12 @@ def torso():
 
 
 def hips():
-    H.frustum("pelvis", "stone_dk", (0, 0.92, 0), (0, WAIST + 0.02, 0), (0.42, 0.28), (0.36, 0.26), sides=8)
+    H.frustum("pelvis", "stone_dk", (0, 0.92, 0), (0, WAIST + 0.02, 0), (0.4, 0.28), (0.33, 0.25), sides=8)
+    H.frustum("pelvis", "belt", (0, 1.2, 0), (0, 1.34, 0), (0.37, 0.29), (0.36, 0.28), sides=8)             # cinto
+    H.frustum("pelvis", "glass", (0, 1.19, 0.27), (0, 1.35, 0.28), (0.1, 0.04), (0.1, 0.04), sides=4)        # fivela
+    H.frustum("pelvis", "boot", (0.3, 0.98, 0.2), (0.3, 1.22, 0.22), (0.11, 0.08), (0.12, 0.09), sides=4)    # bolsa
+    for s in (-1, 1):                                                                                      # saia de couro
+        H.frustum("pelvis", "boot", (s * 0.3, 0.74, -0.08), (s * 0.3, 1.22, -0.04), (0.2, 0.26), (0.14, 0.22), sides=4)
 
 
 def legs():
@@ -78,11 +84,17 @@ def arms():
     H.frustum("arm.L", "stone", (SH_X, SH_Y + 0.08, 0), (EL_X, EL_Y - 0.02, 0.04), (0.2, 0.21), (0.16, 0.17), sides=6)
     H.frustum("forearm.L", "stone", (EL_X, EL_Y + 0.02, 0.04), (EL_X, WR_Y + 0.1, 0.14), (0.17, 0.18), (0.2, 0.21), sides=6)
     H.frustum("forearm.L", "lava", (EL_X, WR_Y + 0.14, 0.14), (EL_X, WR_Y + 0.04, 0.15), (0.23, 0.23), (0.23, 0.23), sides=6)
-    H.frustum("forearm.L", "stone_dk", (EL_X, WR_Y + 0.06, 0.15), (EL_X, WR_Y - 0.18, 0.17), (0.21, 0.21), (0.18, 0.18), sides=6)
+    H.frustum("forearm.L", "stone_dk", (EL_X, WR_Y + 0.06, 0.15), (EL_X, WR_Y - 0.2, 0.19), (0.19, 0.21), (0.15, 0.18), sides=6)
+    H.frustum("forearm.L", "stone_dk", (EL_X - 0.16, WR_Y - 0.02, 0.26), (EL_X - 0.18, WR_Y - 0.2, 0.3), (0.07, 0.08), (0.06, 0.07), sides=4)  # polegar
     # direito: cotovelo para fora, punho no cajado
     H.frustum("arm.R", "stone", (-SH_X, SH_Y + 0.08, 0), EL_R, (0.2, 0.21), (0.17, 0.18), sides=6)
-    H.frustum("forearm.R", "stone", EL_R, lerp(EL_R, WR_R, 0.8), (0.18, 0.18), (0.18, 0.18), sides=6)
-    H.frustum("forearm.R", "stone_dk", lerp(EL_R, WR_R, 0.7), lerp(EL_R, WR_R, 1.3), (0.2, 0.2), (0.19, 0.19), sides=6)
+    H.frustum("forearm.R", "stone", EL_R, lerp(EL_R, WR_R, 0.78), (0.18, 0.18), (0.16, 0.17), sides=6)
+    H.frustum("forearm.R", "lava", lerp(EL_R, WR_R, 0.7), lerp(EL_R, WR_R, 0.84), (0.2, 0.2), (0.2, 0.2), sides=6)
+    # mão fechada no cabo: a luva envolve o cajado, polegar por dentro
+    H.frustum("forearm.R", "stone_dk", (WR_R[0] + 0.02, WR_R[1] - 0.14, WR_R[2] - 0.04), (WR_R[0] + 0.02, WR_R[1] + 0.16, WR_R[2] + 0.02),
+              (0.2, 0.2), (0.19, 0.19), sides=6)
+    H.frustum("forearm.R", "stone_dk", (WR_R[0] + 0.2, WR_R[1] + 0.02, WR_R[2] + 0.06), (WR_R[0] + 0.14, WR_R[1] + 0.22, WR_R[2] + 0.12),
+              (0.07, 0.08), (0.06, 0.07), sides=4)
 
 
 def staff():

@@ -39,10 +39,11 @@ def head():
     H.frustum("head", "sand", (0, 1.95, 0.0), (0, 2.3, 0.05), (0.4, 0.34), (0.34, 0.3), sides=6)       # pescoço grosso
     H.box("head", "lava", (0, 2.24, 0.5), (0.36, 0.09, 0.06))                                            # fenda dos olhos
     # crista: três lajes verticais em leque, correndo da testa à nuca; brasa na raiz
-    H.frustum("head", "lava", (0, 2.3, 0.0), (0, 2.54, 0.0), (0.3, 0.4), (0.44, 0.34), sides=4)
-    H.frustum("head", "crest", (0, 2.24, 0.0), (0, 2.68, 0.0), (0.12, 0.58), (0.1, 0.42), sides=4)
+    H.frustum("head", "lava", (0, 2.3, 0.0), (0, 2.5, 0.0), (0.3, 0.4), (0.38, 0.34), sides=4)
+    # a laje do meio é a mais alta e as de fora caem para os ombros: de frente a cabeça fecha em bico, não em tampo
+    H.frustum("head", "crest", (0, 2.24, 0.0), (0, 2.84, -0.04), (0.13, 0.58), (0.09, 0.36), sides=4)
     for s in (-1, 1):
-        H.frustum("head", "crest_dk", (s * 0.26, 2.24, 0.0), (s * 0.54, 2.58, 0.0), (0.12, 0.5), (0.09, 0.34), sides=4)
+        H.frustum("head", "crest_dk", (s * 0.24, 2.22, 0.0), (s * 0.5, 2.52, -0.02), (0.12, 0.5), (0.08, 0.3), sides=4)
 
 
 def torso():
@@ -64,13 +65,17 @@ def torso():
 def arm(s, side):
     sh, el, wr, fi = (mirror(p, s) for p in (SHOULDER, ELBOW, WRIST, FIST))
     a, b = f"arm.{side}", f"forearm.{side}"
-    H.frustum(a, "sand", (s * 0.9, 1.6, ZC), (s * 0.92, 2.2, ZC), (0.32, 0.34), (0.42, 0.4), sides=8)        # ombro enorme
-    H.frustum(a, "sand_lt", (s * 0.92, 2.2, ZC), (s * 0.78, 2.4, ZC), (0.42, 0.4), (0.3, 0.28), sides=8)
-    H.frustum(a, "sand_dk", sh, el, (0.3, 0.32), (0.28, 0.3), sides=8)
-    H.frustum(b, "sand_dk", el, wr, (0.28, 0.3), (0.31, 0.32), sides=8)
+    # ombro enorme em pedregulho: mais largo no meio, cai para fora e fecha em cunha no alto (sem canto reto de frente)
+    H.frustum(a, "sand", (s * 0.86, 1.6, ZC), (s * 0.98, 2.02, ZC), (0.3, 0.32), (0.43, 0.41), sides=8)
+    H.frustum(a, "sand", (s * 0.98, 2.02, ZC), (s * 0.9, 2.26, ZC), (0.43, 0.41), (0.34, 0.34), sides=8)
+    H.frustum(a, "sand_lt", (s * 0.9, 2.26, ZC), (s * 0.7, 2.5, ZC), (0.34, 0.34), (0.14, 0.18), sides=8)
+    H.frustum(a, "sand_dk", sh, el, (0.3, 0.32), (0.24, 0.26), sides=8)
+    H.frustum(a, "sand", (el[0], el[1] + 0.1, el[2] - 0.08), (el[0], el[1] - 0.08, el[2] - 0.02), (0.27, 0.28), (0.25, 0.26), sides=6)   # cotovelo
+    H.frustum(b, "sand_dk", el, wr, (0.24, 0.26), (0.31, 0.32), sides=8)
     H.frustum(b, "ring", (wr[0], wr[1] + 0.08, wr[2] - 0.04), (wr[0], wr[1] - 0.06, wr[2] + 0.03), (0.38, 0.38), (0.38, 0.38), sides=8)
     H.frustum(b, "deep", (wr[0], wr[1] - 0.04, wr[2] + 0.02), fi, (0.31, 0.32), (0.35, 0.36), sides=8)       # punho
     H.frustum(b, "deep", fi, (fi[0], fi[1] - 0.16, fi[2] + 0.05), (0.35, 0.36), (0.24, 0.26), sides=8)
+    H.frustum(b, "deep", (fi[0] - s * 0.34, fi[1] + 0.16, fi[2] + 0.12), (fi[0] - s * 0.36, fi[1] - 0.12, fi[2] + 0.2), (0.1, 0.12), (0.08, 0.1), sides=4)  # polegar
 
 
 def legs():

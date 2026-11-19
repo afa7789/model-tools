@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "steel": 0x5A626B, "steel_dk": 0x4A515A, "edge": 0x8B96A1, "cloud": 0xD0D5DF, "cloud_sh": 0x8A93A3,
+    "steel": 0x5A626B, "steel_dk": 0x4A515A, "edge": 0xC4CED8, "steel_lt": 0x76828F, "cloud": 0xD0D5DF, "cloud_sh": 0x8A93A3,
     "amber": 0xD6A24F, "amber_dk": 0xB07C2E, "brown": 0x5A4332, "eye": 0xF4A21C,
 }
 
@@ -54,14 +54,14 @@ def blade(wing, pts, width, thick, tone, edge_x):
     radii = [mid[min(i, 2)] for i in range(len(pts) - 1)] + [(0.02, 0.012)]
     edge = [(p[0] + edge_x * width * 0.85, p[1], p[2] + 0.02) for p in pts]
     flap(H.chain("body", tone, pts, radii, sides=4), wing)
-    flap(H.chain("body", "edge", edge, [(0.04, 0.08)] * (len(pts) - 1) + [(0.01, 0.01)], sides=4), wing)
+    flap(H.chain("body", "edge", edge, [(0.07, 0.1)] * (len(pts) - 1) + [(0.01, 0.01)], sides=4), wing)
 
 
 def jag():
     """Topo serrilhado do caco curto."""
     x, y, z = SHORT[2]
     for dx, dy in ((-0.12, 0.0), (0.1, 0.1), (0.0, 0.2)):
-        flap([H.frustum("body", "steel", (x + dx, y - 0.1, z), (x + dx * 1.2, y + dy + 0.12, z - 0.03),
+        flap([H.frustum("body", "steel_lt", (x + dx, y - 0.1, z), (x + dx * 1.2, y + dy + 0.12, z - 0.03),
                         (0.1, 0.05), (0.01, 0.01), sides=4)], "wing1.upper")
 
 
@@ -80,7 +80,7 @@ def stub():
 
 def make():
     blade("wing2.upper", LONG, 0.2, 0.1, "steel", -1)
-    blade("wing1.upper", SHORT, 0.2, 0.1, "steel_dk", 1)
+    blade("wing1.upper", SHORT, 0.27, 0.12, "steel_lt", 1)      # o caco curto em aço claro e mais largo: não some sobre o disco
     jag()
     cloud()
     swirl()

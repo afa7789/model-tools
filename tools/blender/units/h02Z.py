@@ -8,6 +8,7 @@ Sem rocha, placas nem mascara. Os bracos sao duas linguas que arqueiam a frente 
 E o menor dos dois de fogo (u00F: mais linguas, mais altas, mais laranja). O miolo e as linguas sao pesados por
 altura entre base, spine e head: a chama ondula nos clipes da familia.
 """
+import math
 import pathlib
 import sys
 
@@ -54,9 +55,11 @@ def lick(tones, pts, radii, sides=4):
 
 def tongue(x, y, z, lean, height, r, back):
     """Cunha afilada que sobe abrindo para o lado, volta para dentro e dobra para tras na ponta vermelha."""
-    pts = [(x, y, z), (x + lean * 0.6, y + height * 0.42, z - back * 0.12),
-           (x + lean, y + height * 0.78, z - back * 0.5), (x + lean * 0.7, y + height, z - back)]
-    lick(["mid", "dk", "tip"], pts, [(r, r * 0.75), (r * 0.85, r * 0.6), (r * 0.5, r * 0.36), (0.02, 0.02)])
+    # curva de lambida em 5 trechos: abre para o lado, volta para dentro e enrola para trás; 6 lados, grossa até perto do fim e ponta curta arredondada (não tubo de tampa chata)
+    ts = (0.0, 0.22, 0.45, 0.66, 0.85, 1.0)
+    pts = [(x + lean * (math.sin(math.pi * t) * 0.85 + 0.35 * t), y + height * t ** 0.85, z - back * t * t) for t in ts]
+    radii = [(max(r * (1 - t) ** 0.55, 0.085), max(r * 0.75 * (1 - t) ** 0.55, 0.07)) for t in ts[:-1]] + [(0.04, 0.035)]
+    lick(["mid", "mid", "dk", "dk", "tip"], pts, radii, sides=6)
 
 
 def core():
@@ -74,7 +77,7 @@ def pool():
     H.frustum("root", "lava", (0.4, 0.05, 0.3), (0.4, 0.08, 0.3), (0.16, 0.13), (0.1, 0.08), sides=5)
     for x, y, z, r in ((0.44, 0.75, 0.22, 0.14), (-0.46, 0.6, 0.14, 0.15), (0.1, 0.62, 0.46, 0.13), (-0.3, 0.7, -0.36, 0.14)):
         H.chain("base", "lava", [(x * 0.9, y + 0.3, z * 0.9), (x, y, z), (x * 0.98, y - 0.3, z * 0.98)],
-                [(r * 0.4, r * 0.4), (r, r), (0.03, 0.03)], sides=5)
+                [(r * 0.6, r * 0.6), (r * 1.2, r * 1.2), (r * 0.6, r * 0.6)], sides=6)        # gotas gordas, sem ponta
 
 
 def arms():

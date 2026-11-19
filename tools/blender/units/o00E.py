@@ -23,7 +23,7 @@ FIN_Y = (2.2, 1.95, 1.7)        # aleta de cima (mais longa) para a de baixo
 FIN_REACH = (0.85, 0.74, 0.6)     # mais curtas: de cima nao tapam as faces largas da laje
 FIN_Z = -0.38                   # centro das aletas no eixo da frente
 CROWN = [  # (bone, z, base, topo, meia largura em z): blocos em degraus so na frente, o da frente com o dobro dos outros
-    ("plate.1", 0.66, 3.5, 4.45, 0.17), ("plate.1", 0.34, 3.4, 3.95, 0.15), ("plate.2", 0.02, 3.1, 3.55, 0.14),
+    ("plate.1", 0.72, 3.45, 4.6, 0.17), ("plate.1", 0.3, 3.35, 3.98, 0.15), ("plate.2", -0.1, 3.0, 3.42, 0.15),
 ]
 SLASH = [(2.95, -0.5), (2.2, 0.12), (2.0, -0.14), (1.25, 0.48)]     # (y, z) do rasgo laranja nas faces largas
 
@@ -60,8 +60,11 @@ def keel():
 
 def crown():
     for bone, z, base, top, hz in CROWN:
-        H.frustum(bone, "stone_dk", (0, base, z), (0, top - 0.28, z), (0.21, hz * 1.2), (0.18, hz), sides=4)
-        H.frustum(bone, "ice", (0, top - 0.3, z), (0, top, z), (0.2, hz * 1.1), (0.07, hz * 0.5), sides=4)
+        # pilares mais largos que a laje, separados, cada um com um tampo claro grosso: os degraus leem de lado e de cima
+        H.frustum(bone, "stone_dk", (0, base, z), (0, top - 0.3, z), (0.36, hz * 1.2), (0.32, hz), sides=4)
+        H.frustum(bone, "ice", (0, top - 0.32, z), (0, top, z), (0.34, hz * 1.15), (0.2, hz * 0.7), sides=4)
+    # proa de âmbar na frente, no alto: diz para onde ela olha (o rastro de nuvem fica atrás)
+    H.frustum("body", "amber", (0, 2.95, 0.74), (0, 2.78, 1.24), (0.24, 0.24), (0.07, 0.07), sides=6)
 
 
 def fins():
@@ -81,8 +84,8 @@ def clouds():
             puff((s * 0.5, 1.3 - 0.04 * i, z), 0.26)
             puff((s * 0.8, 1.38, z - 0.1), 0.2, "cloud_lt")
     puff((0, 1.15, -0.5), 0.2)
-    for z, r in ((-1.0, 0.32), (-1.38, 0.24), (-1.68, 0.15)):       # rastro de nuvem para tras: diz para onde ela vai
-        puff((0, 1.35 - 0.1 * z, z), r, "cloud_lt")
+    for z, r in ((-1.0, 0.26), (-1.32, 0.17)):       # rastro de nuvem curto e baixo, para trás
+        puff((0, 1.2, z), r, "cloud_lt")
 
 
 def make():

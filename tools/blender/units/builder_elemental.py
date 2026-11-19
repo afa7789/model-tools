@@ -39,16 +39,18 @@ def head():
 def torso():
     """Barriga de barro em esfera, com a rachadura de brasa em cruz na frente e brasa nos ombros."""
     H.frustum("spine", "clay_dk", (0, 0.48, 0.0), (0, 0.7, 0.0), (0.26, 0.24), (0.42, 0.38), sides=8)
-    H.frustum("spine", "clay", (0, 0.68, 0.0), (0, 1.0, 0.0), (0.42, 0.38), (0.54, 0.46), sides=8)
-    H.frustum("spine", "clay", (0, 0.98, 0.0), (0, 1.3, 0.0), (0.54, 0.46), (0.5, 0.44), sides=8)
-    H.frustum("spine", "clay", (0, 1.28, 0.0), (0, 1.54, 0.0), (0.5, 0.44), (0.28, 0.25), sides=8)
+    # cintura mais fina que o peito, peito que fecha em cunha para o pescoço (de frente: trapézio, não bloco)
+    H.frustum("spine", "clay", (0, 0.68, 0.0), (0, 1.0, 0.0), (0.4, 0.37), (0.52, 0.46), sides=8)
+    H.frustum("spine", "clay", (0, 0.98, 0.0), (0, 1.26, 0.0), (0.52, 0.46), (0.57, 0.45), sides=8)
+    H.frustum("spine", "clay", (0, 1.24, 0.0), (0, 1.56, 0.0), (0.57, 0.45), (0.24, 0.23), sides=8)
     H.chain("spine", "glow", [(0, 0.62, 0.4), (0, 1.0, 0.46), (0, 1.34, 0.43), (0, 1.52, 0.26)], [(0.08, 0.04)] * 4, sides=4)
     H.chain("spine", "glow", [(-0.46, 0.97, 0.08), (-0.3, 0.97, 0.36), (0, 0.97, 0.47), (0.3, 0.97, 0.36), (0.46, 0.97, 0.08)],
             [(0.06, 0.06)] * 5, sides=4)
     for s in (-1, 1):       # ombros de pedra presos ao tronco, com a brasa por cima
-        H.frustum("spine", "stone_dk", (s * 0.55, 1.2, 0.0), (s * 0.55, 1.4, 0.0), (0.17, 0.17), (0.27, 0.25), sides=8)
-        H.frustum("spine", "stone", (s * 0.55, 1.38, 0.0), (s * 0.52, 1.58, 0.0), (0.27, 0.25), (0.17, 0.16), sides=8)
-        H.frustum("spine", "glow", (s * 0.52, 1.56, 0.0), (s * 0.52, 1.66, 0.0), (0.19, 0.18), (0.11, 0.1), sides=6)
+        # pedregulho do ombro inclinado: abre para fora embaixo e fecha para o pescoço em cima (sem canto de 90 graus)
+        H.frustum("spine", "stone_dk", (s * 0.56, 1.14, 0.0), (s * 0.68, 1.36, 0.0), (0.17, 0.18), (0.28, 0.26), sides=8)
+        H.frustum("spine", "stone", (s * 0.68, 1.36, 0.0), (s * 0.5, 1.6, 0.0), (0.28, 0.26), (0.13, 0.15), sides=8)
+        H.frustum("spine", "glow", (s * 0.5, 1.58, 0.0), (s * 0.46, 1.68, 0.0), (0.15, 0.16), (0.08, 0.09), sides=6)
 
 
 def legs():
@@ -62,9 +64,12 @@ def legs():
 
 def pick_arm():
     """Direito (x -): braço grosso, punho no cabo; a cabeça de aço claro vai deitada à frente do peito."""
-    H.frustum("arm.R", "clay", (-0.52, 1.4, 0.0), EL_R, (0.19, 0.19), (0.22, 0.21), sides=8)
-    H.frustum("forearm.R", "clay", EL_R, WR_R, (0.21, 0.2), (0.18, 0.17), sides=8)
+    H.frustum("arm.R", "clay", (-0.56, 1.4, 0.0), EL_R, (0.22, 0.22), (0.18, 0.18), sides=8)
+    H.frustum("arm.R", "stone_dk", (EL_R[0] - 0.02, EL_R[1] + 0.08, EL_R[2] - 0.06), (EL_R[0], EL_R[1] - 0.08, EL_R[2]), (0.2, 0.2), (0.19, 0.19), sides=6)   # cotovelo
+    H.frustum("forearm.R", "clay", EL_R, WR_R, (0.18, 0.18), (0.2, 0.19), sides=8)
     H.frustum("forearm.R", "clay_dk", lerp(EL_R, WR_R, 0.8), lerp(EL_R, WR_R, 1.4), (0.2, 0.2), (0.2, 0.19), sides=8)
+    H.frustum("forearm.R", "clay_dk", (WR_R[0] + 0.2, WR_R[1] + 0.04, WR_R[2] + 0.04), (WR_R[0] + 0.18, WR_R[1] - 0.02, WR_R[2] + 0.24),
+              (0.07, 0.08), (0.06, 0.07), sides=4)                                                    # polegar
     H.frustum("forearm.R", "wood", lerp(GRIP, PICK, -0.25), PICK, (0.08, 0.08), (0.08, 0.08), sides=6)
     x, y, z = PICK
     H.chain("forearm.R", "pick", [(x - 0.56, y - 0.2, z - 0.04), (x - 0.24, y + 0.02, z + 0.02), (x + 0.24, y + 0.02, z + 0.02),

@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | núcleo laranja 2x facetado virado para a frente (ponta clara), duas fitas de vento teal grossas saindo para trás (presas ao corpo), nuvem tingida de teal-pálido (valor próprio no grupo), lajes 0,40 m de largura seguindo só 20% do bater da asa (`FLAP`: antes caíam para baixo do corpo andando); off disc 0,09; keyed_pulse PASS (0,13 H); lint 0/0/0; 740 tris | PASS 7/8 (R7 leve: bloco quadrado da nuvem no perfil) |
+| 2 | fase 3: quatro tufos a mais (alto atrás, baixo atrás, alto à frente, atrás) quebram o bloco quadrado da nuvem no perfil. off disc 0,09; gate keyed_pulse PASS; lint 0/0/0; 932 tris, 49 peças | sem revisor (julgado pelo builder; mudança pequena) |
