@@ -73,7 +73,7 @@ RANGED = ("bow", "shoot", "burst", "cast", "keyed_spit", "keyed_recoil", "keyed_
           "staff_point", "fan_gust", "flail_sling", "hawk", "spit", "mount_cast")
 BODIES = ("bite", "headbutt", "keyed_ram", "keyed_pounce", "jump", "keyed_rear_up", "keyed_spike_gore", "kick",
           "mount_kick", "lunge", "strike", "keyed_lash", "keyed_arm_slam", "pinch", "sting", "wyvern_sting", "claw",
-          "charge", "keyed_sting", "mount_bite", "maul", "gore", "paw_slam", "keyed_bite_volley")
+          "charge", "keyed_sting", "mount_bite", "maul", "gore", "paw_slam", "keyed_bite_volley", "keyed_pinch")
 SPINS = ("spin",)               # clips whose body turns once on the spot, the weapon held out
 SPIN, REACH, LEVEL = 240.0, 0.3, 0.5    # degrees one way; body heights from the root's axis; body heights of rise or fall
 ARM = 0.5                       # share of the strike the limb makes, the trunk held still
