@@ -18,3 +18,6 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | só `quills()`: espinhos do dorso 1,3x (0,80 m -> 1,04 m), base 0,05 -> 0,075 e ponta 0,006 -> 0,02 de meia-largura, leque mais aberto para trás e para fora; pontas abaixo do topo das hastes (1,76) e antes da ponta da cauda: caixa de descanso igual, tronco intocado. off disc 0,07; `keyed_quill_volley` PASS (strike 0,49 H, igual ao HEAD); 1276 tris; lint 0/0/0 | PASS 7/8 (só R6: olho laranja de 1 px some na linha 3; não mexido, o tronco/cabeça ficam como estão por decisão) |
+
+Altura medida (mesh_lint pivot.height): 1,888 m, igual ao HEAD.

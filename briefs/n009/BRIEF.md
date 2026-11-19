@@ -20,7 +20,7 @@
 | `n009` ~ `n00Z` | iguais (preto + laranja) | `n009` elmo liso com viseira vermelha, foice creme à frente; `n00Z` chifres creme 1,6x e lâmina de fio verde no ombro |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): foice de lâmina em crescente 1,6x deitada à frente do peito (aço por dentro, fio creme por fora); elmo liso de ponta, sem chifres, com viseira em T vermelha que dobra para os lados
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): vinho-ameixa (ombreiras, costas, braçais) / elmo carvão-cinza com ponta clara / pele laranja; borda dourada; acento = viseira vermelha no alto + fio creme; botas marrom-escuras; sem preto chapado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): fwd: os dois antebraços nivelados à frente; a direita leva a foice (cabo ao longo do antebraço, crescente cruzando a frente do peito), a esquerda fechada em guarda; tronco 4 graus (clipe)
+- Locomoção visível (pernas, rodas, asas): pernas (botas e grevas escuras, coxas laranja)

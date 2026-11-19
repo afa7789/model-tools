@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): cabeça larga com chifres creme grossos e 2 babados triangulares creme por lado, seguida da crista creme no dorso; asas abertas de membrana petróleo-escuro com dedos âmbar
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): laranja-queimado (corpo, 0xB85A1C) / creme (chifres, babados, crista, faixa da garganta ao peito) / membrana petróleo-escuro com dedos âmbar; topo claro = chifres, babados e crista creme; acento = olhos amarelos maiores e boca em brasa amarela; garras e pontas em vinho-escuro (saiu o preto); coleira em ferro escuro
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel: idle/walk da família drake (voo e planeio, corpo na horizontal, cabeça à frente)
+- Locomoção visível (pernas, rodas, asas): asas abertas (voa) e quatro patas

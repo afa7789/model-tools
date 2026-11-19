@@ -13,9 +13,10 @@ from mathutils import Vector
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
-    "red": 0xC00F1E, "red_dk": 0x8E0B16, "black": 0x15110F, "apron": 0x6A6465, "helm": 0x4A4547,
-    "horn": 0x3C383A, "iron": 0x2E2A2C, "eye": 0xE8E0D8, "claw": 0x3A0A0E, "cross": 0xD01426,
+PALETTE = {     # câmera de partida: pele brasa (fora do vermelho de time), chifres e gola em osso-creme, carvão no lugar do preto
+    "red": 0xCC4A1A, "red_dk": 0x93340F, "black": 0x3B2B31, "apron": 0x807A7A, "helm": 0x6E686C,
+    "horn": 0xE8D8A8, "bone": 0xDCCB9A, "iron": 0x4E4548, "wood": 0x7A4E2C, "steel": 0xB9BEC8, "brass": 0xE8A81C,
+    "eye": 0xFFD23C, "claw": 0x4A2428, "cross": 0xE8A81C,
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 0.84, 0.46, 0.17, 0.28, 0.34
@@ -29,10 +30,10 @@ def head():
     H.frustum("head", "helm", (0, 1.95, 0.08), (0, 2.22, 0.06), (0.23, 0.23), (0.19, 0.2), sides=8)
     H.frustum("head", "helm", (0, 2.2, 0.06), (0, 2.32, 0.04), (0.19, 0.2), (0.08, 0.09), sides=8)
     for s in (-1, 1):
-        H.box("head", "eye", (s * 0.09, 2.04, 0.3), (0.1, 0.04, 0.03))
-        H.chain("head", "horn", [(s * 0.17, 2.18, 0.05), (s * 0.28, 2.3, 0.04), (s * 0.31, 2.52, 0.0)],
-                [(0.08, 0.08), (0.06, 0.06), (0.01, 0.01)], sides=6)
-    H.frustum("head", "iron", (0, 1.62, 0.02), (0, 1.84, 0.02), (0.3, 0.28), (0.27, 0.25), sides=8)   # gola
+        H.box("head", "eye", (s * 0.1, 2.04, 0.3), (0.12, 0.07, 0.03))
+        H.chain("head", "horn", [(s * 0.17, 2.14, 0.05), (s * 0.38, 2.28, 0.02), (s * 0.52, 2.5, -0.1)],      # chifres 1,5x, para fora e para trás
+                [(0.13, 0.13), (0.1, 0.1), (0.02, 0.02)], sides=6)
+    H.frustum("head", "bone", (0, 1.64, 0.02), (0, 1.84, 0.02), (0.37, 0.34), (0.29, 0.27), sides=8)   # gola anelada: aro de osso
 
 
 def torso():
@@ -90,14 +91,14 @@ def right_arm():
 def tool():
     """Cabo longo atravessando o ombro: roda de valvula na frente, ancinho de quatro dentes atras."""
     d = (RAKE - WHEEL).normalized()
-    H.chain("forearm.R", "iron", [WHEEL, WHEEL + d * 1.2, RAKE - d * 0.1], [(0.05, 0.05)] * 3, sides=6)
-    H.frustum("forearm.R", "helm", WHEEL - d * 0.03, WHEEL + d * 0.03, (0.17, 0.17), (0.17, 0.17), sides=8)
-    H.frustum("forearm.R", "iron", WHEEL - d * 0.05, WHEEL + d * 0.07, (0.07, 0.07), (0.07, 0.07), sides=6)
-    bar_a, bar_b = Vector((0.36, 2.5, -0.8)), Vector((0.9, 2.42, -0.92))
-    H.frustum("forearm.R", "iron", bar_a, bar_b, (0.06, 0.06), (0.06, 0.06), sides=4)
-    for t in (0.0, 0.33, 0.66, 1.0):
+    H.chain("forearm.R", "wood", [WHEEL, WHEEL + d * 1.2, RAKE - d * 0.1], [(0.085, 0.085)] * 3, sides=6)
+    H.frustum("forearm.R", "brass", WHEEL - d * 0.05, WHEEL + d * 0.05, (0.26, 0.26), (0.26, 0.26), sides=8)     # roda de válvula: o acento
+    H.frustum("forearm.R", "iron", WHEEL - d * 0.08, WHEEL + d * 0.1, (0.1, 0.1), (0.1, 0.1), sides=6)
+    bar_a, bar_b = Vector((0.3, 2.45, -0.8)), Vector((0.96, 2.38, -0.92))
+    H.frustum("forearm.R", "steel", bar_a, bar_b, (0.09, 0.09), (0.09, 0.09), sides=4)
+    for t in (0.0, 0.5, 1.0):
         top = bar_a.lerp(bar_b, t)
-        H.frustum("forearm.R", "iron", top, top + Vector((0.08, -0.34, 0.1)), (0.04, 0.04), (0.012, 0.012), sides=4)
+        H.frustum("forearm.R", "steel", top, top + Vector((0.08, -0.36, 0.1)), (0.075, 0.075), (0.02, 0.02), sides=4)
 
 
 def make():

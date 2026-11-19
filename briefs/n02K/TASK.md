@@ -18,3 +18,6 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | preto -> vinho-castanho com remendos chapados; manto curto do capuz em sino (ombro caído); máscara mais saliente; volante 1,5x em latão, do lado do corpo para a frente do peito, nas duas mãos, inclinado 45 graus; braços na pose do papel. Sheet de concept: `SHEET_ID=e00E-b` (não há refs/n02K). off disc 0,15; `chop` PASS (1,56 H), `slice_horizontal` PASS (1,37 H) (no HEAD: 0,81 e 0,76, PASS); 1184 tris; lint 0/0/0 | PASS 8/8 (ressalvas: de perfil o volante lê disco dourado, os raios só de frente; vinho sobre o disco vermelho é o par mais fraco) |
+
+Nota: depois da revisão a ponta do capuz foi endireitada (o tampo inclinado passava 0,05 m da altura do HEAD); altura medida (mesh_lint pivot.height) 2,819 m contra 2,831 m do HEAD; gates refeitos: `chop` PASS (1,59 H), `slice_horizontal` PASS (1,39 H). `clips.png` conferido: o volante sobe e desce à frente, sem atravessar a cabeça. A caixa de descanso ficou mais funda (volante à frente): conferir a pegada de colisão na instalação.

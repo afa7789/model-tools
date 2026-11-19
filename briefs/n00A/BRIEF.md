@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): máscara de caveira de bode em osso-creme com duas lentes escuras e chifres creme grossos curvados para trás (no topo, lê dos dois lados); dardo grosso com folha larga de aço claro saindo à frente
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pelo carvão-ameixa (saiu o preto) / osso-creme (máscara, chifres) / couro e cascos castanho-acinzentados; topo claro = máscara e chifres; acento = lenço laranja no pescoço e amarra laranja do dardo; lentes petróleo-escuro; cabo de madeira, folha em aço claro
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): fwd: as duas mãos no dardo (esquerda atrás junto ao quadril, direita à frente), dardo inclinado ~18 graus à frente e para cima, cabo passando atrás do quadril; tronco 4 graus (clipe). Estojo de munição saiu da mão e foi para o quadril de trás
+- Locomoção visível (pernas, rodas, asas): duas pernas de bode (joelho à frente, canela para trás) com cascos claros

@@ -15,7 +15,7 @@
   Veredito: manter: preto chapado some na sombra do chão
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): igual a `e00E` (mesmo GLB): livro-razão creme 1,5x e gordo (0,84 x 0,82 x 0,42 m) à frente do peito, deitado 30 graus, lombada vinho embaixo e fecho âmbar
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): igual a `e00E` (mesmo GLB): vinho-escuro (capuz, manto, corpo) / topo do capuz, manto e braços um tom acima / livro creme com folhas creme-claras
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): igual a `e00E` (mesmo GLB): stealth: os dois braços parados segurando o livro por baixo, um de cada lado
+- Locomoção visível (pernas, rodas, asas): igual a `e00E` (mesmo GLB): duas pernas finas e longas (1,15x: quadril 0,86 -> 0,99 m), tronco mais curto

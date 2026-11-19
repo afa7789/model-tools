@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): espigões de osso-creme 2x nos ombros (dois por ombro) e um em cada antebraço; fendas verdes vivas em anel no topo dos ombros e da cabeça
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pedra oliva (topo um tom acima, partes baixas mais escuras, sem preto) / osso-creme nos espigões / acento = verde vivo das fendas (ombros, cabeça, cotovelos, pulsos, peito)
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): brute: ombros em bola largos, cotovelos à frente, punhos enormes pendendo à frente dos joelhos; tronco 16 graus (clipe); sem arma
+- Locomoção visível (pernas, rodas, asas): pernas grossas de pedra

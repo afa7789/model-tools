@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): livro-razão creme 1,5x e gordo (0,84 x 0,82 x 0,42 m) à frente do peito, deitado 30 graus, lombada vinho embaixo e fecho âmbar; peça de topo da lendária: nimbo de chapa âmbar atrás da cabeça, deitado 45 graus (dentro da altura atual)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): vinho-escuro (capuz, manto, corpo) / topo do capuz, manto e braços um tom acima / livro creme com folhas creme-claras; máscara creme sorridente, boca vermelha pequena; acento próprio = âmbar do nimbo e do fecho; pés e sola vinho bem escuro; nenhum preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): stealth: os dois braços parados segurando o livro por baixo, um de cada lado; tronco 12 graus (clipe); o livro fica no antebraço esquerdo (golpeia no `chop`), a mão direita conjura no `cast_shoot`
+- Locomoção visível (pernas, rodas, asas): duas pernas finas e longas (1,15x: quadril 0,86 -> 0,99 m), tronco mais curto; criança alta e fina dentro da mesma altura (TOP 2,72)

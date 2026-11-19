@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | chifres 1,5x em osso-creme (para fora e para trás, sem ganhar altura), gola anelada de osso, pele vermelho de time -> brasa laranja-queimado, preto -> carvão-vinho, avental e elmo um tom acima; ferramenta engrossada (cabo de madeira 0,17 m, roda de válvula em latão amarelo = acento, ancinho de 3 dentes grossos em aço claro), olhos e cruz amarelos; off disc 0,03; tool_pickaxe PASS (2,27 H), tool_chop PASS (2,11 H) (já passavam no HEAD); 1096 tris; lint 0/0/0; altura 2,61 m (HEAD 2,62) | PASS 8/8 (fraco: pernas brasa perdem contraste no disco vermelho em 3c) |

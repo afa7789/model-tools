@@ -15,7 +15,7 @@
   Veredito: manter: preto chapado some na sombra do chão
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): volante de válvula em latão 1,5x (raio 0,30 -> 0,45 m, aro de 0,18 m, quatro raios, cubo), erguido à frente do peito nas duas mãos e inclinado 45 graus como volante de direção: lê de cima e dos dois perfis
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): vinho-castanho (capuz, manto, corpo) / topo do capuz, manto e ombros um tom acima / remendos chapados mais escuros e um ocre (o manchado); máscara creme chorosa; acento = latão amarelo do volante; pés e sola vinho bem escuro; nenhum preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): stealth: os dois braços parados à frente, um punho de cada lado do aro; tronco 12 graus (clipe); o volante fica no antebraço direito (o que golpeia)
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas abertas para baixo; criança baixa e gorda, altura igual (TOP 2,70)

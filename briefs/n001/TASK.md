@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | paleta vermelho -> laranja-queimado + creme (chifres 1,4x mais grossos, 2 babados triangulares creme por lado, crista creme no dorso e na cauda, faixa creme da garganta ao peito no lugar da placa cinza e das correias), dedos da asa âmbar, olhos maiores e boca em brasa amarela, garras/pontas preto -> vinho-escuro; off disc 0,20 OVER (cauda longa); 1256 tris | sem revisor (off disc OVER) |
+| 2 | cauda 0,4 m mais curta (off disc 0,14); depois da revisão só a ponta do chifre 2 cm mais baixa para a altura ficar a do HEAD (3,09 m), sem nova revisão; breath PASS (já passava no HEAD); 1256 tris; lint 0/0/0 | PASS 8/8 (fraco: babados e chifres com 2 a 3 px na linha 3) |

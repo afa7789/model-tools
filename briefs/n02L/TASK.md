@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| - | sem script próprio: `data/models.tsv` aponta `n02L` para o GLB de `e00E`; vale o registro de `briefs/e00E/TASK.md` (2 iterações, capuz vinho, livro creme 1,5x). A invocada herda o nimbo âmbar da lendária | PASS 8/8 (revisão de `e00E`) |

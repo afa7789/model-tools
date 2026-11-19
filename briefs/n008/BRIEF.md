@@ -17,7 +17,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): rosto-máscara liso em creme dentro do capuz ameixa, com dois chifres creme grossos atravessando o capuz; asas claras varridas para trás
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): magenta-rosa vivo no corpo (saiu o vermelho, que sumia no disco vermelho) / capuz violeta médio (saiu o preto) / asas de couro claro com osso ameixa; acento = coração violeta vivo à frente do peito, acima da mão direita
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família harpy): mão direita à frente com o coração de fumaça violeta pairando à frente do peito, preso ao tronco, com um fio de fumaça subindo da mão (no lugar do livro), mão esquerda com o punhal erguido; pernas pendentes
+- Locomoção visível (pernas, rodas, asas): asas de morcego (paira; no walk voa inclinada batendo as asas)

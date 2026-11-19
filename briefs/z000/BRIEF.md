@@ -18,7 +18,7 @@ Não fazer (cortado na revisão):
 - Unificar o tronco em magenta (hoje carmim + magenta + roxo): o carmim lê como vermelho de time (cortar para 1 linha: já é a unidade mais legível do Chaos (magenta sobre qualquer chão); não mexer no tronco; só os espinhos se sobrar tempo)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): leque de espinhos de osso creme no dorso (1,3x, base 0,15 m, abrindo para trás e para fora) + as duas hastes curvas dos ombros (já existiam)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): sem mudança: tronco carmim + magenta + roxo-escuro (decisão: não mexer no tronco), espinhos e garras creme = topo claro, olho laranja
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): quadrúpede sem papel: idle e walk da família; cabeça e hastes à frente, leque e cauda para trás
+- Locomoção visível (pernas, rodas, asas): quatro patas com garras

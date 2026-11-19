@@ -7,19 +7,25 @@ Medida em artifacts/model-sheets/refs/e00E-a/sheet.jpg (a prancha que mostra só
 import pathlib
 import sys
 
+from mathutils import Vector
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "suit": 0x1F1B1D, "suit_dk": 0x151214, "suit_lt": 0x2C2629, "mask": 0xEDE3CF, "red": 0xB5202C, "brow": 0x2A2020,
-    "book": 0x4A4548, "book_dk": 0x333033, "sole": 0x100E0F,
+PALETTE = {     # vinho no lugar do preto; topo um tom acima; livro-razão creme; nimbo âmbar = acento da lendária
+    "suit": 0x5C1F33, "suit_dk": 0x3C1424, "suit_lt": 0x7E2F47, "mask": 0xEDE3CF, "red": 0xB5202C, "brow": 0x3A1420,
+    "book": 0xE6D6AE, "page": 0xF6F0DE, "spine": 0x3C1424, "halo": 0xFFB21E, "halo_dk": 0xC47A12, "sole": 0x2A1018,
 }
 
-HIP, KNEE, ANKLE = 0.86, 0.48, 0.1
-WAIST, NECK, TOP = 1.2, 1.85, 2.72
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.5, 1.74, 0.62, 1.2, 0.8
-LEG_X = 0.17
-BOOK_WRIST = (0.18, 1.02, 0.38)
+# criança alta e fina dentro da mesma altura (TOP 2,72): pernas 1,15x (quadril 0,86 -> 0,99), tronco mais curto
+HIP, KNEE, ANKLE = 0.99, 0.55, 0.1
+WAIST, NECK, TOP = 1.3, 1.84, 2.72
+SH_X, SH_Y = 0.4, 1.74
+LEG_X = 0.15
+# pose do papel (stealth: os dois braços parados): o livro-razão 1,5x abraçado no meio do peito, as duas mãos por baixo
+BOOK_LO, BOOK_HI = (0.0, 1.04, 0.84), (0.0, 1.75, 0.43)
+ELBOW = {"L": (0.62, 1.28, 0.14), "R": (-0.62, 1.28, 0.14)}
+WRIST = {"L": (0.5, 1.14, 0.66), "R": (-0.5, 1.14, 0.66)}
 
 
 def stack(bone, color, pts, sides=8):
@@ -29,42 +35,50 @@ def stack(bone, color, pts, sides=8):
 
 
 def head():
-    stack("head", "suit", [(0, 1.84, -0.02, 0.2, 0.2), (0, 2.1, -0.04, 0.33, 0.31), (0, 2.45, -0.04, 0.38, 0.34), (0, 2.72, -0.05, 0.22, 0.22)])
-    stack("head", "mask", [(0, 1.93, 0.18, 0.22, 0.07), (0, 2.28, 0.2, 0.36, 0.1), (0, 2.5, 0.2, 0.34, 0.1), (0, 2.7, 0.14, 0.22, 0.07)], 8)
+    stack("head", "suit", [(0, 1.8, -0.02, 0.2, 0.2), (0, 2.02, -0.04, 0.33, 0.31), (0, 2.3, -0.04, 0.37, 0.34)])
+    stack("head", "suit_lt", [(0, 2.3, -0.04, 0.37, 0.34), (0, 2.46, -0.06, 0.28, 0.27), (0, 2.56, -0.1, 0.12, 0.12)])     # topo do capuz, claro
+    stack("head", "mask", [(0, 1.86, 0.2, 0.2, 0.09), (0, 2.14, 0.24, 0.34, 0.12), (0, 2.34, 0.24, 0.33, 0.12), (0, 2.5, 0.17, 0.2, 0.08)], 8)
     for s in (-1, 1):
-        H.box("head", "brow", (s * 0.14, 2.4, 0.31), (0.17, 0.04, 0.03))       # olhos sorrindo
-        H.box("head", "red", (s * 0.2, 2.23, 0.31), (0.11, 0.07, 0.03))          # pontas da boca
-    H.box("head", "red", (0, 2.13, 0.31), (0.3, 0.09, 0.03))
+        H.box("head", "brow", (s * 0.14, 2.3, 0.365), (0.17, 0.05, 0.03))       # olhos sorrindo
+        H.box("head", "red", (s * 0.2, 2.14, 0.365), (0.11, 0.07, 0.03))          # pontas da boca
+    H.box("head", "red", (0, 2.05, 0.35), (0.3, 0.09, 0.03))
+    # peça de topo da lendária: nimbo de chapa âmbar atrás da cabeça, deitado 45 graus (lê de cima e dos dois perfis)
+    H.frustum("head", "halo", (0, 2.2, -0.36), (0, 2.25, -0.31), (0.56, 0.56), (0.56, 0.56), sides=10)
+    H.frustum("head", "halo_dk", (0, 2.17, -0.39), (0, 2.2, -0.36), (0.46, 0.46), (0.56, 0.56), sides=10)
 
 
 def torso():
-    stack("pelvis", "suit", [(0, 0.8, 0, 0.3, 0.22), (0, 1.0, 0, 0.32, 0.24), (0, 1.22, 0, 0.3, 0.23)])
-    stack("spine", "suit", [(0, 1.2, 0, 0.31, 0.24), (0, 1.5, 0, 0.4, 0.26), (0, 1.74, 0, 0.5, 0.27), (0, 1.9, 0, 0.18, 0.18)])
+    stack("pelvis", "suit", [(0, 0.92, 0, 0.26, 0.2), (0, 1.1, 0, 0.28, 0.22), (0, 1.32, 0, 0.27, 0.21)])
+    stack("spine", "suit", [(0, 1.3, 0, 0.27, 0.21), (0, 1.56, 0, 0.36, 0.24), (0, 1.74, 0, 0.42, 0.25)])
+    stack("spine", "suit_lt", [(0, 1.58, -0.02, 0.56, 0.34), (0, 1.8, -0.02, 0.44, 0.28), (0, 1.94, -0.02, 0.18, 0.18)])    # manto curto: ombro caído
 
 
 def leg(s, side):
     x0 = s * LEG_X
-    stack(f"thigh.{side}", "suit", [(x0, KNEE - 0.04, 0, 0.14, 0.15), (x0, 0.7, 0.01, 0.16, 0.17), (x0, HIP + 0.06, 0, 0.19, 0.2)], 6)
-    stack(f"shin.{side}", "suit", [(x0, ANKLE, 0, 0.12, 0.13), (x0, 0.3, 0, 0.13, 0.14), (x0, KNEE + 0.02, 0, 0.14, 0.15)], 6)
-    stack(f"foot.{side}", "suit_dk", [(x0, 0.16, -0.02, 0.14, 0.15), (x0, 0.05, 0.08, 0.15, 0.17), (x0, 0.04, 0.34, 0.12, 0.08)], 6)
-    H.frustum(f"foot.{side}", "sole", (x0, 0.015, -0.1), (x0, 0.015, 0.38), (0.15, 0.02), (0.12, 0.02), sides=4)
+    stack(f"thigh.{side}", "suit", [(x0, KNEE - 0.04, 0, 0.13, 0.14), (x0, 0.8, 0.01, 0.15, 0.16), (x0, HIP + 0.06, 0, 0.17, 0.18)], 6)
+    stack(f"shin.{side}", "suit", [(x0, ANKLE, 0, 0.11, 0.12), (x0, 0.34, 0, 0.12, 0.13), (x0, KNEE + 0.02, 0, 0.13, 0.14)], 6)
+    stack(f"foot.{side}", "suit_dk", [(x0, 0.16, -0.02, 0.13, 0.14), (x0, 0.05, 0.08, 0.14, 0.16), (x0, 0.04, 0.34, 0.11, 0.08)], 6)
+    H.frustum(f"foot.{side}", "sole", (x0, 0.015, -0.1), (x0, 0.015, 0.38), (0.14, 0.02), (0.11, 0.02), sides=4)
 
 
-def free_arm(s, side):
-    stack(f"arm.{side}", "suit", [(s * (SH_X + 0.03), SH_Y + 0.08, 0, 0.17, 0.17), (s * 0.58, 1.5, 0, 0.15, 0.15), (s * EL_X, EL_Y + 0.02, 0, 0.13, 0.13)], 6)
-    stack(f"forearm.{side}", "suit", [(s * EL_X, EL_Y, 0, 0.13, 0.13), (s * EL_X, 1.0, 0.02, 0.145, 0.14), (s * EL_X, WR_Y + 0.02, 0.03, 0.12, 0.12)], 6)
-    stack(f"forearm.{side}", "suit_lt", [(s * EL_X, WR_Y + 0.02, 0.03, 0.12, 0.12), (s * EL_X, 0.62, 0.05, 0.145, 0.09), (s * (EL_X - 0.03), 0.46, 0.06, 0.1, 0.07)], 6)
+def arm(s, side):
+    ex, ey, ez = ELBOW[side]
+    wx, wy, wz = WRIST[side]
+    stack(f"arm.{side}", "suit_lt", [(s * (SH_X + 0.03), SH_Y + 0.04, 0, 0.16, 0.16), (s * 0.54, 1.5, 0.05, 0.14, 0.14), (ex, ey, ez, 0.12, 0.12)], 6)
+    stack(f"forearm.{side}", "suit", [(ex, ey, ez, 0.12, 0.12), ((ex + wx) / 2, (ey + wy) / 2, (ez + wz) / 2, 0.13, 0.13), (wx, wy, wz, 0.11, 0.11)], 6)
+    stack(f"forearm.{side}", "suit_dk", [(wx, wy, wz, 0.11, 0.11), (wx - s * 0.1, wy - 0.04, wz + 0.12, 0.12, 0.09)], 6)      # mão por baixo do livro
 
 
-def book_arm():
-    wx, wy, wz = BOOK_WRIST
-    stack("arm.L", "suit", [(SH_X + 0.03, SH_Y + 0.08, 0, 0.17, 0.17), (0.58, 1.5, 0.02, 0.15, 0.15), (EL_X, EL_Y + 0.02, 0.06, 0.13, 0.13)], 6)
-    stack("forearm.L", "suit", [(EL_X, EL_Y, 0.06, 0.13, 0.13), (0.42, 1.1, 0.22, 0.14, 0.14), (wx, wy, wz, 0.12, 0.12)], 6)
-    stack("forearm.L", "suit_lt", [(wx + 0.02, wy + 0.02, wz, 0.12, 0.1), (wx - 0.12, wy - 0.02, wz + 0.04, 0.12, 0.08)], 6)
-    # livro-razão grande, de pé contra o peito
-    H.box("forearm.L", "book", (0.14, 1.2, 0.4), (0.56, 0.72, 0.09))
-    H.box("forearm.L", "book_dk", (0.14, 1.2, 0.345), (0.58, 0.74, 0.03))
-    H.box("forearm.L", "book_dk", (-0.12, 1.2, 0.4), (0.05, 0.72, 0.1))          # lombada
+def book():
+    """Livro-razão creme 1,5x e gordo (0,84 x 0,82 x 0,42 m), à frente do peito e deitado 30 graus (a capa olha para
+    cima e para a frente): bloco creme nos dois perfis; lombada vinho embaixo e cantoneiras; preso ao antebraço esquerdo."""
+    lo, hi = Vector(BOOK_LO), Vector(BOOK_HI)
+    H.frustum("forearm.L", "page", lo, hi, (0.4, 0.17), (0.4, 0.17), sides=4)                 # miolo: folhas creme-claras dos dois lados
+    up = Vector((0, 0.5, 0.866))                                                                # normal da capa
+    for k in (-1, 1):
+        H.frustum("forearm.L", "book", lo + up * 0.19 * k, hi + up * 0.19 * k, (0.43, 0.035), (0.43, 0.035), sides=4)    # capas
+    H.frustum("forearm.L", "spine", lo.lerp(hi, -0.06), lo.lerp(hi, 0.1), (0.44, 0.24), (0.44, 0.24), sides=4)       # lombada, embaixo
+    H.frustum("forearm.L", "halo", lo.lerp(hi, 0.45) + up * 0.23, lo.lerp(hi, 0.62) + up * 0.23, (0.2, 0.03), (0.2, 0.03), sides=4)   # fecho âmbar
 
 
 def make():
@@ -72,16 +86,16 @@ def make():
     torso()
     for s, side in ((1, "L"), (-1, "R")):
         leg(s, side)
-    free_arm(-1, "R")
-    book_arm()
+        arm(s, side)
+    book()
 
 
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0.06 if s > 0 else 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0.06 if s > 0 else 0), BOOK_WRIST if s > 0 else (s * EL_X, WR_Y, 0.03))
+        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), ELBOW[side])
+        out[f"forearm.{side}"] = (ELBOW[side], WRIST[side])
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * LEG_X, ANKLE, 0), (s * LEG_X, 0.05, 0.4))

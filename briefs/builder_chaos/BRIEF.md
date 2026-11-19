@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): dois chifres grossos em osso-creme sobre o elmo e gola anelada de osso; ferramenta longa atravessada no ombro (roda de válvula de latão à frente, ancinho de aço claro atrás)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): carvão-vinho (macacão) / cinza-ferro (avental e elmo) / pele brasa laranja-queimado nos braços e pés (saiu o vermelho vivo de time); topo claro = chifres e gola creme; acento = roda de válvula em latão amarelo, olhos e cruz amarelos; cabo de madeira, ancinho em aço claro
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel (idle/walk da família): mão direita segura o cabo apoiado no ombro (roda à frente, ancinho atrás e acima), braço esquerdo pende
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas, pés de garra em brasa

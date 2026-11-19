@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose fwd: dardo 1,8x mais grosso (0,18 m) nas duas mãos, ~25 graus à frente, cabo atrás do quadril, folha larga clara e amarra laranja (antes dardo fino na vertical); máscara de caveira de bode e chifres 1,5x em osso-creme, curvados para trás, lentes petróleo-escuro; lenço laranja no pescoço (acento); pelo preto -> carvão-ameixa; estojo da mão direita -> quadril de trás, chave de boca saiu; off disc 0,08; throw PASS 1,47 H; 844 tris | sem revisor (a folha creme colava na máscara em 2a) |
+| 2 | dardo mais baixo e mais longo (~18 graus, 2,5 m), folha em aço frio para separar da máscara; off disc 0,12; throw PASS 1,68 H (no HEAD falhava: swing 0,62 < 0,7); 844 tris; lint 0/0/0; altura 2,78 m (igual ao HEAD) | PASS 8/8 (R6 no limite: lenço laranja pequeno na linha 4; o dardo lê como lança) |
