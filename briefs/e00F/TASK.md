@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose brute (punhos de pedra clara à frente dos joelhos via joints, `hand="L:-;R:-"`), pedregulhos de ombro presos ao tronco com copa de musgo, cabeça facetada em pedra clara com placa de musgo lima no topo, pedra quente e clara no lugar do cinza-azulado, sobrancelhas em frustum (sem caixa), rachadura fina removida. off disc 0,17; gate keyed_overhead PASS, keyed_sweep PASS; 912 tris, 44 peças; mesh_lint 0/0/0; C901 ok | PASS 7/8 (R8: no perfil a cabeça lima se funde ao ombro e os punhos ficam junto das coxas); aprovada, fica esta |

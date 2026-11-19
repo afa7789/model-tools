@@ -20,7 +20,7 @@
 | `n029` ~ `n02B` | iguais, só o tamanho | `n02B` galhada creme e faixa de musgo contínua |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): duas presas de sabre creme, grossas, descendo do focinho à frente da cabeça baixa, e a corcunda dos ombros
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): castanho-ferrugem (pelo; ombros um tom mais claro) / marrom-escuro (faixa dorsal da nuca à garupa, focinho, pernas da frente, patas) / creme (presas, garras); acento: crista âmbar no alto da cabeça
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel: urso de quatro patas, corcunda nos ombros, cabeça baixa à frente
+- Locomoção visível (pernas, rodas, asas): quatro pernas grossas

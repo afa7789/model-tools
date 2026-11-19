@@ -20,7 +20,7 @@
 | `n026` ~ `n028` | idênticos | `n028` sem chapéu, cabeça listrada |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): cabeça nua e dorso laranja com listras escuras de tigre (sem chapéu), e um cajado-totem grande de rosto claro à frente.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário laranja-âmbar (pelo: a maior superfície vista de cima), secundário ameixa escura (listras no crânio, no dorso e nos ombros, ponta da cauda), terciário creme (peito, focinho, colar de pelo denteado nas bochechas, rosto do totem: o claro no alto); acento = duas penas turquesa vivas no topo do totem; braçais ocre, faixas creme nas canelas, pés laranja escuro.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): mão direita segura o cajado-totem inclinado à frente (bloco grande de rosto claro acima do ombro, penas turquesa na ponta); braço esquerdo pendurado com garras (balança no walk); urso curvado, focinho à frente.
+- Locomoção visível (pernas, rodas, asas): duas pernas curtas de urso com faixas creme; cauda listrada atrás.

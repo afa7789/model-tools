@@ -18,3 +18,6 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | cor: corça castanho-fulva com 7 pintas creme grandes (0,14) na garupa, cabeleira verde-primavera longa até a garupa (presa ao tronco), ponta-folha 1,5x em ouro vivo, luvas carvão; patas, braços, rabo e haste engrossados; lança inclinada 52 graus para a frente. off disc 0,06; gate throw PASS; 1272 tris, 66 peças | não enviado (no walk a lança virava de ponta para baixo: o idle e o walk da família giram o antebraço de modos diferentes) |
+| 2 | lança de pé como na prancha. off disc 0,22 OVER; gate throw PASS | não enviado (nos clipes a ponta ia para trás, junto à cabeça, e o cabo para a frente) |
+| 3 | lança posta no eixo em torno do qual o antebraço gira entre o idle e o walk (medido no GLB: 56 graus): fica nivelada à frente nos dois clipes, ponta dourada adiante, cabo longo para trás (equilibra o disco); `hand="R:-0.04,0.72,-0.69"` (a medida lia o cabo longo como lâmina e a lança era arremessada de costas). off disc 0,13; gate throw PASS; 1272 tris, 66 peças; mesh_lint 0/0/0; C901 ok | PASS 8/8 (ressalvas: cabo com ~2 px, pintas pequenas); aprovada, fica esta |

@@ -18,7 +18,7 @@
 | aranhas `n00U`/`n01N`/`n01W` | leem como aranhas; separam por tamanho | sem peça nova; `n00U` depende da T31 |
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): três placas de carapaça vermelho-tijolo em degraus, com borda creme larga, cobrindo o dorso
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): carvão-arroxeado (corpo, cabeça, pernas) / vermelho-tijolo (placas) / creme (bordas das placas, presas); acento: dois olhos verde-vivos à frente da cabeça
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem papel: aranha baixa, cabeça à frente, oito pernas curtas abertas
+- Locomoção visível (pernas, rodas, asas): oito pernas com espinho no joelho

@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | sem chapéu nem capuz nem manto de folha; laranja-âmbar (clareado para sair do disco vermelho) com listras ameixa em anéis no dorso, ombros e crânio; colar de pelo creme denteado; pose caster com cajado-totem 1,5x de rosto claro e penas turquesa; `hand="R"` no build; off disc 0,08; attack_gate cast_shoot PASS; mesh_lint 0/0/0; tris 1148 | PASS (R8 FAIL leve: rosto do totem encosta no peito creme em 3c; cauda não aparece na linha 3) |

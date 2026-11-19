@@ -3,40 +3,58 @@ braco esquerdo enrolado em cipo com uma torneira.
 
     blender -b --factory-startup -P tools/blender/units/builder_nature.py -- <out.glb>
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 PALETTE = {
     "bark": 0x6B4426, "bark_dk": 0x553520, "bark_lt": 0x805434, "moss": 0x6A8A3E, "moss_dk": 0x557030,
-    "cap": 0xA89638, "cap_dk": 0x857528, "glow": 0xEEF59A, "eye": 0x1E140C, "vine": 0xB09A50,
-    "brass": 0xC9A23C, "bucket": 0x7C6444, "bucket_dk": 0x5E4A30, "iron": 0x4A4640,
+    # chapéu dourado mais saturado com borda clara e pintas creme no topo (o que a câmera vê); olhos castanhos
+    "cap": 0xD2A22A, "cap_dk": 0xA87C22, "rim": 0xF0E2A0, "spot": 0xFAF0CC, "glow": 0xEEF59A, "eye": 0x3A2414,
+    "vine": 0xB09A50, "brass": 0xF2C83C, "bucket": 0xD2B06A, "bucket_dk": 0x9A7A40, "iron": 0x4E4A46,
 }
 HIP, KNEE, ANKLE, NECK, TOP = 1.0, 0.5, 0.15, 1.95, 2.75
 LEG_X, SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.33, 0.62, 1.92, 0.8, 1.3, 0.85
+FZ = 0.34       # antebraços e balde à frente do tronco: o perfil ganha frente e costas
+
+
+def cap():
+    """Chapéu 0,85x inclinado para trás (26 graus) e recuado: o rosto de nó e o musgo dos ombros ficam à frente, a descoberto."""
+    tilt = math.radians(26)
+    axis, front, base = Vector((0, math.cos(tilt), -math.sin(tilt))), Vector((0, math.sin(tilt), math.cos(tilt))), Vector((0, 2.2, -0.28))
+    rings = ((0.0, 0.66, "glow"), (0.12, 0.71, "rim"), (0.2, 0.65, "cap"), (0.36, 0.48, "cap"), (0.47, 0.2, None))
+    for (h0, r0, tone), (h1, r1, _) in zip(rings, rings[1:]):
+        H.frustum("head", tone, base + axis * h0, base + axis * h1, (r0, r0), (r1, r1), sides=8)
+    spots = [(math.radians(a), 0.28, 0.5) for a in (90, 210, 330)] + [(0.0, 0.47, 0.0)]       # 3 no cone, 1 no topo
+    for angle, h, r in spots:
+        radial = Vector((1, 0, 0)) * math.cos(angle) + front * math.sin(angle)
+        centre = base + axis * h + radial * r
+        normal = (radial * (0.6 if r else 0.0) + axis * 0.8).normalized()
+        H.frustum("head", "spot", centre - normal * 0.04, centre + normal * 0.08, (0.19, 0.19), (0.14, 0.14), sides=6)
 
 
 def head():
-    H.frustum("head", "bark", (0, 1.9, 0), (0, 2.25, 0), (0.34, 0.3), (0.3, 0.27), sides=8)
-    H.frustum("head", "bark_lt", (0, 2.0, 0.2), (0, 2.2, 0.2), (0.2, 0.1), (0.2, 0.1), sides=6)
+    H.frustum("head", "bark", (0, 1.9, 0.08), (0, 2.25, 0.04), (0.34, 0.3), (0.3, 0.27), sides=8)
+    H.frustum("head", "bark_lt", (0, 1.96, 0.3), (0, 2.22, 0.3), (0.24, 0.12), (0.22, 0.12), sides=6)      # rosto de nó
     for s in (-1, 1):
-        H.frustum("head", "eye", (s * 0.13, 2.08, 0.27), (s * 0.13, 2.08, 0.34), (0.05, 0.05), (0.045, 0.045), sides=6)
-    H.frustum("head", "glow", (0, 2.2, 0), (0, 2.34, 0), (0.78, 0.76), (0.84, 0.82), sides=8)       # lamelas brilhantes
-    H.frustum("head", "cap_dk", (0, 2.34, 0), (0, 2.44, 0), (0.84, 0.82), (0.76, 0.74), sides=8)
-    H.frustum("head", "cap", (0, 2.44, 0), (0, 2.62, 0), (0.76, 0.74), (0.56, 0.54), sides=8)
-    H.frustum("head", "cap", (0, 2.62, 0), (0, TOP, 0), (0.56, 0.54), (0.24, 0.24), sides=8)
+        H.frustum("head", "eye", (s * 0.12, 2.1, 0.36), (s * 0.12, 2.1, 0.44), (0.08, 0.08), (0.07, 0.07), sides=6)
+    # nariz de galho claro apontando para a frente: diz para onde ele olha no perfil
+    H.frustum("head", "bark_lt", (0, 2.04, 0.36), (0, 2.12, 0.86), (0.13, 0.13), (0.07, 0.07), sides=6)
+    cap()
 
 
 def torso():
     H.frustum("spine", "bark", (0, 1.3, 0), (0, 1.8, 0), (0.46, 0.38), (0.64, 0.42), sides=8)
     H.frustum("spine", "bark", (0, 1.8, 0), (0, 2.0, 0), (0.64, 0.42), (0.4, 0.32), sides=8)
-    H.frustum("spine", "bark_lt", (0, 1.45, 0.3), (0, 1.75, 0.34), (0.16, 0.05), (0.2, 0.05), sides=6)
+    H.frustum("spine", "bark_lt", (0, 1.45, 0.3), (0, 1.75, 0.34), (0.2, 0.12), (0.26, 0.14), sides=6)
     H.frustum("pelvis", "bark", (0, 0.85, 0), (0, 1.35, 0), (0.58, 0.42), (0.5, 0.38), sides=8)
     for s in (-1, 1):       # musgo nos ombros, tufos empilhados
-        H.frustum("spine", "moss", (s * 0.6, 1.8, 0), (s * 0.6, 2.06, 0), (0.3, 0.32), (0.38, 0.34), sides=8)
-        H.frustum("spine", "moss_dk", (s * 0.6, 2.06, 0), (s * 0.58, 2.2, 0), (0.34, 0.32), (0.2, 0.2), sides=8)
+        H.frustum("spine", "moss_dk", (s * 0.66, 1.8, 0.12), (s * 0.66, 2.04, 0.14), (0.3, 0.32), (0.4, 0.38), sides=8)
+        H.frustum("spine", "moss", (s * 0.66, 2.04, 0.14), (s * 0.64, 2.22, 0.16), (0.4, 0.38), (0.22, 0.22), sides=8)
 
 
 def leg(s, side):
@@ -50,25 +68,26 @@ def leg(s, side):
 
 def arm_bucket():
     H.frustum("arm.R", "bark", (-SH_X, SH_Y + 0.05, 0), (-EL_X, EL_Y - 0.05, 0), (0.28, 0.28), (0.24, 0.24), sides=6)
-    H.frustum("forearm.R", "bark", (-EL_X, EL_Y + 0.05, 0), (-EL_X, WR_Y + 0.1, 0.05), (0.24, 0.24), (0.22, 0.22), sides=6)
-    H.frustum("forearm.R", "bark_lt", (-EL_X, WR_Y + 0.12, 0.05), (-EL_X, WR_Y - 0.1, 0.05), (0.2, 0.2), (0.17, 0.17), sides=6)   # mao
-    H.frustum("forearm.R", "bucket", (-EL_X, 0.28, 0.05), (-EL_X, 0.74, 0.05), (0.22, 0.22), (0.3, 0.3), sides=8)
-    H.frustum("forearm.R", "bucket_dk", (-EL_X, 0.28, 0.05), (-EL_X, 0.3, 0.05), (0.22, 0.22), (0.22, 0.22), sides=8)
-    H.chain("forearm.R", "iron", [(-EL_X - 0.28, 0.72, 0.05), (-EL_X - 0.12, 0.98, 0.05), (-EL_X + 0.12, 0.98, 0.05), (-EL_X + 0.28, 0.72, 0.05)],
-            [(0.03, 0.03)] * 4, sides=4)
+    H.frustum("forearm.R", "bark", (-EL_X, EL_Y + 0.05, 0), (-EL_X, WR_Y + 0.1, FZ), (0.24, 0.24), (0.22, 0.22), sides=6)
+    H.frustum("forearm.R", "bark_lt", (-EL_X, WR_Y + 0.12, FZ), (-EL_X, WR_Y - 0.1, FZ), (0.2, 0.2), (0.17, 0.17), sides=6)   # mao
+    H.frustum("forearm.R", "bucket", (-EL_X, 0.28, FZ), (-EL_X, 0.74, FZ), (0.28, 0.28), (0.38, 0.38), sides=8)
+    H.frustum("forearm.R", "bucket_dk", (-EL_X, 0.28, FZ), (-EL_X, 0.3, FZ), (0.28, 0.28), (0.28, 0.28), sides=8)
+    H.chain("forearm.R", "iron", [(-EL_X - 0.34, 0.72, FZ), (-EL_X - 0.12, 0.98, FZ), (-EL_X + 0.12, 0.98, FZ), (-EL_X + 0.34, 0.72, FZ)],
+            [(0.06, 0.06)] * 4, sides=4)
 
 
 def arm_vine():
     H.frustum("arm.L", "bark", (SH_X, SH_Y + 0.05, 0), (EL_X, EL_Y - 0.05, 0), (0.28, 0.28), (0.25, 0.25), sides=6)
-    H.frustum("forearm.L", "bark", (EL_X, EL_Y + 0.05, 0), (EL_X, WR_Y + 0.1, 0.05), (0.25, 0.25), (0.22, 0.22), sides=6)
-    H.frustum("forearm.L", "bark_lt", (EL_X, WR_Y + 0.12, 0.05), (EL_X, WR_Y - 0.12, 0.05), (0.2, 0.2), (0.17, 0.17), sides=6)
+    H.frustum("forearm.L", "bark", (EL_X, EL_Y + 0.05, 0), (EL_X, WR_Y + 0.1, FZ), (0.25, 0.25), (0.22, 0.22), sides=6)
+    H.frustum("forearm.L", "bark_lt", (EL_X, WR_Y + 0.12, FZ), (EL_X, WR_Y - 0.12, FZ), (0.2, 0.2), (0.17, 0.17), sides=6)
     for y in (1.0, 1.14, 1.28):         # voltas do cipo no antebraco
-        H.frustum("forearm.L", "vine", (EL_X, y, 0.0), (EL_X, y + 0.07, 0.0), (0.27, 0.27), (0.27, 0.27), sides=8)
+        z = FZ * (EL_Y - y) / (EL_Y - WR_Y)
+        H.frustum("forearm.L", "vine", (EL_X, y, z), (EL_X, y + 0.07, z), (0.27, 0.27), (0.27, 0.27), sides=8)
     for y in (1.46, 1.62, 1.78):
         H.frustum("arm.L", "vine", (SH_X + 0.1 + (1.9 - y) * 0.2, y, 0), (SH_X + 0.1 + (1.9 - y) * 0.2, y + 0.07, 0), (0.3, 0.3), (0.3, 0.3), sides=8)
-    H.frustum("forearm.L", "brass", (EL_X + 0.2, 1.1, 0), (EL_X + 0.5, 1.1, 0), (0.07, 0.07), (0.06, 0.06), sides=6)  # bico da torneira
-    H.frustum("forearm.L", "brass", (EL_X + 0.45, 1.1, 0), (EL_X + 0.5, 1.2, 0), (0.07, 0.07), (0.07, 0.07), sides=6)
-    H.frustum("forearm.L", "brass", (EL_X + 0.36, 1.19, 0), (EL_X + 0.52, 1.21, 0), (0.06, 0.03), (0.07, 0.03), sides=4)
+    H.frustum("forearm.L", "brass", (EL_X + 0.2, 1.1, FZ * 0.5), (EL_X + 0.5, 1.1, FZ * 0.5), (0.11, 0.11), (0.1, 0.1), sides=6)  # bico da torneira
+    H.frustum("forearm.L", "brass", (EL_X + 0.42, 1.1, FZ * 0.5), (EL_X + 0.48, 1.26, FZ * 0.5), (0.1, 0.1), (0.1, 0.1), sides=6)
+    H.frustum("forearm.L", "brass", (EL_X + 0.3, 1.26, FZ * 0.5), (EL_X + 0.6, 1.28, FZ * 0.5), (0.1, 0.06), (0.12, 0.06), sides=4)
 
 
 def make():
@@ -84,7 +103,7 @@ def joints():
     out = {"pelvis": ((0, HIP, 0), (0, 1.35, 0)), "spine": ((0, 1.35, 0), (0, NECK, 0)), "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
         out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * EL_X, WR_Y, 0.05))
+        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * EL_X, WR_Y, FZ))
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X * 1.1, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X * 1.1, KNEE, 0), (s * LEG_X * 1.1, ANKLE, 0))
         out[f"foot.{side}"] = ((s * LEG_X * 1.1, ANKLE, 0), (s * LEG_X * 1.1, 0.06, 0.5))

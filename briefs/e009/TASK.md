@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose caster (cajado de cogumelo inclinado à frente, raio 0,10, cabeça verde 0,3 acima do ombro), galhada osso-creme grossa com 5 pontas por lado, poncho castanho com barra em farrapos, crânio creme; off disc 0,10; tris 956 | sem revisão (galhada de perfil lia como espeto) |
+| 2 | esgalhos da galhada abertos para a frente e para trás; off disc 0,07; attack_gate cast_shoot PASS; mesh_lint 0/0/0; tris 956 | PASS (R1 a R8) |

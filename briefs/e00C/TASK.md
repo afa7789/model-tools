@@ -18,3 +18,5 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose fwd (dois braços dobrados à frente, bola de seiva verde na mão direita), galhada 1,3x mais aberta e grossa em osso-creme com uma lanterna verde 2,5x em cada ponta de fora (pendem para baixo: o topo da caixa não subiu), máscara de crânio creme, verde tirado das canelas e dos pés; off disc 0,14; tris 960 | sem revisão (braços baixos: lia como sentado) |
+| 2 | braços nivelados à altura do peito, pontas da galhada e lanternas recuadas para ler de perfil; altura 3,21 (antes ~3,19); off disc 0,12; attack_gate throw PASS; mesh_lint 0/0/0; tris 960 | PASS (R8 FAIL: lê como bruto corpo a corpo, a bola de seiva some em 3b; máscara de crânio não se lê de perfil) |

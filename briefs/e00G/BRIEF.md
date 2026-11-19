@@ -18,7 +18,7 @@ Não fazer (cortado na revisão):
 - Pintas escuras nos ombros e no manto (ícone) (cortar: detalhe com menos de 2 px de jogo (~0,09 u) na câmera de partida)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): bola de demolição grande em laranja-brasa (topo amarelo-âmbar, cinta de ferro escuro), presa numa corrente grossa, erguida acima do ombro atrás da cabeça
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): lilás-pálido (pele do corpo e das pernas) / malva-rosado (capuz em pirâmide sobre a cabeça e os ombros) / verde-folha (manto de folha nas costas), tanga carvão e punhos de couro ocre; topo claro = bola âmbar; acento = laranja-brasa da bola no alto; sem azul, vermelho vivo ou preto chapado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): a mão direita segura a corrente à frente do ombro direito, com o cotovelo dobrado; a corrente passa por cima do ombro e a bola fica erguida atrás e acima da cabeça, apontando para trás e para cima; o braço esquerdo balança livre; tronco ereto
+- Locomoção visível (pernas, rodas, asas): duas pernas digitígradas claras com faixas ocre nas canelas; cauda fina atrás

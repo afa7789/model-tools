@@ -15,7 +15,7 @@
   Veredito: manter: cinza com copa verde lê; musgo no topo ok
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): três pedregulhos no alto com copa de musgo: os dois ombros enormes em verde-musgo e, entre eles, a cabeça de pedra clara com placa de musgo lima-viva no topo chato; à frente, dois punhos de pedra clara maiores que a cabeça
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): pedra cinza-quente (tronco, braços, canelas) / pedra escura castanha (antebraços, coxas, quadril) / verde-musgo (copas dos ombros, cinta, mancha do peito); topo claro = cabeça e punhos em pedra creme-clara; acento = musgo lima-vivo no topo da cabeça e na gola; sem azul, vermelho ou preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem arma; os dois punhos de pedra pendem à frente dos joelhos (cotovelo um pouco à frente, antebraço descendo para a frente); tronco largo curvado 16 graus pelo clipe
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas de pedra (coxa escura, canela clara) com pés de raiz de três dedos

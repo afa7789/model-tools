@@ -13,8 +13,8 @@ import hand_unit as H  # noqa: E402
 import rig_families as R  # noqa: E402
 
 PALETTE = {
-    "dark": 0x2A201C, "dark_lt": 0x3E3530, "leg": 0x382C25, "red": 0x93443A, "red_dk": 0x7A362E,
-    "tan": 0x8A8A5A, "glow": 0x8FEA3C,
+    "dark": 0x473B44, "dark_lt": 0x5A4C54, "leg": 0x51434A, "red": 0xA44A38, "rim": 0xEAD9A6,
+    "tan": 0xD8CC96, "glow": 0x8FF03C,
 }
 KNEE_Y = 0.8
 # feet read off the top panel (x, z) for the +x side; legs 4, 3, 5, 6 mirror 1, 2, 8, 7
@@ -27,11 +27,11 @@ def lerp(a, b, t):
 
 
 def shell():
-    plates = (("body", (0.5, 0.8), (0.0, 1.08), (0.42, 0.54)), ("abdomen", (0.1, 1.1), (-0.4, 0.92), (0.5, 0.5)),
-              ("abdomen", (-0.3, 0.95), (-0.68, 0.74), (0.5, 0.36)))
+    plates = (("body", (0.55, 0.8), (0.05, 1.12), (0.42, 0.54)), ("abdomen", (0.12, 1.0), (-0.36, 0.98), (0.52, 0.52)),
+              ("abdomen", (-0.3, 0.86), (-0.7, 0.7), (0.5, 0.36)))
     for bone, (z0, y0), (z1, y1), (w0, w1) in plates:
         H.frustum(bone, "red", (0, y0, z0), (0, y1, z1), (w0, 0.09), (w1, 0.09), sides=6)
-        H.frustum(bone, "red_dk", (0, y0 - 0.08, z0), (0, y1 - 0.08, z1), (w0 * 1.04, 0.07), (w1 * 1.04, 0.07), sides=6)
+        H.frustum(bone, "rim", (0, y0 - 0.09, z0 + 0.05), (0, y1 - 0.09, z1 - 0.1), (w0 * 1.2, 0.08), (w1 * 1.2, 0.08), sides=6)
         H.frustum(bone, "red", (0, y0 + 0.07, z0 - 0.05), (0, y1 + 0.07, z1 + 0.05), (w0 * 0.7, 0.05), (w1 * 0.7, 0.05), sides=6)
     H.frustum("abdomen", "tan", (0, 1.04, -0.05), (0, 1.22, -0.05), (0.03, 0.03), (0.04, 0.04), sides=4)
     H.frustum("abdomen", "red", (0, 1.22, -0.05), (0, 1.3, -0.05), (0.16, 0.16), (0.07, 0.07))
@@ -48,7 +48,7 @@ def head():
     H.frustum("head", "dark_lt", (0, 0.6, 0.48), (0, 0.6, 0.76), (0.24, 0.22), (0.26, 0.21), sides=4)
     H.frustum("head", "dark_lt", (0, 0.6, 0.76), (0, 0.58, 0.95), (0.26, 0.21), (0.24, 0.18), sides=4)
     for s in (-1, 1):
-        H.frustum("head", "glow", (s * 0.12, 0.66, 0.92), (s * 0.12, 0.66, 1.0), (0.04, 0.04), (0.035, 0.035), sides=6)
+        H.frustum("head", "glow", (s * 0.13, 0.67, 0.9), (s * 0.13, 0.67, 1.01), (0.06, 0.06), (0.052, 0.052), sides=6)
         H.chain("head", "tan", [(s * 0.15, 0.46, 0.88), (s * 0.15, 0.32, 0.94), (s * 0.12, 0.2, 0.96)],
                 [(0.07, 0.07), (0.06, 0.06), (0.012, 0.012)], sides=6)
 

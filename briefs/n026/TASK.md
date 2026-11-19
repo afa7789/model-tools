@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | pose caster: cajado-totem (raio 0,10, bloco com rosto claro) inclinado à frente na mão direita com folhas douradas na ponta, à frente da aba; chapéu cônico de palha clara com aba e faixa escuras; preto trocado por vinho e ameixa; garras grossas; `hand="R"` no build (a tabela dizia mãos nuas); off disc 0,15; attack_gate cast_shoot PASS; mesh_lint 0/0/0; tris 956 | PASS (R1 a R8) |

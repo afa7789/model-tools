@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): par de asas grandes de membrana verde-menta clara com dedos marrons, erguidas e abertas acima do corpo esmeralda; à frente, bico marrom em gancho com uma gota gorda de baba ácida lima-viva pendurada
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): esmeralda claro (dorso, pescoço, patas, cauda) / verde-menta claro (membranas das asas) / creme-dourado (garganta e ventre), escamas e dedos das asas em marrom, peitoral ferrugem; topo claro = membranas menta; acento = baba e olhos lima-vivos na cabeça; sem azul, vermelho vivo ou preto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem arma e sem braços; quadrúpede de pescoço erguido e cabeça à frente, asas erguidas em V e abertas para fora no descanso; anda voando: no walk as asas batem (sobem e descem)
+- Locomoção visível (pernas, rodas, asas): quatro patas esmeralda e duas asas que batem; cauda longa com escamas marrons

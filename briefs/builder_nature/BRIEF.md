@@ -17,7 +17,7 @@
   Veredito: manter
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): chapéu de cogumelo dourado no topo, inclinado para trás, com pintas creme grandes e borda clara, sobre um corpo de tronco de árvore castanho com almofadas de musgo verde nos ombros
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): castanho de casca (tronco, pernas, braços) / verde-musgo (almofadas dos ombros) / ocre-palha (cipó enrolado no braço esquerdo, balde de madeira clara na mão direita); topo claro = pintas creme e borda clara do chapéu; acento = dourado saturado do chapéu no alto; sem azul, vermelho ou preto chapado
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem arma; a mão direita leva um balde pendurado à frente do quadril, o braço esquerdo enrolado em cipó tem uma torneira de latão apontando para fora; nariz de galho apontando para a frente; braços pendem e balançam no passo; tronco ereto
+- Locomoção visível (pernas, rodas, asas): duas pernas grossas de tronco com base de raízes abertas

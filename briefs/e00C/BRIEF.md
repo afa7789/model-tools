@@ -17,7 +17,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): galhada larga e aberta em osso-creme com uma lanterna verde viva grande pendurada em cada ponta de fora (peça de topo da lendária), sobre uma máscara de crânio de cervo creme.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): primário castanho de casca (tronco, braços, pernas), secundário verde-musgo (ombreiras, braçadeiras, costas), terciário osso-creme (máscara e galhada: o topo claro); acento = as duas lanternas verde vivo no alto e a bola de seiva verde na mão direita; pernas e pés em casca escura, sem verde.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): os dois braços grossos dobrados à frente do peito, punhos adiante; a mão direita leva uma bola de seiva verde (o que ela arremessa); não há arma; tronco levemente inclinado.
+- Locomoção visível (pernas, rodas, asas): duas pernas-raiz curtas e grossas em casca escura.

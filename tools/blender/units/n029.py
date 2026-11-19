@@ -4,16 +4,19 @@
 
 Scale read off the profile: 350 px per metre (sheet shown at 1932 px), nose at z=+1.0, ground at y=0.
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "fur": 0xB88334, "fur_dk": 0x8E6232, "mane": 0x5E3B1E, "tan": 0xD2A872, "fang": 0xF0E4BE,
-    "red": 0xC42B2F, "eye": 0xF0A020, "nose": 0x1A1214, "belly": 0x7A5530,
+PALETTE = {     # rust-brown, darker and redder than the Ancient Bear's ochre (n02B)
+    "fur": 0xA65A28, "fur_lt": 0xC07434, "fur_dk": 0x74401F, "mane": 0x47291A, "tan": 0x5E3620, "fang": 0xFBF3D8,
+    "crest": 0xFFCC1E, "eye": 0xF0A020, "nose": 0x3E2C2A, "belly": 0x6A3C20,
 }
+# the back, nape to rump: (z, top of the back there, half width of the dark dorsal strip)
+BACK = ((0.52, 1.36, 0.16), (0.2, 1.62, 0.24), (-0.1, 1.62, 0.26), (-0.55, 1.36, 0.24), (-0.95, 1.15, 0.2), (-1.08, 1.0, 0.14))
 
 FRONT = ((0.42, 0.95, 0.0), (0.4, 0.5, 0.1), (0.38, 0.1, 0.2))
 HIND = ((0.4, 0.95, -0.75), (0.42, 0.5, -0.6), (0.4, 0.1, -0.72))
@@ -25,37 +28,51 @@ def mir(p, s):
 
 
 def mane():
-    for bone, z, top, h in (("spine.2", 0.3, 1.4, 0.2), ("spine.2", 0.1, 1.44, 0.26), ("spine.1", -0.1, 1.45, 0.28),
-                            ("spine.1", -0.3, 1.38, 0.24), ("spine.1", -0.5, 1.28, 0.2), ("spine.1", -0.7, 1.18, 0.16)):
-        H.frustum(bone, "mane", (0, top - 0.08, z), (0, top + h * 0.55, z - 0.06 - h * 0.3), (0.1, 0.1), (0.01, 0.01), sides=4)
-    for s in (-1, 1):        # shaggy shoulder fur
-        H.frustum("spine.2", "fur_dk", (s * 0.45, 1.1, 0.25), (s * 0.7, 0.95, 0.05), (0.14, 0.25), (0.1, 0.18), sides=6)
+    """One dark dorsal strip in place of the small spikes, and the shaggy shoulder fur."""
+    for (z0, y0, w0), (z1, y1, w1) in zip(BACK, BACK[1:]):
+        H.frustum("spine.2" if z0 > 0 else "spine.1", "mane", (0, y0 - 0.04, z0), (0, y1 - 0.04, z1), (w0, 0.1), (w1, 0.1), sides=6)
+    for s in (-1, 1):
+        H.frustum("spine.2", "fur_lt", (s * 0.52, 1.18, 0.25), (s * 0.8, 0.96, 0.05), (0.16, 0.28), (0.06, 0.12), sides=6)
 
 
 def trunk():
-    H.frustum("spine.2", "fur", (0, 0.98, 0.5), (0, 1.0, -0.1), (0.34, 0.46), (0.62, 0.52))
-    H.frustum("spine.1", "fur", (0, 1.0, -0.1), (0, 0.9, -0.55), (0.62, 0.52), (0.58, 0.44))
-    H.frustum("spine.1", "fur", (0, 0.9, -0.55), (0, 0.78, -0.95), (0.58, 0.44), (0.5, 0.36))
+    H.frustum("spine.2", "fur", (0, 0.9, 0.52), (0, 1.04, 0.2), (0.36, 0.46), (0.7, 0.6))        # the hump
+    H.frustum("spine.2", "fur", (0, 1.04, 0.2), (0, 1.04, -0.1), (0.7, 0.6), (0.72, 0.6))
+    H.frustum("spine.1", "fur", (0, 1.04, -0.1), (0, 0.9, -0.55), (0.72, 0.6), (0.58, 0.46))
+    H.frustum("spine.1", "fur", (0, 0.9, -0.55), (0, 0.78, -0.95), (0.58, 0.46), (0.5, 0.36))
     H.frustum("spine.1", "fur", (0, 0.78, -0.95), (0, 0.74, -1.06), (0.5, 0.36), (0.32, 0.25))
     H.frustum("spine.1", "belly", (0, 0.62, -0.05), (0, 0.55, -0.8), (0.42, 0.12), (0.4, 0.1), sides=4)
     H.frustum("tail.1", "fur", (0, 0.85, -1.0), (0, 0.78, -1.22), (0.14, 0.13), (0.1, 0.1), sides=4)
-    H.frustum("tail.2", "fur", (0, 0.78, -1.2), (0, 0.6, -1.4), (0.1, 0.1), (0.02, 0.02), sides=4)
+    H.frustum("tail.2", "fur_dk", (0, 0.78, -1.2), (0, 0.6, -1.4), (0.1, 0.1), (0.02, 0.02), sides=4)
     mane()
 
 
+NECK, TILT = (0.7, 0.6), math.radians(50)
+
+
+def hd(p):
+    """A point of the head as the idle shows it -> where it is modelled. The quadruped idle and walk carry the
+    head about 50 degrees above its rest and the bites snap it down to the rest: the head is drawn low, as it
+    idles, and turned down about the neck here."""
+    dy, dz = p[1] - NECK[0], p[2] - NECK[1]
+    return (p[0], NECK[0] + dy * math.cos(TILT) - dz * math.sin(TILT), NECK[1] + dy * math.sin(TILT) + dz * math.cos(TILT))
+
+
 def crest():
-    for z, tip in ((0.66, 1.3), (0.56, 1.4), (0.46, 1.3)):
-        H.frustum("head", "red", (0, 1.12, z), (0, tip, z - 0.1), (0.08, 0.06), (0.008, 0.008), sides=4)
+    for z, tip in ((0.64, 1.4), (0.48, 1.66), (0.32, 1.5)):
+        H.frustum("head", "crest", hd((0, 1.02, z)), hd((0, tip, z - 0.04)), (0.2, 0.13), (0.05, 0.04), sides=4)
 
 
 def head():
-    H.frustum("head", "fur", (0, 0.98, 0.42), (0, 0.98, 0.8), (0.32, 0.3), (0.23, 0.22))
-    H.frustum("head", "tan", (0, 0.93, 0.76), (0, 0.84, 1.0), (0.15, 0.13), (0.1, 0.09))
-    H.frustum("head", "nose", (0, 0.88, 0.98), (0, 0.88, 1.03), (0.07, 0.06), (0.06, 0.05), sides=4)
+    """Carried low and forward; two thick cream sabre fangs hang in front of the jaw."""
+    H.frustum("head", "fur", hd((0, 0.88, 0.42)), hd((0, 0.84, 0.8)), (0.34, 0.3), (0.24, 0.22))
+    H.frustum("head", "tan", hd((0, 0.8, 0.76)), hd((0, 0.72, 1.0)), (0.17, 0.14), (0.12, 0.1))
+    H.frustum("head", "nose", hd((0, 0.77, 0.98)), hd((0, 0.77, 1.03)), (0.07, 0.06), (0.06, 0.05), sides=4)
     for s in (-1, 1):
-        H.frustum("head", "fur_dk", (s * 0.2, 1.12, 0.52), (s * 0.24, 1.26, 0.5), (0.09, 0.07), (0.07, 0.05), sides=6)
-        H.frustum("head", "eye", (s * 0.12, 1.04, 0.76), (s * 0.12, 1.04, 0.82), (0.045, 0.03), (0.04, 0.025), sides=4)
-        H.frustum("head", "fang", (s * 0.09, 0.84, 0.9), (s * 0.09, 0.56, 0.78), (0.035, 0.035), (0.008, 0.008), sides=4)
+        H.frustum("head", "fur_dk", hd((s * 0.22, 1.02, 0.52)), hd((s * 0.27, 1.17, 0.5)), (0.1, 0.07), (0.07, 0.05), sides=6)
+        H.frustum("head", "eye", hd((s * 0.13, 0.92, 0.76)), hd((s * 0.13, 0.92, 0.82)), (0.045, 0.03), (0.04, 0.025), sides=4)
+        H.chain("head", "fang", [hd((s * 0.22, 0.8, 0.92)), hd((s * 0.28, 0.54, 1.1)), hd((s * 0.3, 0.3, 1.2))],
+                [(0.16, 0.16), (0.14, 0.14), (0.05, 0.05)], sides=4)
     crest()
 
 
@@ -87,7 +104,7 @@ def make():
 def joints():
     out = {
         "spine.1": ((0, 0.9, -0.95), (0, 1.0, -0.1)), "spine.2": ((0, 1.0, -0.1), (0, 1.0, 0.5)),
-        "head": ((0, 1.0, 0.5), (0, 0.9, 1.0)),
+        "head": ((0, 0.7, 0.6), (0, 0.6, 1.1)),     # low neck: the crest is the point farthest from it (the maul is read off it)
         "tail.1": ((0, 0.85, -1.0), (0, 0.78, -1.22)), "tail.2": ((0, 0.78, -1.22), (0, 0.6, -1.4)),
     }
     for s, geo, n in LEGS:

@@ -18,3 +18,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 ## Registro
 | iteração | o que mudou | revisor |
 |---|---|---|
+| 1 | papel shoulder: braço direito dobrado à frente do ombro (joints), peso de ferro virou bola de demolição facetada 2x em laranja-brasa (topo âmbar, cinta de ferro) na corrente grossa (0,09), erguida atrás e acima da cabeça, puxada para o centro (lê dos dois lados); nariz e ferro fora do quase-preto; sem pintas. off disc 0,01; gate flail_sling PASS; 1024 tris, 52 peças; mesh_lint 0/0/0; C901 ok | PASS 7/8 (R4: corpo todo lilás claro, pés não escuros; corrente pouco legível); aprovada, fica esta |
