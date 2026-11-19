@@ -12,7 +12,7 @@ import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "hood": 0x403650, "hood_dk": 0x2E2840, "skin": 0xC9A0E0, "eye": 0xD8C890, "leather": 0x5A4558, "leather_dk": 0x453340,
+    "hood": 0x5A4E72, "hood_dk": 0x3C3454, "skin": 0xC9A0E0, "eye": 0xD8C890, "leather": 0x6E5870, "leather_dk": 0x54404E,
     "armor": 0x8C8F9A, "armor_dk": 0x6E717C, "cape": 0x3A3050, "boot": 0x4A3A48, "pants": 0x2E2842, "fang": 0xE8DCB0,
     "glow": 0xB080E0, "bow": 0xE2D6AE, "string": 0xCFCFD6, "glove": 0x4E3A3A, "strap": 0x3C2C36,
     "hood_lt": 0xC6C8D2, "hood_md": 0x9EA1AE,       # cor de topo: capuz alto cinza-claro

@@ -105,7 +105,7 @@ def staff():
     H.chain("forearm.R", "wood", [BUTT, BUTT.lerp(TIP, 0.5), TIP], [(0.08, 0.08), (0.105, 0.105), (0.09, 0.09)], sides=6)
     H.frustum("forearm.R", "gold", BUTT.lerp(TIP, 0.9), TIP, (0.13, 0.13), (0.13, 0.13), sides=6)
     # foice de aco claro no plano do perfil, grossa em x: lamina larga que sobe e fecha para a frente
-    x, cy, cz, r = TIP.x, TIP.y + 0.42, TIP.z + 0.1, 0.5
+    x, cy, cz, r = TIP.x, TIP.y + 0.42, TIP.z + 0.34, 0.5       # lâmina à frente, fora do vulto da cabeça
     pts = [Vector((x, cy + r * math.sin(math.radians(t)), cz + r * math.cos(math.radians(t)))) for t in range(-125, 86, 30)]
     widths = [0.14, 0.2, 0.22, 0.22, 0.2, 0.16, 0.1, 0.04]
     H.chain("forearm.R", "steel", pts, [(0.12, w) for w in widths], sides=6)

@@ -12,11 +12,11 @@ import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "cloak": 0x453C6E, "cloak_dk": 0x332C52, "trim": 0xA2A4AE, "legs": 0x2C2740, "boot": 0x4F446C, "boot_dk": 0x3B3253,
-    "skin": 0x4C4568, "face": 0x2A2438, "ear": 0x7A56A4, "eye": 0xD060FF, "staff": 0x2E2842, "silver": 0xB4B7BF,
+    "cloak": 0x5A4F8C, "cloak_dk": 0x443A6C, "trim": 0xA2A4AE, "legs": 0x3A3356, "boot": 0x4F446C, "boot_dk": 0x3B3253,
+    "skin": 0x4C4568, "face": 0x2A2438, "ear": 0x7A56A4, "eye": 0xD060FF, "staff": 0x8A82B4, "silver": 0xB4B7BF,
     "lantern": 0x2E2A3C, "glow": 0xE6C8FF, "bag": 0x8E9098, "clasp": 0x9A58D0, "belt": 0x2F2A42,
     "hood": 0xB060C8, "hood_lt": 0xD08CE4, "moon": 0xDDE2EC,      # cor de topo: capuz orquídea (um tom acima do poncho), lua de prata-clara
-    "cloak_lt": 0x5A5088,
+    "cloak_lt": 0x7468A8,
 }
 HIP, KNEE, ANKLE, WAIST, NECK, TOP = 1.25, 0.7, 0.2, 1.58, 2.2, 2.72
 LEG_X, KNEE_X, SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.18, 0.2, 0.36, 2.15, 0.42, 1.6, 1.3

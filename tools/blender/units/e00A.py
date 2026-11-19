@@ -18,8 +18,8 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # as cores do modelo anterior, mais as bordas violeta-claras e a sombra das asas
     "armor": 0x3E3860, "armor_dk": 0x2E2A4A, "skin": 0x3A3646, "trim": 0x8E9099, "hair": 0x2FBF7A, "eye": 0x6BFF2A,
-    "gold": 0xB58A3C, "smoke": 0x3FD98A, "smoke_lt": 0xA4FFCC, "blade": 0xE2EBEE, "cloth": 0x2C2A38, "wisp": 0x7CFFB4,
-    "edge": 0x7A5FD0, "edge_dk": 0x4E3C8E, "shade": 0x2B2548, "sole": 0x24222E, "claw": 0xB9A8F0,
+    "gold": 0xB58A3C, "smoke": 0x3FD98A, "smoke_lt": 0xA4FFCC, "blade": 0xE2EBEE, "cloth": 0x34304A, "wisp": 0x7CFFB4,
+    "edge": 0x7A5FD0, "edge_dk": 0x4E3C8E, "shade": 0x3A3268, "sole": 0x24222E, "claw": 0xB9A8F0,
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.22, 0.7, 0.18, 0.2, 0.32       # pernas abertas
@@ -58,14 +58,14 @@ def tabard():
     H.frustum("pelvis", "gold", (0, WAIST - 0.3, 0.18), (0, WAIST - 0.16, 0.18), (0.08, 0.025), (0.02, 0.02), sides=4)
     for s in (-1, 1):       # dois panos na frente, entre as pernas, borda violeta
         H.soft(H.frustum("pelvis", "armor", (s * 0.08, 0.62, 0.2), (s * 0.07, WAIST - 0.12, 0.17), (0.055, 0.025), (0.075, 0.03), sides=4), tail)
-        H.soft(H.frustum("pelvis", "edge", (s * 0.08, 0.5, 0.2), (s * 0.08, 0.64, 0.2), (0.012, 0.02), (0.055, 0.027), sides=4), tail)
+        H.soft(H.frustum("pelvis", "smoke", (s * 0.08, 0.46, 0.2), (s * 0.08, 0.66, 0.2), (0.012, 0.02), (0.06, 0.03), sides=4), tail)
     for s, drop in ((1, 0.3), (-1, 0.38)):   # caudas do casaco atrás, abertas, rasgadas
         H.soft(H.frustum("pelvis", "cloth", (s * 0.3, drop + 0.25, -0.34), (s * 0.14, WAIST - 0.1, -0.16), (0.17, 0.035), (0.13, 0.04), sides=4), tail)
         H.soft(H.frustum("pelvis", "edge_dk", (s * 0.42, drop + 0.3, -0.36), (s * 0.24, WAIST - 0.2, -0.19), (0.03, 0.03), (0.025, 0.03), sides=4), tail)
         for dx, d in ((-0.1, 0.22), (0.04, 0.3), (0.14, 0.16)):
             H.soft(H.frustum("pelvis", "cloth", (s * 0.3 + dx, drop + 0.26, -0.34), (s * 0.3 + dx * 1.3, drop + 0.26 - d, -0.4),
                              (0.05, 0.03), (0.01, 0.012), sides=4), tail)
-        H.soft(H.frustum("pelvis", "smoke", (s * 0.36, drop + 0.02, -0.42), (s * 0.44, drop - 0.2, -0.56), (0.05, 0.04), (0.01, 0.01), sides=4), tail)
+        H.soft(H.frustum("pelvis", "smoke", (s * 0.34, drop + 0.3, -0.38), (s * 0.44, drop - 0.2, -0.56), (0.15, 0.04), (0.02, 0.02), sides=4), tail)
 
 
 def torso():
@@ -74,7 +74,7 @@ def torso():
     H.frustum("spine", "armor", (0, 1.56, 0.0), (0, 1.78, 0.0), (0.17, 0.15), (0.3, 0.2), sides=8)
     H.frustum("spine", "armor", (0, 1.76, 0.0), (0, 1.94, 0.0), (0.3, 0.2), (0.2, 0.16), sides=8)
     H.frustum("spine", "trim", (0, 1.64, 0.1), (0, 1.82, 0.14), (0.09, 0.03), (0.17, 0.03), sides=4)              # placa em V
-    H.frustum("spine", "edge", (0, 1.56, 0.12), (0, 1.66, 0.13), (0.02, 0.02), (0.07, 0.025), sides=4)
+    H.frustum("spine", "eye", (0, 1.54, 0.13), (0, 1.68, 0.14), (0.02, 0.02), (0.08, 0.03), sides=4)                 # gema verde do peito
     H.frustum("spine", "armor_dk", (0, 1.9, 0.0), (0, 2.04, 0.0), (0.2, 0.18), (0.13, 0.13), sides=8)             # gorjal
 
 
@@ -92,7 +92,7 @@ def head():
     H.frustum("head", "trim", (0, 2.2, 0.16), (0, 2.36, 0.12), (0.11, 0.03), (0.04, 0.03), sides=4)                # testeira
     H.frustum("head", "eye", (0, 2.26, 0.185), (0, 2.33, 0.165), (0.02, 0.02), (0.035, 0.02), sides=4)             # gema da testa
     H.frustum("head", "trim", (0, 2.36, 0.08), (0, 2.5, -0.12), (0.03, 0.05), (0.02, 0.1), sides=4)                # crista do elmo
-    H.chain("head", "wisp", [(0, 2.4, -0.06), (0, 2.62, -0.12), (0, 2.86, -0.3)], [(0.1, 0.13), (0.1, 0.13), (0.02, 0.03)], sides=6)   # chama espectral: o topo
+    H.chain("head", "wisp", [(0, 2.4, -0.06), (0, 2.62, -0.12), (0, 2.86, -0.3)], [(0.13, 0.16), (0.13, 0.16), (0.03, 0.04)], sides=6)   # chama espectral: o topo
     for s in (-1, 1):
         H.frustum("head", "eye", (s * 0.065, 2.11, 0.175), (s * 0.075, 2.19, 0.175), (0.05, 0.025), (0.06, 0.025), sides=4)   # olhos verdes
         H.frustum("head", "skin", (s * 0.12, 2.15, 0.0), (s * 0.3, 2.22, -0.04), (0.03, 0.05), (0.005, 0.01), sides=4)    # orelhas

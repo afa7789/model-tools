@@ -96,11 +96,12 @@ def legs():
 
 
 def dagger(side):
-    bone, wrist, tip = f"forearm.{side}", Vector(WRIST[side]), Vector(TIP[side])
+    bone, wrist = f"forearm.{side}", Vector(WRIST[side])
+    tip = wrist.lerp(Vector(TIP[side]), 1.3)        # lâmina 1,3x mais longa e mais larga: sai da capa na partida
     back = wrist.lerp(tip, -0.22)
     H.frustum(bone, "grip", back, wrist.lerp(tip, 0.1), (0.06, 0.06), (0.06, 0.06), sides=6)
     H.frustum(bone, "silver", wrist.lerp(tip, 0.08), wrist.lerp(tip, 0.16), (0.16, 0.16), (0.16, 0.16), sides=4)     # guarda
-    H.chain(bone, "blade", [wrist.lerp(tip, 0.14), wrist.lerp(tip, 0.6), tip], [(0.13, 0.12), (0.12, 0.1), (0.03, 0.03)], sides=4)
+    H.chain(bone, "blade", [wrist.lerp(tip, 0.14), wrist.lerp(tip, 0.6), tip], [(0.17, 0.13), (0.16, 0.11), (0.03, 0.03)], sides=4)
 
 
 def arms():
