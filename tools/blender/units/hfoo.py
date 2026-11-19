@@ -14,13 +14,18 @@ PALETTE = {     # cores lidas da prancha
     "tunic": 0x565A4C, "tunic_dk": 0x464A3F, "breech": 0x40443A, "helmet": 0x6C6F7A, "helmet_dk": 0x54565F,
     "strap": 0x6E4A32, "pouch": 0x4E3F2E, "gold": 0xCFA23C, "skin": 0x8E6F62, "blue": 0x4A70C8,
     "puttee": 0xB8A87E, "puttee_dk": 0x93845E, "boot": 0x4A352E, "sole": 0x1F1D1F, "black": 0x17161A, "eye": 0xFFD23C,
-    "wood": 0x5A3A26, "steel": 0x3E4249, "blade": 0xD9D6CC,
+    "wood": 0x6A4028, "steel": 0x3E4249, "blade": 0xE8E4D4,
+    "helmet_lt": 0xB9BEC8, "tunic_lt": 0x6F7560,       # topo claro: a câmera de partida vê capacete e ombros
 }
 
 # juntas (metros do biped), medidas na vista de frente/lado da prancha
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.08, 0.50, 0.17, 0.23, 0.30
 WAIST, NECK, TOP = 1.36, 2.10, 2.70
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.56, 2.02, 0.68, 1.50, 1.04
+SH_X, SH_Y = 0.56, 2.02
+# pose do papel (arma à frente, idle_fwd / walk_fwd): baioneta em guarda baixa, as duas mãos no fuzil, que passa do corpo
+BUTT, TIP = Vector((0.30, 1.50, -0.55)), Vector((-0.05, 1.00, 2.25))
+ELBOW = {"L": (0.66, 1.52, -0.22), "R": (-0.55, 1.52, 0.40)}
+WRIST = {"L": tuple(BUTT.lerp(TIP, 0.25) + Vector((0.03, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.50) + Vector((-0.06, 0.03, 0)))}
 SKIRT_MID = (0.92 + WAIST - 0.05) / 2
 
 
@@ -38,12 +43,12 @@ def make():
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.09, 2.31, 0.245), (0.07, 0.045, 0.02))
     H.frustum("head", "blue", (0, 2.04, 0), (0, 2.22, 0), (0.25, 0.24), (0.3, 0.28), sides=8)
-    H.frustum("head", "helmet_dk", (0, 2.36, 0), (0, 2.42, 0), (0.45, 0.43), (0.37, 0.35), sides=8)       # aba
-    H.frustum("head", "helmet", (0, 2.42, 0), (0, 2.60, 0), (0.29, 0.28), (0.24, 0.23), sides=8)          # copa
-    H.frustum("head", "helmet", (0, 2.60, 0), (0, 2.70, 0), (0.24, 0.23), (0.12, 0.12), sides=8)
+    H.frustum("head", "helmet", (0, 2.36, 0), (0, 2.42, 0), (0.45, 0.43), (0.37, 0.35), sides=8)          # aba
+    H.frustum("head", "helmet_lt", (0, 2.42, 0), (0, 2.60, 0), (0.29, 0.28), (0.24, 0.23), sides=8)       # copa clara
+    H.frustum("head", "helmet_lt", (0, 2.60, 0), (0, 2.70, 0), (0.24, 0.23), (0.12, 0.12), sides=8)
     # --- tronco em barril, ombros caídos
     H.frustum("spine", "tunic", (0, WAIST - 0.04, 0), (0, 2.0, 0), (0.45, 0.37), (0.54, 0.39), sides=8)
-    H.frustum("spine", "tunic", (0, 2.0, 0), (0, 2.15, 0), (0.54, 0.39), (0.3, 0.27), sides=8)
+    H.frustum("spine", "tunic_lt", (0, 2.0, 0), (0, 2.15, 0), (0.54, 0.39), (0.3, 0.27), sides=8)       # ombros um tom acima
     for s in (-1, 1):       # o X das correias, na frente e nas costas, com as cartucheiras de tampa dourada
         H.frustum("spine", "strap", (s * 0.42, 2.07, 0.375), (-s * 0.38, 1.42, 0.42), (0.085, 0.03), (0.085, 0.03), sides=4)
         H.frustum("spine", "strap", (s * 0.42, 2.07, -0.375), (-s * 0.38, 1.42, -0.42), (0.085, 0.03), (0.085, 0.03), sides=4)
@@ -70,24 +75,25 @@ def make():
         H.frustum(f"foot.{side}", "boot", (s * KNEE_X, 0.03, -0.02), (s * KNEE_X, ANKLE + 0.04, -0.02), (0.19, 0.22), (0.18, 0.2), sides=6)
         H.frustum(f"foot.{side}", "boot", (s * KNEE_X, 0.11, 0.06), (s * KNEE_X, 0.085, 0.42), (0.19, 0.1), (0.165, 0.06), sides=4)
         H.frustum(f"foot.{side}", "sole", (s * KNEE_X, 0.02, -0.2), (s * KNEE_X, 0.02, 0.44), (0.205, 0.022), (0.175, 0.022), sides=4)
-        # braço comprido e pesado: ombro em cunha, manga larga escura no antebraço, punho grande
-        H.frustum(f"arm.{side}", "tunic", (s * (SH_X + 0.03), SH_Y + 0.04, 0), (s * EL_X, EL_Y - 0.03, 0), (0.21, 0.25), (0.18, 0.2), sides=6)
-        H.frustum(f"forearm.{side}", "tunic_dk", (s * EL_X, EL_Y + 0.04, 0), (s * EL_X, WR_Y, 0.04), (0.19, 0.21), (0.18, 0.19), sides=6)
-        H.frustum(f"forearm.{side}", "skin", (s * EL_X, WR_Y + 0.03, 0.04), (s * EL_X, WR_Y - 0.24, 0.06), (0.155, 0.18), (0.14, 0.16), sides=6)
-    # --- fuzil com baioneta como na prancha: mão esquerda, em pé, inclinado à frente
-    butt, tip = Vector((EL_X + 0.03, 0.3, -0.3)), Vector((EL_X + 0.03, 3.0, 1.1))
-    grip, muzzle = butt.lerp(tip, 0.5), butt.lerp(tip, 0.8)
-    H.frustum("forearm.L", "wood", butt, grip, (0.085, 0.13), (0.065, 0.08), sides=4)
-    H.frustum("forearm.L", "steel", grip, muzzle, (0.055, 0.06), (0.045, 0.045), sides=6)
-    H.frustum("forearm.L", "blade", muzzle, tip, (0.03, 0.065), (0.005, 0.01), sides=4)
+        # braço comprido e pesado, dobrado para o fuzil: ombro em cunha clara, manga escura no antebraço, punho grande
+        elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
+        H.frustum(f"arm.{side}", "tunic_lt", (s * (SH_X + 0.03), SH_Y + 0.04, 0), elbow, (0.21, 0.25), (0.18, 0.2), sides=6)
+        H.frustum(f"forearm.{side}", "tunic_dk", elbow, elbow.lerp(wrist, 0.8), (0.19, 0.21), (0.17, 0.18), sides=6)
+        H.frustum(f"forearm.{side}", "skin", elbow.lerp(wrist, 0.75), elbow.lerp(wrist, 1.15), (0.16, 0.17), (0.15, 0.16), sides=6)
+    # --- fuzil com baioneta em guarda baixa: aponta à frente e para baixo, grosso o bastante para a câmera de partida
+    # (peça com menos de ~0,24 m some a 22 pixels de jogo), lâmina clara
+    grip, muzzle = BUTT.lerp(TIP, 0.45), BUTT.lerp(TIP, 0.72)
+    H.frustum("forearm.L", "wood", BUTT, grip, (0.13, 0.17), (0.11, 0.12), sides=4)
+    H.frustum("forearm.L", "steel", grip, muzzle, (0.10, 0.10), (0.085, 0.085), sides=6)
+    H.frustum("forearm.L", "blade", muzzle, TIP, (0.10, 0.05), (0.03, 0.02), sides=4)
 
 
 def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * SH_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * EL_X, WR_Y, 0))
+        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), ELBOW[side])
+        out[f"forearm.{side}"] = (ELBOW[side], WRIST[side])
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * KNEE_X, KNEE, 0), (s * KNEE_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * KNEE_X, ANKLE, 0), (s * KNEE_X, 0.06, 0.5))

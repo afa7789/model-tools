@@ -1572,7 +1572,8 @@ def _today(family):
 def names(family):
     """Every motion of a family: today's clips, the retargeted ones, the hand-keyed ones."""
     return ([f"today_{name}" for name, *_ in _today(family)] + list(REF_MOTIONS.get(family, {}))
-            + [f"keyed_{name}" for name in MOTIONS.get(family, {})] + (list(PROC_TIMING) if family in PROC_FAMILIES else []))
+            + [f"keyed_{name}" for name in MOTIONS.get(family, {})] + (list(PROC_TIMING) if family in PROC_FAMILIES else [])
+            + ([f"{base}_{role}" for base in ROLE_BASES for role in ROLES] if family in PROC_ARMS else []))
 
 
 @functools.lru_cache(maxsize=None)
@@ -1583,6 +1584,8 @@ def motion(family, name, rate=24, grip=None, soft=1.0, stride=1.0):
     unit's travel in leg lengths over the family's (_stay)."""
     if name in PROC_TIMING:
         return _proc(family, name, dict(grip or ()), soft)
+    if role_of(name) and family in PROC_ARMS:
+        return _role(family, name, dict(grip or ()))
     if name.startswith("today_"):
         poses = next(p for n, p, *_ in _today(family) if n == name[len("today_"):])
         return {"kind": "existing", "impact": None, "note": f"today's {name[6:]} clip",
@@ -1685,6 +1688,64 @@ def _proc(family, name, grip, soft):
     note = {"whirl": "full-body whirl, weapon or arms held out", "wide_swing": "wide horizontal arc across the front"}[name]
     return {"kind": "attack", "impact": None, "hit": hit, "note": f"{note} (keyed, {frames / 24:.2f} s)",
             "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip, "frames": frames}
+
+
+# ---------------------------------------------------------------- role loops: the idle and the walk of a role
+# At the match camera a unit is ~22 game pixels tall and walks two frames after it spawns: what tells a rifleman from a
+# brute is where the weapon points and how the trunk leans, in the idle AND in the walk (castle_fight
+# reports/model-review-final-2026-11-18.md). A unit is modelled in its role's pose (hand_unit: the arms and the weapon
+# where the brief puts them, the bones on them through `joints`); `idle_<role>` / `walk_<role>` are the family's idle
+# and walk with the arms that carry the pose held at the unit's own rest instead of the family's hanging swing, and the
+# trunk leaned as the role stands. Legs, root and head bob stay the family's.
+#   lean   degrees the torso pitches forward (the head tips back by HEAD_BACK of it, to keep looking ahead)
+#   hold   the arms held at rest: "both", or "main" (the hand that holds the weapon: rig_strike.hands; the other swings)
+#   swing  share of the family's own arm motion the held arms keep (a brute's hanging fists still sway)
+ROLES = {
+    "fwd": {"lean": 4.0, "hold": "both", "swing": 0.0},         # weapon levelled ahead in both hands: rifle, crossbow, bayonet
+    "shoulder": {"lean": 0.0, "hold": "main", "swing": 0.0},    # blade or hammer resting on the shoulder, pointing back
+    "shield": {"lean": 6.0, "hold": "both", "swing": 0.0},      # shield ahead of the body, weapon low behind it
+    "caster": {"lean": 0.0, "hold": "main", "swing": 0.0},      # staff tilted ahead in one hand
+    "brute": {"lean": 16.0, "hold": "both", "swing": 0.35},     # hunched, fists hanging ahead of the knees
+    "stealth": {"lean": 12.0, "hold": "both", "swing": 0.0},    # trunk leaned in, blade ahead; no crouch (it costs height)
+}
+ROLE_BASES = ("idle", "walk")
+HEAD_BACK = 0.6
+
+
+def role_of(name):
+    """(base, role) of a role loop's name ("walk_fwd"), else None."""
+    base, _, role = name.partition("_")
+    return (base, role) if base in ROLE_BASES and role in ROLES else None
+
+
+def _role_arms(family, hold, grip):
+    """The arm bones a role holds at the unit's rest."""
+    main = RS.hands({"hands": "one"}, grip)[1]
+    sides = ("L", "R") if hold == "both" else (main,)
+    return [b for b in RF.bones(family) if b.endswith(tuple(f"arm.{s}" for s in sides))]
+
+
+def _role(family, name, grip):
+    """The motion dict of a role loop (see ROLES): the family's idle or walk, re-posed."""
+    base, role = role_of(name)
+    spec, m = ROLES[role], motion(family, DEFAULTS[family][base])
+    torso = next(b for b, pair in RT.MAPS[PROC_ARMS[family]]["bones"].items() if pair == ("spine", "head"))
+    forward = -spec["lean"] * _probe(family, torso, 0)
+    back = spec["lean"] * HEAD_BACK * _probe(family, "head", 0) if "head" in RF.bones(family) else 0.0
+    held = _role_arms(family, spec["hold"], grip)
+    clip = []
+    for pose in m["clip"]:
+        out = dict(pose)
+        for bone in held:
+            out[bone] = tuple(c * spec["swing"] for c in P.pad(pose.get(bone, ())))
+        for bone, turn in ((torso, forward), ("head", back)):
+            if turn:
+                rx, *rest = P.pad(pose.get(bone, ()))
+                out[bone] = (rx + turn, *rest)
+        clip.append(out)
+    clip = _complete(clip)
+    return {**m, "note": f"{base} of the {role} role: {spec['hold']} arm(s) held at the unit's rest, torso {spec['lean']:.0f} deg forward",
+            "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip}
 
 
 # ---------------------------------------------------------------- what the builder keys

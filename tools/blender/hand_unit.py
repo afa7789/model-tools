@@ -161,10 +161,20 @@ def _skin(obj, bone):
             groups[name].add([index], weight, "REPLACE")
 
 
-def _join(palette, out):
+def _decimated(obj, ratio):
+    """A piece collapsed to `ratio` of its faces: a unit modelled rich first, then cut to its budget piece by piece
+    (after the join the flat UVs and the rigid skin would smear across pieces)."""
+    bpy.context.view_layer.objects.active = obj
+    obj.modifiers.new("budget", "DECIMATE").ratio = ratio
+    bpy.ops.object.modifier_apply(modifier="budget")
+
+
+def _join(palette, out, decimate=None):
     mat, cells = _palette(palette, out)
     bpy.ops.object.select_all(action="DESELECT")
     for obj, bone in PIECES:
+        if decimate and len(obj.data.polygons) > 12:        # a box or a 4-sided wedge has nothing to give
+            _decimated(obj, decimate)
         for poly in obj.data.polygons:
             poly.use_smooth = False
         for loop in obj.data.uv_layers.new(name="UVMap").data:
@@ -249,11 +259,11 @@ def _armature(family, joints, extras):
     return BU.build_armature()
 
 
-def _animate(unit, arm, fit=False):
+def _animate(unit, arm, fit=False, hand=None):
     BU.ANIM = BU.sibling("rig_motions").unit_picks(unit, BU.FAMILY)
     BU.FIT = AR.fit(arm, BU.FAMILY) if fit else None
     BU.GRIP = AR.grips(arm)
-    hand = next((r[1] for r in (line.split("\t") for line in HANDS.read_text().splitlines()[1:]) if r[0] == unit), None)
+    hand = hand or next((r[1] for r in (line.split("\t") for line in HANDS.read_text().splitlines()[1:]) if r[0] == unit), None)
     if hand:                # the table's word on which hand strikes and whether it is bare, where the measure misreads the pieces
         BU.GRIP = AR.held(arm, BU.GRIP, hand)
     BU.GRIP = _family_grip(arm, BU.GRIP)
@@ -271,11 +281,13 @@ def _animate(unit, arm, fit=False):
     return kept
 
 
-def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False):
+def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False, hand=None, decimate=None):
     """Build the unit and export <out.glb> (default: the path after `--`). `extras` adds the unit's own prop
     bones to the family, [(name, parent, head, tail)]: a claw the pinch clip closes, a second head. `fit`: the
     strikes travel in proportion to the unit's own length (anim_refresh.fit) instead of the family's, for a
-    body much longer than the one its family's lunges were drawn for."""
+    body much longer than the one its family's lunges were drawn for. `hand`: the unit's own word on its grip, as
+    a row of data/hand_grip.tsv gives it ("L:0,1.5,0.8"), for a unit that changed how it carries its weapon.
+    `decimate`: ratio every piece of more than 12 faces is collapsed to before the join (model rich, then cut)."""
     out = pathlib.Path(out or sys.argv[sys.argv.index("--") + 1])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     PIECES.clear()
@@ -283,11 +295,11 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     make()
     pieces = len(PIECES)
     arm = _armature(family, joints, extras)
-    body = _join(palette, out)
+    body = _join(palette, out, decimate)
     tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
     body.parent = arm
     body.modifiers.new("rig", "ARMATURE").object = arm
-    kept = _animate(unit, arm, fit)
+    kept = _animate(unit, arm, fit, hand)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", export_yup=True, export_animations=True,
                               export_animation_mode="ACTIONS", export_apply=False, export_skins=True,

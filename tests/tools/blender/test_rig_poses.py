@@ -113,6 +113,28 @@ class Motions(unittest.TestCase):
             lows = [M.lowest("spider_high", pose) for pose in clip]
             self.assertAlmostEqual(min(lows), floor, delta=0.05, msg=name)
 
+    def test_role_loops_hold_the_arms_and_lean_the_trunk(self):
+        grip = (("L", (0.0, 0.5, -2.0)), ("R", None))
+        base, both = M.motion("biped", "walk"), M.motion("biped", "walk_fwd", 24, grip)
+        self.assertEqual(M.role_of("walk_fwd"), ("walk", "fwd"))
+        self.assertIsNone(M.role_of("walk_b"))
+        self.assertEqual(len(both["clip"]), len(base["clip"]))
+        for was, now in zip(base["clip"], both["clip"]):
+            for bone in ("arm.L", "forearm.L", "arm.R", "forearm.R"):
+                self.assertEqual(tuple(abs(c) for c in now[bone]), (0.0,) * 5, bone)      # at the unit's own rest
+            self.assertEqual(now["thigh.L"], P.pad(was["thigh.L"]))                         # the legs are the family's
+            self.assertAlmostEqual(abs(now["spine"][0] - P.pad(was.get("spine", ()))[0]), M.ROLES["fwd"]["lean"])
+        one = M.motion("biped", "walk_shoulder", 24, grip)["clip"][3]                      # only the weapon's arm is held
+        self.assertEqual(tuple(abs(c) for c in one["arm.L"]), (0.0,) * 5)
+        self.assertEqual(one["arm.R"], P.pad(base["clip"][3]["arm.R"]))
+        sway = M.motion("biped", "walk_brute")["clip"][3]["arm.R"]
+        self.assertAlmostEqual(sway[0], base["clip"][3]["arm.R"][0] * M.ROLES["brute"]["swing"])
+
+    def test_a_role_leans_forward(self):
+        head = lambda pose: P.joints("biped", pose)["head"][1]      # noqa: E731
+        rest, leaned = head(M.motion("biped", "idle")["clip"][0]), head(M.motion("biped", "idle_brute")["clip"][0])
+        self.assertLess(leaned[1], rest[1] - 0.1)       # armature axes: forward is -y
+
     def test_hand_keyed_clips_end_exactly_at_rest(self):
         for fam, motions in M.MOTIONS.items():
             for name in motions:
