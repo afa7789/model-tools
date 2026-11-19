@@ -200,6 +200,35 @@ class Gate(unittest.TestCase):
             self.assertTrue(G.fails({**fine, "gap": G.GAP + 0.01, "ribbon": 0.0}, kind), kind)
             self.assertTrue(G.fails({**fine, "gap": 0.0, "ribbon": G.RIBBON + 1}, kind), kind)
 
+    def ridden(self, name, lunge, kind="melee"):
+        """A held thrust of `name` while the root drives `lunge` body heights forward with it."""
+        frames = 12
+        root = [(0.0, -lunge * min(i, 6) / 6, 0.0) for i in range(frames)]
+        tips = [(0.0, r[1] - 0.1 * min(i, 6), 1.0) for i, r in enumerate(root)]
+        limb = [(0.0, -0.1 * min(i, 6), 1.0) for i in range(frames)]
+        return G.grade({name: tips}, {name: limb}, root, [(0.0, 0.0, 1.0)] * frames, 1.0, kind=kind)
+
+    def test_a_riders_strike_is_judged_on_a_mount_that_lunges(self):
+        rider, foot = self.ridden("rider.forearm.R:tip", 0.36), self.ridden("forearm.R:tip", 0.36)
+        self.assertEqual(rider["fails"], [])
+        self.assertAlmostEqual(rider["strike"], 0.6)        # measured from the mount, not from the ground
+        self.assertEqual(foot["fails"], [f"root 0.36 > {G.ROOT}"])
+        self.assertEqual((foot["strike"], foot["root"]), (rider["strike"], rider["root"]))
+        self.assertEqual(self.ridden("rider.forearm.R:tip", 0.7)["fails"], [f"root 0.70 > {G.LEAP}"])
+
+    def test_a_mount_does_not_excuse_a_spin(self):
+        m = {"strike": 1.0, "line": 1.0, "arm": 1.0, "root": 0.36, "torso": 0.0, "move": 1.0, "sweep": 360.0,
+             "mounted": True}
+        self.assertEqual(G.fails(m, "spin"), [f"root 0.36 > {G.ROOT}"])
+        self.assertEqual(G.fails(m), [])
+        self.assertEqual(G.fails({**m, "mounted": False}), [f"root 0.36 > {G.ROOT}"])
+
+    def test_a_body_without_a_striking_limb_strikes_with_its_foremost_point(self):
+        tail = (0.0, -0.2, 1.2)
+        self.assertEqual(G.foremost([(0.3, 0.1, 1.0), (0.0, -0.9, 1.1), (0.0, 0.4, 2.0)], tail), (0.0, -0.9, 1.1))
+        self.assertEqual(G.foremost([], tail), tail)
+        self.assertEqual(G.foremost([(0.0, 0.5, 1.0)], tail), tail)      # nothing ahead of the bone's own tail
+
     def spin(self, tips, root=None):
         frames = len(next(iter(tips.values())))
         root = root or [(0.0, 0.0, 0.0)] * frames
@@ -209,6 +238,10 @@ class Gate(unittest.TestCase):
         self.assertEqual(G.kind_of("spin_2h"), "spin")
         for clip, kind in (("chop_2h", "melee"), ("slice_2h", "melee"), ("spit", "ranged"), ("strike", "body"), ("", "melee")):
             self.assertEqual(G.kind_of(clip), kind, clip)
+
+    def test_a_rider_spell_only_has_to_show(self):
+        self.assertEqual(G.kind_of("mount_cast"), "ranged")      # h016: the rider casts, nothing is struck
+        self.assertEqual(G.kind_of("mount_kick"), "body")
 
     def test_a_level_turn_with_the_weapon_out_passes_wherever_it_ends(self):
         for end in (360.0, 300.0, -360.0):                  # a blade that comes to rest behind the root still spun
