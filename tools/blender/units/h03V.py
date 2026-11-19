@@ -14,7 +14,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # rocha cinza-quente, obelisco e ombros um tom acima (topo claro), botas castanhas; halo aço-claro
-    "stone": 0x544C4A, "stone_dk": 0x403A38, "stone_lt": 0x8A8078, "obelisk": 0xA59A8E, "boot": 0x6B4332, "boot_dk": 0x4E3024,
+    "stone": 0x7C6A56, "stone_dk": 0x5C4C3E, "stone_lt": 0x9E8C76, "obelisk": 0xA59A8E, "boot": 0x6B4332, "boot_dk": 0x4E3024,
     "lava": 0xFF9A2E, "flame": 0xFF7A1A, "flame_hi": 0xFFD23C, "ring": 0xC2D4DE, "belt": 0x8A5A34, "wood": 0x7A5A40, "glass": 0xF2B84A,
     "gem_fire": 0xFF6A14, "gem_water": 0x2CE4FF, "gem_earth": 0xE0A020, "gem_air": 0xFFFFFF,
 }
@@ -46,7 +46,7 @@ def head():
     H.frustum("head", "flame_hi", (0, 3.06, 0), (0, 3.38, 0), (0.12, 0.11), (0.03, 0.03), sides=4)
     pts = [(RING_R * math.sin(a), RING_Y, RING_R * math.cos(a)) for a in (i * math.pi / 6 for i in range(13))]
     for i in range(12):
-        H.frustum("head", "ring", pts[i], pts[i + 1], (0.1, 0.1), (0.1, 0.1), sides=4)
+        H.frustum("head", "ring", pts[i], pts[i + 1], (0.15, 0.15), (0.15, 0.15), sides=4)
     gems = (("gem_fire", 0, 1), ("gem_water", 0, -1), ("gem_earth", 1, 0), ("gem_air", -1, 0))
     for tone, gx, gz in gems:
         x, z = gx * RING_R, gz * RING_R
@@ -98,17 +98,17 @@ def arms():
     H.frustum("forearm.R", "lava", lerp(EL_R, WR_R, 0.7), lerp(EL_R, WR_R, 0.84), (0.2, 0.2), (0.2, 0.2), sides=6)
     # mão fechada no cabo: a luva envolve o cajado, polegar por dentro
     H.frustum("forearm.R", "stone_dk", (WR_R[0] + 0.02, WR_R[1] - 0.14, WR_R[2] - 0.04), (WR_R[0] + 0.02, WR_R[1] + 0.16, WR_R[2] + 0.02),
-              (0.2, 0.2), (0.19, 0.19), sides=6)
-    H.frustum("forearm.R", "stone_dk", (WR_R[0] + 0.2, WR_R[1] + 0.02, WR_R[2] + 0.06), (WR_R[0] + 0.14, WR_R[1] + 0.22, WR_R[2] + 0.12),
+              (0.23, 0.23), (0.22, 0.22), sides=6)
+    H.frustum("forearm.R", "stone_dk", (WR_R[0] + 0.23, WR_R[1] + 0.02, WR_R[2] + 0.06), (WR_R[0] + 0.14, WR_R[1] + 0.22, WR_R[2] + 0.12),
               (0.07, 0.08), (0.06, 0.07), sides=4)
 
 
 def staff():
     """Cajado grosso na mão direita, inclinado à frente; cabeça de rocha com brasa e chama."""
-    H.frustum("forearm.R", "wood", BUTT, lerp(BUTT, HEAD, 0.8), (0.1, 0.1), (0.1, 0.1), sides=6)
-    H.frustum("forearm.R", "stone_lt", lerp(BUTT, HEAD, 0.76), lerp(BUTT, HEAD, 0.86), (0.16, 0.16), (0.26, 0.26), sides=6)
-    H.frustum("forearm.R", "lava", lerp(BUTT, HEAD, 0.86), lerp(BUTT, HEAD, 0.96), (0.27, 0.27), (0.24, 0.24), sides=6)
-    H.frustum("forearm.R", "flame_hi", lerp(BUTT, HEAD, 0.96), lerp(BUTT, HEAD, 1.08), (0.2, 0.2), (0.04, 0.04), sides=6)
+    H.frustum("forearm.R", "wood", BUTT, lerp(BUTT, HEAD, 0.8), (0.14, 0.14), (0.14, 0.14), sides=6)      # 0,28 m: 3 px a 22 px
+    H.frustum("forearm.R", "stone_lt", lerp(BUTT, HEAD, 0.76), lerp(BUTT, HEAD, 0.86), (0.2, 0.2), (0.32, 0.32), sides=6)
+    H.frustum("forearm.R", "lava", lerp(BUTT, HEAD, 0.86), lerp(BUTT, HEAD, 0.97), (0.34, 0.34), (0.3, 0.3), sides=6)
+    H.frustum("forearm.R", "flame_hi", lerp(BUTT, HEAD, 0.97), lerp(BUTT, HEAD, 1.1), (0.26, 0.26), (0.05, 0.05), sides=6)
 
 
 def make():
