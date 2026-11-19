@@ -91,10 +91,10 @@ def legs(s, side):
 def arm(s, side):
     sh, el, wr, fi = SHOULDER[side], ELBOW[side], WRIST[side], FIST[side]
     H.frustum("spine", "fur_lt", (s * 0.4, 2.1, 0), (s * 0.86, 1.86, 0.02), (0.2, 0.3), (0.2, 0.28), sides=6)     # ombro caído em cunha
-    H.frustum(f"arm.{side}", "fur", sh, el, (0.26, 0.28), (0.24, 0.25), sides=6)
-    H.frustum(f"forearm.{side}", "fur", el, wr, (0.24, 0.25), (0.23, 0.24), sides=6)
-    H.frustum(f"forearm.{side}", "fur_dk", wr, fi, (0.24, 0.25), (0.29, 0.3), sides=6)       # punho grande
-    H.frustum(f"forearm.{side}", "fur_dk", fi, (fi[0], fi[1] - 0.14, fi[2] + 0.05), (0.29, 0.3), (0.2, 0.21), sides=6)
+    H.frustum(f"arm.{side}", "fur", sh, el, (0.233, 0.251), (0.215, 0.224), sides=6)
+    H.frustum(f"forearm.{side}", "fur", el, wr, (0.215, 0.224), (0.206, 0.215), sides=6)
+    H.frustum(f"forearm.{side}", "fur_dk", wr, fi, (0.215, 0.224), (0.26, 0.269), sides=6)       # punho grande
+    H.frustum(f"forearm.{side}", "fur_dk", fi, (fi[0], fi[1] - 0.14, fi[2] + 0.05), (0.26, 0.269), (0.179, 0.188), sides=6)
 
 
 def jerrycan():

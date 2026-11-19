@@ -22,7 +22,7 @@ KNEE, ANKLE, LEG_X = 0.42, 0.14, 0.35
 SH_X, SH_Y = 0.55, 1.88
 # papel fwd (idle_fwd / walk_fwd): fuzil-pique em guarda baixa nas duas mãos, coronha atrás do quadril esquerdo, baioneta
 # clara 1,3x passando do corpo à frente e para baixo
-BUTT, TIP = Vector((0.62, 1.46, -0.95)), Vector((-0.22, 0.8, 1.42))
+BUTT, TIP = Vector((0.62, 1.46, -0.95)), Vector((-0.3, 0.74, 1.64))      # p3c: baioneta 10% mais longa
 ELBOW = {"L": (0.92, 1.42, -0.3), "R": (-0.74, 1.42, 0.48)}
 WRIST = {"L": tuple(BUTT.lerp(TIP, 0.27) + Vector((0.05, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.6) + Vector((-0.06, 0.03, 0)))}
 
@@ -67,9 +67,9 @@ def legs(s, side):
 def arms():
     for s, side in ((1, "L"), (-1, "R")):
         elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
-        H.frustum(f"arm.{side}", "arm", (s * 0.48, SH_Y + 0.02, 0), elbow, (0.27, 0.3), (0.27, 0.28), sides=6)
-        H.frustum(f"forearm.{side}", "arm_dk", elbow, elbow.lerp(wrist, 0.8), (0.27, 0.28), (0.25, 0.26), sides=6)
-        H.frustum(f"forearm.{side}", "arm_dk", elbow.lerp(wrist, 0.75), elbow.lerp(wrist, 1.15), (0.27, 0.28), (0.22, 0.23), sides=6)   # punho
+        H.frustum(f"arm.{side}", "arm", (s * 0.48, SH_Y + 0.02, 0), elbow, (0.211, 0.234), (0.211, 0.218), sides=6)
+        H.frustum(f"forearm.{side}", "arm_dk", elbow, elbow.lerp(wrist, 0.8), (0.211, 0.218), (0.195, 0.203), sides=6)
+        H.frustum(f"forearm.{side}", "arm_dk", elbow.lerp(wrist, 0.75), elbow.lerp(wrist, 1.15), (0.211, 0.218), (0.172, 0.179), sides=6)   # punho
     H.frustum("pelvis", "flask", (0.66, 0.5, -0.3), (0.66, 0.74, -0.3), (0.12, 0.1), (0.22, 0.18), sides=8)    # cantil, agora no cinto
     H.frustum("pelvis", "flask", (0.66, 0.74, -0.3), (0.66, 0.9, -0.3), (0.22, 0.18), (0.08, 0.08), sides=8)
 

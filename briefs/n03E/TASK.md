@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | papel caster: cajado grosso (0,26 m) inclinado à frente na mão esquerda, cabeça em espiral dourada 1,5x à frente do chapéu; bigodes cortados; capa vermelha -> cachecol/capa vinho larga; palha clara com botão vinho; preto -> carvão; off disc 0,12; attack_gate PASS nos dois | PASS 8/8 (ressalvas: dourado cola no chapéu em 3b; capa vinho fina na linha 3) |
+| 2 | p3c: braços 0,85x. off disc 0,12; staff_point+cast_shoot PASS; tris 980 | revisor cego p3: 1a FAIL (R4, R7 chapéu, R10) -> chapéu em cone alto com aba fina (tris 1008); 2a FAIL 8/10 (R4 manto num bloco só, R10 disco junto ao chapéu no golpe). NÃO aprovada |

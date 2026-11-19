@@ -45,8 +45,10 @@ def boiler():
     H.frustum("hull", "cream", (0, BY + 0.1, -0.9), (0, BY + 0.1, -0.97), (0.14, 0.14), (0.14, 0.14), sides=8)   # manômetro
     H.frustum("hull", "black", (0, 1.2, -0.51), (0, 1.58, -0.51), (0.1, 0.1), (0.085, 0.085), sides=8)         # chaminé
     H.frustum("hull", "gold", (0, 1.56, -0.51), (0, 1.66, -0.51), (0.14, 0.14), (0.15, 0.15), sides=8)
-    for y, z, size, tone in ((1.76, -0.56, 0.3, "steam"), (1.93, -0.72, 0.24, "steam_dk"), (2.04, -0.9, 0.18, "steam")):
-        H.box("hull", tone, (0, y, z), (size, size * 0.8, size))                                      # vapor claro em blocos
+    # vapor: uma pluma so, presa a boca da chamine e levada para tras (eram tres cubos soltos no ar)
+    H.chain("hull", "steam", [(0, 1.62, -0.51), (0, 1.8, -0.56), (0, 1.96, -0.7), (0, 2.06, -0.9), (0, 2.1, -1.08)],
+            [(0.09, 0.09), (0.2, 0.19), (0.17, 0.16), (0.12, 0.11), (0.03, 0.03)], sides=6)
+    H.chain("hull", "steam_dk", [(0, 1.72, -0.5), (0, 1.86, -0.46), (0, 1.98, -0.52)], [(0.1, 0.1), (0.13, 0.12), (0.03, 0.03)], sides=5)
     H.frustum("hull", "gold", (0, 1.28, -0.22), (0, 1.4, -0.22), (0.03, 0.03), (0.03, 0.03), sides=6)       # válvula
     H.frustum("hull", "gold", (-0.11, 1.42, -0.22), (0.11, 1.42, -0.22), (0.025, 0.025), (0.025, 0.025), sides=6)
 

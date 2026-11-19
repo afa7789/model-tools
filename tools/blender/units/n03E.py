@@ -34,8 +34,9 @@ def head():
     for s in (-1, 1):
         H.box("head", "patch", (s * 0.13, 2.32, 0.27), (0.14, 0.11, 0.07))
         H.frustum("head", "ear", (s * 0.34, 2.54, 0.0), (s * 0.4, 2.74, 0.0), (0.13, 0.1), (0.1, 0.08), sides=6)
-    H.frustum("head", "hat_dk", (0, 2.36, 0.0), (0, 2.42, 0.0), (0.56, 0.6), (0.54, 0.58), sides=8)          # aba
-    H.frustum("head", "hat", (0, 2.42, 0.0), (0, 2.62, 0.0), (0.54, 0.58), (0.26, 0.28), sides=8)
+    H.frustum("head", "hat_dk", (0, 2.34, 0.0), (0, 2.4, 0.0), (0.6, 0.64), (0.56, 0.6), sides=8)            # aba fina
+    H.frustum("head", "hat", (0, 2.4, 0.0), (0, 2.6, 0.0), (0.56, 0.6), (0.24, 0.26), sides=8)               # cone
+    H.frustum("head", "hat", (0, 2.6, 0.0), (0, 2.8, 0.0), (0.24, 0.26), (0.05, 0.05), sides=8)              # ponta alta
     H.frustum("head", "wine", (0, 2.6, 0.0), (0, 2.74, 0.0), (0.14, 0.14), (0.08, 0.08), sides=6)          # botão vinho no topo
 
 
@@ -61,18 +62,18 @@ def legs(s, side):
 
 def arm_left():
     elbow, wrist = Vector(ELBOW_L), Vector(WRIST_L)
-    H.frustum("arm.L", "robe", (0.5, 1.92, 0), elbow, (0.24, 0.26), (0.25, 0.26), sides=6)
-    H.frustum("forearm.L", "robe", elbow, elbow.lerp(wrist, 0.6), (0.25, 0.26), (0.23, 0.23), sides=6)
-    H.frustum("forearm.L", "gold", elbow.lerp(wrist, 0.5), elbow.lerp(wrist, 0.72), (0.26, 0.26), (0.26, 0.26), sides=6)
-    H.frustum("forearm.L", "glove", elbow.lerp(wrist, 0.7), elbow.lerp(wrist, 1.25), (0.2, 0.2), (0.23, 0.23), sides=6)   # punho no cabo
+    H.frustum("arm.L", "robe", (0.5, 1.92, 0), elbow, (0.204, 0.221), (0.212, 0.221), sides=6)
+    H.frustum("forearm.L", "robe", elbow, elbow.lerp(wrist, 0.6), (0.212, 0.221), (0.196, 0.196), sides=6)
+    H.frustum("forearm.L", "gold", elbow.lerp(wrist, 0.5), elbow.lerp(wrist, 0.72), (0.221, 0.221), (0.221, 0.221), sides=6)
+    H.frustum("forearm.L", "glove", elbow.lerp(wrist, 0.7), elbow.lerp(wrist, 1.25), (0.17, 0.17), (0.196, 0.196), sides=6)   # punho no cabo
 
 
 def arm_right():
-    H.frustum("arm.R", "robe", (-0.5, 1.92, 0), (-0.72, 1.3, 0.0), (0.24, 0.26), (0.27, 0.28), sides=6)
-    H.frustum("forearm.R", "robe", (-0.74, 1.3, 0), (-0.8, 1.05, 0.02), (0.28, 0.28), (0.24, 0.24), sides=6)
-    H.frustum("forearm.R", "gold", (-0.78, 1.14, 0.02), (-0.8, 1.02, 0.03), (0.27, 0.27), (0.27, 0.27), sides=6)
-    H.frustum("forearm.R", "glove", (-0.8, 1.02, 0.03), (-0.82, 0.8, 0.06), (0.2, 0.2), (0.24, 0.22), sides=6)  # pata grande
-    H.frustum("forearm.R", "glove", (-0.82, 0.8, 0.06), (-0.82, 0.66, 0.08), (0.24, 0.22), (0.15, 0.14), sides=6)
+    H.frustum("arm.R", "robe", (-0.5, 1.92, 0), (-0.72, 1.3, 0.0), (0.204, 0.221), (0.23, 0.238), sides=6)
+    H.frustum("forearm.R", "robe", (-0.74, 1.3, 0), (-0.8, 1.05, 0.02), (0.238, 0.238), (0.204, 0.204), sides=6)
+    H.frustum("forearm.R", "gold", (-0.78, 1.14, 0.02), (-0.8, 1.02, 0.03), (0.23, 0.23), (0.23, 0.23), sides=6)
+    H.frustum("forearm.R", "glove", (-0.8, 1.02, 0.03), (-0.82, 0.8, 0.06), (0.17, 0.17), (0.204, 0.187), sides=6)  # pata grande
+    H.frustum("forearm.R", "glove", (-0.82, 0.8, 0.06), (-0.82, 0.66, 0.08), (0.204, 0.187), (0.128, 0.119), sides=6)
 
 
 def staff():

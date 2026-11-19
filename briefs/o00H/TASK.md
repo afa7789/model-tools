@@ -19,3 +19,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | aro de latão da boca 1,2x; vapor claro em blocos na chaminé; caldeira preta -> carvão-azulado; cintas vermelhas -> vinho; alma do cano em carvão; off disc 0,05; attack_gate keyed_recoil PASS | PASS 7/8 (R4: roda e carreta palha mais claras que a caldeira; vapor lê como dois blocos soltos) |
+| 2 | p3c: vapor em pluma única presa à chaminé (eram três cubos soltos no ar). off disc 0,05; keyed_recoil PASS; tris 1060 | revisor cego p3: PASS 10/10 |
