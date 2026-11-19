@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): grade de bueiro quadrada de ferro cinza-claro na base (quadrada em planta, com barras), de onde sai o tentáculo; ponta enrolada em gancho para a frente com veia verde viva larga por cima
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): oliva-casca (tentáculo, primário) / ferro cinza-claro da grade sobre fundo cinza-escuro (secundário) / casca escura na ponta (terciário); acento: verde vivo, veia larga por cima do gancho no topo e veias no tronco
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): tronco em pé no centro da grade, o topo curva para a frente e a ponta enrola para baixo (é para onde ele ataca); dois cachos pequenos dos lados; sem mãos nem arma (chicoteia com o gancho)
+- Locomoção visível (pernas, rodas, asas): sem pernas: tentáculo que brota da grade; a grade é a base e vai junto

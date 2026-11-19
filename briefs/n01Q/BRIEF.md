@@ -15,7 +15,8 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): três pescoços com a frente e os flancos creme-teal claro, cada um com um anel-válvula de latão na base (o do meio mais alto), e três cabeças
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): teal-escuro (corpo enrolado e dorso dos pescoços, primário) / creme-teal claro (frente dos pescoços, secundário, o claro do alto) / teal médio das placas (terciário); acento: latão dos três anéis e ciano vivo de olhos e bocas
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): serpente enrolada em espiral no chão, coluna do peito em pé, três pescoços abertos em leque (o do meio alto, os dos lados para fora, um nivelado e o outro baixo e bem à frente), as três cabeças apontando para a frente; sem braços nem arma (morde)
+- Locomoção visível (pernas, rodas, asas): desliza sobre a espiral do corpo (cauda enrolada visível na base)
+- Par confundível: `n01R` Lesser Hydra (dois pescoços, corpo ardósia-carvão, um colar largo único de latão, bocas ciano grandes); esta tem três pescoços creme, três anéis de latão e corpo teal-escuro

@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): cano longo de ferro com freio de boca claro (dois defletores) na ponta, e escudo de canhão oliva-claro largo com faixa ocre
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): verde-oliva (carreta, primário) / oliva-claro do escudo (secundário, topo claro) / ferro cinza-escuro de cano, rodas e cauda (terciário); acento: faixa ocre no alto do escudo; freio de boca quase branco na ponta do cano
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): máquina: canhão de campanha sobre duas rodas, cano nivelado apontando para a frente passando pelo escudo, cauda com pá para trás apoiada no chão
+- Locomoção visível (pernas, rodas, asas): duas rodas de raios grandes dos lados

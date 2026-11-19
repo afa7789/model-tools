@@ -11,7 +11,8 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {"teal": 0x5F8884, "teal_dk": 0x4B706D, "dark": 0x262522, "dark_lt": 0x3A3835, "cyan": 0x22D2E0}
+# match camera: pale mint claws and plates (they read on the blue disc), charcoal-teal body instead of black
+PALETTE = {"teal": 0x86B8AC, "teal_dk": 0x5A8A82, "dark": 0x2F3B3A, "dark_lt": 0x44504E, "cyan": 0x22D2E0, "claw": 0xB4DCCB}
 
 # direction of the family's leg bones (upper, lower) per unit of `a`: kept, the pieces are angled instead
 HIP_Y, A = 0.27, 0.5
@@ -34,19 +35,21 @@ def shell():
 def eyes():
     for s in (-1, 1):
         H.chain("head", "dark", [(s * 0.1, 0.42, 0.26), (s * 0.1, 0.54, 0.29), (s * 0.1, 0.64, 0.3)], [(0.045, 0.045), (0.03, 0.03), (0.028, 0.028)])
-        H.frustum("head", "cyan", (s * 0.1, 0.63, 0.3), (s * 0.1, 0.72, 0.3), (0.06, 0.06), (0.06, 0.06))
+        H.frustum("head", "cyan", (s * 0.1, 0.63, 0.3), (s * 0.1, 0.72, 0.3), (0.075, 0.075), (0.075, 0.075))
     H.frustum("head", "dark", (0, 0.3, 0.3), (0, 0.3, 0.46), (0.14, 0.08), (0.07, 0.05))
 
 
 def claw(s):
-    """Arm in two dark stubs on the body; the big palm and both jaws ride on the claw bone (claw.L / claw.R)."""
+    """Arm in two dark stubs on the body; the big palm and both fingers ride on the claw bone (claw.L / claw.R).
+    1.2x the sheet's claw and open sideways: the gap between the fingers faces the match camera."""
     bone = "claw.L" if s > 0 else "claw.R"
     H.frustum("body", "dark", (s * 0.18, 0.3, 0.28), (s * 0.3, 0.32, 0.4), (0.09, 0.09), (0.12, 0.11))
-    H.frustum(bone, "dark_lt", (s * 0.3, 0.32, 0.38), (s * 0.38, 0.33, 0.52), (0.1, 0.1), (0.13, 0.13))
-    H.frustum(bone, "teal", (s * 0.38, 0.33, 0.48), (s * 0.44, 0.34, 0.8), (0.14, 0.16), (0.21, 0.22))        # palm
-    H.frustum(bone, "teal", (s * 0.44, 0.34, 0.78), (s * 0.42, 0.34, 0.95), (0.21, 0.22), (0.12, 0.12))
-    H.chain(bone, "teal", [(s * 0.44, 0.42, 0.8), (s * 0.4, 0.43, 0.96), (s * 0.3, 0.4, 1.14)], [(0.1, 0.09), (0.08, 0.08), (0.015, 0.015)])
-    H.chain(bone, "teal_dk", [(s * 0.44, 0.26, 0.8), (s * 0.4, 0.26, 0.96), (s * 0.3, 0.3, 1.12)], [(0.09, 0.07), (0.07, 0.06), (0.015, 0.015)])
+    H.frustum(bone, "dark_lt", (s * 0.3, 0.32, 0.38), (s * 0.4, 0.33, 0.52), (0.12, 0.11), (0.15, 0.14))
+    H.frustum(bone, "claw", (s * 0.4, 0.34, 0.48), (s * 0.5, 0.36, 0.82), (0.17, 0.17), (0.27, 0.22))        # palm
+    H.chain(bone, "claw", [(s * 0.63, 0.36, 0.78), (s * 0.7, 0.36, 0.96), (s * 0.6, 0.36, 1.14)],          # outer finger
+            [(0.13, 0.15), (0.11, 0.12), (0.02, 0.02)])
+    H.chain(bone, "teal_dk", [(s * 0.37, 0.38, 0.78), (s * 0.3, 0.38, 0.95), (s * 0.38, 0.38, 1.1)],        # inner finger
+            [(0.11, 0.13), (0.09, 0.1), (0.02, 0.02)])
 
 
 def leg(n, sx, sz, dz):
@@ -86,5 +89,5 @@ def leg_geo(n, sx, sz):
 
 
 EXTRAS = [("claw.L", "body", (0.2, 0.32, 0.3), (0.34, 0.34, 1.0)),
-          ("claw.R", "body", (-0.2, 0.32, 0.3), (-0.34, 0.34, 1.0))]
+          ("claw.R", "body", (-0.2, 0.32, 0.3), (-0.34, 0.34, 1.0))]      # bones kept: the pinch clip turns them from here
 H.build("n00W", "crawler", PALETTE, make, joints(), extras=EXTRAS)

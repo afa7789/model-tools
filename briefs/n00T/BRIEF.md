@@ -15,7 +15,7 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): abdômen grande com duas listras largas lima-claro por cima (selas no topo)
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): marrom (corpo e pernas, primário) / lima-claro das listras do abdômen (secundário, topo claro) / oliva-escuro nas juntas das pernas (terciário); acento: verde-lima vivo dos olhos, das presas e das fiandeiras
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): aranha baixa, cabeça e presas para a frente, abdômen atrás; sem arma (morde)
+- Locomoção visível (pernas, rodas, asas): oito pernas arqueadas, joelhos acima do corpo

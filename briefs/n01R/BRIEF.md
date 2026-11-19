@@ -15,7 +15,8 @@
   Veredito: manter: não verificada na partida (só sheet)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): colar-válvula único e largo de latão unindo os dois pescoços, com volante de válvula à frente; duas cabeças com bocas ciano vivas grandes
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): ardósia-carvão (corpo, primário) / latão do colar (secundário, bloco claro no meio-alto) / ardósia mais clara das cabeças (terciário); acento: ciano vivo das bocas e dos olhos no alto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): serpente enrolada em espiral no chão, dois pescoços saem juntos do colar e abrem em V, cabeças com cristas apontando para a frente; sem braços nem arma (morde)
+- Locomoção visível (pernas, rodas, asas): desliza sobre a espiral do corpo
+- Par confundível: `n01Q` Hydra (três pescoços com frente creme-teal, três anéis de latão, corpo teal-escuro); esta tem dois pescoços, um colar único de latão, corpo ardósia-carvão e bocas ciano grandes

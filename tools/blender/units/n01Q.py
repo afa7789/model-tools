@@ -13,13 +13,16 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {"black": 0x2A2A2D, "black_lt": 0x38383C, "teal": 0x4B8F86, "cyan": 0x34EAD2, "grey": 0x4A4A4E}
+# match camera: dark-teal body (the tone keeps its old name), cream-teal neck fronts, a brass valve ring per neck
+PALETTE = {"black": 0x235052, "black_lt": 0x2F6664, "teal": 0x74B8A8, "cyan": 0x34EAD2, "grey": 0x9FC2B0,
+           "cream": 0xBFE2CC, "brass": 0xCFA03A, "brass_dk": 0x8F6A22}
 
-# (x of the neck, four points: base, bend, bend, head base)
+# (x of the neck, four points: base, bend, bend, head base): a fan, the middle neck tall, the left one out and
+# level, the right one out, low and far forward, so the match camera counts three heads from either side
 NECKS = (
-    ("neck1", ((0.4, 1.25, -0.1), (0.5, 1.65, -0.18), (0.55, 1.95, -0.1), (0.55, 1.95, 0.3))),
+    ("neck1", ((0.46, 1.25, -0.1), (0.72, 1.58, -0.06), (0.9, 1.78, 0.14), (0.96, 1.72, 0.58))),
     ("neck2", ((0.0, 1.25, -0.1), (0.0, 1.7, -0.2), (0.0, 2.1, -0.12), (0.0, 2.15, 0.28))),
-    ("neck3", ((-0.4, 1.25, -0.1), (-0.5, 1.6, -0.16), (-0.55, 1.8, -0.05), (-0.55, 1.75, 0.38))),
+    ("neck3", ((-0.46, 1.25, -0.1), (-0.7, 1.46, 0.0), (-0.88, 1.5, 0.3), (-0.96, 1.36, 0.74))),
 )
 NECK_R = ((0.2, 0.19), (0.17, 0.16), (0.15, 0.14), (0.14, 0.13))
 
@@ -73,10 +76,10 @@ def plates():
 
 
 def head(bone, p):
-    f = unit((0, -0.2, 1))
+    f = unit((0.3 * (p[0] > 0) - 0.3 * (p[0] < 0), -0.2, 1))
 
     def at(t, h=0.0, w=0.0):
-        return (p[0] + w, p[1] + f[1] * t + h, p[2] + f[2] * t)
+        return (p[0] + f[0] * t + w, p[1] + f[1] * t + h, p[2] + f[2] * t)
     H.frustum(bone, "black_lt", at(-0.05), at(0.3), (0.21, 0.18), (0.16, 0.13), sides=6)
     H.frustum(bone, "black_lt", at(0.25, 0.0), at(0.6, -0.03), (0.17, 0.12), (0.09, 0.07), sides=6)
     H.frustum(bone, "cyan", at(0.15, -0.1), at(0.55, -0.12), (0.12, 0.05), (0.07, 0.04), sides=4)
@@ -97,9 +100,19 @@ def neck(bone, pts):
         s = [curve(pts, i, t) for t in (0.0, 0.5, 1.0)]
         for j in range(2):
             ra, rb = (tuple(NECK_R[i][k] + (NECK_R[i + 1][k] - NECK_R[i][k]) * w for k in (0, 1)) for w in (j / 2, (j + 1) / 2))
-            H.frustum(f"{bone}.{i + 1}", "black", s[j], add(s[j + 1], unit(sub(s[j + 1], s[j])), 0.06), ra, rb)
-    x = pts[0][0]
-    H.frustum(f"{bone}.1", "teal", (x, 1.3, -0.1), (x, 1.44, -0.11), (0.26, 0.24), (0.26, 0.24), sides=8)    # cuff
+            d = unit(sub(s[j + 1], s[j]))
+            end = add(s[j + 1], d, 0.06)
+            H.frustum(f"{bone}.{i + 1}", "black", s[j], end, ra, rb)
+            front = (0, -0.06 * d[2], 0.06 * d[1])          # the belly side: forwards on the upright neck, down under the head
+            # wraps the front and both flanks (the match camera sees the flanks), a dark strip stays down the back
+            H.frustum(f"{bone}.{i + 1}", "cream", add(s[j], front), add(end, front),
+                      (ra[0] * 1.1, ra[1]), (rb[0] * 1.1, rb[1]))
+    d = unit(sub(pts[1], pts[0]))
+    k = 0.3 if pts[0][0] == 0 else 0.08               # the middle ring sits higher: three rings, not one band
+    a = add(pts[0], d, k)
+    H.frustum(f"{bone}.1", "brass", a, add(a, d, 0.26), (0.3, 0.3), (0.28, 0.28), sides=8)                     # valve ring
+    m = add(a, d, 0.13)
+    H.frustum(f"{bone}.1", "brass_dk", add(m, (0, 0, 0.2)), add(m, (0, 0, 0.42)), (0.1, 0.1), (0.07, 0.07), sides=6)    # its valve stem
     head(f"{bone}.3", pts[3])
 
 

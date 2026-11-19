@@ -14,13 +14,13 @@ import rig_families as R  # noqa: E402
 
 PALETTE = {
     "brown": 0x5B4636, "brown_dk": 0x3E3026, "brown_lt": 0x6E5642, "olive": 0x7A7A2C,
-    "olive_dk": 0x5F5F22, "glow": 0xA4EA2C,
+    "olive_dk": 0x5F5F22, "glow": 0xA4EA2C, "lime": 0xCDEB6A,
 }
 
 # abdomen outline, front to back: (z, half width, half height, centre y)
 ABD = ((0.12, 0.2, 0.2, 0.74), (-0.05, 0.36, 0.38, 0.76), (-0.3, 0.43, 0.44, 0.76),
        (-0.55, 0.4, 0.41, 0.72), (-0.75, 0.27, 0.28, 0.66), (-0.9, 0.1, 0.1, 0.6))
-BANDS = ((-0.0, -0.12), (-0.28, -0.4), (-0.52, -0.64))
+BANDS = ((0.02, -0.27), (-0.4, -0.7))       # two wide light-lime saddles, on the top half only
 KNEE_Y, KNEE_R = 1.0, 0.75
 # feet read off the top panel (x, z) for the +x side; legs 4, 3, 5, 6 mirror 1, 2, 8, 7
 FEET = {1: (0.95, 0.62), 2: (0.45, 1.05), 8: (1.05, -0.2), 7: (0.75, -0.8)}
@@ -36,12 +36,20 @@ def prof(z, grow=1.0):
     raise ValueError(z)
 
 
+def saddle(z):
+    """A ring lifted off the abdomen's axis: it clears the shell on top and sinks into it below."""
+    (x, y, zz), (rx, ry) = prof(z)
+    return (x, y + ry * 0.42, zz), (rx * 0.9, ry * 0.7)
+
+
 def abdomen():
     for a, b in zip(ABD, ABD[1:]):
         H.frustum("abdomen", "brown", (0, a[3], a[0]), (0, b[3], b[0]), (a[1], a[2]), (b[1], b[2]))
     for z0, z1 in BANDS:
-        (p0, r0), (p1, r1) = prof(z0, 1.05), prof(z1, 1.05)
-        H.frustum("abdomen", "olive", p0, p1, r0, r1)
+        cuts = [z0] + [a[0] for a in ABD if z1 < a[0] < z0] + [z1]
+        for za, zb in zip(cuts, cuts[1:]):
+            (pa, ra), (pb, rb) = saddle(za), saddle(zb)
+            H.frustum("abdomen", "lime", pa, pb, ra, rb)
     for s in (-1, 1):   # the green spinneret tips at the back
         H.frustum("abdomen", "glow", (s * 0.07, 0.7, -0.84), (s * 0.08, 0.62, -1.1), (0.05, 0.05), (0.008, 0.008), sides=4)
 

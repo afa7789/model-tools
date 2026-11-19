@@ -15,7 +15,7 @@
   Veredito: manter: peça na horizontal lê; na vertical some (regra C)
 
 ## A preencher pelo builder antes de modelar
-- Peça de identidade (uma, grande, no topo ou à frente): 
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): 
-- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): 
-- Locomoção visível (pernas, rodas, asas): 
+- Peça de identidade (uma, grande, no topo ou à frente): as duas pinças grandes cor de menta-clara, abertas para a frente (dedo de fora e dedo de dentro com vão entre eles), maiores que o corpo
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): menta-clara (pinças, primário, o topo claro) / teal médio das placas do dorso e das pernas (secundário) / carvão-teal do corpo (terciário, escuro); acento: dois olhos ciano vivos em hastes no alto
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem mãos nem arma: as duas pinças ficam estendidas à frente e abertas, corpo baixo e nivelado, leque da cauda atrás
+- Locomoção visível (pernas, rodas, asas): oito pernas de caranguejo abertas dos lados
