@@ -1,5 +1,6 @@
 """Bloodthirster (h00U): elfo esguio de mascara de latao, casaco azul-petroleo, a glaive da skill (estrela de 4 pontas
-ciano-clara, laminas largas em losango) nivelada a frente nas duas maos; medido em refs/h00U/sheet.jpg.
+ciano-clara, laminas largas em losango) presa pelo cubo na mao esquerda, deitada ao lado do quadril e afastada do
+corpo (pedido 2026-11-20: no arremesso a estrela entrava no peito); a direita e punho vazio; medido em refs/h00U/sheet.jpg.
 
     blender -b --factory-startup -P tools/blender/units/h00U.py -- <out.glb>
 """
@@ -19,10 +20,13 @@ PALETTE = {
 }
 HIP, KNEE, ANKLE, LEG_X = 1.1, 0.5, 0.14, 0.25
 WAIST, NECK, TOP = 1.4, 2.05, 2.58
-# pose do papel fwd (idle_fwd / walk_fwd): a glaive nivelada à frente do peito, as duas mãos na ponta de trás; as faixas da cinta voam para trás e equilibram a caixa
-STAR, STAR_R = (0.0, 1.46, 0.92), 0.66
-ELBOW = {"L": (0.62, 1.56, 0.12), "R": (-0.62, 1.56, 0.12)}
-WRIST = {"L": (0.17, 1.5, 0.5), "R": (-0.17, 1.5, 0.5)}
+# pose do papel shoulder (idle_shoulder / walk_shoulder: só o braço da glaive fica parado): a esquerda segura a glaive
+# pelo cubo, deitada (face para a câmera de partida) ao lado do quadril, à frente e para fora; a direita pende, punho
+# fechado; as faixas da cinta voam para trás e equilibram a caixa
+STAR, STAR_R = (0.9, 1.24, 0.42), 0.5
+GRIP = (0.9, 1.45, 0.42)        # o punho fechado em cima do cubo
+ELBOW = {"L": (0.72, 1.62, -0.12), "R": (-0.6, 1.52, 0.02)}
+WRIST = {"L": (0.89, 1.53, 0.33), "R": (-0.64, 1.04, 0.14)}
 
 
 def hem(p):
@@ -70,15 +74,17 @@ def legs(s, side):
 
 
 def arms():
-    """Pose fwd: os dois braços dobrados à frente, as mãos fechadas na ponta de trás da glaive; ombros em cunha um
-    tom acima."""
+    """A esquerda dobrada para fora e para a frente, o punho fechado no cubo da glaive; a direita pende ao lado com o
+    punho vazio; ombros em cunha um tom acima."""
     for s, side in ((1, "L"), (-1, "R")):
         el, wr = Vector(ELBOW[side]), Vector(WRIST[side])
         H.frustum("spine", "coat_lt", (s * 0.22, 2.18, 0), (s * 0.6, 1.92, 0), (0.11, 0.22), (0.08, 0.17), sides=6)
         P.limb(f"arm.{side}", "coat_lt", (s * 0.47, 2.02, 0), tuple(el), (0.14, 0.15), (0.115, 0.12))
         P.limb(f"forearm.{side}", "coat_dk", tuple(el), tuple(el.lerp(wr, 0.55)), (0.12, 0.125), (0.105, 0.11))
         H.frustum(f"forearm.{side}", "brass", el.lerp(wr, 0.5), el.lerp(wr, 0.92), (0.125, 0.13), (0.105, 0.11), sides=6)   # braçal de latão
-        P.fist(f"forearm.{side}", "brass_dk", (wr.x, wr.y - 0.02, wr.z), (0, 0, 1), 0.105, knuckles=(0, 1, 0))
+    P.fist("forearm.L", "brass_dk", GRIP, (0, 1, 0), 0.105, knuckles=(1, 0, 0))                 # fechado no cubo
+    down = (Vector(WRIST["R"]) - Vector(ELBOW["R"])).normalized()
+    P.fist("forearm.R", "brass_dk", tuple(Vector(WRIST["R"]) + down * 0.08), tuple(down), 0.105, knuckles=(0, 0, 1))
 
 
 def glaive():
@@ -86,17 +92,14 @@ def glaive():
     frente. Cada ponta é um losango LARGO e deitado (0,5 m de largura), com um disco claro no meio: lê como estrela e
     não como cruz fina, dos dois lados."""
     f, c = "forearm.L", Vector(STAR)
-    H.frustum(f, "sash", c - Vector((0, 0.05, 0)), c + Vector((0, 0.05, 0)), (0.36, 0.36), (0.33, 0.33), sides=8)   # disco turquesa (um tom abaixo das pontas)
-    H.frustum(f, "gold", c - Vector((0, 0.09, 0)), c + Vector((0, 0.14, 0)), (0.2, 0.2), (0.15, 0.15), sides=8)      # cubo
-    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):         # em cruz: uma ponta à frente, duas abertas para os lados
-        d = Vector((dx, 0, dz))
-
-        def flat(width, thick):         # (largura no plano da estrela, espessura): o frustum mede o 1o raio em x
-            return (width, thick) if dz else (thick, width)
-        pts = [tuple(c + d * t) for t in (0.14, 0.34, STAR_R)]
-        H.chain(f, "vane", pts, [flat(0.14, 0.06), flat(0.25, 0.06), flat(0.02, 0.02)], sides=4)
+    H.frustum(f, "sash", c - Vector((0, 0.05, 0)), c + Vector((0, 0.05, 0)), (0.3, 0.3), (0.27, 0.27), sides=8)   # disco turquesa (um tom abaixo das pontas)
+    H.frustum(f, "gold", c - Vector((0, 0.09, 0)), c + Vector((0, 0.16, 0)), (0.17, 0.17), (0.12, 0.12), sides=8)    # cubo: o cabo do punho
+    for dx, dz in ((1, 1), (-1, 1), (1, -1), (-1, -1)):       # em X: nenhuma ponta aponta para o corpo
+        d = Vector((dx, 0, dz)).normalized()
+        pts = [tuple(c + d * t) for t in (0.12, 0.28, STAR_R)]
+        H.chain(f, "vane", pts, [(0.12, 0.06), (0.22, 0.06), (0.02, 0.02)], sides=4)
         up = Vector((0, 0.055, 0))
-        H.frustum(f, "vane_lt", c + d * 0.3 + up, c + d * (STAR_R - 0.1) + up, flat(0.08, 0.03), flat(0.02, 0.02), sides=4)   # fio claro
+        H.frustum(f, "vane_lt", c + d * 0.24 + up, c + d * (STAR_R - 0.08) + up, (0.07, 0.03), (0.02, 0.02), sides=4)   # fio claro
 
 
 def make():
@@ -119,6 +122,7 @@ def joints():
     return out
 
 
-# a mesma palavra que a medida da malha dava na estrela fina aprovada (ponta da frente menos ponta do lado: fora, frente,
-# cima): com as laminas largas a medida mudava e o arremesso perdia alcance no portao (1,55 -> 1,15 H)
-H.build("h00U", "biped", PALETTE, make, joints(), hand="L:-0.8,0.8,-0.05")
+# a palavra da mão: a glaive "aponta" para a frente do punho (fora, frente, cima = 0,1,0). Testadas também para fora,
+# fora-frente e dentro-frente: só esta e dentro-frente deixam a estrela fora do tronco, da cabeça e das coxas em todo
+# quadro do arremesso (sobreposição de triângulos por quadro, BVH do Blender), e esta alcança mais no portão (1,10 H)
+H.build("h00U", "biped", PALETTE, make, joints(), hand="L:0,1,0")
