@@ -48,11 +48,11 @@ def palette():
         "needle": mat("n_needle", 0x2C6A40),
         "needle_lt": mat("n_needle_light", 0x3E8A4C),
         "needle_dk": mat("n_needle_dark", 0x22553A),
-        "leaf": mat("n_leaf", 0x4A8C36),
-        "leaf_lt": mat("n_leaf_light", 0x72AC46),
-        "leaf_dk": mat("n_leaf_dark", 0x3A7030),
-        "birch_leaf": mat("n_birch_leaf", 0x9AC250),
-        "birch_leaf_dk": mat("n_birch_leaf_dark", 0x76A23E),
+        "leaf": mat("n_leaf", 0x427E30),
+        "leaf_lt": mat("n_leaf_light", 0x63993E),
+        "leaf_dk": mat("n_leaf_dark", 0x33642B),
+        "birch_leaf": mat("n_birch_leaf", 0x88AE48),
+        "birch_leaf_dk": mat("n_birch_leaf_dark", 0x6A9238),
         "olive": mat("n_olive", 0x6A7838),
         "dry": mat("n_dry_needle", 0x9A7E44),
         "bloom": mat("n_bloom", 0xF4F0E4),
@@ -61,9 +61,6 @@ def palette():
         "rock_lt": mat("n_rock_light", 0xB8B09C),
         "moss": mat("n_moss", 0x6C8A48),
         "lichen": mat("n_lichen", 0xA9AE5E),
-        "pad": mat("n_lily_pad", 0x4F9A3E),
-        "pad_dk": mat("n_lily_pad_dark", 0x3A7A34),
-        "petal": mat("n_petal", 0xF6F0F2),
         "petal_pink": mat("n_petal_pink", 0xE87AA8),
         "pollen": mat("n_pollen", 0xF2CC3E),
         "cut": mat("n_cut_wood", 0xC9A270),
@@ -95,7 +92,7 @@ FIT = {
     "cls_rock_a": (6.04, 7.82, 1.95),
     "cls_rock_b": (2.60, 2.61, 2.95),
     "cls_rock_c": (1.89, 1.89, 0.95),
-    "cls_lily": (1.30, 1.50, 0.42),
+    "cls_flower": (1.30, 1.50, 0.42),
     "cls_log": (0.72, 2.20, 0.49),
     "cls_log_large": (3.00, 1.65, 1.20),
     "cls_log_stack": (1.20, 2.00, 0.93),
@@ -260,7 +257,7 @@ def cls_pine_crooked():
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Arbustos, pedras e vitória-régia do jogável (bush_a/b, rock_a/b/c, lily)
+# Arbustos, pedras e a flor do jogável (bush_a/b, rock_a/b/c, lily)
 # ---------------------------------------------------------------------------------------------------------
 
 
@@ -343,32 +340,20 @@ def slab(name, material, pts, z0, z1):
     return kit._finish(bm, name, material)
 
 
-def pad(material, center, radius, turn, z=0.0, thick=0.05, notch=0.5, sides=11):
-    """Folha de vitória-régia: disco com o corte em cunha até o centro."""
-    cx, cy = center
-    pts = [(cx, cy)]
-    for i in range(sides + 1):
-        a = turn + notch / 2 + (math.tau - notch) * i / sides
-        pts.append((cx + math.cos(a) * radius, cy + math.sin(a) * radius))
-    return slab("pad", material, pts, z, z + thick)
-
-
-def water_lily(p, x, y, z, size):
-    """Flor aberta: coroa de pétalas brancas de ponta rosa em dois andares e miolo amarelo."""
-    for ring_i, (count, reach, lift, tone) in enumerate(((7, 1.0, 0.35, "petal"), (5, 0.6, 0.85, "petal_pink"))):
-        for k in range(count):
-            a = (k + 0.5 * ring_i) * math.tau / count
-            tip = (x + math.cos(a) * size * reach, y + math.sin(a) * size * reach, z + size * lift)
-            beam("petal", p[tone], (x, y, z), tip, thick=size * 0.32)
-    clump(p["pollen"], (x, y, z + size * 0.4), size * 0.24, seed=130, jitter=0.0)
-
-
-def cls_lily():
-    """Vitória-régia: folha grande com corte, uma pequena ao lado e a flor branca e rosa."""
+def cls_flower():
+    """Tufo de flores do campo (o `lily` do Kenney fazia a 'flor' do mapa, no chão, não na água): capim baixo em
+    leque e flores miúdas brancas, amarelas e uma rosa; mancha de cor discreta, sem roubar a cena."""
     p = palette()
-    pad(p["pad"], (0.0, 0.1), 0.6, 4.4, z=-0.02)
-    pad(p["pad_dk"], (0.32, -0.42), 0.32, 1.2, z=-0.01, thick=0.04)
-    water_lily(p, -0.05, 0.12, 0.02, 0.4)
+    for i in range(7):
+        a = i * math.tau / 7 + 0.3
+        reach = 0.48 + 0.12 * (i % 2)
+        kit.spike(p["leaf_dk" if i % 2 else "leaf"], (math.cos(a) * 0.12, math.sin(a) * 0.12, -0.02), height=0.34 + 0.05 * (i % 3),
+                  radius=0.09, lean=(math.cos(a) * reach, math.sin(a) * reach * 1.15))
+    blooms = ((0.3, 0.22, 0.3, "bloom"), (-0.25, 0.38, 0.25, "pollen"), (0.05, -0.42, 0.28, "bloom"),
+              (-0.4, -0.2, 0.24, "petal_pink"), (0.42, -0.28, 0.22, "pollen"), (0.0, 0.08, 0.34, "bloom"))
+    for i, (x, y, h, tone) in enumerate(blooms):
+        beam("stem", p["leaf_dk"], (x * 0.6, y * 0.6, 0.0), (x, y, h), thick=0.025)
+        clump(p[tone], (x, y, h), 0.075, seed=140 + i, jitter=0.0)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -823,7 +808,7 @@ GROUPS = {
         "cls_rock_a": cls_rock_a,
         "cls_rock_b": cls_rock_b,
         "cls_rock_c": cls_rock_c,
-        "cls_lily": cls_lily,
+        "cls_flower": cls_flower,
     },
     "critters": {
         "cls_rabbit": cls_rabbit,
