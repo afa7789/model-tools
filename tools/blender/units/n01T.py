@@ -24,9 +24,10 @@ PALETTE = {
 
 LEG_X = 0.46
 SHOULDER = (0.8, 1.85, 0.0)
-HUB = (1.02, 0.98, 0.72)
+# as duas serras erguidas a frente do peito, quase deitadas: vistas de cima e de perfil sao dois discos lado a lado
+HUBS = {1: (1.1, 1.55, 1.0), -1: (1.1, 1.55, 1.0)}
 SAW_R = 0.75
-SAW_TILT = math.radians(40)      # o eixo da serra sobe 40 graus: o disco deita para fora e aparece de cima
+SAW_TILT = math.radians(65)      # o eixo da serra sobe 40 graus: o disco deita para fora e aparece de cima
 
 
 def S(s, p):
@@ -89,7 +90,7 @@ def pilot():
 
 
 def saw(bone, s):
-    cx, cy, cz = S(s, HUB)
+    cx, cy, cz = S(s, HUBS[s])
     ax, ay = s * math.cos(SAW_TILT), math.sin(SAW_TILT)         # eixo do disco
     ux, uy = -s * math.sin(SAW_TILT), math.cos(SAW_TILT)        # raio do disco no plano xy
     w, r = 0.07, SAW_R * 0.88
@@ -104,8 +105,8 @@ def saw(bone, s):
         H.frustum(bone, "tooth", p0, p1, (0.11, 0.11), (0.03, 0.03), sides=4)
 
 
-ELBOW = (0.92, 1.46, 0.22)
-WRIST = (0.98, 1.16, 0.5)
+ELBOWS = {1: (0.96, 1.56, 0.34), -1: (0.96, 1.56, 0.34)}
+WRISTS = {1: (1.05, 1.52, 0.68), -1: (1.05, 1.52, 0.68)}
 
 
 def gauge():
@@ -117,11 +118,11 @@ def gauge():
 
 def arm(side, s):
     bone, fore = "arm." + side, "forearm." + side
-    sh, el, wr = S(s, SHOULDER), S(s, ELBOW), S(s, WRIST)
+    sh, el, wr = S(s, SHOULDER), S(s, ELBOWS[s]), S(s, WRISTS[s])
     PP.limb(bone, "tan", (sh[0], sh[1] + 0.08, sh[2]), el, (0.18, 0.18), (0.13, 0.13), swell=1.2)          # braço incha e afina
     H.frustum(bone, "black", (el[0] - s * 0.1, el[1], el[2]), (el[0] + s * 0.1, el[1], el[2]), (0.13, 0.13), (0.13, 0.13), sides=8)
     H.frustum(fore, "brown", (el[0], el[1] + 0.06, el[2]), wr, (0.17, 0.2), (0.19, 0.22), sides=4)         # carcaça da serra
-    H.frustum(fore, "brown_dk", wr, S(s, HUB), (0.15, 0.17), (0.12, 0.14), sides=4)
+    H.frustum(fore, "brown_dk", wr, S(s, HUBS[s]), (0.15, 0.17), (0.12, 0.14), sides=4)
     saw(fore, s)
 
 
@@ -145,8 +146,8 @@ def joints():
         out["thigh." + side] = ((x, 1.46, 0.0), (x, 0.98, 0.0))
         out["shin." + side] = ((x, 0.98, 0.0), (x, 0.14, 0.0))
         out["foot." + side] = ((x, 0.14, 0.0), (x, 0.1, 0.46))
-        out["arm." + side] = (S(s, SHOULDER), S(s, ELBOW))
-        out["forearm." + side] = (S(s, ELBOW), S(s, HUB))
+        out["arm." + side] = (S(s, SHOULDER), S(s, ELBOWS[s]))
+        out["forearm." + side] = (S(s, ELBOWS[s]), S(s, HUBS[s]))
     return out
 
 
