@@ -17,7 +17,7 @@ import hand_unit as H  # noqa: E402
 PALETTE = {     # osso/gelo no lugar do marrom (cor por função do Undead); nada de preto chapado
     "bone": 0xE4D8B4, "bone_dk": 0xB8A87E, "coat": 0xC2C0B0, "coat_lt": 0xD2D0C2, "coat_dk": 0x8E9A9E, "ice": 0x74858C,
     "boot": 0x3A3134, "sole": 0x2C2628, "gold": 0xD0A23C, "brass": 0x9A8452, "skull": 0xE6D9A8, "glass": 0x8FDDBC,
-    "glass_lt": 0xB4EFD4, "eye": 0x18E05A, "green": 0x12B866, "crystal": 0x2BE36A, "book": 0xDCCBA0, "cover": 0x2F5A58,
+    "glass_lt": 0xB4EFD4, "eye": 0x18E05A, "green": 0x12B866, "crystal": 0x2BE36A, "book": 0xDCCBA0, "cover": 0x3F7A74, "shaft": 0xC2A462,
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X, FOOT_X = 1.3, 0.8, 0.22, 0.18, 0.17, 0.2
@@ -27,7 +27,7 @@ SH_X, SH_Y = 0.5, 2.1
 FOOT, TIP = Vector((-0.6, 0.5, -0.2)), Vector((-0.34, 2.3, 1.05))
 HAND_R = FOOT.lerp(TIP, 0.55)
 ELBOW_R = (-0.7, 1.62, 0.1)
-ELBOW_L, HAND_L = (0.68, 1.56, 0.04), (0.62, 1.12, 0.22)
+ELBOW_L, HAND_L = (0.7, 1.6, 0.06), (0.66, 1.3, 0.3)       # livro à altura do quadril (baixo, lia bloco solto no joelho)
 BLADE = TIP - HAND_R
 
 
@@ -89,24 +89,24 @@ def leg(s, side):
 
 def arm_l():
     elbow, hand = Vector(ELBOW_L), Vector(HAND_L)
-    H.frustum("arm.L", "coat", (SH_X, SH_Y, 0), elbow, (0.2, 0.22), (0.2, 0.2), sides=6)
-    H.frustum("forearm.L", "coat_dk", elbow, elbow.lerp(hand, 0.85), (0.21, 0.2), (0.2, 0.19), sides=6)
+    H.frustum("arm.L", "coat", (SH_X, SH_Y, 0), elbow, (0.24, 0.26), (0.24, 0.24), sides=6)
+    H.frustum("forearm.L", "coat_dk", elbow, elbow.lerp(hand, 0.85), (0.25, 0.24), (0.24, 0.23), sides=6)
     H.frustum("forearm.L", "bone", elbow.lerp(hand, 0.8), elbow.lerp(hand, 1.2), (0.14, 0.14), (0.14, 0.14), sides=6)
-    H.box("forearm.L", "book", (hand[0] + 0.04, hand[1] - 0.1, hand[2] + 0.1), (0.2, 0.46, 0.5))
-    H.box("forearm.L", "cover", (hand[0] + 0.15, hand[1] - 0.1, hand[2] + 0.1), (0.05, 0.5, 0.54))
+    H.box("forearm.L", "book", (hand[0] + 0.06, hand[1] - 0.1, hand[2] + 0.1), (0.24, 0.52, 0.58))
+    H.box("forearm.L", "cover", (hand[0] + 0.2, hand[1] - 0.1, hand[2] + 0.1), (0.06, 0.56, 0.62))
 
 
 def arm_r():
     elbow = Vector(ELBOW_R)
-    H.frustum("arm.R", "coat", (-SH_X, SH_Y, 0), elbow, (0.2, 0.22), (0.2, 0.2), sides=6)
-    H.frustum("forearm.R", "coat_dk", elbow, elbow.lerp(HAND_R, 0.8), (0.21, 0.2), (0.19, 0.18), sides=6)
+    H.frustum("arm.R", "coat", (-SH_X, SH_Y, 0), elbow, (0.24, 0.26), (0.24, 0.24), sides=6)
+    H.frustum("forearm.R", "coat_dk", elbow, elbow.lerp(HAND_R, 0.8), (0.25, 0.24), (0.23, 0.22), sides=6)
     H.frustum("forearm.R", "bone", elbow.lerp(HAND_R, 0.75), elbow.lerp(HAND_R, 1.15), (0.16, 0.16), (0.17, 0.17), sides=6)
 
 
 def cane():
     """Cajado grosso inclinado à frente; o botijão verde vivo fica na ponta alta, à frente do corpo."""
     at = lambda t: FOOT.lerp(TIP, t)        # noqa: E731
-    H.frustum("forearm.R", "brass", at(0.0), at(0.68), (0.12, 0.12), (0.12, 0.12), sides=6)
+    H.frustum("forearm.R", "shaft", at(0.0), at(0.68), (0.18, 0.18), (0.18, 0.18), sides=6)      # haste 1,5x e clara: a fina lia 2 px
     H.frustum("forearm.R", "gold", at(0.64), at(0.7), (0.24, 0.24), (0.24, 0.24), sides=8)
     H.frustum("forearm.R", "green", at(0.7), at(0.94), (0.21, 0.21), (0.22, 0.22), sides=8)       # botijão
     H.frustum("forearm.R", "gold", at(0.94), at(1.0), (0.24, 0.24), (0.2, 0.2), sides=8)
