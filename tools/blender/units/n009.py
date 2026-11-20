@@ -25,7 +25,7 @@ SH_X, SH_Y = 0.6, 2.0
 # pose do papel fwd (idle_fwd / walk_fwd): os dois antebraços nivelados à frente; a direita leva a foice, a esquerda em guarda
 ELBOW = {"L": (0.66, 1.5, 0.04), "R": (-0.64, 1.5, 0.04)}
 WRIST = {"L": (0.5, 1.4, 0.46), "R": (-0.44, 1.46, 0.5)}
-ARC_C, ARC_R, ARC_Y = (0.06, 0.56), 0.58, 1.5      # crescente deitado à frente do peito: lê dos dois lados
+ARC_C, ARC_R, ARC_Y = (0.1, 0.49), 0.68, 1.56      # crescente deitado à frente do peito: lê dos dois lados
 
 
 def chain(bone, tone, pts, radii, sides=4):
@@ -101,8 +101,8 @@ def weapon():
     def arc(radius, degs):
         return [(ARC_C[0] - radius * math.cos(math.radians(d)), ARC_Y, ARC_C[1] + radius * math.sin(math.radians(d))) for d in degs]
     degs = (24, 55, 90, 125, 160)
-    chain("forearm.R", "steel", arc(ARC_R - 0.07, degs), [(0.12, 0.08), (0.17, 0.08), (0.2, 0.08), (0.15, 0.07), (0.03, 0.03)])
-    chain("forearm.R", "cream", arc(ARC_R + 0.1, degs), [(0.1, 0.1), (0.13, 0.1), (0.15, 0.1), (0.12, 0.08), (0.03, 0.03)])
+    chain("forearm.R", "steel", arc(ARC_R - 0.07, degs), [(0.12, 0.09), (0.18, 0.09), (0.22, 0.09), (0.17, 0.08), (0.04, 0.04)])
+    chain("forearm.R", "cream", arc(ARC_R + 0.1, degs), [(0.12, 0.11), (0.16, 0.11), (0.19, 0.11), (0.15, 0.09), (0.04, 0.04)])
 
 
 def make():
