@@ -12,8 +12,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "tan": 0xC99A5B, "tan_dk": 0x9A6E3C, "belly": 0xE0B98A, "mane": 0x4A2A1A, "spot": 0x6B3F22, "red": 0x9A4A24,
-    "red_dk": 0x6E2C1A, "finger": 0xD05A2A, "tail": 0x5A1E2E, "skin": 0x5BAA3C, "skin_dk": 0x3F7F2A,
+    "tan": 0xDCB67C, "tan_dk": 0xA87C48, "belly": 0xECCFA0, "mane": 0x4A2A1A, "spot": 0x6B3F22, "red": 0xC4541E,
+    "red_dk": 0x8C3416, "finger": 0xD05A2A, "tail": 0x5A1E2E, "skin": 0x5BAA3C, "skin_dk": 0x3F7F2A,
     "skull": 0xE8DDC8, "feather": 0xF2EEE0, "vest": 0x6B4A2E, "wood": 0x6B3F26, "metal": 0x7A7C80,
     "steel": 0xB0B4BA, "claw": 0x4A2E2A, "eye": 0xFFC010, "wrap": 0xA88458, "venom": 0xA8FF2A, "tuft": 0xF4C41E,
 }
@@ -159,9 +159,9 @@ def spear():
     """Lança de arremesso no lugar do fuzil (ícone Poisoned Spears): haste grossa nivelada à frente, por cima da cabeça
     do leão, com a ponta larga em lima envenenada (o acento)."""
     x = -0.45
-    fr("rider.forearm.R", "wood", (x, 2.9, -1.1), (x, 3.04, 2.4), (0.13, 0.13), (0.13, 0.13), sides=6)
-    fr("rider.forearm.R", "metal", (x, 3.03, 2.3), (x, 3.04, 2.5), (0.2, 0.2), (0.2, 0.2), sides=6)
-    fr("rider.forearm.R", "venom", (x, 3.04, 2.45), (x, 3.08, 3.65), (0.34, 0.16), (0.03, 0.03), sides=4)
+    fr("rider.forearm.R", "skull", (x, 2.9, -1.1), (x, 3.04, 2.4), (0.2, 0.2), (0.2, 0.2), sides=6)      # haste clara e grossa: a 14 px a escura sumia
+    fr("rider.forearm.R", "metal", (x, 3.03, 2.3), (x, 3.04, 2.5), (0.27, 0.27), (0.27, 0.27), sides=6)
+    fr("rider.forearm.R", "venom", (x, 3.04, 2.45), (x, 3.08, 3.75), (0.48, 0.22), (0.04, 0.04), sides=4)
     fr("rider.forearm.R", "feather", (x, 2.9, -1.1), (x, 2.88, -1.45), (0.2, 0.06), (0.1, 0.03), sides=4)      # penas do contrapeso
 
 
