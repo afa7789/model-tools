@@ -86,17 +86,18 @@ GRIP = (-0.98, 0.88, 0.12)
 
 
 def mallet():
-    H.frustum("forearm.R", "wood", (-1.0, 0.66, 0.12), (-0.96, 1.12, 0.12), (0.06, 0.06), (0.05, 0.05), sides=6)
-    H.box("forearm.R", "iron", (-1.02, 0.42, 0.12), (0.5, 0.6, 0.48))
-    H.box("forearm.R", "wood", (-1.02, 0.42, 0.12), (0.54, 0.08, 0.52))
+    H.frustum("forearm.R", "wood", (-1.0, 0.6, 0.12), (-0.96, 1.14, 0.12), (0.09, 0.09), (0.09, 0.09), sides=6)     # cabo grosso: o malho fica preso ao punho
+    H.box("forearm.R", "pole", (-1.02, 0.5, 0.12), (0.4, 0.4, 0.62))                # cabeca de madeira clara, deitada (barril de malho)
+    for dz in (-0.22, 0.22):
+        H.box("forearm.R", "iron", (-1.02, 0.5, 0.12 + dz), (0.44, 0.44, 0.1))      # cintas de ferro
 
 
 def yoke():
     """Vara atravessada nos ombros, atrás do pescoço, com um balde pendurado em cada ponta (simétrica: lê dos dois lados)."""
     y, z, x = 1.9, -0.16, 1.36
-    H.frustum("spine", "pole", (-x - 0.12, y, z), (x + 0.12, y, z), (0.1, 0.1), (0.1, 0.1), sides=6)
+    H.frustum("spine", "pole", (-x - 0.14, y, z), (x + 0.14, y, z), (0.15, 0.15), (0.15, 0.15), sides=6)
     for s in (-1, 1):
-        H.frustum("spine", "hoop", (s * x, y - 0.42, z), (s * x, y + 0.02, z), (0.06, 0.06), (0.06, 0.06), sides=4)     # corda
+        H.frustum("spine", "hoop", (s * x, y - 0.42, z), (s * x, y + 0.02, z), (0.09, 0.09), (0.09, 0.09), sides=4)     # corda
         H.frustum("spine", "bucket", (s * x, y - 0.9, z), (s * x, y - 0.42, z), (0.21, 0.21), (0.27, 0.27), sides=8)
         H.frustum("spine", "hoop", (s * x, y - 0.72, z), (s * x, y - 0.62, z), (0.25, 0.25), (0.26, 0.26), sides=8)
         H.frustum("spine", "water", (s * x, y - 0.42, z), (s * x, y - 0.38, z), (0.23, 0.23), (0.2, 0.2), sides=8)    # topo claro do balde
