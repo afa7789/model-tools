@@ -28,3 +28,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 
 ## Leva sequencial (2026-11-20)
 1o julgamento em jogo (ficha corrigida: besta de virote em chamas, não pá/forcado): 1 PASS e 1 FAIL M3 (besta e virote finos). r1: arco da besta 1,4x, virote em chamas 1,3x. Revisor: PASS (só O5). Pegada 0,301 -> 0,306.
+Comparação cega final (ciclo + folha): o ANTES ganhou (o arco cinza-claro lê arco; o mais grosso virou bloco branco). Revertido ao modelo anterior (script de 35f9f36^).

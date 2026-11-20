@@ -94,9 +94,9 @@ def crossbow():
     H.frustum(f, "wood", at(0.4), at(0.88), (0.14, 0.15), (0.13, 0.13), sides=4)
     mid = at(0.74)
     H.chain(f, "steel", [mid + Vector((-0.74, 0.04, -0.36)), mid + Vector((-0.34, 0.06, 0.0)), mid + Vector((0.34, 0.06, 0.0)),
-                         mid + Vector((0.74, 0.04, -0.36))], [(0.14, 0.14), (0.21, 0.2), (0.21, 0.2), (0.14, 0.14)], sides=4)   # arco 1,4x: lia 2 px
-    H.frustum(f, "flame", at(0.86), TIP, (0.17, 0.17), (0.28, 0.28), sides=6)                       # virote em chamas (1,3x)
-    H.frustum(f, "flame_y", TIP, TIP + Vector((0, 0.3, 0.2)), (0.28, 0.28), (0.05, 0.05), sides=6)
+                         mid + Vector((0.74, 0.04, -0.36))], [(0.1, 0.1), (0.15, 0.14), (0.15, 0.14), (0.1, 0.1)], sides=4)
+    H.frustum(f, "flame", at(0.86), TIP, (0.13, 0.13), (0.22, 0.22), sides=6)                       # virote em chamas
+    H.frustum(f, "flame_y", TIP, TIP + Vector((0, 0.24, 0.16)), (0.22, 0.22), (0.04, 0.04), sides=6)
 
 
 def make():
