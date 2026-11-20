@@ -13,7 +13,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
     "armor": 0x6A5AA0, "armor_lt": 0xB9A3E6, "armor_dk": 0x54467F, "skin": 0x8A74C4, "cloak": 0x342E4A,
-    "brown": 0x6B3E2B, "belt": 0x4F2F22, "hair": 0x3FA4F2, "hair_lt": 0x7CC8FF, "bow": 0x5A3A2C, "string": 0x58B8FF,
+    "brown": 0x6B3E2B, "belt": 0x4F2F22, "hair": 0x3FA4F2, "hair_lt": 0x7CC8FF, "bow": 0xE2CFA0, "bow_dk": 0x8A6A48, "string": 0x58B8FF,
     "quiver": 0x56565C, "arrow": 0x9A7A52, "eye": 0xFFFFFF, "boot": 0x5A4A96, "black": 0x2A2634,
     "cloak_lt": 0x4C4468, "sole": 0x2E2A3C, "pouch": 0x7A5238,
 }
@@ -102,9 +102,13 @@ def bow():
     x, y, z = GRIP
     pts = [(x, y + 0.38, z + 0.91), (x, y + 0.22, z + 0.56), (x, y + 0.08, z + 0.21), (x, y, z), (x, y + 0.03, z - 0.29),
            (x + 0.04, y + 0.14, z - 0.66), (x + 0.08, y + 0.26, z - 1.04)]
-    rad = [(0.06, 0.07), (0.09, 0.11), (0.1, 0.13), (0.1, 0.13), (0.1, 0.13), (0.09, 0.11), (0.06, 0.07)]     # 3 px na partida
+    # leva seq: o arco castanho-escuro sobre chao castanho lia com ~1 px. Madeira clara, 1,5x mais grosso, pontas
+    # (recurvas) em castanho e fio azul mais grosso: le pelo valor, nao so pela espessura
+    rad = [(0.09, 0.1), (0.14, 0.16), (0.15, 0.19), (0.15, 0.19), (0.15, 0.19), (0.14, 0.16), (0.09, 0.1)]
     H.chain("forearm.L", "bow", pts, rad, sides=6)
-    H.frustum("forearm.L", "string", pts[0], pts[-1], (0.035, 0.035), (0.035, 0.035), sides=4)                 # fio azul vivo
+    for a, b in ((pts[0], pts[1]), (pts[-1], pts[-2])):
+        H.frustum("forearm.L", "bow_dk", a, tuple(a[i] + (b[i] - a[i]) * 0.4 for i in range(3)), (0.1, 0.11), (0.12, 0.13), sides=6)
+    H.frustum("forearm.L", "string", pts[0], pts[-1], (0.05, 0.05), (0.05, 0.05), sides=4)                     # fio azul vivo
 
 
 def make():

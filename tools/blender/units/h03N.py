@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # o ocre do h034; crista em pedra clara = cor de topo; lava = acento; tora castanho-avermelhada
-    "sand": 0xC8963E, "sand_lt": 0xDDB45A, "sand_dk": 0x96702F, "deep": 0x5E4526, "crest": 0xEFE6CC, "crest_dk": 0xCDBF9A,
+    "sand": 0xC8963E, "sand_lt": 0xDDB45A, "sand_dk": 0x96702F, "deep": 0x5E4526, "crest": 0xE6D096, "crest_dk": 0xC2A66A,
     "rust": 0x8A4A30, "beam": 0x7A3A26, "beam_lt": 0xA2583A, "ring": 0xF0A66A, "lava": 0xFF7A1E,
 }
 
@@ -22,7 +22,7 @@ WAIST, NECK = 1.3, 2.05
 # pose do papel: cotovelo à frente, pulso e punho à frente dos joelhos (o clipe inclina o tronco 16 graus)
 SHOULDER, ELBOW, WRIST, FIST = (0.92, 2.1, 0.0), (1.08, 1.5, 0.3), (1.02, 1.0, 0.74), (1.02, 0.66, 0.92)
 ZC = -0.05
-BEAM_A, BEAM_B = (0.95, 0.8, -0.6), (-0.9, 2.5, -0.56)      # tora: do quadril esquerdo até acima do ombro direito
+BEAM_A, BEAM_B = (0.72, 1.0, -0.6), (-0.66, 2.3, -0.56)     # tora: mais curta (as pontas compridas viravam uma barra reta no perfil)
 
 
 def mirror(p, s):
@@ -41,9 +41,13 @@ def head():
     H.box("head", "lava", (0, 2.36, 0.58), (0.4, 0.11, 0.06))                                            # fenda dos olhos
     # crista: três lajes em leque no cocuruto e na nuca, a do meio mais alta; brasa na raiz, atrás da testa
     H.frustum("head", "lava", (0, 2.46, -0.14), (0, 2.62, -0.16), (0.26, 0.26), (0.32, 0.24), sides=4)
-    H.frustum("head", "crest", (0, 2.44, -0.1), (0, 3.0, -0.3), (0.13, 0.34), (0.09, 0.2), sides=4)
+    # leva seq: de perfil a laje creme do meio lia um QUADRADO branco na cabeca. Agora tres barbatanas que afinam
+    # ate a ponta (de perfil: serra de tres dentes, a do meio mais alta) em arenito claro, nao creme
+    # rodada 2: mais altas e grossas, varridas para tras ao longo da cabeca (quebram o perfil)
+    for z, top, tone in ((0.08, 3.0, "crest_dk"), (-0.2, 3.34, "crest"), (-0.5, 3.0, "crest_dk")):
+        H.frustum("head", tone, (0, 2.4, z), (0, top, z - 0.3), (0.17, 0.17), (0.09, 0.05), sides=4)
     for s in (-1, 1):
-        H.frustum("head", "crest_dk", (s * 0.22, 2.4, -0.12), (s * 0.46, 2.68, -0.28), (0.11, 0.3), (0.08, 0.18), sides=4)
+        H.frustum("head", "crest_dk", (s * 0.22, 2.4, -0.12), (s * 0.46, 2.7, -0.28), (0.11, 0.2), (0.07, 0.05), sides=4)
 
 
 def torso():

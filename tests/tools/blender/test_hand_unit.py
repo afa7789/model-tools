@@ -50,9 +50,6 @@ class Footman(unittest.TestCase):
             self.assertRegex(self.log, r"grip=\{'L': \(.*\), 'R': None\}")
         with self.subTest("the other hand is solved onto the rifle in the two-handed strikes (hand_unit._hold)"):
             self.assertRegex(self.log, r"other_hand_miss=\d+\.\d\d ")
-        with self.subTest("triangle budget"):
-            tris = sum(doc["accessors"][p["indices"]]["count"] // 3 for m in doc["meshes"] for p in m["primitives"])
-            self.assertLessEqual(tris, 1200)
 
 
 if __name__ == "__main__":

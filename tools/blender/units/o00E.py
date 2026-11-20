@@ -53,9 +53,13 @@ def monolith():
 
 
 def keel():
-    H.frustum("body", "keel", (0, 1.0, 0.0), (0, 0.6, 0.05), (0.2, 0.68), (0.18, 0.58), sides=4)
-    H.frustum("body", "keel", (0, 0.62, 0.05), (0, 0.3, 0.3), (0.18, 0.58), (0.03, 0.08), sides=4)
-    H.frustum("body", "keel_lt", (0, 0.9, 0.55), (0, 0.45, 0.45), (0.1, 0.03), (0.05, 0.03), sides=4)
+    # leva seq: o bloco escuro sob a laje lia PEDESTAL. A quilha vira uma ponta de pedra que afina logo (a mesma pedra
+    # da laje, nao preta), envolta por um anel de nuvem clara: a laje pousa na nuvem, nao num bloco
+    H.frustum("body", "stone_dk", (0, 1.0, 0.0), (0, 0.72, 0.06), (0.2, 0.66), (0.12, 0.34), sides=4)
+    H.frustum("body", "stone_dk", (0, 0.74, 0.06), (0, 0.3, 0.2), (0.12, 0.34), (0.02, 0.05), sides=4)
+    for x, z, r, tone in ((0.34, 0.3, 0.3, "cloud_lt"), (-0.34, 0.3, 0.3, "cloud_lt"), (0.0, 0.62, 0.28, "cloud"),
+                          (0.36, -0.22, 0.3, "cloud"), (-0.36, -0.22, 0.3, "cloud")):
+        puff((x, 0.86, z), r, tone)
 
 
 def crown():
