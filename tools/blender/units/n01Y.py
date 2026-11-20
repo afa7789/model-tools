@@ -143,8 +143,8 @@ def rifle_arm():
     fr("rider.forearm.R", "olive", (-0.62, 1.82, 0.2), (-0.5, 1.99, 0.4), (0.17, 0.17), (0.15, 0.15), sides=6)
     fr("rider.forearm.R", "strap", (-0.5, 1.98, 0.38), (-0.44, 2.05, 0.52), (0.13, 0.14), (0.16, 0.16), sides=6)    # glove
     fr("rider.forearm.R", "wood", (-0.42, 1.97, -0.2), (-0.42, 2.05, 0.5), (0.12, 0.16), (0.1, 0.1), sides=6)     # stock
-    chain("rider.forearm.R", "steel_dk", [(-0.42, 2.05, 0.45), (-0.42, 2.07, 1.0), (-0.42, 2.09, 1.5)], [(0.11, 0.11), (0.1, 0.1), (0.11, 0.11)], sides=6)
-    fr("rider.forearm.R", "steel", (-0.42, 2.10, 1.5), (-0.42, 2.13, 2.3), (0.07, 0.1), (0.015, 0.015), sides=4)  # bayonet
+    chain("rider.forearm.R", "steel_dk", [(-0.42, 2.05, 0.45), (-0.42, 2.07, 1.0), (-0.42, 2.09, 1.5)], [(0.15, 0.15), (0.14, 0.14), (0.15, 0.15)], sides=6)   # cano 1,4x: o fino lia 1-2 px
+    fr("rider.forearm.R", "steel", (-0.42, 2.10, 1.5), (-0.42, 2.13, 2.3), (0.11, 0.15), (0.03, 0.03), sides=4)  # bayonet larga e clara
 
 
 def shield_arm():
