@@ -65,10 +65,10 @@ def crossbow():
     H.frustum(f, "wood", at(0.4), at(0.86), (0.1, 0.11), (0.09, 0.09), sides=4)
     mid = at(0.74)
     H.chain(f, "prod", [mid + Vector((-0.98, 0.04, -0.34)), mid + Vector((-0.42, 0.06, 0.04)), mid + Vector((0.42, 0.06, 0.04)),
-                         mid + Vector((0.98, 0.04, -0.34))], [(0.09, 0.1), (0.14, 0.15), (0.14, 0.15), (0.09, 0.1)], sides=4)     # arco largo atravessado a frente
+                         mid + Vector((0.98, 0.04, -0.34))], [(0.13, 0.14), (0.2, 0.21), (0.2, 0.21), (0.13, 0.14)], sides=4)     # arco largo atravessado a frente
     H.frustum(f, "rope", mid + Vector((-0.95, 0.05, -0.36)), mid + Vector((0.95, 0.05, -0.36)), (0.045, 0.045), (0.045, 0.045), sides=4)   # corda
-    H.frustum(f, "bomb", at(0.84), at(0.93), (0.1, 0.1), (0.17, 0.17), sides=6)
-    H.frustum(f, "bomb", at(0.93), TIP, (0.17, 0.17), (0.12, 0.12), sides=6)
+    H.frustum(f, "bomb", at(0.84), at(0.93), (0.13, 0.13), (0.23, 0.23), sides=6)      # bomba 1,35x: o virote lia 2 px
+    H.frustum(f, "bomb", at(0.93), TIP, (0.23, 0.23), (0.16, 0.16), sides=6)
     H.frustum(f, "flame", TIP + Vector((0, 0.0, -0.04)), TIP + Vector((0, 0.16, 0.24)), (0.15, 0.15), (0.04, 0.04), sides=6)
 
 
