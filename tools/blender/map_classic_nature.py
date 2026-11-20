@@ -344,16 +344,17 @@ def cls_flower():
     """Tufo de flores do campo (o `lily` do Kenney fazia a 'flor' do mapa, no chão, não na água): capim baixo em
     leque e flores miúdas brancas, amarelas e uma rosa; mancha de cor discreta, sem roubar a cena."""
     p = palette()
-    for i in range(7):
-        a = i * math.tau / 7 + 0.3
-        reach = 0.48 + 0.12 * (i % 2)
-        kit.spike(p["leaf_dk" if i % 2 else "leaf"], (math.cos(a) * 0.12, math.sin(a) * 0.12, -0.02), height=0.34 + 0.05 * (i % 3),
-                  radius=0.09, lean=(math.cos(a) * reach, math.sin(a) * reach * 1.15))
+    clump(p["leaf_dk"], (0.0, 0.0, 0.0), 0.32, (1.0, 1.15, 0.45), seed=139)
+    for i in range(6):
+        a = i * math.tau / 6 + 0.3
+        reach = 0.44 + 0.1 * (i % 2)
+        kit.spike(p["leaf_dk" if i % 2 else "leaf"], (math.cos(a) * 0.14, math.sin(a) * 0.14, -0.02), height=0.3 + 0.05 * (i % 3),
+                  radius=0.14, lean=(math.cos(a) * reach, math.sin(a) * reach * 1.15))
     blooms = ((0.3, 0.22, 0.3, "bloom"), (-0.25, 0.38, 0.25, "pollen"), (0.05, -0.42, 0.28, "bloom"),
               (-0.4, -0.2, 0.24, "petal_pink"), (0.42, -0.28, 0.22, "pollen"), (0.0, 0.08, 0.34, "bloom"))
     for i, (x, y, h, tone) in enumerate(blooms):
         beam("stem", p["leaf_dk"], (x * 0.6, y * 0.6, 0.0), (x, y, h), thick=0.025)
-        clump(p[tone], (x, y, h), 0.075, seed=140 + i, jitter=0.0)
+        clump(p[tone], (x, y, h), 0.09, seed=140 + i, jitter=0.0)
 
 
 # ---------------------------------------------------------------------------------------------------------
