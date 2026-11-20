@@ -19,8 +19,10 @@ PALETTE = {     # cores lidas da prancha
 HIP, WAIST, NECK, TOP = 0.9, 1.4, 1.7, 2.5
 KNEE, ANKLE, LEG_X = 0.5, 0.1, 0.34
 # papel caster: glaive inclinada à frente na mão direita, a lâmina de jade passa à frente do chapéu, perto do eixo
-BOT, TIP = Vector((-0.85, 0.3, -0.55)), Vector((-0.35, 2.3, 1.0))
-SH_R, ELBOW_R = (-0.5, 1.7, 0.0), (-0.82, 1.38, -0.08)
+# (usuário: a glaive passava por dentro do corpo: o cabo atravessava o barril do quadril) o pé da glaive vai para a
+# FRENTE do barril e o cabo sobe por fora do tronco; mesma altura e mesmo comprimento
+BOT, TIP = Vector((-1.0, 0.15, 0.3)), Vector((-0.45, 2.2, 1.15))
+SH_R, ELBOW_R = (-0.5, 1.7, 0.0), (-0.8, 1.3, 0.25)
 WRIST_R = tuple(BOT.lerp(TIP, 0.55))
 
 
