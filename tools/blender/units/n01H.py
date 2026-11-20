@@ -12,7 +12,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # madeira morta cor de osso (as irmãs: builder ardósia, n01I ferrugem, n027 chapéu roxo)
     "bark": 0xA2966E, "bark_dk": 0x4E4036, "bark_lt": 0xBDB088, "shin": 0x7A6E52, "claw": 0x4C3040, "collar": 0x5A3A4E,
-    "glow": 0x5CFF30, "antler": 0xE4D8AC, "shell": 0x5E5040, "leaf": 0x9A4E88, "leaf_dk": 0x6A3670,
+    "limb": 0x7C6648, "limb_dk": 0x5E4C3A, "glow": 0x5CFF30, "antler": 0xE4D8AC, "shell": 0x5E5040, "leaf": 0x9A4E88, "leaf_dk": 0x6A3670,
 }
 HIP, KNEE, ANKLE, WAIST, NECK, TOP = 1.0, 0.55, 0.12, 1.3, 1.95, 2.7
 HIP_X, KNEE_X, FOOT_X = 0.17, 0.38, 0.48
@@ -26,10 +26,10 @@ def mirror(p, s):
 def antler(s):
     """Um galho grosso (0,1 u de jogo = 0,25 m aqui) que sai da nuca para o lado e para trás e se bifurca: cresce
     na horizontal, que é o que a câmera de partida lê, e não passa da altura antiga do arco."""
-    H.chain("head", "antler", [(s * 0.16, 2.2, -0.02), (s * 0.5, 2.44, -0.14), (s * 0.92, 2.6, -0.3)],
+    H.chain("head", "antler", [(s * 0.16, 2.2, -0.04), (s * 0.4, 2.46, -0.22), (s * 0.6, 2.66, -0.62)],
             [(0.15, 0.15), (0.14, 0.14), (0.07, 0.07)], sides=6)
-    H.frustum("head", "antler", (s * 0.5, 2.44, -0.14), (s * 0.72, 2.56, 0.26), (0.13, 0.13), (0.06, 0.06), sides=6)   # ramo da frente
-    H.frustum("head", "antler", (s * 0.44, 2.4, -0.14), (s * 0.36, 2.62, -0.56), (0.13, 0.13), (0.06, 0.06), sides=6)  # ramo de trás
+    H.frustum("head", "antler", (s * 0.4, 2.46, -0.22), (s * 0.62, 2.68, 0.02), (0.13, 0.13), (0.06, 0.06), sides=6)   # ramo da frente
+    H.frustum("head", "antler", (s * 0.36, 2.42, -0.2), (s * 0.2, 2.6, -0.66), (0.13, 0.13), (0.06, 0.06), sides=6)  # ramo de trás
 
 
 def head():
@@ -91,10 +91,11 @@ def claws(side, s):
 
 def arm(s, side):
     sh, el, wr = (mirror(p, s) for p in (SHOULDER, ELBOW, WRIST))
-    H.frustum(f"arm.{side}", "bark_lt", (sh[0] - s * 0.06, sh[1] + 0.12, sh[2]), (sh[0] + s * 0.1, sh[1] - 0.12, sh[2] + 0.04), (0.2, 0.2), (0.16, 0.16), sides=6)   # no do ombro
-    H.frustum(f"arm.{side}", "bark_lt", (sh[0], sh[1], sh[2]), el, (0.16, 0.16), (0.13, 0.13), sides=6)      # braco longo, mais fino que o tronco
-    H.frustum(f"forearm.{side}", "bark", (el[0], el[1] + 0.07, el[2] - 0.05), (el[0], el[1] - 0.08, el[2] + 0.05), (0.16, 0.16), (0.14, 0.14), sides=6)   # no do cotovelo
-    H.frustum(f"forearm.{side}", "shin", el, wr, (0.15, 0.15), (0.19, 0.19), sides=6)       # antebraco um tom abaixo do peito
+    H.frustum("spine", "bark", (sh[0] - s * 0.04, sh[1] + 0.2, sh[2]), (sh[0] - s * 0.04, sh[1] - 0.2, sh[2]), (0.2, 0.22), (0.2, 0.22), sides=8)   # bola do ombro no tronco: o braco esticado nao solta
+    H.frustum(f"arm.{side}", "limb", (sh[0] - s * 0.06, sh[1] + 0.12, sh[2]), (sh[0] + s * 0.1, sh[1] - 0.12, sh[2] + 0.04), (0.2, 0.2), (0.16, 0.16), sides=6)   # no do ombro
+    H.frustum(f"arm.{side}", "limb", (sh[0], sh[1], sh[2]), el, (0.16, 0.16), (0.13, 0.13), sides=6)      # braco longo, mais fino que o tronco
+    H.frustum(f"forearm.{side}", "limb", (el[0], el[1] + 0.07, el[2] - 0.05), (el[0], el[1] - 0.08, el[2] + 0.05), (0.16, 0.16), (0.14, 0.14), sides=6)   # no do cotovelo
+    H.frustum(f"forearm.{side}", "limb_dk", el, wr, (0.15, 0.15), (0.19, 0.19), sides=6)       # antebraco um tom abaixo do peito
     claws(side, s)
 
 
