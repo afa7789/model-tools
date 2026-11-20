@@ -13,7 +13,7 @@ import hand_unit as H  # noqa: E402
 PALETTE = {     # cores lidas da prancha
     "cream": 0xD8CCAA, "cream_dk": 0xB8AB88, "patch": 0xC9BB96, "strap": 0x5E3F2A, "wood": 0x6B4A30, "wood_dk": 0x4E3422,
     "wrap": 0x5A4C36, "boot": 0x4A4440, "sole": 0x1F1D1F, "steel": 0x6E6E74, "skin": 0xD6C4A8, "mask": 0x5A3A2A,
-    "green": 0x2FA060, "void": 0x2E2A2C,
+    "green": 0x2FA060, "void": 0x2E2A2C, "sleeve": 0xA08F6E,
     "hood": 0x4C4E56, "hood_lt": 0x5F626C, "hood_dk": 0x3A3B42, "cloth": 0x34353C, "iron": 0x7C7F88, "iron_lt": 0xA4A7B0,      # capuz cinza-escuro erguido e pano sobre a boca (ícone)
 }
 
@@ -85,8 +85,9 @@ def legs(s, side):
 def arm(s, side, ex):
     sx = s * SH_X
     # p3: braço magro de cultista (afina até o cotovelo), manga em sino, mão em luva com polegar
-    H.frustum(f"arm.{side}", "cream", (sx, SH_Y + 0.04, 0.1), (ex, EL_Y - 0.02, 0.12), (0.17, 0.19), (0.12, 0.13), sides=6)
-    H.frustum(f"forearm.{side}", "cream", (ex, EL_Y + 0.02, 0.12), (ex, WR_Y + 0.1, 0.14), (0.125, 0.13), (0.18, 0.17), sides=6)
+    # manga em pardo um passo abaixo do manto: o braço creme sumia no creme do tronco
+    H.frustum(f"arm.{side}", "sleeve", (sx, SH_Y + 0.06, 0.1), (ex, EL_Y - 0.02, 0.12), (0.2, 0.21), (0.15, 0.16), sides=6)
+    H.frustum(f"forearm.{side}", "sleeve", (ex, EL_Y + 0.04, 0.12), (ex, WR_Y + 0.1, 0.14), (0.155, 0.16), (0.21, 0.2), sides=6)
     if side == "R":         # a mão direita segue a linha do cabo do gancho e o envolve; polegar atravessado na frente
         H.frustum("forearm.R", "skin", (ex, WR_Y + 0.12, 0.14), (ex - 0.14, WR_Y - 0.26, 0.19), (0.1, 0.11), (0.17, 0.16), sides=6)
         H.frustum("forearm.R", "skin", (ex + 0.06, WR_Y - 0.08, 0.3), (ex - 0.24, WR_Y - 0.2, 0.33), (0.055, 0.05), (0.045, 0.04), sides=4)
