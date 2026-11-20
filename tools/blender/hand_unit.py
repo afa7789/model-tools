@@ -94,6 +94,14 @@ def chain(bones, tone, points, radii, sides=6):
             for i in range(len(points) - 1)]
 
 
+def lifted(p, pivot, degrees):
+    """The point p (x, y, z) turned `degrees` nose-up (forward toward up) about the axis across the body through
+    pivot (y, z): a head drawn lower than the unit carries it, turned as one piece about where it meets the neck."""
+    a = math.radians(degrees)
+    dy, dz = p[1] - pivot[0], p[2] - pivot[1]
+    return (p[0], pivot[0] + dz * math.sin(a) + dy * math.cos(a), pivot[1] + dz * math.cos(a) - dy * math.sin(a))
+
+
 def wheel(bone, tone, centre, radius, width, sides=12):
     """A wheel lying on its axle (the x axis), centred on `centre`: put the wheel bone's head there."""
     x, y, z = centre

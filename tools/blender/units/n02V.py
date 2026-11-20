@@ -2,8 +2,10 @@
 
     blender -b --factory-startup -P tools/blender/units/n02V.py -- <out.glb>
 
-Rust-orange hide, a mane of pale quills in two rows over the whole back (1.5x), cream tusks 1.5x curved up, the
-tail raised with its flame tuft (the accent up high). Scale read off the profile: 400 px per metre, snout tip at z=+1.0, ground at y=0, shoulder hump 1.17 m.
+Rust-orange hide, a mane of pale quills in two rows over the whole back (1.5x), cream tusks 1.5x curved forward and
+up, the tail raised with its flame tuft (the accent up high). Scale read off the profile: 400 px per metre, snout tip at
+z=+1.0, ground at y=0, shoulder hump 1.17 m. The head is carried LIFT degrees nose-up from the sheet's (the idle holds
+it as drawn): drawn as measured it hung, tusks upright against the chest.
 """
 import pathlib
 import sys
@@ -48,15 +50,23 @@ def quills():
             H.frustum(bone, "grey", (s * 0.15, base - 0.06, z), (s * 0.3, min(base + 0.42, 1.58), z - 0.24), (0.11, 0.1), (0.015, 0.015), sides=4)
 
 
+LIFT = 20               # degrees the head is carried nose-up from the sheet's
+NECK = (0.8, 0.38)      # (y, z) it turns about: where the skull meets the chest
+
+
+def up(p):
+    return H.lifted(p, NECK, LIFT)
+
+
 def head():
-    H.frustum("head", "tan", (0, 0.8, 0.38), (0, 0.72, 0.76), (0.34, 0.31), (0.27, 0.24))            # cranio
-    H.frustum("head", "snout", (0, 0.64, 0.7), (0, 0.6, 0.98), (0.25, 0.2), (0.2, 0.17))          # focinho grande
-    H.frustum("head", "nose", (0, 0.6, 0.97), (0, 0.6, 1.03), (0.18, 0.15), (0.15, 0.12), sides=6)
-    for s in (-1, 1):
-        H.chain("head", "tusk", [(s * 0.2, 0.5, 0.76), (s * 0.36, 0.54, 0.92), (s * 0.4, 0.78, 0.98), (s * 0.34, 1.02, 0.94)],
-                [(0.11, 0.11), (0.11, 0.11), (0.09, 0.09), (0.04, 0.04)])       # presas grossas curvadas para cima e para fora
-        H.frustum("head", "ear", (s * 0.17, 0.95, 0.5), (s * 0.33, 1.08, 0.48), (0.08, 0.06), (0.02, 0.015), sides=4)
-        H.frustum("head", "snout", (s * 0.12, 0.44, 0.45), (s * 0.12, 0.62, 0.48), (0.06, 0.06), (0.05, 0.05), sides=4)
+    H.frustum("head", "tan", up((0, 0.8, 0.38)), up((0, 0.72, 0.76)), (0.34, 0.31), (0.27, 0.24))            # cranio
+    H.frustum("head", "snout", up((0, 0.64, 0.7)), up((0, 0.6, 0.98)), (0.25, 0.2), (0.2, 0.17))          # focinho grande
+    H.frustum("head", "nose", up((0, 0.6, 0.97)), up((0, 0.6, 1.03)), (0.18, 0.15), (0.15, 0.12), sides=6)
+    for s in (-1, 1):       # presas grossas curvadas para a frente, para cima e para fora: a ponta a frente do focinho
+        H.chain("head", "tusk", [up(p) for p in ((s * 0.2, 0.5, 0.76), (s * 0.34, 0.52, 0.94), (s * 0.4, 0.64, 1.08), (s * 0.36, 0.82, 1.14))],
+                [(0.11, 0.11), (0.11, 0.11), (0.09, 0.09), (0.04, 0.04)])
+        H.frustum("head", "ear", up((s * 0.17, 0.95, 0.5)), up((s * 0.33, 1.08, 0.48)), (0.08, 0.06), (0.02, 0.015), sides=4)
+        H.frustum("head", "snout", up((s * 0.12, 0.44, 0.45)), up((s * 0.12, 0.62, 0.48)), (0.06, 0.06), (0.05, 0.05), sides=4)
 
 
 def tail():
@@ -88,7 +98,7 @@ def make():
 def joints():
     out = {
         "spine.1": ((0, 0.9, -0.8), (0, 1.0, -0.1)), "spine.2": ((0, 1.0, -0.1), (0, 1.0, 0.35)),
-        "head": ((0, 1.0, 0.35), (0, 0.8, 1.0)),
+        "head": ((0, 1.0, 0.35), up((0, 0.8, 1.0))),
         "tail.1": ((0, 0.84, -0.8), (0, 1.12, -0.9)), "tail.2": ((0, 1.12, -0.9), (0, 1.5, -0.84)),
     }
     for s, geo, n in LEGS:
