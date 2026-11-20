@@ -1280,7 +1280,7 @@ LUNGES = {
         "gore": {"root": (-0.14, 0.50, 0.44), "stay": _FOUR,
                  "turns": {"spine.2": (-8, -8, 8), "head": (12, -24, 6)}},
         "hawk": {"root": (-0.22, 0.42, 0.36), "stay": _FOUR,
-                 "turns": {"root": (16, -8), "spine.2": (16, -10), "head": (16, -10, -8)}},
+                 "turns": {"root": (16, -8), "spine.2": (16, -10), "head": (16, -2, 0)}},
         # a second strike for a beast that already gores: where the gore drives straight in, this one crosses the front
         # (the body's yaw and the head's own side turn), which is what tells them apart from above
         "swipe": {"root": (-0.06, 0.32, 0.30), "stay": _FOUR,
@@ -1288,7 +1288,7 @@ LUNGES = {
                   "turns": {"root": ((0, 0, 20), (0, 0, 2), (0, 0, -22)),
                             "head": ((-8, 30, 0), (-14, 4, 0), (-6, -36, 0))}},
         "paw_slam": {"root": (-0.08, 0.40, 0.40), "stay": _HIND, "aims": _PAWS_OUT,
-                     "turns": {"root": (14, -6), "head": (-10, -20)}},
+                     "turns": {"root": (14, -6), "head": (6, 14)}},
         # the shoulder turns into the hook (the root's yaw), the paw's arm stretched a little past its length
         "claw_punch": {"root": (-0.08, 0.42, 0.42), "stay": ("leg2",) + _HIND, "aims": _PAW_HOOK,
                        "turns": {"root": ((0, 0, 12), (0, 0, -14), (0, 0, -18)), "head": (6, -10),

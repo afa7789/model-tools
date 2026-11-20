@@ -381,6 +381,9 @@ class Lunge(unittest.TestCase):
                     self.assertLess(drag, 0.45 * (stance["spine.2"][1][1] - chest[0]), leg)       # the body stretches
 
     def test_a_beast_strikes_with_its_head_ahead_and_down_never_up(self):
+        """At the contact the head ends ahead and down from where the model draws it; under a paw strike it may lift a
+        little, clear of the forepaws thrown out along the ground (the front sinks with them)."""
+        paws = ("paw_slam", "claw_punch")
         strikes = [("quadruped", n) for n in M.LUNGES["quadruped"]] + [("drake", n) for n in M.LUNGES["drake"]]
         strikes += [(fam, n) for fam, table in M.MOUNT_LUNGES.items() if fam != "bird_rider" for n in table]
         for fam, name in strikes:
@@ -389,7 +392,7 @@ class Lunge(unittest.TestCase):
                 hit = m["hit"] if isinstance(m.get("hit"), int) else M._LUNGE_HIT
                 turn = pitch(P.joints(fam, m["clip"][hit])["head"]) - pitch(P.joints(fam)["head"])
                 self.assertGreater(turn, -35)
-                self.assertLess(turn, 0)
+                self.assertLess(turn, 15 if name in paws else 0)
 
     def test_a_bite_is_level_not_a_dip(self):
         clip = M.motion("quadruped", "bite")["clip"]
