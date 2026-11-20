@@ -17,7 +17,7 @@ import hand_unit as H  # noqa: E402
 PALETTE = {
     "green": 0x5E9478, "green_dk": 0x44705A, "cape": 0x2C3A40, "cape_lt": 0x3C4E54, "cloth": 0xE0661C, "cloth_dk": 0xB04A16,
     "bone": 0xE6DCB8, "net": 0xDCCFA4, "net_dk": 0xB4A67C, "rope": 0xF07A1E, "wood": 0x7A4A2A, "iron": 0xC8CCD0,
-    "belt": 0x7A4A2A, "kilt": 0x8A3A22, "dark": 0x33282A,
+    "belt": 0x7A4A2A, "shaft": 0xD0AE78, "arm": 0x82B898, "arm_dk": 0x669C80, "kilt": 0x8A3A22, "dark": 0x33282A,
 }
 SH_X, SH_Y = 0.5, 2.0
 # pose do papel (idle_fwd / walk_fwd): lança nivelada à frente, cabo passando atrás do quadril (equilibra o disco)
@@ -57,10 +57,10 @@ def cape():
 
 def spear():
     grip = BUTT.lerp(TIP, 0.72)
-    H.frustum("forearm.L", "wood", BUTT, grip, (0.1, 0.1), (0.1, 0.1), sides=6)
-    H.frustum("forearm.L", "rope", BUTT.lerp(TIP, 0.66), grip, (0.15, 0.15), (0.15, 0.15), sides=6)      # amarra laranja
-    H.frustum("forearm.L", "iron", grip, BUTT.lerp(TIP, 0.84), (0.1, 0.07), (0.27, 0.08), sides=4)     # folha larga e clara
-    H.frustum("forearm.L", "iron", BUTT.lerp(TIP, 0.84), TIP, (0.27, 0.08), (0.03, 0.03), sides=4)
+    H.frustum("forearm.L", "shaft", BUTT, grip, (0.15, 0.15), (0.15, 0.15), sides=6)      # cabo claro e grosso: 3 px de jogo
+    H.frustum("forearm.L", "rope", BUTT.lerp(TIP, 0.66), grip, (0.2, 0.2), (0.2, 0.2), sides=6)      # amarra laranja
+    H.frustum("forearm.L", "iron", grip, BUTT.lerp(TIP, 0.84), (0.14, 0.09), (0.34, 0.1), sides=4)     # folha larga e clara
+    H.frustum("forearm.L", "iron", BUTT.lerp(TIP, 0.84), TIP, (0.34, 0.1), (0.04, 0.04), sides=4)
 
 
 def torso():
@@ -78,9 +78,10 @@ def torso():
 
 def arm(s, side):
     elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
-    H.frustum(f"arm.{side}", "green", (s * SH_X, SH_Y, 0.0), elbow, (0.17, 0.17), (0.14, 0.14), sides=6)
-    H.frustum(f"forearm.{side}", "green_dk", elbow, elbow.lerp(wrist, 0.75), (0.14, 0.14), (0.15, 0.15), sides=6)
-    H.frustum(f"forearm.{side}", "green", elbow.lerp(wrist, 0.7), elbow.lerp(wrist, 1.18), (0.16, 0.16), (0.14, 0.14), sides=6)
+    H.frustum("spine", "arm", (s * (SH_X - 0.02), SH_Y + 0.16, 0.0), (s * (SH_X - 0.02), SH_Y - 0.16, 0.0), (0.18, 0.2), (0.18, 0.2), sides=6)     # bola do ombro no tronco: o braco do arremesso nao solta
+    H.frustum(f"arm.{side}", "arm", (s * SH_X, SH_Y, 0.0), elbow, (0.17, 0.17), (0.15, 0.15), sides=6)
+    H.frustum(f"forearm.{side}", "arm_dk", elbow, elbow.lerp(wrist, 0.75), (0.15, 0.15), (0.16, 0.16), sides=6)
+    H.frustum(f"forearm.{side}", "arm", elbow.lerp(wrist, 0.7), elbow.lerp(wrist, 1.18), (0.17, 0.17), (0.15, 0.15), sides=6)
     if s < 0:           # corda laranja enrolada no antebraço que joga
         H.frustum(f"forearm.{side}", "rope", elbow.lerp(wrist, 0.15), elbow.lerp(wrist, 0.6), (0.2, 0.2), (0.2, 0.2), sides=6)
 
