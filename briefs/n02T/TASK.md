@@ -25,3 +25,6 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | 5 | p3: mangas mais finas (atirador, não bruto: 0,20 a 0,15; 0,17 a 0,13), luva com punho, mitene fechada na coronha e polegar (as duas mãos), fivela, duas bolsas no cinto e bandoleira sobre o manto; cilindro das costas mantido; off disc 0,15; gate throw PASS 1,09 H; mesh_lint 0/0/0; 984 tris | sem revisor (julgado pelo builder) |
 | 6 | p3 r2 (revisor cego: R7): cintura fina (0,30) com cinto justo e saia que abre para baixo, manto em duas quedas (ombros caídos, topo 0,22); cilindro das costas mantido; off disc 0,15; gate throw PASS 1,09 H; mesh_lint 0/0/0; 1012 tris | aguardando revisor |
 | 7 | p3 r3 (R7): queda do ombro do pescoço até por fora do braço (sem degrau), manto mais estreito, cintura 0,26 e cinto justo; capuz afina para o focinho, máscara em cunha, orelhas em ponta; cilindro das costas mantido; off disc 0,15; gate throw PASS 1,06 H; mesh_lint 0/0/0; 1052 tris | aguardando revisor |
+
+## Leva sequencial (2026-11-20)
+1o julgamento em jogo (ficha corrigida: besta de virote em chamas, não pá/forcado): 1 PASS e 1 FAIL M3 (besta e virote finos). r1: arco da besta 1,4x, virote em chamas 1,3x. Revisor: PASS (só O5). Pegada 0,301 -> 0,306.
