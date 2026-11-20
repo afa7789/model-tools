@@ -22,6 +22,8 @@ WAIST, NECK, TOP = 1.5, 2.25, 2.8
 # pose do papel (idle_stealth / walk_stealth): as duas mãos à frente do corpo, garras 1,5x abertas apontando à frente
 SHOULDER, ELBOW, WRIST = (0.44, 2.16, 0.0), (0.6, 1.74, 0.16), (0.42, 1.62, 0.62)
 SKIRT_MID = 0.98
+COWL = 0.68         # pedido 2026-11-20: gola inteira a 68% do tamanho, em volta da nuca (a borda passava 0,23 acima do
+NAPE = Vector((0, 2.1, -0.02))      # capuz e escondia a cabeça vista de cima)
 
 
 def mirror(p, s):
@@ -44,7 +46,7 @@ def collar_at(deg, t, r=1.0):
     a, side = math.radians(deg), abs(deg) / 115
     low = Vector((0.36 * math.sin(a), 2.1, -0.27 * math.cos(a) - 0.02))
     top = Vector((0.68 * math.sin(a), 3.05 - 0.62 * side ** 1.5, -0.5 * math.cos(a) - 0.06 + 0.1 * side))
-    p = low.lerp(top, t)
+    p = NAPE + (low.lerp(top, t) - NAPE) * COWL
     return Vector((p.x * r, p.y, (p.z + 0.02) * r - 0.02))
 
 
