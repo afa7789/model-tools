@@ -15,7 +15,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # capuz-turbante ocre saturado sobre cabeça e ombros (fora do areia), pelo cinza-toupeira, focinho claro
     "skin": 0x9C8674, "skin_dk": 0x7C6858, "cloak": 0x5E3428, "cloak_dk": 0x48261E, "pants": 0x4A4543,
-    "bracer": 0x4A4442, "rope": 0x7A5C3A, "barrel": 0x8A6238, "wood": 0x5A3A22, "iron": 0x9A9EA6,
+    "bracer": 0x4A4442, "rope": 0x7A5C3A, "barrel": 0x8A6238, "wood": 0x5A3A22, "iron": 0xBCC0C8,
     "turban": 0xE8A410, "turban_dk": 0xBE7E0A, "cap": 0x4A4644, "flame": 0xFF8A14, "flame_hi": 0xFFC94A, "wax": 0xF0E6C4,
     "lens": 0xD8F0E8, "nose": 0x5A3A34, "brass": 0xD8A030, "snout": 0xEACCAA,
 }
@@ -92,11 +92,11 @@ def pick(bone, a, b, reach):
     """Picareta: cabo grosso e uma cabeca de aco claro em `a`, arco de duas pontas deitado (a camera de partida ve o arco inteiro)."""
     d = (b - a).normalized()
     n = Vector((-d.z, 0, d.x)).normalized()       # horizontal, atravessado ao cabo
-    H.chain(bone, "wood", [a - d * 0.08, a.lerp(b, 0.5), b + d * 0.08], [(0.085, 0.085)] * 3, sides=6)
+    H.chain(bone, "wood", [a - d * 0.08, a.lerp(b, 0.5), b + d * 0.08], [(0.12, 0.12)] * 3, sides=6)      # cabo 1,4x
     drop = Vector((0, -0.14, 0))
     pts = [a + n * reach + drop, a + n * reach * 0.5, a, a - n * reach * 0.5, a - n * reach + drop]
-    H.chain(bone, "iron", pts, [(0.04, 0.04), (0.1, 0.1), (0.13, 0.12), (0.1, 0.1), (0.04, 0.04)], sides=4)
-    H.frustum(bone, "iron", a - d * 0.1, a + d * 0.12, (0.13, 0.13), (0.13, 0.13), sides=6)
+    H.chain(bone, "iron", pts, [(0.06, 0.06), (0.14, 0.14), (0.18, 0.17), (0.14, 0.14), (0.06, 0.06)], sides=4)     # cabeça 1,4x: lia lasca cinza
+    H.frustum(bone, "iron", a - d * 0.12, a + d * 0.14, (0.18, 0.18), (0.18, 0.18), sides=6)
 
 
 def make():
@@ -105,7 +105,7 @@ def make():
     pelvis()
     legs()
     arms()
-    pick("forearm.R", SHAFT_A, SHAFT_B, 0.46)
+    pick("forearm.R", SHAFT_A, SHAFT_B, 0.62)
     pick("spine", BACK_A, BACK_B, 0.34)
 
 
