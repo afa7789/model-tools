@@ -10,9 +10,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # escuro com dourado; sem preto chapado (carvão-vinho), sem azul nas canelas
-    "skin": 0xD48F7C, "skin_dk": 0xA06272, "face": 0x5A3F45, "armor": 0x43363F, "gold": 0xE0A83A,
-    "gauntlet": 0x8A8D92, "gauntlet_dk": 0x5F6166, "greave": 0x4A3E46, "cloth": 0x38313A, "foot": 0x9A8F98,
-    "horn": 0xD2D0CC, "helm": 0x3E343D, "eye": 0xFF2A2A, "tooth": 0xEEE2C4, "hook": 0x55585E, "blood": 0x7A1E22,
+    "skin": 0xD48F7C, "skin_dk": 0xA06272, "face": 0x5A3F45, "armor": 0x6A5763, "gold": 0xE0A83A,
+    "gauntlet": 0x8A8D92, "gauntlet_dk": 0x5F6166, "greave": 0x4A3E46, "cloth": 0x38313A, "foot": 0x5E5459,
+    "horn": 0xD2D0CC, "helm": 0x6E5C69, "eye": 0xFF2A2A, "tooth": 0xEEE2C4, "hook": 0x9A9DA2, "blood": 0x7A1E22,
 }
 
 LEG_X, KNEE_X, FOOT_X, HIP, KNEE, ANKLE = 0.3, 0.34, 0.38, 1.08, 0.6, 0.2
@@ -102,8 +102,7 @@ def arm(s, side):
     pauldron(s)
     b = f"forearm.{side}"
     H.frustum(b, "gauntlet", el, wr, (0.27, 0.28), (0.31, 0.31), sides=8)              # manopla abre para o punho
-    H.frustum(b, "gold", lerp(el, wr, 0.06), lerp(el, wr, 0.2), (0.3, 0.3), (0.31, 0.31), sides=8)
-    H.frustum(b, "gold", lerp(el, wr, 0.8), lerp(el, wr, 0.95), (0.33, 0.33), (0.34, 0.34), sides=8)
+    H.frustum(b, "gold", lerp(el, wr, 0.68), lerp(el, wr, 0.95), (0.32, 0.32), (0.34, 0.34), sides=8)   # uma faixa larga (duas finas piscavam)
 
 
 def fist(s, side):
@@ -116,11 +115,11 @@ def fist(s, side):
 
 def hook(s, side):
     b, wr, fi = f"forearm.{side}", mir(WRIST, s), mir(FIST, s)
-    H.frustum(b, "cloth", wr, lerp(wr, fi, 0.6), (0.24, 0.24), (0.17, 0.17), sides=6)
+    H.frustum(b, "cloth", wr, lerp(wr, fi, 0.6), (0.28, 0.28), (0.22, 0.22), sides=6)
     x = wr[0]
     pts = [lerp(wr, fi, 0.5), (x, 0.52, 0.72), (x, 0.3, 0.86), (x, 0.26, 1.08), (x, 0.5, 1.2)]
-    H.chain(b, "hook", pts[:4], [(0.13, 0.13), (0.12, 0.12), (0.12, 0.12), (0.1, 0.1)])
-    H.frustum(b, "blood", pts[3], pts[4], (0.1, 0.1), (0.03, 0.03), sides=6)            # ponta ensanguentada
+    H.chain(b, "hook", pts[:4], [(0.2, 0.2), (0.19, 0.19), (0.18, 0.18), (0.16, 0.16)])   # gancho grosso e claro: o fino piscava
+    H.frustum(b, "blood", pts[3], pts[4], (0.16, 0.16), (0.05, 0.05), sides=6)            # ponta ensanguentada
 
 
 def make():
