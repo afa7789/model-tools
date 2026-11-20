@@ -49,10 +49,12 @@ def head():
 
 def hat():
     """Chapeu conico de palha: cone largo sobre os ombros, aba mais escura, ponta alta."""
-    H.frustum("spine", "tan_dk", (0, 1.96, 0.02), (0, 2.08, 0.03), (0.92, 0.74), (0.84, 0.68), sides=8)        # aba
-    H.frustum("spine", "tan", (0, 2.06, 0.03), (0, 2.5, 0.05), (0.84, 0.68), (0.3, 0.26), sides=8)
-    H.frustum("spine", "tan", (0, 2.5, 0.05), (0, 2.76, 0.06), (0.3, 0.26), (0.05, 0.05), sides=8)
-    H.frustum("spine", "tan_dk", (0, 2.44, 0.05), (0, 2.54, 0.05), (0.38, 0.33), (0.28, 0.25), sides=8)        # faixa
+    # leva seq (chapeu e decisao do usuario: fica): menor e TOMBADO para tras, para os ombros, os bracos e o cajado
+    # aparecerem de cima. Aba 0,62 (era 0,92), inclinada: a frente sobe, a nuca desce
+    H.frustum("spine", "tan_dk", (0, 2.1, -0.06), (0, 2.2, -0.1), (0.62, 0.54), (0.57, 0.5), sides=8)          # aba
+    H.frustum("spine", "tan", (0, 2.18, -0.1), (0, 2.56, -0.26), (0.57, 0.5), (0.22, 0.2), sides=8)
+    H.frustum("spine", "tan", (0, 2.56, -0.26), (0, 2.8, -0.36), (0.22, 0.2), (0.05, 0.05), sides=8)
+    H.frustum("spine", "tan_dk", (0, 2.5, -0.24), (0, 2.6, -0.28), (0.29, 0.26), (0.21, 0.19), sides=8)        # faixa
 
 
 def torso():

@@ -114,12 +114,14 @@ def left_arm():
 def bow():
     """Arco recurvo atravessado: empunhadura na mão, um braço sobe para o lado e para trás, o outro desce para a frente."""
     grip = HAND_L
-    upper = [grip, (0.55, 1.22, 0.05), (0.72, 1.45, -0.25), (0.8, 1.62, -0.52)]
-    lower = [grip, (0.2, 1.2, 0.4), (-0.05, 1.32, 0.58), (-0.22, 1.5, 0.66)]
-    radii = [(0.13, 0.13), (0.12, 0.11), (0.09, 0.08), (0.03, 0.03)]       # arco 2x
+    # leva seq: num quadro do ataque o arco sumia atras do corpo. O braco de cima do arco sai para FORA e para a
+    # frente (antes ia para tras do ombro), as pontas ficam grossas (0,07; eram 0,03) e o fio grosso e claro
+    upper = [grip, (0.62, 1.22, 0.2), (0.86, 1.42, 0.12), (1.04, 1.6, -0.06)]
+    lower = [grip, (0.2, 1.2, 0.46), (-0.05, 1.32, 0.66), (-0.22, 1.5, 0.76)]
+    radii = [(0.13, 0.13), (0.13, 0.12), (0.11, 0.1), (0.07, 0.07)]
     H.chain("forearm.L", "bow", upper, radii, sides=6)
     H.chain("forearm.L", "bow", lower, radii, sides=6)
-    H.frustum("forearm.L", "string", upper[-1], lower[-1], (0.012, 0.012), (0.012, 0.012), sides=4)
+    H.frustum("forearm.L", "string", upper[-1], lower[-1], (0.035, 0.035), (0.035, 0.035), sides=4)
 
 
 def make():

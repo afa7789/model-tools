@@ -20,8 +20,10 @@ PALETTE = {     # câmera de partida: pele turquesa e gola dourada larga (o mati
 
 SH_X = 0.55
 # pose do papel (caster): cajado de gancho inclinado à frente na mão direita, orbe âmbar acima do ombro
-BUTT, HEAD = (-0.95, 0.2, 0.1), (-0.5, 2.4, 0.95)
-R_EL, R_WR = (-0.74, 1.5, -0.06), (-0.74, 1.42, 0.56)      # cotovelo atrás, punho à frente, na haste
+# leva seq: cajado e orbe fundiam na coluna do corpo. O cajado vai mais para FORA e para a frente (o orbe fica ao lado
+# e adiante da cabeca, nao sobre o ombro), com o braco direito estendido ate ele
+BUTT, HEAD = (-1.15, 0.2, 0.2), (-0.95, 2.4, 1.25)
+R_EL, R_WR = (-0.86, 1.5, 0.1), (-1.04, 1.42, 0.78)        # cotovelo ao lado, punho à frente e para fora, na haste
 L_EL, L_WR = (0.68, 1.5, -0.06), (0.72, 1.08, 0.12)        # braço esquerdo fino, solto, levemente dobrado
 
 

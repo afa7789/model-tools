@@ -21,7 +21,9 @@ HIP, KNEE, ANKLE = 1.0, 0.55, 0.14
 WAIST, NECK, TOP = 1.3, 2.1, 2.72
 LEG_X = 0.3
 # pose do papel brute: o clipe inclina o tronco 16 graus, por isso os punhos ficam altos e bem à frente no descanso
-SHOULDER, ELBOW, WRIST, FIST = (0.7, 2.0, 0.04), (0.9, 1.5, 0.3), (0.88, 1.04, 0.66), (0.88, 0.76, 0.84)
+# leva seq: na partida lia uma pilha vertical estreita. Ombros, cotovelos e punhos abrem para os lados (bruto de
+# verdade: braco pesado, mas mais estreito que o tronco); a largura de cada braco nao muda
+SHOULDER, ELBOW, WRIST, FIST = (0.9, 2.0, 0.04), (1.22, 1.5, 0.3), (1.26, 1.04, 0.66), (1.26, 0.76, 0.84)
 
 
 def mirror(p, s):

@@ -54,23 +54,23 @@ def torso():
 
 def mane():
     """Juba creme desgrenhada: gola larga sobre os ombros, corcova, e mechas em cunha para os lados e para trás."""
-    H.frustum("spine.3", "mane", (0, 2.15, 0.7), (0, 2.8, 0.92), (0.95, 0.52), (0.62, 0.42))
-    H.frustum("spine.3", "mane", (0, 2.55, 0.8), (0, 3.02, 1.0), (0.58, 0.36), (0.3, 0.22))
-    H.frustum("spine.3", "mane", (0, 2.7, 0.55), (0, 2.15, -0.05), (0.3, 0.26), (0.05, 0.04), sides=4)
+    # rodada 2: a juba cobria a cabeca na camera de partida. 0,65x, mais baixa e ATRAS da cabeca (gola nos ombros e
+    # nuca), sem as mechas sobre a cabeca: a cabeca de carvao com as presas fica sozinha a frente
+    H.frustum("spine.3", "mane", (0, 2.1, 0.5), (0, 2.56, 0.62), (0.7, 0.4), (0.46, 0.32))
+    H.frustum("spine.3", "mane", (0, 2.5, 0.5), (0, 2.78, 0.56), (0.42, 0.28), (0.22, 0.16))
+    H.frustum("spine.3", "mane", (0, 2.5, 0.35), (0, 2.1, -0.15), (0.26, 0.22), (0.05, 0.04), sides=4)
     for s in (-1, 1):
-        H.frustum("spine.3", "mane", (s * 0.75, 2.6, 0.62), (s * 1.3, 2.12, 0.5), (0.26, 0.26), (0.04, 0.04), sides=4)
-        H.frustum("spine.3", "mane", (s * 0.45, 2.65, 0.5), (s * 0.7, 2.1, 0.02), (0.24, 0.24), (0.04, 0.04), sides=4)
-        H.frustum("head", "mane", (s * 0.3, 2.85, 1.2), (s * 0.62, 2.45, 1.3), (0.2, 0.2), (0.04, 0.04), sides=4)
+        H.frustum("spine.3", "mane", (s * 0.55, 2.42, 0.45), (s * 0.95, 2.08, 0.36), (0.22, 0.22), (0.05, 0.05), sides=4)
 
 
 def head():
-    H.frustum("head", "blue", (0, 2.62, 1.05), (0, 2.62, 1.45), (0.3, 0.3), (0.33, 0.3))
-    H.frustum("head", "blue", (0, 2.58, 1.45), (0, 2.48, 1.7), (0.3, 0.28), (0.24, 0.2))
+    H.frustum("head", "black", (0, 2.62, 0.95), (0, 2.62, 1.45), (0.36, 0.36), (0.4, 0.36))       # cabeca 1,2x
+    H.frustum("head", "black", (0, 2.58, 1.45), (0, 2.48, 1.76), (0.36, 0.32), (0.28, 0.24))
     H.frustum("head", "muzzle", (0, 2.44, 1.62), (0, 2.34, 1.8), (0.22, 0.15), (0.2, 0.14))
     for s in (-1, 1):
         H.frustum("head", "orange", (s * 0.16, 2.74, 1.48), (s * 0.16, 2.7, 1.64), (0.1, 0.06), (0.09, 0.05), sides=4)
         H.chain("head", "ivory", [(s * 0.22, 2.4, 1.66), (s * 0.42, 2.0, 1.84), (s * 0.54, 1.6, 1.93), (s * 0.5, 1.3, 1.9)],
-                [(0.12, 0.12), (0.12, 0.12), (0.1, 0.1), (0.03, 0.03)], sides=6)       # presas 1,3x, abertas para fora
+                [(0.17, 0.17), (0.17, 0.17), (0.14, 0.14), (0.05, 0.05)], sides=6)      # presas grossas, abertas para fora
 
 
 def arm(s, side):
@@ -109,8 +109,10 @@ def leg(s, geo, n):
     up, lo = f"leg{n}.upper", f"leg{n}.lower"
     back = geo is HIND
     top = (hip[0], hip[1] + 0.12, hip[2] + (0.08 if back else -0.05))
-    H.frustum(up, "fur", (knee[0], knee[1] + 0.05, knee[2]), top, (0.17, 0.2), (0.3, 0.34), sides=6)
-    H.frustum(lo, "fur", (knee[0], 0.55, knee[2]), (knee[0], knee[1] + 0.05, knee[2]), (0.15, 0.17), (0.17, 0.2), sides=6)
+    # leva seq: na partida era uma mancha cinza. Pernas em ardosia escura (separam do corpo claro) e cabeca em carvao
+    # com presas 1,4x: tres blocos de valor (juba creme, corpo cinza-gelo, pernas e cabeca escuras)
+    H.frustum(up, "blue_dk", (knee[0], knee[1] + 0.05, knee[2]), top, (0.19, 0.22), (0.3, 0.34), sides=6)
+    H.frustum(lo, "blue_dk", (knee[0], 0.55, knee[2]), (knee[0], knee[1] + 0.05, knee[2]), (0.17, 0.19), (0.19, 0.22), sides=6)
     H.frustum(lo, "black", (hoof[0], 0.17, hoof[2]), (knee[0], 0.58, knee[2]), (0.15, 0.17), (0.18, 0.19), sides=6)
     H.frustum(lo, "gold", (hoof[0], 0.0, hoof[2] + 0.03), (hoof[0], 0.18, hoof[2]), (0.19, 0.22), (0.15, 0.17), sides=6)
 

@@ -20,7 +20,7 @@ PALETTE = {     # cores lidas da prancha
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.2, 0.68, 0.18, 0.19, 0.22       # elfa esguia: pernas longas, tronco curto (altura igual)
 WAIST, NECK, TOP = 1.58, 2.12, 2.7
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.45, 2.1, 0.53, 1.56, 1.2
+SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.45, 2.1, 0.7, 1.56, 1.2          # rodada 2: cotovelos e arco mais para FORA do corpo (EL_X era 0,53)
 EL_Z, WR_Z = -0.05, 0.12                                            # cotovelo atrás, punho à frente
 GRIP = (EL_X, WR_Y - 0.08, WR_Z + 0.02)                             # punho fechado no arco
 
@@ -100,8 +100,9 @@ def arms():
 
 def bow():
     x, y, z = GRIP
-    pts = [(x, y + 0.38, z + 0.91), (x, y + 0.22, z + 0.56), (x, y + 0.08, z + 0.21), (x, y, z), (x, y + 0.03, z - 0.29),
-           (x + 0.04, y + 0.14, z - 0.66), (x + 0.08, y + 0.26, z - 1.04)]
+    # rodada 2: o arco abre para fora nas duas pontas (um arco em planta, visto de cima), nao uma reta colada ao flanco
+    pts = [(x + 0.34, y + 0.38, z + 0.91), (x + 0.16, y + 0.22, z + 0.56), (x + 0.04, y + 0.08, z + 0.21), (x, y, z),
+           (x + 0.05, y + 0.03, z - 0.29), (x + 0.2, y + 0.14, z - 0.66), (x + 0.42, y + 0.26, z - 1.04)]
     # leva seq: o arco castanho-escuro sobre chao castanho lia com ~1 px. Madeira clara, 1,5x mais grosso, pontas
     # (recurvas) em castanho e fio azul mais grosso: le pelo valor, nao so pela espessura
     rad = [(0.09, 0.1), (0.14, 0.16), (0.15, 0.19), (0.15, 0.19), (0.15, 0.19), (0.14, 0.16), (0.09, 0.1)]

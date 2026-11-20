@@ -11,7 +11,7 @@ import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # orquídea, coral e creme. p3b r2: o violeta afundava no disco azul: tronco lavanda-rosado claro, cauda magenta-ameixa
-    "skin": 0xCE8EDC, "skin_dk": 0xA862BC, "claw": 0xF4E6C0, "tail": 0x93409C, "tail_dk": 0x6E2C7A, "hood": 0xE6C0F0,
+    "skin": 0xCE8EDC, "skin_dk": 0xA862BC, "claw": 0xF4E6C0, "tail": 0xC06CC8, "tail_dk": 0x8C3C98, "hood": 0xE6C0F0,
     "belly": 0xF0DEAE, "belly_dk": 0xDCC690, "hair": 0xFF8468, "hair_dk": 0xE8644E, "snake": 0xF4E6C0,
     "horn": 0xF4E6C0, "fin": 0xEBC8F4, "collar": 0xC89A3A, "eye": 0xFFD23C,
 }
@@ -114,7 +114,21 @@ def arm(side, s):
         H.frustum(f"forearm.{side}", "claw", (palm[0] + dx, palm[1] + 0.03, palm[2]), tip, (0.07, 0.06), (0.015, 0.015), sides=4)
 
 
+def staff():
+    """Leva seq: faltava um foco e uma arma. Cajado de coral claro na mao direita, plantado a frente e inclinado, com um
+    orbe dourado grande no alto (o acento, visto de cima) abracado por duas pontas de coral."""
+    x, zw = -0.6, cz(WR_Y) + 0.3
+    foot, top = (x - 0.02, 0.06, zw - 0.06), (x - 0.1, 2.5, zw + 0.5)
+    H.frustum("forearm.R", "horn", foot, top, (0.14, 0.14), (0.15, 0.15), sides=6)      # rodada 2: haste 3 px
+    ox, oy, oz = top[0], top[1] + 0.24, top[2] + 0.05
+    H.chain("forearm.R", "eye", [(ox, oy - 0.26, oz), (ox, oy, oz), (ox, oy + 0.26, oz)], [(0.13, 0.13), (0.27, 0.27), (0.12, 0.12)], sides=8)
+    for s in (-1, 1):
+        H.chain("forearm.R", "hair", [(ox + s * 0.12, oy - 0.3, oz), (ox + s * 0.36, oy, oz), (ox + s * 0.22, oy + 0.34, oz)],
+                [(0.07, 0.07), (0.07, 0.07), (0.03, 0.03)], sides=4)
+
+
 def make():
+    staff()
     tail()
     column()
     torso()
