@@ -244,19 +244,17 @@ def cls_pine():
 
 
 def cls_pine_crooked():
-    """Pinheiro torto (vivo, como o original): tronco em zigue-zague à mostra, três andares ralos e galhos secos."""
+    """Pinheiro torto (vivo, como o original): tronco em zigue-zague à mostra embaixo e três andares que seguem o
+    zigue-zague."""
     p = palette()
     pts = [(0, 0, -0.08), (0.08, 0.0, 0.5), (-0.05, 0.06, 1.0), (0.1, 0.02, 1.5), (0.03, -0.04, 2.01)]
     kit.begin_part("trunk")
     limb("trunk", p["bark"], pts, 0.11, 0.025, sides=5)
-    for (x, y, z), (dx, dy, dz) in (((0.07, 0.0, 0.42), (0.5, -0.24, 0.18)), ((-0.04, 0.06, 0.98), (-0.48, 0.34, 0.16)),
-                                     ((0.09, 0.02, 1.4), (0.36, 0.4, 0.14))):
-        beam("snag", p["deadwood"], (x, y, z), (x + dx, y + dy, z + dz), thick=0.06)
     kit.end_part()
     kit.begin_part("canopy")
-    for i, (z, r, h, at) in enumerate(((0.55, 0.56, 0.36, (0.07, 0.0)), (1.08, 0.44, 0.34, (-0.05, 0.06)),
-                                       (1.55, 0.3, 0.42, (0.09, 0.02)))):
-        tier(p[("needle_dk", "needle", "needle_lt")[i]], z, r, h, turn=0.6 * i, top=(0.07, 0.05, 0.0)[i], squash=(1.0, 1.12), at=at,
+    for i, (z, r, h, at) in enumerate(((0.42, 0.56, 0.6, (0.07, 0.0)), (0.88, 0.46, 0.58, (-0.05, 0.06)),
+                                       (1.33, 0.33, 0.68, (0.09, 0.02)))):
+        tier(p[("needle_dk", "needle", "needle_lt")[i]], z, r, h, turn=0.6 * i, top=(0.07, 0.05, 0.0)[i], squash=(1.24, 1.12), at=at,
              serrate=0.3)
     kit.end_part()
 
