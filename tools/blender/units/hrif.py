@@ -17,7 +17,7 @@ PALETTE = {
     "coat": 0x56634C, "coat_dk": 0x424C3B, "pants": 0x454D3F, "boot": 0x2F2F36, "glove": 0x3A3A42, "sole": 0x25252B,
     "cape": 0x8A6440, "cape_lt": 0xC9AA78, "cape_dk": 0x5E4530, "sleeve": 0x4C5743,       # capa curta marrom, capuz claro
     "helmet": 0x5A5C66, "skin": 0xD1A084, "belt": 0x5A4030, "pack": 0x9A8460, "buckle": 0xC9A23C,
-    "lantern": 0x4F8CFF, "lantern_fr": 0x3A3A42, "wood": 0x6A4028, "wood_lt": 0x8A5A34, "steel": 0xAEB4BE, "bipod": 0x5C6068,
+    "lantern": 0x4F8CFF, "lantern_fr": 0x3A3A42, "wood": 0x6A4028, "wood_lt": 0x8A5A34, "steel": 0x8C929C, "bipod": 0x5C6068,
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.30, 0.68, 0.17, 0.17, 0.2      # pernas compridas (quadril a 47% da altura)
@@ -50,8 +50,8 @@ def head():
     """Capuz CLARO em ponta (a ponta cai para trás), pala sobre o rosto, cachecol escuro; a base do capuz é a gola da capa."""
     H.frustum("head", "skin", (0, 2.14, 0.04), (0, 2.42, 0.04), (0.14, 0.16), (0.16, 0.17), sides=6)
     H.frustum("head", "coat_dk", (0, 2.1, 0.03), (0, 2.24, 0.06), (0.2, 0.21), (0.17, 0.2), sides=6)           # cachecol
-    H.frustum("head", "cape_lt", (0, 2.12, -0.06), (0, 2.46, -0.05), (0.28, 0.27), (0.25, 0.25), sides=7)
-    H.frustum("head", "cape_lt", (0, 2.46, -0.05), (0, 2.62, -0.12), (0.25, 0.25), (0.15, 0.16), sides=7)
+    H.frustum("head", "cape", (0, 2.12, -0.06), (0, 2.46, -0.05), (0.33, 0.31), (0.29, 0.28), sides=7)
+    H.frustum("head", "cape_lt", (0, 2.46, -0.05), (0, 2.62, -0.12), (0.29, 0.28), (0.17, 0.18), sides=7)
     H.frustum("head", "cape_lt", (0, 2.62, -0.12), (0, 2.72, -0.26), (0.15, 0.16), (0.03, 0.03), sides=7)       # ponta
     H.frustum("head", "cape_lt", (0, 2.5, 0.1), (0, 2.42, 0.34), (0.22, 0.08), (0.12, 0.03), sides=4)           # pala
 
@@ -59,7 +59,12 @@ def head():
 def cape():
     """Capa CURTA só nos ombros (não engole o corpo): rampa dos ombros até o capuz, barra rasgada e assimétrica (um
     dente comprido atrás à esquerda, dois curtos)."""
-    H.frustum("spine", "cape", (0.03, 1.9, -0.03), (0, 2.1, -0.02), (0.54, 0.38), (0.34, 0.28), sides=7)
+    H.frustum("spine", "cape", (0.03, 1.86, -0.05), (0, 2.1, -0.02), (0.64, 0.46), (0.36, 0.3), sides=7)       # manto largo nos ombros
+    H.frustum("spine", "cape", (0, 2.0, -0.26), (0, 1.3, -0.5), (0.5, 0.1), (0.64, 0.09), sides=4)              # pano de camuflagem caindo pelas costas
+    for i, (x, tone, low) in enumerate(((-0.52, "cape_dk", 0.98), (-0.26, "cape_lt", 1.1), (0.0, "cape_dk", 0.9), (0.26, "cape_lt", 1.08), (0.52, "cape_dk", 1.0))):
+        H.frustum("spine", tone, (x, 1.42, -0.5), (x * 1.1, low, -0.58 - 0.02 * (i % 2)), (0.15, 0.07), (0.05, 0.03), sides=4)   # barra em tiras rasgadas
+    for x, y in ((-0.34, 1.84), (0.3, 1.66), (-0.1, 1.52)):
+        H.frustum("spine", "cape_lt", (x, y, -0.36 - (2.0 - y) * 0.34), (x + 0.04, y - 0.16, -0.4 - (2.0 - y) * 0.34), (0.14, 0.05), (0.1, 0.04), sides=4)   # remendos claros
     H.frustum("spine", "cape_lt", (0, 2.1, -0.02), (0, 2.2, -0.04), (0.34, 0.28), (0.24, 0.22), sides=7)
     H.frustum("spine", "cape_dk", (0.2, 1.94, -0.3), (0.26, 1.5, -0.38), (0.3, 0.06), (0.12, 0.03), sides=4)     # dente comprido atrás
     H.frustum("spine", "cape_dk", (-0.36, 1.94, -0.12), (-0.46, 1.72, -0.16), (0.08, 0.2), (0.03, 0.08), sides=4)
@@ -124,8 +129,8 @@ def rifle():
     H.frustum("forearm.L", "glove", BUTT - UP * 0.1 - axis * 0.04, BUTT - UP * 0.1 + axis * 0.04, (0.11, 0.26), (0.11, 0.26), sides=4)   # soleira
     H.frustum("forearm.L", "wood", at(0.16), at(0.32), (0.1, 0.13), (0.12, 0.12), sides=6)              # punho
     H.frustum("forearm.L", "bipod", at(0.32), at(0.44), (0.14, 0.14), (0.14, 0.13), sides=6)            # caixa do ferrolho
-    H.frustum("forearm.L", "wood_lt", at(0.44), at(0.62), (0.145, 0.13), (0.135, 0.12), sides=6)        # telha
-    H.frustum("forearm.L", "steel", at(0.62), TIP - axis * 0.14, (0.14, 0.125), (0.125, 0.115), sides=6)   # cano comprido
+    H.frustum("forearm.L", "wood_lt", at(0.44), at(0.7), (0.145, 0.13), (0.125, 0.115), sides=6)        # telha
+    H.frustum("forearm.L", "steel", at(0.7), TIP - axis * 0.14, (0.11, 0.105), (0.1, 0.095), sides=6)   # cano comprido
     H.frustum("forearm.L", "glove", TIP - axis * 0.15, TIP, (0.155, 0.14), (0.145, 0.135), sides=6)     # freio de boca
     hinge = at(0.84) - UP * 0.09
     for s in (-1, 1):
