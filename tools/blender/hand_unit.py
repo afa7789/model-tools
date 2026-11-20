@@ -27,6 +27,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import anim_refresh as AR  # noqa: E402
 import build_unit as BU  # noqa: E402
+import rig_poses as P  # noqa: E402
 
 CELLS = 8           # the palette is CELLS x CELLS flat cells
 HANDS = pathlib.Path(__file__).resolve().parents[2] / "data/hand_grip.tsv"     # unit_id, hand (anim_refresh.held's words), note
@@ -270,19 +271,42 @@ def _as_family(arm, act, turns):
     arm.animation_data.action = None
 
 
+def _level(head, tail):
+    return P.flipped([b - a for a, b in zip(P.bp(head), P.bp(tail))])
+
+
+def _unflip(arm, family):
+    """Roll half a turn each bone (arms aside) that Blender frames the other way round from its family bone: one of the
+    two lies level and straight ahead (rig_poses.flipped), the other does not. The clips are keyed on the family's
+    frames, so such a bone pitched backwards in every one of them (a beast's back drawn level dipped where the family's
+    rises, a level head nodded up). Arms are re-keyed from their own rest instead (_turns)."""
+    names = [name for name, (head, tail) in BU.BONE_MAP.items()
+             if not _arm_bone(name) and _level(head, tail) != _level(*family[name])]
+    if not names:
+        return
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name in names:
+        arm.data.edit_bones[name].roll = math.pi
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
 def _armature(family, joints, extras):
     BU.load_family(family, extras)
     _family_rest()
     unknown = set(joints or ()) - {b[0] for b in BU.BONES}
     if unknown:
         raise SystemExit(f"joints name bones the {family} family lacks: {sorted(unknown)}")
+    own = dict(BU.BONE_MAP)
     BU.BONES = [(name, parent, *(joints or {}).get(name, (head, tail))) for name, parent, head, tail in BU.BONES]
     BU.BONE_MAP = {name: (head, tail) for name, _, head, tail in BU.BONES}
     used = {bone for _, bone in PIECES} | {b for w in WEIGHTS.values() for per in w.values() for b in per}
     missing = used - set(BU.BONE_MAP)
     if missing:
         raise SystemExit(f"pieces sit on bones the {family} family lacks: {sorted(missing)}")
-    return BU.build_armature()
+    arm = BU.build_armature()
+    _unflip(arm, own)
+    return arm
 
 
 TWO_HANDED = ("chop_2h", "slice_2h", "stab_2h", "spin_2h", "shoot_2h", "burst_2h", "hipfire_sweep")

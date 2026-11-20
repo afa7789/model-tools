@@ -1041,7 +1041,7 @@ _STANCE = [(_MOUNT, A_ + "Idle", "quaternius_animal")]      # the idle a keyed l
 REF_MOTIONS["quadruped"].update({
     "bite": ("attack", "darting bite: the head and neck shoot level at the target, the chest behind them, and snap back (LUNGES)", _STANCE),
     "maul": ("attack", "mauling bite: rocks back, the chest drives over planted feet, the head snaps down (LUNGES)", _STANCE),
-    "gore": ("attack", "gore: the head drops, the body drives horn or tusks in, the head rips upward (LUNGES)", _STANCE),
+    "gore": ("attack", "gore: the head lifts and drops as the body drives horn or tusks in, then rips upward (LUNGES)", _STANCE),
     "paw_slam": ("attack", "rocks back on planted hind legs, forepaws cocked, and throws both out ahead along the ground (LUNGES)", _STANCE),
     "claw_punch": ("attack", "paw hook: one forepaw cocked out to its side sweeps forward and across the front (LUNGES)", _STANCE),
     "hawk": ("attack", "spit: the front rears and the head draws back, then both snap forward and down (LUNGES)", _STANCE),
@@ -1240,8 +1240,9 @@ def _dart(family, poses):
 # A beast's strike keyed over its idle stance, where the reference's own does not survive our meshes
 # (a wolf's lunge folds a bear in two, the dragon's neck at twice its turn pitches a drake flat):
 #   "root":  body heights the body is drawn back, driven forward at the hit, and where it is after it
-#   "turns": {bone: (wound up, struck[, after])} from the stance (the idle is the look each model was
-#            accepted in; its bind pose may carry the head anywhere): readable pitch in degrees, or
+#   "turns": {bone: (wound up, struck[, after])} from the stance (the idle holds the head as the model draws
+#            it, rig_retarget._NOD; a head turn of a necked beast offsets its neck's dive, so the head ends
+#            forward and a little down at the target): readable pitch in degrees, or
 #            (pitch, side, twist, fwd, stretch along the bone)
 #   "aims":  {bone: (wound up, struck[, after])} world directions (x, forward is -y, up) the bone points
 #            in at that beat, None = as the stance has it: a paw hooked across the front, wings swept back
@@ -1275,11 +1276,11 @@ LUNGES = {
         "bite": {"root": (-0.14, 0.52, 0.52), "stay": _FOUR, "beats": _DART_BEATS,
                  "turns": {"spine.2": (8, -4), "head": (18, -8), "jaw": (-34, -30, 0)}},
         "maul": {"root": (-0.12, 0.46, 0.46), "stay": _FOUR,
-                 "turns": {"spine.2": (6, -8), "head": (14, -26, -32)}},
+                 "turns": {"spine.2": (6, -8), "head": (40, -16, -20)}},
         "gore": {"root": (-0.14, 0.50, 0.44), "stay": _FOUR,
-                 "turns": {"spine.2": (-8, -8, 8), "head": (-40, -45, 5)}},
+                 "turns": {"spine.2": (-8, -8, 8), "head": (12, -24, 6)}},
         "hawk": {"root": (-0.22, 0.42, 0.36), "stay": _FOUR,
-                 "turns": {"root": (16, -8), "spine.2": (16, -10), "head": (30, -22, -20)}},
+                 "turns": {"root": (16, -8), "spine.2": (16, -10), "head": (16, -10, -8)}},
         # a second strike for a beast that already gores: where the gore drives straight in, this one crosses the front
         # (the body's yaw and the head's own side turn), which is what tells them apart from above
         "swipe": {"root": (-0.06, 0.32, 0.30), "stay": _FOUR,
@@ -1295,12 +1296,12 @@ LUNGES = {
     },
     "drake": {
         "breath": {"root": (-0.10, 0.36, 0.32), "wings": 0.2, "aims": _WINGS_BACK,
-                   "turns": {**_NECK_OUT, "head": (-6, -14), "jaw": (-6, -40)}},
+                   "turns": {**_NECK_OUT, "head": (-6, 40), "jaw": (-6, -40)}},
         "bite": {"root": (-0.08, 0.36, 0.30), "wings": 0.2, "aims": _WINGS_BACK,
-                 "turns": {**_NECK_OUT, "head": (0, -10), "jaw": (-34, -30, 0)}},
+                 "turns": {**_NECK_OUT, "head": (0, 40), "jaw": (-34, -30, 0)}},
         # a small body under tall wings: the head alone is a few pixels, so the body rears and dives with it
         "spit": {"root": (-0.14, 0.40, 0.34), "wings": 0.2, "aims": _WINGS_BACK,
-                 "turns": {"root": (10, -8), **_NECK_OUT, "head": (-6, -14), "jaw": (-6, -40)}},
+                 "turns": {"root": (10, -8), **_NECK_OUT, "head": (-6, 48), "jaw": (-6, -40)}},
     },
     "bird": {
         "bite": {"root": (-0.06, 0.36, 0.30), "wings": 0.2, "aims": _WINGS_BACK,
@@ -1315,14 +1316,14 @@ LUNGES["mounted_flyer"] = LUNGES["drake"]      # the same body under a rider
 # a chop, sweeps head and shoulders across the front under a slice, charges under a lance, and a flying mount is thrown
 # back by a shot. "sweep": samples after the contact by which the "after" pose is reached (default: held).
 _MOUNT_GORE = {"root": (-0.10, 0.40, 0.36), "stay": _FOUR,
-               "turns": {"spine.2": (-6, -6, 4), "head": (-26, -34, 4)}}
+               "turns": {"spine.2": (-6, -6, 4), "head": (-14, -22, 6)}}
 _MOUNT_SWIPE = {"root": (-0.06, 0.30, 0.28), "stay": _FOUR, "sweep": 3,
                 "turns": {"root": ((0, 0, 20), (0, 0, 2), (0, 0, -24)), "head": ((-6, 28, 0), (-12, 4, 0), (-6, -32, 0))}}
 _MOUNT_CHARGE = {"root": (-0.14, 0.50, 0.45), "stay": _FOUR, "turns": {"spine.2": (6, -6), "head": (14, -16)}}
 # a flying mount under a gun: it noses in on the aim and the shot throws it back along the ground (a neck snapped out
 # and held reads as a hover from above: the rifle is a few pixels), most of the way home four samples later
 _MOUNT_RECOIL = {"root": (0.10, -0.60, -0.10), "sweep": 4, "wings": 0.2, "aims": _WINGS_BACK,
-                 "turns": {"root": (-4, 10, 0), **_NECK_OUT, "head": (0, -10, 0)}}
+                 "turns": {"root": (-4, 10, 0), **_NECK_OUT, "head": (0, 30)}}
 MOUNT_LUNGES = {
     "mounted": {"chop": _MOUNT_GORE, "slice": _MOUNT_SWIPE, "lance": _MOUNT_CHARGE},
     "mounted_flyer": {"shoot": _MOUNT_RECOIL, "mount_cast": LUNGES["drake"]["breath"]},

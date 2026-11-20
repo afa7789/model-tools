@@ -11,8 +11,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    # fora da areia e da terra: corpo petroleo-esverdeado com faixa dorsal clara; barbatanas, fenda e lanterna laranja
-    "brown": 0x3F8478, "brown_dk": 0x2C5E5A, "back": 0x6CB8A4, "tan": 0xE2D2A6, "dark": 0x3A3E48, "orange": 0xFF8A14, "paw": 0x4E6468,
+    # verde-oliva pastel acastanhado (salvia; pedido do usuario: nada do petroleo/verde-mar dos naga), faixa dorsal clara,
+    # barriga creme; barbatanas, fenda e lanterna laranja
+    "brown": 0x8E9064, "brown_dk": 0x5F6042, "back": 0xB4B688, "tan": 0xE8DEB8, "dark": 0x3A3E48, "orange": 0xFF8A14, "paw": 0x5C5644,
     "glow": 0xFFC83A,
 }
 

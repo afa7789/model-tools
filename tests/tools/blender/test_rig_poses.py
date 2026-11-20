@@ -39,6 +39,13 @@ class ForwardKinematics(unittest.TestCase):
             for a, b in ((x, y), (y, z), (x, z)):
                 self.assertAlmostEqual(sum(p * q for p, q in zip(a, b)), 0.0)
 
+    def test_only_a_bone_level_and_straight_ahead_is_framed_the_other_way_round(self):
+        self.assertTrue(P.flipped((0, -0.55, 0)))
+        self.assertFalse(P.flipped((0, -0.55, 0.01)))
+        self.assertFalse(P.flipped((0, 0, 0)))
+        self.assertLess(P.bone_axes((0, -1, 0))[0][0], 0)           # X reversed on the level bone
+        self.assertGreater(P.bone_axes((0, -1, 0.01))[0][0], 0)     # and not on one tilted the least bit
+
     def test_children_follow_their_parent(self):
         js = P.joints("biped", {"spine": (30, 0, 0, 0)})
         self.assertFalse(close(js["head"][1], P.joints("biped")["head"][1]))
@@ -183,6 +190,12 @@ def unit(v):
     return tuple(c / n for c in v)
 
 
+def pitch(joint):
+    """Degrees a bone pointing ahead rises over level (forward is -y)."""
+    (h, t) = joint
+    return math.degrees(math.atan2(t[2] - h[2], h[1] - t[1]))
+
+
 class Aim(unittest.TestCase):
     def test_aim_points_every_bone_where_asked(self):
         random.seed(5)
@@ -236,6 +249,18 @@ class Retarget(unittest.TestCase):
                                   ("kk_melee", "Melee_1H_Attack_Chop", "kaykit_rider")])["poses"]
         moved = {b for p in got for b, v in p.items() if any(abs(x) > 1e-6 for x in v[:3])}
         self.assertTrue({"rider.arm.R", "leg1.upper"} <= moved)
+
+    def test_a_neckless_head_keeps_the_look_it_is_drawn_with_and_nods(self):
+        """The horse's neck rises 67 degrees: our quadruped's head (and a drake's, over its own neck) hold the head as the
+        model draws it in the idle and only nod as that neck turns (rig_retarget._NOD), never looking at the sky."""
+        for fam, map_name in (("quadruped", "quaternius_animal"), ("drake", "animal_drake")):
+            rest = pitch(P.joints(fam)["head"])
+            for clip, low, high in (("AnimalArmature|Idle", -2, 2), ("AnimalArmature|Walk", -10, 2)):
+                with self.subTest(family=fam, clip=clip):
+                    poses = RT.clip(fam, [("e006", clip, map_name)])["poses"]
+                    turns = [pitch(P.joints(fam, pose)["head"]) - rest for pose in poses]
+                    self.assertGreater(min(turns), low)
+                    self.assertLess(max(turns), high)
 
 
 @unittest.skipUnless((RT.REF_DIR / "kk_melee/joints.json").exists(), "needs the captured references")
@@ -354,6 +379,17 @@ class Lunge(unittest.TestCase):
                 for leg in ("leg3", "leg4"):
                     drag = stance[f"{leg}.lower"][1][1] - P.joints("quadruped", clip[M._LUNGE_HIT])[f"{leg}.lower"][1][1]
                     self.assertLess(drag, 0.45 * (stance["spine.2"][1][1] - chest[0]), leg)       # the body stretches
+
+    def test_a_beast_strikes_with_its_head_ahead_and_down_never_up(self):
+        strikes = [("quadruped", n) for n in M.LUNGES["quadruped"]] + [("drake", n) for n in M.LUNGES["drake"]]
+        strikes += [(fam, n) for fam, table in M.MOUNT_LUNGES.items() if fam != "bird_rider" for n in table]
+        for fam, name in strikes:
+            with self.subTest(family=fam, name=name):
+                m = M.motion(fam, name)
+                hit = m["hit"] if isinstance(m.get("hit"), int) else M._LUNGE_HIT
+                turn = pitch(P.joints(fam, m["clip"][hit])["head"]) - pitch(P.joints(fam)["head"])
+                self.assertGreater(turn, -35)
+                self.assertLess(turn, 0)
 
     def test_a_bite_is_level_not_a_dip(self):
         clip = M.motion("quadruped", "bite")["clip"]

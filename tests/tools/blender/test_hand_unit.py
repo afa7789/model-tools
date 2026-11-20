@@ -1,16 +1,24 @@
-"""SLOW=1 python3 -m unittest tests.tools.blender.test_hand_unit   (runs Blender, ~10 s)
+"""SLOW=1 python3 -m unittest tests.tools.blender.test_hand_unit   (runs Blender, ~30 s)
 
-The hand-made unit builder (tools/blender/hand_unit.py), through the approved Footman (units/hfoo.py)."""
+The hand-made unit builder (tools/blender/hand_unit.py), through the approved Footman (units/hfoo.py) and a lizard
+drawn level (units/n02Z.py)."""
 import json
+import math
 import os
 import pathlib
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tools/blender"))
+
+import rig_motions as M  # noqa: E402
+import rig_poses as P  # noqa: E402
+
 UNIT = ROOT / "tools/blender/units/hfoo.py"
 BIPED = {"root", "pelvis", "spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R",
          "thigh.L", "shin.L", "foot.L", "thigh.R", "shin.R", "foot.R"}
@@ -50,6 +58,44 @@ class Footman(unittest.TestCase):
             self.assertRegex(self.log, r"grip=\{'L': \(.*\), 'R': None\}")
         with self.subTest("the other hand is solved onto the rifle in the two-handed strikes (hand_unit._hold)"):
             self.assertRegex(self.log, r"other_hand_miss=\d+\.\d\d ")
+
+
+LEVEL = ROOT / "tools/blender/units/n02Z.py"      # a lizard drawn level: its back and head point straight ahead
+TURNS = """
+import bpy, math, sys
+bpy.ops.import_scene.gltf(filepath=sys.argv[-1])
+arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+m = arm.matrix_world.to_3x3()
+def pitch(v):
+    v = m @ v
+    return math.degrees(math.atan2(v.z, -v.y))
+rest = {b.name: pitch(b.tail_local - b.head_local) for b in arm.data.bones}
+arm.animation_data.action = bpy.data.actions["idle"]
+bpy.context.scene.frame_set(1)
+print("IDLE_TURNS", {b: pitch(arm.pose.bones[b].tail - arm.pose.bones[b].head) - rest[b] for b in ("spine.1", "spine.2", "head")})
+"""
+
+
+@unittest.skipUnless(os.environ.get("SLOW") and shutil.which("blender"), "SLOW=1: Blender, ~20 s")
+class LevelBones(unittest.TestCase):
+    def test_a_bone_drawn_level_turns_the_way_its_family_bone_does(self):
+        """Blender frames a bone level and straight ahead the other way round (rig_poses.flipped): unrolled
+        (hand_unit._unflip), the idle tipped this lizard's back up and its head 19 degrees down."""
+        def pitch(joint):
+            h, t = joint
+            return math.degrees(math.atan2(t[2] - h[2], h[1] - t[1]))
+
+        family = {b: pitch(j) - pitch(P.joints("quadruped")[b])
+                  for b, j in P.joints("quadruped", M.motion("quadruped", "idle")["clip"][0]).items()}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "n02Z.glb"
+            subprocess.run(["blender", "-b", "--factory-startup", "-P", str(LEVEL), "--", str(out)],
+                           capture_output=True, check=True)
+            log = subprocess.run(["blender", "-b", "--factory-startup", "--python-expr", TURNS, "--", str(out)],
+                                 capture_output=True, text=True, check=True).stdout
+        line = next(ln for ln in log.splitlines() if ln.startswith("IDLE_TURNS "))
+        for bone, turn in eval(line[len("IDLE_TURNS "):]).items():      # noqa: S307 - our own probe's repr
+            self.assertAlmostEqual(turn, family[bone], delta=2.0, msg=bone)
 
 
 if __name__ == "__main__":
