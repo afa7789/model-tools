@@ -26,10 +26,13 @@ HIP, KNEE, ANK, LEG_X = 0.62, 0.36, 0.1, 0.26
 # cabo passando atrás do quadril esquerdo, ponta no centro à frente do peito
 # p3b: a lança atravessava o tronco; agora passa POR FORA do quadril esquerdo (mão esquerda atrás, no quadril) e a mão
 # direita cruza à frente da barriga até a haste; a ponta continua perto do centro, à frente
-BUTT, TIP = Vector((0.95, 1.05, -0.95)), Vector((-0.05, 1.62, 1.7))
-GRIP = {"L": 0.3, "R": 0.57}
-ELBOW = {"L": (0.86, 1.3, -0.42), "R": (-0.32, 1.3, 0.6)}
-WRIST = {"L": tuple(BUTT.lerp(TIP, GRIP["L"]) + Vector((0.03, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, GRIP["R"]) + Vector((-0.06, 0.03, 0)))}
+# p3b-2 (usuário: "a lança está passando por dentro dele"): a haste corria por dentro da manga esquerda. Agora fica
+# BAIXA, na altura do quadril e 15 cm fora dele, sob o braço esquerdo (cotovelo e antebraço ACIMA da haste, a mão desce
+# até ela), e sobe 22 graus para a frente: a mão direita cruza por cima do rolo de corda
+BUTT, TIP = Vector((1.05, 0.66, -0.95)), Vector((0.05, 1.73, 1.7))
+GRIP = {"L": 0.3, "R": 0.6}
+ELBOW = {"L": (0.9, 1.3, -0.5), "R": (-0.3, 1.28, 0.66)}
+WRIST = {"L": tuple(BUTT.lerp(TIP, GRIP["L"]) + Vector((0.0, 0.1, 0))), "R": tuple(BUTT.lerp(TIP, GRIP["R"]) + Vector((-0.06, 0.03, 0)))}
 
 
 def head():
@@ -51,8 +54,8 @@ def torso():
     H.frustum("spine", "ochre", (0, 1.05, 0), (0, 1.45, 0), (0.58, 0.49), (0.62, 0.47), sides=8)
     H.frustum("spine", "ochre", (0, 1.45, 0), (0, 1.75, 0), (0.62, 0.47), (0.4, 0.34), sides=8)
     H.frustum("spine", "fur", (0, 1.5, 0.0), (0, 1.8, 0.0), (0.6, 0.5), (0.36, 0.32), sides=8)           # gola de pele creme
-    H.frustum("pelvis", "rope", (0, 1.0, 0.48), (0, 1.0, 0.56), (0.24, 0.24), (0.24, 0.24), sides=8)     # rolo de corda
-    H.frustum("pelvis", "ochre_dk", (0, 1.0, 0.56), (0, 1.0, 0.6), (0.12, 0.12), (0.12, 0.12), sides=8)
+    H.frustum("pelvis", "rope", (0, 0.94, 0.48), (0, 0.94, 0.56), (0.2, 0.2), (0.2, 0.2), sides=8)       # rolo de corda (sob o antebraço direito)
+    H.frustum("pelvis", "ochre_dk", (0, 0.94, 0.56), (0, 0.94, 0.6), (0.1, 0.1), (0.1, 0.1), sides=8)
     # mochila: caixa escura e boia laranja
     H.frustum("spine", "pack", (0, 1.12, -0.55), (0, 1.68, -0.52), (0.37, 0.17), (0.3, 0.13), sides=4)       # mochila em cunha
     P.strap("spine", "belt", (0.3, 1.74, 0.36), (0.36, 1.12, 0.47), 0.05, 0.03)                               # alças da mochila

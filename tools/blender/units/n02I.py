@@ -28,10 +28,13 @@ SH_X, SH_Y = 0.78, 2.0
 # cabo dourado passando atrás do quadril esquerdo, lâmina no centro à frente da barriga
 # p3b: a lança atravessava a barriga; agora passa POR FORA do quadril esquerdo (mão esquerda atrás) e a mão direita
 # cruza à frente da barriga até a haste; a lâmina continua perto do centro, à frente
-BUTT, TIP = Vector((1.35, 1.3, -1.2)), Vector((0.1, 1.8, 1.8))
-GRIP = {"L": 0.33, "R": 0.7}
-ELBOW = {"L": (1.1, 1.5, -0.55), "R": (-0.5, 1.55, 0.75)}
-WRIST = {"L": tuple(BUTT.lerp(TIP, GRIP["L"]) + Vector((0.03, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, GRIP["R"]) + Vector((-0.06, 0.03, 0)))}
+# p3b-2 (usuário: mesma lança por dentro do corpo): a haste corria por dentro da manga esquerda. Agora fica BAIXA, na
+# altura do quadril e fora dele, sob o braço esquerdo (cotovelo e antebraço ACIMA da haste, a mão desce até ela), e
+# sobe 22 graus para a frente; a mão direita pega à frente das presas
+BUTT, TIP = Vector((1.4, 0.85, -1.1)), Vector((0.1, 2.07, 1.9))
+GRIP = {"L": 0.33, "R": 0.68}
+ELBOW = {"L": (1.15, 1.6, -0.6), "R": (-0.5, 1.6, 0.9)}
+WRIST = {"L": tuple(BUTT.lerp(TIP, GRIP["L"]) + Vector((0.0, 0.15, 0))), "R": tuple(BUTT.lerp(TIP, GRIP["R"]) + Vector((-0.06, 0.03, 0)))}
 
 
 def head():
