@@ -1,4 +1,4 @@
-"""Grunt (o002): orc brutamontes de capuz, máscara e presas, machado na mão direita;
+"""Grunt (o002): orc brutamontes de capuz, máscara e presas, machado numa mão só, a direita;
 medido em artifacts/model-sheets/refs/o002/sheet.jpg.
 
     blender -b --factory-startup -P tools/blender/units/o002.py -- <out.glb>
@@ -31,10 +31,17 @@ def hem(p):
     return {"pelvis": 0.45, "thigh.L" if p[0] > 0 else "thigh.R": 0.55}
 
 
-# pose do papel (idle_fwd / walk_fwd): machado nivelado à frente nas duas mãos, atravessado de leve, passando do corpo
-BUTT, TIP = Vector((-0.72, 1.12, -0.7)), Vector((0.2, 1.5, 1.62))
-ELBOW = {"L": (0.82, 1.5, 0.3), "R": (-1.0, 1.5, -0.25)}
-WRIST = {"L": tuple(BUTT.lerp(TIP, 0.58)), "R": tuple(BUTT.lerp(TIP, 0.27))}
+# pose do papel (idle_shoulder / walk_shoulder: só o braço da arma fica parado): machado numa mão só (pedido 2026-11-20),
+# os braços pendem quase como os da família (os golpes partem e voltam ao braço pendurado da família: com o antebraço
+# deitado à frente, entre um golpe e outro o machado ia para trás; aqui o direito só avança ~40 graus); o punho direito ergue o cabo a ~50 graus para a
+# frente, o fio virado para a frente; o esquerdo é punho fechado vazio. Machado de uma mão: cabeça a 0,8 da de duas
+# mãos e cabo mais curto (a caixa fica em cima do disco)
+ELBOW = {"L": (0.94, 1.45, 0.06), "R": (-0.98, 1.45, 0.02)}
+WRIST = {"L": (0.9, 0.98, 0.24), "R": (-0.94, 1.08, 0.38)}
+AIM = Vector((0.08, 0.8, 0.6)).normalized()             # o cabo, do punho para a cabeça do machado
+GRIP = Vector(WRIST["R"]) + (Vector(WRIST["R"]) - Vector(ELBOW["R"])).normalized() * 0.1     # o punho, abaixo do pulso
+BUTT, TIP = GRIP - AIM * 0.35, GRIP + AIM * 1.1
+HEAD = 0.8
 
 
 def head():
@@ -92,16 +99,20 @@ def leg(s, side):
 
 
 def arm(s, side):
-    """Braço dobrado para o machado: ombro em cunha (deltoide que desce do pescoço e abre), cotovelo marcado,
-    antebraço grosso que afina até o punho fechado no cabo."""
+    """Braço de orc, forte mas mais estreito que o tronco: ombro em cunha (deltoide que desce do pescoço e abre),
+    cotovelo marcado, antebraço que afina até o punho fechado (no cabo, na direita; vazio ao lado da coxa, na esquerda)."""
     elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
     H.chain(f"arm.{side}", "skin", [(s * 0.44, 2.04, 0.0), (s * 0.8, 1.8, 0.01), (s * 0.94, 1.64, 0.02)],
-            [(0.1, 0.22), (0.19, 0.3), (0.25, 0.28)], sides=6)
-    H.frustum(f"arm.{side}", "skin_dk", (s * 0.94, 1.64, 0.02), elbow, (0.25, 0.28), (0.21, 0.22), sides=6)
-    H.frustum(f"forearm.{side}", "skin", elbow, elbow.lerp(wrist, 0.55), (0.26, 0.26), (0.23, 0.23), sides=6)
-    H.frustum(f"forearm.{side}", "belt", elbow.lerp(wrist, 0.5), elbow.lerp(wrist, 0.78), (0.24, 0.24), (0.2, 0.2), sides=6)      # braçadeira
-    H.frustum(f"forearm.{side}", "skin", elbow.lerp(wrist, 0.76), wrist, (0.19, 0.19), (0.16, 0.16), sides=6)                       # punho
-    fist(side, wrist, (TIP - BUTT).normalized())
+            [(0.09, 0.18), (0.15, 0.23), (0.2, 0.22)], sides=6)
+    H.frustum(f"arm.{side}", "skin_dk", (s * 0.94, 1.64, 0.02), elbow, (0.2, 0.22), (0.17, 0.18), sides=6)
+    H.frustum(f"forearm.{side}", "skin", elbow, elbow.lerp(wrist, 0.55), (0.21, 0.21), (0.18, 0.18), sides=6)
+    H.frustum(f"forearm.{side}", "belt", elbow.lerp(wrist, 0.5), elbow.lerp(wrist, 0.78), (0.19, 0.19), (0.16, 0.16), sides=6)      # braçadeira
+    H.frustum(f"forearm.{side}", "skin", elbow.lerp(wrist, 0.76), wrist, (0.15, 0.15), (0.13, 0.13), sides=6)                       # punho
+    if side == "R":
+        fist(side, GRIP, AIM)
+    else:
+        down = (wrist - elbow).normalized()
+        fist(side, wrist + down * 0.12, down)
 
 
 def fist(side, grip, along):
@@ -117,14 +128,15 @@ def axe():
     """Machado 1,5x de barba: cabo grosso que passa da cabeça, olho escuro e grosso em volta do cabo (degrau claro
     entre cabo e cabeça), pescoço estreito e escuro, lâmina que abre em leque com a barba descendo para o lado das
     mãos e o fio em arco, creme-osso; deitada para fora (a câmera de partida a vê de cima, igual dos dois lados)."""
-    aim = (TIP - BUTT).normalized()
-    out = Vector((0.83, -0.1, -0.52))
+    aim = AIM
+    face = Vector((-0.25, 0, 0.97))                              # o fio para a frente, um pouco para fora: a câmera de partida (de lado) vê a lâmina larga
+    out = (face - aim * aim.dot(face)).normalized()
     H.frustum("forearm.R", "wood", BUTT, TIP + aim * 0.16, (0.11, 0.11), (0.09, 0.09), sides=6)
     H.frustum("forearm.R", "axe", BUTT - aim * 0.1, BUTT + aim * 0.12, (0.15, 0.15), (0.12, 0.12), sides=6)       # pomo
     c = TIP - aim * 0.2
 
     def at(o, f):
-        return c + out * o + aim * f
+        return c + (out * o + aim * f) * HEAD
 
     H.frustum("forearm.R", "axe_dk", at(0, -0.24), at(0, 0.24), (0.19, 0.19), (0.16, 0.16), sides=6)              # olho do machado
     H.panel("forearm.R", "axe_dk", [at(0.1, -0.15), at(0.1, 0.15), at(0.36, 0.22), at(0.36, -0.3)], thickness=0.17)   # pescoço
@@ -154,4 +166,4 @@ def joints():
     return out
 
 
-H.build("o002", "biped", PALETTE, make, joints())
+H.build("o002", "biped", PALETTE, make, joints(), hand="R")      # só a direita segura arma; a esquerda é punho vazio
