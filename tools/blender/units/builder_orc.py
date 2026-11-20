@@ -12,7 +12,7 @@ import hand_unit as H  # noqa: E402
 PALETTE = {
     # pele em carvão quente (o preto chapado virava buraco na sombra); canga de couro em faixas com borda creme
     "skin": 0x4C4245, "skin_lt": 0x62565A, "foot": 0x352E31, "leather": 0x7A3E26, "leather_lt": 0xA9653F, "cloth": 0x6B4630,
-    "edge": 0xE6C690, "eye": 0xFF5A1E, "tusk": 0xE8D2A0, "wood": 0xB98444, "iron": 0xC4BCB6, "iron_dk": 0x7A7074,
+    "edge": 0xE6C690, "eye": 0xFF5A1E, "tusk": 0xE8D2A0, "wood": 0xB98444, "iron": 0xDAD3CC, "iron_dk": 0x7A7074, "iron_md": 0xAFA7A4, "cap": 0xC8945E,
     "bucket": 0x7F5238, "glow": 0xFF7A1A,
 }
 
@@ -35,8 +35,8 @@ def head():
     H.frustum("head", "skin", (0, 2.18, 0.1), (0, 2.46, 0.1), (0.28, 0.27), (0.2, 0.22), sides=6)
     H.frustum("head", "skin_lt", (0, 2.08, 0.16), (0, 2.24, 0.46), (0.25, 0.1), (0.16, 0.07), sides=6)    # mandíbula projetada
     H.frustum("head", "skin_lt", (-0.24, 2.4, 0.28), (0.24, 2.4, 0.28), (0.05, 0.1), (0.05, 0.1), sides=4)  # arcada da testa
-    H.frustum("head", "leather_lt", (0, 2.38, 0.06), (0, 2.5, 0.05), (0.29, 0.3), (0.24, 0.26), sides=8)  # stitched cap: aba
-    H.frustum("head", "leather_lt", (0, 2.5, 0.05), (0, 2.603, 0.04), (0.24, 0.26), (0.11, 0.13), sides=8)
+    H.frustum("head", "cap", (0, 2.38, 0.06), (0, 2.5, 0.05), (0.29, 0.3), (0.24, 0.26), sides=8)  # stitched cap: aba (couro claro: lê contra o rosto escuro)
+    H.frustum("head", "cap", (0, 2.5, 0.05), (0, 2.603, 0.04), (0.24, 0.26), (0.11, 0.13), sides=8)
     # lâmpada de lente aparafusada na testa do gorro: o acento saturado no alto, no eixo (lê dos dois lados)
     H.frustum("head", "iron_dk", (0, 2.5, 0.2), (0, 2.52, 0.34), (0.25, 0.16), (0.23, 0.15), sides=6)
     H.frustum("head", "glow", (0, 2.52, 0.32), (0, 2.53, 0.45), (0.21, 0.13), (0.17, 0.11), sides=6)
@@ -101,7 +101,7 @@ def right_arm():
     H.frustum("forearm.R", "skin", (-0.9, 1.78, 0.29), (-0.91, 2.08, 0.32), (0.19, 0.2), (0.16, 0.17), sides=6)   # pulso
     # malho: cabo grosso e claro, da mão à frente do ombro direito, por cima do ombro e por trás da cabeça, até a
     # cabeça de ferro claro atrás das costas (o cabo não atravessa a cabeça)
-    butt, end = (-1.2, 2.112, 0.57), (0.66, 2.744, -1.104)
+    butt, end = (-1.2, 2.112, 0.57), (0.45, 3.3, -0.75)        # mais em pé: a cabeça do malho sai acima do ombro (de costas fundia no tronco)
 
     def on(t):
         return tuple(p + (q - p) * t for p, q in zip(butt, end))
@@ -112,12 +112,12 @@ def right_arm():
     gx, gy, gz = on(0.23)
     H.frustum("forearm.R", "skin", (gx - 0.14, gy + 0.2, gz - 0.14), (gx + 0.12, gy + 0.24, gz + 0.16), (0.08, 0.09), (0.055, 0.06), sides=4)
     c, up = on(0.9), (-0.26, 0.94, 0.22)         # a cabeça do malho, grande e clara, atravessada no cabo
-    lo, hi = tuple(a - 0.4 * b for a, b in zip(c, up)), tuple(a + 0.4 * b for a, b in zip(c, up))
-    H.frustum("forearm.R", "iron", lo, hi, (0.31, 0.31), (0.31, 0.31), sides=6)
-    for t0, t1, ra, rb in ((0.0, 0.16, 0.3, 0.36), (0.84, 1.0, 0.36, 0.3)):       # faces do malho, chanfradas
+    lo, hi = tuple(a - 0.46 * b for a, b in zip(c, up)), tuple(a + 0.46 * b for a, b in zip(c, up))
+    H.frustum("forearm.R", "iron", lo, hi, (0.37, 0.37), (0.37, 0.37), sides=6)    # ferro claro: na sombra do castelo o escuro fundia no tronco
+    for t0, t1, ra, rb in ((0.0, 0.12, 0.36, 0.42), (0.88, 1.0, 0.42, 0.36)):      # faces do malho, chanfradas
         a0 = tuple(p + (q - p) * t0 for p, q in zip(lo, hi))
         a1 = tuple(p + (q - p) * t1 for p, q in zip(lo, hi))
-        H.frustum("forearm.R", "iron_dk", a0, a1, (ra, ra), (rb, rb), sides=6)
+        H.frustum("forearm.R", "iron_md", a0, a1, (ra, ra), (rb, rb), sides=6)
     H.frustum("forearm.R", "iron_dk", on(-0.02), on(0.05), (0.14, 0.14), (0.2, 0.2), sides=6)                     # pomo
 
 
