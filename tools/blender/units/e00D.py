@@ -68,8 +68,8 @@ def leg(s, side):
 
 def claws(side, fi):
     for dx in (-0.2, 0.0, 0.2):                                                                             # garras em cunha
-        H.frustum(f"forearm.{side}", "thorn", (fi[0] + dx, fi[1] - 0.06, fi[2] + 0.14), (fi[0] + dx * 1.3, fi[1] - 0.44, fi[2] + 0.34),
-                  (0.11, 0.12), (0.04, 0.04), sides=4)
+        H.frustum(f"forearm.{side}", "thorn", (fi[0] + dx, fi[1] - 0.06, fi[2] + 0.14), (fi[0] + dx * 1.35, fi[1] - 0.5, fi[2] + 0.44),
+                  (0.15, 0.16), (0.06, 0.06), sides=4)     # garras 1,35x mais grossas e mais longas: a mão lia toco
 
 
 def thorns(s):

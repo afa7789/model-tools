@@ -19,3 +19,6 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | iteração | o que mudou | revisor |
 |---|---|---|
 | 1 | pose brute (braços e juntas refeitos: punhos à frente dos joelhos), cabeça em toco cortado com face de corte clara e um anel, espinhos claros em cunha nos montes de musgo dos ombros (presos ao tronco), garras claras, broto lima no toco e olhos maiores, hand="L:-;R:-"; off disc 0,11; gate punch PASS, fist_slam PASS; 1128 tris; mesh_lint 0/0/0 | PASS (R1 a R8) |
+
+## Leva sequencial (2026-11-20)
+1o julgamento em jogo: 2 revisores FAIL M3 (garras finas, a mão lia toco; um também M6). r1: garras 1,35x mais grossas e mais longas. Revisor: PASS (só O5). Pegada 0,366 -> 0,383.
