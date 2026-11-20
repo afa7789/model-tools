@@ -5,6 +5,7 @@
 Scale read off the profile: 300 px per metre, ground at y=0, body centre z=0, claw tips at z=+0.75.
 The claws ride on extra bones claw.L / claw.R (the pinch clip keys them); the arm stubs sit on `body`; the extra side legs ride on the nearest walking leg bone.
 """
+import math
 import pathlib
 import sys
 
@@ -28,8 +29,28 @@ def shell():
     for z0, z1, w in ((0.22, 0.04, 0.22), (0.06, -0.12, 0.25), (-0.1, -0.28, 0.2)):      # dorsal plates
         H.frustum("body", "teal", (0, 0.52, z0), (0, 0.5, z1), (w, 0.04), (w + 0.03, 0.045), sides=6)
         H.frustum("body", "teal_dk", (0, 0.56, z0 - 0.02), (0, 0.54, z1 + 0.02), (w - 0.07, 0.03), (w - 0.04, 0.03), sides=6)
-    for i, ang in enumerate((-0.36, -0.18, 0, 0.18, 0.36)):      # tail fan
-        H.frustum("body", "teal", (0, 0.28, -0.33), (ang * 0.7, 0.26, -0.58 - 0.03 * (2 - abs(i - 2))), (0.05, 0.03), (0.09, 0.03), sides=4)
+    tail()
+
+
+# cauda de lagosta (pedido 2026-11-20): quatro gomos que afinam para trás, cada um com a placa de cima em teal (claro e
+# escuro alternados: os gomos leem), e o leque na ponta; tudo no osso body (o crawler não tem osso de cauda)
+TAIL_Z = (-0.24, -0.4, -0.54, -0.67, -0.78)
+TAIL_W = (0.22, 0.19, 0.16, 0.13, 0.1)
+TAIL_H = (0.11, 0.1, 0.085, 0.07, 0.055)
+TAIL_Y = (0.33, 0.32, 0.3, 0.28, 0.26)
+
+
+def tail():
+    for i in range(4):
+        a, b = (0, TAIL_Y[i], TAIL_Z[i]), (0, TAIL_Y[i + 1], TAIL_Z[i + 1])
+        H.frustum("body", "dark", a, b, (TAIL_W[i], TAIL_H[i]), (TAIL_W[i + 1], TAIL_H[i + 1]), sides=8)
+        H.frustum("body", "teal" if i % 2 == 0 else "teal_dk", (0, TAIL_Y[i] + TAIL_H[i] * 0.75, TAIL_Z[i] + 0.02),
+                  (0, TAIL_Y[i + 1] + TAIL_H[i + 1] * 0.75, TAIL_Z[i + 1] + 0.01),
+                  (TAIL_W[i] + 0.015, 0.035), (TAIL_W[i + 1] + 0.005, 0.03), sides=6)
+    z, y = TAIL_Z[-1], TAIL_Y[-1]
+    for ang, length in ((-0.75, 0.17), (-0.38, 0.2), (0.0, 0.22), (0.38, 0.2), (0.75, 0.17)):     # leque: telso e urópodes
+        tip = (math.sin(ang) * length, y - 0.01, z - math.cos(ang) * length)
+        H.frustum("body", "teal", (math.sin(ang) * 0.02, y, z + 0.03), tip, (0.04, 0.025), (0.075, 0.02), sides=4)
 
 
 def eyes():
