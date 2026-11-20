@@ -24,23 +24,24 @@ W.setup(K, HEIGHT)
 
 # a onda de perfil: (y, z) do centro de cada anel e (meia largura, meia espessura); encosta atras, crista a frente.
 # Uma pele so (W.mass / W.crest sao lofts): empilhada em troncos, cada emenda ganhava contorno e a onda lia cristal.
-# Esta e a versao da rodada 2, a melhor das tres na comparacao cega (a rodada 3, com os bracos em onda colada ao
+# Base: a versao da rodada 2, a melhor das tres na comparacao cega (a rodada 3, com os bracos em onda colada ao
 # flanco e a espuma num rolo, virou um calombo sem frente: W.fin e W.lip ficam no kit, sem uso aqui)
-BODY = [((0.04, -0.3), (0.98, 1.0)), ((0.26, -0.28), (0.84, 0.88)), ((0.62, -0.24), (0.7, 0.72)),
+BODY = [((0.04, -0.2), (0.9, 0.8)), ((0.26, -0.22), (0.8, 0.76)), ((0.62, -0.24), (0.7, 0.72)),
         ((1.0, -0.16), (0.64, 0.62)), ((1.38, -0.02), (0.62, 0.56)), ((1.72, 0.18), (0.58, 0.5)),
         ((2.0, 0.42), (0.52, 0.42)), ((2.24, 0.7), (0.48, 0.34)), ((2.34, 1.02), (0.46, 0.27))]
 HOOK = [((2.34, 1.02), (0.46, 0.27)), ((2.22, 1.34), (0.44, 0.22)), ((1.98, 1.48), (0.38, 0.18)), ((1.78, 1.42), (0.24, 0.12))]
-SH = {"L": (0.5, 1.36, 0.08), "R": (-0.5, 1.36, 0.08)}
-EL = {"L": (0.84, 0.92, 0.32), "R": (-0.84, 0.92, 0.32)}
-WR = {"L": (0.88, 0.52, 0.66), "R": (-0.88, 0.52, 0.66)}
+# bracos colados ao flanco e poca dentro do vao dos bracos: a pegada de colisao cresce no maximo ~15% (coordenador)
+SH = {"L": (0.46, 1.36, 0.08), "R": (-0.46, 1.36, 0.08)}
+EL = {"L": (0.69, 0.92, 0.3), "R": (-0.69, 0.92, 0.3)}
+WR = {"L": (0.72, 0.52, 0.6), "R": (-0.72, 0.52, 0.6)}
 
 
 def make():
-    W.puddle(1.0, [(40, 0.95, 0.4), (140, 1.0, 0.44), (220, 0.92, 0.36), (305, 1.0, 0.4), (180, 1.2, 0.3)], tone="pool", inner="body_dk")
-    W.mass(BODY)
-    W.crest(HOOK, foam_from=0)
+    W.puddle(0.82, [(40, 0.72, 0.3), (140, 0.7, 0.3), (220, 0.68, 0.28), (305, 0.72, 0.3), (0, 0.9, 0.26)], tone="pool", inner="body_dk")
+    W.mass(BODY + HOOK[1:])      # a crista inteira e agua; o branco e so o rolo de espuma no labio (uma peca)
+    W.lip(2.3, 1.24, 0.5, 0.2)        # por CIMA da crista, na borda da frente: sob o labio a camera de partida nao a via
     for side in "LR":
-        W.jet(side, SH[side], EL[side], WR[side], 0.27)
+        W.jet(side, SH[side], EL[side], WR[side], 0.25)
 
 
 def joints():

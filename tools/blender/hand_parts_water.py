@@ -121,7 +121,7 @@ def puddle(radius, lobes, tone="deep", inner="body_dk", depth=1.0):
         disc(tone, (math.sin(a) * dist, math.cos(a) * dist), r, 0.06)
 
 
-def jet(side, shoulder, elbow, wrist, r, tone="body", fist="lt", foam="foam"):
+def jet(side, shoulder, elbow, wrist, r, tone="body", fist="lt", foam=None):
     """An arm as a pouring stream: one skin from inside the body's flank down to the elbow, one from the elbow that
     swells into a round splash fist with a foam cap ahead. Rigid on arm.<side> / forearm.<side> (the strikes turn
     these); the two skins overlap at the elbow."""
@@ -134,7 +134,8 @@ def jet(side, shoulder, elbow, wrist, r, tone="body", fist="lt", foam="foam"):
     end = (wrist[0], wrist[1] - r * 1.5, wrist[2] + r * 1.0)
     loft(fore, tone, [(back, (r * 0.7, r * 0.7)), (elbow, (r, r)), (tuple((elbow[i] + wrist[i]) / 2 for i in range(3)), (r * 1.1, r * 1.1)),
                       (wrist, (r * 1.45, r * 1.45)), (tip, (r * 1.3, r * 1.3)), (end, (r * 0.5, r * 0.5))], 10, None)
-    ball(fore, foam, (wrist[0], wrist[1] - r * 0.3, wrist[2] + r * 1.5), r * 0.8, weigh=None)
+    if foam:        # a foam ball on the fist: off by default (small white balls flickered and read as loose beads)
+        ball(fore, foam, (wrist[0], wrist[1] - r * 0.3, wrist[2] + r * 1.5), r * 0.8, weigh=None)
 
 
 def fin(side, shoulder, elbow, wrist, r, thin=0.6, tone="body", tip="lt"):
@@ -155,7 +156,7 @@ def fin(side, shoulder, elbow, wrist, r, thin=0.6, tone="body", tip="lt"):
                      (tuple(end[i] + (end[i] - wrist[i]) * 0.5 for i in range(3)), (r * thin * 0.25, r * 0.2))], 10, None)
 
 
-def lip(y, z, half, r, tone="foam", x=0.0, drops=3):
+def lip(y, z, half, r, tone="foam", x=0.0, drops=0):
     """The foam of a breaking crest: one round roll lying across the lip (a sausage along x, not a white block:
     a block of flat white read as a shard of ice) and round drops hanging under it."""
     loft("spine", tone, [((x - half, y, z), (r * 0.5, r * 0.5)), ((x - half * 0.7, y + r * 0.2, z + r * 0.2), (r, r)),

@@ -14,7 +14,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "muscle": 0xB23040, "muscle_lt": 0xD0606A, "wine": 0x8E2236, "recess": 0x3C1620, "hoof": 0x33161C,
+    # feixes carmim e carmim-claro sobre vaos de sangue escuro (a fibra le pelos vaos); o vermelho continua a cor principal
+    "muscle": 0xB42A3C, "muscle_lt": 0xD6525E, "wine": 0x8A1E32, "recess": 0x2E0E18, "hoof": 0x2A1218,
     "tendon": 0xDCC3A4, "tendon_dk": 0xB89A82, "bone": 0xEADFC4, "eye": 0xFFD23C,
     "blood": 0x6C000E, "heart": 0xFF5A1E, "heart_dk": 0xC2301A,
 }
@@ -22,7 +23,9 @@ PALETTE = {
 HIP, KNEE_Y, ANKLE, WAIST, NECK, TOP = 1.1, 0.64, 0.17, 1.36, 2.0, 2.5
 # pose do papel: ombro largo, cotovelo um pouco à frente, pulso e punho à frente dos joelhos (o clipe inclina o tronco
 # 16 graus em torno da cintura, o que traz os punhos para trás e para baixo: por isso ficam altos e bem à frente aqui)
-SHOULDER, ELBOW, WRIST, FIST = (0.8, 1.98, 0.05), (0.95, 1.46, 0.3), (0.92, 1.0, 0.72), (0.92, 0.68, 0.9)
+# Leva seq, direcao escolhida pelo usuario (2026-11-19): "listras de musculo" e "nao deixe o braco tao forte".
+# Bracos magros e nervosos: ombro estreito, braco fino, antebraco LONGO ate garras; nada de braco de fisiculturista
+SHOULDER, ELBOW, WRIST, FIST = (0.66, 1.98, 0.05), (0.8, 1.46, 0.26), (0.8, 0.9, 0.74), (0.8, 0.6, 0.92)
 HUMP_Z = -0.62
 
 
@@ -66,10 +69,9 @@ def fangs():
 
 def shoulder(s):
     """Cabeça do úmero em osso (pequena) e três feixes bojudos do deltoide, alternando o tom, sobre um fundo escuro."""
-    H.frustum("spine", "recess", (s * 0.86, 2.24, 0.06), (s * 0.92, 1.8, 0.1), (0.22, 0.3), (0.14, 0.2), sides=6)
-    H.frustum("spine", "bone", (s * 0.84, 2.3, 0.06), (s * 0.88, 2.46, 0.06), (0.17, 0.17), (0.1, 0.1), sides=6)
-    for dx, dz, tone in ((0.02, 0.27, "muscle_lt"), (0.25, 0.02, "muscle"), (0.0, -0.24, "wine")):
-        bulb("spine", tone, (s * (0.82 + dx * 0.6), 2.36, 0.06 + dz * 0.7), (s * (0.92 + dx * 0.6), 1.7, 0.1 + dz * 0.7), (0.2, 0.2))
+    H.frustum("spine", "recess", (s * 0.7, 2.2, 0.06), (s * 0.76, 1.82, 0.1), (0.16, 0.22), (0.1, 0.14), sides=6)
+    for dx, dz, tone, r in ((0.02, 0.2, "muscle_lt", 0.12), (0.2, 0.02, "muscle", 0.13), (0.0, -0.18, "wine", 0.11)):     # larguras desiguais
+        bulb("spine", tone, (s * (0.68 + dx * 0.6), 2.3, 0.06 + dz * 0.7), (s * (0.76 + dx * 0.6), 1.76, 0.1 + dz * 0.7), (r, r))
 
 
 def torso():
@@ -78,15 +80,19 @@ def torso():
         bulb("spine", "muscle", (s * 0.24, WAIST - 0.04, 0.06), (s * 0.42, 1.78, 0.08), (0.17, 0.3))
         bulb("spine", "muscle_lt", (s * 0.14, WAIST, 0.26), (s * 0.18, 1.56, 0.32), (0.13, 0.1))       # reto do abdome
     H.frustum("spine", "tendon", (0, WAIST, 0.2), (0, 1.56, 0.27), (0.06, 0.07), (0.07, 0.07), sides=4)   # linha alba
-    H.frustum("spine", "wine", (0, 1.66, 0.02), (0, 2.1, 0.1), (0.5, 0.36), (0.72, 0.45), sides=8)        # peitoral 1,2x
-    H.frustum("spine", "recess", (0, 2.1, 0.1), (0, 2.3, 0.1), (0.72, 0.45), (0.4, 0.3), sides=8)
+    H.frustum("spine", "recess", (0, 1.66, 0.02), (0, 2.1, 0.1), (0.46, 0.34), (0.6, 0.42), sides=8)      # fundo escuro do peito: os feixes ficam por cima
+    H.frustum("spine", "recess", (0, 2.1, 0.1), (0, 2.3, 0.1), (0.6, 0.42), (0.36, 0.28), sides=8)
     fangs()
     for s in (-1, 1):
         # peitoral: um feixe carmim grosso de cada lado da cabeça, tendão claro na borda de fora
-        bulb("spine", "muscle_lt", (s * 0.1, 2.22, 0.34), (s * 0.78, 2.1, 0.3), (0.2, 0.2))          # peitoral bojudo
+        bulb("spine", "muscle_lt", (s * 0.08, 2.2, 0.36), (s * 0.62, 2.12, 0.3), (0.14, 0.14))       # peitoral: dois feixes em leque
+        bulb("spine", "muscle", (s * 0.08, 2.02, 0.4), (s * 0.58, 1.92, 0.32), (0.1, 0.12))
         # trapézio: dois feixes do pescoço ao ombro, por cima (o que a câmera de partida vê)
-        bulb("spine", "muscle", (s * 0.1, 2.42, 0.12), (s * 0.76, 2.26, 0.2), (0.17, 0.17))
-        bulb("spine", "wine", (s * 0.1, 2.42, -0.14), (s * 0.76, 2.26, -0.18), (0.17, 0.17))
+        # trapezio e dorsais em LEQUE a partir da espinha, larguras desiguais e pontas afinadas: e o que a camera de
+        # partida ve de cima, e onde a fibra tem de ler (nao listras iguais)
+        for z0, z1, tone, r in ((0.14, 0.2, "muscle_lt", 0.13), (-0.04, -0.02, "muscle", 0.1), (-0.2, -0.24, "muscle_lt", 0.15),
+                                (-0.4, -0.5, "muscle", 0.11)):
+            bulb("spine", tone, (s * 0.08, 2.42, z0), (s * 0.64, 2.24, z1), (r, r))
         shoulder(s)
     H.frustum("pelvis", "recess", (0, 0.9, 0), (0, WAIST, 0), (0.3, 0.24), (0.33, 0.26), sides=8)
     H.frustum("pelvis", "wine", (0, 1.06, 0.18), (0, 1.3, 0.2), (0.12, 0.05), (0.2, 0.06), sides=4)
@@ -116,36 +122,33 @@ def legs():
 
 
 def hand(side, s, wr, fi):
+    """Mao magra: punho pequeno, tres nos de osso e tres garras LONGAS de osso; um fio de sangue grosso pende do punho."""
     b = f"forearm.{side}"
-    H.frustum(b, "muscle", (wr[0], wr[1] - 0.08, wr[2] + 0.03), fi, (0.24, 0.25), (0.3, 0.32), sides=8)     # punho
-    H.frustum(b, "muscle", fi, (fi[0], fi[1] - 0.12, fi[2] + 0.04), (0.3, 0.32), (0.2, 0.22), sides=8)
-    for dx in (-0.22, 0.0, 0.22):                                                                           # garras de osso
-        H.frustum(b, "bone", (fi[0] + dx, fi[1] - 0.04, fi[2] + 0.2), (fi[0] + dx, fi[1] - 0.46, fi[2] + 0.34),
-                  (0.11, 0.12), (0.04, 0.04), sides=4)
-    # o fio passa por cima do punho; a gota grande e escura pende ABAIXO do punho, atrás das garras (quebra o vulto)
-    H.frustum(b, "blood", (wr[0], wr[1] + 0.14, wr[2] + 0.22), (fi[0] + s * 0.2, fi[1] + 0.14, fi[2] + 0.2), (0.15, 0.09), (0.15, 0.09), sides=4)
-    H.frustum(b, "blood", (fi[0] + s * 0.2, fi[1] + 0.2, fi[2] + 0.2), (fi[0] + s * 0.34, fi[1] - 0.06, fi[2] + 0.06), (0.14, 0.14), (0.14, 0.14), sides=6)
-    drip(b, fi[0] + s * 0.34, fi[1], fi[2] + 0.06, drop=0.62, r=0.21)        # por fora do punho, pendendo abaixo dele
+    H.frustum(b, "muscle", (wr[0], wr[1] - 0.06, wr[2] + 0.03), fi, (0.15, 0.16), (0.19, 0.2), sides=8)     # punho
+    H.frustum(b, "wine", fi, (fi[0], fi[1] - 0.1, fi[2] + 0.04), (0.19, 0.2), (0.14, 0.15), sides=8)
+    for dx in (-0.14, 0.0, 0.14):
+        H.frustum(b, "bone", (fi[0] + dx, fi[1] + 0.06, fi[2] + 0.16), (fi[0] + dx, fi[1] - 0.02, fi[2] + 0.22), (0.07, 0.07), (0.06, 0.06), sides=5)   # no do dedo
+        H.chain(b, "bone", [(fi[0] + dx, fi[1] - 0.04, fi[2] + 0.2), (fi[0] + dx * 1.3, fi[1] - 0.36, fi[2] + 0.42), (fi[0] + dx * 1.5, fi[1] - 0.62, fi[2] + 0.5)],
+                [(0.09, 0.1), (0.08, 0.08), (0.035, 0.035)], sides=4)                                       # garra longa
+    drip(b, fi[0] + s * 0.2, fi[1] + 0.04, fi[2] + 0.04, drop=0.7, r=0.16)
 
 
 def arms():
     for s, side in ((1, "L"), (-1, "R")):
         sh, el, wr, fi = (mirror(p, s) for p in (SHOULDER, ELBOW, WRIST, FIST))
         a, b = f"arm.{side}", f"forearm.{side}"
-        H.frustum(a, "recess", sh, el, (0.16, 0.16), (0.14, 0.14), sides=6)                                 # sulco entre os feixes
-        bulb(a, "muscle_lt", (sh[0], sh[1] + 0.04, sh[2] + 0.12), (el[0], el[1] + 0.04, el[2] + 0.1), (0.21, 0.2))     # bíceps
-        bulb(a, "wine", (sh[0], sh[1] + 0.04, sh[2] - 0.14), (el[0], el[1], el[2] - 0.12), (0.2, 0.2))                 # tríceps
-        H.frustum(a, "tendon", (el[0], el[1] + 0.07, el[2] - 0.02), el, (0.17, 0.18), (0.17, 0.18), sides=6)           # tendão do cotovelo
+        # largura do braco (regra do usuario): metade da anterior, feixes finos; nada de braco de bruto
+        H.frustum(a, "recess", sh, el, (0.1, 0.1), (0.09, 0.09), sides=6)                                   # sulco entre os feixes
+        bulb(a, "muscle_lt", (sh[0], sh[1] + 0.04, sh[2] + 0.08), (el[0], el[1] + 0.04, el[2] + 0.07), (0.12, 0.12))   # bíceps magro
+        bulb(a, "wine", (sh[0], sh[1] + 0.04, sh[2] - 0.09), (el[0], el[1], el[2] - 0.08), (0.11, 0.11))               # tríceps
+        H.frustum(a, "tendon", (el[0], el[1] + 0.07, el[2] - 0.02), el, (0.11, 0.12), (0.11, 0.12), sides=6)           # tendão do cotovelo
         # gota grande pendendo ABAIXO do cotovelo, por trás, e o fio grosso que desce por fora do braço até ela
-        drip(a, el[0] + s * 0.08, el[1] + 0.02, el[2] - 0.26, drop=0.62, r=0.2)
-        H.frustum(a, "blood", (sh[0] + s * 0.14, sh[1] - 0.16, sh[2] - 0.08), (el[0] + s * 0.1, el[1] + 0.04, el[2] - 0.24),
-                  (0.09, 0.11), (0.1, 0.12), sides=4)
-        H.frustum(b, "recess", el, wr, (0.15, 0.16), (0.16, 0.17), sides=6)
-        bulb(b, "muscle", (el[0] - s * 0.11, el[1] + 0.04, el[2] - 0.02), (wr[0] - s * 0.11, wr[1], wr[2]), (0.17, 0.24))
-        bulb(b, "muscle_lt", (el[0] + s * 0.11, el[1] + 0.04, el[2] - 0.02), (wr[0] + s * 0.11, wr[1], wr[2]), (0.17, 0.24))
-        H.frustum(b, "tendon", wr, (wr[0], wr[1] - 0.07, wr[2] + 0.03), (0.2, 0.21), (0.2, 0.21), sides=6)
+        drip(a, el[0] + s * 0.04, el[1] + 0.02, el[2] - 0.16, drop=0.7, r=0.15)                              # fio de sangue pendurado do cotovelo
+        H.frustum(b, "recess", el, wr, (0.09, 0.1), (0.1, 0.11), sides=6)
+        bulb(b, "muscle", (el[0] - s * 0.07, el[1] + 0.04, el[2] - 0.02), (wr[0] - s * 0.07, wr[1], wr[2]), (0.1, 0.14))
+        bulb(b, "muscle_lt", (el[0] + s * 0.07, el[1] + 0.04, el[2] - 0.02), (wr[0] + s * 0.07, wr[1], wr[2]), (0.09, 0.13))
+        H.frustum(b, "tendon", wr, (wr[0], wr[1] - 0.07, wr[2] + 0.03), (0.13, 0.14), (0.13, 0.14), sides=6)
         # sangue escuro e brilhante escorrendo no sulco de cima do antebraço (rosa-cru dos dois lados do fio)
-        H.frustum(b, "blood", (el[0], el[1] + 0.15, el[2] + 0.17), (wr[0], wr[1] + 0.17, wr[2] + 0.25), (0.15, 0.09), (0.15, 0.09), sides=4)
         hand(side, s, wr, fi)
 
 
