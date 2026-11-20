@@ -22,7 +22,7 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import anim_refresh as AR  # noqa: E402
@@ -31,6 +31,7 @@ import build_unit as BU  # noqa: E402
 CELLS = 8           # the palette is CELLS x CELLS flat cells
 HANDS = pathlib.Path(__file__).resolve().parents[2] / "data/hand_grip.tsv"     # unit_id, hand (anim_refresh.held's words), note
 PIECES = []         # (object, bone)
+HELD = {"miss": None}   # _hold's result for the unit being built: worst miss of the other hand, forearm lengths
 WEIGHTS = {}        # object name -> {vertex index: {bone: weight}} for the few soft pieces
 
 
@@ -284,6 +285,82 @@ def _armature(family, joints, extras):
     return BU.build_armature()
 
 
+TWO_HANDED = ("chop_2h", "slice_2h", "stab_2h", "spin_2h", "shoot_2h", "burst_2h", "hipfire_sweep")
+ON_WEAPON = 0.6     # forearm lengths off the weapon's line within which a resting hand counts as holding it
+
+
+def _two_handed(picks):
+    """Names of the unit's actions that are two-handed strikes, from its picks ({slot: "clip+clip"})."""
+    out = []
+    for slot in ("attack", "spin", "swing"):
+        clips = [c for c in str((picks or {}).get(slot) or "").split("+") if c and c != "-"]
+        out += [slot + (str(i + 1) if i else "") for i, clip in enumerate(clips) if clip in TWO_HANDED]
+    return out
+
+
+def _holding(arm, grip):
+    """(main side, other side) when the unit's rest pose has its other hand ON the weapon its main hand holds (the
+    other wrist within ON_WEAPON forearm lengths of the blade's line), else None: a one-handed or bare rest pose."""
+    main = BU.sibling("rig_strike").hands({"hands": "one"}, grip)[1]
+    blade = (grip or {}).get(main)
+    other = "L" if main == "R" else "R"
+    bones = arm.data.bones
+    if not blade or not any(blade) or not {f"forearm.{main}", f"forearm.{other}", f"arm.{other}"} <= set(bones.keys()):
+        return None
+    line = (bones[f"forearm.{main}"].matrix_local.to_3x3() @ Vector(blade)).normalized()
+    d = bones[f"forearm.{other}"].tail_local - bones[f"forearm.{main}"].tail_local
+    off = (d - line * d.dot(line)).length
+    return (main, other) if off <= ON_WEAPON * bones[f"forearm.{other}"].length else None
+
+
+def _hold(arm, grip, picks):
+    """Keep the other hand on a two-handed weapon through the unit's two-handed strikes. The strikes are solved on the
+    family's hanging arms and re-keyed as turns from the unit's own rest: the main arm carries the weapon there, but the
+    other arm, sent after the FAMILY's main hand, left the weapon of a unit modelled with both hands on it (a rifle
+    levelled ahead, a bayonet in low guard). Here the other arm is solved on the unit itself: a point fixed on the main
+    forearm (where the other wrist rests on the weapon) is the target of a two-bone IK, baked frame by frame into the
+    other arm's own keys. Returns the worst miss left, in forearm lengths (a thrust past the arm's reach), or None when
+    the unit has no two-handed strike or does not rest with both hands on the weapon."""
+    sides, names = _holding(arm, grip), _two_handed(picks)
+    actions = [a for a in bpy.data.actions if a.name in names]
+    if not sides or not actions:
+        return None
+    main, other = sides
+    upper, fore = arm.pose.bones[f"arm.{other}"], arm.pose.bones[f"forearm.{other}"]
+    target = bpy.data.objects.new("grip", None)
+    bpy.context.collection.objects.link(target)
+    target.parent, target.parent_type, target.parent_bone = arm, "BONE", f"forearm.{main}"
+    bpy.context.view_layer.update()
+    target.matrix_world = arm.matrix_world @ Matrix.Translation(fore.bone.tail_local)      # the other wrist at rest
+    ik = fore.constraints.new("IK")
+    ik.target, ik.chain_count = target, 2
+    scene, miss = bpy.context.scene, 0.0
+    for act in actions:
+        arm.animation_data.action = act
+        first, last = (int(round(f)) for f in act.frame_range)
+        solved = {}
+        for frame in range(first, last + 1):
+            scene.frame_set(frame)
+            bpy.context.view_layer.update()
+            solved[frame] = (upper.matrix.copy(), fore.matrix.copy())
+            wrist = arm.matrix_world @ (fore.matrix @ Vector((0, fore.bone.length, 0)))
+            miss = max(miss, (wrist - target.matrix_world.translation).length / fore.bone.length)
+        ik.mute = True
+        for frame, (m_upper, m_fore) in solved.items():
+            scene.frame_set(frame)
+            upper.matrix = m_upper
+            bpy.context.view_layer.update()
+            fore.matrix = m_fore
+            bpy.context.view_layer.update()
+            for bone in (upper, fore):
+                bone.keyframe_insert("rotation_quaternion", frame=frame)
+        ik.mute = False
+    fore.constraints.remove(ik)
+    bpy.data.objects.remove(target)
+    arm.animation_data.action = None
+    return miss
+
+
 def _animate(unit, arm, fit=False, hand=None):
     BU.ANIM = BU.sibling("rig_motions").unit_picks(unit, BU.FAMILY)
     BU.FIT = AR.fit(arm, BU.FAMILY) if fit else None
@@ -291,6 +368,7 @@ def _animate(unit, arm, fit=False, hand=None):
     hand = hand or next((r[1] for r in (line.split("\t") for line in HANDS.read_text().splitlines()[1:]) if r[0] == unit), None)
     if hand:                # the table's word on which hand strikes and whether it is bare, where the measure misreads the pieces
         BU.GRIP = AR.held(arm, BU.GRIP, hand)
+    own_grip = dict(BU.GRIP)        # in the unit's own forearm frames: what _hold measures the rest pose with
     BU.GRIP = _family_grip(arm, BU.GRIP)
     kept = AR.keyed(arm)
     turns = _turns(arm)
@@ -302,6 +380,8 @@ def _animate(unit, arm, fit=False, hand=None):
             AR.settle(arm, act)
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
+    HELD["miss"] = _hold(arm, own_grip, BU.ANIM)
+    for pb in arm.pose.bones:
         pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)
     return kept
 
@@ -329,6 +409,7 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", export_yup=True, export_animations=True,
                               export_animation_mode="ACTIONS", export_apply=False, export_skins=True,
                               export_morph=False)
-    print(f"HAND_UNIT {unit}: family={BU.FAMILY} tris={tris} pieces={pieces} grip={BU.GRIP} strike_arc={kept:.2f} "
+    held = "-" if HELD["miss"] is None else f"{HELD['miss']:.2f}"
+    print(f"HAND_UNIT {unit}: family={BU.FAMILY} tris={tris} pieces={pieces} other_hand_miss={held} grip={BU.GRIP} strike_arc={kept:.2f} "
           f"actions={sorted(a.name for a in bpy.data.actions)}", flush=True)
     return out

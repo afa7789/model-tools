@@ -29,3 +29,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 
 Experimento A/B: A (cunhas) 704 tris, B (rico + decimar 0,3) 708 tris. Revisor pareado cego, 2 rodadas com a ordem trocada: 2 x 0 para A,
 por margem pequena (facetas maiores e mais limpas, boca do fuzil em bloco); na linha 4 (720p) empate nas duas. `units/hrif.py` = variante A.
+| seq | leva seq (2026-11-19). Só clipe (modelo e largura dos braços iguais): a mão de apoio é resolvida sobre a arma nos golpes de duas mãos (hand_unit._hold: IK de dois ossos no esqueleto da própria unidade, alvo preso ao antebraço da arma). shoot_2h PASS; pior desvio 0,88 | comparação cega: claramente melhor (antes o punho subia acima da cabeça) |
