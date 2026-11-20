@@ -256,7 +256,7 @@ def cls_pine_crooked():
     kit.begin_part("canopy")
     for i, (z, r, h, at) in enumerate(((0.55, 0.56, 0.36, (0.07, 0.0)), (1.08, 0.44, 0.34, (-0.05, 0.06)),
                                        (1.55, 0.3, 0.42, (0.09, 0.02)))):
-        tier(p[("needle_dk", "needle", "olive")[i]], z, r, h, turn=0.6 * i, top=(0.07, 0.05, 0.0)[i], squash=(1.0, 1.12), at=at,
+        tier(p[("needle_dk", "needle", "needle_lt")[i]], z, r, h, turn=0.6 * i, top=(0.07, 0.05, 0.0)[i], squash=(1.0, 1.12), at=at,
              serrate=0.3)
     kit.end_part()
 
