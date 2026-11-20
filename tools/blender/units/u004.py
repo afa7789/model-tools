@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "skin": 0xBCC29C, "skin_lt": 0xD2D6B4, "skin_dk": 0x929A78, "pants": 0x55563F, "pants_dk": 0x414234, "claw": 0xE6DCC2,
+    "skin": 0xBCC29C, "skin_lt": 0xD2D6B4, "skin_dk": 0x929A78, "pants": 0x55563F, "pants_dk": 0x414234, "claw": 0x40322E,
     "vert": 0x40322E, "vert_lt": 0x5C4A40, "plate": 0x7A7D86, "strap": 0x7A4A2E, "eye": 0x35F04A,
 }
 
@@ -71,7 +71,7 @@ def claws(s, side):
     x, y, z = s * HAND[0], HAND[1], HAND[2]
     H.frustum(f"forearm.{side}", "skin", (x, y + 0.02, z - 0.1), (x, y + 0.02, z + 0.12), (0.22, 0.2), (0.25, 0.18), sides=6)   # big hand
     for dx in (-0.17, 0.0, 0.17):
-        H.frustum(f"forearm.{side}", "claw", (x + dx, y + 0.02, z + 0.06), (x + dx, y - 0.2, z + 0.5), (0.12, 0.12), (0.04, 0.04), sides=4)   # garras de osso claras e grossas: as escuras sumiam no chão
+        H.frustum(f"forearm.{side}", "claw", (x + dx, y + 0.02, z + 0.06), (x + dx, y - 0.18, z + 0.42), (0.085, 0.085), (0.03, 0.03), sides=4)
 
 
 def arm(s, side):

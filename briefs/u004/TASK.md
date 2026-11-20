@@ -23,3 +23,4 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 
 ## Leva sequencial (2026-11-20)
 1o julgamento em jogo: 2 revisores FAIL M3 (garras escuras com ~2 px somem no chão). r1: garras em osso claro (0x40322E -> 0xE6DCC2), 1,4x mais grossas e um pouco mais longas. Revisor: PASS (só O6: placa de aço do antebraço lê bloco solto). Pegada 0,440 -> 0,457.
+Comparação cega final (ciclo + folha, letras trocadas): o ANTES ganhou (garras escuras separadas leem garra; as claras leem luva). Revertido ao modelo anterior (script de 180df69^).
