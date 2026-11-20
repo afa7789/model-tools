@@ -15,6 +15,7 @@ Como levar um modelo feito à mão (`tools/blender/units/<id>.py`) da "sheet bon
 | 120 bípedes dividem um idle e um walk; a unidade anda dois quadros depois de nascer | pose do papel no idle E no walk |
 | Lendária do tamanho de uma T1 não se destaca | peça de topo (halo, crista, estandarte) e acento próprio |
 | Preto chapado vira buraco na sombra | carvão, vinho, petróleo no lugar do preto |
+| Um cajado VERTICAL projeta uma diagonal longa na câmera de partida; inclinado para a frente ele encurta e o pano funde no tronco (o00G, comparação cega, 2026-11-20) | antes de inclinar um cajado ou estandarte, tirar a foto em jogo; para ler mais, cajado mais alto e pano maior, ainda na vertical |
 
 ## Regras do usuário (obrigatórias)
 
