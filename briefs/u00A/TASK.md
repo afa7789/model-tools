@@ -22,3 +22,6 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | 2 | rodada 3 (p3d): conjurador de pé com o cajado plantado (a ponteira flutuava a 0,3 m atrás do corpo: agora no chão ao lado do pé direito, haste a 7 graus do prumo, lanterna acima do ombro direito); punho fechado com polegar no cajado, mão esquerda aberta com polegar, mangas mais finas; off disc 0,04 (era 0,08); gate staff_point PASS, cast_shoot PASS; mesh_lint 0/0/0; 1044 tris | sem revisor cego nesta rodada (o coordenador revisa) |
 | 3 | revisor cego r1 FAIL (R4): pés e tornozelos escuros, barra escura mais alta, capuz um tom acima; off disc 0,04; gate staff_point PASS, cast_shoot PASS; mesh_lint 0/0/0; 1084 tris | aguarda nova revisão |
 | 4 | revisor cego r2 FAIL (R8 nada lia como esqueleto): caveira maior e clara à frente na boca do capuz com órbitas escuras, mangas curtas com antebraços de osso à mostra; resto igual; off disc 0,04; gate staff_point PASS, cast_shoot PASS; mesh_lint 0/0/0; 1148 tris | aguarda nova revisão |
+
+## Leva sequencial (2026-11-20)
+1o julgamento em jogo: 2 revisores FAIL (M2 máscara de gás ilegível; M3 haste < 3 px). r1: haste 1,45x em madeira clara, filtro da máscara 1,3x. Revisor: PASS (só O5, haste ainda fina no tamanho real). Pegada igual (0,219).

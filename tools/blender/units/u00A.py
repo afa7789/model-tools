@@ -14,7 +14,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # capa de chuva em oleado verde-petróleo (puxado para o azul: nem o carvão do u005 nem a grama), capuz um tom acima
     "bone": 0xECE4CC, "bone_dk": 0x8E8262, "robe": 0x1F5560, "robe_dk": 0x173E48, "hood": 0x56A2AC, "boot": 0x24343A, "void": 0x2A2630,
-    "eye": 0x2BE35A, "brass": 0xB08A3C, "wood": 0x6A5A48, "cap": 0x3A3430, "glow": 0x2FE06A, "glow_lt": 0xB4FFD0,
+    "eye": 0x2BE35A, "brass": 0xB08A3C, "wood": 0x9A8466, "cap": 0x3A3430, "glow": 0x2FE06A, "glow_lt": 0xB4FFD0,
     "mask": 0xCFC4A4,
 }
 
@@ -57,8 +57,8 @@ def body():
     H.frustum("spine", "robe", (0, 1.45, 0), (0, 2.0, 0), (0.4, 0.34), (0.5, 0.38), sides=8)
     H.frustum("spine", "robe_dk", (0, 1.95, 0), (0, 2.2, 0), (0.6, 0.4), (0.3, 0.26), sides=8)           # shoulders / collar
     H.frustum("spine", "robe", (0, 1.5, -0.2), (0, 2.1, -0.24), (0.52, 0.12), (0.46, 0.1), sides=6)      # cape back fall
-    H.frustum("spine", "mask", (0, 1.78, 0.2), (0, 1.78, 0.44), (0.2, 0.2), (0.17, 0.17), sides=8)       # gas mask canister
-    H.frustum("spine", "bone_dk", (0, 1.78, 0.42), (0, 1.78, 0.48), (0.11, 0.11), (0.09, 0.09), sides=8)
+    H.frustum("spine", "mask", (0, 1.78, 0.2), (0, 1.78, 0.5), (0.26, 0.26), (0.22, 0.22), sides=8)       # gas mask canister (1,3x: lê de cima)
+    H.frustum("spine", "bone_dk", (0, 1.78, 0.48), (0, 1.78, 0.55), (0.14, 0.14), (0.12, 0.12), sides=8)
     H.frustum("spine", "mask", (0, 1.9, 0.16), (0, 2.08, 0.2), (0.1, 0.1), (0.08, 0.08), sides=6)         # filter tube
 
 
@@ -92,7 +92,7 @@ def right_arm():
 
 
 def staff():
-    H.frustum("forearm.R", "wood", BUTT, lerp(BUTT, HEAD, 0.74), (0.11, 0.11), (0.11, 0.11), sides=6)
+    H.frustum("forearm.R", "wood", BUTT, lerp(BUTT, HEAD, 0.74), (0.16, 0.16), (0.16, 0.16), sides=6)       # haste 1,45x e mais clara: a fina escura lia 2 px
     H.frustum("forearm.R", "brass", lerp(BUTT, HEAD, -0.03), lerp(BUTT, HEAD, 0.05), (0.12, 0.12), (0.13, 0.13), sides=6)   # ferrule
     # lanterna: corpo aceso grosso entre duas tampas, topo claro
     H.frustum("forearm.R", "cap", lerp(BUTT, HEAD, 0.72), lerp(BUTT, HEAD, 0.77), (0.3, 0.3), (0.3, 0.3), sides=6)
