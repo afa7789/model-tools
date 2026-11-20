@@ -20,3 +20,6 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 |---|---|---|
 | 1 | braços abertos para os lados (joints nos cotovelos/pulsos reais), sem mudança de cor nem olhos novos; off disc 0,03; keyed_pulse PASS; 788 tris | PASS 8/8 (R4 no limite: base clara no perfil) |
 | 2 | p3: valor em degraus: chapéu (aba e copa) em teal claro no topo, barra do vestido em teal escuro e a ponta em teal profundo até a gota roxa, a base afina em ponta (0,19 -> 0,12: sem pedestal); braços finos de fantasma em cunha (0,15-0,18 -> 0,13-0,11) com a manga abrindo no punho e luva menor, os dois iguais; juntas, garras e olhos iguais (nenhum olho novo); off disc 0,03; attack_gate keyed_pulse 0,62 -> 0,62 PASS; 740 tris; lint 0/0/0; caixa 2,64 x 0,96 -> 2,64 x 0,96 | auto: R1-R8 PASS (R6 fraco como antes: o único acento é a gota roxa embaixo; olhos não foram aumentados por regra) |
+
+## Leva sequencial (2026-11-20)
+Como instalado: revisores em jogo 1 PASS (só O1) e 1 FAIL (M3: luvas-garra com ~2 px; O3: o único roxo é a gota embaixo; O5). r1: fita do chapéu roxa (acento no alto; era marinho), manga, luva e mão 1,3x mais grossas com a mão em cinza-violeta escuro, garras 1,4x. Revisor: PASS (só O5, fita e bordas da luva com 1-2 px). Pegada 0,351 -> 0,352.
