@@ -21,3 +21,9 @@ Método: docs/MODEL-IMPROVE-METHOD.md. No máximo 5 iterações; cada uma termin
 | 1 | capuz e gola ocre-mostarda no lugar do chapéu (orelhas sob o capuz), pote vinho-escuro com tampa clara, concha 1,5x mais grossa nivelada à frente com bojo de brasa, pose fwd, preto para carvão; off disc 0,09; throw PASS; 1228 tris | PASS 8/8 (R4, R7, R8 marginais; fogareiro sem brasa por cima, tampa com centro escuro) |
 | 2 | p3c: braços 0,82x. off disc 0,09; throw PASS; tris 1208 | revisor cego p3: 1a FAIL (R3, R9, R10) -> braços mais 0,85x, cabo da concha 0,14; 2a FAIL (R3, R7, R9, R10). NÃO aprovada |
 | 3 | p3c perna 2: braços mais 0,88x, fogareiro em ferro claro com brasa por cima, cabo da concha 0,17 e bojo maior. throw PASS; off disc 0,10; tris 1208 | 3a FAIL (R3, R8, R10); 4a 8/10 FAIL (R3 cabo fino no jogo, R10 arco do arremesso). NÃO aprovada (teto de 4) |
+
+## Leva sequencial (2026-11-20)
+Precisa ler a 22 px: panda cozinheiro de capuz ocre com braseiro à frente e concha de brasa na mão.
+Falha: fogareiro = caixa cinza escura com riscos laranja (lê máquina); bojo laranja da concha lê bola solta (cabo dourado some no capuz ocre) e o arco do arremesso com a concha de 2 m solta do corpo.
+Mudança: braseiro redondo de ferro claro com o tampo inteiro em brasa; concha mais curta (1,6 m) com cabo claro que liga a mão ao bojo. Bojo da concha com caldo claro (a brasa fica só no braseiro: três manchas laranja viravam uma massa só).
+| 4 | leva sequencial: braseiro redondo de ferro claro com o tampo inteiro em brasa (era caixa escura); concha mais curta (1,6 m) com cabo claro e caldo claro no bojo (a brasa fica só no braseiro). throw PASS; off disc 0,06; lint 0; pegada 0,432 -> 0,417 | r1 PASS (só O5: cabo da concha fino no tamanho real) |
