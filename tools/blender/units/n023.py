@@ -21,12 +21,17 @@ PALETTE = {     # cores lidas da prancha
     "sash": 0xB5BDB5, "wrap": 0xDDE3D8, "bow": 0xE8B830, "bow_dk": 0x8A5A22, "gold": 0xC49A3A,
     "skin": 0xB79088, "mask": 0xE6E8DA, "hood": 0xF0C23A, "neck": 0x2E4447, "lens": 0x35E0F0, "black": 0x2A3D40,
     "quiver": 0x33484A, "arrow": 0xC9A04A, "bottle": 0xDDE5D6, "cork": 0x8A6040, "tablet": 0xD0DBCB,
-    "frame": 0x707B78, "string": 0xE6E8E2,
+    "frame": 0x707B78, "string": 0xE6E8E2, "sleeve": 0x6CC4BE,
 }
 
-SH_X, SH_Y, EL_X, EL_Y, WR_X, WR_Y = 0.4, 2.08, 0.47, 1.70, 0.5, 1.40
-GRIP_X, GRIP_Y, GRIP_Z = 0.5, 1.26, 0.06      # a mao esquerda fecha no cabo do arco, debaixo do cotovelo
+SH_X, SH_Y, EL_X, EL_Y, WR_X, WR_Y = 0.4, 2.08, 0.53, 1.70, 0.56, 1.40     # cotovelo para fora: o braço colado sumia no tronco
+GRIP_X, GRIP_Y, GRIP_Z = 0.56, 1.26, 0.06
+WR_R = (-0.5, 1.5, 0.3)      # antebraço direito dobrado à frente com o tablet: pendurado ficava atrás do arco e do tronco      # a mao esquerda fecha no cabo do arco, debaixo do cotovelo
 LEG_X, HIP, KNEE, ANKLE = 0.18, 1.18, 0.56, 0.1
+
+
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
 def head():
@@ -85,18 +90,20 @@ def boot(f, x):
 
 
 def arm(s, side):
-    """Braco fino pendurado: manga teal curta, bracadeira dourada longa."""
-    f = f"forearm.{side}"
-    P.limb(f"arm.{side}", "teal", (s * SH_X, SH_Y + 0.05, 0), (s * EL_X, EL_Y, 0), (0.13, 0.14), (0.105, 0.11))
-    H.frustum(f, "teal", (s * EL_X, EL_Y + 0.02, 0), (s * 0.48, 1.6, 0.01), (0.11, 0.115), (0.115, 0.12), sides=6)
-    H.frustum(f, "gold", (s * 0.48, 1.62, 0.01), (s * WR_X, WR_Y - 0.02, 0.02), (0.105, 0.11), (0.09, 0.095), sides=6)
-    H.frustum(f, "frame", (s * 0.485, 1.52, 0.014), (s * 0.49, 1.46, 0.016), (0.115, 0.12), (0.112, 0.117), sides=6)
+    """Braco pendurado: manga em teal claro (a teal do tronco fundia o braço no corpo), bracadeira dourada longa."""
+    f, el = f"forearm.{side}", (s * EL_X, EL_Y, 0)
+    wr = (s * WR_X, WR_Y, 0) if side == "L" else WR_R
+    P.limb(f"arm.{side}", "sleeve", (s * SH_X, SH_Y + 0.05, 0), el, (0.15, 0.16), (0.125, 0.13))
+    H.frustum(f, "sleeve", lerp(el, wr, 0.06), lerp(el, wr, 0.33), (0.13, 0.135), (0.13, 0.135), sides=6)
+    H.frustum(f, "gold", lerp(el, wr, 0.33), wr, (0.12, 0.125), (0.1, 0.105), sides=6)
+    H.frustum(f, "frame", lerp(el, wr, 0.6), lerp(el, wr, 0.8), (0.13, 0.135), (0.125, 0.13), sides=6)
 
 
 def hands():
-    P.mitten("forearm.R", "skin", (-WR_X, WR_Y, 0.02), (-WR_X - 0.01, WR_Y - 0.24, 0.06), 0.095, thumb=(0, 0, 1), curl=0.03)
-    H.frustum("forearm.R", "frame", (-0.6, 1.28, 0.04), (-0.6, 1.72, 0.04), (0.035, 0.16), (0.035, 0.14), sides=4)   # tablet
-    H.frustum("forearm.R", "tablet", (-0.635, 1.32, 0.04), (-0.635, 1.68, 0.04), (0.02, 0.13), (0.02, 0.115), sides=4)
+    x, y, z = WR_R
+    P.mitten("forearm.R", "skin", WR_R, (x + 0.02, y - 0.05, z + 0.22), 0.095, thumb=(0, 1, 0), curl=0.03)
+    H.frustum("forearm.R", "frame", (x - 0.02, y + 0.1, z - 0.3), (x - 0.02, y + 0.16, z + 0.14), (0.2, 0.035), (0.18, 0.035), sides=4)   # tablet no antebraço
+    H.frustum("forearm.R", "tablet", (x - 0.02, y + 0.13, z - 0.27), (x - 0.02, y + 0.19, z + 0.11), (0.16, 0.02), (0.14, 0.02), sides=4)
     H.frustum("forearm.L", "skin", (WR_X, WR_Y, 0.02), (GRIP_X, GRIP_Y + 0.06, GRIP_Z - 0.01), (0.08, 0.085), (0.09, 0.09), sides=6)
     P.fist("forearm.L", "skin", (GRIP_X, GRIP_Y + 0.02, GRIP_Z), (0, 0, 1), 0.11, knuckles=(0, -1, 0))
 
@@ -147,7 +154,7 @@ def joints():
     out = {}
     for s, side in ((1, "L"), (-1, "R")):
         out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * WR_X, WR_Y, 0))
+        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * WR_X, WR_Y, 0) if side == "L" else WR_R)
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * LEG_X, ANKLE, 0), (s * LEG_X, 0.06, 0.55))
