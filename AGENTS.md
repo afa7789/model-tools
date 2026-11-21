@@ -19,7 +19,7 @@ tools grade them against concept sheets. `paper/` is the research write-up (Port
 2. Review: `tools/blender/hand_review.sh <id> <family>` -> `artifacts/model-sheets/hand/<id>/` (sheet.png, clips.png,
    overlay.png, silhouette.txt) + `assets/models-sets/hand/<id>.glb`.
 3. Grade: agent `.claude/agents/model-reviewer.md`, gate by gate against `.claude/rules/art-profile.md`.
-4. Install into the game: `make install CF_GAME=<game>`.
+4. Install into the game: `make install CF_GAME=<game>` (also rebuilds the game's cloth table, `assets/unit_cloth.tsv`).
 5. Buildings: hand-modelled Blender scripts `tools/blender/buildings_<race>.py` from the design text (`reports/design/`).
 
 ## Verify

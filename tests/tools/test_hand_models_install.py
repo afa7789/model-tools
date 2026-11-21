@@ -84,5 +84,16 @@ class InstallTest(unittest.TestCase):
             self.assertEqual(game_paths.output(), (self.tmp / "out").resolve())
 
 
+class ClothTableTest(unittest.TestCase):
+    def test_rebuilds_the_game_cloth_table_from_these_unit_scripts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            game = pathlib.Path(tmp)
+            self.assertIsNone(I.cloth_command(game))
+            (game / "tools").mkdir()
+            (game / "tools/cloth_table.py").write_text("")
+            cmd = I.cloth_command(game)
+            self.assertEqual(cmd[1:], [str(game / "tools/cloth_table.py"), "--units", str(I.HERE / "blender/units")])
+
+
 if __name__ == "__main__":
     unittest.main()
