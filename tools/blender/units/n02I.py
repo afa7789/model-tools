@@ -82,10 +82,10 @@ def arms_spear():
         H.frustum(f"forearm.{side}", "fur", elbow.lerp(wrist, 0.66), elbow.lerp(wrist, 0.86), (0.23, 0.22), (0.25, 0.24), sides=8)   # punho de pelo
         P.fist(f"forearm.{side}", "skin", BUTT.lerp(TIP, t), aim, 0.21, knuckles=(s, 0, 0))                            # as duas mãos fechadas na lança
     neck, barb = BUTT.lerp(TIP, 0.74), BUTT.lerp(TIP, 0.84)
-    H.frustum("forearm.L", "gold_dk", BUTT, neck, (0.11, 0.11), (0.11, 0.11), sides=6)
-    H.frustum("forearm.L", "gold", BUTT.lerp(TIP, -0.02), BUTT.lerp(TIP, 0.06), (0.17, 0.17), (0.15, 0.15), sides=6)     # pomo
-    H.frustum("forearm.L", "crystal", neck, barb, (0.14, 0.12), (0.34, 0.16), sides=4)                                   # lâmina de cristal larga
-    H.frustum("forearm.L", "crystal_lt", barb, TIP, (0.34, 0.16), (0.04, 0.03), sides=4)
+    H.frustum("spear", "gold_dk", BUTT, neck, (0.11, 0.11), (0.11, 0.11), sides=6)
+    H.frustum("spear", "gold", BUTT.lerp(TIP, -0.02), BUTT.lerp(TIP, 0.06), (0.17, 0.17), (0.15, 0.15), sides=6)     # pomo
+    H.frustum("spear", "crystal", neck, barb, (0.14, 0.12), (0.34, 0.16), sides=4)                                   # lâmina de cristal larga
+    H.frustum("spear", "crystal_lt", barb, TIP, (0.34, 0.16), (0.04, 0.03), sides=4)
 
 
 def legs():
@@ -116,4 +116,10 @@ def joints():
     return out
 
 
-H.build("n02I", "biped", PALETTE, make, joints())
+# playtest alpha-19: ela é de longe, o ataque é ARREMESSAR a lança. A lança fica num osso próprio preso à mão esquerda
+# (a que arremessa no clipe throw): some no quadro depois do golpe, quando o jogo lança o projétil, e outra se forma
+# de gelo no último quarto do clipe (hand_unit.thrown). O cabo é dado à mão (o medidor só lê peças do antebraço).
+BLADE = TIP - Vector(WRIST["L"])
+SPEAR = [("spear", "forearm.L", WRIST["L"], tuple(Vector(WRIST["L"]) + (TIP - BUTT).normalized() * 0.6))]
+H.build("n02I", "biped", PALETTE, make, joints(), extras=SPEAR, thrown="spear",
+        hand=f"L:{BLADE.x:.2f},{BLADE.z:.2f},{BLADE.y:.2f}")

@@ -819,6 +819,8 @@ def make_actions(arm):
                 anim.breakdown(arm, a + (b - a) // 2, a, b, factor=0.5,
                                bones=[x for x in poses[a] if x in arm.pose.bones])
         anim.set_interpolation(arm, interpolation="BEZIER", handle="AUTO_CLAMPED")
+        if contacts:
+            act["contact"] = int(contacts[0])        # the hit's frame (hand_unit: a thrown weapon leaves the hand after it)
         act.use_fake_user = True
     bpy.ops.object.mode_set(mode="OBJECT")
     bpy.context.scene.frame_set(1)

@@ -22,7 +22,7 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import anim_refresh as AR  # noqa: E402
@@ -393,6 +393,93 @@ def _hold(arm, grip, picks):
     return miss
 
 
+# A unit's own wings on a family whose clips never key wings (a biped with wings, `extras` wing<N>.upper/.lower): per
+# clip (name prefix): beats over the clip, flap (degrees, tip up/down) and fold (degrees, tip swept back) of the beat.
+# Light: a slow breathe in the idle, a beat in the walk, one wide beat in a strike or a cast, folded down in death.
+WING_BEAT = {"idle": (1, 7.0, 6.0), "walk": (2, 18.0, 4.0), "attack": (1, 26.0, 0.0), "spin": (2, 22.0, 0.0),
+             "swing": (1, 22.0, 0.0), "spell": (2, 20.0, 0.0)}
+WING_DROOP = (-28.0, 32.0)      # death: flap and fold reached at the last frame
+
+
+def _moving_bones(act):
+    """Bones an action really turns or moves (the builder keys every bone, the still ones with one value)."""
+    return {f.data_path.split('"')[1] for layer in act.layers for st in layer.strips for cb in st.channelbags
+            for f in cb.fcurves if f.data_path.startswith("pose.bones") and len(f.keyframe_points)
+            and max(k.co[1] for k in f.keyframe_points) - min(k.co[1] for k in f.keyframe_points) > 1e-4}
+
+
+def _drop_keys(act, bones):
+    """Remove the action's curves of these bones (their still keys would interleave with the beat)."""
+    for cb in (cb for layer in act.layers for st in layer.strips for cb in st.channelbags):
+        for f in [f for f in cb.fcurves if f.data_path.startswith("pose.bones") and f.data_path.split('"')[1] in bones]:
+            cb.fcurves.remove(f)
+
+
+def _wing_axes(bone):
+    """(flap, fold) axes in the bone's own rest frame: a turn about flap lifts the tip, about fold sweeps it back."""
+    d = (bone.tail_local - bone.head_local).normalized()
+    to_local = bone.matrix_local.to_3x3().inverted()
+    flap = d.cross(Vector((0, 0, 1))).normalized()
+    fold = Vector((0, 0, 1 if d.x >= 0 else -1))
+    return (to_local @ flap).normalized(), (to_local @ fold).normalized()
+
+
+def _wing_turn(act, t, lag=0.0):
+    """(flap, fold) degrees of a wing bone at share t of the clip, its beat `lag` radians behind."""
+    if act.name.startswith("death"):
+        return WING_DROOP[0] * t, WING_DROOP[1] * t
+    beats, flap, fold = next((v for k, v in WING_BEAT.items() if act.name.startswith(k)), (1, 10.0, 0.0))
+    phase = 2 * math.pi * beats * t - lag
+    return flap * math.sin(phase), fold * (0.5 - 0.5 * math.cos(phase))
+
+
+def _own_wings(arm):
+    """Key a beat on the wing bones no clip moves (_wing_turn): the lower bone follows the upper, smaller and late."""
+    keyed = set().union(*(_moving_bones(a) for a in bpy.data.actions)) if bpy.data.actions else set()
+    wings = [pb for pb in arm.pose.bones if pb.name.startswith("wing") and pb.name not in keyed]
+    if not wings:
+        return []
+    axes = {pb.name: _wing_axes(pb.bone) for pb in wings}
+    for act in bpy.data.actions:
+        first, last = (int(round(f)) for f in act.frame_range)
+        _drop_keys(act, set(axes))
+        arm.animation_data.action = act
+        for frame in sorted(set(range(first, last + 1, 2)) | {last}):
+            t = (frame - first) / max(last - first, 1)
+            for pb in wings:
+                lower = pb.name.endswith(".lower")
+                flap, fold = _wing_turn(act, t, 0.7 if lower else 0.0)
+                share = 0.6 if lower else 1.0
+                f_axis, d_axis = axes[pb.name]
+                pb.rotation_quaternion = (Quaternion(f_axis, math.radians(flap * share))
+                                          @ Quaternion(d_axis, math.radians(fold * share)))
+                pb.keyframe_insert("rotation_quaternion", frame=frame)
+    for pb in wings:
+        pb.rotation_quaternion = (1, 0, 0, 0)
+    arm.animation_data.action = None
+    return [pb.name for pb in wings]
+
+
+GONE = 0.001       # a thrown weapon's scale while it is in the air (zero would make a singular bone matrix)
+
+
+def _thrown(arm, bone):
+    """A weapon thrown by the attack clips, on its own prop bone: it leaves the hand on the frame after the hit (the
+    game launches the projectile then) and grows back over the last quarter of the clip (a new one drawn), so the held
+    last frame, the idle and the walk carry it again."""
+    pb = arm.pose.bones[bone]
+    for act in (a for a in bpy.data.actions if a.name.startswith("attack")):
+        first, last = (int(round(f)) for f in act.frame_range)
+        hit = int(act.get("contact", 0)) or first + (last - first) // 4
+        back = max(hit + 2, first + round((last - first) * 0.75))
+        arm.animation_data.action = act
+        for frame, size in ((first, 1.0), (hit, 1.0), (hit + 1, GONE), (back, GONE), (last, 1.0)):
+            pb.scale = (size, size, size)
+            pb.keyframe_insert("scale", frame=frame)
+    pb.scale = (1.0, 1.0, 1.0)
+    arm.animation_data.action = None
+
+
 def _animate(unit, arm, fit=False, hand=None):
     BU.ANIM = BU.sibling("rig_motions").unit_picks(unit, BU.FAMILY)
     BU.FIT = AR.fit(arm, BU.FAMILY) if fit else None
@@ -418,13 +505,15 @@ def _animate(unit, arm, fit=False, hand=None):
     return kept
 
 
-def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False, hand=None, decimate=None):
+def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False, hand=None, decimate=None, thrown=None):
     """Build the unit and export <out.glb> (default: the path after `--`). `extras` adds the unit's own prop
     bones to the family, [(name, parent, head, tail)]: a claw the pinch clip closes, a second head. `fit`: the
     strikes travel in proportion to the unit's own length (anim_refresh.fit) instead of the family's, for a
     body much longer than the one its family's lunges were drawn for. `hand`: the unit's own word on its grip, as
     a row of data/hand_grip.tsv gives it ("L:0,1.5,0.8"), for a unit that changed how it carries its weapon.
-    `decimate`: ratio every piece of more than 12 faces is collapsed to before the join (model rich, then cut)."""
+    `decimate`: ratio every piece of more than 12 faces is collapsed to before the join (model rich, then cut).
+    `thrown`: the prop bone (one of `extras`) of a weapon the attack clips throw: gone from the hit until the last quarter
+    of the clip (_thrown); give its blade with `hand`, the grip measure only reads pieces on the forearms."""
     out = pathlib.Path(out or sys.argv[sys.argv.index("--") + 1])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     PIECES.clear()
@@ -437,6 +526,9 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     body.parent = arm
     body.modifiers.new("rig", "ARMATURE").object = arm
     kept = _animate(unit, arm, fit, hand)
+    if thrown:
+        _thrown(arm, thrown)
+    _own_wings(arm)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", export_yup=True, export_animations=True,
                               export_animation_mode="ACTIONS", export_apply=False, export_skins=True,

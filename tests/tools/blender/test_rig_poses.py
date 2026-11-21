@@ -530,3 +530,22 @@ class ProcClips(unittest.TestCase):
         names = [c[0] for c in M.clips("biped", {**M.DEFAULTS["biped"], "spin": "whirl", "swing": "wide_swing"})]
         self.assertEqual(names[-2:], ["spin", "swing"])
         self.assertNotIn("spin", [c[0] for c in M.clips("biped", {"spin": "-", "swing": "-"})])
+
+
+class FlyerWings(unittest.TestCase):
+    """Playtest alpha-19: flyers beat their wings only while moving; every strike held them still."""
+    @staticmethod
+    def beats(fam, name):
+        z = [P.pad(p.get("wing1.upper", ()))[2] for p in M.motion(fam, name)["clip"]]
+        d = [b - a for a, b in zip(z, z[1:])]
+        return sum(1 for a, b in zip(d, d[1:]) if a * b < 0 and abs(a) + abs(b) > 0.5)
+
+    def test_a_flyers_strikes_keep_beating_the_wings(self):
+        for fam, name in (("drake", "breath"), ("bird", "bite"), ("mounted_flyer", "shoot"), ("harpy", "throw"),
+                          ("wyrm", "keyed_spit"), ("ray", "keyed_spit")):
+            self.assertGreaterEqual(self.beats(fam, name), 2, (fam, name))
+
+    def test_the_catapult_lob_throws_its_own_arm_bone_over(self):
+        m = M.motion("vehicle", "keyed_lob")
+        self.assertEqual(m["props"], ("arm",))
+        self.assertLess(min(P.pad(p.get("arm", ()))[0] for p in m["clip"]), -90)
