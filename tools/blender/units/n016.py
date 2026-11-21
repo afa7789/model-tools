@@ -88,13 +88,15 @@ def arm(s, side):
         P.fist(f, "blue_dk", GRIP, AIM, 0.27, knuckles=(-1, 0, 0))
 
 
-# o martelo fica no eixo em torno do qual o antebraço gira entre o idle e o walk da família (medido no GLB: a direção
-# que menos muda entre os dois clipes): erguido ao ombro, cabeça para trás e para cima, parado e andando
-GRIP, AIM, ACROSS = (-ARM_X, 1.0, SH_Z + 0.08), (-0.19, 0.76, -0.62), (0.0, 0.63, 0.77)
+# playtest alpha-19: o martelo deitado no ombro com a cabeça para trás lia "segurando o martelo ao contrário" (na
+# partida a cabeça ficava sempre atrás do corpo). Agora ele vem à frente do ombro direito, cabo subindo 45 graus para
+# a frente (de cima a cabeça fica à frente do corpo), atravessada no plano do golpe com a face de bater (aço escuro)
+# virada para a frente: o chop desce a face no alvo
+GRIP, AIM, ACROSS = (-ARM_X, 1.0, SH_Z + 0.08), (-0.08, 0.72, 0.69), (0.0, -0.69, 0.72)
 
 
 def hammer():
-    """Martelo-bigorna grosso na mão direita: cabo sobe para trás, cabeça grande atravessada atrás do ombro."""
+    """Martelo-bigorna grosso na mão direita: cabo em pé à frente do ombro, cabeça grande atravessada no alto."""
     def at(t, up=0.0):
         return tuple(g + d * t + n * up for g, d, n in zip(GRIP, AIM, ACROSS))
 

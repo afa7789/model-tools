@@ -183,11 +183,13 @@ def cleaver():
 
 def make():
     mount()
-    rider_body()
-    rider_head()
-    rider_arms()
-    rider_legs()
-    cleaver()
+    with H.riding():
+        rider_body()
+        rider_head()
+        rider_arms()
+        rider_legs()
+        with H.held():
+            cleaver()
 
 
 def joints():
@@ -205,4 +207,6 @@ def joints():
     return out
 
 
-H.build("h03B", "mounted", PALETTE, make, joints())
+# playtest alpha-19 ("humanoide muito pequeno" na montaria): o cavaleiro cresce 1.3x em volta do assento, a montaria não
+RIDER_K = 1.3
+H.build("h03B", "mounted", PALETTE, make, joints(), rider=RIDER_K)

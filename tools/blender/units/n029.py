@@ -62,10 +62,10 @@ def hd(p):
 
 
 def crest():
-    """A narrow amber fin on the midline behind the ears (the wide one hid the face); its tip stays the head's
-    farthest point from the neck (the maul is read off it)."""
-    for z, tip in ((0.72, 1.4), (0.58, 1.68), (0.44, 1.5)):
-        H.frustum("head", "crest", hd((0, 1.04, z)), hd((0, tip, z - 0.05)), (0.115, 0.14), (0.03, 0.04), sides=4)
+    """A low amber ridge on the midline behind the ears: three short spikes a hand above the skull (playtest
+    alpha-19: the tall fin read as a rhino's horn)."""
+    for z, tip in ((0.7, 1.27), (0.58, 1.34), (0.46, 1.29)):
+        H.frustum("head", "crest", hd((0, 1.06, z)), hd((0, tip, z - 0.04)), (0.07, 0.09), (0.02, 0.025), sides=4)
 
 
 def face(s):

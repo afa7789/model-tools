@@ -3,6 +3,7 @@
 
     blender -b --factory-startup -P tools/blender/units/n02Y.py -- <out.glb>
 """
+import math
 import pathlib
 import sys
 
@@ -37,7 +38,32 @@ def make_heads():
         H.frustum("head", "grey", (x, 2.3, 0.2), (x, 2.5, 0.2), (0.17, 0.12), (0.19, 0.1), sides=4)           # máscara
         H.frustum("head", "grey_dk", (x, 2.2, 0.3), (x, 2.34, 0.34), (0.1, 0.1), (0.12, 0.12), sides=4)       # respirador
         H.box("head", "eye", (x, 2.46, 0.3), (0.3, 0.1, 0.06))
-    H.frustum("head", "funnel", (0, 2.12, 0), (0, 2.42, 0), (0.5, 0.4), (0.8, 0.56), sides=8)             # gola-funil única
+    collar()
+
+
+COLLAR_IN, COLLAR_OUT = (2.12, 0.5, 0.4), (2.42, 0.8, 0.56)      # (y, half width, half depth) da gola no pescoço e na borda
+COLLAR_PLATES = 10
+
+
+def collar():
+    """A gola-funil em placas (playtest alpha-19: o disco do pescoço em mais de uma peça): dez lâminas de aço em
+    leque, alternando claro e escuro e uma em cada duas um pouco por cima da vizinha, com uma moeda de ouro rebitada
+    na borda de cada lâmina clara."""
+    step = 2 * math.pi / COLLAR_PLATES
+
+    def at(ring, a, lift=0.0):
+        y, rx, rz = ring
+        return Vector((rx * math.cos(a) * (1 + lift), y + lift * 0.3, rz * math.sin(a) * (1 + lift)))
+
+    for i in range(COLLAR_PLATES):
+        a, half, lift = i * step, step * 0.56, 0.05 * (i % 2)
+        quad = [at(COLLAR_IN, a - half), at(COLLAR_IN, a + half), at(COLLAR_OUT, a + half, lift), at(COLLAR_OUT, a - half, lift)]
+        H.panel("head", "funnel" if i % 2 else "grey", [tuple(p) for p in quad], 0.06)
+        if i % 2:
+            mid = at(COLLAR_IN, a).lerp(at(COLLAR_OUT, a, lift), 0.8)
+            normal = (quad[2] - quad[0]).cross(quad[1] - quad[3]).normalized()
+            normal = normal if normal.y > 0 else -normal
+            H.frustum("head", "gold", tuple(mid), tuple(mid + normal * 0.05), (0.08, 0.08), (0.07, 0.07), sides=6)
 
 
 def make_torso():

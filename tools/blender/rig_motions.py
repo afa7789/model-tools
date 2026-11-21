@@ -497,7 +497,17 @@ VEHICLE = {"recoil": _recoil(*_ROCK),
                     "note": "one-piece launcher (no turret bone): the whole cart bucks nose-up off its front wheels",
                     "keys": _kick({"hull": (28, 0, 0), "root": (0, 0, 0, -0.28, 0.10)}, {"hull": (-6, 0, 0)})},
            "brace": _brace("deploys: turret rises and holds, the hull rocks back", {"head": (18, 0, 0),
-                                                                                     "hull": (3, 0, 0)})}
+                                                                                     "hull": (3, 0, 0)}),
+           # a catapult (o001): its throwing arm is the spec's own prop bone "arm" (on the hull, pointing ahead from
+           # the axle; the arm itself lies back from it), so a NEGATIVE turn about its x whips the cup up and over to
+           # the stop bar; the cart bucks, then the winch lowers the arm again. A prop bone, not the head: the family's
+           # head swung that far would dip under the wheels and the plant would lift the whole cart
+           "lob": {"kind": "attack", "impact": 3, "props": ("arm",),
+                   "note": "catapult: the arm dips, whips up and over to its stop bar as the cart bucks, then is winched back down",
+                   "keys": {1: REST, 2: {"arm": (6, 0, 0), "hull": (2, 0, 0)},
+                            3: {"arm": (-118, 0, 0), "hull": (-7, 0, 0), "root": (0, 0, 0, -0.06, 0.04)},
+                            4: {"arm": (-112, 0, 0), "hull": (4, 0, 0)}, 5: {"arm": (-104, 0, 0)},
+                            7: {"arm": (-60, 0, 0)}, 9: {"arm": (-12, 0, 0)}, 10: REST}}}
 def _arms(pitch):
     return {"arm.L": (pitch, 0, 0), "arm.R": (pitch, 0, 0)}
 
@@ -1189,7 +1199,12 @@ def _struck(family, poses, name, map_name, grip, soft=1.0):
     return out, hit, len(poses) - len(out)
 
 
-RIDER_WINGS = 0.3       # share of its wing beat a flying mount keeps while its rider strikes
+RIDER_WINGS = 0.6       # share of its wing beat a flying mount keeps while its rider strikes
+# share of its beat a flyer's wings keep through its own strike (bite, breath, spit, peck, a mount's recoil). Was 0.2,
+# and wings swept back by the strike's aims were HELD there: in the game a flyer is mostly attacking, so its wings
+# stood still (playtest alpha-19: "dragões e outros voadores não batem asa"). Now the beat also rides on the sweep
+# (_ridden), still only at the contact itself, so the head still leads the wings there
+FLYER_WINGS = 0.6
 
 
 def _glided(poses):
@@ -1232,7 +1247,7 @@ def _dart(family, poses):
                 base = P.pad(first.get(bone, ()))
                 pose[bone] = (base[0] + (back if k > 0 else -out_) * k * _probe(family, bone, 0), *base[1:])
         for bone in (b for b in pose if b.startswith("wing")):
-            pose[bone] = RS._toward(P.pad(pose[bone]), P.pad(first.get(bone, ())), 0.35)
+            pose[bone] = RS._toward(P.pad(pose[bone]), P.pad(first.get(bone, ())), FLYER_WINGS)
         out.append(pose)
     return out
 
@@ -1295,16 +1310,16 @@ LUNGES = {
                                  "leg1.lower": (0, (0, 0, 0, 0, 0.10))}},
     },
     "drake": {
-        "breath": {"root": (-0.10, 0.36, 0.32), "wings": 0.2, "aims": _WINGS_BACK,
+        "breath": {"root": (-0.10, 0.36, 0.32), "wings": FLYER_WINGS, "aims": _WINGS_BACK,
                    "turns": {**_NECK_OUT, "head": (-6, 40), "jaw": (-6, -40)}},
-        "bite": {"root": (-0.08, 0.36, 0.30), "wings": 0.2, "aims": _WINGS_BACK,
+        "bite": {"root": (-0.08, 0.36, 0.30), "wings": FLYER_WINGS, "aims": _WINGS_BACK,
                  "turns": {**_NECK_OUT, "head": (0, 40), "jaw": (-34, -30, 0)}},
         # a small body under tall wings: the head alone is a few pixels, so the body rears and dives with it
-        "spit": {"root": (-0.14, 0.40, 0.34), "wings": 0.2, "aims": _WINGS_BACK,
+        "spit": {"root": (-0.14, 0.40, 0.34), "wings": FLYER_WINGS, "aims": _WINGS_BACK,
                  "turns": {"root": (10, -8), **_NECK_OUT, "head": (-6, 48), "jaw": (-6, -40)}},
     },
     "bird": {
-        "bite": {"root": (-0.06, 0.36, 0.30), "wings": 0.2, "aims": _WINGS_BACK,
+        "bite": {"root": (-0.06, 0.36, 0.30), "wings": FLYER_WINGS, "aims": _WINGS_BACK,
                  "turns": {"root": (6, -10), "neck.1": (14, -34), "neck.2": (10, -14), "head": (8, -8)}},
     },
     "spider": {"bite": _SPIDER_BITE},
@@ -1322,7 +1337,7 @@ _MOUNT_SWIPE = {"root": (-0.06, 0.30, 0.28), "stay": _FOUR, "sweep": 3,
 _MOUNT_CHARGE = {"root": (-0.14, 0.50, 0.45), "stay": _FOUR, "turns": {"spine.2": (6, -6), "head": (14, -16)}}
 # a flying mount under a gun: it noses in on the aim and the shot throws it back along the ground (a neck snapped out
 # and held reads as a hover from above: the rifle is a few pixels), most of the way home four samples later
-_MOUNT_RECOIL = {"root": (0.10, -0.60, -0.10), "sweep": 4, "wings": 0.2, "aims": _WINGS_BACK,
+_MOUNT_RECOIL = {"root": (0.10, -0.60, -0.10), "sweep": 4, "wings": FLYER_WINGS, "aims": _WINGS_BACK,
                  "turns": {"root": (-4, 10, 0), **_NECK_OUT, "head": (0, 30)}}
 MOUNT_LUNGES = {
     "mounted": {"chop": _MOUNT_GORE, "slice": _MOUNT_SWIPE, "lance": _MOUNT_CHARGE},
@@ -1448,13 +1463,25 @@ def _lunge(family, poses, spec, soft=1.0, stride=1.0):
                                   for phase, name in enumerate(("wound", "struck", "after"))}}
     keyed = {b for name in ("wound", "struck", "after") for b, v in beats[name].items() if v != stance.get(b)}
     keys = {at: {b: beats[name][b] for b in keyed} for name, ats in spec.get("beats", _BEATS).items() for at in ats}
+    hit = spec.get("beats", _BEATS)["struck"][0]
     out = []
-    for i, pose in enumerate(poses):
-        pose = {**pose, **P.sample(keys, i)}
-        for bone in (b for b in pose if b.startswith("wing") and b not in keyed):      # a keyed wing is the strike's
-            pose[bone] = RS._toward(P.pad(pose[bone]), stance.get(bone, P.pad(())), spec.get("wings", 0.35))
+    for i, layer in enumerate(poses):
+        pose = {**layer, **P.sample(keys, i)}
+        for bone in (b for b in pose if b.startswith("wing")):
+            if bone in keyed:       # swept by the strike's aims: the layer's beat rides on the sweep
+                pose[bone] = _ridden(pose[bone], layer.get(bone, ()), stance.get(bone, P.pad(())), abs(i - hit))
+            else:
+                pose[bone] = RS._toward(P.pad(pose[bone]), stance.get(bone, P.pad(())), spec.get("wings", 0.35))
         out.append(pose)
     return out
+
+
+def _ridden(keyed, layer, stance, off_hit):
+    """A wing the strike aims (swept back) with FLYER_WINGS of the layer's beat about the stance laid on it, faded in
+    over the two samples either side of the contact (there the sweep alone shows the head clear of the wings)."""
+    k, a = P.pad(keyed), P.pad(layer)
+    share = FLYER_WINGS * min(1.0, off_hit / 2)
+    return (*(k[c] + share * (a[c] - stance[c]) for c in range(3)), *k[3:])
 
 
 def _staged(family, keys, m, soft, stride):
@@ -1577,6 +1604,29 @@ def names(family):
             + [f"{base}_{role}" for base in ROLE_BASES for role in ROLES if _has_role(family, role)])
 
 
+WINGED = ("drake", "harpy", "bird", "bird_rider", "mounted_flyer", "wyrm", "ray")     # flyers whose wing bones are wings
+
+
+def _beaten(family, poses):
+    """A hand-keyed strike or cast of a winged flyer with a share (FLYER_WINGS) of its hover beat laid over what the keys
+    do with the wings (a spit sweeps them back): keyed alone, the wings stood still through every attack."""
+    wings = [b for b in RF.bones(family) if b.startswith("wing")]
+    if family not in WINGED or not wings:
+        return poses
+    beat = RT.ten(motion(family, DEFAULTS[family]["idle"])["clip"], FRAMES)
+    mean = {w: [sum(P.pad(b.get(w, ()))[c] for b in beat) / len(beat) for c in range(3)] for w in wings}
+    out = {}
+    for i, (frame, pose) in enumerate(sorted(poses.items())):
+        pose = dict(pose)
+        share = FLYER_WINGS * math.sin(math.pi * i / max(len(poses) - 1, 1))     # from the stance and back to it
+        for wing in wings:
+            v = P.pad(pose.get(wing, ()))
+            dev = [P.pad(beat[i % len(beat)].get(wing, ()))[c] - mean[wing][c] for c in range(3)]
+            pose[wing] = (*(v[c] + share * dev[c] for c in range(3)), *v[3:])
+        out[frame] = pose
+    return out
+
+
 @functools.lru_cache(maxsize=None)
 def motion(family, name, rate=24, grip=None, soft=1.0, stride=1.0):
     """{"kind", "impact", "note", "poses": {1..10: pose}, "clip": [pose] * rate, "frames":
@@ -1596,6 +1646,8 @@ def motion(family, name, rate=24, grip=None, soft=1.0, stride=1.0):
         m = MOTIONS[family][name[len("keyed_"):]]
         keys = {f: {b: tuple(c * soft for c in v) for b, v in pose.items()} for f, pose in m["keys"].items()}
         poses = _complete(plant(family, _frames(_staged(family, raw(family, keys), m, soft, stride)), m.get("air", ())))
+        if m["kind"] in ("attack", "spell"):
+            poses = _beaten(family, poses)
         return {"kind": m["kind"], "impact": m["impact"], "note": m["note"], "poses": poses, "props": m.get("props", ()),
                 "clip": _complete(P.strip(poses, rate)), "frames": LENGTH[m["kind"]]}
     kind, note, layers, *hit = REF_MOTIONS[family][name]

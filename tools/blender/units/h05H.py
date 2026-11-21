@@ -67,15 +67,32 @@ def torso():
 
 
 def wings():
-    for s in (-1, 1):
-        root, wrist, tip, low, hip = (mir(p, s) for p in (W_ROOT, W_WRIST, W_TIP, W_LOW, W_HIP))
+    """Asas nos ossos próprios wing1 (+x) / wing2 (playtest alpha-19: as asas precisam de animação leve; o hand_unit
+    dá a elas uma batida própria em cada clipe, a família biped não tem asa). A membrana é macia: o canto da raiz e do
+    quadril fica no tronco, o pulso no braço da asa, a ponta na mão da asa, a ponta de baixo entre os dois."""
+    for s, n in ((1, 1), (-1, 2)):
+        up, low = f"wing{n}.upper", f"wing{n}.lower"
+        root, wrist, tip, lo, hip = (mir(p, s) for p in (W_ROOT, W_WRIST, W_TIP, W_LOW, W_HIP))
+        corners = ((root, {"spine": 1.0}), (hip, {"spine": 1.0}), (wrist, {up: 1.0}), (tip, {low: 1.0}),
+                   (lo, {up: 0.5, low: 0.5}))
+
+        def weigh(p, corners=corners):
+            return min(corners, key=lambda c: sum((a - b) ** 2 for a, b in zip(p, c[0])))[1]
         # membrana violeta em três panos; nervuras douradas grossas (>= 3 pixels de jogo) por cima
-        H.panel("spine", "membrane", [root, wrist, tip], 0.06)
-        H.panel("spine", "membrane_dk", [root, tip, low], 0.06)
-        H.panel("spine", "membrane", [root, low, hip], 0.06)
-        for a, b, ra, rb in ((root, wrist, 0.15, 0.13), (wrist, tip, 0.13, 0.07), (wrist, low, 0.12, 0.06), (root, low, 0.09, 0.05)):
-            H.frustum("spine", "gold", a, b, (ra, ra), (rb, rb), sides=4)
-        H.frustum("spine", "claw", wrist, (wrist[0] + s * 0.06, wrist[1] + 0.3, wrist[2] - 0.05), (0.1, 0.1), (0.015, 0.015), sides=4)
+        for tone, pts in (("membrane", [root, wrist, tip]), ("membrane_dk", [root, tip, lo]), ("membrane", [root, lo, hip])):
+            H.soft(H.panel("spine", tone, pts, 0.06), weigh)
+        for bone, a, b, ra, rb in ((up, root, wrist, 0.15, 0.13), (low, wrist, tip, 0.13, 0.07), (low, wrist, lo, 0.12, 0.06),
+                                   (up, root, lo, 0.09, 0.05)):
+            H.frustum(bone, "gold", a, b, (ra, ra), (rb, rb), sides=4)
+        H.frustum(up, "claw", wrist, (wrist[0] + s * 0.06, wrist[1] + 0.3, wrist[2] - 0.05), (0.1, 0.1), (0.015, 0.015), sides=4)
+
+
+def wing_bones():
+    out = []
+    for s, n in ((1, 1), (-1, 2)):
+        root, wrist, tip = (mir(p, s) for p in (W_ROOT, W_WRIST, W_TIP))
+        out += [(f"wing{n}.upper", "spine", root, wrist), (f"wing{n}.lower", f"wing{n}.upper", wrist, tip)]
+    return out
 
 
 def legs():
@@ -122,4 +139,4 @@ def joints():
     return out
 
 
-H.build("h05H", "biped", PALETTE, make, joints())
+H.build("h05H", "biped", PALETTE, make, joints(), extras=wing_bones())

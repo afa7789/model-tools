@@ -78,10 +78,10 @@ def arms_spear():
         H.frustum(f"forearm.{side}", "fur", elbow.lerp(wrist, 0.62), elbow.lerp(wrist, 0.88), (0.2, 0.2), (0.22, 0.22), sides=6)   # punho de pelo
         P.fist(f"forearm.{side}", "skin", BUTT.lerp(TIP, t), aim, 0.17, knuckles=(s, 0, 0))                                # as duas mãos fechadas na lança
     neck, barb = BUTT.lerp(TIP, 0.72), BUTT.lerp(TIP, 0.82)
-    H.frustum("forearm.L", "wood", BUTT, neck, (0.09, 0.09), (0.09, 0.09), sides=6)
-    H.frustum("forearm.L", "orange", BUTT.lerp(TIP, 0.64), neck, (0.13, 0.13), (0.13, 0.13), sides=6)       # amarra laranja
-    H.frustum("forearm.L", "ice", neck, barb, (0.12, 0.1), (0.26, 0.13), sides=4)                           # ponta de gelo larga
-    H.frustum("forearm.L", "ice_lt", barb, TIP, (0.26, 0.13), (0.04, 0.03), sides=4)
+    H.frustum("spear", "wood", BUTT, neck, (0.09, 0.09), (0.09, 0.09), sides=6)
+    H.frustum("spear", "orange", BUTT.lerp(TIP, 0.64), neck, (0.13, 0.13), (0.13, 0.13), sides=6)       # amarra laranja
+    H.frustum("spear", "ice", neck, barb, (0.12, 0.1), (0.26, 0.13), sides=4)                           # ponta de gelo larga
+    H.frustum("spear", "ice_lt", barb, TIP, (0.26, 0.13), (0.04, 0.03), sides=4)
 
 
 def legs(s, side):
@@ -111,4 +111,10 @@ def joints():
     return out
 
 
-H.build("n011", "biped", PALETTE, make, joints())
+# playtest alpha-19: ela é de longe, o ataque é ARREMESSAR a lança. A lança fica num osso próprio preso à mão esquerda
+# (a que arremessa no clipe throw): some no quadro depois do golpe, quando o jogo lança o projétil, e outra se forma
+# de gelo no último quarto do clipe (hand_unit.thrown). O cabo é dado à mão (o medidor só lê peças do antebraço).
+BLADE = TIP - Vector(WRIST["L"])
+SPEAR = [("spear", "forearm.L", WRIST["L"], tuple(Vector(WRIST["L"]) + (TIP - BUTT).normalized() * 0.6))]
+H.build("n011", "biped", PALETTE, make, joints(), extras=SPEAR, thrown="spear",
+        hand=f"L:{BLADE.x:.2f},{BLADE.z:.2f},{BLADE.y:.2f}")

@@ -1,8 +1,12 @@
-"""Catapult (o001): carroça de telhado de couro cru claro com cumeeira laranja, aríete com presas na proa, braço de
-arremesso e cesto em chamas (1,3x) atrás,
-medido em artifacts/model-sheets/refs/o001/sheet.jpg (perfil: 0.0036 m por pixel exibido; a proa e a esquerda).
+"""Catapult (o001): refeita no playtest alpha-19 ("muito feia"). Máquina de cerco orc a diesel que ainda lê catapulta:
+chassi de vigas sobre quatro rodas grandes de aro de ferro, motor a diesel na proa (grade com brasa, duas chaminés),
+guincho com corrente, cavalete em A no meio com o eixo do braço, braço de arremesso deitado para trás com o cesto de
+ferro e a pedra em chamas na popa; presas de orc no para-choque.
 
     blender -b --factory-startup -P tools/blender/units/o001.py -- <out.glb>
+
+Família vehicle: o braço vai no osso próprio `arm` (no eixo; o clipe keyed_lob o joga por cima, até a trava), `hull`
+o resto, wheel1-4.
 """
 import math
 import pathlib
@@ -11,60 +15,103 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # telhado de couro cru claro com cumeeira laranja (o preto lia buraco), caixa de madeira escura, cesto em chamas
-    "hide": 0xCDB88A, "hide_dk": 0xA08A5E, "box": 0x5A4030, "chassis": 0x3E2E2A, "brown": 0x6E3A2A, "rust": 0x8E3C28,
-    "tyre": 0x40353A, "iron": 0x4A4046, "orange": 0xF07A1E, "yellow": 0xFFC040, "wood_dk": 0x5A3428, "tusk": 0xEFE4C4,
+PALETTE = {     # madeira e ferro de guerra, pintura vermelho-orc nas placas, brasa e pedra em chamas = acento
+    "wood": 0x7A4A2C, "wood_dk": 0x4E3020, "iron": 0x4A464C, "iron_lt": 0x76727A, "rust": 0x9A4A2A, "red": 0xA8322A,
+    "rim": 0x34302F, "spoke": 0x5E3C26, "orange": 0xFF7A1E, "yellow": 0xFFC845, "soot": 0x2C2829, "hide": 0xC8AE7E,
+    "tusk": 0xEFE4C4, "stone": 0x7C6E64, "chain": 0x8A8690,
 }
 
-R = 0.34
-WX0, WX1 = 0.66, 0.86
-AXLES = (("wheel1", "wheel2", 0.63), ("wheel3", "wheel4", -0.67))
-PIVOT = (0.0, 1.3, -0.04)
-ARM = ((0, 1.3, -0.08), (0, 1.3, -0.38), (0, 1.44, -0.6), (0, 1.58, -0.82), (0, 1.54, -0.92))
-ARM_R = ((0.13, 0.13), (0.12, 0.11), (0.11, 0.1), (0.11, 0.1), (0.11, 0.1))
-CUP = (0, 1.56, -1.02)
+R = 0.42                                    # raio das rodas
+WX0, WX1 = 0.66, 0.9                        # face interna e externa das rodas
+AXLES = (("wheel1", "wheel2", 0.78), ("wheel3", "wheel4", -0.8))
+RAIL_X, RAIL_Y = 0.52, (0.5, 0.7)           # vigas laterais do chassi
+PIVOT = (0.0, 1.58, -0.08)                  # eixo do braço, no alto do cavalete
+CUP = (0.0, 1.0, -1.42)                     # cesto, deitado atrás e embaixo (carregado)
 
 
 def wheel(bone, s, z):
     a, b = s * WX0, s * WX1
-    H.frustum(bone, "tyre", (a, R, z), (b, R, z), (R, R), (R, R), sides=10)
-    H.frustum(bone, "wood_dk", (b - s * 0.03, R, z), (b + s * 0.03, R, z), (R * 0.84, R * 0.84), (R * 0.84, R * 0.84), sides=10)
-    H.frustum(bone, "rust", (b, R, z), (b + s * 0.07, R, z), (0.1, 0.1), (0.08, 0.08), sides=6)
-    for k in range(4):
-        ang = k * math.pi / 2 + math.pi / 4
-        tip = (b + s * 0.04, R + R * 0.78 * math.sin(ang), z + R * 0.78 * math.cos(ang))
-        H.frustum(bone, "brown", (b + s * 0.03, R, z), tip, (0.035, 0.05), (0.03, 0.04), sides=4)
+    H.frustum(bone, "rim", (a, R, z), (b, R, z), (R, R), (R, R), sides=12)                                 # aro de ferro
+    H.frustum(bone, "spoke", (b - s * 0.02, R, z), (b + s * 0.02, R, z), (R * 0.8, R * 0.8), (R * 0.8, R * 0.8), sides=12)
+    H.frustum(bone, "iron_lt", (b, R, z), (b + s * 0.1, R, z), (0.13, 0.13), (0.09, 0.09), sides=6)         # cubo
+    for k in range(6):
+        ang = k * math.pi / 3
+        tip = (b + s * 0.03, R + R * 0.82 * math.sin(ang), z + R * 0.82 * math.cos(ang))
+        H.frustum(bone, "wood_dk", (b + s * 0.03, R, z), tip, (0.04, 0.05), (0.035, 0.045), sides=4)          # raios
+    for k in range(8):                                                                                       # cravos do aro
+        ang = k * math.pi / 4 + math.pi / 8
+        c = (b - s * 0.02, R + R * math.sin(ang), z + R * math.cos(ang))
+        H.frustum(bone, "iron_lt", c, (c[0] + s * 0.05, c[1] + 0.05 * math.sin(ang), c[2] + 0.05 * math.cos(ang)),
+                  (0.04, 0.04), (0.01, 0.01), sides=4)
 
 
-def body():
-    H.frustum("hull", "chassis", (0, 0.24, -0.05), (0, 0.38, -0.05), (0.46, 1.0), (0.52, 1.02), sides=4)     # chassi
-    H.frustum("hull", "box", (0, 0.36, -0.05), (0, 0.68, -0.05), (0.6, 0.86), (0.68, 0.94), sides=4)         # caixa: alarga para cima
-    for _, _, z in AXLES:
-        H.frustum("hull", "brown", (-0.9, R, z), (0.9, R, z), (0.06, 0.06), (0.06, 0.06), sides=6)
-    # telhado piramidal de couro cru, beiral largo um tom abaixo, cumeeira laranja da proa à popa
-    H.frustum("hull", "hide_dk", (0, 0.66, -0.02), (0, 0.76, -0.02), (0.82, 1.17), (0.78, 1.12), sides=4)
-    H.frustum("hull", "hide", (0, 0.74, -0.02), (0, 1.22, -0.06), (0.77, 1.11), (0.2, 0.5), sides=4)
-    H.frustum("hull", "orange", (0, 1.19, -0.06), (0, 1.3, -0.06), (0.16, 0.56), (0.1, 0.5), sides=4)
-    # proa: aríete em cunha com duas presas creme (diz para onde a máquina olha)
-    H.frustum("hull", "rust", (0, 0.52, 0.86), (0, 0.46, 1.62), (0.52, 0.22), (0.16, 0.12), sides=4)
+def chassis():
+    y0, y1 = RAIL_Y
     for s in (-1, 1):
-        H.frustum("hull", "tusk", (s * 0.46, 0.6, 0.9), (s * 0.4, 0.84, 1.66), (0.15, 0.15), (0.04, 0.04), sides=4)
+        H.frustum("hull", "wood_dk", (s * RAIL_X, y0, -1.25), (s * RAIL_X, y0, 1.2), (0.1, (y1 - y0) / 2), (0.1, (y1 - y0) / 2), sides=4)
+        H.frustum("hull", "red", (s * (RAIL_X + 0.11), 0.52, -0.55), (s * (RAIL_X + 0.11), 0.52, 0.45), (0.03, 0.17), (0.03, 0.17), sides=4)   # placa vermelha
+        for z in (-0.4, 0.0, 0.35):
+            H.frustum("hull", "iron_lt", (s * (RAIL_X + 0.13), 0.6, z), (s * (RAIL_X + 0.17), 0.6, z), (0.03, 0.03), (0.02, 0.02), sides=4)
+    H.box("hull", "wood", (0, 0.55, -0.1), (2 * RAIL_X, 0.08, 2.2))                                          # assoalho
+    for z in (-1.2, 1.15):
+        H.box("hull", "wood_dk", (0, 0.62, z), (2 * RAIL_X + 0.2, 0.18, 0.16))                              # travessas
+    for _, _, z in AXLES:
+        H.frustum("hull", "iron", (-0.75, R, z), (0.75, R, z), (0.07, 0.07), (0.07, 0.07), sides=6)          # eixos
+
+
+def engine():
+    """Motor a diesel na proa: bloco de ferro, grade com brasa à frente, duas chaminés de fuligem, guincho com corrente."""
+    H.box("hull", "iron", (0, 0.88, 0.82), (0.82, 0.52, 0.62))
+    H.box("hull", "iron_lt", (0, 1.16, 0.82), (0.7, 0.06, 0.5))                                             # tampa
+    H.box("hull", "rust", (0, 0.86, 1.14), (0.74, 0.44, 0.04))                                               # grade
+    for x in (-0.22, 0.0, 0.22):
+        H.box("hull", "orange", (x, 0.86, 1.17), (0.12, 0.3, 0.03))                                         # brasa entre as barras
+    for s in (-1, 1):
+        H.frustum("hull", "iron", (s * 0.28, 1.1, 0.62), (s * 0.34, 1.78, 0.5), (0.09, 0.09), (0.1, 0.1), sides=8)       # chaminé
+        H.frustum("hull", "soot", (s * 0.34, 1.76, 0.5), (s * 0.35, 1.86, 0.48), (0.12, 0.12), (0.12, 0.12), sides=8)
+    H.frustum("hull", "rust", (-0.42, 0.98, 0.36), (0.42, 0.98, 0.36), (0.16, 0.16), (0.16, 0.16), sides=10)     # tambor do guincho
+    H.frustum("hull", "chain", (-0.36, 0.98, 0.36), (0.36, 0.98, 0.36), (0.18, 0.18), (0.18, 0.18), sides=10)
+    for s in (-1, 1):                                                                                        # presas no para-choque
+        H.frustum("hull", "tusk", (s * 0.4, 0.62, 1.2), (s * 0.5, 0.92, 1.62), (0.12, 0.12), (0.03, 0.03), sides=5)
+    H.box("hull", "iron", (0, 0.6, 1.24), (1.0, 0.16, 0.12))                                                 # para-choque
+
+
+def frame():
+    """Cavalete em A dos dois lados, eixo no alto, trava acolchoada à frente do eixo."""
+    px, py, pz = PIVOT
+    for s in (-1, 1):
+        for z in (0.32, -0.5):
+            H.frustum("hull", "wood", (s * 0.42, 0.6, z), (s * 0.4, py, pz), (0.08, 0.08), (0.07, 0.07), sides=4)
+        H.frustum("hull", "wood_dk", (s * 0.42, 1.0, 0.16), (s * 0.42, 1.0, -0.34), (0.06, 0.06), (0.06, 0.06), sides=4)   # travessa
+    H.frustum("hull", "iron", (-0.5, py, pz), (0.5, py, pz), (0.09, 0.09), (0.09, 0.09), sides=8)            # eixo
+    H.frustum("hull", "wood_dk", (-0.46, py + 0.22, pz + 0.24), (0.46, py + 0.22, pz + 0.24), (0.08, 0.08), (0.08, 0.08), sides=6)   # trava
+    H.frustum("hull", "hide", (-0.18, py + 0.22, pz + 0.18), (0.18, py + 0.22, pz + 0.18), (0.1, 0.1), (0.1, 0.1), sides=6)       # almofada
 
 
 def arm():
-    H.frustum("head", "rust", (0, PIVOT[1] - 0.14, PIVOT[2]), (0, PIVOT[1] + 0.16, PIVOT[2]), (0.22, 0.24), (0.14, 0.16), sides=6)   # cubo do eixo
-    H.chain("head", "brown", ARM, ARM_R, sides=6)
-    x, y, z = CUP
-    H.frustum("head", "iron", (x, y - 0.3, z), (x, y + 0.02, z), (0.2, 0.2), (0.46, 0.46), sides=8)            # cesto 1,3x
-    H.frustum("head", "rust", (x, y - 0.08, z), (x, y + 0.06, z), (0.48, 0.48), (0.47, 0.47), sides=8)       # cinta
-    H.frustum("head", "orange", (x, y + 0.04, z), (x, y + 0.12, z), (0.4, 0.4), (0.42, 0.42), sides=8)       # brasa
-    for dx, dz, h in ((0, 0, 0.46), (-0.22, 0.07, 0.32), (0.22, -0.07, 0.32)):      # línguas de chama
-        H.frustum("head", "orange", (x + dx, y + 0.1, z + dz), (x + dx * 1.3, y + 0.1 + h, z + dz), (0.24, 0.24), (0.04, 0.04), sides=6)
-    H.frustum("head", "yellow", (x, y + 0.12, z), (x, y + 0.38, z), (0.2, 0.2), (0.04, 0.04), sides=6)
+    """Braço de arremesso no osso próprio arm: do eixo, deitado para trás até o cesto de ferro com a pedra em chamas; um coto
+    à frente do eixo leva a corrente do guincho."""
+    px, py, pz = PIVOT
+    cx, cy, cz = CUP
+    H.frustum("arm", "rust", (-0.2, py, pz), (0.2, py, pz), (0.16, 0.16), (0.16, 0.16), sides=8)            # cubo
+    H.frustum("arm", "wood", (0, py + 0.08, pz + 0.3), (cx, cy + 0.1, cz + 0.15), (0.1, 0.12), (0.08, 0.1), sides=6)
+    for t in (0.35, 0.7):                                                                                    # cintas de ferro
+        p = (0, py + (cy - py) * t, pz + (cz - pz) * t)
+        H.frustum("arm", "iron", (0, p[1] + 0.06, p[2] + 0.04), (0, p[1] - 0.04, p[2] - 0.06), (0.13, 0.14), (0.13, 0.14), sides=6)
+    H.frustum("arm", "chain", (0, py + 0.08, pz + 0.3), (0, 1.0, 0.36), (0.035, 0.035), (0.035, 0.035), sides=4)   # corrente
+    H.frustum("arm", "iron", (cx, cy - 0.16, cz), (cx, cy + 0.1, cz), (0.18, 0.18), (0.38, 0.38), sides=10)       # cesto
+    H.frustum("arm", "rust", (cx, cy + 0.06, cz), (cx, cy + 0.14, cz), (0.4, 0.4), (0.39, 0.39), sides=10)       # borda
+    H.frustum("arm", "stone", (cx, cy + 0.06, cz), (cx, cy + 0.44, cz), (0.3, 0.3), (0.16, 0.16), sides=7)       # pedra
+    H.frustum("arm", "orange", (cx, cy + 0.3, cz), (cx, cy + 0.7, cz), (0.24, 0.24), (0.04, 0.04), sides=6)       # chama
+    for dx, dz, h in ((-0.18, 0.08, 0.36), (0.16, -0.1, 0.3)):
+        H.frustum("arm", "orange", (cx + dx, cy + 0.26, cz + dz), (cx + dx * 1.3, cy + 0.26 + h, cz + dz), (0.13, 0.13), (0.03, 0.03), sides=5)
+    H.frustum("arm", "yellow", (cx, cy + 0.34, cz), (cx, cy + 0.6, cz), (0.13, 0.13), (0.03, 0.03), sides=5)
 
 
 def make():
-    body()
+    chassis()
+    engine()
+    frame()
     arm()
     for bl, br, z in AXLES:
         wheel(bl, 1, z)
@@ -72,11 +119,12 @@ def make():
 
 
 def joints():
-    out = {"head": (PIVOT, (PIVOT[0], PIVOT[1], PIVOT[2] + 0.5))}
+    out = {"hull": ((0, 0.55, -1.0), (0, 0.6, 1.0))}
     for bl, br, z in AXLES:
         out[bl] = ((WX0, R, z), (WX1, R, z))
         out[br] = ((-WX0, R, z), (-WX1, R, z))
     return out
 
 
-H.build("o001", "vehicle", PALETTE, make, joints())
+ARM = [("arm", "hull", PIVOT, (PIVOT[0], PIVOT[1], PIVOT[2] + 0.5))]        # o braço de arremesso (rig_motions "lob")
+H.build("o001", "vehicle", PALETTE, make, joints(), extras=ARM)

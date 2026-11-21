@@ -3,8 +3,8 @@
     blender -b --factory-startup -P tools/blender/units/h034.py -- <out.glb>
 
 Papel brute (idle_brute / walk_brute): golem de arenito ocre, tronco em cunha largo no alto, pernas curtas, punhos
-pendendo à frente dos joelhos; laje clara deitada sobre os dois ombros e as costas como um tampo (retângulo em planta) com um
-cristal laranja no meio. Par: h03N (tora nas costas e crista ao longo do corpo).
+pendendo à frente dos joelhos; crista de lascas de arenito sobre os ombros e as costas com três cristais laranja (era
+uma laje clara com um cristal no meio, que lia ovo frito). Par: h03N (tora nas costas e crista ao longo do corpo).
 """
 import pathlib
 import sys
@@ -22,7 +22,6 @@ WAIST, NECK = 1.2, 2.0
 # pose do papel: cotovelo à frente, pulso e punho à frente dos joelhos (o clipe inclina o tronco 16 graus)
 SHOULDER, ELBOW, WRIST, FIST = (0.84, 1.98, 0.0), (1.0, 1.46, 0.3), (0.96, 0.98, 0.78), (0.96, 0.64, 1.0)
 ZC = -0.08      # o tronco é jogado para trás: a cabeça sai à frente do peito
-SLAB_Y = 2.36
 
 
 def mirror(p, s):
@@ -40,14 +39,21 @@ def head():
     H.box("head", "slit", (0, 2.06, 0.78), (0.28, 0.1, 0.06))                                      # queixo
 
 
-def slab():
-    """Laje clara deitada sobre os ombros e as costas como um tampo (retângulo em planta, mais larga que os ombros);
-    a cabeça sai à frente dela; cristal laranja no meio, visto de cima."""
-    z = ZC - 0.42       # mais para trás e mais rasa: a cabeça inteira fica à frente dela
-    # mais estreita que os ombros (eles descem para fora dela), lados em bisel e tombada para trás
-    H.frustum("spine", "slab_dk", (0, SLAB_Y - 0.2, z + 0.06), (0, SLAB_Y - 0.04, z), (0.78, 0.32), (0.98, 0.42), sides=8)
-    H.frustum("spine", "slab", (0, SLAB_Y - 0.04, z), (0, SLAB_Y + 0.12, z - 0.08), (0.98, 0.42), (0.72, 0.32), sides=8)
-    H.frustum("spine", "gem", (0, SLAB_Y + 0.1, z - 0.08), (0, SLAB_Y + 0.28, z - 0.1), (0.26, 0.26), (0.1, 0.1), sides=6)
+# playtest alpha-19: a laje creme com o cristal no meio lia "ovo frito" de cima. No lugar, uma crista de lascas de
+# arenito em pé sobre os ombros e as costas, com três cristais laranja brotando entre elas, inclinados para trás
+# (x, base y, z, topo (dx, y, dz), meia largura, meia espessura, tom)
+CREST = ((-0.62, 2.12, -0.42, (-0.12, 2.5, -0.1), 0.2, 0.12, "sand_dk"), (-0.32, 2.2, -0.46, (-0.04, 2.72, -0.16), 0.22, 0.13, "sand_lt"),
+         (0.0, 2.24, -0.5, (0.0, 2.8, -0.2), 0.24, 0.14, "sand"), (0.32, 2.2, -0.46, (0.04, 2.7, -0.16), 0.22, 0.13, "sand_lt"),
+         (0.62, 2.12, -0.42, (0.12, 2.48, -0.1), 0.2, 0.12, "sand_dk"))
+SHARDS = ((-0.46, 2.22, -0.56, (-0.2, 2.98, -0.5)), (0.16, 2.3, -0.62, (0.06, 3.08, -0.56)), (0.5, 2.2, -0.52, (0.22, 2.9, -0.44)))
+
+
+def crest():
+    """Lascas de pedra em pé (cunhas de 5 lados que afinam até uma ponta quebrada) e cristais laranja entre elas."""
+    for x, y, z, (dx, top, dz), w, d, tone in CREST:
+        H.frustum("spine", tone, (x, y, z + ZC), (x + dx, top, z + ZC + dz), (w, d), (w * 0.3, d * 0.4), sides=5)
+    for x, y, z, (dx, top, dz) in SHARDS:
+        H.frustum("spine", "gem", (x, y, z + ZC), (x + dx, top, z + ZC + dz), (0.15, 0.12), (0.02, 0.02), sides=5)
 
 
 def torso():
@@ -88,7 +94,7 @@ def legs():
 def make():
     head()
     torso()
-    slab()
+    crest()
     legs()
     for s, side in ((1, "L"), (-1, "R")):
         arm(s, side)

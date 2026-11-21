@@ -12,7 +12,7 @@ import hand_unit as H  # noqa: E402
 PALETTE = {     # laranja-castanho (lê na partida), bico amarelo vivo, esfera ouro-claro; carvão-marrom no lugar do preto
     "brown": 0xC06A2A, "dark": 0x7A4220, "mid": 0x9E5526, "cream": 0xEFE6CC, "purple": 0x6E3C96, "beak": 0xFFAA0A,
     "horn": 0x7B5A44, "claw": 0x3E302C, "collar": 0x5A3320, "foot": 0x7A5A44, "eye": 0xF5F0E0,
-    "orb": 0xF6E6B4, "orb_lt": 0xFFF8DC,
+    "orb": 0xF6E6B4, "orb_lt": 0xFFF8DC, "cream_sh": 0xC9BEA2,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.85, 0.5, 0.14, 0.28
@@ -61,9 +61,24 @@ def make_torso():
     H.frustum("spine", "mid", (0, 1.0, 0), (0, 1.5, 0), (0.3, 0.38), (0.46, 0.46), sides=8)
     H.frustum("spine", "mid", (0, 1.5, 0), (0, 2.0, 0), (0.46, 0.46), (0.56, 0.48), sides=8)
     H.frustum("spine", "dark", (0, 1.6, -0.18), (0, 2.05, -0.12), (0.5, 0.4), (0.56, 0.4), sides=8)       # costas / ombros
-    H.frustum("spine", "cream", (0, 1.1, 0.3), (0, 1.5, 0.36), (0.2, 0.15), (0.34, 0.15), sides=6)         # peito branco
-    H.frustum("spine", "cream", (0, 1.5, 0.36), (0, 1.95, 0.36), (0.34, 0.15), (0.4, 0.14), sides=6)
+    H.frustum("spine", "cream_sh", (0, 1.1, 0.28), (0, 1.5, 0.33), (0.18, 0.14), (0.3, 0.14), sides=6)       # fundo do peito, sombreado
+    H.frustum("spine", "cream_sh", (0, 1.5, 0.33), (0, 1.95, 0.33), (0.3, 0.14), (0.36, 0.13), sides=6)
+    chest_feathers()
     H.chain("pelvis", "purple", [(0, 1.0, -0.2), (0, 0.75, -0.42), (0, 0.4, -0.65)], [(0.1, 0.08), (0.16, 0.08), (0.02, 0.02)], sides=6)
+
+
+# penas brancas do peito em fileiras escalonadas (playtest alpha-19: o peito era uma placa só): (topo y, ponta y, xs)
+FEATHER_ROWS = ((1.97, 1.66, (-0.27, -0.09, 0.09, 0.27)), (1.76, 1.44, (-0.2, 0.0, 0.2)),
+                (1.55, 1.24, (-0.2, -0.07, 0.07, 0.2)), (1.34, 1.06, (-0.1, 0.1)))
+
+
+def chest_feathers():
+    """Cada pena é uma cunha creme apontando para baixo, deitada no peito e com a ponta um pouco solta; a fileira de
+    baixo cobre a raiz da de cima."""
+    for row, (top, tip, xs) in enumerate(FEATHER_ROWS):
+        z = 0.5 + 0.01 * row
+        for x in xs:
+            H.frustum("spine", "cream", (x, top, z), (x * 0.92, tip, z + 0.05), (0.11, 0.045), (0.025, 0.02), sides=4)
 
 
 def make_arms():

@@ -25,7 +25,7 @@ SH_X, SH_Y, EL_Y = 0.5, 2.2, 1.72
 ELBOW_L, HAND = (0.66, 1.68, 0.0), (0.68, 1.78, 0.42)
 AIM = Vector((0, 0.83, -0.56))
 SKIRT_MID = 1.15
-HALO_Y, HALO_Z, HALO_R, HALO_TUBE = 3.0, -0.1, 0.33, 0.165
+HALO_Y, HALO_Z, HALO_R, HALO_TUBE = 3.0, -0.1, 0.34, 0.07      # playtest alpha-19: aro fino (tubo de 0,14 m; era 0,33; 0,1 falhava no zoom de partida)
 
 
 def hem(p):
@@ -40,9 +40,9 @@ def head():
     H.frustum("head", "skin", (0, 2.24, 0.01), (0, 2.58, 0.02), (0.14, 0.16), (0.155, 0.17), sides=6)
     H.frustum("head", "hair", (0, 2.5, 0.0), (0, 2.7, 0.0), (0.16, 0.18), (0.13, 0.15), sides=6)
     H.frustum("head", "hair", (0, 2.3, -0.1), (0, 2.58, -0.1), (0.14, 0.09), (0.16, 0.1), sides=6)
-    # halo: aro dourado vivo deitado acima da cabeça, tubo de 0,3 m
-    ring = [(HALO_R * math.sin(i * math.pi / 5), HALO_Y, HALO_Z + HALO_R * math.cos(i * math.pi / 5)) for i in range(11)]
-    H.chain("head", "halo", ring, [(HALO_TUBE, HALO_TUBE)] * 11, sides=8)       # 0,305 m entre faces
+    # halo: aro dourado vivo e fino deitado acima da cabeça (o brilho vem do render)
+    ring = [(HALO_R * math.sin(i * math.pi / 8), HALO_Y, HALO_Z + HALO_R * math.cos(i * math.pi / 8)) for i in range(17)]
+    H.chain("head", "halo", ring, [(HALO_TUBE, HALO_TUBE)] * 17, sides=6)
 
 
 def torso():

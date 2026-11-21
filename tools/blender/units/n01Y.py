@@ -24,7 +24,7 @@ SHOULDER, WRIST, TIP = (0.22, 1.2, 0.2), (0.76, 1.4, 0.12), (1.4, 1.27, -0.08)  
 
 
 # Montaria na escala da prancha (x S); piloto ~36 % da altura (x R) sentado no dorso, fuzil exagerado.
-S, R = 1.5, 0.9
+S, R = 1.5, 1.17      # playtest alpha-19: piloto 1,3x maior (era 0,9: "humanoide muito pequeno")
 MOUNT = {"k": S, "piv": (0.0, 0.0, 0.0), "org": (0.0, 0.0, 0.0)}
 RIDER = {"k": R, "piv": (0.0, 1.3, 0.1), "org": (0.0, 1.3 * S, 0.1 * S + 0.05)}
 XF = dict(MOUNT)
@@ -184,4 +184,4 @@ def joints():
 
 
 # o fuzil engrossou e a medida passou a tomar a coronha: a boca do cano é quem aponta (à frente, nivelado); o escudo fica como medido
-H.build("n01Y", "bird_rider", PALETTE, make, joints(), hand="L;R:0,1.6,0.07")
+H.build("n01Y", "bird_rider", PALETTE, make, joints(), hand="L;R:0,2.08,0.09")
