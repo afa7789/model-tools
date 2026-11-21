@@ -9,9 +9,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "tan": 0xBE9F6C, "tan_dk": 0x9C7E4E, "olive": 0x7C7C4E, "red": 0xA94430, "gold": 0xC9A23E, "blue": 0x61748C,
-    "coat": 0x5C2434, "cream": 0xE5D6A8, "skin": 0xE2A0A0, "beard": 0x6B4A2E, "cyan": 0x30D0F0, "gun": 0x4A5568,
-    "gun_lt": 0x7B8794, "black": 0x201E1C,
+    "tan": 0xCFB27E, "tan_dk": 0x9C7E4E, "keel": 0x70553A, "olive": 0x7C7C4E, "red": 0x8A3226, "gold": 0xC9A23E, "blue": 0x61748C,
+    "coat": 0x5C2434, "cream": 0xE5D6A8, "skin": 0xE2A0A0, "beard": 0x6B4A2E, "cyan": 0x30D0F0, "gun": 0x3C434E,
+    "gun_lt": 0x687480, "disc": 0xECE4C8,
 }
 
 YC = 1.92            # eixo da fuselagem
@@ -19,6 +19,7 @@ YC = 1.92            # eixo da fuselagem
 SPINE = ((1.48, 0.30), (1.2, 0.42), (0.7, 0.53), (0.1, 0.57), (-0.6, 0.43), (-1.1, 0.25), (-1.5, 0.09))
 WING_X, WING_Y = 1.5, 1.93
 HUB_Z = 0.25
+PROP_R = 0.48
 
 
 def ring(bone, tone, z0, z1, r0, r1, y=YC, x=0.0, sides=8):
@@ -29,6 +30,8 @@ def fuselage():
     for i, ((z0, r0), (z1, r1)) in enumerate(zip(SPINE, SPINE[1:])):
         y0, y1 = YC + max(0.0, -z0 - 0.6) * 0.1, YC + max(0.0, -z1 - 0.6) * 0.1
         H.frustum("hull", "blue" if i == 0 else "tan", (0, y0, z0), (0, y1, z1), (r0, r0 * 0.95), (r1, r1 * 0.95), 8)
+    H.frustum("hull", "keel", (0, YC - 0.3, 1.05), (0, YC - 0.34, 0.1), (0.36, 0.26), (0.5, 0.36), 8)             # barriga escura
+    H.frustum("hull", "keel", (0, YC - 0.34, 0.1), (0, YC - 0.16, -0.95), (0.5, 0.36), (0.26, 0.2), 8)
     ring("hull", "tan_dk", 0.2, 0.24, 0.5, 0.5, y=YC + 0.02)          # costura sob a cabine
     ring("hull", "gold", 1.08, 1.14, 0.425, 0.425)                    # aro do nariz
     H.frustum("hull", "tan_dk", (0, 2.3, 0.25), (0, 2.52, 0.25), (0.5, 0.62), (0.58, 0.68), 8)   # borda da cabine
@@ -39,11 +42,10 @@ def wing(s):
     root, tip = 0.35 * s, WING_X * s
     H.frustum("hull", "olive", (root, 1.92, 0.3), (tip, 1.96, 0.34), (0.4, 0.1), (0.24, 0.05), 4)
     H.frustum("hull", "gold", (tip, 1.96, 0.35), ((WING_X + 0.28) * s, 1.97, 0.35), (0.04, 0.04), (0.01, 0.01), 6)
-    hub = (WING_X * s, 1.96, HUB_Z)                                    # hélice da ponta: cubo + duas pás deitadas
-    H.frustum("hull", "gold", (hub[0], hub[1], HUB_Z - 0.1), (hub[0], hub[1], HUB_Z + 0.16), (0.2, 0.2), (0.15, 0.15), 8)
-    H.frustum("hull", "black", (hub[0], hub[1], HUB_Z + 0.16), (hub[0], hub[1], HUB_Z + 0.2), (0.07, 0.07), (0.07, 0.07), 6)
-    for z0, z1 in ((HUB_Z, HUB_Z + 0.75), (HUB_Z, HUB_Z - 0.75)):
-        H.frustum("hull", "gold", (hub[0], hub[1], z0), (hub[0], hub[1], z1), (0.07, 0.025), (0.05, 0.02), 4)
+    hx = (WING_X - 0.2) * s                                            # hélice da ponta: disco claro cheio, deitado
+    H.frustum("hull", "gold", (hx, 1.98, HUB_Z), (hx, 2.14, HUB_Z), (0.2, 0.2), (0.14, 0.14), 8)
+    H.frustum("hull", "disc", (hx, 2.14, HUB_Z), (hx, 2.19, HUB_Z), (PROP_R, PROP_R), (PROP_R, PROP_R), 10)
+    H.frustum("hull", "gold", (hx, 2.19, HUB_Z), (hx, 2.27, HUB_Z), (0.13, 0.13), (0.06, 0.06), 6)
 
 
 def floats(s):
@@ -78,10 +80,10 @@ def gun():
     for s in (-1, 1):
         H.frustum("gondola", "coat", (0.4 * s, 2.45, 0.68), (0.12 * s, 2.5, 0.96), (0.15, 0.13), (0.14, 0.12), 8)  # antebraço
         H.frustum("gondola", "skin", (0.12 * s, 2.5, 0.92), (0.1 * s, 2.5, 1.04), (0.13, 0.12), (0.12, 0.11), 6)   # punho
-    ring("gondola", "gun", 0.95, 1.2, 0.12, 0.13, y=2.52)               # corpo do revólver
-    ring("gondola", "gun_lt", 1.0, 1.14, 0.19, 0.19, y=2.5)             # tambor
-    ring("gondola", "gun", 1.2, 1.8, 0.1, 0.09, y=2.56, sides=6)    # cano
-    ring("gondola", "gun_lt", 1.76, 1.9, 0.13, 0.12, y=2.56, sides=6)    # boca
+    ring("gondola", "gun", 0.95, 1.2, 0.16, 0.17, y=2.52)               # corpo do revólver
+    ring("gondola", "gun_lt", 0.98, 1.2, 0.25, 0.25, y=2.5)             # tambor
+    ring("gondola", "gun", 1.2, 1.8, 0.15, 0.14, y=2.56, sides=6)    # cano
+    ring("gondola", "gun_lt", 1.74, 1.9, 0.19, 0.18, y=2.56, sides=6)    # boca
     H.frustum("gondola", "gun", (0, 2.46, 0.98), (0, 2.28, 0.9), (0.08, 0.1), (0.1, 0.12), 6)   # empunhadura
 
 

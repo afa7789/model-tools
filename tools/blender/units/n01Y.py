@@ -15,10 +15,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "yellow": 0xE2B23C, "yellow_dk": 0xB98B2C, "orange": 0xE0622A, "teal": 0x2E8C7C, "spot": 0x2A2622,
-    "helm": 0x586A7C, "steel": 0xA8B0B8, "steel_dk": 0x5A5F66, "olive": 0x5E5C36, "olive_dk": 0x464428,
-    "wood": 0x5A3626, "strap": 0x3A2418, "lens": 0x9ED8E0, "mask": 0x34342F, "hair": 0xD8B860,
-    "skin": 0x9AA7A0, "boot": 0x2A2218, "shield": 0x62748A, "cross": 0x39475A,
+    "yellow": 0xE2B23C, "yellow_dk": 0xB98B2C, "orange": 0xE0622A, "teal": 0x2E8C7C, "spot": 0x4A3A30,
+    "helm": 0x586A7C, "helm_lt": 0xC2CCD4, "steel": 0xDCE4E6, "steel_dk": 0x5A5F66, "olive": 0x5E5C36, "olive_dk": 0x464428,
+    "wood": 0x5A3626, "strap": 0x3A2418, "lens": 0x9ED8E0, "mask": 0x3E403A, "hair": 0xD8B860,
+    "skin": 0x9AA7A0, "boot": 0x40342A, "shield": 0x62748A, "cross": 0x39475A,
 }
 SHOULDER, WRIST, TIP = (0.22, 1.2, 0.2), (0.76, 1.4, 0.12), (1.4, 1.27, -0.08)      # wing1; wing2 mirrors x
 
@@ -110,7 +110,7 @@ def wing(s, n):
         mid = lerp(b0, b1, 0.5)
         apex = (mid[0] + s * 0.1, mid[1] - 0.04, mid[2] - 0.8 + i * 0.03)
         panel(low, "yellow", [b0, b1, apex], 0.03)
-        panel(low, "orange", [apex, lerp(apex, b0, 0.5), lerp(apex, b1, 0.5)], 0.045)
+        panel(low, "orange", [apex, lerp(apex, b0, 0.68), lerp(apex, b1, 0.68)], 0.045)
 
 
 def rider_torso():
@@ -127,7 +127,7 @@ def rider_torso():
 
 def rider_head():
     fr("rider.head", "skin", (0, 1.96, 0.14), (0, 2.2, 0.15), (0.17, 0.16), (0.2, 0.18), sides=8)
-    fr("rider.head", "helm", (0, 2.18, 0.15), (0, 2.42, 0.15), (0.25, 0.23), (0.14, 0.13), sides=8)
+    fr("rider.head", "helm_lt", (0, 2.18, 0.15), (0, 2.42, 0.15), (0.27, 0.25), (0.15, 0.14), sides=8)     # copa clara: o topo da unidade
     fr("rider.head", "helm", (0, 2.2, 0.15), (0, 2.25, 0.15), (0.27, 0.25), (0.25, 0.23), sides=8)
     fr("rider.head", "mask", (0, 2.08, 0.28), (0, 2.04, 0.44), (0.1, 0.1), (0.07, 0.07), sides=6)
     fr("rider.head", "hair", (0, 2.1, 0.0), (0, 1.9, -0.08), (0.12, 0.08), (0.09, 0.05), sides=6)
@@ -142,9 +142,9 @@ def rifle_arm():
     fr("rider.arm.R", "olive", (-0.54, 1.78, 0.15), (-0.62, 1.82, 0.2), (0.2, 0.2), (0.17, 0.17), sides=6)
     fr("rider.forearm.R", "olive", (-0.62, 1.82, 0.2), (-0.5, 1.99, 0.4), (0.17, 0.17), (0.15, 0.15), sides=6)
     fr("rider.forearm.R", "strap", (-0.5, 1.98, 0.38), (-0.44, 2.05, 0.52), (0.13, 0.14), (0.16, 0.16), sides=6)    # glove
-    fr("rider.forearm.R", "wood", (-0.42, 1.97, -0.2), (-0.42, 2.05, 0.5), (0.11, 0.15), (0.08, 0.08), sides=6)     # stock
-    chain("rider.forearm.R", "steel_dk", [(-0.42, 2.05, 0.45), (-0.42, 2.07, 1.0), (-0.42, 2.09, 1.5)], [(0.08, 0.08), (0.07, 0.07), (0.08, 0.08)], sides=6)
-    fr("rider.forearm.R", "steel", (-0.42, 2.10, 1.5), (-0.42, 2.13, 2.3), (0.025, 0.07), (0.006, 0.006), sides=4)  # bayonet
+    fr("rider.forearm.R", "wood", (-0.42, 1.97, -0.2), (-0.42, 2.05, 0.5), (0.12, 0.16), (0.1, 0.1), sides=6)     # stock
+    chain("rider.forearm.R", "steel_dk", [(-0.42, 2.05, 0.45), (-0.42, 2.07, 1.0), (-0.42, 2.09, 1.5)], [(0.15, 0.15), (0.14, 0.14), (0.15, 0.15)], sides=6)   # cano 1,4x: o fino lia 1-2 px
+    fr("rider.forearm.R", "steel", (-0.42, 2.10, 1.5), (-0.42, 2.13, 2.3), (0.11, 0.15), (0.03, 0.03), sides=4)  # bayonet larga e clara
 
 
 def shield_arm():
@@ -183,4 +183,5 @@ def joints():
     return out
 
 
-H.build("n01Y", "bird_rider", PALETTE, make, joints())
+# o fuzil engrossou e a medida passou a tomar a coronha: a boca do cano é quem aponta (à frente, nivelado); o escudo fica como medido
+H.build("n01Y", "bird_rider", PALETTE, make, joints(), hand="L;R:0,1.6,0.07")

@@ -13,7 +13,8 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {"black": 0x2A2A2D, "black_lt": 0x38383C, "band": 0x5F6E50, "teal": 0x4B8F86, "cyan": 0x34EAD2, "grey": 0x4A4A4E}
+# match camera: slate-charcoal body (not the Hydra's teal), one wide brass valve collar joining both necks, big cyan mouths
+PALETTE = {"black": 0x3A3E49, "black_lt": 0x4C515D, "band": 0xCFA03A, "band_dk": 0x8F6A22, "cyan": 0x34EAD2, "grey": 0x55596A}
 
 # (x of the neck, four points: base, bend, bend, head base)
 NECKS = (
@@ -58,8 +59,8 @@ def column():
 
 
 def band():
-    H.frustum("spine.4", "band", (0, 0.92, -0.05), (0, 1.22, -0.05), (0.44, 0.36), (0.44, 0.36))
-    H.frustum("spine.4", "band", (0, 1.07, 0.28), (0, 1.07, 0.37), (0.17, 0.17), (0.17, 0.17), sides=8)
+    H.frustum("spine.4", "band", (0, 0.94, -0.05), (0, 1.34, -0.05), (0.52, 0.42), (0.48, 0.38))
+    H.frustum("spine.4", "band_dk", (0, 1.14, 0.3), (0, 1.14, 0.5), (0.2, 0.2), (0.16, 0.16), sides=8)      # valve wheel
     H.frustum("spine.4", "black", (0, 1.15, -0.1), (0, 1.4, -0.08), (0.28, 0.24), (0.22, 0.2))
 
 
@@ -70,13 +71,13 @@ def head(bone, p):
         return (p[0] + w, p[1] + f[1] * t + h, p[2] + f[2] * t)
     H.frustum(bone, "black_lt", at(-0.05), at(0.3), (0.21, 0.18), (0.16, 0.13), sides=6)
     H.frustum(bone, "black_lt", at(0.25, 0.0), at(0.6, -0.03), (0.17, 0.12), (0.09, 0.07), sides=6)
-    H.frustum(bone, "cyan", at(0.15, -0.1), at(0.55, -0.12), (0.12, 0.05), (0.07, 0.04), sides=4)
+    H.frustum(bone, "cyan", at(0.1, -0.09), at(0.68, -0.11), (0.22, 0.07), (0.13, 0.06), sides=4)       # 1.3x, wider than the snout
     H.frustum(bone, "grey", at(0.05, -0.15), at(0.52, -0.25), (0.15, 0.07), (0.08, 0.05), sides=4)
     for k in (-1, 1):       # crest spikes flaring off the back of the skull
         H.frustum(bone, "black", at(0.0, 0.1, k * 0.12), at(-0.1, 0.28, k * 0.2), (0.05, 0.05), (0.01, 0.01), sides=4)
     H.frustum(bone, "black", at(0.0, 0.14), at(-0.12, 0.34), (0.05, 0.05), (0.01, 0.01), sides=4)
     for sx in (-1, 1):
-        H.frustum(bone, "cyan", at(0.12, 0.07, sx * 0.18), at(0.2, 0.07, sx * 0.18), (0.035, 0.035), (0.035, 0.035), sides=4)
+        H.frustum(bone, "cyan", at(0.12, 0.07, sx * 0.18), at(0.2, 0.07, sx * 0.18), (0.05, 0.05), (0.05, 0.05), sides=4)
 
 
 def curve(pts, i, t):

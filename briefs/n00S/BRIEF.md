@@ -1,0 +1,23 @@
+# BRIEF n00S: Naga Siren (Naga)
+
+## Na partida
+- Altura: 1.00 u = ~22 pixels de jogo (~30 px a 720p). `UNIT_HEIGHT=1` no hand_review.sh.
+- Peça com menos de 0.09 u some: no modelo isso é ~9% da altura dele (num bípede de 2,7 m: 0.24 m). Arma e peça de identidade: 3 pixels de jogo ou mais.
+- Vista na revisão: P (P = identificada na partida, G = não separa das irmãs, S = só sheet).
+- Disco de time azul ou vermelho, mais largo que a unidade, embaixo dela: pés e acentos baixos não existem.
+
+## Rig e papel
+- Família: `naga`; ataque `dual_stab`; nota: per table; staff orb; summon lobsters
+- Papel: nenhum (idle e walk atuais da família).
+
+## Mudanças pedidas (revisão final)
+- [S, impacto 2] Tronco de azul para o violeta da cauda (paleta: violeta, coral e creme); tirar o laranja das barbatanas  
+  Veredito: manter: coral lê; tronco violeta ok
+- [M, impacto 2] Cabelo de serpentes 1,3x abrindo para os lados (coroa de medusa em planta) e dois chifres curvos (ícone)  
+  Veredito: manter
+
+## A preencher pelo builder antes de modelar
+- Peça de identidade (uma, grande, no topo ou à frente): coroa de medusa: oito cobras coral grossas em estrela no alto da cabeça, com cabeças creme nas pontas (em planta, no eixo: vale dos dois lados), e dois chifres curvos creme.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): violeta (tronco, braços e cauda, a cauda mais escura) / coral (cabelo de cobras) / creme (ventre, garras, chifres, pontas das cobras); barbatanas lilás-claro; acento = coral da coroa, no topo.
+- Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): sem arma: os dois braços pendem abertos com garras creme longas (golpeia com as duas garras); tronco ereto em S (sem papel: idle e walk da família naga).
+- Locomoção visível (pernas, rodas, asas): corpo de serpente: coluna erguida sobre a cauda violeta enrolada em anel atrás do tronco, com barbatanas lilás em serrilha.

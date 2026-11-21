@@ -11,7 +11,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "gold": 0xE8B230, "gold_dk": 0xB98620, "brown": 0x6E4529, "brown_dk": 0x4E2F1A, "white": 0xD4E0E6,
-    "blue": 0x2A82D8, "black": 0x1E1C1C, "purple": 0x7B58A8,
+    "blue": 0x2A82D8, "black": 0x3B3A3D, "purple": 0x7B58A8,
 }
 
 # (osso esquerdo, osso direito, z, raio, x interno, x externo)

@@ -12,9 +12,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "tan": 0xC99A5B, "tan_dk": 0x9A6E3C, "cream": 0xF2E6D0, "lav": 0xA79BB5, "beak": 0xE0A920, "eye": 0xFFD020,
-    "red": 0x84321E, "dark": 0x2E2C38, "jacket": 0x30303C, "pants": 0x6A7690, "boot": 0x1E1B1E,
+    "tan": 0xC99A5B, "tan_dk": 0x9A6E3C, "cream": 0xF2E6D0, "ivory": 0xF4E7BE, "ivory_dk": 0xE3CB8C, "beak": 0xE0A920, "eye": 0xFFD020,
+    "red": 0x84321E, "dark": 0x2E2C38, "jacket": 0x30303C, "pants": 0x6A7690, "boot": 0x2A2526,
     "helmet": 0x6B4430, "gold": 0xD9A82E, "steel": 0x8795AD, "copper": 0xB8703F, "skin": 0xD9A890, "strap": 0x7A4B2D,
+    "cyan": 0x2FE3F2,        # pontas do garfo: o acento saturado no alto
 }
 
 
@@ -59,16 +60,16 @@ def torso():
 
 
 def neck_head():
-    fr("neck.1", "lav", (0, 1.05, 0.6), (0, 1.4, 0.85), (0.38, 0.36), (0.32, 0.32))
+    fr("neck.1", "ivory_dk", (0, 1.05, 0.6), (0, 1.4, 0.85), (0.38, 0.36), (0.32, 0.32))
     fr("neck.1", "cream", (0, 0.85, 0.82), (0, 1.4, 1.0), (0.3, 0.2), (0.22, 0.14))
-    fr("neck.2", "lav", (0, 1.35, 0.8), (0, 1.74, 0.98), (0.32, 0.32), (0.28, 0.28))
-    fr("head", "lav", (0, 1.72, 0.9), (0, 1.74, 1.3), (0.29, 0.29), (0.23, 0.25))
+    fr("neck.2", "ivory_dk", (0, 1.35, 0.8), (0, 1.74, 0.98), (0.32, 0.32), (0.28, 0.28))
+    fr("head", "ivory", (0, 1.72, 0.9), (0, 1.74, 1.3), (0.29, 0.29), (0.23, 0.25))
     fr("head", "tan_dk", (0, 1.88, 0.95), (0, 1.9, 1.35), (0.2, 0.06), (0.16, 0.06), sides=4)
     chain("head", "beak", [(0, 1.74, 1.22), (0, 1.7, 1.5), (0, 1.54, 1.68), (0, 1.38, 1.65)],
             [(0.15, 0.16), (0.12, 0.14), (0.07, 0.08), (0.02, 0.02)])
     for s in (-1, 1):
         fr("head", "eye", (s * 0.2, 1.8, 1.2), (s * 0.27, 1.8, 1.3), (0.06, 0.05), (0.04, 0.04), sides=6)
-        fr("head", "lav", (s * 0.16, 1.95, 0.95), (s * 0.24, 2.18, 0.85), (0.06, 0.05), (0.01, 0.01), sides=4)
+        fr("head", "ivory", (s * 0.16, 1.95, 0.95), (s * 0.24, 2.18, 0.85), (0.06, 0.05), (0.01, 0.01), sides=4)
 
 
 def legs():
@@ -161,9 +162,11 @@ def fork():
     fr("rider.forearm.R", "steel", (x, 2.95, z), (x, 3.95, z), (0.1, 0.1), (0.11, 0.11), sides=6)
     fr("rider.forearm.R", "gold", (x, 3.5, z), (x, 3.74, z), (0.2, 0.2), (0.2, 0.2), sides=6)
     fr("rider.forearm.R", "gold", (x, 3.9, z), (x, 4.02, z), (0.4, 0.14), (0.4, 0.14), sides=4)
-    for s in (-1, 1):
-        fr("rider.forearm.R", "steel", (x + s * 0.14, 4.0, z), (x + s * 0.3, 4.4, z), (0.11, 0.11), (0.08, 0.08), sides=6)
-        fr("rider.forearm.R", "copper", (x + s * 0.3, 4.36, z), (x + s * 0.32, 4.7, z), (0.09, 0.09), (0.02, 0.02), sides=6)
+    for s in (-1, 1):       # pontas 1,5x em ciano vivo, gordas (a 20 pixels de jogo uma ponta fina some); o topo do garfo não subiu
+        fr("rider.forearm.R", "steel", (x + s * 0.14, 4.0, z), (x + s * 0.3, 4.2, z), (0.11, 0.11), (0.1, 0.1), sides=6)
+        chain("rider.forearm.R", "cyan", [(x + s * 0.3, 4.16, z), (x + s * 0.34, 4.34, z), (x + s * 0.36, 4.7, z)],
+              [(0.1, 0.1), (0.18, 0.18), (0.03, 0.03)])
+    chain("rider.forearm.R", "cyan", [(x, 4.02, z), (x, 4.16, z), (x, 4.34, z)], [(0.06, 0.06), (0.13, 0.13), (0.02, 0.02)])   # centelha entre as pontas
 
 
 def make():

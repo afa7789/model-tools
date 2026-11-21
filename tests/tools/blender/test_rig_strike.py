@@ -170,6 +170,12 @@ class Silhouettes(unittest.TestCase):
         self.assertLess(blade("mounted", "chop", grip, fore="rider.forearm.R")[2], -0.3)
 
 
+def ring(start, turn, radius, frames=16, z=1.0):
+    """A point carried `turn` degrees round the vertical axis, level, from `start` (0 ahead: -y)."""
+    angles = [math.radians(start + turn * i / (frames - 1)) for i in range(frames)]
+    return [(radius * math.sin(a), -radius * math.cos(a), z) for a in angles]
+
+
 class Gate(unittest.TestCase):
     def grade(self, tips):
         still = [(0.0, 0.0, 0.0)] * len(tips)
@@ -188,9 +194,94 @@ class Gate(unittest.TestCase):
     def test_a_torn_mesh_fails_whatever_the_clip(self):
         fine = {"strike": 1.0, "line": 1.0, "arm": 1.0, "root": 0.0, "torso": 0.0, "move": 1.0}
         self.assertEqual(G.fails({**fine, "gap": 0.02, "ribbon": 3.0}), [])
-        for kind in ("melee", "ranged", "body"):
+        fine["sweep"] = 360.0
+        for kind in ("melee", "ranged", "body", "spin"):
+            self.assertEqual(G.fails({**fine, "gap": 0.02, "ribbon": 3.0}, kind), [], kind)
             self.assertTrue(G.fails({**fine, "gap": G.GAP + 0.01, "ribbon": 0.0}, kind), kind)
             self.assertTrue(G.fails({**fine, "gap": 0.0, "ribbon": G.RIBBON + 1}, kind), kind)
+
+    def ridden(self, name, lunge, kind="melee"):
+        """A held thrust of `name` while the root drives `lunge` body heights forward with it."""
+        frames = 12
+        root = [(0.0, -lunge * min(i, 6) / 6, 0.0) for i in range(frames)]
+        tips = [(0.0, r[1] - 0.1 * min(i, 6), 1.0) for i, r in enumerate(root)]
+        limb = [(0.0, -0.1 * min(i, 6), 1.0) for i in range(frames)]
+        return G.grade({name: tips}, {name: limb}, root, [(0.0, 0.0, 1.0)] * frames, 1.0, kind=kind)
+
+    def test_a_riders_strike_is_judged_on_a_mount_that_lunges(self):
+        rider, foot = self.ridden("rider.forearm.R:tip", 0.36), self.ridden("forearm.R:tip", 0.36)
+        self.assertEqual(rider["fails"], [])
+        self.assertAlmostEqual(rider["strike"], 0.6)        # measured from the mount, not from the ground
+        self.assertEqual(foot["fails"], [f"root 0.36 > {G.ROOT}"])
+        self.assertEqual((foot["strike"], foot["root"]), (rider["strike"], rider["root"]))
+        self.assertEqual(self.ridden("rider.forearm.R:tip", 0.7)["fails"], [f"root 0.70 > {G.LEAP}"])
+
+    def test_a_mount_does_not_excuse_a_spin(self):
+        m = {"strike": 1.0, "line": 1.0, "arm": 1.0, "root": 0.36, "torso": 0.0, "move": 1.0, "sweep": 360.0,
+             "mounted": True}
+        self.assertEqual(G.fails(m, "spin"), [f"root 0.36 > {G.ROOT}"])
+        self.assertEqual(G.fails(m), [])
+        self.assertEqual(G.fails({**m, "mounted": False}), [f"root 0.36 > {G.ROOT}"])
+
+    def test_a_body_without_a_striking_limb_strikes_with_its_foremost_point(self):
+        tail = (0.0, -0.2, 1.2)
+        self.assertEqual(G.foremost([(0.3, 0.1, 1.0), (0.0, -0.9, 1.1), (0.0, 0.4, 2.0)], tail), (0.0, -0.9, 1.1))
+        self.assertEqual(G.foremost([], tail), tail)
+        self.assertEqual(G.foremost([(0.0, 0.5, 1.0)], tail), tail)      # nothing ahead of the bone's own tail
+
+    def spin(self, tips, root=None):
+        frames = len(next(iter(tips.values())))
+        root = root or [(0.0, 0.0, 0.0)] * frames
+        return G.grade(tips, tips, root, [(0.0, 0.0, 1.0)] * frames, 1.0, kind="spin")
+
+    def test_only_a_spin_clip_is_judged_by_its_sweep(self):
+        self.assertEqual(G.kind_of("spin_2h"), "spin")
+        for clip, kind in (("chop_2h", "melee"), ("slice_2h", "melee"), ("spit", "ranged"), ("strike", "body"), ("", "melee")):
+            self.assertEqual(G.kind_of(clip), kind, clip)
+
+    def test_a_rider_spell_only_has_to_show(self):
+        self.assertEqual(G.kind_of("mount_cast"), "ranged")      # h016: the rider casts, nothing is struck
+        self.assertEqual(G.kind_of("mount_kick"), "body")
+
+    def test_a_level_turn_with_the_weapon_out_passes_wherever_it_ends(self):
+        for end in (360.0, 300.0, -360.0):                  # a blade that comes to rest behind the root still spun
+            got = self.spin({"tip": ring(-150.0, end, 0.5)})
+            self.assertEqual(got["fails"], [], end)
+            self.assertAlmostEqual(got["sweep"], abs(end), delta=1.0)
+            self.assertEqual(got["sweeper"], "tip")
+
+    def test_a_clip_that_does_not_turn_is_no_spin(self):
+        still = [(0.0, -0.5, 1.0)] * 20
+        half = ring(-90.0, 180.0, 0.5, 8)
+        self.assertTrue(self.spin({"tip": still})["fails"])                     # an idle
+        self.assertTrue(self.spin({"tip": half + half[::-1]})["fails"])         # half a turn there and back
+        self.assertTrue(self.spin({"tip": ring(0.0, 200.0, 0.5)})["fails"])     # a wide slice
+
+    def test_a_chop_from_the_shoulder_is_no_spin(self):
+        # over the top in one frame (behind and high -> ahead and low), a still hold, then the blade is
+        # carried round the side back up to the shoulder: 390 degrees one way seen from above, none of it level
+        chop = [(0.05, 0.45, 1.1)] * 3 + [(0.35, -0.42, 0.1)] * 5
+        back = [(p[0], p[1], 0.1 + 0.9 * i / 11) for i, p in enumerate(ring(40.0, -245.0, 0.5, 12))]
+        got = self.spin({"tip": chop + back})
+        self.assertTrue(got["fails"])
+        self.assertLess(got["sweep"], 200.0)
+
+    def test_a_body_that_turns_with_the_weapon_tucked_is_no_spin(self):
+        got = self.spin({"tip": ring(0.0, 360.0, 0.15), "head:tip": ring(0.0, 360.0, 0.35)})    # a plume is no blade
+        self.assertTrue(got["fails"])
+        self.assertEqual(self.spin({"tip": ring(0.0, 360.0, G.REACH + 0.02)})["fails"], [])
+
+    def test_a_spin_stays_on_the_spot(self):
+        tips = ring(0.0, 360.0, 0.5)
+        root = [(0.0, -0.02 * i, 0.0) for i in range(len(tips))]
+        carried = [(p[0], p[1] + r[1], p[2]) for p, r in zip(tips, root)]
+        self.assertEqual([f.split()[0] for f in self.spin({"tip": carried}, root)["fails"]], ["root"])
+
+    def test_the_other_kinds_ignore_the_sweep(self):
+        tips = {"tip": ring(0.0, 360.0, 0.5)}
+        self.assertNotIn("sweep", self.grade(tips["tip"]))
+        self.assertNotIn("sweep", G.line("attack", self.grade(tips["tip"])))
+        self.assertIn("sweep 360 deg (tip)", G.line("attack", self.spin(tips)))
 
     def test_a_softer_strike_travels_less(self):
         def far(soft):

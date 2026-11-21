@@ -13,7 +13,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "fur": 0xDDE0E6, "grey": 0x8A9098, "black": 0x1E1E22, "paw": 0xF4F4F6, "gold": 0xD9A030,
-    "eye": 0x30C8E8, "rope": 0xA89878, "teeth": 0xE8D8B0,
+    "eye": 0x30C8E8, "rope": 0xA89878, "teeth": 0xE8D8B0, "fur_dk": 0xC0C6D0,
 }
 
 # juntas (metros): (x, y, z) do ombro/quadril, cotovelo/joelho e pulso/tornozelo
@@ -50,7 +50,7 @@ def trunk():
     H.frustum("spine.2", "fur", (0, 0.76, 0.42), (0, 0.78, 0.0), (0.2, 0.22), (0.26, 0.25))      # peito
     H.frustum("spine.2", "fur", (0, 0.8, 0.2), (0, 0.98, 0.55), (0.24, 0.24), (0.17, 0.2))       # pescoco grosso
     H.frustum("spine.1", "fur", (0, 0.78, 0.0), (0, 0.8, -0.3), (0.26, 0.25), (0.2, 0.2))
-    H.frustum("spine.1", "fur", (0, 0.8, -0.25), (0, 0.8, -0.62), (0.2, 0.2), (0.15, 0.16))      # garupa
+    H.frustum("spine.1", "fur_dk", (0, 0.8, -0.25), (0, 0.8, -0.62), (0.2, 0.2), (0.15, 0.16))      # garupa um tom abaixo (p3b: mais um bloco de valor)
     H.frustum("spine.2", "grey", (0, 0.58, 0.35), (0, 0.55, 0.0), (0.15, 0.05), (0.2, 0.05), sides=6)    # barriga
     H.frustum("spine.1", "grey", (0, 0.55, 0.0), (0, 0.6, -0.45), (0.2, 0.05), (0.14, 0.05), sides=6)
     H.frustum("tail.1", "fur", (0, 0.88, -0.55), (0, 0.84, -0.85), (0.1, 0.14), (0.12, 0.19))
@@ -61,15 +61,16 @@ def trunk():
 
 def head():
     H.frustum("head", "fur", (0, 1.02, 0.46), (0, 1.0, 0.78), (0.2, 0.2), (0.14, 0.15))
-    H.frustum("head", "fur", (0, 0.98, 0.74), (0, 0.95, 1.0), (0.12, 0.11), (0.06, 0.06))
-    H.frustum("head", "black", (0, 0.955, 0.98), (0, 0.95, 1.02), (0.05, 0.045), (0.04, 0.035), sides=6)      # nariz
-    H.frustum("head", "grey", (0, 0.86, 0.5), (0, 0.88, 0.95), (0.1, 0.04), (0.05, 0.03), sides=6)       # mandibula
+    # p3b: focinho 6 cm mais longo: o nariz é o ponto mais à frente do lobo e chega primeiro na mordida
+    H.frustum("head", "fur", (0, 0.98, 0.74), (0, 0.95, 1.05), (0.12, 0.11), (0.06, 0.06))
+    H.frustum("head", "black", (0, 0.955, 1.03), (0, 0.95, 1.08), (0.05, 0.045), (0.04, 0.035), sides=6)      # nariz
+    H.frustum("head", "grey", (0, 0.86, 0.5), (0, 0.88, 1.0), (0.1, 0.04), (0.05, 0.03), sides=6)       # mandibula
     for s in (-1, 1):
         H.frustum("head", "fur", (s * 0.1, 0.98, 0.5), (s * 0.2, 0.92, 0.6), (0.1, 0.12), (0.05, 0.08))   # bochechas
         H.frustum("head", "eye", (s * 0.1, 1.08, 0.72), (s * 0.15, 1.08, 0.7), (0.025, 0.02), (0.03, 0.02), sides=6)
-        H.frustum("head", "fur", (s * 0.11, 1.12, 0.52), (s * 0.14, 1.36, 0.46), (0.08, 0.03), (0.012, 0.01), sides=4)   # orelha
-        H.frustum("head", "grey", (s * 0.11, 1.14, 0.55), (s * 0.13, 1.3, 0.5), (0.04, 0.012), (0.01, 0.008), sides=4)
-        for z in (0.82, 0.9):
+        H.frustum("head", "fur", (s * 0.11, 1.12, 0.52), (s * 0.15, 1.32, 0.41), (0.08, 0.03), (0.012, 0.01), sides=4)   # orelha
+        H.frustum("head", "grey", (s * 0.11, 1.14, 0.55), (s * 0.14, 1.27, 0.46), (0.04, 0.012), (0.01, 0.008), sides=4)
+        for z in (0.86, 0.95):
             H.frustum("head", "teeth", (s * 0.07, 0.9, z), (s * 0.07, 0.84, z + 0.01), (0.015, 0.015), (0.004, 0.004), sides=4)
 
 
@@ -91,7 +92,7 @@ def leg(s, geo, n, toe_z):
     up, lo = f"leg{n}.upper", f"leg{n}.lower"
     hind = geo is HIND
     radii = [(0.14, 0.2), (0.13, 0.17), (0.08, 0.09)] if hind else [(0.12, 0.15), (0.14, 0.15), (0.08, 0.08)]
-    H.chain(up, "fur", [(hip[0], hip[1] + 0.08, hip[2]), lerp(hip, knee, 0.45), knee], radii)
+    H.chain(up, "fur_dk" if hind else "fur", [(hip[0], hip[1] + 0.08, hip[2]), lerp(hip, knee, 0.45), knee], radii)
     mid = lerp(knee, ank, 0.45)
     foot = (ank[0], 0.12, ank[2])
     H.frustum(lo, "fur", knee, mid, (0.08, 0.08), (0.07, 0.075))
@@ -110,8 +111,9 @@ def make():
 
 def joints():
     out = {
-        "spine.1": ((0, 0.8, -0.55), (0, 0.8, 0.0)), "spine.2": ((0, 0.8, 0.0), (0, 0.85, 0.45)),
-        "head": ((0, 0.95, 0.45), (0, 1.0, 1.0)),
+        # p3b: tronco e cabeça na direção de descanso da família (os clipes giram a partir dela): o lobo empinava 10 graus a mais
+        "spine.1": ((0, 0.8, -0.55), (0, 0.9, 0.0)), "spine.2": ((0, 0.9, 0.0), (0, 0.9, 0.45)),
+        "head": ((0, 0.95, 0.45), (0, 1.1, 1.05)),
         "tail.1": ((0, 0.88, -0.55), (0, 0.84, -0.85)), "tail.2": ((0, 0.84, -0.85), (0, 0.91, -1.17)),
     }
     for s, geo, n, _ in LEGS:

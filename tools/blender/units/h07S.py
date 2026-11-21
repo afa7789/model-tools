@@ -9,9 +9,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "wood": 0x4F312C, "wood_lt": 0x6A453B, "copper": 0xC8693A, "copper_lt": 0xE0894F, "red": 0xB82A32,
-    "dark": 0x4A2A26, "teal": 0x1E6B78, "deck": 0xC8A868, "bamboo": 0xCFB46C, "steel": 0x8A8F94,
-    "smoke": 0x161412, "cargo": 0xB5502E, "black": 0x201E1C,
+    "wood": 0x4F312C, "wood_lt": 0x6A453B, "copper": 0xC8693A, "copper_lt": 0xE0894F, "sail": 0xE08A30,
+    "dark": 0x4A2A26, "batten": 0x4E2A22, "teal": 0x1E6B78, "deck": 0xC8A868, "bamboo": 0xCFB46C, "steel": 0x8A8F94,
+    "smoke": 0x4A4644, "cargo": 0xB5502E, "black": 0x3A3230,
 }
 
 YC = 1.1                      # eixo do barril
@@ -19,7 +19,7 @@ YC = 1.1                      # eixo do barril
 BARREL = ((1.3, 0.4), (1.0, 0.6), (0.4, 0.69), (-0.4, 0.69), (-1.0, 0.6), (-1.3, 0.42))
 SAIL_T = (-1.0, -1 / 3, 1 / 3, 1.0)
 SAIL_BILLOW = (0.0, 0.25, 0.25, 0.0)
-SAIL_SPAN = (1.25, 1.15)      # meia extensão em x e z da vela, deitada na diagonal
+SAIL_SPAN = (0.4, 1.45)       # meia extensão em x e z: vela quase na linha da quilha, para os dois times verem a face ocre
 
 
 def ring(bone, tone, z0, z1, r0, r1, y=YC, x=0.0, sides=8):
@@ -58,10 +58,10 @@ def sail():
     for i in range(3):
         quad = [at(SAIL_T[i], tops[i], SAIL_BILLOW[i]), at(SAIL_T[i + 1], tops[i + 1], SAIL_BILLOW[i + 1]),
                 at(SAIL_T[i + 1], bots[i + 1], SAIL_BILLOW[i + 1]), at(SAIL_T[i], bots[i], SAIL_BILLOW[i])]
-        H.panel("hull", "red", quad, 0.05)
-    for s in (0.0, 1 / 3, 2 / 3, 1.0):                                     # varas horizontais
-        pts = [at(t, b + (a - b) * s, o + 0.12) for t, a, b, o in zip(SAIL_T, tops, bots, SAIL_BILLOW)]
-        H.chain("hull", "dark", pts, [(0.045, 0.045)] * 4, 6)
+        H.panel("hull", "sail", quad, 0.05)
+    for s in (0.0, 1 / 3, 2 / 3, 1.0):                                     # quatro ripas escuras, grossas, atravessando a vela (leem dos dois lados)
+        pts = [at(t, b + (a - b) * s, o) for t, a, b, o in zip(SAIL_T, tops, bots, SAIL_BILLOW)]
+        H.chain("hull", "batten", pts, [(0.055, 0.055)] * 4, 4)
     H.frustum("hull", "dark", (0, 1.7, 0), (0, 4.15, 0), (0.07, 0.07), (0.05, 0.05), 6)               # mastro
     H.box("hull", "teal", (0, 1.82, 0.05), (0.58, 0.5, 0.52))                                         # casa da máquina
     ring("hull", "dark", 0.3, 0.72, 0.07, 0.07, y=1.9, sides=6)

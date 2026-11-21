@@ -13,14 +13,15 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "blue": 0x34449A, "blue_dk": 0x2A377E, "frill": 0xC8DC6E, "belly": 0xD9A52E, "tan": 0xE0BE7A,
-    "red": 0xA81C2A, "eye": 0xF4F030, "black": 0x1A1A1A,
-    "m1": 0xB8DC40, "m2": 0x9CCB3A, "m3": 0x5FA040, "m4": 0x2E7A44, "m5": 0x1E5E3A,
+    # corpo e asas em verde-esmeralda (longe do azul do disco e do oliva da grama), divisas lima no dorso
+    "blue": 0x1E9A62, "blue_dk": 0x157A52, "frill": 0xD8F548, "belly": 0xD9A52E, "tan": 0xE0BE7A,
+    "red": 0xA81C2A, "eye": 0xF4F030, "black": 0x2E3338,
+    "m1": 0xC8F040, "m2": 0x9CE050, "m3": 0x58CC68, "m4": 0x2EB070, "m5": 0x1E9A62,
 }
 
 # spine chain, one bone per segment: z of each joint and half (x, y) radii there
 ZS = (0.38, 0.0, -0.35, -0.7, -1.0, -1.25, -1.5)
-RS = ((0.17, 0.15), (0.23, 0.18), (0.11, 0.12), (0.075, 0.08), (0.055, 0.055), (0.04, 0.04), (0.02, 0.02))
+RS = ((0.2, 0.15), (0.28, 0.18), (0.15, 0.12), (0.075, 0.08), (0.055, 0.055), (0.04, 0.04), (0.02, 0.02))
 SPINE = ("spine.1", "spine.2", "spine.3", "spine.4", "spine.5", "spine.6")
 HEAD_A, HEAD_B = (0, 0.46, 0.38), (0, 0.56, 0.86)
 S, E = (0.2, 0.5, 0.4), (0.65, 0.66, 0.3)          # shoulder and elbow (left wing)
@@ -49,7 +50,11 @@ def body():
         a, b = ZS[i], ZS[i + 1]
         H.frustum(SPINE[i], "belly", (0, yc(a) - RS[i][1] * 0.8, a), (0, yc(b) - RS[i + 1][1] * 0.8, b),
                   (RS[i][0] * 0.62, 0.07), (RS[i + 1][0] * 0.62, 0.06), sides=4)
-    H.frustum("spine.1", "blue_dk", (0, yc(0.3) + 0.12, 0.3), (0, yc(-0.0) + 0.14, 0.0), (0.13, 0.05), (0.17, 0.05), sides=4)
+    H.frustum("spine.1", "blue_dk", (0, yc(0.3) + 0.12, 0.3), (0, yc(-0.0) + 0.14, 0.0), (0.16, 0.05), (0.24, 0.05), sides=4)
+    H.frustum("spine.2", "blue_dk", (0, yc(0.0) + 0.14, 0.0), (0, yc(-0.35) + 0.09, -0.35), (0.24, 0.05), (0.13, 0.04), sides=4)
+    for bone, z, w in (("spine.1", 0.26, 0.24), ("spine.1", 0.06, 0.3), ("spine.2", -0.16, 0.24)):   # divisas lima
+        for s in (-1, 1):
+            H.frustum(bone, "frill", (0, yc(z) + 0.2, z), (s * w, yc(z) + 0.15, z - 0.16), (0.05, 0.075), (0.04, 0.06), sides=4)
     for i, (xr, d) in enumerate(((0.045, 0.1), (0.03, 0.09))):   # tail fan: black feathers, four pairs
         for k in range(2):
             z = -1.12 - 0.12 * (2 * i + k)
@@ -62,13 +67,13 @@ def head():
     h = [(0, 0.47, 0.34), (0, 0.5, 0.5), (0, 0.52, 0.68), (0, 0.55, 0.86)]
     H.chain("head", "blue", h, [(0.16, 0.13), (0.15, 0.12), (0.085, 0.07), (0.035, 0.03)], sides=8)
     H.frustum("head", "tan", (0, 0.4, 0.44), (0, 0.44, 0.84), (0.12, 0.05), (0.04, 0.025), sides=4)     # jaw
-    H.frustum("head", "frill", (0, 0.6, 0.4), (0, 0.6, 0.68), (0.17, 0.035), (0.08, 0.03), sides=4)    # crest plate
-    H.frustum("head", "frill", (0, 0.58, 0.32), (0, 0.66, 0.42), (0.06, 0.03), (0.02, 0.02), sides=4)   # back spike
+    H.frustum("head", "frill", (0, 0.61, 0.36), (0, 0.61, 0.72), (0.22, 0.045), (0.1, 0.04), sides=4)    # crest plate
+    H.frustum("head", "frill", (0, 0.58, 0.28), (0, 0.7, 0.42), (0.08, 0.04), (0.03, 0.03), sides=4)   # back spike
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.145, 0.54, 0.6), (0.05, 0.07, 0.07))
         H.frustum("head", "red", (s * 0.08, 0.62, 0.54), (s * 0.15, 0.58, 0.64), (0.03, 0.03), (0.03, 0.03), sides=4)
-        H.chain("head", "frill", [(s * 0.06, 0.62, 0.46), (s * 0.1, 0.78, 0.43), (s * 0.19, 0.88, 0.38)],
-                [(0.03, 0.03), (0.022, 0.022), (0.008, 0.008)], sides=4)
+        H.chain("head", "frill", [(s * 0.07, 0.62, 0.46), (s * 0.13, 0.8, 0.43), (s * 0.24, 0.92, 0.38)],
+                [(0.06, 0.06), (0.05, 0.05), (0.015, 0.015)], sides=4)
 
 
 def hind_legs():

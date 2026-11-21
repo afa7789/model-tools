@@ -3,18 +3,22 @@
 #   tools/blender/hand_review.sh <unit_id> <rig family>
 # into artifacts/model-sheets/hand/<id>/:
 #   model.glb         the unit, rigged, with the family's clips
-#   sheet.png         the approved concept on top, the model's five rest views below
+#   sheet.png         the approved concept on top, the model's rest views below: front / profile / back, then
+#                     three-quarter, match camera (front quarter) and match camera in profile
+#   review.png        tools/review_pack.py: silhouettes, colour and match-scale tiles of the idle and the walk, with
+#                     neutral labels: what a blind reviewer judges (UNIT_HEIGHT=<game units>, default 1.0)
 #   clips.png         four frames of every clip, side and three-quarter views
 #   silhouette.txt    tools/blender/silhouette.py against the approved sheet (IoU per view, parts)
 #   overlay.png       its overlays: yellow = match, green = model outside the sheet, red = sheet uncovered
 # and installs the model as assets/models-sets/hand/<id>.glb (+ .rig/.joints), the set the game opens
-# with `build/castle_fight --model-scene hand`.
+# with `build/castle_fight --model-scene hand` (HAND_SET=0 skips this).
+# UNIT_SCRIPT=<file.py> builds another script than units/<id>.py (a variant) and OUT_ID=<name> names its folder.
 set -euo pipefail
 ID="${1:?usage: hand_review.sh <unit_id> <rig family>}"
 FAMILY="${2:?usage: hand_review.sh <unit_id> <rig family>}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
-OUT="artifacts/model-sheets/hand/$ID"
+OUT="artifacts/model-sheets/hand/${OUT_ID:-$ID}"
 SHEET="artifacts/model-sheets/refs/${SHEET_ID:-$ID}/sheet.jpg"     # SHEET_ID=<other id>: a unit drawn on another unit's sheet
 WORK="$OUT/work"
 FONT=/System/Library/Fonts/Supplemental/Arial.ttf
@@ -22,15 +26,22 @@ FONT=/System/Library/Fonts/Supplemental/Arial.ttf
 rm -rf "$WORK"
 mkdir -p "$WORK/sil"
 
-blender -b --factory-startup -P "tools/blender/units/$ID.py" -- "$OUT/model.glb" >"$WORK/build.log" 2>&1 ||
+blender -b --factory-startup -P "${UNIT_SCRIPT:-tools/blender/units/$ID.py}" -- "$OUT/model.glb" >"$WORK/build.log" 2>&1 ||
     { grep -E "Error|Traceback|SystemExit|line " "$WORK/build.log" >&2; exit 1; }
 grep HAND_UNIT "$WORK/build.log" || { tail -20 "$WORK/build.log" >&2; exit 1; }
 
 CLIPS="$(node -e 'const d=require("fs").readFileSync(process.argv[1]);console.log(JSON.parse(d.subarray(20,20+d.readUInt32LE(12)).toString()).animations.map(a=>a.name).join(","))' "$OUT/model.glb")"
 blender -b -P tools/blender/hand_views.py -- "$OUT/model.glb" "$WORK/v" 700 "$CLIPS" 4 >"$WORK/views.log" 2>&1
-# the model's front / profile / back at the size of the concept's own panels, then three-quarter and match camera
+# the model's front / profile / back at the size of the concept's own panels, then three-quarter, match camera and
+# match camera in profile (the view a lane shows)
 magick \( "$SHEET" -resize 2100x \) \( "$WORK"/v_{front,side,back}.png +append \) \
-    \( "$WORK"/v_{q,game}.png +append -gravity center -background '#bdb7b9' -extent 2100x700 \) -append "$OUT/sheet.png"
+    \( "$WORK"/v_{q,game,gside}.png +append \) -append "$OUT/sheet.png"
+if [ -f "$WORK/v_pose.json" ]; then
+    BASE_H=""           # the game's current model: a metre of the new one is shown as large as the installer makes it
+    [ ! -d game ] || BASE_H="$(python3.14 tools/models_improve_install.py --game game --base-height "$ID" 2>/dev/null || true)"
+    python3.14 tools/review_pack.py "$WORK/v" "$OUT/review.png" --height "${UNIT_HEIGHT:-1.0}" ${BASE_H:+--base-height "$BASE_H"}
+    [ ! -d game ] || [ -n "${OUT_ID:-}" ] || python3.14 tools/models_improve_install.py --game game --check "$ID" 2>/dev/null || true
+fi
 ROWS=()
 for clip in ${CLIPS//,/ }; do
     magick "$WORK"/v_"$clip"_s_*.png "$WORK"/v_"$clip"_q_*.png +append -font "$FONT" -gravity northwest -pointsize 20 \
@@ -48,11 +59,12 @@ done
 [ ${#OVERLAYS[@]} -eq 0 ] || magick "${OVERLAYS[@]}" +append "$OUT/overlay.png"
 grep -E "^(view|front|left|back|top|bottom|rts) |^parts " "$OUT/silhouette.txt" | cut -c1-58
 
-if [ -d game ]; then   # castle_fight linked (make link): install into its hand model set
+if [ -d game ] && [ "${HAND_SET:-1}" != 0 ] && [ -z "${OUT_ID:-}" ]; then   # castle_fight linked (make link): install into its hand model set
   SET="assets/models-sets/hand"
   [ -f "$SET/manifest.tsv" ] || { mkdir -p assets/models-sets; cp -c -R assets/models "$SET"; }
+  # a game worktree's assets/models are links into the main checkout (make worktree-assets): never write through one
+  rm -f "$SET/$ID.glb" "$SET/$ID.rig" "$SET/$ID.joints" "$SET/$ID.cook"
   cp "$OUT/model.glb" "$SET/$ID.glb"
-  rm -f "$SET/$ID.cook"
   node game/scripts/fetch_models.mjs --rig-only "$SET/$ID.glb"
 fi
-echo "review: $OUT/sheet.png $OUT/clips.png $OUT/overlay.png"
+echo "review: $OUT/sheet.png $OUT/review.png $OUT/clips.png $OUT/overlay.png"

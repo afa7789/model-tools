@@ -14,17 +14,18 @@ import bpy
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "red": 0xA82A1E, "red_dk": 0x7C1A14, "orange": 0xE5701A, "tan": 0xCDA568, "wing_arm": 0xC8421A,
-    "membrane": 0x2E3537, "black": 0x1B1A1E, "grey": 0x4A4D55, "steel": 0x6A6D75, "eye": 0xFFD020,
-    "white": 0xE8E2D0, "mouth": 0x6A1010,
+PALETTE = {     # o vermelho é a identidade dele (pedido do usuário): escamas carmim, membranas bordô, ventre, chifres e
+    # crista creme para separar do disco vermelho; nada de preto chapado
+    "red": 0xD01A1E, "red_dk": 0x8E1218, "orange": 0xE8402A, "tan": 0xF0DCA8, "wing_arm": 0xE8402A,
+    "membrane": 0x6A1424, "black": 0x3E1A20, "grey": 0x4A4D55, "eye": 0xFFD020, "horn": 0xF0DCA8,
+    "white": 0xE8E2D0, "mouth": 0xFFB81A,
 }
 
 # juntas (metros), medidas no perfil / frente / topo da prancha (0,0042 m por pixel na frente e no perfil)
 SPINE = [(0, 0.9, -0.38), (0, 1.3, -0.08), (0, 1.66, 0.05)]
 NECK = [(0, 1.66, 0.05), (0, 1.92, 0.26), (0, 2.2, 0.3)]
 HEAD_TIP, JAW_A, JAW_B = (0, 2.4, 0.9), (0, 2.3, 0.45), (0, 2.2, 0.8)
-TAIL = [(0, 0.9, -0.38), (0, 0.68, -0.95), (0, 0.45, -1.6), (0, 0.27, -2.15)]
+TAIL = [(0, 0.9, -0.38), (0, 0.68, -0.88), (0, 0.48, -1.36), (0, 0.32, -1.75)]      # cauda mais curta: o corpo fica em cima do disco
 TAIL_R = [((0.2, 0.24), (0.14, 0.17)), ((0.14, 0.17), (0.09, 0.11)), ((0.09, 0.11), (0.015, 0.015))]
 HIP_X, HIP, KNEE, TOE = 0.3, (0.98, -0.38), (0.66, -0.06), (0.05, -0.2)
 ANKLE = (0.4, -0.48)
@@ -64,8 +65,8 @@ def panel(bone, tone, pts, thick=0.02):
     return obj
 
 
-def spike(bone, base, tip, r=0.035):
-    H.frustum(bone, "black", base, tip, (r, r), (0.004, 0.004), sides=4)
+def spike(bone, base, tip, r=0.035, tone="black"):
+    H.frustum(bone, tone, base, tip, (r, r), (0.004, 0.004), sides=4)
 
 
 def head():
@@ -74,31 +75,31 @@ def head():
     H.frustum("jaw", "red_dk", (0, 2.3, 0.45), (0, 2.2, 0.82), (0.15, 0.065), (0.08, 0.035), sides=4)
     H.frustum("head", "mouth", (0, 2.33, 0.5), (0, 2.31, 0.86), (0.11, 0.025), (0.065, 0.025), sides=4)
     for s in (-1, 1):
-        H.box("head", "eye", (s * 0.14, 2.52, 0.62), (0.07, 0.05, 0.09))
+        H.box("head", "eye", (s * 0.15, 2.53, 0.6), (0.1, 0.08, 0.15))
         H.frustum("head", "white", (s * 0.06, 2.34, 0.88), (s * 0.06, 2.27, 0.89), (0.012, 0.012), (0.003, 0.003), sides=4)
         H.frustum("jaw", "white", (s * 0.05, 2.22, 0.78), (s * 0.05, 2.31, 0.8), (0.012, 0.012), (0.003, 0.003), sides=4)
-        H.frustum("head", "red", (s * 0.2, 2.38, 0.36), (s * 0.38, 2.44, 0.3), (0.07, 0.07), (0.01, 0.01), sides=4)  # bochecha
-        for a, b, r in (((0.16, 2.56, 0.38), (0.26, 2.84, 0.2), 0.09), ((0.26, 2.82, 0.21), (0.34, 3.05, -0.02), 0.06)):
-            H.frustum("head", "black", flip(a, s), flip(b, s), (r, r), (r * 0.65, r * 0.65), sides=4)
-    spike("head", (0, 2.5, 0.34), (0, 2.66, 0.24))
+        for a, b in (((0.18, 2.44, 0.36), (0.58, 2.6, 0.16)), ((0.18, 2.32, 0.42), (0.54, 2.26, 0.26))):    # babados: 2 placas creme por lado
+            H.frustum("head", "horn", flip(a, s), flip(b, s), (0.06, 0.14), (0.015, 0.02), sides=4)
+        for a, b, r in (((0.16, 2.56, 0.38), (0.28, 2.84, 0.18), 0.13), ((0.28, 2.82, 0.19), (0.38, 3.03, -0.1), 0.09)):
+            H.frustum("head", "horn", flip(a, s), flip(b, s), (r, r), (r * 0.65, r * 0.65), sides=4)     # chifres creme, 1,4x mais grossos
+    spike("head", (0, 2.5, 0.34), (0, 2.68, 0.2), 0.07, "horn")
 
 
 def neck_torso():
     H.frustum("neck.1", "red", (0, 1.62, 0.04), (0, 1.94, 0.27), (0.24, 0.24), (0.17, 0.17), sides=6)
     H.frustum("neck.2", "red", (0, 1.9, 0.25), (0, 2.24, 0.3), (0.17, 0.17), (0.14, 0.15), sides=6)
-    H.frustum("neck.1", "tan", (0, 1.7, 0.21), (0, 1.94, 0.38), (0.09, 0.03), (0.09, 0.03), sides=4)
-    H.frustum("neck.2", "tan", (0, 1.92, 0.38), (0, 2.18, 0.42), (0.09, 0.03), (0.07, 0.03), sides=4)
+    H.frustum("neck.1", "tan", (0, 1.7, 0.21), (0, 1.94, 0.38), (0.16, 0.05), (0.15, 0.05), sides=4)      # faixa de escamas creme
+    H.frustum("neck.2", "tan", (0, 1.92, 0.38), (0, 2.18, 0.42), (0.15, 0.05), (0.12, 0.05), sides=4)
     H.frustum("neck.1", "grey", (0, 1.86, 0.2), (0, 2.04, 0.25), (0.3, 0.3), (0.3, 0.3), sides=8)    # coleira
     H.frustum("spine.1", "red", (0, 0.84, -0.38), (0, 1.32, -0.08), (0.36, 0.36), (0.42, 0.38), sides=6)
     H.frustum("spine.2", "red", (0, 1.28, -0.08), (0, 1.72, 0.06), (0.42, 0.38), (0.5, 0.36), sides=6)
-    H.frustum("spine.1", "tan", (0, 0.92, -0.04), (0, 1.3, 0.18), (0.07, 0.02), (0.08, 0.02), sides=4)
-    H.box("spine.2", "grey", (0, 1.42, 0.3), (0.6, 0.5, 0.15))                                       # peitoral
-    for s in (-1, 1):
-        H.frustum("spine.2", "steel", (s * 0.17, 1.64, 0.32), (-s * 0.17, 1.2, 0.32), (0.025, 0.025), (0.025, 0.025), sides=4)
+    H.frustum("spine.1", "tan", (0, 0.92, -0.04), (0, 1.3, 0.2), (0.14, 0.04), (0.2, 0.05), sides=4)
+    H.frustum("spine.2", "tan", (0, 1.26, 0.2), (0, 1.5, 0.32), (0.2, 0.06), (0.27, 0.08), sides=4)        # peito creme (saiu a placa cinza)
+    H.frustum("spine.2", "tan", (0, 1.5, 0.32), (0, 1.74, 0.3), (0.27, 0.08), (0.2, 0.07), sides=4)
     for y, z in ((1.7, 0.0), (1.5, -0.1), (1.28, -0.2), (1.05, -0.3), (2.0, 0.17), (2.2, 0.2)):
         bone = "spine.2" if y > 1.4 else "spine.1"
         bone = "neck.2" if y > 1.95 else bone
-        spike(bone, (0, y, z - 0.2 if y < 1.95 else z - 0.1), (0, y + 0.12, z - 0.34 if y < 1.95 else z - 0.2))
+        spike(bone, (0, y, z - 0.2 if y < 1.95 else z - 0.1), (0, y + 0.12, z - 0.4 if y < 1.95 else z - 0.26), 0.09, "horn")  # crista creme
 
 
 def tail():
@@ -108,7 +109,7 @@ def tail():
         H.frustum(bone, "red", a, b, rs, re, sides=6)
         H.frustum(bone, "tan", (0, a[1] - rs[1] + 0.03, a[2]), (0, b[1] - re[1] + 0.02, b[2]), (0.035 - i * 0.01, 0.02), (0.015, 0.012), sides=4)
         mid = lerp(a, b, 0.5)
-        spike(bone, (0, mid[1] + rs[1] - 0.02, mid[2]), (0, mid[1] + rs[1] + 0.1 - i * 0.02, mid[2] - 0.08), 0.03 - i * 0.006)
+        spike(bone, (0, mid[1] + rs[1] - 0.02, mid[2]), (0, mid[1] + rs[1] + 0.14 - i * 0.02, mid[2] - 0.1), 0.07 - i * 0.012, "horn")
 
 
 def hind_legs():

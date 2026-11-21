@@ -2,8 +2,10 @@
 
     blender -b --factory-startup -P tools/blender/units/n02M.py -- <out.glb>
 
-Goblin de capacete e mascara de gas, ombreiras vermelhas, luvas enormes (maos vazias) e o tubo de foguete
-na diagonal nas costas, preso na coluna (bone spine).
+Goblin de capacete-domo de aba larga em aco claro, mascara de gas, jaqueta e ombreiras petroleo-verde (o matiz da
+unidade), luvas enormes. Pose do papel fwd (idle_fwd / walk_fwd): o tubo de foguete 1,5x vai NO OMBRO direito,
+nivelado a frente (preso na coluna, bone spine), com a ogiva laranja-vermelha saindo da boca; a mao direita segura o
+punho debaixo do tubo, a esquerda cruza o peito e apoia a frente dele.
 """
 import pathlib
 import sys
@@ -14,15 +16,18 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "skin": 0x7E8A3E, "skin_dk": 0x5F6A2E, "helmet": 0x6B7A90, "helmet_dk": 0x56637A, "red": 0xA02C22, "red_dk": 0x7E1F1A,
-    "gold": 0xC9A040, "mask": 0x6A4630, "glass": 0xC8CCD4, "glove": 0x85603C, "glove_dk": 0x6A4A2E, "suit": 0x575A68,
-    "apron": 0x5A2428, "wrap": 0xC8B58A, "boot": 0x3A3844, "tube": 0x7A8190, "tube_lt": 0x9AA2B0, "fire": 0xFFA020,
-    "strap": 0x6E4A32,
+    "skin": 0x7E8A3E, "skin_dk": 0x5F6A2E, "helmet": 0xC2C6C8, "helmet_dk": 0x858B92, "teal": 0x2F7F78, "teal_dk": 0x235F5A,
+    "gold": 0xD9AE40, "mask": 0x6A4630, "glass": 0xC8CCD4, "glove": 0x85603C, "glove_dk": 0x6A4A2E, "suit": 0x4F525C,
+    "apron": 0x4A3030, "wrap": 0xC8B58A, "boot": 0x3A3840, "tube": 0x78BFAE, "tube_dk": 0x2C5C58, "fire": 0xFFA020,
+    "strap": 0x6E4A32, "warhead": 0xF0501E, "warhead_lt": 0xFFB030,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.62, 0.35, 0.13, 0.28
 WAIST, NECK, TOP = 0.85, 1.4, 2.16
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.5, 1.28, 0.68, 0.93, 0.55
+SH_X, SH_Y = 0.5, 1.28
+TUBE_X, TUBE_Y, TUBE_R = -0.6, 1.62, 0.25         # o tubo no ombro direito, nivelado: de z = -0.95 (escape) a 1.1 (boca)
+ELBOW = {"L": (0.34, 1.0, 0.5), "R": (-0.78, 0.98, 0.16)}
+WRIST = {"L": (-0.4, 1.34, 0.76), "R": (-0.6, 1.3, 0.4)}      # a esquerda chega por baixo do tubo
 
 
 def head():
@@ -35,47 +40,50 @@ def head():
         H.frustum("head", "glass", (s * 0.11, 1.72, 0.32), (s * 0.11, 1.72, 0.36), (0.085, 0.085), (0.085, 0.085), sides=8)
         H.frustum("head", "skin", (s * 0.2, 1.8, 0.0), (s * 0.74, 1.9, -0.04), (0.1, 0.16), (0.01, 0.02), sides=4)      # orelha
         H.frustum("head", "skin_dk", (s * 0.2, 1.76, 0.0), (s * 0.5, 1.8, -0.02), (0.06, 0.08), (0.03, 0.04), sides=4)
-    H.frustum("head", "helmet_dk", (0, 1.83, 0.12), (0, 1.9, 0.12), (0.5, 0.56), (0.42, 0.46), sides=8)        # aba
-    H.frustum("head", "helmet", (0, 1.9, 0.06), (0, 2.06, 0.06), (0.34, 0.33), (0.3, 0.3), sides=8)           # copa
-    H.frustum("head", "helmet", (0, 2.06, 0.06), (0, 2.16, 0.06), (0.3, 0.3), (0.14, 0.14), sides=8)
+    H.frustum("head", "helmet", (0, 1.82, 0.12), (0, 1.9, 0.1), (0.62, 0.68), (0.46, 0.5), sides=8)           # aba clara, caida
+    H.frustum("head", "helmet_dk", (0, 1.9, 0.06), (0, 2.04, 0.05), (0.4, 0.39), (0.3, 0.3), sides=8)         # copa cinza medio, afunilada
+    H.frustum("head", "helmet_dk", (0, 2.04, 0.05), (0, 2.14, 0.04), (0.3, 0.3), (0.12, 0.12), sides=8)
+    H.frustum("head", "gold", (0, 2.12, 0.04), (0, 2.2, 0.04), (0.07, 0.07), (0.03, 0.03), sides=6)           # botao do topo
 
 
 def torso():
     H.frustum("spine", "suit", (0, 0.7, 0), (0, 1.0, 0), (0.3, 0.24), (0.34, 0.26), sides=8)
     H.frustum("spine", "suit", (0, 1.0, 0), (0, 1.4, 0), (0.34, 0.26), (0.38, 0.27), sides=8)
-    H.frustum("spine", "red", (0, 0.82, 0.2), (0, 1.3, 0.22), (0.34, 0.12), (0.4, 0.13), sides=8)         # peitoral
+    H.frustum("spine", "teal", (0, 0.82, 0.2), (0, 1.3, 0.22), (0.34, 0.12), (0.4, 0.13), sides=8)         # peitoral
     H.frustum("spine", "gold", (0, 0.78, 0.2), (0, 0.84, 0.22), (0.33, 0.11), (0.33, 0.11), sides=4)
     H.frustum("pelvis", "apron", (0, 0.3, 0.14), (0, 0.84, 0.1), (0.36, 0.1), (0.31, 0.1), sides=4)       # avental
     H.frustum("pelvis", "suit", (0, 0.55, 0), (0, 0.88, 0), (0.3, 0.24), (0.3, 0.24), sides=8)
-    H.frustum("spine", "strap", (0.3, 1.38, 0.02), (-0.3, 0.8, -0.3), (0.05, 0.03), (0.05, 0.03), sides=4)   # tira do tubo
 
 
 def tube():
-    top, bot = Vector((-0.45, 2.42, -0.12)), Vector((0.3, 0.82, -0.58))
-
-    def at(t):
-        return tuple(bot.lerp(top, t))
-    H.frustum("spine", "gold", at(0.0), at(0.07), (0.1, 0.1), (0.24, 0.24), sides=8)          # bocal do foguete
-    H.frustum("spine", "gold", at(0.07), at(0.14), (0.26, 0.26), (0.26, 0.26), sides=8)
-    H.frustum("spine", "tube", at(0.14), at(0.9), (0.21, 0.21), (0.21, 0.21), sides=8)
-    H.frustum("spine", "tube_lt", at(0.3), at(0.88), (0.14, 0.21), (0.14, 0.21), sides=4)
-    H.frustum("spine", "gold", at(0.9), at(0.97), (0.29, 0.29), (0.29, 0.29), sides=6)
-    H.frustum("spine", "gold", at(0.95), at(1.04), (0.12, 0.12), (0.0, 0.0), sides=6)        # ponta do foguete
-    flame = bot + Vector((-0.02, -0.2, -0.04))
-    H.frustum("spine", "fire", tuple(bot), tuple(flame), (0.05, 0.05), (0.0, 0.0), sides=4)
+    """Tubo de foguete no ombro direito, nivelado a frente: escape em funil atras, cintas escuras, ogiva na boca."""
+    def at(z):
+        return (TUBE_X, TUBE_Y, z)
+    r = (TUBE_R, TUBE_R)
+    H.frustum("spine", "gold", at(-1.05), at(-0.8), (0.33, 0.33), (0.2, 0.2), sides=8)           # funil do escape
+    H.frustum("spine", "tube", at(-0.8), at(1.0), r, r, sides=8)
+    for z in (-0.62, 0.52):
+        H.frustum("spine", "tube_dk", at(z), at(z + 0.16), (0.28, 0.28), (0.28, 0.28), sides=8)  # cintas
+    H.frustum("spine", "gold", at(0.96), at(1.1), (0.27, 0.27), (0.32, 0.32), sides=8)               # boca em sino
+    H.frustum("spine", "warhead", at(1.1), at(1.22), (0.22, 0.22), (0.24, 0.24), sides=8)        # ogiva saindo da boca
+    H.frustum("spine", "warhead", at(1.22), at(1.5), (0.24, 0.24), (0.03, 0.03), sides=8)
+    H.frustum("spine", "warhead_lt", at(1.4), at(1.52), (0.09, 0.09), (0.02, 0.02), sides=4)
+    H.box("spine", "tube_dk", (TUBE_X, TUBE_Y - 0.3, 0.42), (0.14, 0.2, 0.16))                   # punho debaixo do tubo
+    H.frustum("spine", "strap", (-0.3, 1.46, 0.0), (-0.72, 1.4, 0.0), (0.12, 0.2), (0.12, 0.2), sides=4)      # berco no ombro
 
 
 def arm(s, side):
     a, f = f"arm.{side}", f"forearm.{side}"
-    H.frustum(a, "red", (s * 0.52, 1.12, 0), (s * 0.52, 1.38, 0), (0.25, 0.24), (0.27, 0.26), sides=8)       # ombreira
+    elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
+    top = 1.4 if s < 0 else 1.5         # a ombreira direita e baixa: o tubo assenta nela
+    H.frustum(a, "teal", (s * 0.52, 1.12, 0), (s * 0.52, 1.38, 0), (0.25, 0.24), (0.27, 0.26), sides=8)       # ombreira
     H.frustum(a, "gold", (s * 0.52, 1.1, 0), (s * 0.52, 1.16, 0), (0.27, 0.26), (0.27, 0.26), sides=8)
-    H.frustum(a, "red", (s * 0.52, 1.38, 0), (s * 0.52, 1.48, 0), (0.27, 0.26), (0.1, 0.1), sides=8)
-    H.frustum(a, "skin", (s * SH_X, 1.3, 0), (s * EL_X, EL_Y, 0.02), (0.15, 0.15), (0.13, 0.12), sides=6)
-    H.frustum(f, "skin", (s * EL_X, 1.0, 0.02), (s * EL_X, 0.78, 0.05), (0.1, 0.1), (0.1, 0.1), sides=6)
-    H.frustum(f, "glove", (s * EL_X, 0.9, 0.05), (s * EL_X, 0.68, 0.06), (0.12, 0.13), (0.2, 0.17), sides=6)          # punho da luva
-    H.frustum(f, "glove_dk", (s * EL_X, 0.7, 0.06), (s * EL_X, 0.64, 0.06), (0.21, 0.18), (0.21, 0.18), sides=6)
-    H.frustum(f, "glove", (s * EL_X, 0.66, 0.06), (s * (EL_X + 0.02), 0.4, 0.08), (0.2, 0.17), (0.25, 0.19), sides=6)
-    H.frustum(f, "glove", (s * (EL_X + 0.02), 0.42, 0.08), (s * (EL_X + 0.03), 0.16, 0.12), (0.25, 0.19), (0.13, 0.09), sides=6)
+    H.frustum(a, "teal", (s * 0.52, 1.38, 0), (s * 0.52, top, 0), (0.27, 0.26), (0.1, 0.1), sides=8)
+    H.frustum(a, "skin", (s * SH_X, 1.26, 0), elbow, (0.15, 0.15), (0.13, 0.13), sides=6)
+    H.frustum(f, "skin", elbow, elbow.lerp(wrist, 0.45), (0.13, 0.13), (0.12, 0.12), sides=6)
+    H.frustum(f, "glove", elbow.lerp(wrist, 0.35), elbow.lerp(wrist, 0.7), (0.13, 0.14), (0.21, 0.2), sides=6)      # punho da luva
+    H.frustum(f, "glove_dk", elbow.lerp(wrist, 0.66), elbow.lerp(wrist, 0.76), (0.22, 0.21), (0.22, 0.21), sides=6)
+    H.frustum(f, "glove", elbow.lerp(wrist, 0.74), elbow.lerp(wrist, 1.1), (0.21, 0.2), (0.24, 0.22), sides=6)       # luva enorme
 
 
 def legs():
@@ -102,8 +110,8 @@ def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0.05), (0, TOP, 0.05))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * EL_X, WR_Y, 0))
+        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), ELBOW[side])
+        out[f"forearm.{side}"] = (ELBOW[side], WRIST[side])
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * LEG_X, ANKLE, 0), (s * LEG_X, 0.06, 0.4))

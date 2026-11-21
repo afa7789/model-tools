@@ -53,6 +53,10 @@ _ANIMAL = {"spine.1": ("Torso", "Torso2"), "spine.2": ("Torso2", "Torso3"), "hea
            "leg2.upper": ("FrontUpperLeg.R", "FrontLowerLeg.R"), "leg2.lower": ("FrontLowerLeg.R", "FF.R"),
            "leg3.upper": ("BackLeg.L", "BackLowerLeg.L"), "leg3.lower": ("BackLowerLeg.L", "FFB.L"),
            "leg4.upper": ("BackLeg.R", "BackLowerLeg.R"), "leg4.lower": ("BackLowerLeg.R", "FFB.R")}
+# Our quadruped's head bone has no neck before it and carries the head the way each model draws it; aimed along the
+# horse's neck (Neck1 -> Head rises 67 degrees in the idle) every beast looked at the sky. "turned" bones (_turned)
+# keep our rest direction and only nod as their pair turns from the first frame of the horse's idle
+_NOD = ("AnimalArmature|Idle", ("head",))
 
 # TheGameAssets spider (CC-BY-4.0, n01N): legs 1 (front) .. 4 (back) per side, five joints
 # each from the body out (2 = hip, 3 = knee, 5 = foot); the index suffixes are resolved
@@ -127,7 +131,7 @@ MAPS = {
     "kaykit_forelegs": {"anchor": "hips", "still_root": True, "bones": {
         "leg1.upper": ("upperarm.l", "lowerarm.l"), "leg1.lower": ("lowerarm.l", "hand.l"),
         "leg2.upper": ("upperarm.r", "lowerarm.r"), "leg2.lower": ("lowerarm.r", "hand.r")}},
-    "quaternius_animal": {"anchor": "Torso2", "ours": "spine.2", "bones": _ANIMAL},
+    "quaternius_animal": {"anchor": "Torso2", "ours": "spine.2", "bones": _ANIMAL, "turned": _NOD},
     # Quaternius spider (CC0): n00U. Its legs are three times ours, so it is retargeted
     # relative to its idle: the body turns as much as the reference turns, and each foot
     # moves as far as the reference foot, scaled to our leg, with the knee bent its way
@@ -140,7 +144,7 @@ MAPS = {
     "animal_drake": {"anchor": "Torso2", "ours": "spine.2", "bones": {
         **{k: v for k, v in _ANIMAL.items() if k != "head"},
         "neck.1": ("Neck1", "Neck2"), "neck.2": ("Neck2", "Neck3"), "head": ("Neck3", "Head"),
-        "jaw": ("Neck3", "Head"), "tail.3": ("Tail2", "Tail3")}},
+        "jaw": ("Neck3", "Head"), "tail.3": ("Tail2", "Tail3")}, "turned": (_NOD[0], ("head", "jaw"))},
     "dragon_wings": _rel("Body", "spine.1", _H + "Dragon_Flying", _DRAGON_WINGS, still=True),
     "dragon_ray": _rel("Body", "body", _H + "Dragon_Flying",
                        {"body": ("BodyRoot", "Body"), **_DRAGON_WINGS,
@@ -361,10 +365,24 @@ def _about_x(v, a):
     return [v[0], v[1] * c - v[2] * s, v[1] * s + v[2] * c]
 
 
+def _turned(family, ref, spec, dirs):
+    """An absolute map's "turned" bones ((clip, bones)) keep our rest direction and only turn as their reference pair
+    turns from the clip's first frame: a bone whose counterpart is another body part, as our neckless head is the
+    horse's neck."""
+    if "turned" not in spec:
+        return dirs
+    clip, bones = spec["turned"]
+    then, rest = _directions(ref["clips"][clip][0], spec), P.joints(family)
+    for now in dirs:
+        for b in bones:
+            now[b] = P.turn(then[b], now[b], [rest[b][1][i] - rest[b][0][i] for i in range(3)])
+    return dirs
+
+
 def _layer(family, ref, spec, frames):
     """Per-frame directions of one layer, plus its leg-aware root scale (or None)."""
     if "neutral" not in spec:
-        return _absolute(spec, frames), None
+        return _turned(family, ref, spec, _absolute(spec, frames)), None
     neutral = ref["clips"][spec["neutral"]][0]
     scale = _leg_scale(family, neutral, spec) if "legs" in spec else None
     return [_relative(family, f, neutral, spec) for f in frames], scale

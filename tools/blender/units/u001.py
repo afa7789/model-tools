@@ -11,21 +11,31 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "teal": 0x68B0A8, "navy": 0x262C4E, "grey": 0x6E6E7A, "grey_dk": 0x555561, "hair": 0x232A4A,
+    "teal": 0x68B0A8, "navy": 0x262C4E, "grey": 0x6E6E7A, "grey_dk": 0x4A4258, "hair": 0x232A4A,
     "purple": 0x7B35C0, "eye": 0xBDF4FF,
+    "teal_lt": 0x9AD6CA, "teal_dk": 0x427E80, "teal_dp": 0x2E5562,      # topo claro (chapéu), barra que escurece até a gota
 }
 
-ARM_X = 0.45
+# braços abertos para os lados (revisão final): ombro, cotovelo, pulso e ponta da garra do lado esquerdo (+x)
+SHOULDER, ELBOW, WRIST, CLAW = (0.36, 2.0, 0.0), (0.76, 1.86, 0.06), (1.12, 1.74, 0.2), (1.36, 1.64, 0.34)
+
+
+def mir(p, s):
+    return (s * p[0], p[1], p[2])
+
+
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
 def dress():
     """Vestido que alarga ate a barra e escorre em degraus ate a gota roxa."""
-    H.frustum("base", "teal", (0, 0.2, 0), (0, 0.45, 0), (0.19, 0.19), (0.2, 0.2), sides=8)
-    H.frustum("base", "teal", (0, 0.42, 0), (0, 0.68, 0), (0.2, 0.2), (0.33, 0.28), sides=8)
-    H.frustum("base", "teal", (0, 0.66, 0), (0, 0.9, 0), (0.33, 0.28), (0.44, 0.35), sides=8)
+    H.frustum("base", "teal_dp", (0, 0.2, 0), (0, 0.45, 0), (0.12, 0.12), (0.2, 0.19), sides=8)       # sem pedestal: afina até a ponta
+    H.frustum("base", "teal_dp", (0, 0.42, 0), (0, 0.68, 0), (0.2, 0.19), (0.33, 0.28), sides=8)
+    H.frustum("base", "teal_dk", (0, 0.66, 0), (0, 0.9, 0), (0.33, 0.28), (0.44, 0.35), sides=8)
     H.frustum("base", "teal", (0, 0.88, 0), (0, 1.25, 0), (0.44, 0.34), (0.3, 0.24), sides=8)
-    H.frustum("base", "purple", (0, 0.1, 0), (0, 0.27, 0), (0.07, 0.07), (0.19, 0.19), sides=8)
-    H.frustum("base", "purple", (0, 0.0, 0), (0, 0.12, 0), (0.02, 0.02), (0.07, 0.07), sides=4)
+    H.frustum("base", "purple", (0, 0.1, 0), (0, 0.27, 0), (0.06, 0.06), (0.13, 0.13), sides=8)
+    H.frustum("base", "purple", (0, 0.0, 0), (0, 0.12, 0), (0.02, 0.02), (0.06, 0.06), sides=4)
     H.frustum("base", "navy", (0, 0.58, 0.3), (0, 1.25, 0.28), (0.26, 0.04), (0.2, 0.04), sides=4)    # avental
 
 
@@ -45,23 +55,24 @@ def head():
     H.frustum("head", "hair", (0, 1.9, -0.2), (0, 1.4, -0.24), (0.2, 0.06), (0.03, 0.04), sides=6)
     for s in (-1, 1):
         H.frustum("head", "eye", (s * 0.1, 2.27, 0.15), (s * 0.12, 2.3, 0.17), (0.07, 0.02), (0.05, 0.015), sides=4)
-    H.frustum("head", "teal", (0, 2.4, 0.08), (0, 2.46, 0.08), (0.4, 0.52), (0.34, 0.44), sides=8)      # aba
-    H.frustum("head", "teal", (0, 2.44, 0.05), (0, 2.5, 0.05), (0.3, 0.34), (0.22, 0.22), sides=8)
-    H.frustum("head", "navy", (0, 2.49, 0.0), (0, 2.55, 0.0), (0.22, 0.22), (0.21, 0.21), sides=8)
-    H.frustum("head", "teal", (0, 2.54, 0.0), (0, 2.64, 0.0), (0.21, 0.21), (0.16, 0.16), sides=8)
+    H.frustum("head", "teal_lt", (0, 2.4, 0.08), (0, 2.46, 0.08), (0.4, 0.52), (0.34, 0.44), sides=8)      # aba clara: o topo
+    H.frustum("head", "teal_lt", (0, 2.44, 0.05), (0, 2.5, 0.05), (0.3, 0.34), (0.22, 0.22), sides=8)
+    H.frustum("head", "purple", (0, 2.48, 0.0), (0, 2.56, 0.0), (0.23, 0.23), (0.22, 0.22), sides=8)   # fita roxa: o acento no alto
+    H.frustum("head", "teal_lt", (0, 2.54, 0.0), (0, 2.64, 0.0), (0.21, 0.21), (0.16, 0.16), sides=8)
 
 
 def arms():
-    """Manga cheia, cotovelo que sai pro lado, luva cinza que aponta para a frente e abre num punho."""
+    """Manga cheia aberta para o lado, luva cinza grossa que termina em garra."""
     for s, side in ((1, "L"), (-1, "R")):
         arm, fore = f"arm.{side}", f"forearm.{side}"
-        H.frustum(arm, "teal", (s * 0.36, 2.0, 0), (s * 0.46, 1.9, 0.02), (0.14, 0.14), (0.17, 0.17), sides=8)
-        H.frustum(arm, "teal", (s * 0.46, 1.9, 0.02), (s * 0.5, 1.76, 0.06), (0.17, 0.17), (0.14, 0.14), sides=8)
-        H.frustum(fore, "teal", (s * 0.48, 1.78, 0.06), (s * 0.4, 1.72, 0.2), (0.14, 0.14), (0.16, 0.16), sides=8)
-        H.frustum(fore, "grey", (s * 0.42, 1.72, 0.18), (s * 0.3, 1.66, 0.4), (0.12, 0.12), (0.15, 0.15), sides=8)
-        H.frustum(fore, "grey_dk", (s * 0.3, 1.66, 0.38), (s * 0.24, 1.62, 0.56), (0.17, 0.17), (0.13, 0.13), sides=6)
+        sh, el, wr, cl = (mir(p, s) for p in (SHOULDER, ELBOW, WRIST, CLAW))
+        H.frustum(arm, "teal", sh, el, (0.13, 0.14), (0.11, 0.115), sides=6)                       # braço fino de fantasma
+        H.frustum(fore, "teal", el, lerp(el, wr, 0.55), (0.12, 0.125), (0.18, 0.185), sides=6)     # manga que abre no punho
+        H.frustum(fore, "grey", lerp(el, wr, 0.5), wr, (0.15, 0.15), (0.19, 0.19), sides=6)
+        H.frustum(fore, "grey_dk", wr, lerp(wr, cl, 0.5), (0.2, 0.2), (0.17, 0.17), sides=6)          # mão grossa: a fina sumia
         for k in (-1, 1):   # dedos em garra
-            H.frustum(fore, "grey", (s * (0.24 + 0.05 * k), 1.64, 0.52), (s * (0.24 + 0.06 * k), 1.54, 0.64), (0.045, 0.04), (0.02, 0.02), sides=4)
+            a = lerp(wr, cl, 0.45)
+            H.frustum(fore, "grey", (a[0], a[1], a[2] + 0.07 * k), (cl[0], cl[1], cl[2] + 0.14 * k), (0.1, 0.1), (0.035, 0.035), sides=4)
 
 
 def make():
@@ -74,8 +85,8 @@ def make():
 def joints():
     out = {}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * ARM_X, 1.98, 0.02), (s * ARM_X, 1.74, 0.02))
-        out[f"forearm.{side}"] = ((s * ARM_X, 1.74, 0.02), (s * ARM_X, 1.3, 0.02))
+        out[f"arm.{side}"] = (mir(SHOULDER, s), mir(ELBOW, s))
+        out[f"forearm.{side}"] = (mir(ELBOW, s), mir(WRIST, s))
     return out
 
 

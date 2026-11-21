@@ -2,64 +2,65 @@
 
     blender -b --factory-startup -P tools/blender/units/n02T.py -- <out.glb>
 
-Hiena curvada de capuz e mascara de gas, barril preto nas costas, pa na mao direita (da unidade),
-balde na esquerda, forcado em chamas preso as costas (osso spine).
+Hiena curvada de capuz laranja-queimado e mascara de gas creme, barril escuro nas costas (enfeite, fica). Pose do
+papel fwd (idle_fwd / walk_fwd): besta com virote em chamas nivelada a frente nas duas maos. Sem pa, balde ou forcado.
 """
 import pathlib
 import sys
 
+from mathutils import Vector
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
-    "tunic": 0xCDB98E, "tunic_dk": 0xAE9262, "hood": 0xBFA876, "mask": 0x7A5A44, "ear": 0x8A6B50,
-    "pants": 0x8A6C46, "boot": 0x2A2420, "glove": 0x4A2A2A, "sleeve": 0xD0A860, "steel": 0x7A7E86,
-    "steel_dk": 0x4E5258, "wood": 0x4A3020, "flame": 0xFF8A1E, "flame_y": 0xFFCE3A, "barrel": 0x222224,
-    "band": 0x3C3C40, "mane": 0x8A4E22, "bucket": 0xA29078, "bucket_dk": 0x77664E, "strap": 0x5A3A26, "black": 0x111112,
+PALETTE = {     # capuz e manto laranja-queimado no lugar do areia; nada de preto chapado
+    "tunic": 0x6E5E42, "tunic_dk": 0x54452F, "hood": 0xDE741A, "hood_dk": 0xB85A10, "mask": 0xECDDB6, "ear": 0x5A4032,
+    "pants": 0x5A4A36, "boot": 0x3A2C26, "glove": 0x5A2A2A, "sleeve": 0x8A7450, "steel": 0xC6CAD2,
+    "wood": 0x4A3020, "flame": 0xFF8A1E, "flame_y": 0xFFD23A, "barrel": 0x38404A,
+    "band": 0x8E929A, "strap": 0x5A3A26, "lens": 0xFFD23A,
 }
 
 HIP_Y = 0.98
 SHOULDER = (0.55, 1.62, 0.08)
-ELBOW_L, WRIST_L = (0.68, 1.12, 0.2), (0.66, 0.74, 0.28)
-ELBOW_R, WRIST_R = (-0.72, 1.25, 0.05), (-0.74, 0.88, -0.1)
+# besta: coronha atras das maos, arco no eixo do corpo, virote em chamas na ponta
+BUTT, TIP = Vector((0.24, 1.3, -0.5)), Vector((0.0, 1.2, 1.62))
+ELBOW = {"L": (0.72, 1.16, -0.12), "R": (-0.64, 1.12, 0.38)}
+WRIST = {"L": tuple(BUTT.lerp(TIP, 0.27) + Vector((0.04, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.58) + Vector((-0.06, 0.03, 0)))}
 
 
 def head():
-    H.frustum("head", "hood", (0, 1.7, 0.26), (0, 1.92, 0.66), (0.35, 0.34), (0.28, 0.3), sides=8)
-    H.frustum("head", "hood", (0, 1.9, 0.25), (0, 2.1, 0.4), (0.22, 0.2), (0.14, 0.14), sides=8)
-    H.frustum("head", "mask", (0, 1.84, 0.6), (0, 1.72, 1.08), (0.16, 0.15), (0.11, 0.1), sides=8)
-    H.frustum("head", "steel", (0, 1.72, 1.08), (0, 1.71, 1.21), (0.12, 0.11), (0.12, 0.11), sides=8)
-    H.frustum("head", "black", (0, 1.71, 1.21), (0, 1.71, 1.23), (0.07, 0.07), (0.07, 0.07), sides=6)
+    H.frustum("head", "hood", (0, 1.7, 0.26), (0, 1.9, 0.7), (0.36, 0.36), (0.22, 0.25), sides=8)       # capuz afina para o focinho
+    H.frustum("head", "hood", (0, 1.9, 0.25), (0, 2.12, 0.4), (0.25, 0.23), (0.15, 0.15), sides=8)
+    H.frustum("head", "mask", (0, 1.86, 0.58), (0, 1.7, 1.06), (0.2, 0.2), (0.1, 0.1), sides=8)     # focinho em cunha
+    H.frustum("head", "steel", (0, 1.7, 1.04), (0, 1.69, 1.14), (0.12, 0.12), (0.1, 0.1), sides=8)
     for s in (-1, 1):
-        H.frustum("head", "steel", (s * 0.13, 1.9, 0.56), (s * 0.13, 1.9, 0.72), (0.11, 0.11), (0.1, 0.1), sides=8)
-        H.frustum("head", "flame", (s * 0.13, 1.9, 0.71), (s * 0.13, 1.9, 0.75), (0.08, 0.08), (0.07, 0.07), sides=8)
-        H.frustum("head", "ear", (s * 0.19, 2.0, 0.34), (s * 0.24, 2.34, 0.3), (0.1, 0.05), (0.02, 0.015), sides=4)
+        H.frustum("head", "lens", (s * 0.14, 1.92, 0.58), (s * 0.14, 1.92, 0.74), (0.12, 0.12), (0.1, 0.1), sides=6)
+        H.frustum("head", "ear", (s * 0.2, 2.0, 0.34), (s * 0.3, 2.46, 0.26), (0.14, 0.08), (0.025, 0.02), sides=4)      # orelhas em ponta
 
 
 def torso():
-    H.frustum("spine", "tunic", (0, 1.0, -0.05), (0, 1.5, 0.08), (0.36, 0.3), (0.5, 0.36), sides=8)
-    H.frustum("spine", "tunic", (0, 1.45, 0.08), (0, 1.85, 0.25), (0.52, 0.37), (0.36, 0.3), sides=8)
-    H.frustum("spine", "hood", (0, 1.7, 0.15), (0, 1.95, 0.35), (0.38, 0.3), (0.28, 0.26), sides=8)
-    H.frustum("spine", "mane", (0, 1.95, 0.05), (0, 2.18, -0.12), (0.09, 0.06), (0.01, 0.01), sides=4)
-    H.frustum("spine", "mane", (0, 1.85, -0.08), (0, 2.0, -0.32), (0.08, 0.06), (0.01, 0.01), sides=4)
+    H.frustum("spine", "tunic", (0, 1.0, -0.05), (0, 1.5, 0.08), (0.26, 0.24), (0.46, 0.35), sides=8)       # cintura fina
+    H.frustum("spine", "tunic", (0, 1.45, 0.08), (0, 1.85, 0.25), (0.48, 0.36), (0.3, 0.28), sides=8)
+    H.frustum("spine", "hood_dk", (0, 1.46, 0.08), (0, 1.66, 0.16), (0.56, 0.42), (0.44, 0.38), sides=8)      # manto: ombros caidos em duas quedas
+    H.frustum("spine", "hood_dk", (0, 1.66, 0.16), (0, 1.94, 0.3), (0.44, 0.38), (0.2, 0.22), sides=8)
+    for s in (-1, 1):       # queda do ombro: do pescoco ate por fora do braco, sem degrau de 90 graus
+        H.frustum("spine", "hood_dk", (s * 0.16, 1.92, 0.22), (s * 0.78, 1.48, 0.08), (0.14, 0.22), (0.1, 0.24), sides=6)      # manto do capuz sobre os ombros
     for s in (-1, 1):       # correias do barril
         H.frustum("spine", "strap", (s * 0.3, 1.92, 0.2), (s * 0.3, 1.55, -0.38), (0.07, 0.03), (0.07, 0.03), sides=4)
-    H.frustum("pelvis", "tunic_dk", (0, 1.06, 0), (0, 1.14, 0), (0.46, 0.38), (0.44, 0.36), sides=8)    # cinto
-    H.frustum("pelvis", "tunic", (0, 0.72, 0), (0, 1.08, 0), (0.42, 0.34), (0.38, 0.32), sides=8)       # saia da tunica
+    H.frustum("pelvis", "tunic_dk", (0, 1.04, 0), (0, 1.14, 0), (0.33, 0.3), (0.31, 0.29), sides=8)    # cinto
+    H.frustum("pelvis", "tunic", (0, 0.72, 0), (0, 1.08, 0), (0.44, 0.35), (0.32, 0.28), sides=8)       # saia da tunica abre para baixo
     H.frustum("pelvis", "pants", (0, 0.8, 0), (0, 1.0, 0), (0.4, 0.32), (0.4, 0.32), sides=8)
+    H.frustum("pelvis", "band", (0, 1.03, 0.3), (0, 1.15, 0.3), (0.09, 0.04), (0.08, 0.04), sides=4)     # fivela
+    for s in (-1, 1):       # bolsas de couro no cinto
+        H.frustum("pelvis", "strap", (s * 0.32, 0.86, 0.26), (s * 0.32, 1.1, 0.28), (0.11, 0.09), (0.13, 0.1), sides=4)
+    H.frustum("spine", "strap", (-0.44, 1.78, 0.36), (0.4, 1.2, 0.34), (0.07, 0.03), (0.07, 0.03), sides=4)    # bandoleira sobre o manto
 
 
 def pack():
-    """Barril preto deitado nas costas e forcado em chamas preso ao lado."""
+    """Barril escuro deitado nas costas, com cintas claras (enfeite: decisao do usuario)."""
     H.frustum("spine", "barrel", (-0.5, 1.62, -0.46), (0.5, 1.62, -0.46), (0.3, 0.3), (0.3, 0.3), sides=8)
     for x in (-0.33, 0.33):
-        H.frustum("spine", "band", (x - 0.04, 1.62, -0.46), (x + 0.04, 1.62, -0.46), (0.32, 0.32), (0.32, 0.32), sides=8)
-    H.frustum("spine", "wood", (0.57, 1.2, -0.5), (0.6, 2.45, -0.45), (0.045, 0.045), (0.04, 0.04), sides=6)
-    H.frustum("spine", "steel", (0.6, 2.4, -0.45), (0.6, 2.5, -0.45), (0.12, 0.03), (0.12, 0.03), sides=4)
-    for dx in (-0.1, 0.1):
-        H.frustum("spine", "steel", (0.6 + dx, 2.48, -0.45), (0.6 + dx * 1.2, 2.78, -0.45), (0.035, 0.035), (0.012, 0.012), sides=4)
-        H.frustum("spine", "flame", (0.6 + dx * 1.2, 2.72, -0.45), (0.6 + dx * 1.3, 3.05, -0.45), (0.07, 0.05), (0.01, 0.01), sides=4)
-    H.frustum("spine", "flame_y", (0.6, 2.82, -0.45), (0.6, 3.15, -0.45), (0.09, 0.05), (0.01, 0.01), sides=4)
+        H.frustum("spine", "band", (x - 0.06, 1.62, -0.46), (x + 0.06, 1.62, -0.46), (0.33, 0.33), (0.33, 0.33), sides=8)
 
 
 def legs():
@@ -68,32 +69,34 @@ def legs():
         H.frustum(f"shin.{side}", "pants", (s * 0.27, 0.38, 0.07), (s * 0.27, 0.6, 0.1), (0.22, 0.22), (0.2, 0.2), sides=6)
         H.frustum(f"shin.{side}", "boot", (s * 0.28, 0.1, -0.05), (s * 0.27, 0.46, 0.08), (0.18, 0.19), (0.25, 0.25), sides=6)
         H.frustum(f"foot.{side}", "boot", (s * 0.28, 0.1, -0.12), (s * 0.28, 0.1, 0.1), (0.17, 0.12), (0.17, 0.1), sides=6)
-        H.frustum(f"foot.{side}", "mask", (s * 0.28, 0.1, 0.05), (s * 0.28, 0.07, 0.55), (0.17, 0.1), (0.13, 0.06), sides=6)
+        H.frustum(f"foot.{side}", "boot", (s * 0.28, 0.1, 0.05), (s * 0.28, 0.07, 0.55), (0.17, 0.1), (0.13, 0.06), sides=6)
 
 
 def arms():
-    for s, side, el, wr in ((1, "L", ELBOW_L, WRIST_L), (-1, "R", ELBOW_R, WRIST_R)):
+    for s, side in ((1, "L"), (-1, "R")):
         sh = (s * SHOULDER[0], SHOULDER[1], SHOULDER[2])
-        H.frustum(f"arm.{side}", "sleeve", (s * 0.5, 1.7, 0.05), (s * 0.62, 1.4, 0.1), (0.24, 0.24), (0.24, 0.24), sides=8)     # ombro
-        H.frustum(f"arm.{side}", "sleeve", sh, el, (0.24, 0.23), (0.19, 0.19), sides=8)
-        H.frustum(f"forearm.{side}", "glove", (el[0], el[1] + 0.06, el[2]), wr, (0.21, 0.21), (0.16, 0.16), sides=6)
-        H.frustum(f"forearm.{side}", "glove", wr, (wr[0], wr[1] - 0.2, wr[2]), (0.19, 0.19), (0.14, 0.14), sides=6)       # punho
+        elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
+        H.frustum(f"arm.{side}", "sleeve", sh, elbow, (0.2, 0.2), (0.15, 0.15), sides=6)       # manga mais fina: atirador, nao bruto
+        H.frustum(f"forearm.{side}", "sleeve", elbow, elbow.lerp(wrist, 0.62), (0.17, 0.17), (0.13, 0.13), sides=6)
+        # luva: punho largo de couro, mitene fechada em volta da coronha e polegar por cima
+        H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.56), elbow.lerp(wrist, 0.8), (0.16, 0.16), (0.14, 0.14), sides=6)
+        H.frustum(f"forearm.{side}", "glove", elbow.lerp(wrist, 0.8), elbow.lerp(wrist, 1.14), (0.13, 0.12), (0.17, 0.14), sides=6)
+        H.frustum(f"forearm.{side}", "glove", wrist + Vector((-s * 0.1, 0.12, -0.04)), wrist + Vector((-s * 0.2, 0.2, 0.12)), (0.065, 0.065), (0.05, 0.05), sides=4)
 
 
-def bucket():
-    H.frustum("forearm.L", "bucket", (0.66, 0.08, 0.28), (0.66, 0.46, 0.28), (0.2, 0.2), (0.17, 0.17), sides=8)
-    H.frustum("forearm.L", "bucket_dk", (0.66, 0.44, 0.28), (0.66, 0.5, 0.28), (0.18, 0.18), (0.18, 0.18), sides=8)
-    H.frustum("forearm.L", "steel_dk", (0.66, 0.5, 0.28), (0.66, 0.66, 0.28), (0.1, 0.025), (0.08, 0.025), sides=4)
+def crossbow():
+    """Besta nivelada a frente (osso forearm.L, a mao de tras): coronha, arco largo no eixo, virote em chamas."""
+    f = "forearm.L"
 
-
-def shovel():
-    """Pa em pe, inclinada a frente como no perfil; cabo e lamina na pegada do antebraco direito."""
-    def at(y):
-        return -0.4 + (y - 0.05) * 0.263
-    H.frustum("forearm.R", "wood", (-0.74, 0.05, at(0.05)), (-0.74, 2.3, at(2.3)), (0.055, 0.055), (0.045, 0.045), sides=6)
-    pts = [(-0.74 - 0.25, 2.92, at(2.92)), (-0.74 + 0.25, 2.92, at(2.92)), (-0.74 + 0.25, 2.62, at(2.62)), (-0.74, 2.15, at(2.15)), (-0.74 - 0.25, 2.62, at(2.62))]
-    H.panel("forearm.R", "steel", pts, thickness=0.06)
-    H.frustum("forearm.R", "steel_dk", (-0.74, 2.2, at(2.2)), (-0.74, 2.8, at(2.8)), (0.05, 0.05), (0.03, 0.05), sides=4)
+    def at(t):
+        return BUTT.lerp(TIP, t)
+    H.frustum(f, "wood", BUTT, at(0.4), (0.15, 0.21), (0.14, 0.15), sides=4)
+    H.frustum(f, "wood", at(0.4), at(0.88), (0.14, 0.15), (0.13, 0.13), sides=4)
+    mid = at(0.74)
+    H.chain(f, "steel", [mid + Vector((-0.74, 0.04, -0.36)), mid + Vector((-0.34, 0.06, 0.0)), mid + Vector((0.34, 0.06, 0.0)),
+                         mid + Vector((0.74, 0.04, -0.36))], [(0.1, 0.1), (0.15, 0.14), (0.15, 0.14), (0.1, 0.1)], sides=4)
+    H.frustum(f, "flame", at(0.86), TIP, (0.13, 0.13), (0.22, 0.22), sides=6)                       # virote em chamas
+    H.frustum(f, "flame_y", TIP, TIP + Vector((0, 0.24, 0.16)), (0.22, 0.22), (0.04, 0.04), sides=6)
 
 
 def make():
@@ -102,20 +105,19 @@ def make():
     pack()
     legs()
     arms()
-    bucket()
-    shovel()
+    crossbow()
 
 
 def joints():
     out = {"pelvis": ((0, HIP_Y, 0), (0, 1.15, 0)), "spine": ((0, 1.15, -0.05), (0, 1.8, 0.2)),
            "head": ((0, 1.75, 0.3), (0, 1.9, 0.75))}
-    for s, side, el, wr in ((1, "L", ELBOW_L, WRIST_L), (-1, "R", ELBOW_R, WRIST_R)):
-        out[f"arm.{side}"] = ((s * SHOULDER[0], SHOULDER[1], SHOULDER[2]), el)
-        out[f"forearm.{side}"] = (el, wr)
+    for s, side in ((1, "L"), (-1, "R")):
+        out[f"arm.{side}"] = ((s * SHOULDER[0], SHOULDER[1], SHOULDER[2]), ELBOW[side])
+        out[f"forearm.{side}"] = (ELBOW[side], WRIST[side])
         out[f"thigh.{side}"] = ((s * 0.22, HIP_Y, -0.02), (s * 0.27, 0.52, 0.1))
         out[f"shin.{side}"] = ((s * 0.27, 0.52, 0.1), (s * 0.28, 0.17, -0.05))
         out[f"foot.{side}"] = ((s * 0.28, 0.17, -0.05), (s * 0.28, 0.07, 0.5))
     return out
 
 
-H.build("n02T", "biped", PALETTE, make, joints())
+H.build("n02T", "biped", PALETTE, make, joints(), hand="R:-")

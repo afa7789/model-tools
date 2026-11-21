@@ -13,7 +13,8 @@ import hand_unit as H  # noqa: E402
 PALETTE = {     # cores lidas da prancha
     "cream": 0xD8CCAA, "cream_dk": 0xB8AB88, "patch": 0xC9BB96, "strap": 0x5E3F2A, "wood": 0x6B4A30, "wood_dk": 0x4E3422,
     "wrap": 0x5A4C36, "boot": 0x4A4440, "sole": 0x1F1D1F, "steel": 0x6E6E74, "skin": 0xD6C4A8, "mask": 0x5A3A2A,
-    "green": 0x2FA060, "void": 0x2A1D16,
+    "green": 0x2FA060, "void": 0x2E2A2C, "sleeve": 0xA08F6E,
+    "hood": 0x4C4E56, "hood_lt": 0x5F626C, "hood_dk": 0x3A3B42, "cloth": 0x34353C, "iron": 0x7C7F88, "iron_lt": 0xA4A7B0,      # capuz cinza-escuro erguido e pano sobre a boca (ícone)
 }
 
 HIP, KNEE, ANKLE, LEG_X = 1.05, 0.52, 0.2, 0.3
@@ -31,21 +32,30 @@ def hem(p):
 
 
 def head():
-    H.frustum("head", "cream", (0, 2.0, 0.14), (0, 2.28, 0.26), (0.3, 0.3), (0.3, 0.3), sides=8)         # capuz projetado
-    H.frustum("head", "cream", (0, 2.28, 0.26), (0, 2.5, 0.2), (0.3, 0.3), (0.2, 0.22), sides=8)
-    H.chain("head", "cream", [(0, 2.45, 0.22), (0, 2.56, 0.38), (0, 2.5, 0.56)], [(0.15, 0.15), (0.07, 0.07), (0.01, 0.01)])  # bico à frente
-    H.frustum("head", "cream_dk", (0, 2.4, 0.2), (0, 2.6, 0.0), (0.2, 0.2), (0.05, 0.08), sides=6)        # cauda do capuz atrás
-    H.frustum("head", "void", (0, 2.12, 0.36), (0, 2.46, 0.38), (0.19, 0.08), (0.2, 0.08), sides=6)       # rosto na sombra
-    H.frustum("head", "mask", (0, 2.1, 0.4), (0, 2.32, 0.42), (0.17, 0.1), (0.19, 0.1), sides=6)         # máscara marrom
+    # capuz erguido cinza-escuro (maior que o manto creme embaixo), topo um tom acima, pano escuro sobre a boca
+    # p3: planos mais fortes: base estreita que abre até a aba, copa que fecha, bico grosso em cunha caindo sobre o rosto
+    H.frustum("head", "hood", (0, 1.98, 0.12), (0, 2.3, 0.24), (0.3, 0.31), (0.38, 0.38), sides=8)
+    H.frustum("head", "hood_lt", (0, 2.3, 0.24), (0, 2.58, 0.18), (0.38, 0.38), (0.2, 0.24), sides=8)
+    H.chain("head", "hood_lt", [(0, 2.48, 0.18), (0, 2.655, 0.36), (0, 2.46, 0.57)], [(0.24, 0.2), (0.17, 0.13), (0.05, 0.04)])  # bico à frente
+    H.frustum("head", "hood_dk", (0, 2.44, 0.16), (0, 2.66, -0.1), (0.24, 0.24), (0.07, 0.1), sides=6)      # cauda do capuz atrás
+    H.frustum("head", "void", (0, 2.12, 0.42), (0, 2.46, 0.44), (0.22, 0.08), (0.23, 0.08), sides=6)       # rosto na sombra
+    H.frustum("head", "skin", (0, 2.3, 0.45), (0, 2.42, 0.46), (0.19, 0.08), (0.2, 0.08), sides=6)         # faixa de pele dos olhos
+    H.frustum("head", "cloth", (0, 2.04, 0.44), (0, 2.3, 0.48), (0.2, 0.12), (0.22, 0.11), sides=6)        # pano escuro sobre a boca
+    # cordão verde do capuz, o acento no alto: p3 em cunha (base larga, face para cima) e com uma borla de cada lado
+    H.frustum("head", "green", (0, 2.23, 0.2), (0, 2.38, 0.235), (0.43, 0.43), (0.385, 0.385), sides=8)
+    for s in (-1, 1):
+        H.frustum("head", "green", (s * 0.4, 2.26, 0.26), (s * 0.43, 1.98, 0.3), (0.06, 0.07), (0.09, 0.1), sides=5)
+    H.frustum("spine", "green", (0, 1.88, 0.4), (0, 2.06, 0.44), (0.16, 0.07), (0.12, 0.06), sides=4)      # broche verde
 
 
 def torso():
     H.frustum("spine", "cream", (0, WAIST - 0.05, 0), (0, 1.78, 0.06), (0.4, 0.3), (0.46, 0.34), sides=8)
     H.frustum("spine", "cream", (0, 1.78, 0.06), (0, 2.1, 0.16), (0.46, 0.34), (0.34, 0.3), sides=8)
     H.frustum("spine", "cream_dk", (0, 2.0, 0.1), (0, 2.2, 0.16), (0.52, 0.38), (0.34, 0.3), sides=8)    # gola de ombros
-    H.frustum("spine", "strap", (-0.3, 2.14, 0.3), (0.34, 1.3, 0.34), (0.045, 0.03), (0.045, 0.03), sides=4)
-    H.frustum("spine", "strap", (-0.3, 2.14, -0.2), (0.34, 1.3, -0.3), (0.045, 0.03), (0.045, 0.03), sides=4)
-    H.frustum("pelvis", "strap", (0, WAIST - 0.08, 0), (0, WAIST + 0.06, 0), (0.42, 0.34), (0.42, 0.34), sides=8)
+    H.frustum("spine", "strap", (-0.3, 2.14, 0.3), (0.34, 1.3, 0.34), (0.05, 0.03), (0.065, 0.035), sides=4)
+    H.frustum("spine", "strap", (-0.3, 2.14, -0.2), (0.34, 1.3, -0.3), (0.05, 0.03), (0.065, 0.035), sides=4)
+    H.frustum("pelvis", "strap", (0, WAIST - 0.08, 0), (0, WAIST + 0.06, 0), (0.43, 0.35), (0.4, 0.32), sides=8)
+    H.frustum("pelvis", "iron", (-0.06, WAIST - 0.09, 0.32), (-0.06, WAIST + 0.07, 0.31), (0.08, 0.03), (0.06, 0.025), sides=6)   # fivela
 
 
 def skirt():
@@ -53,10 +63,13 @@ def skirt():
     H.soft(s, hem)
     p = H.frustum("pelvis", "patch", (-0.2, 0.7, 0.35), (-0.2, 1.0, 0.33), (0.1, 0.03), (0.1, 0.03), sides=4)
     H.soft(p, hem)
+    for sx in (-1, 1):                                              # p3: pregas da túnica na barra macia
+        H.soft(H.frustum("pelvis", "cream_dk", (sx * 0.16, 0.57, 0.33), (sx * 0.1, 1.3, 0.28), (0.06, 0.04), (0.03, 0.03), sides=4), hem)
+        H.soft(H.frustum("pelvis", "cream_dk", (sx * 0.18, 0.57, -0.33), (sx * 0.1, 1.3, -0.28), (0.06, 0.04), (0.03, 0.03), sides=4), hem)
     # caixa de madeira com tampa e selo verde, no quadril esquerdo
     H.frustum("pelvis", "wood", (0.5, 1.0, -0.15), (0.5, 1.42, -0.15), (0.2, 0.25), (0.22, 0.27), sides=4)
-    H.frustum("pelvis", "wood_dk", (0.5, 1.4, -0.15), (0.5, 1.46, -0.15), (0.24, 0.29), (0.24, 0.29), sides=4)
-    H.box("pelvis", "green", (0.73, 1.2, -0.05), (0.03, 0.12, 0.12))
+    H.frustum("pelvis", "wood_dk", (0.5, 1.4, -0.15), (0.5, 1.47, -0.15), (0.24, 0.29), (0.22, 0.27), sides=4)
+    H.frustum("pelvis", "green", (0.73, 1.13, -0.05), (0.735, 1.27, -0.05), (0.02, 0.07), (0.015, 0.05), sides=4)
 
 
 def legs(s, side):
@@ -71,18 +84,25 @@ def legs(s, side):
 
 def arm(s, side, ex):
     sx = s * SH_X
-    H.frustum(f"arm.{side}", "cream", (sx, SH_Y + 0.04, 0.1), (ex, EL_Y - 0.02, 0.12), (0.2, 0.22), (0.17, 0.18), sides=6)
-    H.frustum(f"forearm.{side}", "cream", (ex, EL_Y + 0.02, 0.12), (ex, WR_Y + 0.1, 0.14), (0.17, 0.18), (0.2, 0.19), sides=6)
-    H.frustum(f"forearm.{side}", "skin", (ex, WR_Y + 0.1, 0.14), (ex, WR_Y - 0.26, 0.16), (0.14, 0.15), (0.13, 0.14), sides=6)
+    # p3: braço magro de cultista (afina até o cotovelo), manga em sino, mão em luva com polegar
+    # manga em pardo um passo abaixo do manto: o braço creme sumia no creme do tronco
+    H.frustum(f"arm.{side}", "sleeve", (sx, SH_Y + 0.06, 0.1), (ex, EL_Y - 0.02, 0.12), (0.2, 0.21), (0.15, 0.16), sides=6)
+    H.frustum(f"forearm.{side}", "sleeve", (ex, EL_Y + 0.04, 0.12), (ex, WR_Y + 0.1, 0.14), (0.155, 0.16), (0.21, 0.2), sides=6)
+    if side == "R":         # a mão direita segue a linha do cabo do gancho e o envolve; polegar atravessado na frente
+        H.frustum("forearm.R", "skin", (ex, WR_Y + 0.12, 0.14), (ex - 0.14, WR_Y - 0.26, 0.19), (0.1, 0.11), (0.17, 0.16), sides=6)
+        H.frustum("forearm.R", "skin", (ex + 0.06, WR_Y - 0.08, 0.3), (ex - 0.24, WR_Y - 0.2, 0.33), (0.055, 0.05), (0.045, 0.04), sides=4)
+        return
+    H.frustum(f"forearm.{side}", "skin", (ex, WR_Y + 0.12, 0.14), (ex, WR_Y - 0.26, 0.16), (0.09, 0.1), (0.13, 0.11), sides=6)
+    H.frustum(f"forearm.{side}", "skin", (ex - s * 0.1, WR_Y - 0.04, 0.2), (ex - s * 0.03, WR_Y - 0.2, 0.3), (0.05, 0.05), (0.035, 0.035), sides=4)
 
 
 def crowbar():
-    """Pé-de-cabra na mão direita: cabo inclinado de fora para baixo, ponta curva em gancho para fora e para a frente."""
+    """Gancho de ferro na mão direita (1,5x mais grosso): cabo inclinado de fora para baixo, ponta curva para fora e à frente."""
     pts = [(-0.34, 1.5, 0.1), (-0.46, 1.2, 0.14), (-0.6, 0.85, 0.18), (-0.76, 0.5, 0.22), (-0.9, 0.28, 0.26),
-           (-1.0, 0.2, 0.3), (-1.04, 0.3, 0.34)]
-    radii = [(0.075, 0.075)] * 5 + [(0.06, 0.06), (0.015, 0.015)]
-    H.chain("forearm.R", "steel", pts, radii, sides=4)
-    H.frustum("forearm.R", "steel", (-0.3, 1.52, 0.1), (-0.4, 1.34, 0.1), (0.09, 0.05), (0.06, 0.05), sides=4)
+           (-1.02, 0.2, 0.34), (-1.08, 0.36, 0.44)]
+    radii = [(0.09, 0.09), (0.105, 0.105)] + [(0.115, 0.115)] * 3 + [(0.1, 0.1), (0.04, 0.04)]
+    H.chain("forearm.R", "iron", pts, radii, sides=4)
+    H.frustum("forearm.R", "iron_lt", (-0.3, 1.54, 0.1), (-0.42, 1.3, 0.1), (0.14, 0.08), (0.1, 0.08), sides=4)
 
 
 def make():

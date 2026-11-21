@@ -12,14 +12,16 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "purple": 0x5B2F85, "purple_dk": 0x3E1F5C, "olive": 0x5E5D3C, "olive_dk": 0x3D3C26, "green": 0x6BFF20,
-    "collar": 0x3A3A3C, "black": 0x1D1621,
+    # partida (par com n01B): membrana violeta-clara no lugar do oliva (a maior area vista de cima), ventre e
+    # garganta creme, violeta do corpo mais claro, dorso liso; chifres e garras em ameixa-carvao no lugar do preto
+    "purple": 0x7040A4, "purple_dk": 0x4C2A74, "membrane": 0xBFA2F0, "cream": 0xEADCA6, "green": 0x6BFF20,
+    "collar": 0x4A4654, "claw": 0x34263E,
 }
 
 SPINE = [(0, 0.9, -0.46), (0, 1.0, -0.05), (0, 1.12, 0.22)]
-NECK = [(0, 1.12, 0.22), (0, 1.5, 0.2), (0, 1.88, 0.12)]
-HEAD_TIP, JAW_A, JAW_B = (0, 1.92, 0.68), (0, 1.84, 0.3), (0, 1.82, 0.62)
-TAIL = [(0, 0.9, -0.46), (0, 0.9, -0.95), (0, 0.88, -1.45), (0, 0.86, -1.93)]
+NECK = [(0, 1.12, 0.22), (0, 1.5, 0.24), (0, 1.88, 0.24)]     # cabeca 0,12 m a frente: equilibra a cauda no disco
+HEAD_TIP, JAW_A, JAW_B = (0, 1.92, 0.8), (0, 1.84, 0.42), (0, 1.82, 0.74)
+TAIL = [(0, 0.9, -0.46), (0, 0.9, -0.78), (0, 0.88, -1.08), (0, 0.86, -1.32)]     # mais curta: o corpo fica sobre o disco
 TAIL_R = [(0.26, 0.22), (0.16, 0.14), (0.09, 0.08), (0.025, 0.025)]
 HIP, KNEE, TOE = (0.3, 0.92, -0.45), (0.36, 0.5, -0.65), (0.28, 0.04, -0.5)
 SH, EL, HAND = (0.3, 1.08, 0.1), (0.32, 0.85, 0.12), (0.3, 0.65, 0.2)
@@ -36,36 +38,35 @@ def flip(p, s):
 
 
 def head():
-    H.frustum("head", "purple", (0, 1.9, 0.02), (0, 1.93, 0.4), (0.18, 0.16), (0.12, 0.11), sides=6)
-    H.frustum("head", "purple", (0, 1.93, 0.36), (0, 1.9, 0.7), (0.11, 0.1), (0.055, 0.05), sides=6)
-    H.frustum("jaw", "purple_dk", (0, 1.84, 0.3), (0, 1.82, 0.62), (0.075, 0.04), (0.04, 0.025), sides=4)
+    H.frustum("head", "purple", (0, 1.9, 0.14), (0, 1.93, 0.52), (0.18, 0.16), (0.12, 0.11), sides=6)
+    H.frustum("head", "purple", (0, 1.93, 0.48), (0, 1.9, 0.82), (0.11, 0.1), (0.055, 0.05), sides=6)
+    H.frustum("jaw", "cream", (0, 1.84, 0.42), (0, 1.82, 0.74), (0.09, 0.045), (0.045, 0.03), sides=4)
     for s in (-1, 1):
-        H.frustum("head", "black", (s * 0.1, 1.97, 0.06), (s * 0.19, 2.12, -0.02), (0.05, 0.05), (0.012, 0.012), sides=4)
-        H.box("head", "green", (s * 0.08, 1.97, 0.4), (0.03, 0.03, 0.1))
+        H.frustum("head", "claw", (s * 0.1, 1.97, 0.18), (s * 0.19, 2.12, 0.1), (0.05, 0.05), (0.012, 0.012), sides=4)
+        H.box("head", "green", (s * 0.1, 1.98, 0.46), (0.07, 0.07, 0.2))
 
 
 def neck_torso():
-    H.frustum("neck.1", "purple", (0, 1.08, 0.2), (0, 1.5, 0.2), (0.26, 0.23), (0.19, 0.19), sides=8)
-    H.frustum("neck.2", "purple", (0, 1.46, 0.2), (0, 1.9, 0.12), (0.19, 0.19), (0.16, 0.16), sides=8)
-    H.frustum("neck.1", "green", (0, 1.12, 0.38), (0, 1.5, 0.4), (0.14, 0.1), (0.09, 0.07), sides=6)
-    H.frustum("neck.2", "green", (0, 1.46, 0.4), (0, 1.84, 0.3), (0.09, 0.07), (0.07, 0.05), sides=6)
+    H.frustum("neck.1", "purple", (0, 1.08, 0.2), (0, 1.5, 0.24), (0.26, 0.23), (0.19, 0.19), sides=8)
+    H.frustum("neck.2", "purple", (0, 1.46, 0.24), (0, 1.9, 0.24), (0.19, 0.19), (0.16, 0.16), sides=8)
+    H.frustum("neck.1", "cream", (0, 1.12, 0.36), (0, 1.5, 0.4), (0.2, 0.12), (0.16, 0.1), sides=6)
+    H.frustum("neck.2", "cream", (0, 1.46, 0.4), (0, 1.84, 0.4), (0.16, 0.1), (0.13, 0.08), sides=6)
     H.frustum("neck.1", "collar", (0, 1.2, 0.2), (0, 1.32, 0.2), (0.26, 0.24), (0.26, 0.24), sides=8)
     H.frustum("spine.1", "purple", (0, 0.86, -0.46), (0, 1.0, -0.05), (0.3, 0.24), (0.34, 0.26), sides=8)
     H.frustum("spine.2", "purple", (0, 0.96, -0.08), (0, 1.2, 0.24), (0.34, 0.26), (0.34, 0.22), sides=8)
-    H.frustum("spine.2", "olive", (0, 0.92, 0.04), (0, 1.2, 0.26), (0.2, 0.05), (0.22, 0.05), sides=4)
-    H.frustum("spine.1", "olive", (0, 0.8, -0.2), (0, 0.9, 0.0), (0.12, 0.2), (0.2, 0.24), sides=4)
-    H.frustum("spine.2", "green", (0, 1.04, 0.3), (0, 1.16, 0.32), (0.03, 0.02), (0.05, 0.02), sides=4)
+    H.frustum("spine.2", "cream", (0, 0.92, 0.04), (0, 1.2, 0.26), (0.2, 0.05), (0.22, 0.05), sides=4)
+    H.frustum("spine.1", "cream", (0, 0.8, -0.2), (0, 0.9, 0.0), (0.12, 0.2), (0.2, 0.24), sides=4)
 
 
 def tail():
     for i in range(3):
         H.frustum(f"tail.{i + 1}", "purple", TAIL[i], TAIL[i + 1], TAIL_R[i], TAIL_R[i + 1], sides=6)
-        H.frustum(f"tail.{i + 1}", "olive", (0, TAIL[i][1] - 0.08, TAIL[i][2]), (0, TAIL[i + 1][1] - 0.04, TAIL[i + 1][2]),
+        H.frustum(f"tail.{i + 1}", "cream", (0, TAIL[i][1] - 0.08, TAIL[i][2]), (0, TAIL[i + 1][1] - 0.04, TAIL[i + 1][2]),
                   (0.05, 0.05), (0.03, 0.03), sides=4)
     end = TAIL[3]
     for s in (-1, 1):
-        H.frustum("tail.3", "black", (0, end[1], end[2] + 0.05), (s * 0.12, end[1], end[2] - 0.2), (0.03, 0.035), (0.04, 0.04), sides=4)
-        H.frustum("tail.3", "black", (s * 0.12, end[1], end[2] - 0.18), (s * 0.2, end[1], end[2] - 0.42), (0.04, 0.04), (0.008, 0.008), sides=4)
+        H.frustum("tail.3", "claw", (0, end[1], end[2] + 0.05), (s * 0.12, end[1], end[2] - 0.2), (0.03, 0.035), (0.04, 0.04), sides=4)
+        H.frustum("tail.3", "claw", (s * 0.12, end[1], end[2] - 0.18), (s * 0.2, end[1], end[2] - 0.32), (0.04, 0.04), (0.008, 0.008), sides=4)
 
 
 def hind_legs():
@@ -77,7 +78,7 @@ def hind_legs():
         H.frustum(f"leg{n}.lower", "purple", (k[0], k[1] + 0.03, k[2]), (t[0], 0.16, t[2]), (0.15, 0.15), (0.09, 0.09), sides=6)
         H.frustum(f"leg{n}.lower", "purple_dk", (t[0], 0.16, t[2] - 0.02), (t[0], 0.04, t[2] + 0.22), (0.07, 0.06), (0.11, 0.04), sides=6)
         for dx in (-0.07, 0, 0.07):
-            H.frustum(f"leg{n}.lower", "black", (t[0] + dx, 0.05, t[2] + 0.2), (t[0] + dx * 1.3, 0.0, t[2] + 0.38), (0.025, 0.03), (0.005, 0.005), sides=4)
+            H.frustum(f"leg{n}.lower", "claw", (t[0] + dx, 0.05, t[2] + 0.2), (t[0] + dx * 1.3, 0.0, t[2] + 0.38), (0.025, 0.03), (0.005, 0.005), sides=4)
 
 
 def fore_legs():
@@ -86,7 +87,7 @@ def fore_legs():
         H.frustum(f"leg{n}.upper", "purple", (sh[0], sh[1] + 0.1, sh[2]), el, (0.12, 0.12), (0.08, 0.08), sides=6)
         H.frustum(f"leg{n}.lower", "purple_dk", (el[0], el[1] + 0.02, el[2]), hd, (0.08, 0.08), (0.06, 0.06), sides=6)
         for dx in (-0.04, 0.04):
-            H.frustum(f"leg{n}.lower", "black", (hd[0] + dx, hd[1], hd[2]), (hd[0] + dx, hd[1] - 0.12, hd[2] + 0.1), (0.02, 0.02), (0.004, 0.004), sides=4)
+            H.frustum(f"leg{n}.lower", "claw", (hd[0] + dx, hd[1], hd[2]), (hd[0] + dx, hd[1] - 0.12, hd[2] + 0.1), (0.02, 0.02), (0.004, 0.004), sides=4)
 
 
 def wing(s, n):
@@ -99,8 +100,8 @@ def wing(s, n):
         H.frustum(low, "purple_dk", wr, tip, (0.05, 0.05), (0.02, 0.02), sides=4)
     for i in range(3):
         a, b = tips[i], tips[i + 1]
-        H.panel(low, "olive", [wr, a, lerp(lerp(a, b, 0.5), wr, 0.22), b])
-    inner = H.panel(up, "olive", [sh, wr, tips[3], root])
+        H.panel(low, "membrane", [wr, a, lerp(lerp(a, b, 0.5), wr, 0.22), b])
+    inner = H.panel(up, "membrane", [sh, wr, tips[3], root])
     key = [(wr, 1.0), (tips[3], 1.0), (sh, 0.0), (root, 0.0)]
 
     def weigh(p):

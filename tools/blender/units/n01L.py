@@ -2,29 +2,34 @@
 
     blender -b --factory-startup -P tools/blender/units/n01L.py -- <out.glb>
 
-Long rifle held upright in both hands (forearm.L carries it), coat, helmet, green lantern on the hip.
+Long rifle levelled ahead in both hands (forearm.L carries it), coat, helmet, green lantern on top of the backpack.
 """
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "coat": 0x6B4630, "coat_dk": 0x553826, "collar": 0x5A3C2A, "strap": 0x8A7556, "bone": 0xD8CDAE, "bone_dk": 0xB5A885,
-    "helmet": 0x56565C, "helmet_dk": 0x3F3F45, "eye": 0x35E04A, "black": 0x15151A, "wood": 0x4A3222,
-    "steel": 0x3B3B40, "steel_lt": 0x6E7076, "glow": 0x2FE06A,
+PALETTE = {     # casaco cinza-campanha azulado (era marrom), capacete de aço claro, lanterna verde no topo da mochila; carvão no lugar do preto
+    "coat": 0x72838C, "coat_dk": 0x55646D, "coat_lt": 0x93A2AA, "collar": 0x55646D, "strap": 0x8A7556, "bone": 0xE8E1C8, "bone_dk": 0xB5A885,
+    "helmet": 0xC2C8CE, "boot": 0x3E3832, "helmet_dk": 0x6E737B, "eye": 0x35E04A, "black": 0x2C2E33, "wood": 0x6A4A32,
+    "steel": 0x5A5E66, "steel_lt": 0xB4B9C0, "glow": 0x2FE06A, "pack": 0x4A4F45,
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X, FOOT_X = 1.1, 0.5, 0.17, 0.28, 0.36, 0.4
 WAIST, NECK, TOP = 1.42, 2.16, 2.72
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.58, 2.12, 0.7, 1.6, 1.1
-GUN_X = 0.12
+SH_X, SH_Y = 0.58, 2.12
+# pose do papel (idle_fwd / walk_fwd): fuzil longo (2,85 m, 1,5x) nivelado à frente nas duas mãos, coronha atrás do quadril
+BUTT, TIP = (0.32, 1.52, -1.0), (0.02, 1.42, 1.85)
+ELBOW = {"L": (0.72, 1.58, -0.3), "R": (-0.62, 1.56, 0.36)}
 
 
-def gz(y):
-    """Rifle depth at height y: leans a little forward at the top."""
-    return 0.32 + (y - 1.2) / 1.85 * 0.22
+def on_gun(t):
+    return tuple(BUTT[i] + (TIP[i] - BUTT[i]) * t for i in range(3))
+
+
+HAND_L, HAND_R = on_gun(0.33), on_gun(0.56)
 
 
 def hem(p):
@@ -36,23 +41,26 @@ def hem(p):
 def head():
     H.frustum("head", "bone", (0, 2.2, 0.03), (0, 2.5, 0.03), (0.2, 0.21), (0.21, 0.22), sides=8)
     H.frustum("head", "bone_dk", (0, 2.1, 0.08), (0, 2.26, 0.06), (0.1, 0.1), (0.14, 0.13), sides=6)
-    H.box("head", "black", (0, 2.4, 0.2), (0.4, 0.14, 0.1))
-    for s in (-1, 1):
-        H.box("head", "eye", (s * 0.09, 2.4, 0.26), (0.09, 0.08, 0.03))
+    for s in (-1, 1):                                                  # (revisor r1) caveira à mostra sob a aba: órbitas escuras, olho verde
+        H.box("head", "black", (s * 0.1, 2.38, 0.31), (0.15, 0.14, 0.04))
+        H.box("head", "eye", (s * 0.1, 2.38, 0.34), (0.08, 0.07, 0.03))
+    H.box("head", "black", (0, 2.27, 0.3), (0.06, 0.08, 0.04))
     H.frustum("head", "collar", (0, 1.98, 0), (0, 2.34, -0.02), (0.38, 0.3), (0.3, 0.28), sides=8)
     H.frustum("head", "helmet", (0, 2.46, 0), (0, 2.62, 0), (0.37, 0.36), (0.3, 0.29), sides=8)
     H.frustum("head", "helmet", (0, 2.62, 0), (0, 2.72, 0), (0.3, 0.29), (0.14, 0.14), sides=8)
-    H.frustum("head", "helmet_dk", (0, 2.3, 0.2), (0, 2.5, 0.2), (0.24, 0.1), (0.26, 0.1), sides=4)   # grille over the face
+    H.frustum("head", "bone", (0, 2.18, 0.2), (0, 2.48, 0.2), (0.17, 0.1), (0.25, 0.1), sides=4)       # skull face (was a dark grille)
     H.frustum("head", "helmet_dk", (0, 2.3, -0.24), (0, 2.52, -0.24), (0.34, 0.08), (0.38, 0.08), sides=4)
 
 
 def torso():
     H.frustum("spine", "coat", (0, WAIST - 0.04, 0), (0, 2.08, 0), (0.5, 0.38), (0.6, 0.4), sides=8)
-    H.frustum("spine", "coat", (0, 2.08, 0), (0, 2.26, 0), (0.6, 0.4), (0.32, 0.27), sides=8)
+    H.frustum("spine", "coat_lt", (0, 2.08, 0), (0, 2.26, 0), (0.6, 0.4), (0.32, 0.27), sides=8)     # ombros um tom acima
+    for s in (-1, 1):
+        H.frustum("spine", "coat_lt", (s * 0.3, 2.2, 0), (s * 0.78, 1.9, 0), (0.12, 0.26), (0.09, 0.21), sides=6)     # ombro caído em cunha
     H.frustum("spine", "strap", (0.36, 2.2, 0.38), (-0.4, 1.5, 0.4), (0.09, 0.04), (0.09, 0.04), sides=4)
     H.frustum("spine", "strap", (0.36, 2.2, -0.38), (-0.4, 1.5, -0.4), (0.09, 0.04), (0.09, 0.04), sides=4)
     H.frustum("pelvis", "coat_dk", (0, WAIST - 0.1, 0), (0, WAIST + 0.05, 0), (0.52, 0.4), (0.52, 0.4), sides=8)
-    skirt = H.frustum("pelvis", "coat", (0, 0.56, 0), (0, WAIST - 0.06, 0), (0.66, 0.5), (0.52, 0.4), sides=8)
+    skirt = H.frustum("pelvis", "coat", (0, 0.76, 0), (0, WAIST - 0.06, 0), (0.63, 0.48), (0.52, 0.4), sides=8)      # barra mais curta: canelas de osso à mostra
     H.soft(skirt, hem)
 
 
@@ -61,36 +69,42 @@ def leg(s, side):
     H.frustum(f"shin.{side}", "bone_dk", (s * KNEE_X, KNEE + 0.06, 0), (s * KNEE_X, KNEE - 0.08, 0), (0.17, 0.17), (0.15, 0.15), sides=6)
     H.chain(f"shin.{side}", "bone", [(s * KNEE_X, KNEE - 0.04, 0), (s * 0.38, 0.34, 0), (s * FOOT_X, ANKLE, 0)],
             [(0.14, 0.14), (0.1, 0.1), (0.13, 0.13)])
-    H.frustum(f"foot.{side}", "bone", (s * FOOT_X, 0.03, -0.1), (s * FOOT_X, 0.2, -0.02), (0.18, 0.2), (0.14, 0.14), sides=6)
-    H.frustum(f"foot.{side}", "bone", (s * FOOT_X, 0.09, 0.0), (s * FOOT_X, 0.07, 0.42), (0.2, 0.1), (0.24, 0.07), sides=6)
+    # (revisor r2: pés creme eram o mais claro) botinas e polainas escuras
+    H.frustum(f"shin.{side}", "boot", (s * FOOT_X, ANKLE - 0.02, 0), (s * 0.39, 0.42, 0), (0.16, 0.16), (0.13, 0.13), sides=6)
+    H.frustum(f"foot.{side}", "boot", (s * FOOT_X, 0.03, -0.1), (s * FOOT_X, 0.2, -0.02), (0.18, 0.2), (0.14, 0.14), sides=6)
+    H.frustum(f"foot.{side}", "boot", (s * FOOT_X, 0.09, 0.0), (s * FOOT_X, 0.07, 0.42), (0.2, 0.1), (0.24, 0.07), sides=6)
 
 
 def arm(s, side, hand):
-    elbow = (s * EL_X, EL_Y, 0.08)
-    mid = ((elbow[0] + hand[0]) / 2 + s * 0.08, (EL_Y + hand[1]) / 2, (0.08 + hand[2]) / 2)
-    H.chain(f"arm.{side}", "coat", [(s * SH_X, SH_Y + 0.05, 0), (s * 0.66, 1.9, 0.03), elbow],
-            [(0.22, 0.24), (0.22, 0.23), (0.18, 0.2)])
-    H.chain(f"forearm.{side}", "coat_dk", [(elbow[0], EL_Y + 0.02, 0.08), mid, (hand[0], hand[1] - 0.04, hand[2] - 0.1)],
-            [(0.2, 0.2), (0.19, 0.19), (0.15, 0.15)])
-    H.frustum(f"forearm.{side}", "bone", (hand[0], hand[1] - 0.14, hand[2]), (hand[0], hand[1] + 0.14, hand[2]), (0.17, 0.16), (0.18, 0.16), sides=6)
+    elbow = ELBOW[side]
+    P.limb(f"arm.{side}", "coat_lt", (s * SH_X, SH_Y - 0.02, 0), elbow, (0.18, 0.21), (0.14, 0.16))      # manga de atirador: mais fina que a de um bruto
+    P.cap(f"forearm.{side}", "coat", elbow, 0.13, front=(0, 0, -1))
+    wrist = tuple(elbow[i] + (hand[i] - elbow[i]) * 0.5 for i in range(3))                               # manga até o meio: antebraço de osso à mostra
+    H.frustum(f"forearm.{side}", "coat_dk", elbow, wrist, (0.14, 0.16), (0.16, 0.17), sides=6)             # punho da manga aberto
+    H.frustum(f"forearm.{side}", "bone", tuple(elbow[i] + (hand[i] - elbow[i]) * 0.4 for i in range(3)), hand, (0.1, 0.1), (0.09, 0.09), sides=6)
+    gun = tuple(TIP[i] - BUTT[i] for i in range(3))
+    P.fist(f"forearm.{side}", "bone", hand, gun, 0.16, knuckles=(s, -0.4, 0))       # punho fechado no fuzil
 
 
 def rifle():
-    butt, grip, mz, tip = 1.1, 1.75, 2.45, 3.05
-    X = GUN_X
-    H.frustum("forearm.L", "wood", (X, butt, gz(butt)), (X, grip, gz(grip)), (0.14, 0.17), (0.1, 0.12), sides=4)
-    H.frustum("forearm.L", "steel", (X, grip, gz(grip)), (X, mz, gz(mz)), (0.11, 0.11), (0.09, 0.09), sides=6)
-    H.frustum("forearm.L", "steel_lt", (X, mz, gz(mz)), (X, tip, gz(tip)), (0.11, 0.11), (0.14, 0.14), sides=6)   # muzzle brake
-    H.box("forearm.L", "black", (X + 0.14, 2.45, gz(2.45)), (0.2, 0.36, 0.14))                              # scope / bipod
-    H.box("forearm.L", "steel", (X + 0.2, 2.55, gz(2.5)), (0.12, 0.5, 0.1))
+    """Fuzil longo nivelado: coronha larga de madeira, cano de aço, freio de boca claro e luneta em cima."""
+    f = "forearm.L"
+    H.frustum(f, "wood", on_gun(0.0), on_gun(0.3), (0.13, 0.21), (0.12, 0.15), sides=4)
+    H.frustum(f, "wood", on_gun(0.3), on_gun(0.6), (0.12, 0.15), (0.11, 0.12), sides=4)
+    H.frustum(f, "steel", on_gun(0.6), on_gun(0.88), (0.1, 0.1), (0.095, 0.095), sides=6)
+    H.frustum(f, "steel_lt", on_gun(0.88), on_gun(1.0), (0.13, 0.13), (0.14, 0.14), sides=6)        # freio de boca
+    a, b = on_gun(0.38), on_gun(0.58)
+    H.frustum(f, "black", (a[0], a[1] + 0.2, a[2]), (b[0], b[1] + 0.2, b[2]), (0.09, 0.09), (0.09, 0.09), sides=6)    # luneta
 
 
 def lantern():
-    x, y, z = 0.55, 1.1, 0.0
-    H.frustum("pelvis", "black", (x, y + 0.1, z), (x, y + 0.34, z), (0.04, 0.04), (0.02, 0.02), sides=4)
-    H.box("pelvis", "glow", (x, y - 0.12, z), (0.26, 0.38, 0.26))
-    H.box("pelvis", "black", (x, y + 0.1, z), (0.3, 0.06, 0.3))
-    H.box("pelvis", "black", (x, y - 0.34, z), (0.3, 0.06, 0.3))
+    """Mochila nas costas com a lanterna verde no topo, no eixo do corpo: aparece dos dois lados e de cima."""
+    # (revisor r2: a tampa preta subia acima da cabeça) mochila e lanterna mais baixas e menores: topo abaixo da aba do capacete
+    H.frustum("spine", "pack", (0, 1.4, -0.56), (0, 1.92, -0.54), (0.36, 0.2), (0.32, 0.18), sides=6)
+    z = -0.54
+    H.frustum("spine", "black", (0, 1.9, z), (0, 1.97, z), (0.2, 0.18), (0.18, 0.16), sides=6)
+    H.frustum("spine", "glow", (0, 1.97, z), (0, 2.26, z), (0.18, 0.16), (0.18, 0.16), sides=6)
+    H.frustum("spine", "black", (0, 2.26, z), (0, 2.33, z), (0.2, 0.18), (0.08, 0.08), sides=6)
 
 
 def make():
@@ -98,8 +112,8 @@ def make():
     torso()
     for s, side in ((1, "L"), (-1, "R")):
         leg(s, side)
-    arm(1, "L", (GUN_X + 0.02, 1.72, gz(1.72)))
-    arm(-1, "R", (GUN_X - 0.06, 1.4, gz(1.4)))
+    arm(1, "L", HAND_L)
+    arm(-1, "R", HAND_R)
     rifle()
     lantern()
 
@@ -108,8 +122,8 @@ def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * EL_X, WR_Y, 0))
+        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), ELBOW[side])
+        out[f"forearm.{side}"] = (ELBOW[side], {"L": HAND_L, "R": HAND_R}[side])
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * KNEE_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * KNEE_X, KNEE, 0), (s * FOOT_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * FOOT_X, ANKLE, 0), (s * FOOT_X, 0.06, 0.5))

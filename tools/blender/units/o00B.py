@@ -3,7 +3,8 @@
     blender -b --factory-startup -P tools/blender/units/o00B.py -- <out.glb>
 
 Montaria no tamanho da prancha (copia da o006); cavaleiro aumentado (assento->capacete ~46 % da altura com a lanca),
-lanca alta e grossa de pe na mao direita, mao esquerda apoiada na montaria. Placas de aco nos flancos, chifre longo.
+lanca grossa inclinada a frente na mao direita (pose do papel rider), mao esquerda apoiada na montaria. Barda de aco
+claro cobrindo o dorso inteiro do kodo, aba larga no elmo, flamula laranja na lanca, chifre longo.
 """
 import pathlib
 import sys
@@ -11,11 +12,10 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "hide": 0xA08868, "hide_dk": 0x7A664C, "belly": 0x4E3A2A, "plate": 0x8E909A, "plate_dk": 0x6E707A,
-    "leather": 0x9A1E38, "horn": 0xDCCCA2, "eye": 0xE82020, "skin": 0x5BC13C, "skin_dk": 0x46A02C,
-    "mask": 0x7A5238, "band": 0xA0243C, "pants": 0x5A3A28, "shield": 0x7C1E32, "rim": 0xA02C44,
-    "pot": 0x80483A, "wood": 0x4F4F56, "steel": 0xA6A8B0, "boot": 0x2E2118, "strap": 0x6B4630,
+PALETTE = {     # kodo areia sob uma barda de aço claro inteira (o que o separa dos outros dois kodos), flâmula laranja na lança
+    "hide": 0xA08868, "hide_dk": 0x7A664C, "belly": 0x4E3A2A, "plate": 0xAEB4C0, "plate_dk": 0x6E7480, "plate_lt": 0xC8CED8,
+    "leather": 0x6B4630, "horn": 0xE6DAB4, "eye": 0xE82020, "skin": 0x5BC13C, "skin_dk": 0x46A02C,
+    "pants": 0x5A3A28, "wood": 0x6B4630, "steel": 0xDDE2E8, "boot": 0x3A2A20, "strap": 0x6B4630, "flag": 0xF07A1E,
 }
 
 LEG_X, FORE_Z, HIND_Z = 0.42, 0.58, -0.58
@@ -66,25 +66,25 @@ def mount():
 
 
 def plates():
-    for bone, z in (("spine.2", 0.42), ("spine.1", -0.62)):
-        for s in (1, -1):
-            F(bone, "plate", (s * 0.6, 0.5, z), (s * 0.68, 1.12, z - 0.04), (0.06, 0.34), (0.05, 0.26), sides=4)
-            F(bone, "plate_dk", (s * 0.68, 1.1, z - 0.04), (s * 0.7, 1.2, z - 0.05), (0.05, 0.24), (0.04, 0.2), sides=4)
-    Bx("spine.2", "leather", (0, 1.1, 0.03), (0.9, 0.22, 0.7))
-    Bx("spine.2", "leather", (0, 1.15, -0.25), (0.6, 0.2, 0.3))
+    """Barda de aço cobrindo o dorso inteiro: três lâminas largas em telha, da nuca à garupa, com a orla escura."""
+    F("spine.2", "plate", (0, 0.9, 0.3), (0, 0.92, 0.86), (0.6, 0.4), (0.44, 0.36), sides=8)          # espádua
+    F("spine.2", "plate_lt", (0, 0.93, -0.2), (0, 0.93, 0.34), (0.64, 0.42), (0.62, 0.42), sides=8)   # dorso
+    F("spine.1", "plate", (0, 0.9, -0.92), (0, 0.93, -0.16), (0.46, 0.4), (0.62, 0.42), sides=8)      # garupa
+    for bone, z0, z1, w in (("spine.2", 0.26, 0.36, 0.66), ("spine.1", -0.24, -0.14, 0.66), ("spine.1", -0.98, -0.9, 0.48)):
+        F(bone, "plate_dk", (0, 0.9, z0), (0, 0.9, z1), (w, 0.44), (w, 0.44), sides=8)                # rebordos entre as lâminas
+    Bx("spine.2", "leather", (0, 1.34, 0.0), (0.5, 0.12, 0.5))                                         # sela de couro
 
 
 def head():
     F("head", "hide", (0, 0.88, 0.72), (0, 0.72, 1.32), (0.42, 0.4), (0.32, 0.28), sides=8)
     F("head", "hide_dk", (0, 0.58, 1.0), (0, 0.56, 1.34), (0.26, 0.12), (0.24, 0.1), sides=6)
-    F("head", "hide", (0, 0.88, 1.2), (0, 0.9, 1.5), (0.22, 0.2), (0.16, 0.13), sides=6)
+    F("head", "plate", (0, 0.92, 0.9), (0, 0.94, 1.36), (0.3, 0.2), (0.2, 0.14), sides=6)                  # testeira de aço
     C("head", "horn", [(0, 0.92, 1.38), (0, 1.15, 1.7), (0, 1.42, 1.85), (0, 1.68, 1.78)],
             [(0.17, 0.17), (0.12, 0.12), (0.08, 0.08), (0.012, 0.012)], sides=6)
     F("head", "horn", (0, 1.0, 1.05), (0, 1.3, 1.2), (0.08, 0.08), (0.02, 0.02), sides=4)
     for s in (-1, 1):
         F("head", "eye", (s * 0.22, 0.95, 1.2), (s * 0.27, 0.97, 1.28), (0.05, 0.04), (0.035, 0.03), sides=4)
-        F("head", "horn", (s * 0.18, 0.6, 1.36), (s * 0.26, 0.74, 1.48), (0.05, 0.05), (0.012, 0.012), sides=4)
-        F("head", "hide_dk", (s * 0.3, 1.16, 0.84), (s * 0.4, 1.38, 0.82), (0.07, 0.05), (0.03, 0.03), sides=4)
+        F("head", "hide_dk", (s * 0.3, 1.16, 0.84), (s * 0.42, 1.4, 0.82), (0.09, 0.07), (0.04, 0.04), sides=4)
 
 
 def tail():
@@ -113,8 +113,8 @@ def rider_body():
     RF("rider.spine", "strap", (-0.22, 2.46, 0.44), (0.2, 1.72, 0.32), (0.06, 0.03), (0.06, 0.03), sides=4)
     RF("rider.head", "skin", (0, 2.42, 0.12), (0, 2.72, 0.14), (0.27, 0.26), (0.32, 0.3), sides=8)
     RF("rider.head", "skin_dk", (0, 2.5, 0.32), (0, 2.64, 0.46), (0.2, 0.08), (0.24, 0.1), sides=6)
-    RF("rider.head", "plate", (0, 2.72, 0.14), (0, 2.8, 0.14), (0.5, 0.48), (0.46, 0.44), sides=10)
-    RF("rider.head", "plate", (0, 2.78, 0.14), (0, HEAD_TOP, 0.14), (0.36, 0.34), (0.2, 0.19), sides=10)
+    RF("rider.head", "plate", (0, 2.72, 0.14), (0, 2.8, 0.14), (0.66, 0.63), (0.58, 0.55), sides=10)        # aba 1,3x: um disco em planta
+    RF("rider.head", "plate_lt", (0, 2.78, 0.14), (0, HEAD_TOP, 0.14), (0.38, 0.36), (0.2, 0.19), sides=10)
     for s in (-1, 1):
         RF("rider.head", "eye", (s * 0.11, 2.62, 0.4), (s * 0.13, 2.63, 0.44), (0.045, 0.03), (0.035, 0.025), sides=4)
         RF("rider.spine", "skin", (s * 0.34, 2.46, 0.1), (s * 0.55, 2.3, 0.1), (0.2, 0.22), (0.22, 0.22), sides=6)
@@ -129,7 +129,16 @@ def rider_legs():
 
 # arms and spear in absolute coordinates: the spear is oversized, held upright on the forearm, clear above the mount
 SHOULDER_L, ELBOW_L, HAND_L = (0.5, 3.1, 0.1), (0.85, 2.85, 0.35), (0.6, 2.55, 0.85)
-SHOULDER_R, ELBOW_R, HAND_R = (-0.5, 3.1, 0.1), (-0.95, 2.95, 0.25), (-1.0, 2.6, 0.35)
+# papel rider (idle_rider / walk_rider seguram os braços no descanso): braço direito NA POSE, lança inclinada à frente
+BUTT, TIP = (-1.08, 2.3, -0.9), (-0.8, 3.75, 2.45)
+SHOULDER_R, ELBOW_R = (-0.5, 3.1, 0.1), (-1.02, 2.72, 0.1)
+
+
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+HAND_R = lerp(BUTT, TIP, 0.42)
 
 
 def left_hand():
@@ -140,11 +149,14 @@ def left_hand():
 
 def spear():
     H.frustum("rider.arm.R", "skin", SHOULDER_R, ELBOW_R, (0.28, 0.27), (0.24, 0.24), sides=6)
-    H.frustum("rider.forearm.R", "skin", ELBOW_R, HAND_R, (0.22, 0.22), (0.2, 0.2), sides=6)
-    H.frustum("rider.forearm.R", "skin_dk", (-1.0, 2.7, 0.33), (-1.0, 2.5, 0.35), (0.25, 0.25), (0.2, 0.2), sides=6)
-    H.frustum("rider.forearm.R", "wood", (-1.0, 2.1, 0.35), (-1.0, 3.6, 0.35), (0.12, 0.12), (0.11, 0.11), sides=6)
-    H.frustum("rider.forearm.R", "steel", (-1.0, 3.6, 0.35), (-1.0, 4.1, 0.35), (0.3, 0.08), (0.012, 0.012), sides=4)
-    H.frustum("rider.forearm.R", "plate_dk", (-1.0, 3.55, 0.35), (-1.0, 3.65, 0.35), (0.13, 0.13), (0.11, 0.11), sides=6)
+    H.frustum("rider.forearm.R", "skin", ELBOW_R, lerp(ELBOW_R, HAND_R, 0.8), (0.22, 0.22), (0.2, 0.2), sides=6)
+    H.frustum("rider.forearm.R", "skin_dk", lerp(ELBOW_R, HAND_R, 0.7), lerp(ELBOW_R, HAND_R, 1.3), (0.25, 0.25), (0.22, 0.22), sides=6)
+    H.frustum("rider.forearm.R", "wood", BUTT, lerp(BUTT, TIP, 0.8), (0.16, 0.16), (0.15, 0.15), sides=6)
+    H.frustum("rider.forearm.R", "plate_dk", lerp(BUTT, TIP, 0.76), lerp(BUTT, TIP, 0.82), (0.2, 0.2), (0.2, 0.2), sides=6)
+    H.frustum("rider.forearm.R", "steel", lerp(BUTT, TIP, 0.8), lerp(BUTT, TIP, 0.9), (0.14, 0.12), (0.34, 0.14), sides=4)     # folha larga e clara
+    H.frustum("rider.forearm.R", "steel", lerp(BUTT, TIP, 0.9), TIP, (0.34, 0.14), (0.04, 0.04), sides=4)
+    a, b = lerp(BUTT, TIP, 0.6), lerp(BUTT, TIP, 0.76)                                                          # flâmula laranja: o acento
+    H.panel("rider.forearm.R", "flag", [a, b, (b[0], b[1] - 0.75, b[2] - 0.1), (a[0], a[1] - 0.45, a[2] - 0.3)], thickness=0.2)
 
 
 def make():

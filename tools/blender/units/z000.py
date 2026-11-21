@@ -37,12 +37,13 @@ def trunk():
 
 
 def quills():
-    """Leque de espinhos de osso nas costas: tres de cada lado e dois no meio, inclinados para tras."""
+    """Leque de espinhos de osso nas costas, 1,3x e mais grossos (leem na câmera de partida): três de cada lado e dois
+    no meio, abrindo para trás e para fora; as pontas ficam abaixo do topo das hastes (1,76) e antes da ponta da cauda."""
     for s in (-1, 1):
-        for z, tx, ty in ((0.0, 0.24, 1.36), (-0.12, 0.3, 1.3), (-0.24, 0.34, 1.2)):
-            H.frustum("spine.1", "cream", (s * 0.14, 0.88, z), (s * tx, ty, z - 0.62), (0.05, 0.05), (0.006, 0.006), sides=4)
-    for z, ty in ((0.04, 1.4), (-0.1, 1.32)):
-        H.frustum("spine.1", "cream", (0, 0.92, z), (0, ty, z - 0.64), (0.05, 0.05), (0.006, 0.006), sides=4)
+        for z, tx, ty in ((0.0, 0.3, 1.52), (-0.12, 0.42, 1.42), (-0.24, 0.5, 1.26)):
+            H.frustum("spine.1", "cream", (s * 0.14, 0.86, z), (s * tx, ty, z - 0.8), (0.075, 0.075), (0.02, 0.02), sides=4)
+    for z, ty in ((0.04, 1.58), (-0.1, 1.46)):
+        H.frustum("spine.1", "cream", (0, 0.9, z), (0, ty, z - 0.82), (0.075, 0.075), (0.02, 0.02), sides=4)
 
 
 def horns(s):

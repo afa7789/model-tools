@@ -2,7 +2,7 @@
 
     blender -b --factory-startup -P tools/blender/units/n008.py -- <out.glb>
 
-Paira sobre as garras. Mao direita (-x) segura o livro aberto, mao esquerda (+x) o punhal/varinha. Asas de morcego
+Paira sobre as garras. Sobre a mao direita (-x) paira o coracao violeta, mao esquerda (+x) o punhal/varinha. Asas de morcego
 varridas para tras: braco em frusta nos ossos upper/lower, membrana em H.panel (interna no upper, externa no lower).
 """
 import pathlib
@@ -11,10 +11,10 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "red": 0xB00018, "red_dk": 0x8A0014, "hood": 0x1A1A1C, "wing": 0x6A6A6E, "wing_lt": 0x86868B,
-    "steel": 0x78787C, "horn": 0x8A8A8E, "gold": 0xC8A04A, "page": 0xDAD0B4, "cover": 0x58565A,
-    "wand": 0x5A3A2E, "boot": 0x6D6D70, "boot_dk": 0x4E4E52, "claw": 0x333336, "belt": 0x151515,
+PALETTE = {     # corpo magenta-ameixa (fora do vermelho de time), capuz ameixa escuro (no lugar do preto), asas de couro claro com osso ameixa
+    "red": 0xE04CB0, "red_dk": 0xB03A8C, "hood": 0x6A4690, "wing": 0xCDBFA8, "wing_lt": 0xE4DAC6,
+    "steel": 0x5E4A76, "horn": 0xF2E8CA, "gold": 0xD8AE50, "heart": 0xB43CFF, "heart_lt": 0xD27CFF,
+    "wand": 0x6A4634, "boot": 0x74667E, "boot_dk": 0x54485E, "claw": 0x3E3646, "belt": 0x34283E, "blade": 0xC8CCD6,
 }
 
 # metros do biped; 0,0029 m por pixel na frente e no perfil da prancha
@@ -23,14 +23,14 @@ WAIST, NECK, TOP = 1.55, 2.2, 2.75
 SH = (0.4, 2.05, 0.0)
 EL_L, HAND_L = (0.5, 1.72, 0.02), (0.6, 1.62, 0.22)       # esquerda: punhal erguido
 EL_R, HAND_R = (-0.5, 1.58, 0.04), (-0.5, 1.45, 0.4)      # direita: livro adiante
-ROOT, ELB, TIP = (0.14, 2.05, -0.14), (0.45, 2.8, -0.36), (0.86, 3.5, -0.6)
+ROOT, ELB, TIP = (0.16, 2.05, -0.16), (0.5, 2.78, -0.6), (0.9, 3.4, -1.3)     # varridas para trás: o perfil da partida vê a asa
 UP_DIR, LOW_DIR = (0.55, 0.25, -0.10), (0.55, -0.15, -0.25)   # direcao de repouso dos ossos de asa da familia
-WIDTH = (-0.36, -0.2, -0.04)                                 # sentido da largura da membrana
+WIDTH = (-0.3, -0.5, -0.3)                                 # sentido da largura da membrana
 
 
 def fr(bone, tone, a, b, ra, rb, sides=8):
-    """H.frustum com um fator unico de raio para o corpo todo (largura 0,85, profundidade 0,75: a prancha desenha figura esguia de perfil fino)."""
-    k, kz = 0.85, 0.75
+    """H.frustum com um fator unico de raio para o corpo todo (1,45 / 1,25: a figura esguia da prancha sumia a 22 pixels)."""
+    k, kz = 1.45, 1.25
     return H.frustum(bone, tone, a, b, (ra[0] * k, ra[1] * kz), (rb[0] * k, rb[1] * kz), sides)
 
 
@@ -47,29 +47,25 @@ def along(p, w, k):
 
 
 def head():
-    fr("head", "red", (0, 2.24, 0.04), (0, 2.6, 0.06), (0.12, 0.13), (0.11, 0.12), sides=6)
-    fr("head", "hood", (0, 2.2, -0.07), (0, 2.68, -0.08), (0.21, 0.19), (0.18, 0.18), sides=8)
-    fr("head", "hood", (0, 2.66, -0.08), (0, 2.9, -0.2), (0.17, 0.17), (0.02, 0.03), sides=8)
-    fr("head", "hood", (0, 2.36, 0.0), (0, 2.5, 0.0), (0.23, 0.12), (0.2, 0.13), sides=6)     # bochechas do capuz
+    """Rosto-máscara liso em creme dentro do capuz ameixa; chifres creme grossos atravessando o capuz."""
+    fr("head", "horn", (0, 2.18, 0.2), (0, 2.66, 0.2), (0.14, 0.17), (0.18, 0.19), sides=6)       # máscara
+    fr("head", "hood", (0, 2.2, -0.07), (0, 2.68, -0.08), (0.22, 0.2), (0.2, 0.2), sides=8)
+    fr("head", "hood", (0, 2.66, -0.08), (0, 2.9, -0.2), (0.19, 0.19), (0.03, 0.04), sides=8)
     for s in (-1, 1):
-        horn = [(0.15, 2.6, -0.02), (0.22, 2.76, -0.04), (0.17, 2.96, -0.08)]
-        H.chain("head", "horn", [mx(p, s) for p in horn], [(0.09, 0.09), (0.07, 0.07), (0.01, 0.01)], sides=6)
-    fr("head", "hood", (0, 2.5, -0.15), (0, 2.2, -0.2), (0.17, 0.05), (0.15, 0.05), sides=4)    # cabelo/capuz nas costas
-    fr("spine", "hood", (0, 2.2, -0.2), (0, 1.75, -0.24), (0.15, 0.05), (0.1, 0.04), sides=4)
+        horn = [(0.2, 2.56, 0.0), (0.44, 2.82, -0.02), (0.42, 3.16, -0.08)]
+        H.chain("head", "horn", [mx(p, s) for p in horn], [(0.17, 0.17), (0.14, 0.14), (0.02, 0.02)], sides=6)
+    fr("head", "hood", (0, 2.5, -0.15), (0, 2.2, -0.2), (0.17, 0.06), (0.15, 0.06), sides=4)    # capuz nas costas
+    fr("spine", "hood", (0, 2.2, -0.2), (0, 1.75, -0.24), (0.15, 0.06), (0.1, 0.05), sides=4)
 
 
 def torso():
     fr("pelvis", "red", (0, 1.0, 0.0), (0, 1.35, 0.0), (0.22, 0.17), (0.19, 0.15), sides=8)
     fr("pelvis", "red", (0, 1.35, 0.0), (0, 1.56, 0.0), (0.21, 0.15), (0.2, 0.15), sides=8)
     fr("pelvis", "belt", (0, 1.5, 0.0), (0, 1.6, 0.0), (0.23, 0.17), (0.23, 0.17), sides=8)
-    H.box("pelvis", "gold", (0.04, 1.55, 0.18), (0.09, 0.08, 0.04))
+    H.box("pelvis", "gold", (0, 1.55, 0.17), (0.2, 0.14, 0.08))
     fr("spine", "red", (0, 1.56, 0.0), (0, 1.9, 0.01), (0.2, 0.15), (0.27, 0.18), sides=8)
     fr("spine", "red", (0, 1.88, 0.01), (0, 2.14, 0.02), (0.27, 0.18), (0.3, 0.18), sides=8)
     fr("spine", "hood", (0, 2.02, 0.0), (0, 2.3, 0.02), (0.34, 0.24), (0.2, 0.2), sides=8)       # gola do capuz
-    for s in (-1, 1):
-        for i in range(3):   # tassels de ouro no quadril
-            fr("pelvis", "gold", (s * 0.27 + 0.045 * i * s, 1.5, 0.05), (s * 0.27 + 0.045 * i * s, 1.2, 0.05), (0.025, 0.025), (0.03, 0.03), sides=4)
-    H.box("pelvis", "steel", (0.3, 1.38, 0.2), (0.14, 0.14, 0.04))     # punhal em cruz no quadril
 
 
 def legs(s, side):
@@ -86,8 +82,6 @@ def shoulder(s, side):
     bone = f"arm.{side}"
     fr(bone, "steel", (s * 0.22, 2.22, 0.0), (s * 0.54, 2.0, 0.0), (0.2, 0.24), (0.18, 0.22), sides=6)
     fr(bone, "boot_dk", (s * 0.54, 2.0, 0.0), (s * 0.58, 1.96, 0.0), (0.17, 0.22), (0.17, 0.22), sides=6)
-    for a, b in (((0.34, 2.28, 0.06), (0.36, 2.52, 0.08)), ((0.52, 2.12, 0.0), (0.64, 2.3, 0.0)), ((0.55, 2.02, 0.15), (0.68, 2.05, 0.3))):
-        fr(bone, "horn", mx(a, s), mx(b, s), (0.07, 0.07), (0.01, 0.01), sides=4)
 
 
 def arms(s, side, el, hand):
@@ -98,18 +92,20 @@ def arms(s, side, el, hand):
     shoulder(s, side)
 
 
-def book():
-    """Livro aberto sobre a mao direita (-x), adiante do corpo."""
-    for dy, tone, grow in ((-0.04, "cover", 0.04), (0.0, "page", 0.0)):   # capa e paginas, inclinadas para quem olha
-        H.panel("forearm.R", tone, [(-0.5 + sx * (0.34 + grow), 1.46 + dy, 0.74 + grow) for sx in (-1, 1)]
-                + [(-0.5 + sx * (0.34 + grow), 1.8 + dy, 0.4 - grow) for sx in (1, -1)], 0.04)
-    H.box("forearm.R", "cover", (-0.5, 1.64, 0.57), (0.03, 0.06, 0.3))
+def heart():
+    """Coração de fumaça violeta (Allure) pairando à frente do peito, acima da mão direita (-x): o acento no alto. Preso
+    ao tronco, não ao antebraço: no walk da família o braço vai para trás e o coração sumia atrás do corpo."""
+    cx, z = -0.42, 0.62
+    H.frustum("forearm.R", "heart", (-0.5, 1.42, 0.44), (-0.44, 2.04, 0.6), (0.09, 0.09), (0.04, 0.04), sides=4)      # fio de fumaça que sobe da mão
+    H.frustum("spine", "heart", (cx, 2.0, z), (cx, 2.44, z), (0.03, 0.03), (0.38, 0.24), sides=6)
+    for s in (-1, 1):
+        H.frustum("spine", "heart_lt", (cx + s * 0.18, 2.42, z), (cx + s * 0.2, 2.68, z), (0.2, 0.24), (0.1, 0.12), sides=6)
 
 
 def wand():
     """Punhal na mao esquerda, erguido; a lamina aponta para baixo."""
     H.chain("forearm.L", "wand", [(0.62, 1.6, 0.2), (0.62, 1.82, 0.2), (0.62, 2.0, 0.2)], [(0.07, 0.07), (0.06, 0.06), (0.1, 0.1)], sides=6)
-    fr("forearm.L", "steel", (0.62, 1.6, 0.2), (0.62, 1.3, 0.2), (0.1, 0.07), (0.01, 0.01), sides=4)
+    H.frustum("forearm.L", "blade", (0.62, 1.6, 0.2), (0.62, 1.22, 0.2), (0.13, 0.09), (0.015, 0.015), sides=4)
 
 
 def wing(s, n):
@@ -132,7 +128,7 @@ def make():
     for s, side, el, hand in ((1, "L", EL_L, HAND_L), (-1, "R", EL_R, HAND_R)):
         legs(s, side)
         arms(s, side, el, hand)
-    book()
+    heart()
     wand()
     wing(1, 1)
     wing(-1, 2)
@@ -152,4 +148,4 @@ def joints():
     return out
 
 
-H.build("n008", "harpy", PALETTE, make, joints())
+H.build("n008", "harpy", PALETTE, make, joints(), hand="R:-")      # a mão direita é nua (o coração paira): a medida lia o coração como lâmina e o soco reprovava

@@ -11,8 +11,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
-    "void": 0x3A2A50, "void_dk": 0x2C2040, "plate": 0x1E1E1E, "stalk": 0x75703A, "stalk_dk": 0x5A572C,
-    "eye": 0x8EF53A, "rim": 0x1A3A12, "pupil": 0x050505,
+    # partida: bulbo verde vivo no topo (acento visto de cima), casco carvao-violeta e pupila verde-garrafa no lugar
+    # do preto, pernas num oliva mais claro que o corpo
+    "void": 0x4A3268, "void_dk": 0x33244A, "plate": 0x34303C, "stalk": 0x75703A, "leg": 0xA39C4C,
+    "eye": 0x8EF53A, "rim": 0x1A3A12, "pupil": 0x16280F, "bulb": 0x4CFF2A,
 }
 
 TENDRILS = {1: (-0.15, 0.26), 2: (-0.15, -0.26), 3: (0.30, 0.0)}   # (x, z) do topo, como nos ossos da familia
@@ -41,21 +43,22 @@ def eye():
 
 
 def stalk():
-    """Haste grossa em duas pecas por osso, afinando para o topo."""
-    pts = [(0, 1.15, 0.06), (0, 1.4, 0.05), (0, 1.75, 0.03), (0, 2.1, 0.0)]
-    radii = [(0.14, 0.14), (0.11, 0.11), (0.1, 0.1), (0.085, 0.085)]
+    """Antena grossa e, na ponta (o ponto mais alto, 2,14 m como antes), o bulbo verde vivo: o acento da unidade."""
+    pts = [(0, 1.15, 0.06), (0, 1.4, 0.05), (0, 1.62, 0.03), (0, 1.76, 0.0)]
+    radii = [(0.16, 0.16), (0.14, 0.14), (0.13, 0.13), (0.12, 0.12)]
     H.chain(["body", "stalk.1", "stalk.2"], "stalk", pts, radii, sides=6)
-    H.frustum("stalk.2", "stalk_dk", (0, 2.0, 0.01), (0, 2.14, 0.0), (0.09, 0.09), (0.07, 0.07), sides=6)
+    H.chain("stalk.2", "bulb", [(0, 1.7, 0.0), (0, 1.88, 0.0), (0, 2.02, 0.0), (0, 2.14, 0.0)],
+            [(0.13, 0.13), (0.26, 0.26), (0.24, 0.24), (0.1, 0.1)], sides=8)
 
 
 def tendril_points(n):
     x, z = TENDRILS[n]
-    return [(x, 0.55, z), (x * 1.25, 0.37, z * 1.25), (x * 1.5, 0.2, z * 1.5)]
+    return [(x * 1.6, 0.6, z * 1.6), (x * 2.9, 0.5, z * 2.9), (x * 3.5, 0.24, z * 3.5)]     # passam do raio da cupula
 
 
 def tendrils():
     for n in TENDRILS:
-        H.chain([f"tendril{n}.1", f"tendril{n}.2"], "stalk", tendril_points(n), [(0.09, 0.09), (0.065, 0.065), (0.045, 0.045)])
+        H.chain([f"tendril{n}.1", f"tendril{n}.2"], "leg", tendril_points(n), [(0.17, 0.17), (0.15, 0.15), (0.08, 0.08)])
 
 
 def make():

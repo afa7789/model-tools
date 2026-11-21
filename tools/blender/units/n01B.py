@@ -12,14 +12,16 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "dark": 0x2A1A4E, "belly": 0x6C3A5C, "green": 0x58F030, "magenta": 0xB840A8, "membrane": 0x5C5A3C,
-    "claw": 0x1E1A1A, "collar": 0x6A6A70, "eye": 0x60FF40, "tooth": 0xBFEFEF,
+    # partida (par com n01D): corpo mais escuro, chifres creme 1,5x, espinhos rosa 1,5x em fileira unica da nuca a
+    # cauda, verde do peito subido para a garganta e a boca; garras em carvao-vinho no lugar do preto
+    "dark": 0x23153C, "belly": 0x5A2F50, "green": 0x58F030, "pink": 0xF05CC0, "membrane": 0x5C5A3C,
+    "claw": 0x3A2C38, "collar": 0x6A6A70, "eye": 0x60FF40, "tooth": 0xBFEFEF, "horn": 0xEADCA6,
 }
 
 SPINE = [(0, 0.85, -0.1), (0, 1.0, 0.3), (0, 1.3, 0.7)]
 NECK = [(0, 1.3, 0.72), (0, 1.52, 0.72), (0, 1.74, 0.68)]
 HEAD_TIP, JAW_A, JAW_B = (0, 1.76, 1.17), (0, 1.68, 0.8), (0, 1.62, 1.1)
-TAIL = [(0, 0.85, -0.1), (0, 0.85, -0.55), (0, 0.88, -1.05), (0, 0.9, -1.6)]
+TAIL = [(0, 0.85, -0.1), (0, 0.85, -0.5), (0, 0.88, -0.95), (0, 0.9, -1.35)]     # mais curta: o corpo fica sobre o disco
 FRONT = {"hip": (0.3, 1.05, 0.55), "elbow": (0.4, 0.7, 0.72), "hand": (0.32, 0.32, 0.9)}
 HIND = {"hip": (0.34, 0.85, -0.05), "knee": (0.46, 0.55, -0.4), "foot": (0.36, 0.06, -0.2)}
 SHOULDER, WRIST, ROOT = (0.3, 1.6, 0.45), (0.85, 2.0, 0.0), (0.3, 1.0, -0.2)
@@ -37,13 +39,13 @@ def lerp(a, b, t):
 def head():
     H.frustum("head", "dark", (0, 1.77, 0.6), (0, 1.8, 0.92), (0.17, 0.15), (0.12, 0.11), sides=6)
     H.frustum("head", "dark", (0, 1.8, 0.9), (0, 1.76, 1.17), (0.12, 0.1), (0.045, 0.04), sides=6)
-    H.frustum("jaw", "dark", (0, 1.68, 0.78), (0, 1.62, 1.1), (0.1, 0.05), (0.04, 0.03), sides=6)
+    H.frustum("jaw", "dark", (0, 1.64, 0.78), (0, 1.54, 1.08), (0.1, 0.05), (0.04, 0.03), sides=6)      # boca aberta
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.1, 1.84, 0.92), (0.05, 0.04, 0.08))
-        H.frustum("head", "magenta", (s * 0.1, 1.9, 0.68), (s * 0.2, 2.28, 0.6), (0.05, 0.05), (0.01, 0.01), sides=4)
+        H.frustum("head", "horn", (s * 0.11, 1.88, 0.68), (s * 0.28, 2.45, 0.54), (0.085, 0.085), (0.02, 0.02), sides=4)
         H.frustum("head", "tooth", (s * 0.06, 1.72, 1.1), (s * 0.06, 1.66, 1.12), (0.015, 0.015), (0.004, 0.004), sides=4)
-    for z, y in ((0.55, 1.86), (0.42, 1.8)):
-        H.frustum("head", "magenta", (0, y, z), (0, y + 0.14, z - 0.16), (0.02, 0.06), (0.005, 0.01), sides=4)
+    H.frustum("head", "green", (0, 1.7, 0.7), (0, 1.68, 1.1), (0.11, 0.05), (0.045, 0.03), sides=6)      # boca acesa
+    H.frustum("head", "pink", (0, 1.84, 0.62), (0, 2.1, 0.4), (0.05, 0.11), (0.012, 0.02), sides=4)
 
 
 def body():
@@ -52,11 +54,14 @@ def body():
     H.frustum("spine.2", "belly", (0, 0.92, 0.45), (0, 1.3, 0.92), (0.22, 0.06), (0.2, 0.06), sides=6)
     H.frustum("spine.1", "belly", (0, 0.72, -0.1), (0, 0.84, 0.4), (0.1, 0.06), (0.2, 0.06), sides=6)
     H.chain(["neck.1", "neck.2"], "dark", NECK, [(0.22, 0.2), (0.14, 0.14), (0.12, 0.12)], sides=6)
-    H.frustum("neck.1", "green", (0, 1.32, 0.78), (0, 1.62, 0.8), (0.13, 0.1), (0.1, 0.08), sides=6)
+    H.frustum("neck.1", "green", (0, 1.3, 0.8), (0, 1.56, 0.84), (0.17, 0.12), (0.15, 0.1), sides=6)
+    H.frustum("neck.2", "green", (0, 1.52, 0.84), (0, 1.72, 0.8), (0.15, 0.1), (0.12, 0.08), sides=6)
     H.frustum("neck.1", "collar", (0, 1.3, 0.72), (0, 1.42, 0.74), (0.25, 0.22), (0.2, 0.18), sides=8)
-    for z, y, bone in ((0.6, 1.45, "neck.1"), (0.55, 1.65, "neck.2"), (0.4, 1.3, "spine.2"), (0.15, 1.15, "spine.2"),
-                       (-0.1, 1.03, "spine.1"), (-0.4, 0.95, "tail.1"), (-0.8, 0.95, "tail.2")):
-        H.frustum(bone, "magenta", (0, y, z - 0.2), (0, y + 0.18, z - 0.36), (0.02, 0.07), (0.005, 0.01), sides=4)
+    # fileira unica: (z, y da base, altura, osso), a mais alta no meio do dorso
+    for z, y, h, bone in ((0.42, 1.6, 0.26, "neck.2"), (0.42, 1.36, 0.28, "neck.1"), (0.2, 1.24, 0.32, "spine.2"),
+                          (-0.08, 1.1, 0.32, "spine.1"), (-0.36, 0.98, 0.28, "tail.1"), (-0.72, 0.92, 0.25, "tail.2"),
+                          (-1.08, 0.9, 0.22, "tail.3")):
+        H.frustum(bone, "pink", (0, y, z), (0, y + h, z - 0.2), (0.055, 0.13), (0.012, 0.02), sides=4)
 
 
 def tail():
@@ -66,7 +71,7 @@ def tail():
         a, b = TAIL[i], TAIL[i + 1]
         H.frustum(f"tail.{i + 1}", "belly", (0, a[1] - radii[i][1] + 0.02, a[2]), (0, b[1] - radii[i + 1][1] + 0.02, b[2]), (0.04, 0.03), (0.015, 0.015), sides=4)
     for s in (-1, 1):
-        H.chain("tail.3", "claw", [TAIL[3], (s * 0.14, 0.9, -1.8), (s * 0.3, 0.9, -2.0)], [(0.04, 0.04), (0.035, 0.035), (0.01, 0.01)], sides=4)
+        H.chain("tail.3", "claw", [TAIL[3], (s * 0.14, 0.9, -1.52), (s * 0.3, 0.9, -1.7)], [(0.04, 0.04), (0.035, 0.035), (0.01, 0.01)], sides=4)
 
 
 def toes(bone, p, s, y, ln):
@@ -93,7 +98,6 @@ def wing(s, n):
     sh, wr, root = flip(SHOULDER, s), flip(WRIST, s), flip(ROOT, s)
     tips = [flip(f, s) for f in FINGERS]
     H.frustum(up, "dark", sh, wr, (0.11, 0.1), (0.07, 0.07), sides=6)
-    H.frustum(up, "magenta", wr, (wr[0] - 0.12 * s, wr[1] + 0.3, wr[2] + 0.1), (0.06, 0.06), (0.01, 0.01), sides=4)
     H.frustum(low, "dark", wr, tips[0], (0.07, 0.07), (0.025, 0.025), sides=4)
     for tip in tips[1:]:
         H.frustum(low, "dark", wr, tip, (0.05, 0.05), (0.02, 0.02), sides=4)

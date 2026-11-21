@@ -39,6 +39,13 @@ class ForwardKinematics(unittest.TestCase):
             for a, b in ((x, y), (y, z), (x, z)):
                 self.assertAlmostEqual(sum(p * q for p, q in zip(a, b)), 0.0)
 
+    def test_only_a_bone_level_and_straight_ahead_is_framed_the_other_way_round(self):
+        self.assertTrue(P.flipped((0, -0.55, 0)))
+        self.assertFalse(P.flipped((0, -0.55, 0.01)))
+        self.assertFalse(P.flipped((0, 0, 0)))
+        self.assertLess(P.bone_axes((0, -1, 0))[0][0], 0)           # X reversed on the level bone
+        self.assertGreater(P.bone_axes((0, -1, 0.01))[0][0], 0)     # and not on one tilted the least bit
+
     def test_children_follow_their_parent(self):
         js = P.joints("biped", {"spine": (30, 0, 0, 0)})
         self.assertFalse(close(js["head"][1], P.joints("biped")["head"][1]))
@@ -113,6 +120,37 @@ class Motions(unittest.TestCase):
             lows = [M.lowest("spider_high", pose) for pose in clip]
             self.assertAlmostEqual(min(lows), floor, delta=0.05, msg=name)
 
+    def test_role_loops_hold_the_arms_and_lean_the_trunk(self):
+        grip = (("L", (0.0, 0.5, -2.0)), ("R", None))
+        base, both = M.motion("biped", "walk"), M.motion("biped", "walk_fwd", 24, grip)
+        self.assertEqual(M.role_of("walk_fwd"), ("walk", "fwd"))
+        self.assertIsNone(M.role_of("walk_b"))
+        self.assertEqual(len(both["clip"]), len(base["clip"]))
+        for was, now in zip(base["clip"], both["clip"]):
+            for bone in ("arm.L", "forearm.L", "arm.R", "forearm.R"):
+                self.assertEqual(tuple(abs(c) for c in now[bone]), (0.0,) * 5, bone)      # at the unit's own rest
+            self.assertEqual(now["thigh.L"], P.pad(was["thigh.L"]))                         # the legs are the family's
+            self.assertAlmostEqual(abs(now["spine"][0] - P.pad(was.get("spine", ()))[0]), M.ROLES["fwd"]["lean"])
+        one = M.motion("biped", "walk_shoulder", 24, grip)["clip"][3]                      # only the weapon's arm is held
+        self.assertEqual(tuple(abs(c) for c in one["arm.L"]), (0.0,) * 5)
+        self.assertEqual(one["arm.R"], P.pad(base["clip"][3]["arm.R"]))
+        sway = M.motion("biped", "walk_brute")["clip"][3]["arm.R"]
+        self.assertAlmostEqual(sway[0], base["clip"][3]["arm.R"][0] * M.ROLES["brute"]["swing"])
+
+    def test_a_rider_holds_its_arms_while_the_mount_walks(self):
+        self.assertIn("walk_rider", M.names("mounted"))
+        self.assertNotIn("walk_rider", M.names("biped"))
+        self.assertNotIn("walk_fwd", M.names("mounted"))
+        base, held = M.motion("mounted", "walk"), M.motion("mounted", "walk_rider")
+        for was, now in zip(base["clip"], held["clip"]):
+            self.assertEqual(tuple(abs(c) for c in now["rider.forearm.R"]), (0.0,) * 5)
+            self.assertEqual(now["leg1.upper"], P.pad(was["leg1.upper"]))
+
+    def test_a_role_leans_forward(self):
+        head = lambda pose: P.joints("biped", pose)["head"][1]      # noqa: E731
+        rest, leaned = head(M.motion("biped", "idle")["clip"][0]), head(M.motion("biped", "idle_brute")["clip"][0])
+        self.assertLess(leaned[1], rest[1] - 0.1)       # armature axes: forward is -y
+
     def test_hand_keyed_clips_end_exactly_at_rest(self):
         for fam, motions in M.MOTIONS.items():
             for name in motions:
@@ -150,6 +188,12 @@ class Motions(unittest.TestCase):
 def unit(v):
     n = math.sqrt(sum(c * c for c in v))
     return tuple(c / n for c in v)
+
+
+def pitch(joint):
+    """Degrees a bone pointing ahead rises over level (forward is -y)."""
+    (h, t) = joint
+    return math.degrees(math.atan2(t[2] - h[2], h[1] - t[1]))
 
 
 class Aim(unittest.TestCase):
@@ -205,6 +249,18 @@ class Retarget(unittest.TestCase):
                                   ("kk_melee", "Melee_1H_Attack_Chop", "kaykit_rider")])["poses"]
         moved = {b for p in got for b, v in p.items() if any(abs(x) > 1e-6 for x in v[:3])}
         self.assertTrue({"rider.arm.R", "leg1.upper"} <= moved)
+
+    def test_a_neckless_head_keeps_the_look_it_is_drawn_with_and_nods(self):
+        """The horse's neck rises 67 degrees: our quadruped's head (and a drake's, over its own neck) hold the head as the
+        model draws it in the idle and only nod as that neck turns (rig_retarget._NOD), never looking at the sky."""
+        for fam, map_name in (("quadruped", "quaternius_animal"), ("drake", "animal_drake")):
+            rest = pitch(P.joints(fam)["head"])
+            for clip, low, high in (("AnimalArmature|Idle", -2, 2), ("AnimalArmature|Walk", -10, 2)):
+                with self.subTest(family=fam, clip=clip):
+                    poses = RT.clip(fam, [("e006", clip, map_name)])["poses"]
+                    turns = [pitch(P.joints(fam, pose)["head"]) - rest for pose in poses]
+                    self.assertGreater(min(turns), low)
+                    self.assertLess(max(turns), high)
 
 
 @unittest.skipUnless((RT.REF_DIR / "kk_melee/joints.json").exists(), "needs the captured references")
@@ -323,6 +379,20 @@ class Lunge(unittest.TestCase):
                 for leg in ("leg3", "leg4"):
                     drag = stance[f"{leg}.lower"][1][1] - P.joints("quadruped", clip[M._LUNGE_HIT])[f"{leg}.lower"][1][1]
                     self.assertLess(drag, 0.45 * (stance["spine.2"][1][1] - chest[0]), leg)       # the body stretches
+
+    def test_a_beast_strikes_with_its_head_ahead_and_down_never_up(self):
+        """At the contact the head ends ahead and down from where the model draws it; under a paw strike it may lift a
+        little, clear of the forepaws thrown out along the ground (the front sinks with them)."""
+        paws = ("paw_slam", "claw_punch")
+        strikes = [("quadruped", n) for n in M.LUNGES["quadruped"]] + [("drake", n) for n in M.LUNGES["drake"]]
+        strikes += [(fam, n) for fam, table in M.MOUNT_LUNGES.items() if fam != "bird_rider" for n in table]
+        for fam, name in strikes:
+            with self.subTest(family=fam, name=name):
+                m = M.motion(fam, name)
+                hit = m["hit"] if isinstance(m.get("hit"), int) else M._LUNGE_HIT
+                turn = pitch(P.joints(fam, m["clip"][hit])["head"]) - pitch(P.joints(fam)["head"])
+                self.assertGreater(turn, -35)
+                self.assertLess(turn, 15 if name in paws else 0)
 
     def test_a_bite_is_level_not_a_dip(self):
         clip = M.motion("quadruped", "bite")["clip"]

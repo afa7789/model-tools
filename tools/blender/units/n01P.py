@@ -13,17 +13,20 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "teal": 0x557E88, "teal_dk": 0x3E6070, "brown": 0x8C6048, "tan": 0xCDB088, "belly": 0xB39A7A,
-    "orange": 0xE07A3A, "lime": 0xB8D44A, "magenta": 0xA33B7E, "cyan": 0x50E4F4, "cream": 0xF2DFB8,
+    # azul-esverdeado mais escuro que o Suumpmolk (n004: 0x4B7E74)
+    "teal": 0x2C6468, "teal_dk": 0x234C54, "brown": 0x7A4A38, "tan": 0xF2DFB8, "belly": 0xB39A7A,
+    "orange": 0xF07A28, "orange_dk": 0xC85A22, "lime": 0xB8D44A, "magenta": 0xA33B7E, "cyan": 0x50E4F4, "cream": 0xF2DFB8,
 }
 
 # necks: (side, four points: base, bend, bend, head base) -- one segment per neck bone
 NECKS = (
-    (1, "neck1", ((0.3, 0.95, 0.0), (0.5, 1.5, -0.05), (0.7, 2.0, 0.0), (0.8, 2.0, 0.4))),
-    (0, "neck2", ((0.0, 0.95, 0.05), (0.0, 1.6, -0.12), (0.0, 2.2, -0.1), (0.0, 2.3, 0.28))),
-    (-1, "neck3", ((-0.3, 0.95, 0.0), (-0.5, 1.45, -0.1), (-0.75, 1.9, 0.2), (-0.85, 1.8, 0.8))),
+    # 1,4x mais longos, em leque aberto: os dos lados para fora e para a frente, o do centro recuado e mais alto
+    # (de perfil na camera de partida as tres cabecas ficam separadas, em degraus)
+    (1, "neck1", ((0.35, 0.95, 0.1), (0.95, 1.4, 0.45), (1.4, 1.7, 0.85), (1.55, 1.7, 1.25))),
+    (0, "neck2", ((0.0, 0.95, 0.05), (0.0, 1.9, -0.3), (0.0, 2.9, -0.45), (0.0, 3.3, -0.1))),
+    (-1, "neck3", ((-0.35, 0.95, 0.1), (-0.9, 1.65, 0.2), (-1.35, 2.35, 0.35), (-1.5, 2.5, 0.7))),
 )
-NECK_R = ((0.26, 0.24), (0.22, 0.2), (0.19, 0.18), (0.17, 0.16))
+NECK_R = ((0.3, 0.28), (0.26, 0.24), (0.23, 0.22), (0.2, 0.19))
 
 
 def sub(a, b):
@@ -46,18 +49,20 @@ def trunk():
     H.frustum("spine.4", "belly", (0, 0.42, 0.25), (0, 0.44, -0.5), (0.3, 0.12), (0.34, 0.12), sides=6)
     H.frustum("spine.3", "belly", (0, 0.44, -0.5), (0, 0.44, -1.0), (0.34, 0.12), (0.3, 0.1), sides=6)
     H.box("spine.4", "lime", (0, 0.68, 0.31), (0.55, 0.4, 0.06))
-    H.chain("spine.1", "teal", ((0, 0.66, -1.45), (0, 0.64, -2.1), (0, 0.62, -2.8), (0, 0.6, -3.2), (0, 0.6, -3.55)),
+    H.chain("spine.1", "teal", ((0, 0.66, -1.45), (0, 0.64, -1.8), (0, 0.62, -2.05), (0, 0.6, -2.2), (0, 0.6, -2.3)),
             ((0.3, 0.26), (0.22, 0.2), (0.13, 0.12), (0.06, 0.06), (0.01, 0.01)))
-    H.chain("spine.1", "belly", ((0, 0.52, -1.45), (0, 0.5, -2.1), (0, 0.5, -2.8)),
+    H.chain("spine.1", "belly", ((0, 0.52, -1.45), (0, 0.5, -1.8), (0, 0.5, -2.05)),
             ((0.18, 0.1), (0.12, 0.08), (0.06, 0.04)))
 
 
 def spikes():
-    for bone, z, y, h in (("spine.4", -0.15, 1.15, 0.45), ("spine.3", -0.5, 1.17, 0.42), ("spine.3", -0.85, 1.14, 0.36),
-                          ("spine.2", -1.2, 1.04, 0.28), ("spine.2", -1.55, 0.93, 0.2)):
+    """Crista dorsal laranja 1,5x, do ombro a ponta da cauda (a nuca fica com as cristas dos pescocos)."""
+    for bone, z, y, h in (("spine.4", -0.15, 1.15, 0.68), ("spine.3", -0.5, 1.17, 0.64), ("spine.3", -0.85, 1.14, 0.56),
+                          ("spine.2", -1.2, 1.04, 0.46), ("spine.2", -1.55, 0.93, 0.38), ("spine.1", -1.85, 0.82, 0.32),
+                          ("spine.1", -2.05, 0.74, 0.24)):
         mid = (0, y + h * 0.5, z - 0.08 * h)
-        H.frustum(bone, "teal_dk", (0, y - 0.06, z), mid, (0.11, 0.13), (0.06, 0.08), sides=4)
-        H.frustum(bone, "cream", mid, (0, y + h, z - 0.2 * h), (0.07, 0.09), (0.005, 0.005), sides=4)
+        H.frustum(bone, "orange_dk", (0, y - 0.08, z), mid, (0.13, 0.24), (0.09, 0.15), sides=4)
+        H.frustum(bone, "orange", mid, (0, y + h, z - 0.2 * h), (0.09, 0.15), (0.01, 0.02), sides=4)
 
 
 def collar():
@@ -95,8 +100,12 @@ def neck(side, bone, pts):
         a, b = pts[i], pts[i + 1]
         b2 = add(b, unit(sub(b, a)), 0.08)      # overlap into the next piece so bends show no gap
         H.frustum(f"{bone}.{i + 1}", "brown", a, b2, NECK_R[i], NECK_R[i + 1], sides=6)
-        H.frustum(f"{bone}.{i + 1}", "tan", add(a, (0, 0, 0.05)), add(b2, (0, 0, 0.05)),
-                  (NECK_R[i][0] * 0.6, NECK_R[i][1] + 0.02), (NECK_R[i + 1][0] * 0.6, NECK_R[i + 1][1] + 0.02), sides=4)
+        # placa creme larga na frente do pescoco (aparece tambem de lado)
+        H.frustum(f"{bone}.{i + 1}", "tan", add(a, (0, 0, 0.1)), add(b2, (0, 0, 0.1)),
+                  (NECK_R[i][0] * 0.62, NECK_R[i][1]), (NECK_R[i + 1][0] * 0.62, NECK_R[i + 1][1]), sides=4)
+        if i:                                   # crista laranja na nuca
+            m = add(add(a, sub(b, a), 0.5), (0, 0.05, -NECK_R[i][1] - 0.02))
+            H.frustum(f"{bone}.{i + 1}", "orange", m, add(m, (0, 0.12, -0.36)), (0.09, 0.2), (0.01, 0.03), sides=4)
     head(f"{bone}.3", pts[3], side)
 
 
@@ -109,8 +118,12 @@ def head(bone, p, side):
     H.frustum(bone, "teal", at(0.35, 0.0), at(0.85, -0.04), (0.2, 0.14), (0.11, 0.09), sides=6)
     H.frustum(bone, "magenta", at(0.1, -0.1), at(0.7, -0.12), (0.15, 0.06), (0.09, 0.05), sides=4)
     H.frustum(bone, "tan", at(0.0, -0.14), at(0.72, -0.3), (0.19, 0.08), (0.1, 0.06), sides=4)
+    # coroa: barbatana laranja no alto de cada cabeca, a do centro maior (peca de topo da lendaria)
+    k = 1.0 if side else 1.6
+    H.frustum(bone, "orange_dk", at(0.3, 0.14), at(0.02, 0.14 + 0.24 * k), (0.1, 0.22), (0.08, 0.16), sides=4)
+    H.frustum(bone, "orange", at(0.02, 0.14 + 0.24 * k), at(-0.22, 0.14 + 0.5 * k), (0.08, 0.16), (0.01, 0.03), sides=4)
     for sx in (-1, 1):
-        H.frustum(bone, "cyan", at(0.2, 0.1, sx * 0.22), at(0.32, 0.1, sx * 0.22), (0.05, 0.05), (0.05, 0.05), sides=4)
+        H.frustum(bone, "cyan", at(0.2, 0.1, sx * 0.22), at(0.34, 0.1, sx * 0.22), (0.07, 0.07), (0.07, 0.07), sides=4)
         H.frustum(bone, "cream", at(0.66, -0.08, sx * 0.09), at(0.68, -0.22, sx * 0.09), (0.025, 0.025), (0.005, 0.005), sides=4)
 
 

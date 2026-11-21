@@ -3,37 +3,33 @@ artifacts/model-sheets/refs/h098/sheet.jpg (perfil: 0.003 m por pixel).
 
     blender -b --factory-startup -P tools/blender/units/h098.py -- <out.glb>
 """
-import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
+# câmera de partida (docs/MODEL-IMPROVE-METHOD.md): o amarelo fica só no rack (1,5x, ogivas claras passando da
+# moldura); casco petróleo escuro no lugar do vermelho vivo, carvão no lugar do preto, rodas sem disco vermelho.
 PALETTE = {
-    "gold": 0xC79A3C, "yellow": 0xE6BC2E, "red": 0x8A1A24, "black": 0x222020, "grey": 0x80807F, "grey_lt": 0xA9A8A6,
-    "orange": 0xD8662E, "orange_dk": 0xA84A1E, "blue_dk": 0x3A4F86, "tan": 0xB07B45, "mane": 0x8B5A2B,
-    "eye": 0x39B7FF, "tube_in": 0x3A2A1A,
+    "gold": 0x8E8460, "yellow": 0xF2C21E, "red": 0x2F5650, "black": 0x3A3634, "grey": 0x4C4844, "grey_lt": 0x8A8880,
+    "orange": 0xD8662E, "orange_dk": 0xA84A1E, "blue_dk": 0x4A4E58, "tan": 0xB07B45, "mane": 0x8B5A2B,
+    "eye": 0x39B7FF, "tube_in": 0x4A3220, "tip": 0xE6DAB4, "petrol_lt": 0x3F7068,
 }
 
 R = 0.37
 WX0, WX1 = 0.5, 0.76
 AXLES = (("wheel1", "wheel2", 0.44), ("wheel3", "wheel4", -0.44))
 PIVOT = (0.0, 1.0, -0.15)
-POD_DIR = (0.0, 0.62, 0.78)          # eixo dos tubos: sobe para a frente
-POD_LEN = 0.85
+POD_DIR = (0.0, 0.64, 0.77)          # eixo dos tubos: sobe para a frente
+POD_LEN = 0.8
 
 
 def wheel(bone, s, z):
     a, b = s * WX0, s * WX1
     H.frustum(bone, "grey", (a, R, z), (b, R, z), (R, R), (R, R), sides=10)
-    H.frustum(bone, "grey_lt", (b - s * 0.04, R, z), (b, R, z), (R * 1.01, R * 1.01), (R * 1.01, R * 1.01), sides=10)
-    H.frustum(bone, "red", (b, R, z), (b + s * 0.03, R, z), (R * 0.76, R * 0.76), (R * 0.76, R * 0.76), sides=10)
-    H.frustum(bone, "gold", (b + s * 0.02, R, z), (b + s * 0.07, R, z), (0.08, 0.08), (0.08, 0.08), sides=6)
-    for k in range(6):
-        ang = k * math.pi / 3
-        tip = (b + s * 0.04, R + R * 0.74 * math.sin(ang), z + R * 0.74 * math.cos(ang))
-        H.frustum(bone, "gold", (b + s * 0.025, R, z), tip, (0.016, 0.04), (0.016, 0.03), sides=4)
+    H.frustum(bone, "grey_lt", (b, R, z), (b + s * 0.05, R, z), (R * 0.62, R * 0.62), (R * 0.5, R * 0.5), sides=8)
+    H.frustum(bone, "gold", (b + s * 0.04, R, z), (b + s * 0.1, R, z), (R * 0.26, R * 0.26), (R * 0.2, R * 0.2), sides=6)
 
 
 def chassis():
@@ -42,7 +38,7 @@ def chassis():
         H.frustum("hull", "grey", (-0.52, R, z), (0.52, R, z), (0.06, 0.06), (0.06, 0.06), sides=6)
         H.frustum("hull", "grey", (0, 0.3, z), (0, 0.42, z), (0.18, 0.1), (0.1, 0.08), sides=6)
     H.box("hull", "red", (0, 0.55, -0.05), (0.88, 0.58, 1.3))
-    H.box("hull", "black", (0, 0.86, -0.05), (0.8, 0.04, 1.2))
+    H.box("hull", "petrol_lt", (0, 0.86, -0.05), (0.8, 0.04, 1.2))
     for s in (-1, 1):
         H.box("hull", "gold", (s * 0.46, 0.86, -0.05), (0.06, 0.06, 1.34))
         H.box("hull", "gold", (s * 0.46, 0.55, 0.0), (0.07, 0.04, 1.2))
@@ -79,21 +75,21 @@ def add(p, d, t):
 
 
 def pod():
-    base = (0.0, 1.02, -0.2)
+    """Rack de seis tubos, 1,5x o antigo: amarelo vivo, com as ogivas claras passando da moldura."""
+    base = (0.0, 0.93, -0.36)
     n = (0.0, POD_DIR[2], -POD_DIR[1])       # normal ao eixo, no plano y-z
     for row in (-1, 1):
-        for x in (-0.19, 0.0, 0.19):
-            a = add(base, n, row * 0.1)
+        for x in (-0.28, 0.0, 0.28):
+            a = add(base, n, row * 0.15)
             a = (a[0] + x, a[1], a[2])
             b = add(a, POD_DIR, POD_LEN)
-            H.frustum("head", "gold", a, b, (0.095, 0.095), (0.095, 0.095), sides=8)
-            H.frustum("head", "tube_in", b, add(b, POD_DIR, 0.025), (0.07, 0.07), (0.07, 0.07), sides=6)
-    under = add(base, n, -0.19)
-    H.frustum("head", "blue_dk", under, add(under, POD_DIR, POD_LEN), (0.32, 0.04), (0.32, 0.04), sides=4)
-    mid = add(base, POD_DIR, POD_LEN * 0.45)
-    H.frustum("head", "yellow", mid, add(mid, POD_DIR, 0.1), (0.31, 0.21), (0.31, 0.21), sides=4)
-    H.frustum("head", "black", (0, 0.88, -0.2), (0, 1.1, -0.2), (0.27, 0.16), (0.22, 0.12), sides=6)    # berco
-    H.frustum("head", "yellow", (-0.28, 1.0, -0.2), (0.28, 1.0, -0.2), (0.05, 0.05), (0.05, 0.05), sides=6)
+            H.frustum("head", "yellow", a, b, (0.14, 0.14), (0.14, 0.14), sides=6)
+            H.frustum("head", "tip", b, add(b, POD_DIR, 0.16), (0.11, 0.11), (0.04, 0.04), sides=6)       # ogiva
+    under = add(base, n, -0.28)
+    H.frustum("head", "blue_dk", under, add(under, POD_DIR, POD_LEN), (0.44, 0.05), (0.44, 0.05), sides=4)
+    mid = add(base, POD_DIR, POD_LEN * 0.4)
+    H.frustum("head", "blue_dk", mid, add(mid, POD_DIR, 0.14), (0.45, 0.31), (0.45, 0.31), sides=4)      # cinta
+    H.frustum("head", "black", (0, 0.86, -0.2), (0, 1.02, -0.2), (0.3, 0.2), (0.24, 0.14), sides=6)    # berco
 
 
 def make():

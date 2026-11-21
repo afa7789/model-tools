@@ -1041,7 +1041,7 @@ _STANCE = [(_MOUNT, A_ + "Idle", "quaternius_animal")]      # the idle a keyed l
 REF_MOTIONS["quadruped"].update({
     "bite": ("attack", "darting bite: the head and neck shoot level at the target, the chest behind them, and snap back (LUNGES)", _STANCE),
     "maul": ("attack", "mauling bite: rocks back, the chest drives over planted feet, the head snaps down (LUNGES)", _STANCE),
-    "gore": ("attack", "gore: the head drops, the body drives horn or tusks in, the head rips upward (LUNGES)", _STANCE),
+    "gore": ("attack", "gore: the head lifts and drops as the body drives horn or tusks in, then rips upward (LUNGES)", _STANCE),
     "paw_slam": ("attack", "rocks back on planted hind legs, forepaws cocked, and throws both out ahead along the ground (LUNGES)", _STANCE),
     "claw_punch": ("attack", "paw hook: one forepaw cocked out to its side sweeps forward and across the front (LUNGES)", _STANCE),
     "hawk": ("attack", "spit: the front rears and the head draws back, then both snap forward and down (LUNGES)", _STANCE),
@@ -1240,8 +1240,9 @@ def _dart(family, poses):
 # A beast's strike keyed over its idle stance, where the reference's own does not survive our meshes
 # (a wolf's lunge folds a bear in two, the dragon's neck at twice its turn pitches a drake flat):
 #   "root":  body heights the body is drawn back, driven forward at the hit, and where it is after it
-#   "turns": {bone: (wound up, struck[, after])} from the stance (the idle is the look each model was
-#            accepted in; its bind pose may carry the head anywhere): readable pitch in degrees, or
+#   "turns": {bone: (wound up, struck[, after])} from the stance (the idle holds the head as the model draws
+#            it, rig_retarget._NOD; a head turn of a necked beast offsets its neck's dive, so the head ends
+#            forward and a little down at the target): readable pitch in degrees, or
 #            (pitch, side, twist, fwd, stretch along the bone)
 #   "aims":  {bone: (wound up, struck[, after])} world directions (x, forward is -y, up) the bone points
 #            in at that beat, None = as the stance has it: a paw hooked across the front, wings swept back
@@ -1275,11 +1276,11 @@ LUNGES = {
         "bite": {"root": (-0.14, 0.52, 0.52), "stay": _FOUR, "beats": _DART_BEATS,
                  "turns": {"spine.2": (8, -4), "head": (18, -8), "jaw": (-34, -30, 0)}},
         "maul": {"root": (-0.12, 0.46, 0.46), "stay": _FOUR,
-                 "turns": {"spine.2": (6, -8), "head": (14, -26, -32)}},
+                 "turns": {"spine.2": (6, -8), "head": (40, -16, -20)}},
         "gore": {"root": (-0.14, 0.50, 0.44), "stay": _FOUR,
-                 "turns": {"spine.2": (-8, -8, 8), "head": (-40, -45, 5)}},
+                 "turns": {"spine.2": (-8, -8, 8), "head": (12, -24, 6)}},
         "hawk": {"root": (-0.22, 0.42, 0.36), "stay": _FOUR,
-                 "turns": {"root": (16, -8), "spine.2": (16, -10), "head": (30, -22, -20)}},
+                 "turns": {"root": (16, -8), "spine.2": (16, -10), "head": (16, -2, 0)}},
         # a second strike for a beast that already gores: where the gore drives straight in, this one crosses the front
         # (the body's yaw and the head's own side turn), which is what tells them apart from above
         "swipe": {"root": (-0.06, 0.32, 0.30), "stay": _FOUR,
@@ -1287,7 +1288,7 @@ LUNGES = {
                   "turns": {"root": ((0, 0, 20), (0, 0, 2), (0, 0, -22)),
                             "head": ((-8, 30, 0), (-14, 4, 0), (-6, -36, 0))}},
         "paw_slam": {"root": (-0.08, 0.40, 0.40), "stay": _HIND, "aims": _PAWS_OUT,
-                     "turns": {"root": (14, -6), "head": (-10, -20)}},
+                     "turns": {"root": (14, -6), "head": (6, 14)}},
         # the shoulder turns into the hook (the root's yaw), the paw's arm stretched a little past its length
         "claw_punch": {"root": (-0.08, 0.42, 0.42), "stay": ("leg2",) + _HIND, "aims": _PAW_HOOK,
                        "turns": {"root": ((0, 0, 12), (0, 0, -14), (0, 0, -18)), "head": (6, -10),
@@ -1295,12 +1296,12 @@ LUNGES = {
     },
     "drake": {
         "breath": {"root": (-0.10, 0.36, 0.32), "wings": 0.2, "aims": _WINGS_BACK,
-                   "turns": {**_NECK_OUT, "head": (-6, -14), "jaw": (-6, -40)}},
+                   "turns": {**_NECK_OUT, "head": (-6, 40), "jaw": (-6, -40)}},
         "bite": {"root": (-0.08, 0.36, 0.30), "wings": 0.2, "aims": _WINGS_BACK,
-                 "turns": {**_NECK_OUT, "head": (0, -10), "jaw": (-34, -30, 0)}},
+                 "turns": {**_NECK_OUT, "head": (0, 40), "jaw": (-34, -30, 0)}},
         # a small body under tall wings: the head alone is a few pixels, so the body rears and dives with it
         "spit": {"root": (-0.14, 0.40, 0.34), "wings": 0.2, "aims": _WINGS_BACK,
-                 "turns": {"root": (10, -8), **_NECK_OUT, "head": (-6, -14), "jaw": (-6, -40)}},
+                 "turns": {"root": (10, -8), **_NECK_OUT, "head": (-6, 48), "jaw": (-6, -40)}},
     },
     "bird": {
         "bite": {"root": (-0.06, 0.36, 0.30), "wings": 0.2, "aims": _WINGS_BACK,
@@ -1315,14 +1316,14 @@ LUNGES["mounted_flyer"] = LUNGES["drake"]      # the same body under a rider
 # a chop, sweeps head and shoulders across the front under a slice, charges under a lance, and a flying mount is thrown
 # back by a shot. "sweep": samples after the contact by which the "after" pose is reached (default: held).
 _MOUNT_GORE = {"root": (-0.10, 0.40, 0.36), "stay": _FOUR,
-               "turns": {"spine.2": (-6, -6, 4), "head": (-26, -34, 4)}}
+               "turns": {"spine.2": (-6, -6, 4), "head": (-14, -22, 6)}}
 _MOUNT_SWIPE = {"root": (-0.06, 0.30, 0.28), "stay": _FOUR, "sweep": 3,
                 "turns": {"root": ((0, 0, 20), (0, 0, 2), (0, 0, -24)), "head": ((-6, 28, 0), (-12, 4, 0), (-6, -32, 0))}}
 _MOUNT_CHARGE = {"root": (-0.14, 0.50, 0.45), "stay": _FOUR, "turns": {"spine.2": (6, -6), "head": (14, -16)}}
 # a flying mount under a gun: it noses in on the aim and the shot throws it back along the ground (a neck snapped out
 # and held reads as a hover from above: the rifle is a few pixels), most of the way home four samples later
 _MOUNT_RECOIL = {"root": (0.10, -0.60, -0.10), "sweep": 4, "wings": 0.2, "aims": _WINGS_BACK,
-                 "turns": {"root": (-4, 10, 0), **_NECK_OUT, "head": (0, -10, 0)}}
+                 "turns": {"root": (-4, 10, 0), **_NECK_OUT, "head": (0, 30)}}
 MOUNT_LUNGES = {
     "mounted": {"chop": _MOUNT_GORE, "slice": _MOUNT_SWIPE, "lance": _MOUNT_CHARGE},
     "mounted_flyer": {"shoot": _MOUNT_RECOIL, "mount_cast": LUNGES["drake"]["breath"]},
@@ -1572,7 +1573,8 @@ def _today(family):
 def names(family):
     """Every motion of a family: today's clips, the retargeted ones, the hand-keyed ones."""
     return ([f"today_{name}" for name, *_ in _today(family)] + list(REF_MOTIONS.get(family, {}))
-            + [f"keyed_{name}" for name in MOTIONS.get(family, {})] + (list(PROC_TIMING) if family in PROC_FAMILIES else []))
+            + [f"keyed_{name}" for name in MOTIONS.get(family, {})] + (list(PROC_TIMING) if family in PROC_FAMILIES else [])
+            + [f"{base}_{role}" for base in ROLE_BASES for role in ROLES if _has_role(family, role)])
 
 
 @functools.lru_cache(maxsize=None)
@@ -1583,6 +1585,8 @@ def motion(family, name, rate=24, grip=None, soft=1.0, stride=1.0):
     unit's travel in leg lengths over the family's (_stay)."""
     if name in PROC_TIMING:
         return _proc(family, name, dict(grip or ()), soft)
+    if role_of(name) and _has_role(family, role_of(name)[1]):
+        return _role(family, name, dict(grip or ()))
     if name.startswith("today_"):
         poses = next(p for n, p, *_ in _today(family) if n == name[len("today_"):])
         return {"kind": "existing", "impact": None, "note": f"today's {name[6:]} clip",
@@ -1685,6 +1689,74 @@ def _proc(family, name, grip, soft):
     note = {"whirl": "full-body whirl, weapon or arms held out", "wide_swing": "wide horizontal arc across the front"}[name]
     return {"kind": "attack", "impact": None, "hit": hit, "note": f"{note} (keyed, {frames / 24:.2f} s)",
             "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip, "frames": frames}
+
+
+# ---------------------------------------------------------------- role loops: the idle and the walk of a role
+# At the match camera a unit is ~22 game pixels tall and walks two frames after it spawns: what tells a rifleman from a
+# brute is where the weapon points and how the trunk leans, in the idle AND in the walk (castle_fight
+# reports/model-review-final-2026-11-18.md). A unit is modelled in its role's pose (hand_unit: the arms and the weapon
+# where the brief puts them, the bones on them through `joints`); `idle_<role>` / `walk_<role>` are the family's idle
+# and walk with the arms that carry the pose held at the unit's own rest instead of the family's hanging swing, and the
+# trunk leaned as the role stands. Legs, root and head bob stay the family's.
+#   lean   degrees the torso pitches forward (the head tips back by HEAD_BACK of it, to keep looking ahead)
+#   hold   the arms held at rest: "both", or "main" (the hand that holds the weapon: rig_strike.hands; the other swings)
+#   swing  share of the family's own arm motion the held arms keep (a brute's hanging fists still sway)
+ROLES = {
+    "fwd": {"lean": 4.0, "hold": "both", "swing": 0.0},         # weapon levelled ahead in both hands: rifle, crossbow, bayonet
+    "shoulder": {"lean": 0.0, "hold": "main", "swing": 0.0},    # blade or hammer resting on the shoulder, pointing back
+    "shield": {"lean": 6.0, "hold": "both", "swing": 0.0},      # shield ahead of the body, weapon low behind it
+    "caster": {"lean": 0.0, "hold": "main", "swing": 0.0},      # staff tilted ahead in one hand
+    "brute": {"lean": 16.0, "hold": "both", "swing": 0.35},     # hunched, fists hanging ahead of the knees
+    "stealth": {"lean": 12.0, "hold": "both", "swing": 0.0},    # trunk leaned in, blade ahead; no crouch (it costs height)
+    "rider": {"lean": 0.0, "hold": "both", "swing": 0.0},       # a rider's arms and weapon as modelled; the mount moves
+}
+ROLE_ONLY = ("harpy",)          # arms of its own but no proc strikes: the standing roles hold them over its own idle/walk
+RIDER_ROLES = ("rider",)        # the roles of a family whose arms are a rider's (mounted, mounted_flyer, bird_rider)
+ROLE_BASES = ("idle", "walk")
+HEAD_BACK = 0.6
+
+
+def role_of(name):
+    """(base, role) of a role loop's name ("walk_fwd"), else None."""
+    base, _, role = name.partition("_")
+    return (base, role) if base in ROLE_BASES and role in ROLES else None
+
+
+def _has_role(family, role):
+    """A family on its own legs with arms (PROC_ARMS) has the standing roles, one with a rider has "rider"."""
+    riding = any(b.startswith("rider.") and b.endswith(("arm.L", "arm.R")) for b in RF.bones(family))
+    return riding if role in RIDER_ROLES else family in (*PROC_ARMS, *ROLE_ONLY) and not riding
+
+
+def _role_arms(family, hold, grip):
+    """The arm bones a role holds at the unit's rest."""
+    main = RS.hands({"hands": "one"}, grip)[1]
+    sides = ("L", "R") if hold == "both" else (main,)
+    return [b for b in RF.bones(family) if b.endswith(tuple(f"arm.{s}" for s in sides))]
+
+
+def _role(family, name, grip):
+    """The motion dict of a role loop (see ROLES): the family's idle or walk, re-posed."""
+    base, role = role_of(name)
+    spec, m = ROLES[role], motion(family, DEFAULTS[family][base])
+    torso = next((b for b, pair in RT.MAPS[PROC_ARMS[family]]["bones"].items() if pair == ("spine", "head")), None) \
+        if family in PROC_ARMS and spec["lean"] else None
+    forward = -spec["lean"] * _probe(family, torso, 0) if torso else 0.0
+    back = spec["lean"] * HEAD_BACK * _probe(family, "head", 0) if torso and "head" in RF.bones(family) else 0.0
+    held = _role_arms(family, spec["hold"], grip)
+    clip = []
+    for pose in m["clip"]:
+        out = dict(pose)
+        for bone in held:
+            out[bone] = tuple(c * spec["swing"] for c in P.pad(pose.get(bone, ())))
+        for bone, turn in ((torso, forward), ("head", back)):
+            if turn:
+                rx, *rest = P.pad(pose.get(bone, ()))
+                out[bone] = (rx + turn, *rest)
+        clip.append(out)
+    clip = _complete(clip)
+    return {**m, "note": f"{base} of the {role} role: {spec['hold']} arm(s) held at the unit's rest, torso {spec['lean']:.0f} deg forward",
+            "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip}
 
 
 # ---------------------------------------------------------------- what the builder keys

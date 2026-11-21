@@ -2,12 +2,16 @@
 
     blender -b --factory-startup -P tools/blender/units/n00I.py -- <out.glb>
 
-Sapo agachado e curvado, pernas abertas de rã, cabeça enorme de boca aberta, marreta de pedra na mão direita.
+Sapo agachado e curvado, pernas abertas de rã, cabeça enorme de boca aberta. Papel shoulder (idle_shoulder /
+walk_shoulder): malho de pedra deitado no ombro direito, a cabeça de pedra atrás do crânio.
 """
 import pathlib
 import sys
 
+from mathutils import Vector
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
@@ -19,7 +23,10 @@ PALETTE = {     # cores lidas da prancha
 # juntas (família biped): quadril baixo e atrás, joelhos abertos à frente
 HIP, KNEE, ANKLE, TOE = (0.3, 0.95, -0.45), (0.8, 0.68, 0.1), (0.55, 0.15, -0.35), (1.0, 0.07, 0.35)
 SH, EL_L, WR_L = (0.62, 1.62, -0.05), (0.8, 1.05, 0.1), (0.4, 0.45, 0.35)
-EL_R, FIST = (0.8, 1.05, 0.1), (1.0, 1.35, 0.45)
+# pose do papel shoulder (idle_shoulder / walk_shoulder): cotovelo direito dobrado, punho à frente do ombro, o malho deita
+# no ombro e aponta para trás, para cima e para o meio (a cabeça de pedra fica atrás do crânio: lê dos dois lados)
+EL_R, HAND_R = (0.95, 1.25, 0.2), (-0.85, 1.7, 0.5)
+AIM = Vector((0.4, 0.5, -1.0)).normalized()
 
 
 def mx(s, p):
@@ -51,8 +58,8 @@ def torso():
         H.panel("spine", "fin", [(0.0, y + 0.1, z), (0, y + 0.3, z - 0.25 - 0.04 * i), (0, y - 0.15, z - 0.3)], thickness=0.06)
     H.frustum("pelvis", "rope", (0, 0.92, -0.5), (0, 1.06, -0.48), (0.55, 0.47), (0.56, 0.48), sides=8)
     for s in (-1, 1):
-        H.box("pelvis", "stone", (s * 0.3, 0.84, -0.02), (0.2, 0.3, 0.16))
-        H.box("pelvis", "stone", (s * 0.38, 0.84, -0.96), (0.2, 0.3, 0.16))
+        H.frustum("pelvis", "stone", (s * 0.3, 1.0, -0.04), (s * 0.3, 0.76, -0.02), (0.07, 0.06), (0.12, 0.1), sides=6)
+        H.frustum("pelvis", "stone", (s * 0.38, 1.0, -0.92), (s * 0.38, 0.76, -0.93), (0.07, 0.06), (0.12, 0.1), sides=6)
         H.panel("spine", "fin", [(s * 0.55, 1.45, -0.55), (s * 0.7, 1.3, -0.8), (s * 0.55, 1.05, -0.65)], thickness=0.04)
 
 
@@ -72,23 +79,30 @@ def leg(s, side):
 
 
 def arm_l():
-    H.frustum("arm.L", "green", (SH[0], SH[1], SH[2]), EL_L, (0.26, 0.24), (0.17, 0.16), sides=6)
-    H.frustum("arm.L", "green", (0.5, 1.75, -0.05), (0.7, 1.45, 0.0), (0.18, 0.2), (0.25, 0.23), sides=6)       # ombro
-    H.frustum("forearm.L", "lime", EL_L, (0.55, 0.75, 0.25), (0.17, 0.16), (0.14, 0.12), sides=6)
-    H.frustum("forearm.L", "lime", (0.55, 0.75, 0.25), WR_L, (0.14, 0.12), (0.12, 0.09), sides=6)
-    for dx, dz in ((-0.07, 0.0), (0.0, 0.03), (0.07, 0.0)):                     # mão pendurada com dedos
-        H.frustum("forearm.L", "lime", WR_L, (0.33 + dx, 0.1, 0.4 + dz), (0.11, 0.05), (0.035, 0.03), sides=4)
+    # p3b: braço fino de murloc (era 0,26 no ombro, quase meio tronco), cotovelo marcado, mão grande palmada
+    H.frustum("arm.L", "green", (0.5, 1.75, -0.05), (0.68, 1.5, -0.02), (0.15, 0.17), (0.19, 0.18), sides=6)       # ombro
+    P.limb("arm.L", "green", SH, EL_L, (0.17, 0.16), (0.115, 0.11))
+    P.cap("forearm.L", "green_dk", EL_L, 0.12, front=(0.6, 0, -0.8))
+    P.limb("forearm.L", "lime", EL_L, WR_L, (0.12, 0.115), (0.09, 0.085), swell=1.2, at=0.3)
+    P.mitten("forearm.L", "lime", WR_L, (0.34, 0.14, 0.42), 0.17, thumb=(-0.8, 0, 0.6), curl=0.06)              # mão pendurada, palma aberta
+    for dx in (-0.12, 0.0, 0.12):                                               # dedos palmados
+        H.frustum("forearm.L", "teal", (0.36 + dx * 0.6, 0.3, 0.4), (0.34 + dx, 0.06, 0.46), (0.05, 0.035), (0.025, 0.02), sides=4)
 
 
 def arm_r():
-    H.frustum("arm.R", "green", (-SH[0], SH[1], SH[2]), (-EL_R[0], EL_R[1], EL_R[2]), (0.26, 0.24), (0.17, 0.16), sides=6)
-    H.frustum("arm.R", "green", (-0.5, 1.75, -0.05), (-0.7, 1.45, 0.0), (0.18, 0.2), (0.25, 0.23), sides=6)
-    H.frustum("forearm.R", "lime", (-0.8, 1.05, 0.1), (-0.92, 1.2, 0.3), (0.17, 0.16), (0.16, 0.15), sides=6)
-    H.frustum("forearm.R", "lime", (-0.92, 1.2, 0.3), (-FIST[0], FIST[1] - 0.05, FIST[2]), (0.16, 0.15), (0.21, 0.2), sides=6)
-    H.frustum("forearm.R", "lime", (-FIST[0], FIST[1] - 0.2, FIST[2]), (-FIST[0], FIST[1] + 0.12, FIST[2]), (0.2, 0.2), (0.2, 0.2), sides=6)  # punho
-    # marreta de pedra: cabo na mão, cabeça grande no alto
-    H.frustum("forearm.R", "wood", (-FIST[0], 0.85, FIST[2]), (-FIST[0], 2.05, FIST[2]), (0.07, 0.07), (0.06, 0.06), sides=6)
-    H.frustum("forearm.R", "stone", (-FIST[0], 2.0, FIST[2]), (-FIST[0], 2.42, FIST[2]), (0.2, 0.18), (0.18, 0.17), sides=4)
+    """Papel shoulder: a mão direita sobe à frente do ombro, o cabo deita no ombro e a cabeça do malho fica atrás do crânio."""
+    el, hand = Vector(mx(-1, EL_R)), Vector(HAND_R)
+
+    def at(d):
+        return hand + AIM * d
+    H.frustum("arm.R", "green", (-0.5, 1.75, -0.05), (-0.68, 1.5, -0.02), (0.15, 0.17), (0.19, 0.18), sides=6)
+    P.limb("arm.R", "green", mx(-1, SH), tuple(el), (0.17, 0.16), (0.115, 0.11))
+    P.cap("forearm.R", "green_dk", tuple(el), 0.12, front=(-0.6, 0, -0.8))
+    P.limb("forearm.R", "lime", tuple(el), tuple(el.lerp(hand, 0.9)), (0.12, 0.115), (0.09, 0.085), swell=1.2, at=0.3)
+    P.fist("forearm.R", "lime", tuple(hand), tuple(AIM), 0.19, knuckles=(0, 0.45, 1))                             # punho grande fechado no cabo
+    H.frustum("forearm.R", "wood", at(-0.4), at(1.3), (0.09, 0.09), (0.09, 0.09), sides=6)                        # cabo
+    H.chain("forearm.R", "stone", [at(1.2), at(1.3), at(1.66), at(1.76)],
+            [(0.2, 0.18), (0.27, 0.25), (0.26, 0.24), (0.19, 0.17)], sides=4)                                    # malho de faces chanfradas
 
 
 def make():
@@ -104,7 +118,7 @@ def joints():
     out = {"pelvis": ((0, 0.95, -0.5), (0, 1.25, -0.42)), "spine": ((0, 1.25, -0.42), (0, 1.65, -0.05)),
            "head": ((0, 1.65, -0.05), (0, 1.95, 0.55)),
            "arm.L": (SH, EL_L), "forearm.L": (EL_L, WR_L),
-           "arm.R": (mx(-1, SH), mx(-1, EL_R)), "forearm.R": (mx(-1, EL_R), (-0.95, 0.75, 0.3))}
+           "arm.R": (mx(-1, SH), mx(-1, EL_R)), "forearm.R": (mx(-1, EL_R), HAND_R)}
     for s, side in ((1, "L"), (-1, "R")):
         out[f"thigh.{side}"] = (mx(s, HIP), mx(s, KNEE))
         out[f"shin.{side}"] = (mx(s, KNEE), mx(s, ANKLE))
@@ -112,4 +126,5 @@ def joints():
     return out
 
 
-H.build("n00I", "biped", PALETTE, make, joints())
+# o malho mudou de pegada (era em pé na mão): do punho para trás e para cima, sobre o ombro direito
+H.build("n00I", "biped", PALETTE, make, joints(), hand="R:-0.67,-1.68,0.84")

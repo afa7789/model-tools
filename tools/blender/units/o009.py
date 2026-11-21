@@ -12,10 +12,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "tan": 0xC99A5B, "tan_dk": 0x9A6E3C, "belly": 0xE0B98A, "mane": 0x4A2A1A, "spot": 0x6B3F22, "red": 0x84321E,
-    "red_dk": 0x5E1E14, "finger": 0xD05A2A, "tail": 0x5A1E2E, "skin": 0x5BAA3C, "skin_dk": 0x3F7F2A,
+    "tan": 0xDCB67C, "tan_dk": 0xA87C48, "belly": 0xECCFA0, "mane": 0x4A2A1A, "spot": 0x6B3F22, "red": 0xC4541E,
+    "red_dk": 0x8C3416, "finger": 0xD05A2A, "tail": 0x5A1E2E, "skin": 0x5BAA3C, "skin_dk": 0x3F7F2A,
     "skull": 0xE8DDC8, "feather": 0xF2EEE0, "vest": 0x6B4A2E, "wood": 0x6B3F26, "metal": 0x7A7C80,
-    "steel": 0xB0B4BA, "claw": 0x2A1E18, "eye": 0xFFC010, "wrap": 0xA88458,
+    "steel": 0xB0B4BA, "claw": 0x4A2E2A, "eye": 0xFFC010, "wrap": 0xA88458, "venom": 0xA8FF2A, "tuft": 0xF4C41E,
 }
 
 
@@ -130,12 +130,13 @@ def rider_body():
     fr("rider.spine", "skin", (0, 1.55, 0.0), (0, 2.3, 0.0), (0.36, 0.3), (0.52, 0.34))
     fr("rider.spine", "vest", (0, 1.7, -0.02), (0, 2.25, -0.02), (0.38, 0.33), (0.52, 0.36), sides=4)
     fr("rider.head", "skin", (0, 2.25, 0.04), (0, 2.8, 0.08), (0.36, 0.32), (0.42, 0.36))
-    fr("rider.head", "skull", (0, 2.72, 0.08), (0, 3.0, 0.08), (0.44, 0.4), (0.28, 0.28))
+    fr("rider.head", "skull", (0, 2.66, 0.08), (0, 2.86, 0.08), (0.57, 0.52), (0.52, 0.48))       # crânio-elmo 1,3x
+    fr("rider.head", "skull", (0, 2.86, 0.08), (0, 3.06, 0.06), (0.52, 0.48), (0.3, 0.3))
+    fr("rider.head", "tuft", (0, 3.02, 0.0), (0, 3.3, -0.3), (0.16, 0.2), (0.03, 0.03), sides=4)   # tufo amarelo do ícone, no eixo
     fr("rider.head", "claw", (0, 2.45, 0.38), (0, 2.62, 0.46), (0.2, 0.08), (0.2, 0.08), sides=4)
     for s in (-1, 1):
         fr("rider.head", "skin", (s * 0.3, 2.5, 0.05), (s * 0.7, 2.62, 0.0), (0.08, 0.06), (0.012, 0.012), sides=4)
         fr("rider.head", "eye", (s * 0.16, 2.55, 0.38), (s * 0.18, 2.55, 0.46), (0.06, 0.04), (0.04, 0.03), sides=4)
-        fr("rider.head", "feather", (s * 0.1 + 0.15, 2.95, 0.0), (0.45 + s * 0.12, 3.3, -0.1), (0.07, 0.03), (0.01, 0.01), sides=4)
 
 
 def rider_legs():
@@ -150,17 +151,18 @@ def arms():
     fr("rider.forearm.R", "skin", (-0.6, 2.2, 0.35), (-0.45, 2.75, 0.6), (0.22, 0.22), (0.2, 0.2), sides=6)
     fr("rider.forearm.R", "skin_dk", (-0.45, 2.7, 0.58), (-0.45, 2.95, 0.7), (0.19, 0.19), (0.16, 0.16), sides=6)
     fr("rider.arm.L", "skin", (0.5, 2.15, 0.0), (0.55, 1.85, 0.45), (0.27, 0.25), (0.21, 0.21), sides=6)
-    fr("rider.forearm.L", "skin", (0.55, 1.85, 0.45), (-0.3, 2.35, 1.0), (0.17, 0.17), (0.15, 0.15), sides=6)
-    fr("rider.forearm.L", "skin_dk", (-0.25, 2.3, 0.98), (-0.42, 2.4, 1.08), (0.19, 0.19), (0.16, 0.16), sides=6)
+    fr("rider.forearm.L", "skin", (0.55, 1.85, 0.45), (0.32, 1.76, 0.9), (0.17, 0.17), (0.15, 0.15), sides=6)     # mão esquerda na juba
+    fr("rider.forearm.L", "skin_dk", (0.34, 1.77, 0.86), (0.28, 1.75, 1.0), (0.19, 0.19), (0.16, 0.16), sides=6)
 
 
-def rifle():
+def spear():
+    """Lança de arremesso no lugar do fuzil (ícone Poisoned Spears): haste grossa nivelada à frente, por cima da cabeça
+    do leão, com a ponta larga em lima envenenada (o acento)."""
     x = -0.45
-    fr("rider.forearm.R", "wood", (x, 2.95, -0.75), (x, 3.0, 0.3), (0.18, 0.21), (0.15, 0.16), sides=6)
-    fr("rider.forearm.R", "metal", (x, 3.0, 0.2), (x, 3.05, 1.2), (0.19, 0.19), (0.15, 0.15), sides=6)
-    fr("rider.forearm.R", "wood", (x, 3.02, 1.1), (x, 3.06, 1.8), (0.14, 0.14), (0.12, 0.12), sides=6)
-    fr("rider.forearm.R", "metal", (x, 3.06, 1.75), (x, 3.08, 2.5), (0.09, 0.09), (0.08, 0.08), sides=6)
-    fr("rider.forearm.R", "steel", (x, 3.1, 2.45), (x, 3.1, 3.6), (0.04, 0.13), (0.012, 0.012), sides=4)
+    fr("rider.forearm.R", "skull", (x, 2.9, -1.1), (x, 3.04, 2.4), (0.2, 0.2), (0.2, 0.2), sides=6)      # haste clara e grossa: a 14 px a escura sumia
+    fr("rider.forearm.R", "metal", (x, 3.03, 2.3), (x, 3.04, 2.5), (0.27, 0.27), (0.27, 0.27), sides=6)
+    fr("rider.forearm.R", "venom", (x, 3.04, 2.45), (x, 3.08, 3.75), (0.48, 0.22), (0.04, 0.04), sides=4)
+    fr("rider.forearm.R", "feather", (x, 2.9, -1.1), (x, 2.88, -1.45), (0.2, 0.06), (0.1, 0.03), sides=4)      # penas do contrapeso
 
 
 def make():
@@ -175,7 +177,7 @@ def make():
     rider_body()
     rider_legs()
     arms()
-    rifle()
+    spear()
 
 
 def joints():
@@ -183,8 +185,9 @@ def joints():
          "neck.1": ((0, 1.05, 0.6), (0, 1.4, 0.85)), "neck.2": ((0, 1.4, 0.85), (0, 1.7, 0.98)),
          "head": ((0, 1.7, 0.98), (0, 1.7, 1.6))}
     r = {"rider.spine": ((0, 1.25, 0.0), (0, 2.3, 0.0)), "rider.head": ((0, 2.3, 0.0), (0, 2.95, 0.0)),
-         "rider.arm.R": ((-0.5, 2.15, 0.0), (-0.5, 1.65, 0.0)), "rider.forearm.R": ((-0.6, 2.2, 0.35), (-0.6, 1.75, 0.35)),
-         "rider.arm.L": ((0.5, 2.15, 0.0), (0.5, 1.65, 0.0)), "rider.forearm.L": ((0.55, 1.85, 0.45), (0.55, 1.4, 0.45))}
+         # papel rider: os ossos dos braços seguem o cotovelo e o punho modelados (ficam parados no descanso)
+         "rider.arm.R": ((-0.5, 2.15, 0.0), (-0.6, 2.2, 0.35)), "rider.forearm.R": ((-0.6, 2.2, 0.35), (-0.45, 2.9, 0.68)),
+         "rider.arm.L": ((0.5, 2.15, 0.0), (0.55, 1.85, 0.45)), "rider.forearm.L": ((0.55, 1.85, 0.45), (0.3, 1.75, 0.98))}
     for i in range(3):
         m[f"tail.{i + 1}"] = (TAIL[i], TAIL[i + 1])
     for s, n in ((1, 1), (-1, 2)):

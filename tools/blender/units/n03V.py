@@ -1,5 +1,7 @@
 """Long Range Catapult (n03V): na folha e um canhao de campanha de cano longo, carreta verde-oliva e duas rodas de raios
 (artifacts/model-sheets/refs/n03V/sheet.jpg, perfil: 0.0072 m por pixel). As rodas wheel3/wheel4 nao tem peca.
+Para a camera de partida: escudo de canhao rebitado na carreta (osso hull, o cano recua por dentro dele), freio de boca
+claro de dois defletores na ponta do cano, e as marcas azuis da folha em ocre (azul vivo e cor de time).
 
     blender -b --factory-startup -P tools/blender/units/n03V.py -- <out.glb>
 """
@@ -12,7 +14,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "olive": 0x6B6E3A, "olive_dk": 0x4D5029, "iron": 0x4E5054, "iron_dk": 0x333437, "wood": 0x3A3A3C,
-    "blue": 0x2F6DB5, "bore": 0x111111,
+    "blue": 0xD9A62E, "bore": 0x1E1E20, "olive_lt": 0x8E9250, "brake": 0xD2D6D0,
 }
 R = 0.46                           # raio da roda
 AXLE_Y, AXLE_X = R, 0.64
@@ -48,19 +50,32 @@ def carriage():
     H.frustum("hull", "iron_dk", (0, 0.28, -1.5), (0, 0.46, -1.0), (0.2, 0.2), (0.18, 0.14), sides=6)                    # pé da cauda
 
 
+def shield():
+    """Escudo de canhao: saia entre as rodas, chapa larga inclinada para tras por cima delas, aba no topo e faixa ocre."""
+    H.frustum("hull", "olive_dk", (0, 0.5, 0.5), (0, 0.98, 0.46), (0.48, 0.04), (0.5, 0.04), sides=4)
+    H.frustum("hull", "olive_lt", (0, 0.94, 0.47), (0, 1.62, 0.22), (0.8, 0.05), (0.62, 0.05), sides=4)
+    H.frustum("hull", "olive_lt", (0, 1.6, 0.23), (0, 1.74, 0.02), (0.62, 0.045), (0.5, 0.045), sides=4)
+    H.frustum("hull", "blue", (0, 1.36, 0.36), (0, 1.56, 0.29), (0.68, 0.03), (0.64, 0.03), sides=4)
+    H.frustum("hull", "iron_dk", (0, 0.84, 0.5), (0, 1.26, 0.36), (0.24, 0.06), (0.24, 0.06), sides=6)       # berco do cano
+
+
 def barrel():
-    pts = (-0.92, -0.55, -0.3, 0.2, 0.5, 0.75, 1.15, 1.32, 1.4)
-    rad = (0.12, 0.17, 0.17, 0.13, 0.15, 0.12, 0.12, 0.17, 0.17)
-    tone = ("iron_dk", "iron", "iron", "iron", "iron_dk", "iron", "iron", "iron_dk", "iron_dk")
+    pts = (-0.92, -0.55, -0.3, 0.2, 0.5, 0.75, 1.1)
+    rad = (0.12, 0.17, 0.17, 0.13, 0.15, 0.12, 0.12)
+    tone = ("iron_dk", "iron", "iron", "iron", "iron_dk", "iron")
     for i in range(len(pts) - 1):
         H.frustum("head", tone[i], (0, BARREL_Y, pts[i]), (0, BARREL_Y, pts[i + 1]), (rad[i],) * 2, (rad[i + 1],) * 2, sides=8)
-    H.frustum("head", "bore", (0, BARREL_Y, 1.4), (0, BARREL_Y, 1.42), (0.09, 0.09), (0.09, 0.09), sides=8)
+    # freio de boca claro: dois defletores grossos com um colo entre eles
+    for z0, z1, r in ((1.06, 1.2, 0.21), (1.18, 1.3, 0.13), (1.28, 1.42, 0.21)):
+        H.frustum("head", "brake", (0, BARREL_Y, z0), (0, BARREL_Y, z1), (r, r), (r, r), sides=8)
+    H.frustum("head", "bore", (0, BARREL_Y, 1.4), (0, BARREL_Y, 1.43), (0.1, 0.1), (0.1, 0.1), sides=8)
     for s in (-1, 1):
         H.frustum("head", "iron_dk", (s * 0.15, BARREL_Y - 0.1, 0.1), (s * 0.3, BARREL_Y - 0.1, 0.1), (0.1, 0.1), (0.1, 0.1), sides=6)   # munhão
 
 
 def make():
     carriage()
+    shield()
     barrel()
     wheel("wheel1", 1)
     wheel("wheel2", -1)

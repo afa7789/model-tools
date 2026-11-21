@@ -1,22 +1,29 @@
-"""Veteran Grunt (o004): orc in a horned steel helmet and snout mask, crossed bandoliers, kilt, one big hafted
-axe in the right hand; measured on artifacts/model-sheets/refs/o004/sheet.jpg.
+"""Veteran Grunt (o004): orc de elmo de aço claro com chifres creme grossos e faixa creme no topo, bandoleiras
+cruzadas, saiote; pose do papel fwd: um machado grande nivelado à frente nas duas mãos, fio creme; measured on artifacts/model-sheets/refs/o004/sheet.jpg.
 
     blender -b --factory-startup -P tools/blender/units/o004.py -- <out.glb>
 """
 import pathlib
 import sys
 
+from mathutils import Vector
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "skin": 0x4F5E48, "skin_dk": 0x3F4D3B, "helm": 0x6E7078, "gold": 0xC09A4C, "horn": 0xDCCFA4, "mask": 0x7A2E28,
-    "eye": 0xFF6A1E, "strap": 0x241E1D, "kilt": 0x5E2A24, "boot": 0x2A2423, "wood": 0x3C2E26, "axe": 0x7A747C,
+PALETTE = {     # pele verde um tom acima (sumia na grama), elmo de aço claro com faixa creme, chifres creme grossos
+    "skin": 0x5E7350, "skin_dk": 0x485A40, "helm": 0x9A9EA8, "helm_dk": 0x5C5E68, "gold": 0xD9A21E, "horn": 0xEFE4C4,
+    "band": 0xEFE4C4, "eye": 0xFF6A1E, "strap": 0x3A2E2A, "kilt": 0x5E2A24, "boot": 0x3A302C, "wood": 0x6B4630,
+    "axe": 0x8A8C96, "edge": 0xEFE4C4,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.98, 0.52, 0.14, 0.33
 WAIST, NECK, TOP = 1.3, 2.0, 2.78
-SH_X, SH_Y, EL_X, EL_Y = 0.78, 2.0, 1.02, 1.42
+SH_X, SH_Y = 0.78, 2.0
+# pose do papel (idle_fwd / walk_fwd): machado grande nivelado à frente nas duas mãos, o cabo passa pelo quadril direito
+BUTT, TIP = Vector((-0.9, 1.22, -0.8)), Vector((0.15, 1.34, 1.2))
+ELBOW = {"L": (0.96, 1.5, 0.42), "R": (-1.06, 1.46, -0.16)}
+WRIST = {"L": tuple(BUTT.lerp(TIP, 0.64) + Vector((0.08, 0.04, 0))), "R": tuple(BUTT.lerp(TIP, 0.3) + Vector((-0.08, 0.04, 0)))}
 SKIRT_MID = 0.85
 
 
@@ -28,17 +35,18 @@ def hem(p):
 
 def head():
     H.frustum("head", "skin", (0, 2.05, 0.05), (0, 2.3, 0.1), (0.22, 0.22), (0.28, 0.28), sides=6)          # neck / skull
-    H.frustum("head", "helm", (0, 2.3, 0.08), (0, 2.52, 0.08), (0.34, 0.34), (0.32, 0.32), sides=8)
-    H.frustum("head", "helm", (0, 2.5, 0.08), (0, 2.72, 0.06), (0.32, 0.32), (0.12, 0.14), sides=8)
-    H.box("head", "gold", (0, 2.58, 0.28), (0.07, 0.32, 0.2))                                                # crest stripe
-    H.frustum("head", "helm", (0, 2.46, 0.3), (0, 2.5, 0.5), (0.3, 0.06), (0.28, 0.05), sides=4)              # brim
-    H.frustum("head", "mask", (0, 2.28, 0.28), (0, 2.1, 0.5), (0.2, 0.17), (0.14, 0.12), sides=6)            # snout mask
+    H.frustum("head", "helm", (0, 2.3, 0.08), (0, 2.52, 0.08), (0.36, 0.36), (0.34, 0.34), sides=8)
+    H.frustum("head", "helm", (0, 2.5, 0.08), (0, 2.74, 0.06), (0.34, 0.34), (0.14, 0.16), sides=8)
+    # faixa creme larga por cima do elmo, da testa à nuca (lê de cima e dos dois lados)
+    H.chain("head", "band", [(0, 2.44, 0.46), (0, 2.68, 0.3), (0, 2.8, 0.06), (0, 2.66, -0.2), (0, 2.4, -0.32)],
+            [(0.12, 0.05), (0.12, 0.05), (0.12, 0.05), (0.12, 0.05), (0.12, 0.05)], sides=4)
+    H.frustum("head", "helm_dk", (0, 2.3, 0.28), (0, 2.1, 0.5), (0.2, 0.17), (0.14, 0.12), sides=6)         # snout mask
     for s in (-1, 1):
         H.box("head", "eye", (s * 0.11, 2.38, 0.42), (0.1, 0.05, 0.03))
-        H.chain("head", "horn", [(s * 0.3, 2.56, 0.06), (s * 0.5, 2.66, 0.06), (s * 0.56, 2.92, 0.06)],
-                [(0.08, 0.08), (0.06, 0.06), (0.012, 0.012)], sides=6)
+        H.chain("head", "horn", [(s * 0.3, 2.52, 0.06), (s * 0.62, 2.62, 0.08), (s * 0.78, 2.98, 0.1)],
+                [(0.15, 0.15), (0.12, 0.12), (0.04, 0.04)], sides=6)                                         # chifres 1,5x
         H.chain("head", "horn", [(s * 0.16, 2.14, 0.46), (s * 0.3, 2.18, 0.64), (s * 0.3, 2.4, 0.7)],
-                [(0.07, 0.07), (0.05, 0.05), (0.012, 0.012)], sides=4)
+                [(0.07, 0.07), (0.05, 0.05), (0.02, 0.02)], sides=4)
 
 
 def torso():
@@ -63,20 +71,23 @@ def leg(s, side):
 
 
 def arm(s, side):
-    H.frustum(f"arm.{side}", "skin", (s * 0.64, 2.1, 0.0), (s * 0.98, 1.78, 0.02), (0.33, 0.33), (0.42, 0.4), sides=6)
-    H.frustum(f"arm.{side}", "skin_dk", (s * 0.98, 1.78, 0.02), (s * EL_X, EL_Y - 0.02, 0.05), (0.42, 0.4), (0.34, 0.34), sides=6)
-    H.frustum(f"forearm.{side}", "skin", (s * EL_X, EL_Y + 0.04, 0.05), (s * 0.95, 1.05, 0.08), (0.33, 0.33), (0.36, 0.36), sides=6)
-    H.frustum(f"forearm.{side}", "skin_dk", (s * 0.95, 1.08, 0.08), (s * 0.9, 0.78, 0.1), (0.36, 0.36), (0.26, 0.27), sides=6)
-    H.frustum(f"forearm.{side}", "skin", (s * 0.9, 0.82, 0.1), (s * 0.88, 0.58, 0.12), (0.26, 0.27), (0.32, 0.32), sides=6)
-    H.frustum(f"forearm.{side}", "skin", (s * 0.88, 0.6, 0.12), (s * 0.87, 0.4, 0.12), (0.32, 0.32), (0.22, 0.2), sides=6)
+    elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
+    H.frustum(f"arm.{side}", "skin", (s * 0.64, 2.1, 0.0), elbow.lerp(Vector((s * 0.64, 2.1, 0)), 0.45), (0.33, 0.33), (0.4, 0.38), sides=6)
+    H.frustum(f"arm.{side}", "skin_dk", elbow.lerp(Vector((s * 0.64, 2.1, 0)), 0.45), elbow, (0.4, 0.38), (0.32, 0.32), sides=6)
+    H.frustum(f"forearm.{side}", "skin", elbow, elbow.lerp(wrist, 0.6), (0.31, 0.31), (0.3, 0.3), sides=6)
+    H.frustum(f"forearm.{side}", "strap", elbow.lerp(wrist, 0.55), elbow.lerp(wrist, 0.8), (0.31, 0.31), (0.29, 0.29), sides=6)     # braçadeira
+    H.frustum(f"forearm.{side}", "skin", elbow.lerp(wrist, 0.8), elbow.lerp(wrist, 1.18), (0.28, 0.28), (0.24, 0.24), sides=6)
 
 
 def axe():
-    pom, end = (-1.3, 1.0, 0.8), (-0.55, 0.4, -0.75)
-    H.chain("forearm.R", "wood", [pom, end], [(0.07, 0.07), (0.065, 0.065)], sides=6)
-    H.frustum("forearm.R", "axe", (-0.55, 0.4, -0.55), (-0.55, 0.4, -1.05), (0.1, 0.2), (0.12, 0.5), sides=4)
-    H.frustum("forearm.R", "gold", (-0.55, 0.4, -1.03), (-0.55, 0.4, -1.1), (0.12, 0.5), (0.12, 0.52), sides=4)
-    H.box("forearm.R", "axe", (-0.55, 0.42, -0.5), (0.2, 0.2, 0.2))
+    H.frustum("forearm.R", "wood", BUTT, TIP, (0.11, 0.11), (0.11, 0.11), sides=6)
+    H.frustum("forearm.R", "gold", BUTT.lerp(TIP, -0.04), BUTT.lerp(TIP, 0.05), (0.14, 0.14), (0.14, 0.14), sides=6)
+    x, y, z = TIP
+    H.box("forearm.R", "axe", (x, y, z - 0.06), (0.3, 0.3, 0.44))                                        # olho do machado
+    # folha deitada (a câmera de partida vê a face larga), virada para dentro, com o fio creme
+    H.panel("forearm.R", "axe", [(x + 0.1, y, z - 0.26), (x + 0.1, y, z + 0.14), (x + 0.66, y, z + 0.4), (x + 0.66, y, z - 0.56)], thickness=0.16)
+    H.panel("forearm.R", "edge", [(x + 0.66, y, z - 0.56), (x + 0.66, y, z + 0.4), (x + 0.84, y, z + 0.34), (x + 0.92, y, z - 0.08), (x + 0.84, y, z - 0.5)], thickness=0.14)
+    H.frustum("forearm.R", "axe", (x - 0.14, y, z - 0.06), (x - 0.42, y, z - 0.06), (0.12, 0.12), (0.03, 0.03), sides=4)   # espigão
 
 
 def make():
@@ -92,8 +103,8 @@ def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0.04))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0.04), (s * 0.9, 0.6, 0.12))
+        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), ELBOW[side])
+        out[f"forearm.{side}"] = (ELBOW[side], WRIST[side])
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * LEG_X, ANKLE, 0), (s * LEG_X, 0.06, 0.5))

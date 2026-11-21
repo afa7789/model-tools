@@ -1,4 +1,5 @@
-"""Sandkin (n030): homem-grifo, medido em artifacts/model-sheets/refs/n030/sheet.jpg. Sem arma: garras grandes.
+"""Sandkin (n030): homem-grifo, medido em artifacts/model-sheets/refs/n030/sheet.jpg. Sem arma: garras grandes; a mão
+direita estendida à frente segura a esfera de areia (papel caster), bico amarelo 1,5x à frente do peito.
 
     blender -b --factory-startup -P tools/blender/units/n030.py -- <out.glb>
 """
@@ -8,14 +9,21 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "brown": 0xB86A30, "dark": 0x7A4220, "mid": 0x9A5528, "cream": 0xEFE6CC, "purple": 0x5B3A7E, "beak": 0xE0A83A,
-    "horn": 0x7B5A44, "claw": 0x1E1A1A, "collar": 0x5A3320, "foot": 0x7A5A44, "eye": 0xF5F0E0,
+PALETTE = {     # laranja-castanho (lê na partida), bico amarelo vivo, esfera ouro-claro; carvão-marrom no lugar do preto
+    "brown": 0xC06A2A, "dark": 0x7A4220, "mid": 0x9E5526, "cream": 0xEFE6CC, "purple": 0x6E3C96, "beak": 0xFFAA0A,
+    "horn": 0x7B5A44, "claw": 0x3E302C, "collar": 0x5A3320, "foot": 0x7A5A44, "eye": 0xF5F0E0,
+    "orb": 0xF6E6B4, "orb_lt": 0xFFF8DC,
 }
 
 HIP, KNEE, ANKLE, LEG_X = 0.85, 0.5, 0.14, 0.28
 WAIST, NECK, TOP = 1.05, 1.95, 2.75
 SH_Y, ARM_X, EL_Y, WR_Y = 1.92, 0.72, 1.3, 0.85
+EL_R, WR_R = (-0.76, 1.36, 0.2), (-0.4, 1.22, 0.74)      # braço direito dobrado: antebraço à frente, palma para cima
+ORB = (-0.2, 1.5, 0.98)
+
+
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
 HZ = 0.2      # a cabeça fica à frente do tronco: corcunda
@@ -39,9 +47,10 @@ def make_head():
     HF("brown", (0, 2.1, 0.08), (0, 2.3, 0.1), (0.3, 0.3), (0.34, 0.31), sides=8)
     HF("brown", (0, 2.3, 0.1), (0, 2.5, 0.06), (0.34, 0.31), (0.26, 0.26), sides=8)
     HF("cream", (0, 2.1, 0.2), (0, 2.3, 0.24), (0.2, 0.12), (0.22, 0.12), sides=6)            # face branca
-    HC("beak", [(0, 2.3, 0.3), (0, 2.25, 0.5), (0, 2.1, 0.64)], [(0.15, 0.14), (0.11, 0.11), (0.02, 0.03)], sides=6)
+    HC("beak", [(0, 2.3, 0.28), (0, 2.26, 0.6), (0, 2.04, 0.9)], [(0.22, 0.2), (0.17, 0.16), (0.03, 0.04)], sides=6)   # 1,5x
+    HB("dark", (0, 2.45, 0.3), (0.6, 0.12, 0.16))                                              # sobrancelha pesada
     for s in (-1, 1):
-        HB("eye", (s * 0.15, 2.38, 0.3), (0.12, 0.05, 0.04))
+        HB("eye", (s * 0.15, 2.36, 0.33), (0.14, 0.07, 0.05))
         HC("horn", [(s * 0.22, 2.38, 0.02), (s * 0.38, 2.5, 0.02), (s * 0.32, 2.7, 0.06)],
                 [(0.1, 0.1), (0.08, 0.08), (0.015, 0.015)], sides=6)
     HC("purple", [(0, 2.42, 0.1), (0, 2.62, -0.05), (0, 2.78, -0.35)], [(0.1, 0.16), (0.12, 0.18), (0.02, 0.02)], sides=6)
@@ -61,13 +70,25 @@ def make_arms():
     for s, side in ((1, "L"), (-1, "R")):
         x = s * ARM_X
         H.frustum(f"arm.{side}", "dark", (s * 0.5, 2.06, -0.05), (x, 1.82, 0), (0.22, 0.3), (0.3, 0.33), sides=8)   # ombreira de penas
-        H.frustum(f"arm.{side}", "dark", (x, EL_Y - 0.05, 0), (x, 1.85, 0), (0.24, 0.28), (0.29, 0.33), sides=8)
-        H.frustum(f"forearm.{side}", "mid", (x, EL_Y + 0.05, 0), (x, 1.0, 0.03), (0.26, 0.28), (0.25, 0.27), sides=8)
-        H.frustum(f"forearm.{side}", "brown", (x, 1.05, 0.03), (x, 0.62, 0.06), (0.25, 0.27), (0.21, 0.22), sides=8)
-        H.frustum(f"forearm.{side}", "purple", (s * (ARM_X + 0.22), 1.25, -0.04), (s * (ARM_X + 0.22), 0.75, -0.04), (0.05, 0.1), (0.03, 0.08), sides=4)
-        for k in (-1, 0, 1):
-            cx = x + k * 0.11
-            H.frustum(f"forearm.{side}", "claw", (cx, 0.68, 0.08), (cx, 0.34, 0.2), (0.05, 0.05), (0.01, 0.01), sides=4)
+    x = ARM_X
+    # braco esquerdo com cotovelo (antebraco um pouco a frente) e mais fino que o tronco: conjurador, nao bruto
+    H.frustum("arm.L", "dark", (x, EL_Y - 0.05, -0.04), (x, 1.85, 0), (0.21, 0.24), (0.27, 0.31), sides=8)
+    H.frustum("forearm.L", "mid", (x, EL_Y + 0.05, -0.04), (x - 0.03, 1.0, 0.08), (0.24, 0.26), (0.21, 0.23), sides=8)
+    H.frustum("forearm.L", "brown", (x - 0.03, 1.05, 0.07), (x - 0.05, 0.62, 0.16), (0.21, 0.23), (0.18, 0.19), sides=8)
+    H.frustum("forearm.L", "purple", (ARM_X + 0.22, 1.25, -0.04), (ARM_X + 0.22, 0.75, -0.04), (0.09, 0.14), (0.05, 0.1), sides=4)
+    for k in (-1, 0, 1):
+        cx = x - 0.05 + k * 0.11
+        H.frustum("forearm.L", "claw", (cx, 0.68, 0.18), (cx, 0.34, 0.32), (0.08, 0.08), (0.02, 0.02), sides=4)
+    # direito: a mão aberta à frente do peito, a esfera de areia pairando sobre a palma (presa ao antebraço: é ela que o cast lança)
+    H.frustum("arm.R", "dark", EL_R, (-ARM_X, 1.85, 0), (0.21, 0.24), (0.27, 0.31), sides=8)
+    H.frustum("forearm.R", "mid", EL_R, lerp(EL_R, WR_R, 0.6), (0.24, 0.24), (0.21, 0.21), sides=8)
+    H.frustum("forearm.R", "brown", lerp(EL_R, WR_R, 0.55), lerp(EL_R, WR_R, 1.15), (0.21, 0.21), (0.2, 0.17), sides=8)
+    for k in (-1, 0, 1):
+        cx = WR_R[0] + 0.06 + k * 0.14
+        H.frustum("forearm.R", "claw", (cx, WR_R[1], 0.8), (cx, WR_R[1] + 0.1, 1.1), (0.08, 0.08), (0.02, 0.02), sides=4)
+    ox, oy, oz = ORB
+    H.chain("forearm.R", "orb", [(ox, oy - 0.3, oz), (ox, oy - 0.14, oz), (ox, oy + 0.06, oz)], [(0.1, 0.1), (0.3, 0.3), (0.3, 0.3)], sides=8)
+    H.chain("forearm.R", "orb_lt", [(ox, oy + 0.06, oz), (ox, oy + 0.22, oz), (ox, oy + 0.32, oz)], [(0.3, 0.3), (0.2, 0.2), (0.06, 0.06)], sides=8)
 
 
 def make_legs():
@@ -78,7 +99,7 @@ def make_legs():
         H.frustum(f"foot.{side}", "foot", (x, 0.1, -0.1), (x, 0.07, 0.42), (0.2, 0.1), (0.2, 0.05), sides=4)
         for k in (-1, 0, 1):
             cx = x + k * 0.1
-            H.frustum(f"foot.{side}", "claw", (cx, 0.06, 0.4), (cx, 0.03, 0.62), (0.045, 0.04), (0.01, 0.01), sides=4)
+            H.frustum(f"foot.{side}", "claw", (cx, 0.06, 0.4), (cx, 0.03, 0.62), (0.06, 0.05), (0.015, 0.015), sides=4)
 
 
 def make():
@@ -92,8 +113,8 @@ def joints():
     out = {"pelvis": ((0, HIP - 0.05, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * ARM_X, SH_Y, 0), (s * ARM_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * ARM_X, EL_Y, 0), (s * ARM_X, WR_Y, 0))
+        out[f"arm.{side}"] = ((s * ARM_X, SH_Y, 0), (s * ARM_X, EL_Y, -0.04) if side == "L" else EL_R)
+        out[f"forearm.{side}"] = ((s * ARM_X, EL_Y, -0.04), (s * ARM_X - 0.05, WR_Y, 0.12)) if side == "L" else (EL_R, WR_R)
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * LEG_X, ANKLE, 0), (s * LEG_X, 0.06, 0.5))

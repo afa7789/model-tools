@@ -14,14 +14,23 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "blue": 0x3A4A96, "blue_dk": 0x2C3875, "tan": 0xC9A070, "belly": 0xD6A62C, "frill": 0xC0DC5A,
+    # corpo violeta-escuro (fora do azul do disco), ventre creme, chifres amarelos, borda clara nas asas
+    "blue": 0x7A2E98, "blue_dk": 0x54206E, "tan": 0xC9A070, "belly": 0xF0DDB8, "frill": 0xFFD21E,
     "red": 0x8A1A2A, "eye": 0xFFE020, "ivory": 0xD8D2B8, "cyan": 0x30D8C8, "fang": 0xF0EBD0,
-    "m1": 0xB8DC40, "m2": 0x6AA84A, "m3": 0x1E5E3A,
+    "edge": 0xEBD2F0, "m1": 0xD9B8F0, "m2": 0xA878D0, "m3": 0x5A2A7A,
 }
 
 BODY_Z = (-0.3, 0.0, 0.3, 0.5)
 BODY_R = ((0.2, 0.15), (0.36, 0.21), (0.34, 0.21), (0.26, 0.17))
-TAIL_Z = (-0.3, -0.69, -1.07, -1.46, -1.84)
+TAIL_K = 0.8        # p3b: cauda 20% mais curta (o meio da caixa ficava 0,23 u atrás do disco; limite 0,20)
+
+
+def tz(z):
+    """z de um ponto da cauda antiga na cauda encurtada (a raiz, z = -0.3, fica)."""
+    return -0.3 + (z + 0.3) * TAIL_K
+
+
+TAIL_Z = tuple(tz(z) for z in (-0.3, -0.69, -1.07, -1.46, -1.84))
 TAIL_R = ((0.12, 0.1), (0.085, 0.07), (0.06, 0.05), (0.045, 0.035), (0.03, 0.025))
 TAIL = ("tail.1", "tail.2", "tail.3", "tail.4")
 TAIL_BONES = ("body", "tail.1", "tail.2", "tail.3", "tail.4")
@@ -52,17 +61,17 @@ def head():
     for s in (-1, 1):
         H.box("body", "eye", (s * 0.15, 1.27, 0.7), (0.07, 0.06, 0.06))
         H.frustum("body", "fang", (s * 0.09, 1.1, 0.84), (s * 0.09, 1.0, 0.86), (0.018, 0.018), (0.005, 0.005), sides=4)
-        H.chain("body", "frill", [(s * 0.24, 1.3, 0.5), (s * 0.31, 1.42, 0.5), (s * 0.3, 1.55, 0.48), (s * 0.22, 1.63, 0.46)],
-                [(0.05, 0.05), (0.04, 0.04), (0.03, 0.03), (0.008, 0.008)], sides=4)
+        H.chain("body", "frill", [(s * 0.24, 1.3, 0.5), (s * 0.46, 1.48, 0.5), (s * 0.5, 1.7, 0.47), (s * 0.34, 1.86, 0.44)],
+                [(0.06, 0.065), (0.048, 0.052), (0.032, 0.036), (0.006, 0.008)], sides=4)     # chifres finos que afinam até a ponta (pedido 2026-11-20: metade da grossura)
 
 
 def wing(s, n):
     up, low = f"wing{n}.upper", f"wing{n}.lower"
     p = lambda x, y, z: (s * x, y, z)  # noqa: E731
     H.frustum(up, "blue", p(0.2, 1.24, 0.1), p(0.85, 1.3, 0.1), (0.18, 0.44), (0.09, 0.3), sides=8)      # muscular root
-    H.frustum(low, "blue", p(0.85, 1.3, -0.02), p(1.4, 1.26, -0.22), (0.28, 0.05), (0.02, 0.012), sides=4)  # blade
+    H.frustum(low, "edge", p(0.85, 1.3, -0.02), p(1.4, 1.26, -0.22), (0.28, 0.05), (0.02, 0.012), sides=4)  # blade
     trail = [p(1.39, 1.25, -0.21), p(1.1, 1.27, -0.2), p(0.8, 1.29, -0.3)]
-    H.panel(low, "blue", [p(0.85, 1.29, 0.26), *trail])
+    H.panel(low, "edge", [p(0.85, 1.29, 0.26), *trail])
     under = [p(1.41, 1.2, -0.21), p(1.1, 1.22, -0.17), p(0.8, 1.24, -0.27)]
     for tone, a, b in (("m1", 0, 1), ("m2", 1, 2)):
         H.panel(low, tone, [p(0.85, 1.21, 0.2), under[a], under[b]])
@@ -78,12 +87,13 @@ def tail():
         H.frustum(TAIL[i], "belly", (0, yt(a) - TAIL_R[i][1] * 0.8, a), (0, yt(b) - TAIL_R[i + 1][1] * 0.8, b),
                   (TAIL_R[i][0] * 0.6, 0.04), (TAIL_R[i + 1][0] * 0.6, 0.035), sides=4)
     for s in (-1, 1):     # ivory crescents
-        pts = [(s * 0.04, yt(-1.28), -1.28), (s * 0.2, yt(-1.4), -1.4), (s * 0.3, yt(-1.6), -1.6), (s * 0.26, yt(-1.82), -1.82)]
+        zs = [tz(z) for z in (-1.28, -1.4, -1.6, -1.82)]
+        pts = [(s * x, yt(z), z) for x, z in zip((0.04, 0.2, 0.3, 0.26), zs)]
         H.chain(["tail.3", "tail.4", "tail.4"], "ivory", pts, [(0.04, 0.05), (0.04, 0.05), (0.03, 0.04), (0.008, 0.01)], sides=4)
-    y = yt(-1.7)      # diamond tip
-    H.frustum("tail.4", "blue", (0, y, -1.5), (0, y, -1.7), (0.02, 0.025), (0.12, 0.04), sides=4)
-    H.frustum("tail.4", "blue", (0, y, -1.7), (0, y, -1.92), (0.12, 0.04), (0.01, 0.015), sides=4)
-    H.frustum("tail.4", "cyan", (0, y + 0.03, -1.65), (0, y + 0.03, -1.77), (0.04, 0.025), (0.04, 0.025), sides=4)
+    y = yt(tz(-1.7))      # diamond tip
+    H.frustum("tail.4", "blue", (0, y, tz(-1.5)), (0, y, tz(-1.7)), (0.02, 0.025), (0.12, 0.04), sides=4)
+    H.frustum("tail.4", "blue", (0, y, tz(-1.7)), (0, y, tz(-1.92)), (0.12, 0.04), (0.01, 0.015), sides=4)
+    H.frustum("tail.4", "cyan", (0, y + 0.03, tz(-1.65)), (0, y + 0.03, tz(-1.77)), (0.04, 0.025), (0.04, 0.025), sides=4)
 
 
 def make():

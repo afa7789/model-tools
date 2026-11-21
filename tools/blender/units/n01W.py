@@ -14,12 +14,15 @@ import hand_unit as H  # noqa: E402
 import rig_families as R  # noqa: E402
 
 PALETTE = {
-    "black": 0x2A2030, "purple": 0x6E3FA8, "purple_dk": 0x4A2E6E, "slate": 0x5F6B8A, "slate_dk": 0x4C5775,
-    "magenta": 0xB03080, "fang": 0xC7AEDB, "crest": 0xB84058, "eye": 0x151018, "shine": 0xE8E0F0,
+    "black": 0x4A2C52, "purple": 0x6E3FA8, "purple_dk": 0x4A2E6E, "slate": 0x5F6B8A, "slate_dk": 0x4C5775,
+    "magenta": 0xB03080, "fang": 0xC7AEDB, "crest": 0xB84058, "eye": 0x33243C, "shine": 0xE8E0F0, "egg": 0xF2E6BC, "egg_dk": 0xD6C290,
 }
 # abdomen outline, front to back: (z, half width, half height, centre y)
 ABD = ((0.15, 0.24, 0.25, 0.7), (0.0, 0.4, 0.36, 0.74), (-0.3, 0.45, 0.4, 0.72),
        (-0.6, 0.37, 0.32, 0.64), (-0.8, 0.16, 0.15, 0.54))
+# eggs on the abdomen: (x, z, radius, tone)
+EGGS = ((0.0, -0.14, 0.15, "egg"), (-0.15, -0.3, 0.13, "egg_dk"), (0.15, -0.3, 0.13, "egg"), (0.0, -0.42, 0.14, "egg"),
+        (-0.12, -0.02, 0.11, "egg"), (0.12, -0.02, 0.11, "egg_dk"))
 KNEE_Y = 0.95
 # feet read off the top panel (x, z) for the +x side; legs 4, 3, 5, 6 mirror 1, 2, 8, 7
 FEET = {1: (1.03, 0.57), 2: (0.62, 0.86), 8: (1.0, -0.56), 7: (0.62, -1.0)}
@@ -46,6 +49,9 @@ def abdomen():
     for s in (-1, 1):   # the heart: two arms of a V pointing back
         H.frustum("abdomen", "magenta", top(s * 0.24, 0.02), top(s * 0.03, -0.42), (0.05, 0.04), (0.05, 0.04), sides=4)
         H.frustum("abdomen", "magenta", top(s * 0.24, 0.02), top(s * 0.12, 0.1), (0.05, 0.04), (0.05, 0.04), sides=4)
+    for x, z, r, tone in EGGS:      # the brood: a clutch of eggs inside the heart, seen from above
+        base = top(x, z)
+        H.frustum("abdomen", tone, (x, base[1] - 0.08, z), (x, base[1] + r * 0.9, z), (r, r), (r * 0.55, r * 0.55), sides=6)
     H.chain("abdomen", "slate", [(0, 0.56, -0.74), (0, 0.45, -0.88), (0, 0.28, -1.02)], [(0.09, 0.09), (0.06, 0.06), (0.01, 0.01)])
 
 
@@ -63,7 +69,7 @@ def head():
         H.frustum("head", "eye", (x, y, 0.86), (x, y, 0.95), (r, r), (r * 0.8, r * 0.8), sides=6)
     for s in (-1, 1):
         H.chain("head", "fang", [(s * 0.13, 0.46, 0.82), (s * 0.13, 0.34, 1.0), (s * 0.1, 0.2, 1.08), (s * 0.05, 0.1, 1.03)],
-                [(0.09, 0.09), (0.08, 0.08), (0.055, 0.055), (0.01, 0.01)])
+                [(0.14, 0.14), (0.125, 0.125), (0.09, 0.09), (0.03, 0.03)])       # presas 1,5x
 
 
 def leg_joints(n):
@@ -77,10 +83,13 @@ def leg_joints(n):
 
 def leg(n):
     hip, knee, foot = leg_joints(n)
-    H.chain(f"leg{n}.upper", "slate", [hip, lerp(hip, knee, 0.5), knee], [(0.09, 0.09), (0.075, 0.075), (0.062, 0.062)])
-    H.chain(f"leg{n}.lower", "slate_dk", [knee, lerp(knee, foot, 0.35), lerp(knee, foot, 0.7)],
-            [(0.068, 0.068), (0.06, 0.06), (0.05, 0.05)])
-    H.frustum(f"leg{n}.lower", "magenta", lerp(knee, foot, 0.7), foot, (0.05, 0.05), (0.01, 0.01), sides=6)
+    # leva seq: a mordida lia fraca. O par que o clipe bite ergue (2 e 3) fica 1,6x e claro, com garra magenta grossa:
+    # o bote vira um par de pernas claras que sobe e desce; as outras ficam como eram
+    k, up, low = (1.6, "fang", "fang") if n in (2, 3) else (1.0, "slate", "slate_dk")
+    H.chain(f"leg{n}.upper", up, [hip, lerp(hip, knee, 0.5), knee], [(0.09 * k, 0.09 * k), (0.075 * k, 0.075 * k), (0.062 * k, 0.062 * k)])
+    H.chain(f"leg{n}.lower", low, [knee, lerp(knee, foot, 0.35), lerp(knee, foot, 0.7)],
+            [(0.068 * k, 0.068 * k), (0.06 * k, 0.06 * k), (0.05 * k, 0.05 * k)])
+    H.frustum(f"leg{n}.lower", "magenta", lerp(knee, foot, 0.7), foot, (0.05 * k, 0.05 * k), (0.01 * k, 0.01 * k), sides=6)
     dx, dz = foot[0] - hip[0], foot[2] - hip[2]
     d = max((dx * dx + dz * dz) ** 0.5, 1e-6)
     tip = (knee[0] + dx / d * 0.05, knee[1] + 0.2, knee[2] + dz / d * 0.05)
@@ -103,4 +112,6 @@ def joints():
     return out
 
 
-H.build("n01W", "spider", PALETTE, make, joints(), fit=True)
+# p3c: sem fit= (a investida proporcional ao corpo levava a raiz 0,78 H para a frente no bite: a aranha saltava
+# para alem do alvo; com a investida da familia a raiz anda 0,34 H e as presas chegam igual, 0,62 H)
+H.build("n01W", "spider", PALETTE, make, joints())

@@ -12,8 +12,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
-    "red": 0x8C2A20, "red_dk": 0x6E1F1A, "shell": 0x2E0F18, "spike": 0x45161F, "cream": 0xEBD5A8,
-    "olive": 0x7B7B50, "orange": 0xF08A28, "mouth": 0x3A0F12,
+    # casco bordô mantido (decisão do usuário); cabeça e patas em laranja-queimado claro, de outro valor que o disco
+    # vermelho; aro e espinhos creme; escudo âmbar no topo (o acento). As chaves red/red_dk ficam: são a pele.
+    "red": 0xD98A3A, "red_dk": 0xB0682A, "shell": 0x451422, "shell_lt": 0x64203A, "spike": 0xC8AE80, "cream": 0xF2E2B8,
+    "olive": 0x7B7B50, "orange": 0xFFD23C, "mouth": 0x5A1A1E, "ember": 0xFFA61E,
 }
 
 SHELL_Z = -0.33   # centro do casco
@@ -32,29 +34,31 @@ def lerp(a, b, t):
     return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
 
 
-def spike(bone, p, q, base, tone="spike", tip=0.6):
-    """A shell spike from p to q: dark base, cream tip."""
+def spike(bone, p, q, base, tone="spike", tip=0.4):
+    """A shell spike from p to q: bone base, cream tip."""
     mid = lerp(p, q, tip)
-    H.frustum(bone, tone, p, mid, (base, base * 1.2), (base * 0.5, base * 0.6), sides=4)
-    H.frustum(bone, "cream", mid, q, (base * 0.5, base * 0.6), (0.006, 0.006), sides=4)
+    H.frustum(bone, tone, p, mid, (base, base * 1.2), (base * 0.6, base * 0.7), sides=4)
+    H.frustum(bone, "cream", mid, q, (base * 0.6, base * 0.7), (0.02, 0.02), sides=4)
 
 
 def shell():
     z = SHELL_Z
-    H.frustum("spine.1", "cream", (0, 0.5, z), (0, 0.7, z), (0.66, 0.76), (0.6, 0.7))               # borda clara
-    H.frustum("spine.1", "shell", (0, 0.66, z), (0, 0.98, z + 0.03), (0.6, 0.7), (0.42, 0.5))       # cupula
-    H.frustum("spine.1", "shell", (0, 0.96, z + 0.03), (0, 1.16, z + 0.05), (0.42, 0.5), (0.2, 0.28))
+    H.frustum("spine.1", "cream", (0, 0.46, z), (0, 0.62, z), (0.7, 0.78), (0.72, 0.8))          # aro creme largo: separa o casco do disco
+    H.frustum("spine.1", "cream", (0, 0.62, z), (0, 0.72, z), (0.72, 0.8), (0.56, 0.66))
+    H.frustum("spine.1", "ember", (0, 1.14, z + 0.05), (0, 1.2, z + 0.05), (0.24, 0.32), (0.16, 0.22))    # escudo âmbar no topo
+    H.frustum("spine.1", "shell", (0, 0.66, z), (0, 0.98, z + 0.03), (0.56, 0.66), (0.42, 0.5))       # cupula
+    H.frustum("spine.1", "shell_lt", (0, 0.96, z + 0.03), (0, 1.16, z + 0.05), (0.42, 0.5), (0.2, 0.28))        # topo da cupula um tom acima: a cupula tem forma
     H.frustum("spine.1", "red_dk", (0, 0.4, z), (0, 0.6, z), (0.45, 0.55), (0.5, 0.6))             # pele sob o casco
     H.frustum("spine.1", "olive", (0, 0.25, z + 0.02), (0, 0.5, z + 0.02), (0.5, 0.62), (0.56, 0.66), sides=8)   # plastrao
 
 
 def shell_spikes():
-    for y, zz, top, lean in ((1.1, 0.03, 1.28, 0.1), (1.14, -0.26, 1.34, 0.12), (1.0, -0.62, 1.2, 0.1), (0.8, -0.9, 0.94, 0.08)):
-        spike("spine.1", (0, y - 0.1, zz), (0, top, zz - lean), 0.08)
+    for y, zz, top, lean in ((1.1, 0.03, 1.42, 0.1), (1.14, -0.3, 1.58, 0.12), (1.0, -0.66, 1.36, 0.1), (0.8, -0.94, 1.02, 0.08)):
+        spike("spine.1", (0, y - 0.1, zz), (0, top, zz - lean), 0.13)          # os do centro mais altos
     for s in (-1, 1):
         for y, zz, dx in ((0.95, 0.0, 0.5), (0.85, -0.55, 0.55)):
-            spike("spine.1", (s * (dx - 0.1), y - 0.05, zz), (s * (dx + 0.12), y + 0.28, zz - 0.08), 0.06)
-        spike("spine.1", (s * 0.2, 1.0, 0.05), (s * 0.34, 1.28, -0.02), 0.06)
+            spike("spine.1", (s * (dx - 0.1), y - 0.05, zz), (s * (dx + 0.16), y + 0.36, zz - 0.08), 0.11)
+        spike("spine.1", (s * 0.24, 1.0, 0.05), (s * 0.4, 1.34, -0.02), 0.1)
 
 
 def head():
@@ -63,7 +67,7 @@ def head():
     H.frustum("head", "mouth", (0, 0.55, 0.5), (0, 0.57, 0.95), (0.18, 0.05), (0.1, 0.04), sides=6)
     H.frustum("head", "red_dk", (0, 0.52, 0.48), (0, 0.54, 0.9), (0.16, 0.05), (0.09, 0.04), sides=6)
     for s in (-1, 1):
-        H.frustum("head", "orange", (s * 0.12, 0.8, 0.7), (s * 0.2, 0.8, 0.66), (0.035, 0.03), (0.04, 0.035), sides=6)
+        H.frustum("head", "orange", (s * 0.12, 0.8, 0.7), (s * 0.2, 0.8, 0.66), (0.06, 0.06), (0.07, 0.06), sides=6)
         H.frustum("head", "red_dk", (s * 0.1, 0.86, 0.72), (s * 0.2, 0.85, 0.64), (0.04, 0.03), (0.04, 0.03), sides=4)   # sobrancelha
         for zz in (0.62, 0.78, 0.9):
             H.frustum("head", "cream", (s * 0.1, 0.58, zz), (s * 0.1, 0.5, zz + 0.02), (0.025, 0.025), (0.006, 0.006), sides=4)
@@ -82,7 +86,7 @@ def paw(bone, s, p, toe_z):
     H.frustum(bone, "red", (s * x, 0.17, z - 0.02), (s * x, 0.04, z + 0.08), (0.17, 0.15), (0.21, 0.13), sides=6)
     for k in (-1.5, -0.5, 0.5, 1.5):     # 4 garras claras
         base = (s * (x + k * 0.07), 0.06, z + 0.12)
-        H.frustum(bone, "cream", base, (s * (x + k * 0.09), 0.03, toe_z), (0.035, 0.03), (0.006, 0.006), sides=4)
+        H.frustum(bone, "cream", base, (s * (x + k * 0.09), 0.03, toe_z), (0.06, 0.05), (0.015, 0.015), sides=4)
 
 
 def leg(s, geo, n, toe_z):
