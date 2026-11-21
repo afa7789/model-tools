@@ -10,14 +10,17 @@ or re-key skeletons the builder already keyed).
     python3 tools/hand_models_install.py --game $CF_GAME --write h000 n02K   # only these units
 
 --game defaults to CF_GAME (tools/blender/game_paths.py). Per hand unit: url, sha256 and the clip columns (read
-from the GLB by name), license project-own, a credit; an output GLB keeps its other columns. Afterwards, in the
-game: `make assets && make cook && make model-clips-check`. The rig-family changes some units need in
+from the GLB by name), license project-own, a credit; an output GLB keeps its other columns. With --write the
+game's cloth table (assets/unit_cloth.tsv: which vertices of each model swing as a cape or a skirt) is rebuilt
+from the GLBs just installed and these unit scripts (its tools/cloth_table.py), so its `make cloth-check` stays
+green. Afterwards, in the game: `make assets && make cook && make model-clips-check`. The rig-family changes some units need in
 data/unit_anim.tsv are listed in artifacts/model-sheets/hand/_queue/PENDING.md; this tool does not make them.
 """
 import argparse
 import hashlib
 import pathlib
 import shutil
+import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -103,6 +106,13 @@ def write(game, text, copies, refresh_text, refresh_path=REFRESH):
     refresh_path.write_text(refresh_text)
 
 
+def cloth_command(game):
+    """The game's cloth-table rebuild over these unit scripts (the ones that made the GLBs), or None when the game
+    has no such tool."""
+    tool = game / "tools/cloth_table.py"
+    return [sys.executable, str(tool), "--units", str(HERE / "blender/units")] if tool.exists() else None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--game", type=pathlib.Path, help="game checkout (default: CF_GAME)")
@@ -117,6 +127,9 @@ def main(argv=None):
     print(f"data/anim_refresh.tsv: {dropped} rows dropped")
     if args.write:
         write(game, text, copies, refresh_text)
+        cloth = cloth_command(game)
+        if cloth:
+            subprocess.run(cloth, check=True)
         print("written; next, in the game: make assets && make cook && make model-clips-check")
     else:
         print("dry run; --write to apply")
