@@ -16,6 +16,7 @@ Coordinates are the families': x left (+) / right (-), y up, z front, metres (a 
 `joints` moves a family bone's head and tail onto the model's own joint; the bone keeps its parent and
 should keep its rest direction, since the clips turn it from there.
 """
+import contextlib
 import math
 import pathlib
 import sys
@@ -34,6 +35,7 @@ HANDS = pathlib.Path(__file__).resolve().parents[2] / "data/hand_grip.tsv"     #
 PIECES = []         # (object, bone)
 HELD = {"miss": None}   # _hold's result for the unit being built: worst miss of the other hand, forearm lengths
 WEIGHTS = {}        # object name -> {vertex index: {bone: weight}} for the few soft pieces
+RIDING = {"on": False, "held": False}       # pieces made inside riding() belong to a mount's rider, held(): its weapon
 
 
 def to_blender(p):
@@ -48,6 +50,28 @@ def _ring(centre, u, v, radii, sides):
     return [centre + u * ru * math.cos((i + 0.5) * step) + v * rv * math.sin((i + 0.5) * step) for i in range(sides)]
 
 
+@contextlib.contextmanager
+def riding():
+    """Pieces made inside are the rider's though they sit on the mount's bones (legs astride the saddle, reins, a coat
+    skirt): build(rider=k) scales them with the rider."""
+    RIDING["on"] = True
+    try:
+        yield
+    finally:
+        RIDING["on"] = False
+
+
+@contextlib.contextmanager
+def held():
+    """Pieces made inside are a rider's weapon or banner: build(rider=k) moves them with the grown hand (the tail of
+    their bone) but keeps their size, so the unit's footprint (and the collision radius measured from it) holds."""
+    RIDING["held"] = True
+    try:
+        yield
+    finally:
+        RIDING["held"] = False
+
+
 def _piece(bm, bone, tone):
     mesh = bpy.data.meshes.new(tone)
     bm.to_mesh(mesh)
@@ -55,6 +79,8 @@ def _piece(bm, bone, tone):
     obj = bpy.data.objects.new(f"{tone}.{len(PIECES)}", mesh)
     bpy.context.collection.objects.link(obj)
     obj["tone"] = tone
+    obj["rider"] = int(RIDING["on"] or bone.startswith("rider."))
+    obj["held"] = int(RIDING["held"])
     PIECES.append((obj, bone))
     return obj
 
@@ -299,7 +325,37 @@ def _unflip(arm, family):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def _armature(family, joints, extras):
+def _grown(p, seat, k):
+    return tuple(c + k * (q - c) for q, c in zip(p, seat))
+
+
+def _rider_grown(k):
+    """Scale the rider (rider.* bones, and every piece made on them or inside riding()) by k about its seat, the head
+    of rider.spine: the mount keeps its size, the rider reads in proportion to it. A weapon made inside held() only
+    follows its hand (the tail of its bone)."""
+    seat = BU.BONE_MAP["rider.spine"][0]
+    hands = {n: to_blender(_grown(t, seat, k)) - to_blender(t) for n, (_, t) in BU.BONE_MAP.items()}
+    BU.BONES = [(n, p, *((_grown(h, seat, k), _grown(t, seat, k)) if n.startswith("rider.") else (h, t)))
+                for n, p, h, t in BU.BONES]
+    BU.BONE_MAP = {name: (head, tail) for name, _, head, tail in BU.BONES}
+    centre = to_blender(seat)
+    for obj, bone in ((o, b) for o, b in PIECES if o.get("rider")):
+        for v in obj.data.vertices:
+            v.co = v.co + hands[bone] if obj.get("held") else centre + (v.co - centre) * k
+
+
+def _rider_hand(hand, k):
+    """The table's blades ("R:out,forward,up") of a rider grown by k."""
+    words = []
+    for word in (hand or "").split(";"):
+        side, _, aim = word.partition(":")
+        if aim.count(",") == 2:
+            aim = ",".join(f"{float(c) * k:.3f}" for c in aim.split(","))
+        words.append(f"{side}:{aim}" if aim else side)
+    return ";".join(words) if hand else hand
+
+
+def _armature(family, joints, extras, rider=None):
     BU.load_family(family, extras)
     _family_rest()
     unknown = set(joints or ()) - {b[0] for b in BU.BONES}
@@ -308,6 +364,8 @@ def _armature(family, joints, extras):
     own = dict(BU.BONE_MAP)
     BU.BONES = [(name, parent, *(joints or {}).get(name, (head, tail))) for name, parent, head, tail in BU.BONES]
     BU.BONE_MAP = {name: (head, tail) for name, _, head, tail in BU.BONES}
+    if rider:
+        _rider_grown(rider)
     used = {bone for _, bone in PIECES} | {b for w in WEIGHTS.values() for per in w.values() for b in per}
     missing = used - set(BU.BONE_MAP)
     if missing:
@@ -433,10 +491,12 @@ def _wing_turn(act, t, lag=0.0):
     return flap * math.sin(phase), fold * (0.5 - 0.5 * math.cos(phase))
 
 
-def _own_wings(arm):
-    """Key a beat on the wing bones no clip moves (_wing_turn): the lower bone follows the upper, smaller and late."""
-    keyed = set().union(*(_moving_bones(a) for a in bpy.data.actions)) if bpy.data.actions else set()
-    wings = [pb for pb in arm.pose.bones if pb.name.startswith("wing") and pb.name not in keyed]
+def _own_wings(arm, extras):
+    """Key a beat on the unit's own wing bones (`extras` wing<N>.*) no clip moves (_wing_turn): the lower bone follows
+    the upper, smaller and late. A family's wing bones are left alone (a wind elemental's blades are wing bones)."""
+    own = {e[0] for e in extras or () if e[0].startswith("wing")}
+    keyed = set().union(*(_moving_bones(a) for a in bpy.data.actions)) if own and bpy.data.actions else set()
+    wings = [pb for pb in arm.pose.bones if pb.name in own and pb.name not in keyed]
     if not wings:
         return []
     axes = {pb.name: _wing_axes(pb.bone) for pb in wings}
@@ -505,7 +565,8 @@ def _animate(unit, arm, fit=False, hand=None):
     return kept
 
 
-def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False, hand=None, decimate=None, thrown=None):
+def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False, hand=None, decimate=None, thrown=None,
+          rider=None):
     """Build the unit and export <out.glb> (default: the path after `--`). `extras` adds the unit's own prop
     bones to the family, [(name, parent, head, tail)]: a claw the pinch clip closes, a second head. `fit`: the
     strikes travel in proportion to the unit's own length (anim_refresh.fit) instead of the family's, for a
@@ -513,22 +574,23 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     a row of data/hand_grip.tsv gives it ("L:0,1.5,0.8"), for a unit that changed how it carries its weapon.
     `decimate`: ratio every piece of more than 12 faces is collapsed to before the join (model rich, then cut).
     `thrown`: the prop bone (one of `extras`) of a weapon the attack clips throw: gone from the hit until the last quarter
-    of the clip (_thrown); give its blade with `hand`, the grip measure only reads pieces on the forearms."""
+    of the clip (_thrown); give its blade with `hand`, the grip measure only reads pieces on the forearms.
+    `rider`: a mounted unit's rider scaled by this about its seat (_rider_grown), with the pieces made inside riding()."""
     out = pathlib.Path(out or sys.argv[sys.argv.index("--") + 1])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     PIECES.clear()
     WEIGHTS.clear()
     make()
     pieces = len(PIECES)
-    arm = _armature(family, joints, extras)
+    arm = _armature(family, joints, extras, rider)
     body = _join(palette, out, decimate)
     tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
     body.parent = arm
     body.modifiers.new("rig", "ARMATURE").object = arm
-    kept = _animate(unit, arm, fit, hand)
+    kept = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand)
     if thrown:
         _thrown(arm, thrown)
-    _own_wings(arm)
+    _own_wings(arm, extras)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", export_yup=True, export_animations=True,
                               export_animation_mode="ACTIONS", export_apply=False, export_skins=True,

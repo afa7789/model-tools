@@ -20,7 +20,7 @@ PALETTE = {
 
 
 # Montaria na escala da prancha (x S); piloto menor (x R) sentado no dorso, fuzil exagerado (coordenadas locais do piloto).
-S, R = 1.5, 0.9
+S, R = 1.5, 1.17      # playtest alpha-19: piloto 1,3x maior (era 0,9: "humanoide muito pequeno")
 MOUNT = {"k": S, "piv": (0.0, 0.0, 0.0), "org": (0.0, 0.0, 0.0)}
 RIDER = {"k": R, "piv": (0.0, 1.25, 0.0), "org": (0.0, 1.25 * S, 0.0)}
 XF = dict(MOUNT)

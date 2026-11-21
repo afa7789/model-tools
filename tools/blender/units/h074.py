@@ -25,7 +25,7 @@ SH_X, SH_Y, EL_Y = 0.5, 2.2, 1.72
 ELBOW_L, HAND = (0.66, 1.68, 0.0), (0.68, 1.78, 0.42)
 AIM = Vector((0, 0.83, -0.56))
 SKIRT_MID = 1.15
-HALO_Y, HALO_Z, HALO_R, HALO_TUBE = 3.0, -0.1, 0.34, 0.05      # playtest alpha-19: aro fino (tubo de 0,1 m; era 0,33)
+HALO_Y, HALO_Z, HALO_R, HALO_TUBE = 3.0, -0.1, 0.34, 0.07      # playtest alpha-19: aro fino (tubo de 0,14 m; era 0,33; 0,1 falhava no zoom de partida)
 
 
 def hem(p):

@@ -168,11 +168,12 @@ def make():
     tail()
     legs()
     bags()
-    rider_body()
-    rider_head()
-    rider_legs()
-    shield_arm()
-    spear()
+    with H.riding():
+        rider_body()
+        rider_head()
+        rider_legs()
+        shield_arm()
+        spear()
 
 
 def joints():
@@ -190,4 +191,6 @@ def joints():
 
 # o escudo era medido como arma da mão esquerda: no golpe de duas mãos (lance = stab_2h) o braço do escudo ia ao cabo
 # da lança e a lança saía da mão; o escudo fica parado, só a mão direita golpeia
-H.build("o006", "mounted", PALETTE, make, joints(), hand="L:still;R")
+# playtest alpha-19 ("humanoide muito pequeno" na montaria): o cavaleiro cresce 1.12x em volta do assento, a montaria não
+RIDER_K = 1.12
+H.build("o006", "mounted", PALETTE, make, joints(), hand="L:still;R", rider=RIDER_K)

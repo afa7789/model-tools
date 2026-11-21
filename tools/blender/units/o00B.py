@@ -165,10 +165,11 @@ def make():
     head()
     tail()
     legs()
-    rider_body()
-    rider_legs()
-    left_hand()
-    spear()
+    with H.riding():
+        rider_body()
+        rider_legs()
+        left_hand()
+        spear()
 
 
 def joints():
@@ -185,4 +186,6 @@ def joints():
     return out
 
 
-H.build("o00B", "mounted", PALETTE, make, joints())
+# playtest alpha-19 ("humanoide muito pequeno" na montaria): o cavaleiro cresce 1.12x em volta do assento, a montaria não
+RIDER_K = 1.12
+H.build("o00B", "mounted", PALETTE, make, joints(), rider=RIDER_K)
