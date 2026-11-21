@@ -7,15 +7,18 @@ sombreada redonda). Um vagalhao: parede de onda larga e a mais alta das tres, te
 uma linha comprida de espuma por cima; atras, uma segunda onda mais baixa com a sua espuma; bracos em jorro claros a
 frente (os dois descem juntos no golpe de onda).
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_water as W  # noqa: E402
 import hand_unit as H  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 PALETTE = {     # teal profundo (o mais escuro dos tres), poca ciano-petroleo, espuma quase branca nas cristas
     "deep": 0x0B3640, "body_dk": 0x104E5E, "body": 0x146C80, "lt": 0x46B4C2, "foam": 0xEAF8F4, "pool": 0x1F869C,
+    "shell": 0xF6D7BE, "shell_dk": 0xE0957A,        # conchas das ombreiras: coral claro e coral (o acento quente sobre o teal)
 }
 K, HEIGHT = 1.1, 3.4
 W.setup(K, HEIGHT)
@@ -49,6 +52,33 @@ def make():
     W.lip(1.84, -0.4, 0.5, 0.16)           # a espuma da segunda onda
     for side in "LR":
         W.jet(side, SH[side], EL[side], WR[side], 0.3, tone="lt")         # um tom ACIMA do corpo escuro: os bracos separam do tronco
+    for s in (-1, 1):
+        shell(s)
+
+
+# playtest alpha-19: conchas grandes nas ombreiras. Uma vieira por lado, deitada no flanco onde o braço sai: dobradiça
+# embaixo, leque de 7 costelas abrindo para cima e para os lados (frente e trás), a face convexa para fora
+SHELL_HINGE, SHELL_R, SHELL_RIBS = (1.0, 1.72, 0.18), 0.95, 7
+
+
+def shell(s):
+    k = K
+    hinge = Vector((s * SHELL_HINGE[0], SHELL_HINGE[1], SHELL_HINGE[2]))
+    up, fwd = Vector((-s * 0.45, 0.89, 0.0)).normalized(), Vector((0.0, 0.0, 1.0))
+    out = Vector((s, 0.5, 0.0)).normalized()
+    tips = []
+    for i in range(SHELL_RIBS):
+        a = math.radians(-75 + 150 * i / (SHELL_RIBS - 1))
+        tips.append(hinge + (up * math.cos(a) + fwd * math.sin(a)) * SHELL_R)
+    sc = [tuple(v * k for v in p) for p in [hinge, *tips]]
+    H.panel("spine", "shell_dk", sc, 0.05 * k)                                       # o leque inteiro, por baixo
+    for i, tip in enumerate(tips):
+        mid = hinge.lerp(tip, 0.55) + out * 0.16
+        pts = [tuple(v * k for v in p) for p in (hinge + out * 0.02, mid, tip + out * 0.03)]
+        H.chain("spine", "shell" if i % 2 == 0 else "shell_dk", pts,
+                [(0.05 * k, 0.06 * k), (0.09 * k, 0.17 * k), (0.06 * k, 0.16 * k)], sides=4)
+    H.frustum("spine", "shell", tuple(v * k for v in hinge - up * 0.04), tuple(v * k for v in hinge + up * 0.12),
+              (0.08 * k, 0.2 * k), (0.07 * k, 0.16 * k), sides=4)                       # as "orelhas" da dobradiça
 
 
 def joints():

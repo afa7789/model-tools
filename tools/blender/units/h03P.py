@@ -3,7 +3,8 @@
     blender -b --factory-startup -P tools/blender/units/h03P.py -- <out.glb>
 
 Escala da prancha: 0.00314 m por pixel (figura de ~2.7 m, da ponta do raio ao topo da nuvem); frente = direita no perfil.
-Nuvem de tempestade flutuando sobre um raio de cauda grosso; estrela de oito pontas no peito e no topo da cabeca; os
+Nuvem de tempestade flutuando sobre um raio de cauda grosso; estrela de oito pontas no peito (playtest alpha-19: sem
+cabeca e sem pescoco, um nucleo de luz no topo do tronco); os
 raios dos punhos subiram para os ombros como antenas; ombreira so no ombro esquerdo.
 Local helpers: puff (bolha de nuvem em dois troncos) e star (estrela de oito pontas num plano).
 """
@@ -23,7 +24,6 @@ PALETTE = {     # camera de partida: corpo ardosia (fora do azul de time), cabec
 SH_X = 0.6
 BOLT_ANT = [(0.5, 1.95, -0.02), (0.9, 2.3, -0.2), (0.7, 2.42, -0.3), (1.0, 2.9, -0.62)]    # antena: raio subido do ombro, varrido para tras
 BOLT_TAIL = [(0.08, 1.12, 0.05), (-0.22, 0.84, -0.05), (0.2, 0.72, -0.2), (0.0, 0.02, -0.4)]
-TOP = 2.88          # altura da estrela deitada no topo da cabeca
 
 
 def puff(bone, tone, x, y, z, r):
@@ -58,15 +58,13 @@ def torso():
     H.frustum("spine", "glow", (0, 1.7, 0.4), (0, 1.7, 0.56), (0.15, 0.15), (0.05, 0.05), sides=8)
 
 
-def head():
-    puff("head", "head", 0.0, 2.42, 0.0, 0.4)
-    for s in (-1, 1):
-        puff("head", "head", s * 0.3, 2.35, 0.0, 0.26)
-        puff("head", "head_sh", s * 0.18, 2.6, 0.02, 0.22)
-    puff("head", "head", 0.0, 2.62, 0.0, 0.3)
-    puff("head", "head_sh", 0.0, 2.3, -0.2, 0.3)
-    star("head", (0, TOP, 0), ((1, 0, 0), (0, 0, 1)), 0.6, 0.4, 0.15)           # a mesma estrela, deitada no topo
-    H.frustum("head", "glow", (0, TOP - 0.06, 0), (0, TOP + 0.2, 0), (0.22, 0.22), (0.06, 0.06), sides=8)
+def core():
+    """Playtest alpha-19: sem cabeça e sem pescoço (corpo de energia). No lugar, o topo da nuvem fica aberto num núcleo
+    de luz rente ao tronco, com três faíscas curtas saindo para cima e para fora."""
+    H.frustum("spine", "glow", (0, 2.02, -0.01), (0, 2.14, -0.02), (0.3, 0.24), (0.2, 0.16), sides=8)
+    for x, z, tip in ((0.0, -0.02, (0.04, 2.5, -0.1)), (0.2, 0.06, (0.36, 2.38, 0.12)), (-0.2, -0.08, (-0.34, 2.36, -0.18))):
+        H.chain("spine", "bolt", [(x, 2.08, z), ((x + tip[0]) / 2 + 0.06, (2.08 + tip[1]) / 2, (z + tip[2]) / 2), tip],
+                [(0.07, 0.06), (0.06, 0.05), (0.015, 0.015)], sides=4)
 
 
 def tail():
@@ -102,7 +100,7 @@ def plate():
 
 def make():
     torso()
-    head()
+    core()
     tail()
     antennas()
     arms()

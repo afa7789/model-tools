@@ -75,18 +75,19 @@ def arm_left():
 
 
 def fan():
-    """Leque de guerra aberto 1,3x em creme, deitado à frente do corpo (semicírculo em planta), a borda da frente erguida."""
-    pivot = Vector(WRIST_L) + Vector((-0.12, 0.02, 0.04))
+    """Leque de guerra aberto em creme, deitado à frente do corpo (semicírculo em planta), a borda da frente erguida.
+    Playtest alpha-19: o leque era gigante (raio 0,8 m); agora cabe na mão (0,38 m)."""
+    pivot = Vector(WRIST_L) + Vector((-0.08, 0.02, 0.04))
     u, v = Vector((0, 0.6, 0.8)).normalized(), Vector((1, 0, 0))
-    radius, n = 0.8, 7
+    radius, n = 0.38, 7
     a0, span = math.radians(-80), math.radians(160) / n
 
     def arc(a, r=radius):
         return tuple(pivot + r * (math.cos(a) * u + math.sin(a) * v))
     for i in range(n):
         a = a0 + i * span
-        H.panel("forearm.L", "fan" if i % 2 else "fan_dk", [tuple(pivot), arc(a), arc(a + span / 2, radius * 1.03), arc(a + span)], 0.1)
-    H.frustum("forearm.L", "fan_rib", tuple(pivot - u * 0.12), tuple(pivot + u * 0.2), (0.1, 0.08), (0.07, 0.06), sides=6)
+        H.panel("forearm.L", "fan" if i % 2 else "fan_dk", [tuple(pivot), arc(a), arc(a + span / 2, radius * 1.03), arc(a + span)], 0.06)
+    H.frustum("forearm.L", "fan_rib", tuple(pivot - u * 0.08), tuple(pivot + u * 0.12), (0.07, 0.06), (0.05, 0.045), sides=6)
 
 
 def arm_right():

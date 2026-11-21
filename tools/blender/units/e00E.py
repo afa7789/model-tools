@@ -22,10 +22,12 @@ HIP, KNEE, ANKLE = 0.99, 0.55, 0.1
 WAIST, NECK, TOP = 1.3, 1.84, 2.72
 SH_X, SH_Y = 0.4, 1.74
 LEG_X = 0.15
-# pose do papel (stealth: os dois braços parados): o livro-razão 1,5x abraçado no meio do peito, as duas mãos por baixo
-BOOK_LO, BOOK_HI = (0.0, 0.96, 0.92), (0.0, 1.8, 0.43)      # p3c: livro 1,2x
-ELBOW = {"L": (0.62, 1.28, 0.14), "R": (-0.62, 1.28, 0.14)}
-WRIST = {"L": (0.5, 1.14, 0.66), "R": (-0.5, 1.14, 0.66)}
+# pose do papel (stealth: os dois braços parados): o livro-razão abraçado no meio do peito, as duas mãos por baixo.
+# Playtest alpha-19: livro 60% menor (0,4x: 0,39 m), as mãos chegam junto dele
+BOOK = 0.4
+BOOK_LO, BOOK_HI = ((0.0, 1.38 - 0.42 * BOOK, 0.675 + 0.245 * BOOK), (0.0, 1.38 + 0.42 * BOOK, 0.675 - 0.245 * BOOK))
+ELBOW = {"L": (0.52, 1.3, 0.16), "R": (-0.52, 1.3, 0.16)}
+WRIST = {"L": (0.27, 1.16, 0.66), "R": (-0.27, 1.16, 0.66)}
 
 
 def stack(bone, color, pts, sides=8):
@@ -42,9 +44,7 @@ def head():
         H.box("head", "brow", (s * 0.14, 2.3, 0.365), (0.17, 0.05, 0.03))       # olhos sorrindo
         H.box("head", "red", (s * 0.2, 2.14, 0.365), (0.11, 0.07, 0.03))          # pontas da boca
     H.box("head", "red", (0, 2.05, 0.35), (0.3, 0.09, 0.03))
-    # peça de topo da lendária: nimbo de chapa âmbar atrás da cabeça, deitado 45 graus (lê de cima e dos dois perfis)
-    H.frustum("head", "halo", (0, 2.2, -0.36), (0, 2.25, -0.31), (0.56, 0.56), (0.56, 0.56), sides=10)
-    H.frustum("head", "halo_dk", (0, 2.17, -0.39), (0, 2.2, -0.36), (0.46, 0.46), (0.56, 0.56), sides=10)
+    # (playtest alpha-19: saiu o nimbo âmbar atrás da cabeça, que lia como uma gola "nada a ver")
 
 
 def torso():
@@ -64,21 +64,21 @@ def leg(s, side):
 def arm(s, side):
     ex, ey, ez = ELBOW[side]
     wx, wy, wz = WRIST[side]
-    stack(f"arm.{side}", "suit_lt", [(s * (SH_X + 0.03), SH_Y + 0.04, 0, 0.16, 0.16), (s * 0.54, 1.5, 0.05, 0.14, 0.14), (ex, ey, ez, 0.12, 0.12)], 6)
+    stack(f"arm.{side}", "suit_lt", [(s * (SH_X + 0.03), SH_Y + 0.04, 0, 0.16, 0.16), (s * 0.49, 1.5, 0.06, 0.14, 0.14), (ex, ey, ez, 0.12, 0.12)], 6)
     stack(f"forearm.{side}", "suit", [(ex, ey, ez, 0.12, 0.12), ((ex + wx) / 2, (ey + wy) / 2, (ez + wz) / 2, 0.13, 0.13), (wx, wy, wz, 0.11, 0.11)], 6)
-    stack(f"forearm.{side}", "suit_dk", [(wx, wy, wz, 0.11, 0.11), (wx - s * 0.1, wy - 0.04, wz + 0.12, 0.12, 0.09)], 6)      # mão por baixo do livro
+    stack(f"forearm.{side}", "suit_dk", [(wx, wy, wz, 0.11, 0.11), (wx - s * 0.07, wy - 0.02, wz + 0.1, 0.11, 0.08)], 6)      # mão por baixo do livro
 
 
 def book():
-    """Livro-razão creme 1,5x e gordo (0,84 x 0,82 x 0,42 m), à frente do peito e deitado 30 graus (a capa olha para
-    cima e para a frente): bloco creme nos dois perfis; lombada vinho embaixo e cantoneiras; preso ao antebraço esquerdo."""
-    lo, hi = Vector(BOOK_LO), Vector(BOOK_HI)
-    H.frustum("forearm.L", "page", lo, hi, (0.5, 0.19), (0.5, 0.19), sides=4)                 # miolo: folhas creme-claras dos dois lados
+    """Livro-razão creme (0,4x do antigo: 0,34 x 0,33 x 0,17 m), à frente do peito e deitado 30 graus (a capa olha para
+    cima e para a frente); lombada escura embaixo e fecho âmbar; preso ao antebraço esquerdo."""
+    lo, hi, k = Vector(BOOK_LO), Vector(BOOK_HI), BOOK
+    H.frustum("forearm.L", "page", lo, hi, (0.5 * k, 0.19 * k), (0.5 * k, 0.19 * k), sides=4)    # miolo: folhas creme-claras
     up = Vector((0, 0.5, 0.866))                                                                # normal da capa
-    for k in (-1, 1):
-        H.frustum("forearm.L", "book", lo + up * 0.21 * k, hi + up * 0.21 * k, (0.54, 0.04), (0.54, 0.04), sides=4)    # capas
-    H.frustum("forearm.L", "spine", lo.lerp(hi, -0.06), lo.lerp(hi, 0.1), (0.55, 0.26), (0.55, 0.26), sides=4)       # lombada, embaixo
-    H.frustum("forearm.L", "halo", lo.lerp(hi, 0.45) + up * 0.25, lo.lerp(hi, 0.62) + up * 0.25, (0.2, 0.03), (0.2, 0.03), sides=4)   # fecho âmbar
+    for side in (-1, 1):
+        H.frustum("forearm.L", "book", lo + up * 0.21 * k * side, hi + up * 0.21 * k * side, (0.54 * k, 0.025), (0.54 * k, 0.025), sides=4)    # capas
+    H.frustum("forearm.L", "spine", lo.lerp(hi, -0.06), lo.lerp(hi, 0.1), (0.55 * k, 0.26 * k), (0.55 * k, 0.26 * k), sides=4)     # lombada, embaixo
+    H.frustum("forearm.L", "halo", lo.lerp(hi, 0.45) + up * 0.25 * k, lo.lerp(hi, 0.62) + up * 0.25 * k, (0.2 * k, 0.02), (0.2 * k, 0.02), sides=4)   # fecho âmbar
 
 
 def make():
