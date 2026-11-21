@@ -173,7 +173,8 @@ def make():
         rider_head()
         rider_legs()
         shield_arm()
-        spear()
+        with H.held():
+            spear()
 
 
 def joints():
