@@ -25,3 +25,7 @@ Precisa ler a 22 px: tartaruga-dragão larga de casco bordô com espinhos creme 
 Falha: casco bordô quase preto (0x2E0F18) vira buraco chapado, sem forma.
 Mudança: só cor, bordô mantido: casco 0x451422 e topo da cúpula um tom acima (0x64203A).
 | 2 | leva sequencial: só cor, bordô mantido: casco 0x451422 (era 0x2E0F18, quase preto) e topo da cúpula um tom acima. keyed_spit PASS; lint 0; pegada 0,507 igual | r1 PASS (nenhum item falha; M6 fraco: o cuspe muda pouco a pose) |
+
+## Playtest (2026-11-22)
+Falha (usuário): "acima do casco na tartaruga tem uma parte laranja errada". Era o escudo âmbar da iteração 1, um anel em volta do espinho central.
+| 3 | placa do topo pintada com o tom do topo da cúpula (`shell_lt`) e tom `ember` fora da paleta; não apagada, porque sem ela o perfil muda de 0 a 30 graus; geometria, clipes, pegada e tris (1392) iguais | sem revisor cego: correção pedida pelo usuário |
