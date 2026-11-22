@@ -18,6 +18,6 @@
 
 ## A preencher pelo builder antes de modelar
 - Peça de identidade (uma, grande, no topo ou à frente): casco bordô com aro creme largo em volta e espinhos creme grossos, os do centro mais altos (no topo e no eixo: vale dos dois lados).
-- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): bordô escuro (casco, mantido por decisão do usuário) / laranja-queimado claro (cabeça, pescoço, patas, cauda) / creme (aro do casco, espinhos, garras, dentes); plastrão oliva; acento = escudo âmbar no topo do casco e olhos amarelos.
+- Paleta (matiz primário / secundário / terciário, topo claro, acento saturado no alto; nada de azul ou vermelho vivo em área grande, nada de preto chapado): bordô escuro (casco, mantido por decisão do usuário) / laranja-queimado claro (cabeça, pescoço, patas, cauda) / creme (aro do casco, espinhos, garras, dentes); plastrão oliva; acento = olhos amarelos; topo do casco todo bordô (o usuário reprovou o escudo âmbar em 2026-11-22).
 - Pose (o que cada mão faz, para onde a arma aponta, inclinação do tronco): quadrúpede baixo e largo, sem arma: cabeça de mandíbula grande estendida à frente do casco (cospe pela boca), cauda curta atrás.
 - Locomoção visível (pernas, rodas, asas): quatro patas grossas laranja-queimado saindo de baixo do casco, com garras creme.

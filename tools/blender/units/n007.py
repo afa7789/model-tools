@@ -13,9 +13,10 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     # casco bordô mantido (decisão do usuário); cabeça e patas em laranja-queimado claro, de outro valor que o disco
-    # vermelho; aro e espinhos creme; escudo âmbar no topo (o acento). As chaves red/red_dk ficam: são a pele.
+    # vermelho; aro e espinhos creme; nada laranja em cima do casco (playtest 2026-11-22: o escudo âmbar lia como
+    # defeito), o acento são os olhos. As chaves red/red_dk ficam: são a pele.
     "red": 0xD98A3A, "red_dk": 0xB0682A, "shell": 0x451422, "shell_lt": 0x64203A, "spike": 0xC8AE80, "cream": 0xF2E2B8,
-    "olive": 0x7B7B50, "orange": 0xFFD23C, "mouth": 0x5A1A1E, "ember": 0xFFA61E,
+    "olive": 0x7B7B50, "orange": 0xFFD23C, "mouth": 0x5A1A1E,
 }
 
 SHELL_Z = -0.33   # centro do casco
@@ -45,7 +46,7 @@ def shell():
     z = SHELL_Z
     H.frustum("spine.1", "cream", (0, 0.46, z), (0, 0.62, z), (0.7, 0.78), (0.72, 0.8))          # aro creme largo: separa o casco do disco
     H.frustum("spine.1", "cream", (0, 0.62, z), (0, 0.72, z), (0.72, 0.8), (0.56, 0.66))
-    H.frustum("spine.1", "ember", (0, 1.14, z + 0.05), (0, 1.2, z + 0.05), (0.24, 0.32), (0.16, 0.22))    # escudo âmbar no topo
+    H.frustum("spine.1", "shell_lt", (0, 1.14, z + 0.05), (0, 1.2, z + 0.05), (0.24, 0.32), (0.16, 0.22))    # placa do topo: cor do casco
     H.frustum("spine.1", "shell", (0, 0.66, z), (0, 0.98, z + 0.03), (0.56, 0.66), (0.42, 0.5))       # cupula
     H.frustum("spine.1", "shell_lt", (0, 0.96, z + 0.03), (0, 1.16, z + 0.05), (0.42, 0.5), (0.2, 0.28))        # topo da cupula um tom acima: a cupula tem forma
     H.frustum("spine.1", "red_dk", (0, 0.4, z), (0, 0.6, z), (0.45, 0.55), (0.5, 0.6))             # pele sob o casco
