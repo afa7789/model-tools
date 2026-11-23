@@ -101,7 +101,7 @@ FIT = {
     "cls_flower_poppy": (1.02, 1.16, 0.56),
     "cls_flower_bluebell": (0.96, 0.96, 0.48),
     "cls_flower_daisy": (1.06, 0.92, 0.26),
-    "cls_flower_clover": (1.17, 0.99, 0.17),
+    "cls_flower_clover": (1.17, 0.99, 0.19),
     "cls_grass_tuft": (1.02, 1.13, 0.66),
     "cls_log": (0.72, 2.20, 0.49),
     "cls_log_large": (3.00, 1.65, 1.20),
@@ -423,17 +423,19 @@ def cls_flower_daisy():
 
 
 def cls_flower_clover():
-    """Trevo: tapete de folhas de três lóbulos e quatro cabeças redondas rosa e brancas."""
+    """Trevo: tapete de folhas de três lóbulos em verde-claro (o verde escuro sumia na grama do campo) e seis
+    cabeças redondas rosa e brancas."""
     p = palette()
     spots = ((0.0, 0.0), (0.36, 0.22), (-0.34, 0.26), (-0.38, -0.22), (0.26, -0.34), (0.02, 0.42), (0.52, -0.04))
     for i, (x, y) in enumerate(spots):
-        tone = p["leaf_lt"] if i % 2 else p["leaf"]
+        tone = p["birch_leaf"] if i % 2 else p["leaf_lt"]
         for k in range(3):
             a = k * math.tau / 3 + i * 0.9
             cyl("leaflet", tone, (x + math.cos(a) * 0.08, y + math.sin(a) * 0.08, 0.01 + 0.02 * (i % 3)), 0.085, 0.03,
                 sides=4, bevel=0.0, rot=("Z", a))
-    for i, (x, y) in enumerate(((0.14, 0.11), (-0.22, -0.04), (0.34, -0.2), (-0.14, 0.34))):
-        clump(p["petal_pink"] if i % 2 == 0 else p["bloom"], (x, y, 0.1), 0.07, (1.0, 1.0, 1.0), seed=170 + i, jitter=0.0)
+    heads = ((0.14, 0.11), (-0.22, -0.04), (0.34, -0.2), (-0.14, 0.34), (0.42, 0.2), (-0.36, -0.3))
+    for i, (x, y) in enumerate(heads):
+        clump(p["petal_pink"] if i % 2 == 0 else p["bloom"], (x, y, 0.1), 0.095, (1.0, 1.0, 1.0), seed=170 + i, jitter=0.0)
 
 
 def cls_grass_tuft():
