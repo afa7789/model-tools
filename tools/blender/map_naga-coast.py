@@ -392,6 +392,24 @@ def naga_pots():
     box("fish_box", p["hull"], (0.0, 0.5, 0.0), (0.5, 0.34, 0.2), bevel=0.02, rot_z=0.5)
 
 
+def naga_reeds():
+    """Junco de restinga num montinho de areia: capim-da-praia, quatro taboas de cabeça escura e uma concha
+    (lugar do arbusto)."""
+    p = pal()
+    cyl("heap", p["sand_dk"], (0, 0, 0), 0.6, 0.08, sides=8, top_radius=0.4, bevel=0.0)
+    tones = ("kelp_lt", "olive", "kelp", "kelp_lt")
+    for i in range(13):
+        a = i * 2.4
+        reach = 0.25 + 0.1 * (i % 3)
+        kit.spike(p[tones[i % len(tones)]], (math.cos(a) * 0.1, math.sin(a) * 0.1, 0.06), height=0.6 + 0.1 * (i % 4),
+                  radius=0.075, lean=(math.cos(a) * reach, math.sin(a) * reach))
+    for x, y, h in ((0.15, 0.12, 1.0), (-0.18, 0.05, 0.92), (0.05, -0.2, 0.86), (0.3, -0.08, 0.8)):
+        limb("stalk", p["olive"], (x * 0.3, y * 0.3, 0.06), (x, y, h - 0.2), 0.025, 0.02, sides=4)
+        limb("cattail", p["tar_lt"], (x, y, h - 0.22), (x, y, h), 0.055, 0.05, sides=6)
+    cyl("shell", p["coral_pale"], (0.55, -0.35, 0.05), 0.14, 0.18, sides=7, top_radius=0.02, bevel=0.0, rot=("Y", 1.2))
+    dome("shell_mouth", p["coral"], (0.48, -0.35, 0.06), 0.08, squash=0.5, sides=6)
+
+
 def naga_log():
     """Tronco de madeira de deriva branqueado (espalha-se na extensao)."""
     p = pal()
@@ -1112,6 +1130,7 @@ SCENERY = {
     "naga_post": naga_post,
     "naga_kelp": naga_kelp,
     "naga_pots": naga_pots,
+    "naga_reeds": naga_reeds,
     "naga_log": naga_log,
     "naga_boulder": naga_boulder,
     "naga_boat": naga_boat,

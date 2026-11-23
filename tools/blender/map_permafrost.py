@@ -269,6 +269,20 @@ def frost_sled():
     blob(p["snow_sh"], (-1.0, 0.0, 0.05), (0.9, 1.1, 0.16))
 
 
+def frost_juniper():
+    """Zimbro rasteiro vergado de neve, com bagas vermelhas de sorveira caídas (lugar do arbusto; a única moita viva
+    do campo)."""
+    p = palette()
+    blob(p["snow_sh"], (0.0, 0.0, 0.0), (2.0, 1.4, 0.3), sides=10, rings=4)
+    tufts = ((0.0, 0.0, 0.32, 1.1, 0.9, 0.62), (0.6, 0.25, 0.22, 0.8, 0.7, 0.5), (-0.62, 0.2, 0.2, 0.85, 0.7, 0.48),
+             (0.3, -0.4, 0.18, 0.75, 0.6, 0.44), (-0.35, -0.38, 0.16, 0.7, 0.6, 0.4))
+    for i, (x, y, z, sx, sy, sz) in enumerate(tufts):
+        blob(p["pine"], (x, y, z), (sx, sy, sz), sides=7, rings=4, rot_z=0.5 * i)
+        blob(p["snow"], (x + 0.06, y - 0.05, z + sz * 0.44), (sx * 0.55, sy * 0.5, sz * 0.3), sides=7, rings=3, rot_z=0.5 * i)
+    for x, y, z in ((0.45, -0.05, 0.5), (-0.2, 0.42, 0.48), (0.05, -0.32, 0.5), (-0.55, -0.05, 0.42), (0.75, 0.35, 0.34)):
+        blob(p["red"], (x, y, z), (0.09, 0.09, 0.08), sides=5, rings=3)
+
+
 def facet_rock(p, center, radius, height, sides, turn, tone="ice", top="ice_lt"):
     cx, cy, cz = center
     cyl("boulder", p[tone], (cx, cy, cz), radius, height, sides=sides, top_radius=radius * 0.62, bevel=0.02, rot=("Z", turn))
@@ -904,6 +918,7 @@ SCENERY = {
     "frost_stump": frost_stump,
     "frost_drift": frost_drift,
     "frost_sled": frost_sled,
+    "frost_juniper": frost_juniper,
     "frost_ice_rocks": frost_ice_rocks,
     "frost_supply_dump": frost_supply_dump,
     "frost_log_pile": frost_log_pile,
@@ -927,7 +942,7 @@ SNOW_GROUND = 0xDCE6F0
 def main():
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["all"]
     everything = {**CASTLES, **SCENERY}
-    names = list(everything) if args[0] == "all" else [args[0]]
+    names = list(everything) if args[0] == "all" else args[0].split(",")
     out = game_paths.out_arg(args, "--out")
     render_dir = args[args.index("--render") + 1] if "--render" in args else ""
     plain_render = kit.render

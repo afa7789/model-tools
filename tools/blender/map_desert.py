@@ -391,6 +391,40 @@ def sand_tent():
     jar(p["adobe_lt"], p["turq_dk"], (0.45, -0.1, 0.03), radius=0.17, height=0.42)
 
 
+def sand_grass():
+    """Touceira de capim-das-dunas num montinho de areia, com duas pedras (lugar do arbusto; o verde raro do mapa)."""
+    p = palette()
+    cyl("mound", p["sand_dk"], (0, 0, 0), 0.55, 0.07, sides=8, top_radius=0.36, bevel=0.0)
+    tones = ("reed", "leaf_dry", "reed_dk", "leaf", "reed", "leaf_dk")
+    for i in range(14):
+        a = i * 2.4
+        reach = 0.3 + 0.1 * (i % 3)
+        kit.spike(p[tones[i % len(tones)]], (math.cos(a) * 0.08, math.sin(a) * 0.08, 0.04), height=0.5 + 0.08 * (i % 4),
+                  radius=0.06, lean=(math.cos(a) * reach, math.sin(a) * reach))
+    for x, y, h in ((0.12, 0.1, 0.78), (-0.16, -0.04, 0.72), (0.02, -0.16, 0.7)):
+        beam("stalk", p["reed_dk"], (0.0, 0.0, 0.05), (x, y, h), thick=0.022)
+        kit.spike(p["sack"], (x, y, h - 0.04), height=0.18, radius=0.04, lean=(x * 0.2, y * 0.2))
+    for x, y, r in ((0.5, -0.3, 0.13), (-0.48, 0.3, 0.1)):
+        cyl("pebble", p["red_lt"], (x, y, 0.0), r, r * 0.9, sides=6, top_radius=r * 0.6, bevel=0.0)
+
+
+def sand_jars():
+    """Ânforas de mercador: três potes de barro, um cesto de tâmaras e um saco, sobre a areia (lugar do arbusto)."""
+    p = palette()
+    cyl("patch", p["sand_dk"], (0.05, 0.0, 0.0), 0.68, 0.04, sides=9, top_radius=0.6, bevel=0.0)
+    jar(p["adobe_lt"], p["turq_dk"], (-0.3, 0.15, 0.04), radius=0.24, height=0.66)
+    jar(p["red"], p["white"], (0.12, 0.3, 0.04), radius=0.19, height=0.52)
+    jar(p["adobe"], p["indigo"], (-0.48, -0.25, 0.04), radius=0.16, height=0.42)
+    cyl("basket", p["reed"], (0.36, -0.2, 0.04), 0.26, 0.2, sides=8, top_radius=0.3, bevel=0.0)
+    ring("basket_rim", p["reed_dk"], (0.36, -0.2, 0.22), 0.3, 0.05, thick=0.03, sides=8)
+    for i in range(5):
+        a = i * math.tau / 5
+        dome("date", p["date"], (0.36 + math.cos(a) * 0.13, -0.2 + math.sin(a) * 0.13, 0.22), 0.09, squash=0.7, sides=6)
+    dome("date", p["date"], (0.36, -0.2, 0.24), 0.1, squash=0.8, sides=6)
+    box("sack", p["sack"], (0.62, 0.28, 0.04), (0.34, 0.28, 0.3), bevel=0.06, taper=0.7, taper_y=0.8, rot_z=0.4)
+    box("sack_tie", p["crimson"], (0.62, 0.28, 0.3), (0.12, 0.1, 0.06), bevel=0.0, rot_z=0.4)
+
+
 # ---------------------------------------------------------------------------------------------------------
 # "Pedras": afloramento, ruína soterrada, pilha de carga
 # ---------------------------------------------------------------------------------------------------------
@@ -1078,6 +1112,8 @@ MODELS = {
     "sand_fallen": sand_fallen,
     "sand_thorn": sand_thorn,
     "sand_tent": sand_tent,
+    "sand_grass": sand_grass,
+    "sand_jars": sand_jars,
     "sand_outcrop": sand_outcrop,
     "sand_ruin": sand_ruin,
     "sand_cargo": sand_cargo,
@@ -1121,7 +1157,7 @@ def build(name, out_dir, render_dir):
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["all"]
-    names = list(MODELS) if args[0] == "all" else [args[0]]
+    names = list(MODELS) if args[0] == "all" else args[0].split(",")
     assets = game_paths.out_arg(args, "--out")
     render_dir = args[args.index("--render") + 1] if "--render" in args else ""
     for name in names:

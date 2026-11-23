@@ -6,7 +6,7 @@ Uso:
     blender -b --factory-startup --python tools/blender/map_classic_nature.py -- <nome|grupo|all>
         [--out DIR] [--oil-out DIR] [--render DIR]
 
-Grupos: trees, ground, critters, extension, oil. Sem --out grava em $CF_GAME/assets/scenery/classic; as oil_*
+Grupos: trees, ground, flowers, critters, extension, oil. Sem --out grava em $CF_GAME/assets/scenery/classic; as oil_*
 vão para --oil-out (padrão $CF_GAME/assets/scenery/oil_front).
 
 Cada peça tem o tamanho VISÍVEL da peça de terceiro que substitui (caixa x escala da tabela, medida no jogo):
@@ -62,6 +62,10 @@ def palette():
         "moss": mat("n_moss", 0x6C8A48),
         "lichen": mat("n_lichen", 0xA9AE5E),
         "petal_pink": mat("n_petal_pink", 0xE87AA8),
+        "petal_red": mat("n_petal_red", 0xD8402C),
+        "petal_blue": mat("n_petal_blue", 0x6E78DC),
+        "petal_violet": mat("n_petal_violet", 0x9A64C8),
+        "seed": mat("n_seed_head", 0xCDB86E),
         "pollen": mat("n_pollen", 0xF2CC3E),
         "cut": mat("n_cut_wood", 0xC9A270),
         "ring": mat("n_growth_ring", 0xA27A4A),
@@ -93,6 +97,12 @@ FIT = {
     "cls_rock_b": (2.60, 2.61, 2.95),
     "cls_rock_c": (1.89, 1.89, 0.95),
     "cls_flower": (1.30, 1.50, 0.42),
+    # Variantes da flor (sem peça de terceiro: o alvo é o tamanho desenhado, perto da cls_flower e mais baixo).
+    "cls_flower_poppy": (1.02, 1.16, 0.56),
+    "cls_flower_bluebell": (0.96, 0.96, 0.48),
+    "cls_flower_daisy": (1.06, 0.92, 0.26),
+    "cls_flower_clover": (1.17, 0.99, 0.19),
+    "cls_grass_tuft": (1.02, 1.13, 0.66),
     "cls_log": (0.72, 2.20, 0.49),
     "cls_log_large": (3.00, 1.65, 1.20),
     "cls_log_stack": (1.20, 2.00, 0.93),
@@ -355,6 +365,90 @@ def cls_flower():
     for i, (x, y, h, tone) in enumerate(blooms):
         beam("stem", p["leaf_dk"], (x * 0.6, y * 0.6, 0.0), (x, y, h), thick=0.025)
         clump(p[tone], (x, y, h), 0.09, seed=140 + i, jitter=0.0)
+
+
+# Variantes da flor: o jogável sorteia entre elas e a cls_flower por posição (MapThemes.cpp, kFlowerIds). Cada uma
+# tem uma cor e uma altura próprias para o campo não repetir a mesma moita; todas baixas (ficam sobre as células
+# de construção) e lidas de cima: a cor está no topo de cada flor.
+
+
+def rosette(p, count, reach, height, tones=("leaf_dk", "leaf"), radius=0.12, turn=0.3):
+    """Leque de folhas pontudas abrindo do pé (o mesmo da cls_flower, em outra medida)."""
+    for i in range(count):
+        a = i * math.tau / count + turn
+        r = reach + 0.08 * (i % 2)
+        kit.spike(p[tones[i % len(tones)]], (math.cos(a) * 0.1, math.sin(a) * 0.1, -0.02), height=height + 0.04 * (i % 3),
+                  radius=radius, lean=(math.cos(a) * r, math.sin(a) * r))
+
+
+def cls_flower_poppy():
+    """Papoulas: folhas cinza-verde baixas e cinco hastes altas com taças vermelhas de miolo escuro."""
+    p = palette()
+    rosette(p, 5, 0.4, 0.16, tones=("olive", "leaf_dk"))
+    heads = ((0.36, 0.15, 0.5), (-0.25, 0.38, 0.44), (-0.38, -0.22, 0.4), (0.1, -0.45, 0.46), (0.02, 0.06, 0.52))
+    for x, y, h in heads:
+        beam("stem", p["olive"], (x * 0.3, y * 0.3, 0.0), (x, y, h - 0.04), thick=0.024)
+        cyl("cup", p["petal_red"], (x, y, h - 0.05), 0.07, 0.08, sides=6, top_radius=0.13, bevel=0.0)
+        cyl("eye", p["hollow"], (x, y, h + 0.02), 0.04, 0.02, sides=5, bevel=0.0)
+    clump(p["olive"], (-0.5, 0.1, 0.3), 0.05, (1.0, 1.0, 1.4), seed=150, jitter=0.0)
+    beam("stem", p["olive"], (-0.15, 0.03, 0.0), (-0.5, 0.1, 0.27), thick=0.022)
+
+
+def cls_flower_bluebell():
+    """Campânulas: capim fino e quatro hastes arqueadas com sinos azuis e violeta pendurados na ponta."""
+    p = palette()
+    rosette(p, 7, 0.3, 0.3, tones=("leaf", "leaf_dk", "leaf_lt"), radius=0.07)
+    for k, a in enumerate((0.4, 2.0, 3.6, 5.1)):
+        c, s = math.cos(a), math.sin(a)
+        top = Vector((c * 0.2, s * 0.2, 0.47 - 0.04 * (k % 2)))
+        tip = Vector((c * 0.46, s * 0.46, 0.34))
+        beam("stem", p["leaf_dk"], (0.0, 0.0, 0.0), top, thick=0.026)
+        beam("stem", p["leaf_dk"], top, tip, thick=0.022)
+        for j, t in enumerate((0.35, 0.68, 1.0)):
+            b = top.lerp(tip, t)
+            tone = p["petal_blue"] if (j + k) % 2 == 0 else p["petal_violet"]
+            cyl("bell", tone, (b.x, b.y, b.z - 0.13), 0.065, 0.11, sides=5, top_radius=0.025, bevel=0.0)
+
+
+def cls_flower_daisy():
+    """Margaridas: almofada baixa de folha e sete discos brancos de miolo amarelo, quase rentes ao chão."""
+    p = palette()
+    clump(p["leaf"], (0.0, 0.0, 0.0), 0.42, (1.25, 1.0, 0.28), seed=160)
+    clump(p["leaf_dk"], (0.32, -0.22, 0.0), 0.24, (1.0, 1.0, 0.3), seed=161)
+    heads = ((0.0, 0.0, 0.22), (0.34, 0.16, 0.18), (-0.3, 0.22, 0.17), (-0.38, -0.16, 0.15), (0.16, -0.32, 0.17),
+             (-0.06, 0.38, 0.14), (0.46, -0.2, 0.13))
+    for x, y, h in heads:
+        cyl("petals", p["bloom"], (x, y, h), 0.11, 0.025, sides=8, bevel=0.0)
+        cyl("disc", p["pollen"], (x, y, h + 0.02), 0.045, 0.025, sides=6, bevel=0.0)
+
+
+def cls_flower_clover():
+    """Trevo: tapete de folhas de três lóbulos em verde-claro (o verde escuro sumia na grama do campo) e seis
+    cabeças redondas rosa e brancas."""
+    p = palette()
+    spots = ((0.0, 0.0), (0.36, 0.22), (-0.34, 0.26), (-0.38, -0.22), (0.26, -0.34), (0.02, 0.42), (0.52, -0.04))
+    for i, (x, y) in enumerate(spots):
+        tone = p["birch_leaf"] if i % 2 else p["leaf_lt"]
+        for k in range(3):
+            a = k * math.tau / 3 + i * 0.9
+            cyl("leaflet", tone, (x + math.cos(a) * 0.08, y + math.sin(a) * 0.08, 0.01 + 0.02 * (i % 3)), 0.085, 0.03,
+                sides=4, bevel=0.0, rot=("Z", a))
+    heads = ((0.14, 0.11), (-0.22, -0.04), (0.34, -0.2), (-0.14, 0.34), (0.42, 0.2), (-0.36, -0.3))
+    for i, (x, y) in enumerate(heads):
+        clump(p["petal_pink"] if i % 2 == 0 else p["bloom"], (x, y, 0.1), 0.095, (1.0, 1.0, 1.0), seed=170 + i, jitter=0.0)
+
+
+def cls_grass_tuft():
+    """Touceira de capim alto em três verdes, com espigas cor de palha (a moita sem flor do campo)."""
+    p = palette()
+    for i in range(13):
+        a = i * 2.4
+        reach = 0.32 + 0.1 * (i % 3)
+        kit.spike(p[("leaf", "leaf_lt", "olive")[i % 3]], (math.cos(a) * 0.06, math.sin(a) * 0.06, -0.02),
+                  height=0.42 + 0.06 * (i % 4), radius=0.065, lean=(math.cos(a) * reach, math.sin(a) * reach))
+    for i, (x, y, h) in enumerate(((0.16, 0.08, 0.56), (-0.12, 0.16, 0.6), (0.02, -0.18, 0.52))):
+        beam("straw", p["dry"], (0.0, 0.0, 0.0), (x, y, h - 0.08), thick=0.02)
+        clump(p["seed"], (x, y, h - 0.02), 0.05, (0.8, 0.8, 1.7), seed=180 + i, jitter=0.0)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -810,6 +904,13 @@ GROUPS = {
         "cls_rock_b": cls_rock_b,
         "cls_rock_c": cls_rock_c,
         "cls_flower": cls_flower,
+    },
+    "flowers": {
+        "cls_flower_poppy": cls_flower_poppy,
+        "cls_flower_bluebell": cls_flower_bluebell,
+        "cls_flower_daisy": cls_flower_daisy,
+        "cls_flower_clover": cls_flower_clover,
+        "cls_grass_tuft": cls_grass_tuft,
     },
     "critters": {
         "cls_rabbit": cls_rabbit,
