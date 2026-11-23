@@ -311,6 +311,25 @@ def ghost_bramble():
         blob("berry", p["amber"], (x, y, z), 0.1, 0.1, 0.1, sides=6, rings=3)
 
 
+def ghost_fern():
+    """Samambaia-fantasma (lugar do arbusto): leque de frondes lilás claro e violeta (claras para ler no chão
+    escuro), três brotos enrolados verde-ácido e dois casulos de esporo acesos no pé."""
+    p = palette()
+    cyl("mound", p["bark_dk"], (0, 0, 0), 0.6, 0.12, sides=7, top_radius=0.45, bevel=0.0)
+    for i in range(9):
+        a = i * math.tau / 9 + 0.15
+        reach = 0.62 + 0.12 * (i % 3)
+        kit.spike(p["leaf_lt" if i % 2 else "claw"], (math.cos(a) * 0.12, math.sin(a) * 0.12, 0.08), height=0.5 + 0.08 * (i % 3),
+                  radius=0.13, lean=(math.cos(a) * reach, math.sin(a) * reach))
+    for a in (0.9, 3.0, 5.0):
+        c, s = math.cos(a), math.sin(a)
+        pts = [(c * 0.08, s * 0.08, 0.1), (c * 0.18, s * 0.18, 0.55), (c * 0.32, s * 0.32, 0.78), (c * 0.42, s * 0.42, 0.7)]
+        limb("fiddle", p["leaf_green"], pts, 0.065, 0.045, sides=5)
+        blob("curl", p["leaf_green"], pts[-1], 0.11, 0.11, 0.09, sides=6, rings=3)
+    for x, y in ((0.42, -0.3), (-0.4, 0.34)):
+        blob("pod", p["spore"], (x, y, 0.16), 0.13, 0.13, 0.15, sides=6, rings=3)
+
+
 def mushroom(p, pos, stalk_h, cap_r, cap_tone="fungus_cap", glow=False):
     x, y, z = pos
     cyl("stalk", p["fungus"], (x, y, z), cap_r * 0.28, stalk_h, sides=6, top_radius=cap_r * 0.2, bevel=0.0)
@@ -991,6 +1010,7 @@ SCENERY = {
     "ghost_stump": ghost_stump,
     "ghost_bramble": ghost_bramble,
     "ghost_mushrooms": ghost_mushrooms,
+    "ghost_fern": ghost_fern,
     "ghost_boulder": ghost_boulder,
     "ghost_bones": ghost_bones,
     "ghost_idol": ghost_idol,
@@ -1021,7 +1041,7 @@ def main():
     # Prévia sobre chão de folhas violeta, não sobre a lama padrão do kit.
     kit.render = functools.partial(kit.render, ground=0x5C4A58)
     everything = {**CASTLES, **SCENERY}
-    names = list(everything) if args[0] == "all" else [args[0]]
+    names = list(everything) if args[0] == "all" else args[0].split(",")
     for name in names:
         is_castle = name in CASTLES
         target = os.path.join(out_dir, "castles") if out_dir and is_castle else os.path.join(out_dir, "scenery", "ghostwood") if out_dir else ""

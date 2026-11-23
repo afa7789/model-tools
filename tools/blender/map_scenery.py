@@ -22,7 +22,7 @@ import itertools
 
 import game_paths  # noqa: E402
 import map_castles as kit
-from map_castles import beam, box, cyl, mat, prism, ring
+from map_castles import beam, box, cyl, dome, mat, prism, ring
 
 
 def palette():
@@ -40,6 +40,10 @@ def palette():
         "ash": mat("ash", 0x5A5048),
         "hazard": mat("hazard", 0xE2B224),
         "brick": mat("brick", 0x7C3D2E),
+        "mud": mat("mud", 0x5A4232),
+        "mud_lt": mat("mud_light", 0x7A5E44),
+        "puddle": mat("puddle", 0x2E3A40),
+        "brass": mat("brass", 0xC8A040),
         "oil": mat("oil", 0x16131A),
         "lamp": mat("lamp", 0xFFC658, emit=3.0),
         "fire": mat("fire", 0xFF8A1E, emit=3.5),
@@ -218,6 +222,41 @@ def oil_sandbags():
     box("crate_band", p["wood_dk"], (0.1, 0.35, 0.14), (0.52, 0.42, 0.07), bevel=0.0, rot_z=0.3)
 
 
+def oil_crater():
+    """Cratera de granada: borda de lama revirada, poça oleosa no fundo, estaca partida e um capacete (lugar do
+    arbusto; baixa, lê como buraco no chão)."""
+    p = palette()
+    for i in range(9):
+        a = i * math.tau / 9 + 0.2
+        r = 0.78 + 0.08 * (i % 2)
+        tone = (p["mud"], p["mud_lt"], p["ash"])[i % 3]
+        box("lip", tone, (math.cos(a) * r, math.sin(a) * r * 0.85, 0.0), (0.62, 0.42, 0.2 + 0.07 * (i % 3)), bevel=0.04,
+            taper=0.55, taper_y=0.6, rot_z=a + math.pi / 2)
+    cyl("floor", p["mud"], (0, 0, 0.0), 0.72, 0.03, sides=9, bevel=0.0)
+    cyl("puddle", p["puddle"], (0.05, -0.04, 0.02), 0.5, 0.02, sides=9, bevel=0.0)
+    box("slick", p["oil"], (-0.12, 0.08, 0.035), (0.3, 0.18, 0.01), bevel=0.0, rot_z=0.6)
+    beam("stake", p["wood_dk"], (-0.55, 0.42, 0.0), (-0.32, 0.24, 0.62), thick=0.08)
+    beam("stake_split", p["wood"], (-0.32, 0.24, 0.6), (-0.26, 0.2, 0.72), thick=0.05)
+    dome("helmet", p["steel"], (0.52, -0.5, 0.18), 0.15, squash=0.55, sides=8)
+    cyl("brim", p["steel"], (0.52, -0.5, 0.17), 0.22, 0.02, sides=8, bevel=0.0)
+
+
+def oil_shells():
+    """Paiol de campanha: dois caixotes de munição com faixa de aviso, granadas de latão em pé e cápsulas vazias
+    caídas (lugar do arbusto)."""
+    p = palette()
+    box("crate", p["wood"], (-0.42, 0.12, 0.0), (0.72, 0.48, 0.36), bevel=0.02, rot_z=0.15)
+    box("crate", p["wood_dk"], (-0.36, 0.1, 0.36), (0.6, 0.42, 0.28), bevel=0.02, rot_z=-0.1)
+    box("crate_band", p["hazard"], (-0.42, 0.12, 0.13), (0.74, 0.5, 0.08), bevel=0.0, rot_z=0.15)
+    box("crate_lid", p["wood"], (0.25, 0.42, 0.0), (0.5, 0.36, 0.06), bevel=0.0, rot_z=0.7)
+    for i, (x, y) in enumerate(((0.18, -0.08), (0.36, -0.12), (0.27, 0.08), (0.45, 0.05), (0.1, 0.1))):
+        h = 0.42 + 0.04 * (i % 2)
+        cyl("shell", p["brass"], (x, y, 0.0), 0.075, h, sides=7, bevel=0.0)
+        cyl("shell_tip", p["iron"], (x, y, h), 0.075, 0.14, sides=7, top_radius=0.02, bevel=0.0)
+    for x, y, rz in ((0.62, -0.38, 0.4), (0.3, -0.5, 1.4), (0.75, -0.1, 2.3)):
+        beam("casing", p["brass"], (x, y, 0.055), (x + math.cos(rz) * 0.3, y + math.sin(rz) * 0.3, 0.055), thick=0.11)
+
+
 def oil_rubble():
     """Entulho de casamata: lajes de concreto tombadas com vergalhão (lugar da pedra)."""
     p = palette()
@@ -350,6 +389,8 @@ MODELS = {
     "oil_stump": oil_stump,
     "oil_wire": oil_wire,
     "oil_sandbags": oil_sandbags,
+    "oil_crater": oil_crater,
+    "oil_shells": oil_shells,
     "oil_rubble": oil_rubble,
     "oil_drums": oil_drums,
     "oil_hedgehog": oil_hedgehog,
@@ -362,7 +403,7 @@ MODELS = {
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["all"]
-    names = list(MODELS) if args[0] == "all" else [args[0]]
+    names = list(MODELS) if args[0] == "all" else args[0].split(",")
     out_dir = game_paths.out_arg(args, "--out", "scenery", "oil_front")
     render_dir = args[args.index("--render") + 1] if "--render" in args else ""
     for name in names:
