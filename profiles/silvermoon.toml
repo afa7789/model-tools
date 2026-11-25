@@ -1,0 +1,29 @@
+# Silvermoon: pixel sprites baked from 3D. During the migration this lives here; at the end it moves to
+# <silvermoon>/art/profile.toml. Camera = src/render/camera.zig and tools/art_pipeline/silver_art/projection.py.
+[project]
+name = "silvermoon"
+home = "../../silvermoon"
+
+[camera]
+projection = "ortho"
+yaw = 45
+pitch = 55
+ppu = 40
+directions = 8
+
+[pixel]
+outline = true
+quantise = true
+
+[palette]
+module = "silver_art.palette"
+
+[output]
+adapter = "silvermoon_manifest"
+root = "assets/sprites"
+texture_limit = 8192
+dds = true
+
+[gates]
+projection_px = 1
+footing = true

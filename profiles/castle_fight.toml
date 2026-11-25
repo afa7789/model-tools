@@ -1,0 +1,23 @@
+# Castle Fight: rigged low-poly GLBs installed into the game. Lives here during the migration; at the end it moves to
+# <castle_fight>/art/profile.toml. Camera: art-profile A7 says "match camera (56 deg ortho)"; the game's
+# CameraMath.hpp is said to be a perspective camera (AoA 304, FOV 70). Unverified: settle before the sprite tool uses it.
+[project]
+name = "castle_fight"
+home = "../../castle_fight"
+
+[camera]
+projection = "ortho"
+pitch = 56
+ppu = 1
+
+[palette]
+atlas = 64
+cells = 8
+
+[output]
+adapter = "castle_fight_install"
+root = "assets/units"
+
+[gates]
+silhouette_iou = [0.75, 0.65]
+materials = 1
