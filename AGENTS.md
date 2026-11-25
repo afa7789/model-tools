@@ -31,3 +31,6 @@ tools grade them against concept sheets. `paper/` is the research write-up (Port
 - No absolute paths in code: resolve from `__file__`, `CF_GAME`, `CF_PAPER` or `CF_PIPELINE_OUT`.
 - Lessons: `tasks/lessons.md` (add one after any correction).
 - Every paper used -> one row in `docs/references.md`, same commit.
+
+## model-tools
+This repo is becoming model-tools, one engine serving several games. How a game uses it, and the only allowed way to move code into `model_tools/`: `FOR-AGENTS.md`.
