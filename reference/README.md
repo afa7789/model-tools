@@ -12,3 +12,8 @@ The migration rule: every step must reproduce these files byte for byte.
   sprites (castle, exchange, fisher_hut, gargoyle, guard_tower, ...). Compare the manifest per group.
 - `check` fails today with "walking feet slide" (known before the migration); it is not a migration gate until fixed.
 - Verify: `cd <silvermoon> && shasum -a 256 -c <model-tools>/reference/silvermoon.sha256`.
+
+## Known noise
+- `assets/sprites/menu/options_10.dds` (one film frame of the title group, EEVEE): one byte of 460,928 flips when any
+  Python module layout changes (seen with only the `png` shim in place, which that file does not use). The render
+  itself is borderline there. Gate for this file: at most 8 differing bytes. Every other file must match exactly.
