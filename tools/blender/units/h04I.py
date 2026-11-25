@@ -26,6 +26,7 @@ WAIST, NECK, TOP = 1.4, 2.16, 2.72
 SH = (0.5, 2.05, 0.0)
 EL = (0.72, 1.62, 0.02)        # bracos finos caidos ao lado do corpo, cotovelo dobrado: as laminas vao a frente dos quadris
 HAND = (0.84, 1.26, 0.3)
+HALO_Y, HALO_Z, HALO_R, HALO_TUBE = 3.1, -0.04, 0.39, 0.07   # playtest 2026-11-24: aro fino com brilho (era octógono de blocos 0,15 m)
 
 
 def mx(p, s):
@@ -43,11 +44,12 @@ def head():
         horn = [(0.15, 2.66, 0.0), (0.58, 2.82, -0.06), (0.72, 3.06, -0.12)]
         H.chain("head", "horn", [mx(p, s) for p in horn], [(0.13, 0.13), (0.12, 0.12), (0.1, 0.1)], sides=6)
         H.frustum("head", "blade", mx((0.72, 3.06, -0.12), s), mx((0.6, 3.46, -0.18), s), (0.11, 0.11), (0.025, 0.025), sides=6)   # ponta creme
-    for i in range(8):       # aro verde deitado entre as pontas dos chifres
-        t0, t1 = (i - 0.5) * math.pi / 4, (i + 0.5) * math.pi / 4
-        a = (0.27 * math.cos(t0), 3.14, -0.14 + 0.22 * math.sin(t0))
-        b = (0.27 * math.cos(t1), 3.14, -0.14 + 0.22 * math.sin(t1))
-        H.frustum("head", "gem", a, b, (0.075, 0.075), (0.075, 0.075), sides=4)
+    # aro verde deitado entre os chifres, fino e redondo como o halo do Holy Warrior (h074: tubo de 0,14 m, o mais
+    # fino que ainda lê no zoom de partida). Fica onde o jogo acende o aro de luz (ring: em assets/unit_juice.tsv):
+    # na linha do pino head, a 28% do caminho do pino head ao top, com a borda de fora logo dentro do raio da luz
+    # (14% da altura do modelo).
+    ring = [(HALO_R * math.sin(i * math.pi / 8), HALO_Y, HALO_Z + HALO_R * math.cos(i * math.pi / 8)) for i in range(17)]
+    H.chain("head", "gem", ring, [(HALO_TUBE, HALO_TUBE)] * 17, sides=6)
 
 
 def torso():
