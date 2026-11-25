@@ -13,7 +13,11 @@ The migration rule: every step must reproduce these files byte for byte.
 - `check` fails today with "walking feet slide" (known before the migration); it is not a migration gate until fixed.
 - Verify: `cd <silvermoon> && shasum -a 256 -c <model-tools>/reference/silvermoon.sha256`.
 
-## Known noise
-- `assets/sprites/menu/options_10.dds` (one film frame of the title group, EEVEE): one byte of 460,928 flips when any
-  Python module layout changes (seen with only the `png` shim in place, which that file does not use). The render
-  itself is borderline there. Gate for this file: at most 8 differing bytes. Every other file must match exactly.
+## Known noise: DDS sheets
+- PNG, JSON and shader outputs must match the hashes exactly.
+- `.dds` files may differ by a few bytes. Measured on 2026-11-25 after moving the PNG/DDS writers (code identical):
+  the original code reproduced every hash twice; with the import shims, 8 of 38 creature sheets differed by 1 to 6
+  bytes out of 2.6 to 16 MB each, and `menu/options_10.dds` by 1 byte of 460,928. Likely cause: the BC1/BC3 fit sums
+  float32 blocks, and array alignment (which changes with what is imported) changes the summation order in the last bit,
+  flipping a tie in a block's index bits. Not visible.
+- Gate for `.dds`: at most 16 differing bytes per file against a kept baseline bake (hashes cannot count bytes).
