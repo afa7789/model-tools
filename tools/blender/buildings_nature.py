@@ -47,6 +47,7 @@ def pal():
         "lantern": mat("lantern_cap", 0xFFA030, emit=1.6),
         "sap": mat("sap_amber", 0xE8922A, emit=1.2),
         "sulfur": mat("sulfur_stone", 0xD8D232, emit=1.6),
+        "wisp": mat("wisp_light", 0x4DFFC0, emit=2.5),
     }
 
 
@@ -425,9 +426,13 @@ def h01j_eternity():
         a = i * math.tau / 6 + 0.2
         plate(p, (math.cos(a) * 1.12, math.sin(a) * 1.12, zt - 0.5), (0.5, 0.09, 0.6), rz=a + math.pi / 2, lean=0.0)
     cyl("crown_deck", p["moss_dk"], (0, 0, zt + 0.4), 1.2, 0.12, sides=10, top_radius=1.05, bevel=0.02)
-    thorn_crown(p, (0, 0), 0.95, 10, 1.2, zt + 0.5, r=0.12)
-    thorn_crown(p, (0, 0), 0.5, 6, 0.8, zt + 0.5, r=0.09, tone="rust_dk")
-    cap(p, (0, 0, zt + 0.5), r=0.3, stalk=0.35)
+    thorn_crown(p, (0, 0), 0.95, 10, 1.55, zt + 0.5, r=0.14)
+    thorn_crown(p, (0, 0), 0.5, 6, 0.9, zt + 0.5, r=0.1, tone="rust_dk")
+    # Lendária: o cogumelo-mestre enorme no meio da coroa, num pedestal de casca clara, e lanternas no manto.
+    cyl("cap_dais", p["bark_lt"], (0, 0, zt + 0.5), 0.42, 0.3, sides=8, top_radius=0.34, bevel=0.0)
+    cap(p, (0, 0, zt + 0.8), r=0.52, stalk=0.6)
+    for a in (0.5, 2.6, 4.7):
+        cap_hung(p, (math.cos(a) * 1.38, math.sin(a) * 1.38, zt + 0.1), r=0.2)
     # Manto de musgo pendurado do ombro.
     for i in range(12):
         a = i * math.tau / 12 + 0.1
@@ -447,51 +452,105 @@ def h01j_eternity():
 # ---------------------------------------------------------------------------------------------------------
 
 
+def leaf_lump(p, pos, r, tone="moss"):
+    """Tufo de copa facetado (dois troncos de cone: saia e chapéu), seco, sem arredondar."""
+    x, y, z = pos
+    cyl("leaf_skirt", p[tone], pos, r * 0.72, r * 0.45, sides=7, top_radius=r, bevel=0.0)
+    cyl("leaf_top", p[tone], (x, y, z + r * 0.45), r, r * 0.6, sides=7, top_radius=r * 0.38, bevel=0.0)
+
+
+def branch_arm(p, pts, r0, r1, tone="bark_dk", fist=0.0):
+    """Braço de galho por uma lista de pontos (ombro, cotovelo, mão), com nó no cotovelo e punho opcional."""
+    n = len(pts) - 1
+    for i in range(n):
+        ra, rb = r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * (i + 1) / n
+        root("arm", p[tone], pts[i], pts[i + 1], ra, rb, sides=6, bevel=0.02)
+    if fist > 0.0:
+        hx, hy, hz = pts[-1]
+        box("fist", p[tone], (hx, hy, hz - fist / 2), (fist * 1.3, fist * 1.2, fist), bevel=0.03)
+
+
+def ancient_face(p, front, zf, width, awake):
+    """Rosto entalhado na casca (frente +x), grande, saliente e deitado para trás para ler de cima: sobrancelha
+    clara e pesada, nariz de nó e os olhos: placas acesas (acordado) ou arcos escuros de pálpebra fechada."""
+    for sgn in (-1, 1):
+        slab("brow", p["bark_lt"], (front + 0.2, sgn * width * 0.36, zf + 0.42), (0.5, width * 0.58, 0.2), rx=sgn * 0.22, ry=0.45, bevel=0.02)
+    root("nose", p["bark_lt"], (front - 0.05, 0, zf + 0.3), (front + 0.5, 0, zf - 0.4), 0.2, 0.13, sides=5)
+    if awake:
+        kit.begin_part("anim_glow", unique=True)
+    for sgn in (-1, 1):
+        y = sgn * width * 0.36
+        if awake:
+            slab("eye", p["lantern"], (front + 0.17, y, zf + 0.0), (0.26, width * 0.4, 0.3), ry=0.45, bevel=0.0)
+        else:  # pálpebra fechada: arco em U (três traços grossos)
+            slab("lid", p["dark"], (front + 0.2, y, zf - 0.02), (0.22, width * 0.34, 0.12), ry=0.45, bevel=0.0)
+            for k in (-1, 1):
+                slab("lid_end", p["dark"], (front + 0.17, y + k * width * 0.2, zf + 0.08), (0.22, 0.12, 0.2), rx=-k * 0.6, ry=0.45, bevel=0.0)
+    if awake:
+        kit.end_part()
+
+
 def den(p, size, mouth_w, mouth_h):
-    """Tronco-toca: caixa larga de casca em talude, boca escura na frente e moldura de raiz."""
+    """Ancião adormecido: tronco-criatura atarracado e largo, olhos fechados, a boca aberta num bocejo é a toca,
+    braços de galho caídos no chão e a copa escorrida para um lado como touca de dormir, com o cogumelo na ponta."""
     sx, sh = size
-    box("den", p["bark"], (0, 0, Z0), (sx, sx, sh), bevel=0.12, taper=0.78, taper_y=0.85)
-    for i in range(7):
-        y = -sx * 0.4 + i * sx * 0.8 / 6
-        root("den_ridge", p["bark_dk"], (sx / 2 + 0.02, y, Z0 + 0.05), (sx * 0.78 / 2 + 0.02, y * 0.8, Z0 + sh - 0.05), 0.07, 0.05, sides=4)
-    fx = sx / 2 - 0.15
-    box("mouth", p["dark"], (fx, 0, Z0 - 0.02), (0.3, mouth_w, mouth_h), bevel=0.0)
-    for s in (-1, 1):
-        root("jamb", p["bark_lt"], (fx + 0.15, s * (mouth_w / 2 + 0.08), Z0 - 0.02), (fx + 0.15, s * (mouth_w / 2 + 0.08), Z0 + mouth_h), 0.1, 0.1, sides=5)
-    kit.beam("lintel", p["bark_lt"], (fx + 0.15, -mouth_w / 2 - 0.2, Z0 + mouth_h), (fx + 0.15, mouth_w / 2 + 0.2, Z0 + mouth_h), thick=0.2)
+    r0, r1 = sx * 0.47, sx * 0.37
+    root("den", p["bark"], (0, 0, Z0), (-0.12, 0, Z0 + sh * 0.6), r0, (r0 + r1) / 2, sides=8, bevel=0.04)
+    root("den_up", p["bark"], (-0.12, 0, Z0 + sh * 0.6), (-0.2, 0, Z0 + sh), (r0 + r1) / 2, r1, sides=8, bevel=0.04)
+    for i in range(8):
+        a = i * math.tau / 8 + 0.4
+        c, sn = math.cos(a), math.sin(a)
+        if c > 0.6:
+            continue  # a frente é o rosto
+        root("den_ridge", p["bark_dk"], (c * r0, sn * r0, Z0 + 0.05), (c * r1 - 0.2, sn * r1, Z0 + sh - 0.05), 0.09, 0.06, sides=4)
+    fx = r0 * 0.9
+    box("mouth", p["dark"], (fx - 0.1, 0, Z0 - 0.02), (0.4, mouth_w, mouth_h), bevel=0.0)
+    lip = [(fx + 0.1, math.sin(t) * (mouth_w / 2 + 0.16), Z0 - 0.05 + math.cos(t) * (mouth_h + 0.14) * (1.0 if abs(t) < 1.2 else 0.0)) for t in (-1.57, -1.2, -0.6, 0.0, 0.6, 1.2, 1.57)]
+    for u, v in itertools.pairwise(lip):
+        root("lip", p["bark_dk"], u, v, 0.15, 0.15, sides=5)
     for i in range(6):
         y = -mouth_w / 2 + 0.1 + i * (mouth_w - 0.2) / 5
-        slab("lip_moss", p["moss"], (fx + 0.18, y, Z0 + mouth_h - 0.14 - 0.12 * (i % 3)), (0.1, 0.12, 0.32 + 0.12 * (i % 3)), bevel=0.0, taper=0.4)
+        slab("lip_moss", p["moss"], (fx + 0.1, y, Z0 + mouth_h - 0.14 - 0.12 * (i % 3)), (0.1, 0.12, 0.32 + 0.12 * (i % 3)), bevel=0.0, taper=0.4)
+    ancient_face(p, fx - 0.3, Z0 + mouth_h + 0.62, mouth_w * 1.15, awake=False)
+    # Braços caídos para a frente, mãos no chão dos dois lados da boca.
+    for sgn in (-1, 1):
+        branch_arm(p, [(-0.1, sgn * r0 * 0.8, Z0 + sh * 0.62), (r0 * 0.7, sgn * (r0 + 0.15), Z0 + sh * 0.3), (r0 + 0.3, sgn * (mouth_w / 2 + 0.6), Z0 + 0.34)], 0.38, 0.3, tone="bark", fist=0.5)
+    # Touca de dormir: UM cone de musgo que afunila, tomba para -y e acaba numa lanterna grande acesa.
     top = Z0 + sh
-    dome("den_crown", p["moss"], (-0.3, 0, top - 0.05), sx * 0.4, squash=0.45, sides=9)
-    for a in fan_angles(5, 0.9):
-        thorn(p, (math.cos(a) * 0.7 - 0.1, math.sin(a) * 0.7, top + 0.1), 0.45, r=0.08, lean=(math.cos(a) * 0.1, math.sin(a) * 0.1), tone="rust_dk")
-    root_fan(p, (0, 0), sx * 0.46, 0.4, fan_angles(8, 0.4 + math.pi / 8), thick=0.2, h=0.4)
+    cyl("cap_brim", p["moss_lt"], (-0.25, 0, top - 0.12), r1 * 1.08, 0.24, sides=8, bevel=0.0)
+    cone = [(-0.25, 0, top + 0.05), (-0.25, -r1 * 0.55, top + 0.8), (-0.2, -r1 * 1.3, top + 0.75), (-0.15, -r1 * 1.75, top + 0.15)]
+    radii = (r1 * 0.98, r1 * 0.6, r1 * 0.34, 0.12)
+    # Uma peça só dobrada (kit.sweep): junta em meia-esquadria, sem o disco da ponta de cada gomo à mostra.
+    kit.sweep("nightcap", [p["moss"], p["moss_dk"], p["moss"]], cone, radii, sides=7)
+    glow_bulb(p, (cone[3][0], cone[3][1] - 0.05, cone[3][2] + 0.1), r=0.3)
+    # Cobertor de musgo nas costas.
+    for i in range(5):
+        a = math.pi + (i - 2) * 0.42
+        d = 0.8 + 0.25 * (i % 2)
+        slab("blanket", p["moss_dk" if i % 2 else "moss"], (math.cos(a) * r1 * 1.12 - 0.15, math.sin(a) * r1 * 1.12, top - d / 2), (0.36, 0.12, d), rz=a + math.pi / 2, bevel=0.0, taper=0.5)
+    root_fan(p, (0, 0), r0 * 0.95, 0.45, [a for a in fan_angles(8, 0.4 + math.pi / 8) if math.cos(a) < 0.5], thick=0.22, h=0.4)
 
 
 def h023_slumber():
-    """Toca do sono: tronco baixo e largo aberto numa boca escura, meia boca barrada por placas de ferrugem e musgo pendendo do lábio."""
+    """Ancião do sono: o tronco-criatura dorme de boca aberta (a toca escura dos ursos), touca de musgo tombada para o lado com a lanterna na ponta."""
     p = pal()
     pad(p)
-    den(p, (2.9, 1.95), 1.15, 1.15)
-    # Placas de ferrugem barrando a metade -y da boca.
-    plate(p, (1.52, -0.3, Z0 + 0.55), (0.1, 0.5, 1.1), rz=0.05)
-    plate(p, (1.52, -0.8, Z0 + 0.45), (0.1, 0.5, 0.95), rz=0.05, lean=-0.1)
-    cap(p, (1.45, 0.95, Z0), r=0.22, stalk=0.25)
-    moss(p, 1.2, -1.4, Z0, r=0.4)
+    den(p, (2.9, 2.3), 1.15, 1.05)
+    moss(p, 1.3, 1.45, Z0, r=0.3)
 
 
 def h024_hibernation():
     """Toca funda: a mesma boca, maior e mais alta, duas placas de ferrugem como portas entreabertas e um cogumelo aceso lá dentro."""
     p = pal()
     pad(p)
-    den(p, (3.1, 2.65), 1.35, 1.7)
-    for s in (-1, 1):
-        hx, hy = 1.62, s * 0.8
-        ang = s * math.radians(-55) + (math.pi if False else 0)
-        d = (math.cos(ang), math.sin(ang))
-        plate(p, (hx + d[0] * 0.4, hy + d[1] * 0.4, Z0 + 0.8), (0.8, 0.1, 1.6), rz=ang, lean=0.0)
-    cap(p, (1.35, 0.0, Z0), r=0.3, stalk=0.45)
+    den(p, (3.1, 2.9), 1.35, 1.6)
+    for sgn in (-1, 1):
+        ang = sgn * math.radians(-38)
+        hx, hy = 1.5, sgn * 0.72
+        plate(p, (hx + 0.12, sgn * 0.42, Z0 + 0.72), (0.12, 0.6, 1.45), rz=ang, lean=0.0, tone="rust")
+    kit.begin_part("anim_glow", unique=True)
+    box("door_gap", p["lantern"], (1.5, 0, Z0 + 0.02), (0.1, 0.16, 1.4), bevel=0.0)
+    kit.end_part()
     moss(p, 1.3, -1.45, Z0, r=0.4)
     moss(p, 1.3, 1.45, Z0, r=0.4)
 
@@ -532,30 +591,43 @@ def h027_roost():
     tube(p, "bark_lt", pts, 0.14)
 
 
+RUNES = (  # traços (y, z, largura, altura) de quatro runas simples, de cima para baixo, na face +x
+    ((0.0, 0.0, 0.5, 0.08), (0.0, -0.22, 0.08, 0.36)),
+    ((-0.16, 0.0, 0.08, 0.4), (0.16, 0.0, 0.08, 0.4), (0.0, 0.0, 0.3, 0.08)),
+    ((0.0, 0.14, 0.44, 0.08), (0.0, -0.14, 0.44, 0.08)),
+    ((0.0, 0.0, 0.08, 0.44), (0.12, 0.12, 0.2, 0.08)),
+)
+
+
 def h028_monolith():
-    """Menir reclamado: o mesmo bloco de pedra manchado de ferrugem, atravessado de lado a lado por raízes grossas, casca subindo da base e um cogumelo no topo."""
+    """Monólito: laje retangular alta de pedra, de quinas chanfradas, com quatro runas de seiva entalhadas na frente, sobre dois degraus; raízes agarram o pé e o musgo toma um canto do topo."""
     p = pal()
     pad(p)
-    box("stone", p["stone"], (0, 0, Z0), (1.5, 1.2, 3.1), bevel=0.06, taper=0.62, taper_y=0.68)
-    for y in (-0.4, 0.05, 0.42):
-        box("seep", p["rust_dk"], (0.62 - 0.12 * (y + 0.4), y, Z0 + 1.1), (0.05, 0.1, 1.6 - abs(y)), bevel=0.0)
-    # Casca subindo da base pelos cantos e cobrindo a face de trás.
-    cyl("bark_mound", p["bark"], (0, 0, Z0), 1.35, 0.7, sides=8, top_radius=0.95, bevel=0.04)
-    box("bark_sheath", p["bark"], (0.0, 0.0, Z0 + 0.5), (1.35, 1.1, 1.1), bevel=0.06, taper=0.75, taper_y=0.78)
-    for y in (-0.35, 0.0, 0.35):
-        root("sheath_ridge", p["bark_dk"], (0.65, y, Z0 + 0.5), (0.5, y * 0.8, Z0 + 1.55), 0.07, 0.05, sides=4)
-    moss(p, 0.45, 0.0, Z0 + 1.55, r=0.35, tone="moss_dk")
-    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        root("bark_climb", p["bark_dk"], (sx * 0.9, sy * 0.7, Z0 + 0.3), (sx * 0.45, sy * 0.4, Z0 + 1.9), 0.2, 0.08, sides=5)
-    slab("back_bark", p["bark"], (-0.4, 0.0, Z0 + 1.2), (0.12, 1.0, 2.2), taper=0.7, bevel=0.03)
-    moss(p, 0.0, 0.0, Z0 + 3.05, r=0.5, tone="moss_dk")
-    for y, d in ((-0.35, 1.2), (0.0, 0.8), (0.32, 1.0)):
-        slab("moss_drape", p["moss_dk"], (0.3 - y * 0.0, y, Z0 + 3.0 - d / 2), (0.05, 0.26, d), taper=0.5, bevel=0.0, rx=0.0, ry=0.18)
-    # Raízes passando de lado a lado pela pedra.
-    tube(p, "bark_lt", [(0.1, -1.5, Z0 + 0.1), (0.15, -0.75, Z0 + 1.0), (0.15, 0.75, Z0 + 1.2), (0.1, 1.55, Z0 + 0.15)], 0.19, 0.13)
-    tube(p, "bark", [(-0.1, -1.35, Z0 + 1.4), (-0.15, -0.65, Z0 + 1.95), (-0.15, 0.65, Z0 + 2.15), (-0.1, 1.4, Z0 + 1.55)], 0.15, 0.1)
-    cap(p, (0.0, 0.0, Z0 + 3.1), r=0.3, stalk=0.3)
-    root_fan(p, (0, 0), 0.9, 0.7, fan_angles(8, 0.2), thick=0.2, h=0.25)
+    box("step", p["stone"], (0, 0, Z0), (2.3, 2.6, 0.28), bevel=0.05)
+    box("step", p["bark_lt"], (0, 0, Z0 + 0.28), (1.7, 2.1, 0.22), bevel=0.05)
+    zb = Z0 + 0.5
+    w, d, h = 1.5, 0.95, 3.75
+    box("slab", p["stone"], (0, 0, zb), (d, w, h), bevel=0.11, taper=0.96, taper_y=0.96)
+    box("slab_cap", p["bark_lt"], (0, 0, zb + h - 0.02), (d * 0.9, w * 0.9, 0.1), bevel=0.04, taper=0.8, taper_y=0.8)
+    # Moldura rebaixada da face e as runas acesas (a seiva dentro do corte).
+    box("face_inset", p["bark_dk"], (d / 2 - 0.02, 0, zb + 0.35), (0.06, w * 0.62, h - 0.75), bevel=0.0)
+    kit.begin_part("anim_glow", unique=True)
+    for k, strokes in enumerate(RUNES):
+        zc = zb + h - 0.85 - k * 0.72
+        for y, dz, sw, shh in strokes:
+            box("rune", p["sap"], (d / 2 + 0.02, y, zc + dz - shh / 2), (0.06, sw, shh), bevel=0.0)
+    kit.end_part()
+    for y in (-0.55, 0.5):
+        box("seep", p["rust_dk"], (-d / 2 - 0.01, y, zb + 1.2), (0.05, 0.12, 1.9 - abs(y)), bevel=0.0)
+    # A floresta toma a pedra: raízes agarrando o pé, musgo num canto do topo e pendendo de um lado.
+    for sgn, top in ((1, 1.5), (-1, 1.05)):
+        root("grip", p["bark_dk"], (0.5, sgn * 1.25, Z0 + 0.1), (0.1, sgn * (w / 2 + 0.02), zb + top), 0.24, 0.1, sides=5)
+        root("grip", p["bark"], (-0.6, sgn * 1.15, Z0 + 0.1), (-0.2, sgn * (w / 2 + 0.02), zb + top * 0.7), 0.2, 0.09, sides=5)
+    leaf_lump(p, (-0.05, -w / 2 + 0.3, zb + h - 0.05), 0.5, tone="moss_dk")
+    for y, dd in ((-w / 2 - 0.02, 1.3), (-w / 2 - 0.02, 0.8)):
+        slab("moss_drape", p["moss_dk"], (0.15 - dd * 0.2, y, zb + h - dd / 2), (0.3, 0.07, dd), taper=0.45, bevel=0.0)
+    cap(p, (1.25, 0.95, Z0), r=0.24, stalk=0.3)
+    root_fan(p, (0, 0), 1.0, 0.6, [0.9, 2.2, 4.0, 5.4], thick=0.2, h=0.3, skirt=False)
 
 
 def h02c_guardian():
@@ -610,37 +682,73 @@ def h02a_gale():
     moss(p, 1.1, 1.1, Z0, r=0.4)
 
 
+def glow_bulb(p, pos, r=0.26, tone="lantern"):
+    """Lanterna grande pendurada, acesa por inteiro e visível de cima (sem tampa): cordão curto e bulbo facetado."""
+    x, y, z = pos
+    cyl("bulb_cord", p["bark_dk"], (x, y, z - 0.12), 0.04, 0.14, sides=4, bevel=0.0)
+    kit.begin_part("anim_glow", unique=True)
+    cyl("bulb_up", p[tone], (x, y, z - 0.12 - r * 0.7), r, r * 0.7, sides=6, top_radius=r * 0.4, bevel=0.0)
+    cyl("bulb_low", p[tone], (x, y, z - 0.12 - r * 1.7), r * 0.45, r, sides=6, top_radius=r, bevel=0.0)
+    kit.end_part()
+
+
+def wisp(p, pos, r=0.2):
+    """Wisp: bulbo claro facetado com um véu curto de raiz por baixo; flutua (peça anim_wisp*)."""
+    x, y, z = pos
+    kit.begin_part("anim_wisp", unique=True)
+    cyl("wisp_low", p["wisp"], (x, y, z - r), r * 0.35, r, sides=6, top_radius=r, bevel=0.0)
+    cyl("wisp_up", p["wisp"], (x, y, z), r, r * 0.8, sides=6, top_radius=r * 0.3, bevel=0.0)
+    kit.end_part()
+
+
+def wonders_crown(p, zt):
+    """Copa do Ancião das Maravilhas: três tufos baixos e recuados (o rosto fica livre) e, bem acima deles, a
+    galhada clara de três chifres grossos, cada um com uma lanterna grande acesa na ponta: a coroa do lendário."""
+    for (x, y, dz, r, tone) in ((-0.6, 0.0, 0.0, 1.05, "moss"), (-0.85, 1.0, -0.3, 0.72, "moss_dk"), (-0.8, -1.0, -0.2, 0.75, "moss_dk")):
+        leaf_lump(p, (x, y, zt + dz), r, tone=tone)
+    for (tx, ty, tz) in ((-0.35, 0.0, 1.85), (-0.55, 1.35, 1.4), (-0.5, -1.4, 1.25)):
+        base = (-0.5 + tx * 0.2, ty * 0.3, zt + 0.6)
+        mid = (base[0] + 0.3, (base[1] + ty) / 2, zt + tz * 0.62)
+        branch_arm(p, [base, mid, (tx, ty, zt + tz)], 0.26, 0.12, tone="bark_lt")
+        cyl("antler_cup", p["rust"], (tx, ty, zt + tz - 0.02), 0.2, 0.1, sides=6, bevel=0.0)
+        kit.begin_part("anim_glow", unique=True)
+        cyl("lantern_low", p["lantern"], (tx, ty, zt + tz + 0.08), 0.22, 0.3, sides=6, top_radius=0.36, bevel=0.0)
+        cyl("lantern_up", p["lantern"], (tx, ty, zt + tz + 0.38), 0.36, 0.26, sides=6, top_radius=0.12, bevel=0.0)
+        kit.end_part()
+
+
 def h02d_wonders():
-    """Refinaria clandestina: tronco com a boca aberta em prateleiras de cogumelos-lanterna e frascos de seiva, toldo de casca costurada e raiz-tubo na base."""
+    """Ancião das Maravilhas: árvore-criatura alta e nodosa, de olhos acesos e barba de musgo, um braço erguendo a lanterna e o outro de palma aberta para os wisps; copa de galhadas com lanternas e coroa de espinhos."""
     p = pal()
     pad(p)
-    box("trunk", p["bark"], (-0.2, 0, Z0), (2.8, 2.9, 3.0), bevel=0.12, taper=0.8, taper_y=0.85)
-    for i in range(7):
-        y = -1.1 + i * 2.2 / 6
-        root("ridge", p["bark_dk"], (1.22, y, Z0 + 0.05), (0.96, y * 0.85, Z0 + 2.95), 0.07, 0.05, sides=4)
-    # Alcova na frente.
-    box("alcove", p["dark"], (1.12, 0, Z0 + 0.1), (0.25, 1.95, 1.95), bevel=0.0)
-    for s in (-1, 1):
-        root("alcove_post", p["bark_lt"], (1.3, s * 1.08, Z0 - 0.02), (1.3, s * 1.08, Z0 + 2.2), 0.1, 0.09, sides=5)
-    # Prateleiras com cogumelos e frascos.
-    for k, z in enumerate((0.5, 1.05, 1.6)):
-        box("shelf", p["bark_lt"], (1.3, 0, Z0 + z), (0.5, 1.95, 0.07), bevel=0.0)
-        for j in range(5):
-            y = -0.78 + j * 0.39
-            if (j + k) % 2:
-                flask(p, (1.38, y, Z0 + z + 0.07), h=0.26, r=0.1)
-            else:
-                cap(p, (1.38, y, Z0 + z + 0.07), r=0.13, stalk=0.13)
-    # Toldo de casca costurada.
-    slab("awning", p["bark_lt"], (1.62, 0, Z0 + 2.28), (0.8, 2.5, 0.07), ry=0.28, bevel=0.0)
-    for y in (-0.8, 0.0, 0.8):
-        slab("awning_seam", p["bark_dk"], (1.64, y, Z0 + 2.3), (0.8, 0.06, 0.05), ry=0.28, bevel=0.0)
-    # Copa de musgo e cogumelos de cima.
-    dome("crown", p["moss"], (-0.2, 0, Z0 + 2.95), 1.5, squash=0.5, sides=9)
-    cap(p, (-0.4, 0.4, Z0 + 3.55), r=0.3, stalk=0.3)
+    root("trunk", p["bark"], (0, 0, Z0), (0.05, 0, Z0 + 1.25), 1.12, 0.9, sides=8, bevel=0.04)
+    root("trunk", p["bark"], (0.05, 0, Z0 + 1.2), (0.12, 0.05, Z0 + 2.4), 0.93, 0.8, sides=8, bevel=0.04)
+    root("trunk", p["bark"], (0.12, 0.05, Z0 + 2.35), (0.0, 0, Z0 + 3.25), 0.82, 0.66, sides=8, bevel=0.04)
+    for i in range(8):
+        a = i * math.tau / 8 + 0.4
+        c, sn = math.cos(a), math.sin(a)
+        if c > 0.55:
+            continue  # a frente é o rosto
+        root("ridge", p["bark_dk"], (c * 1.1, sn * 1.1, Z0 + 0.05), (c * 0.68, sn * 0.68, Z0 + 3.1), 0.1, 0.06, sides=4)
+    # Rosto: olhos de lanterna, boca escura e a barba de musgo.
+    zf = Z0 + 2.45
+    ancient_face(p, 0.8, zf, 1.3, awake=True)
+    box("mouth", p["dark"], (0.84, 0, zf - 0.95), (0.16, 0.6, 0.34), bevel=0.0)
+    for i in range(5):
+        y = -0.36 + i * 0.18
+        d = 0.5 + 0.25 * (1 - abs(i - 2) / 2)
+        slab("beard", p["moss_dk"], (0.98, y, zf - 1.0 - d / 2), (0.14, 0.2, d), bevel=0.0, taper=0.35)
+    # Braço direito erguendo a lanterna; braço esquerdo de palma aberta, com um wisp por cima.
+    branch_arm(p, [(-0.2, -0.7, Z0 + 2.6), (-0.1, -1.5, Z0 + 2.2), (0.35, -1.6, Z0 + 3.2)], 0.28, 0.16, tone="bark")
+    glow_bulb(p, (0.4, -1.6, Z0 + 3.3), r=0.3)
+    branch_arm(p, [(-0.2, 0.7, Z0 + 2.6), (0.1, 1.5, Z0 + 2.0), (0.85, 1.5, Z0 + 2.25)], 0.28, 0.16, tone="bark")
+    wisp(p, (0.95, 1.5, Z0 + 2.95), r=0.28)
+    wisp(p, (1.45, -0.55, Z0 + 4.2), r=0.26)
+    wisp(p, (0.9, 0.6, Z0 + 4.6), r=0.24)
+    wonders_crown(p, Z0 + 3.0)
     # Raiz-tubo entrando pela base com o que os poços tampados pagam.
-    tube(p, "bark_lt", [(0.8, -1.7, Z0 - 0.02), (0.8, -1.7, Z0 + 0.35), (0.5, -1.45, Z0 + 0.7), (0.3, -1.3, Z0 + 0.75)], 0.14, 0.12)
-    root_fan(p, (-0.2, 0), 1.4, 0.3, fan_angles(8, 0.2)[2:7] + fan_angles(8, 0.2)[0:1], thick=0.2, h=0.4)
+    tube(p, "bark_lt", [(0.8, -1.7, Z0 - 0.02), (0.8, -1.7, Z0 + 0.35), (0.6, -1.3, Z0 + 0.6), (0.5, -1.0, Z0 + 0.6)], 0.14, 0.12)
+    root_fan(p, (0, 0), 1.05, 0.6, fan_angles(8, 0.2), thick=0.26, h=0.55)
 
 
 def n02d_protector():
@@ -658,16 +766,20 @@ def n02d_protector():
     box("mask", p["bark_lt"], (0.72, 0, zt + 0.08), (0.12, 0.55, 0.45), bevel=0.02)
     root("arm", p["bark_dk"], (0.75, -0.85, zt - 0.45), (0.9, 0.6, zt + 0.55), 0.17, 0.12, sides=6, bevel=0.02)
     root("arm", p["bark_dk"], (0.75, 0.85, zt - 0.45), (0.9, -0.6, zt + 0.55), 0.17, 0.12, sides=6, bevel=0.02)
-    # Braço de arremesso erguido por trás, segurando a pedra de enxofre.
+    # Braço de arremesso erguido por trás, segurando a pedra de enxofre: gira no ombro (0, 0, zt - 0.4) para arremessar.
     kit.begin_part("anim_arm")
-    root("throw_arm", p["bark_dk"], (-0.1, -0.85, zt - 0.55), (-0.55, -1.0, zt + 1.0), 0.2, 0.13, sides=6, bevel=0.02)
-    cyl("sulfur", p["sulfur"], (-0.6, -1.0, zt + 0.98), 0.17, 0.3, sides=6, top_radius=0.12, bevel=0.01)
+    cyl("shoulder_knot", p["bark"], (-0.25, -0.9, zt - 0.75), 0.3, 0.45, sides=6, bevel=0.02)
+    root("throw_arm", p["bark_dk"], (-0.25, -0.9, zt - 0.5), (-0.95, -1.0, zt + 0.55), 0.26, 0.2, sides=6, bevel=0.02)
+    root("throw_fore", p["bark_dk"], (-0.95, -1.0, zt + 0.5), (-0.7, -1.0, zt + 1.5), 0.2, 0.15, sides=6, bevel=0.02)
+    cyl("sulfur", p["sulfur"], (-0.65, -1.0, zt + 1.5), 0.32, 0.5, sides=6, top_radius=0.2, bevel=0.01)
     for a in (0.5, 2.1, 3.7):
-        root("claw", p["bark_dk"], (-0.55, -1.0, zt + 0.95), (-0.55 + math.cos(a) * 0.2, -1.0 + math.sin(a) * 0.2, zt + 1.35), 0.04, 0.02, sides=4)
+        root("claw", p["bark_dk"], (-0.7, -1.0, zt + 1.45), (-0.65 + math.cos(a) * 0.36, -1.0 + math.sin(a) * 0.36, zt + 1.9), 0.07, 0.03, sides=4)
     kit.end_part()
-    # Coroa vazada de espinhos de ferrugem.
+    # Coroa vazada de espinhos de ferrugem: balança devagar (o prédio é um bicho parado).
+    kit.begin_part("anim_crown")
     thorn_crown(p, (0, 0), 0.62, 9, 1.35, zt + 0.55, r=0.11)
     cyl("crown_band", p["moss_dk"], (0, 0, zt + 0.55), 0.82, 0.1, sides=8, top_radius=0.75, bevel=0.02)
+    kit.end_part()
     root_fan(p, (0, 0), 0.85, 0.5, fan_angles(8, 0.2), thick=0.24, h=0.5)
 
 

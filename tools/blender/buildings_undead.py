@@ -228,6 +228,31 @@ def vapor(p, pos, r=0.2, h=0.7, n=3):
 # ---------------------------------------------------------------------------------------------------------
 
 
+def cathedral_spire(p):
+    """Torre central de tijolo sobre o cruzeiro, com rosácea ecto grande na fachada, agulha grossa de vértebras
+    de osso polido em rampa e a chama-luz verde na ponta."""
+    g = bone_ramp()
+    box("spire_tower", p["brick"], (-0.5, 0, 1.9), (0.9, 0.9, 1.4), bevel=0.03, taper=0.85, taper_y=0.85)
+    box("spire_tower_cap", p["brick_dk"], (-0.5, 0, 3.3), (1.0, 1.0, 0.1), bevel=0.0)
+    for z in (2.1, 3.0):
+        bone_band(-0.5, 0, z, 0.5)
+    for k in range(6):
+        z = 3.4 + 0.23 * k
+        cyl("vertebra", g["md" if k % 2 else "lt"], (-0.5, 0, z), 0.38 - 0.04 * k, 0.19, sides=6, top_radius=0.34 - 0.04 * k, bevel=0.0)
+        cyl("vertebra_gap", g["dk"], (-0.5, 0, z + 0.17), 0.2, 0.06, sides=6, bevel=0.0)
+    for a in range(4):
+        ar = math.radians(a * 90 + 45)
+        beam("spire_rib", g["md"], (-0.5 + math.cos(ar) * 0.45, math.sin(ar) * 0.45, 3.35), (-0.5 + math.cos(ar) * 0.15, math.sin(ar) * 0.15, 4.4), thick=0.09)
+    kit.begin_part("anim_glow", unique=True)
+    cyl("spire_gem_low", p["ecto"], (-0.5, 0, 4.69), 0.01, 0.1, sides=6, top_radius=0.18, bevel=0.0)
+    cyl("spire_gem_up", p["ecto"], (-0.5, 0, 4.79), 0.18, 0.35, sides=6, top_radius=0.0, bevel=0.0)
+    kit.end_part()
+    cyl("rosette_frame", p["tar"], (-0.12, 0, 2.6), 0.4, 0.05, sides=8, bevel=0.0, rot=("Y", HALF_PI))
+    kit.begin_part("anim_glow", unique=True)
+    cyl("rosette", p["ecto"], (-0.09, 0, 2.6), 0.33, 0.05, sides=8, bevel=0.0, rot=("Y", HALF_PI))
+    kit.end_part()
+
+
 def h01Q_city_of_decay():
     """Catedral-refinaria: nave em cruz com o telhado aberto, quatro chaminés de tijolo, andaime e o sino-tanque."""
     p = pal()
@@ -238,7 +263,7 @@ def h01Q_city_of_decay():
     prism("nave_roof", p["canvas"], (-1.05, 0, 1.6), (1.5, 1.4, 0.7), rot_z=HALF_PI)
     prism("transept_roof", p["canvas"], (-0.5, 0, 1.45), (1.4, 3.1, 0.6))
     # Nave da frente destelhada: os caibros de osso ficam à mostra.
-    for x in (0.35, 0.8):
+    for x in (0.6,):
         for s in (-1, 1):
             beam("rafter", p["bone"], (x, s * 0.68, 1.6), (x, 0, 2.3), thick=0.09)
         beam("tie", p["bone_dk"], (x, -0.68, 1.6), (x, 0.68, 1.6), thick=0.07)
@@ -251,26 +276,14 @@ def h01Q_city_of_decay():
         kit.window(p["tar"], p["ecto"], (x, 1.5, 0.8), "y+", w=0.2, h=0.5)
         kit.window(p["tar"], p["ecto"], (x, -1.5, 0.8), "y-", w=0.2, h=0.5)
     # Quatro chaminés de tijolo saindo da nave.
-    for pos, h, r in (((-1.4, 0.55, 1.5), 1.9, 0.2), ((-1.4, -0.55, 1.5), 2.3, 0.24), ((-0.5, 1.2, 1.3), 1.8, 0.2), ((-0.5, -1.2, 1.3), 2.1, 0.22)):
+    for pos, h, r in (((-1.4, 0.55, 1.5), 1.2, 0.2), ((-1.4, -0.55, 1.5), 1.5, 0.24), ((-0.5, 1.2, 1.3), 1.1, 0.2), ((-0.5, -1.2, 1.3), 1.3, 0.22)):
         kit.chimney(p["brick"], p["bone_lt"], p["brick_dk"], pos, h, radius=r)
         vapor(p, (pos[0], pos[1], pos[2] + h + 0.05), r=r * 0.8, h=0.45)
+    cathedral_spire(p)
     # Contrafortes de osso.
-    for x in (0.5, 0.95):
+    for x in (0.7,):
         beam("buttress", p["bone"], (x, -0.65, 1.45), (x, -1.15, 0.12), thick=0.14)
         beam("buttress", p["bone"], (x, 0.65, 1.45), (x, 1.15, 0.12), thick=0.14)
-    # Andaime na frente, do lado +y.
-    for y in (0.4, 1.05):
-        beam("scaffold_pole", p["timber_dk"], (1.4, y, 0.1), (1.4, y, 2.1), thick=0.09)
-    for z in (1.0, 1.6):
-        box("scaffold_plank", p["timber"], (1.27, 0.72, z), (0.4, 0.8, 0.05), bevel=0.0)
-    beam("scaffold_brace", p["timber_dk"], (1.4, 0.4, 0.1), (1.4, 1.05, 1.6), thick=0.06)
-    beam("scaffold_brace", p["timber_dk"], (1.4, 1.05, 0.1), (1.4, 0.4, 1.6), thick=0.06)
-    # O sino rachado de cabeça para cima, virado tanque de ecto, e o cano que desce ao subsolo.
-    cyl("bell_vat", p["iron_dk"], (1.15, -1.2, 0.1), 0.2, 0.62, sides=10, top_radius=0.5, bevel=0.0)
-    cyl("vat_liquid", p["ecto"], (1.15, -1.2, 0.68), 0.45, 0.03, sides=10, bevel=0.0)
-    box("bell_crack", p["tar"], (1.55, -1.2, 0.3), (0.05, 0.05, 0.4), bevel=0.0)
-    kit.pipe_run(p["iron_dk"], p["iron"], [(0.8, -1.2, 0.4), (0.45, -1.2, 0.4), (0.45, -1.2, 0.1)])
-    box("shaft_hole", p["tar"], (0.45, -1.2, 0.1), (0.4, 0.4, 0.015), bevel=0.0)
     barrel(p, (1.5, 1.45, 0.1))
     hose(p, (1.5, 1.4, 0.4), (1.2, 0.95, 0.35))
     lamp(p, (1.55, -0.45, 0.1), post=0.6)
@@ -521,6 +534,54 @@ def h01L_haunted_mine():
     lamp(p, (1.55, -1.1, 0.1), post=0.5)
 
 
+def bone_ramp():
+    """Osso polido em rampa (a raça não usa ouro): dk sombra, md corpo, lt luz, hi brilho quase branco."""
+    return {
+        "dk": mat("polished_bone_shadow", 0x9C906F),
+        "md": mat("polished_bone", 0xDDD5BF),
+        "lt": mat("polished_bone_light", 0xF4EEDE),
+        "hi": mat("polished_bone_glint", 0xFFFFFF, emit=1.0),
+    }
+
+
+def bone_cap(center, radius, height, sides=4):
+    """Pirâmide de osso polido em rampa (agulha da torre): saia de sombra, corpo, ponta clara e brilho."""
+    g = bone_ramp()
+    x, y, z = center
+    rot = ("Z", math.pi / 4)
+    cyl("bone_cap_dk", g["dk"], (x, y, z), radius * 1.1, height * 0.14, sides=sides, top_radius=radius, bevel=0.0, rot=rot)
+    cyl("bone_cap", g["md"], (x, y, z + height * 0.14), radius, height * 0.5, sides=sides, top_radius=radius * 0.4, bevel=0.0, rot=rot)
+    cyl("bone_cap_lt", g["lt"], (x, y, z + height * 0.64), radius * 0.4, height * 0.36, sides=sides, top_radius=0.0, bevel=0.0, rot=rot)
+    box("bone_glint", g["hi"], (x + radius * 0.3, y - radius * 0.3, z + height * 0.7), (0.08, 0.08, 0.08), bevel=0.0, rot_z=math.pi / 4)
+
+
+def bone_band(x, y, z, r, sides=4, h=0.12):
+    g = bone_ramp()
+    rot = ("Z", math.pi / 4) if sides == 4 else None
+    cyl("bone_band_dk", g["dk"], (x, y, z - 0.03), r * 1.02, h * 0.3, sides=sides, bevel=0.0, rot=rot)
+    cyl("bone_band", g["md"], (x, y, z), r * 1.06, h, sides=sides, bevel=0.0, rot=rot)
+    cyl("bone_band_lt", g["lt"], (x, y, z + h), r * 1.08, h * 0.3, sides=sides, top_radius=r * 1.02, bevel=0.0, rot=rot)
+
+
+def master_crown(p, c):
+    """Coroa do Lich King: anel de chifres de osso polido (corpo + ponta clara) e a caveira-mestra de olhos ecto."""
+    g = bone_ramp()
+    for k in range(8):
+        a = k * math.tau / 8
+        dx, dy = math.cos(a), math.sin(a)
+        base = (c[0] + dx * 0.4, c[1] + dy * 0.4, c[2] - 0.1)
+        kit.spike(g["md"], base, height=0.6, radius=0.09, lean=(dx * 0.22, dy * 0.22))
+        kit.spike(g["lt"], (base[0] + dx * 0.15, base[1] + dy * 0.15, base[2] + 0.45), height=0.25, radius=0.04, lean=(dx * 0.07, dy * 0.07))
+    x, y, z = c
+    ball("crown_skull", g["md"], (x, y, z + 0.3), 0.3, scale=(1.0, 0.9, 0.95))
+    ball("crown_skull_lt", g["lt"], (x, y, z + 0.45), 0.2, scale=(1.0, 0.9, 0.7))
+    box("crown_jaw", g["dk"], (x + 0.1, y, z - 0.02), (0.24, 0.26, 0.15), bevel=0.0)
+    kit.begin_part("anim_glow", unique=True)
+    for sg in (-1, 1):
+        box("crown_eye", p["ecto"], (x + 0.22, y + sg * 0.11, z + 0.28), (0.07, 0.1, 0.1), bevel=0.0)
+    kit.end_part()
+
+
 def h055_high_citadel():
     """Matriz: dois corpos de fábrica com o núcleo alto, chaminé-mestra, coroa de respiros e as torres de elevador."""
     p = pal()
@@ -537,7 +598,9 @@ def h055_high_citadel():
     for i in range(8):
         a = i * math.tau / 8
         cyl("crown_stack", p["iron_dk"], (-0.95 + math.cos(a) * 0.62, math.sin(a) * 0.62, 2.34), 0.09, 0.62, sides=6, top_radius=0.07, bevel=0.0)
-    kit.chimney(p["brick"], p["bone_lt"], p["brick_dk"], (-0.95, 0, 2.34), 1.5, radius=0.3)
+    kit.chimney(p["brick"], p["bone_lt"], p["brick_dk"], (-0.95, 0, 2.34), 2.3, radius=0.3)
+    bone_band(-0.95, 0, 3.2, 0.3, sides=8)
+    master_crown(p, (-0.95, 0, 4.6))
     # Janelas de vidro ecto no andar de cima, onde o Diretor aparece.
     for y in (-0.45, 0, 0.45):
         kit.window(p["tar"], p["ecto"], (-0.2, y, 1.65), "x+", w=0.2, h=0.36)

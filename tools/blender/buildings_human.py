@@ -259,9 +259,65 @@ def h038_church():
     lantern(p, (1.6, 0.0, 0.1), post=0.55)
 
 
+def brass_ramp():
+    """Rampa do Latão de Lanterna (o metal nobre da raça, sem ouro): sombra, corpo, luz e brilho."""
+    return {
+        "dk": mat("brass_shadow", 0x8A5E1C),
+        "md": mat("lantern_brass", 0xDDA338),
+        "lt": mat("brass_light", 0xF4CC72),
+        "hi": mat("brass_glint", 0xFFF1BE, emit=1.0),
+    }
+
+
+def brass_cap(center, r, h):
+    """Capuz de latão: saia de sombra, corpo, topo claro e um brilho na quina."""
+    b = brass_ramp()
+    x, y, z = center
+    cyl("brass_cap_dk", b["dk"], (x, y, z), r * 1.12, h * 0.25, sides=6, bevel=0.0)
+    cyl("brass_cap", b["md"], (x, y, z + h * 0.25), r * 1.05, h * 0.4, sides=6, top_radius=r * 0.6, bevel=0.0)
+    cyl("brass_cap_lt", b["lt"], (x, y, z + h * 0.65), r * 0.6, h * 0.35, sides=6, top_radius=0.0, bevel=0.0)
+    box("glint", b["hi"], (x + r * 0.35, y - r * 0.35, z + h * 0.55), (0.06, 0.06, 0.06), bevel=0.0, rot_z=math.pi / 4)
+
+
+def altar_retable(p, br):
+    """Altar de mapa em degraus com retábulo de aço e coroa de latão em rampa; lanterna de ponto de luz (glow)."""
+    box("altar_step_1", p["concrete"], (-0.3, 0.5, 0.78), (1.8, 2.0, 0.18), bevel=0.03)
+    box("altar_step_2", p["concrete_lt"], (-0.3, 0.5, 0.96), (1.4, 1.6, 0.18), bevel=0.03)
+    box("map_altar", p["steel"], (-0.2, 0.5, 1.14), (1.0, 1.2, 0.5), bevel=0.03)
+    box("map_sheet", p["ecru"], (-0.15, 0.5, 1.64), (0.86, 1.05, 0.03), bevel=0.0)
+    box("retable", p["steel_dk"], (-0.75, 0.5, 1.14), (0.3, 1.5, 1.7), bevel=0.03)
+    box("retable_frame_dk", br["dk"], (-0.58, 0.5, 2.78), (0.12, 1.62, 0.1), bevel=0.0)
+    box("retable_frame", br["md"], (-0.58, 0.5, 2.88), (0.12, 1.62, 0.14), bevel=0.0)
+    box("retable_cross_v", p["ecru"], (-0.58, 0.5, 1.5), (0.06, 0.2, 1.1), bevel=0.0)
+    box("retable_cross_h", p["ecru"], (-0.58, 0.5, 2.1), (0.06, 0.7, 0.2), bevel=0.0)
+    brass_cap((-0.75, 0.5, 3.0), 0.5, 0.7)
+    kit.begin_part("anim_glow", unique=True)
+    lantern(p, (0.25, 0.1, 1.64))
+    kit.end_part()
+
+
+def altar_censer(p, br):
+    """Coluna grossa de concreto com cruz de viga e o turíbulo-lanterna enorme de latão em rampa, com a chama grande (glow)."""
+    box("column_foot", p["concrete_dk"], (-1.25, -1.0, 0.74), (0.7, 0.7, 0.2), bevel=0.02)
+    cyl("column", p["concrete"], (-1.25, -1.0, 0.92), 0.3, 3.6, sides=8, top_radius=0.22, bevel=0.0)
+    ring("column_band", br["md"], (-1.25, -1.0, 2.4), 0.26, 0.14, sides=8)
+    cyl("column_capital", br["md"], (-1.25, -1.0, 4.5), 0.34, 0.14, sides=8, bevel=0.0)
+    beam_cross(p, (-1.25, -1.0, 4.64), height=0.5)
+    beam("censer_arm", p["steel_dk"], (-1.25, -1.0, 4.35), (0.0, -0.5, 4.4), thick=0.16)
+    beam("censer_chain", p["soot"], (0.0, -0.5, 4.4), (0.0, -0.5, 3.9), thick=0.07)
+    cyl("censer_bowl_dk", br["dk"], (0.0, -0.5, 3.15), 0.22, 0.2, sides=8, top_radius=0.35, bevel=0.0)
+    cyl("censer_bowl", br["md"], (0.0, -0.5, 3.35), 0.35, 0.35, sides=8, top_radius=0.7, bevel=0.0)
+    cyl("censer_rim", br["lt"], (0.0, -0.5, 3.7), 0.7, 0.1, sides=8, top_radius=0.62, bevel=0.0)
+    kit.begin_part("anim_glow", unique=True)
+    box("censer_flame", p["flame"], (0.0, -0.5, 3.8), (0.8, 0.8, 0.6), bevel=0.0, taper=0.4, taper_y=0.4)
+    kit.end_part()
+    box("censer_glint", br["hi"], (0.5, -0.9, 3.72), (0.1, 0.1, 0.1), bevel=0.0, rot_z=math.pi / 4)
+
+
 def h072_holy_altar():
-    """Púlpito de ordens: plataforma em L de pedra e aço, altar-mapa e o grande turíbulo-lanterna na coluna."""
+    """Púlpito de ordens: plataforma em L, altar de mapa em degraus com retábulo coroado e o turíbulo-lanterna gigante na coluna grossa."""
     p = pal()
+    br = brass_ramp()
     pad(p)
     box("dais_low", p["concrete_dk"], (-0.2, 0, 0.1), (3.3, 3.3, 0.3), bevel=0.05, taper=0.95, taper_y=0.95)
     box("dais_long", p["concrete"], (-0.55, 0, 0.4), (2.3, 3.0, 0.34), bevel=0.04)
@@ -269,22 +325,11 @@ def h072_holy_altar():
     box("dais_top", p["concrete_lt"], (-0.55, 0, 0.74), (2.1, 2.8, 0.04), bevel=0.0)
     for i in range(3):
         box("step", p["concrete_dk"], (0.9 + i * 0.26, 0.55, 0.1), (0.3, 1.3, 0.3 - i * 0.1), bevel=0.02)
-    # Altar-mapa com régua e bandeirolas, sobre a plataforma.
-    box("map_altar", p["steel"], (-0.5, 0.45, 0.78), (1.0, 1.5, 0.5), bevel=0.03)
-    box("map_sheet", p["ecru"], (-0.5, 0.45, 1.28), (0.86, 1.3, 0.02), bevel=0.0)
-    for x, y in ((-0.7, 0.2), (-0.3, 0.75), (-0.55, 0.9)):
-        box("map_pin", p["brass"], (x, y, 1.3), (0.05, 0.05, 0.14), bevel=0.0)
-    box("pulpit", p["umber"], (0.75, -0.95, 0.74), (0.7, 0.7, 0.7), bevel=0.03, taper=0.86, taper_y=0.86)
-    box("pulpit_rail", p["steel_dk"], (0.75, -0.95, 1.44), (0.78, 0.78, 0.06), bevel=0.0)
-    box("pulpit_book", p["ecru"], (0.95, -0.95, 1.5), (0.2, 0.34, 0.04), bevel=0.0, rot_z=0.2)
-    # Coluna do turíbulo-lanterna: a peça mais alta, fora do centro.
-    box("column_foot", p["concrete_dk"], (-1.25, -1.0, 0.74), (0.5, 0.5, 0.2), bevel=0.02)
-    cyl("column", p["concrete"], (-1.25, -1.0, 0.92), 0.17, 1.9, sides=8, top_radius=0.13, bevel=0.0)
-    beam("censer_arm", p["steel_dk"], (-1.25, -1.0, 2.75), (-0.75, -0.75, 2.9), thick=0.06)
-    beam("censer_chain", p["soot"], (-0.75, -0.75, 2.9), (-0.75, -0.75, 2.45), thick=0.03)
-    cyl("censer_bowl", p["brass"], (-0.75, -0.75, 2.12), 0.12, 0.2, sides=8, top_radius=0.22, bevel=0.0)
-    box("censer_flame", p["flame"], (-0.75, -0.75, 2.3), (0.2, 0.2, 0.16), bevel=0.0, taper=0.4, taper_y=0.4)
-    cyl("basin", p["brass"], (-0.6, -1.0, 0.78), 0.2, 0.2, sides=8, top_radius=0.3, bevel=0.0)
+    altar_retable(p, br)
+    altar_censer(p, br)
+    cyl("basin_dk", br["dk"], (0.5, -1.2, 0.74), 0.22, 0.06, sides=8, bevel=0.0)
+    cyl("basin", br["md"], (0.5, -1.2, 0.8), 0.24, 0.14, sides=8, top_radius=0.32, bevel=0.0)
+    cyl("basin_lt", br["lt"], (0.5, -1.2, 0.94), 0.32, 0.04, sides=8, bevel=0.0)
     drum(p, (-1.55, 1.4, 0.1))
     drum(p, (-1.2, 1.55, 0.1), tone="olive_dk")
 
@@ -537,34 +582,50 @@ def h010_gjallarhorn():
     lantern(p, (-1.4, 1.4, 0.1), post=0.8)
 
 
+def shrine_flame(p, base):
+    """Chama grande laranja-amarela em tigela de latão em rampa no ponto do obelisco; nó `anim_flame`."""
+    br = brass_ramp()
+    x, y, z = base
+    cyl("bowl_dk", br["dk"], (x, y, z), 0.22, 0.14, sides=8, top_radius=0.36, bevel=0.0)
+    cyl("bowl", br["md"], (x, y, z + 0.14), 0.36, 0.16, sides=8, top_radius=0.46, bevel=0.0)
+    cyl("bowl_lt", br["lt"], (x, y, z + 0.3), 0.46, 0.05, sides=8, bevel=0.0)
+    box("glint", br["hi"], (x + 0.3, y - 0.3, z + 0.2), (0.07, 0.07, 0.07), bevel=0.0, rot_z=math.pi / 4)
+    outer, core = mat("flame_outer", 0xFF8A22, emit=3.0), mat("flame_core", 0xFFE266, emit=3.0)
+    top = z + 0.35
+    kit.begin_part("anim_flame")
+    cyl("flame_outer", outer, (x, y, top), 0.42, 1.1, sides=6, top_radius=0.0, bevel=0.0)
+    cyl("flame_side", outer, (x + 0.2, y - 0.1, top), 0.25, 0.7, sides=5, top_radius=0.0, bevel=0.0)
+    cyl("flame_side", outer, (x - 0.2, y + 0.12, top), 0.22, 0.6, sides=5, top_radius=0.0, bevel=0.0)
+    cyl("flame_core", core, (x, y, top + 0.03), 0.24, 0.75, sides=5, top_radius=0.0, bevel=0.0)
+    kit.end_part()
+
+
 def h05G_heroic_shrine():
-    """Memorial de guerra industrial: obelisco de aço com a placa de nomes e a chama perpétua em vidro."""
+    """Memorial de guerra industrial: obelisco de aço com cintas de latão, placa de nomes e uma chama perpétua enorme no topo."""
     p = pal()
+    br = brass_ramp()
     pad(p)
     for i, (s, h) in enumerate(((3.2, 0.24), (2.4, 0.24), (1.6, 0.3))):
         box("plinth", p["concrete_dk" if i % 2 == 0 else "concrete"], (0, 0, 0.1 + sum((0.24, 0.24, 0.3)[:i])), (s, s, h), bevel=0.04, taper=0.96, taper_y=0.96)
-    box("obelisk", p["steel"], (0, 0, 0.88), (0.85, 0.85, 2.6), bevel=0.03, taper=0.5, taper_y=0.5)
-    box("obelisk_band", p["steel_dk"], (0, 0, 1.5), (0.74, 0.74, 0.08), bevel=0.0)
-    box("obelisk_tip", p["steel_dk"], (0, 0, 3.48), (0.42, 0.42, 0.1), bevel=0.0)
-    # Chama perpétua na lanterna do topo.
-    kit.begin_part("anim_flame")
-    box("lamp_glass", p["flame"], (0, 0, 3.58), (0.26, 0.26, 0.3), bevel=0.0)
-    kit.end_part()
-    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        box("lamp_bar", p["soot"], (sx * 0.14, sy * 0.14, 3.58), (0.04, 0.04, 0.3), bevel=0.0)
-    box("lamp_cap", p["brass"], (0, 0, 3.88), (0.4, 0.4, 0.12), bevel=0.0, taper=0.3, taper_y=0.3)
-    # Placa de latão cheia de nomes na face da lane, e a lousa de baixas, sempre maior, ao lado.
-    box("name_plate", p["brass"], (0.44, 0, 1.0), (0.05, 0.6, 1.0), bevel=0.0)
+    box("obelisk", p["steel"], (0, 0, 0.88), (0.85, 0.85, 2.7), bevel=0.03, taper=0.5, taper_y=0.5)
+    for z, w in ((1.5, 0.74), (2.6, 0.58)):
+        box("obelisk_band_dk", br["dk"], (0, 0, z - 0.05), (w + 0.04, w + 0.04, 0.05), bevel=0.0)
+        box("obelisk_band", br["md"], (0, 0, z), (w + 0.06, w + 0.06, 0.1), bevel=0.0)
+        box("obelisk_band_lt", br["lt"], (0, 0, z + 0.1), (w + 0.03, w + 0.03, 0.03), bevel=0.0)
+    box("obelisk_tip", p["steel_dk"], (0, 0, 3.58), (0.42, 0.42, 0.1), bevel=0.0)
+    shrine_flame(p, (0, 0, 3.68))
+    box("name_plate_dk", br["dk"], (0.43, 0, 0.95), (0.05, 0.7, 1.1), bevel=0.0)
+    box("name_plate", br["md"], (0.45, 0, 1.0), (0.05, 0.6, 1.0), bevel=0.0)
+    box("name_plate_lt", br["lt"], (0.47, 0, 2.0), (0.04, 0.6, 0.05), bevel=0.0)
     for i in range(7):
-        box("name_line", p["soot"], (0.47, 0, 1.08 + i * 0.12), (0.02, 0.44, 0.03), bevel=0.0)
-    box("casualty_slate", p["slate"], (1.15, 0.95, 0.34), (0.07, 0.75, 1.3), bevel=0.0, rot_z=0.35)
-    for i in range(9):
-        box("casualty_line", p["ecru"], (1.2, 0.93, 0.44 + i * 0.13), (0.02, 0.55, 0.03), bevel=0.0, rot_z=0.35)
+        box("name_line", p["soot"], (0.48, 0, 1.08 + i * 0.12), (0.02, 0.44, 0.03), bevel=0.0)
     for s in (-1, 1):
         cyl("wreath", p["olive"], (0.95, s * 0.35 - 0.3, 0.58), 0.2, 0.07, sides=8, bevel=0.0)
     drum(p, (-1.25, -1.2, 0.1))
     beam("feed_line", p["steel_dk"], (-1.25, -1.2, 0.5), (-0.3, -0.3, 0.9), thick=0.045)
+    kit.begin_part("anim_glow", unique=True)
     lantern(p, (1.4, -1.3, 0.34))
+    kit.end_part()
 
 
 def h07U_vessel_of_purity():

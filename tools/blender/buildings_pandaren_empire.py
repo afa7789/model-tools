@@ -66,7 +66,7 @@ def pad(p, size=3.5):
         box("film", p["film"], (x, y, 0.1), (w, d, 0.012), bevel=0.0)
 
 
-def keg(p, pos, r=0.2, h=0.42, tone="oak", tap=True, lying=False, seal=False):
+def keg(p, pos, r=0.2, h=0.42, tone="oak", tap=True, lying=False, seal=False, sides=10):
     """Barril com barriga (dois troncos de cone), cintas de ferro, torneira de latão virada para +x e, se pedido,
     o selo de cera por cima."""
     x, y, z = pos
@@ -75,10 +75,10 @@ def keg(p, pos, r=0.2, h=0.42, tone="oak", tap=True, lying=False, seal=False):
         for dy in (0.2, 0.8):
             cyl("keg_band", p["iron_dk"], (x, y + h * dy, z + r), r * 1.05, 0.04, sides=10, bevel=0.0, rot=("X", math.radians(90)))
         return
-    cyl("keg", p[tone], (x, y, z), r * 0.88, h / 2, sides=10, top_radius=r, bevel=0.0)
-    cyl("keg", p[tone], (x, y, z + h / 2), r, h / 2, sides=10, top_radius=r * 0.88, bevel=0.0)
+    cyl("keg", p[tone], (x, y, z), r * 0.88, h / 2, sides=sides, top_radius=r, bevel=0.0)
+    cyl("keg", p[tone], (x, y, z + h / 2), r, h / 2, sides=sides, top_radius=r * 0.88, bevel=0.0)
     for f in (0.2, 0.8):
-        cyl("keg_band", p["iron_dk"], (x, y, z + h * f - 0.02), r * 0.97, 0.05, sides=10, bevel=0.0)
+        cyl("keg_band", p["iron_dk"], (x, y, z + h * f - 0.02), r * 0.97, 0.05, sides=sides, bevel=0.0)
     if tap:
         box("tap", p["brass"], (x + r * 0.95, y, z + h * 0.35), (0.1, 0.05, 0.05), bevel=0.0)
         box("tap_handle", p["brass"], (x + r * 1.12, y, z + h * 0.3), (0.04, 0.04, 0.1), bevel=0.0)
@@ -247,32 +247,69 @@ def n03K_fighting_tavern():
     stove(p, (-1.3, 1.25, 0.1), chimney=0.7)
 
 
+def tile_eave(p, pos, r, h):
+    """Beiral de telha forte (tijolo), achatado, com aba verde e quatro pontas viradas para cima nos cantos."""
+    x, y, z = pos
+    cyl("tile_eave", p["brick"], (x, y, z), r, h, sides=8, top_radius=r * 0.55, bevel=0.0)
+    cyl("tile_rim", p["glaze_dk"], (x, y, z), r * 1.04, 0.08, sides=8, bevel=0.0)
+    for k in range(4):
+        a = k * math.pi / 2
+        c, s = math.cos(a), math.sin(a)
+        beam("eave_tip", p["glaze"], (x + c * r * 1.02, y + s * r * 1.02, z + 0.03), (x + c * r * 1.22, y + s * r * 1.22, z + 0.3), thick=0.12)
+
+
+def golden_tap():
+    """Torneira lendária: corpo curto e grosso, bico em 3 segmentos que se curva para baixo na ponta, manopla em T no alto e jorro âmbar fino e claro até a espuma sobre um barril."""
+    g = kit.gold()
+    cyl("tap_body_dk", g["dk"], (0, 0, 4.28), 0.4, 0.2, sides=8, top_radius=0.34, bevel=0.0)
+    cyl("tap_body", g["md"], (0, 0, 4.48), 0.34, 0.4, sides=8, top_radius=0.3, bevel=0.0)
+    kit.gold_band((0, 0, 4.62), 0.3, height=0.1, sides=8)
+    beam("tap_spout_dk", g["dk"], (0, 0, 4.6), (0.75, 0, 4.6), thick=0.42)
+    beam("tap_spout", g["md"], (0, 0, 4.67), (0.75, 0, 4.67), thick=0.3)
+    beam("tap_bend_dk", g["dk"], (0.75, 0, 4.6), (1.2, 0, 4.4), thick=0.36)
+    beam("tap_bend", g["md"], (0.75, 0, 4.66), (1.2, 0, 4.46), thick=0.26)
+    beam("tap_tip_dk", g["dk"], (1.2, 0, 4.4), (1.55, 0, 4.05), thick=0.32)
+    beam("tap_tip", g["lt"], (1.2, 0, 4.46), (1.55, 0, 4.12), thick=0.2)
+    cyl("tap_neck", g["md"], (0, 0, 4.8), 0.12, 0.2, sides=6, bevel=0.0)
+    box("tap_handle_dk", g["dk"], (0, 0, 4.98), (0.26, 1.3, 0.18), bevel=0.0)
+    box("tap_handle", g["md"], (0, 0, 5.08), (0.22, 1.2, 0.08), bevel=0.0)
+    for y in (-0.65, 0.65):
+        kit.gold_orb((0, y, 5.0), 0.18)
+    amber = mat("tap_stream", 0xFFC24A, emit=1.0)
+    foam = mat("tap_foam", 0xFFF3C0, emit=1.5)
+    kit.begin_part("anim_glow", unique=True)
+    box("tap_stream", amber, (1.55, 0, 1.55), (0.14, 0.14, 2.5), bevel=0.0)
+    cyl("tap_foam", foam, (1.55, 0, 1.55), 0.2, 0.05, sides=6, bevel=0.0)
+    for k in range(4):
+        a = k * math.pi / 2 + 0.4
+        box("tap_splash", foam, (1.55 + math.cos(a) * 0.17, math.sin(a) * 0.17, 1.55), (0.1, 0.1, 0.2), bevel=0.0, rot_z=a)
+    kit.end_part()
+
+
 def n03P_temple():
-    """Pagode de beirais trincados sobre pilha circular de barris: o altar é a adega; no topo, a torneira dourada."""
+    """Pagode de beirais de telha separados por andares recuados, sobre um plinto de adega cercado de barris; no topo, a torneira dourada."""
     p = pal()
     pad(p)
-    # Anel de 8 barris deitados em pé sustentando a plataforma, mais um anel interno.
-    for i in range(8):
-        a = i * math.tau / 8
-        keg(p, (math.cos(a) * 1.35, math.sin(a) * 1.35, 0.1), r=0.34, h=0.8, tone="oak" if i % 2 else "oak_dk", tap=(i == 0), seal=(i % 2 == 0))
-    cyl("deck", p["plank"], (0, 0, 0.9), 1.65, 0.14, sides=16, bevel=0.0)
+    cyl("plinth", p["oak_dk"], (0, 0, 0.1), 1.7, 0.8, sides=12, top_radius=1.62, bevel=0.0)
+    cyl("plinth_band", p["iron_dk"], (0, 0, 0.4), 1.7, 0.08, sides=12, bevel=0.0)
+    cyl("deck", p["plank"], (0, 0, 0.9), 1.75, 0.14, sides=12, bevel=0.0)
+    # Seis barris em pé sobre a plataforma em volta do pagode, visíveis de cima (o do +x recebe o jorro).
+    for i in range(6):
+        a = i * math.pi / 3
+        keg(p, (math.cos(a) * 1.52, math.sin(a) * 1.52, 1.04), r=0.22, h=0.5, tone="oak" if i % 2 else "oak_dk", tap=False, seal=(i % 2 == 0), sides=6)
     # Barril central: a torre.
-    cyl("core_low", p["oak"], (0, 0, 1.04), 0.8, 0.5, sides=12, top_radius=0.95, bevel=0.0)
-    cyl("core_up", p["oak"], (0, 0, 1.54), 0.95, 0.5, sides=12, top_radius=0.8, bevel=0.0)
-    cyl("core_band", p["iron_dk"], (0, 0, 1.52), 0.97, 0.07, sides=12, bevel=0.0)
-    box("door", p["soot"], (0.88, 0, 1.04), (0.1, 0.5, 0.8), bevel=0.0)
-    # Três beirais de porcelain trincada, cada um menor, com o central subindo entre eles.
-    eave(p, (0, 0, 2.0), 1.7, h=0.38)
-    cyl("mid_post", p["oak_dk"], (0, 0, 2.38), 0.55, 0.4, sides=10, bevel=0.0)
-    eave(p, (0, 0, 2.78), 1.2, h=0.34, glaze="glaze_dk")
-    cyl("up_post", p["oak_dk"], (0, 0, 3.12), 0.38, 0.3, sides=10, bevel=0.0)
-    eave(p, (0, 0, 3.42), 0.8, h=0.3)
-    # Torneira de latão polido como ouro, no topo: a divindade do templo.
-    cyl("tap_stem", p["brass"], (0, 0, 3.72), 0.1, 0.35, sides=8, bevel=0.0)
-    beam("tap_spout", p["brass"], (0, 0, 4.0), (0.35, 0, 3.9), thick=0.1)
-    dome("tap_knob", p["brass"], (0, 0, 4.05), 0.14, squash=0.8, sides=8)
-    steam(p, (0.35, 0, 3.4), n=2, r=0.08)
-    # Escada de entrada de tábuas e as lanternas de fumaça (incensário a óleo).
+    cyl("core_low", p["oak"], (0, 0, 1.04), 0.8, 0.65, sides=10, top_radius=0.95, bevel=0.0)
+    cyl("core_up", p["oak"], (0, 0, 1.69), 0.95, 0.65, sides=10, top_radius=0.8, bevel=0.0)
+    cyl("core_band", p["iron_dk"], (0, 0, 1.67), 0.97, 0.07, sides=10, bevel=0.0)
+    kit.gold_band((0, 0, 1.3), 0.9, height=0.12, sides=10)
+    box("door", p["oak_dk"], (0.88, 0, 1.04), (0.1, 0.5, 0.8), bevel=0.0)
+    # Três beirais separados por andares recuados e claros: o vão entre as camadas é visível.
+    tile_eave(p, (0, 0, 2.34), 1.33, 0.3)
+    cyl("mid_post", p["plank"], (0, 0, 2.64), 0.5, 0.55, sides=8, bevel=0.0)
+    tile_eave(p, (0, 0, 3.19), 1.1, 0.3)
+    cyl("up_post", p["plank"], (0, 0, 3.49), 0.38, 0.5, sides=8, bevel=0.0)
+    tile_eave(p, (0, 0, 3.99), 0.85, 0.28)
+    golden_tap()
     for i in range(3):
         box("step", p["plank"], (1.55 - i * 0.18, 0, 0.1 + i * 0.2), (0.3, 1.1, 0.2), bevel=0.0)
     stove(p, (1.25, 1.2, 0.1), chimney=0.6)
@@ -566,36 +603,48 @@ def h07P_steam_tower():
     keg(p, (0.25, -1.35, 0.1), r=0.2, h=0.44, tone="oak_dk", seal=True)
 
 
-def h07V_gas_chimney():
-    """Chaminé de refinaria caseira: pilha de ferro com cintas de porcelain trincada e costuras de cobre, rematada por um globo de vidro com a chama a gás."""
-    p = pal()
-    box("pad", p["mud"], (0, 0, 0), (2.8, 2.8, 0.1), bevel=0.03)
-    for x, y, w, d in ((0.9, 0.7, 0.7, 0.5), (-0.4, -1.0, 0.8, 0.5)):
-        box("film", p["film"], (x, y, 0.1), (w, d, 0.012), bevel=0.0)
-    box("skid", p["oak_dk"], (0, 0, 0.1), (2.0, 2.0, 0.28), bevel=0.04, taper=0.94, taper_y=0.94)
-    cyl("stack_foot", p["iron_dk"], (0, 0, 0.38), 0.85, 0.3, sides=12, top_radius=0.7, bevel=0.0)
-    cyl("stack_low", p["iron"], (0, 0, 0.68), 0.7, 1.4, sides=12, top_radius=0.6, bevel=0.0)
-    cyl("stack_up", p["iron"], (0, 0, 2.08), 0.6, 1.2, sides=12, top_radius=0.46, bevel=0.0)
-    for z, r in ((0.9, 0.7), (1.5, 0.66), (2.15, 0.58), (2.75, 0.5)):
-        cyl("porcelain_band", p["porc"], (0, 0, z), r + 0.05, 0.28, sides=12, bevel=0.0)
-        box("band_chip", p["porc_dk"], (r * 0.7, r * 0.7, z + 0.05), (0.2, 0.16, 0.18), bevel=0.0, rot_z=0.8)
-    for i in range(5):
-        a = i * math.tau / 5 + 0.3
-        beam("copper_seam", p["copper"], (math.cos(a) * 0.66, math.sin(a) * 0.66, 0.7), (math.cos(a) * 0.5, math.sin(a) * 0.5, 3.2), thick=0.07)
-    cyl("stack_neck", p["iron_dk"], (0, 0, 3.28), 0.46, 0.3, sides=10, top_radius=0.32, bevel=0.0)
-    # Globo de vidro de boiler com o gás aceso dentro: chama baixa, não mágica.
-    cyl("orb_seat", p["iron_dk"], (0, 0, 3.55), 0.42, 0.14, sides=10, bevel=0.0)
+def _chimney_cage(g):
+    """Gaiola de ouro aberta (6 nervuras grossas) em volta do globo de chama laranja -> branco; é o nó anim_orb."""
+    hot = (mat("orb_hot", 0xFF8A2A, emit=3.0), mat("orb_mid", 0xFFC85A, emit=3.0), mat("orb_white", 0xFFF4D0, emit=3.0))
     kit.begin_part("anim_orb")
-    dome("orb", p["flame"], (0, 0, 3.65), 0.5, squash=1.05, sides=10)
+    cyl("orb_lo", hot[0], (0, 0, 3.95), 0.0, 0.25, sides=10, top_radius=0.6, bevel=0.0)
+    cyl("orb_mid", hot[1], (0, 0, 4.2), 0.6, 0.4, sides=10, bevel=0.0)
+    dome("orb_cap", hot[2], (0, 0, 4.6), 0.6, squash=0.6, sides=10)
     for i in range(6):
         a = i * math.tau / 6
-        beam("orb_cage", p["iron_dk"], (math.cos(a) * 0.46, math.sin(a) * 0.46, 3.65), (0, 0, 4.2), thick=0.045)
-    cyl("orb_cap", p["soot"], (0, 0, 4.15), 0.14, 0.1, sides=8, bevel=0.0)
+        c, s = math.cos(a), math.sin(a)
+        pts = [(c * 0.8, s * 0.8, 3.95), (c * 0.98, s * 0.98, 4.45), (c * 0.5, s * 0.5, 4.9), (0, 0, 5.05)]
+        for k in range(3):
+            beam("orb_cage", g["md"], pts[k], pts[k + 1], thick=0.14)
+    kit.gold_band((0, 0, 3.95), 0.8, height=0.14, sides=12)
+    kit.gold_cap((0, 0, 5.03), 0.12, 0.14, sides=6)
     kit.end_part()
-    steam(p, (0.0, 0.0, 4.3), n=2, r=0.09)
-    # Caldeira de apoio e o tambor de alimentação com mangueira.
+
+
+def h07V_gas_chimney():
+    """Chaminé de refinaria caseira de tambores de larguras alternadas, cintas de porcelain trincada e aros grossos de latão, rematada por uma gaiola dourada aberta com o globo de chama a gás."""
+    p = pal()
+    box("pad", p["mud"], (0, 0, 0), (3.4, 3.4, 0.1), bevel=0.03)
+    for x, y, w, d in ((0.9, 0.7, 0.7, 0.5), (-0.4, -1.0, 0.8, 0.5)):
+        box("film", p["film"], (x, y, 0.1), (w, d, 0.012), bevel=0.0)
+    box("skid", p["oak_dk"], (0, 0, 0.1), (2.7, 2.7, 0.28), bevel=0.04, taper=0.94, taper_y=0.94)
+    cyl("stack_foot", p["iron_dk"], (0, 0, 0.38), 0.95, 0.3, sides=12, top_radius=0.85, bevel=0.0)
+    # Quatro tambores: largo, estreito, largo, estreito; plataforma mais larga que o topo sustenta a gaiola.
+    for z, h, r0, r1, tone in ((0.68, 0.77, 0.85, 0.8, "iron"), (1.45, 0.75, 0.55, 0.55, "iron_dk"), (2.2, 0.8, 0.78, 0.7, "iron"), (3.0, 0.75, 0.5, 0.45, "iron_dk")):
+        cyl("drum_tier", p[tone], (0, 0, z), r0, h, sides=12, top_radius=r1, bevel=0.0)
+    cyl("platform", p["iron_dk"], (0, 0, 3.75), 0.85, 0.15, sides=12, bevel=0.0)
+    for z, r in ((1.0, 0.85), (2.5, 0.78)):
+        cyl("porcelain_band", p["porc"], (0, 0, z), r + 0.04, 0.25, sides=12, bevel=0.0)
+        box("band_chip", p["porc_dk"], (r * 0.7, r * 0.7, z + 0.05), (0.2, 0.16, 0.18), bevel=0.0, rot_z=0.8)
+    for z, r in ((1.4, 0.8), (1.75, 0.55), (2.2, 0.78), (2.85, 0.7), (3.4, 0.47)):
+        kit.gold_band((0, 0, z), r, height=0.2, sides=12)
+    _chimney_cage(kit.gold())
+    # Caldeira de apoio e o tambor de alimentação com mangueira; janela de chama no fuste.
     cyl("aux_boiler", p["copper"], (0.2, -1.2, 0.38), 0.34, 0.9, sides=10, bevel=0.0, rot=("Y", math.radians(90)))
-    box("aux_fire", p["flame"], (0.95, -1.2, 0.5), (0.04, 0.18, 0.12), bevel=0.0)
+    kit.begin_part("anim_glow", unique=True)
+    box("aux_fire", p["flame"], (0.95, -1.2, 0.5), (0.05, 0.28, 0.2), bevel=0.0)
+    box("gauge_window", p["flame"], (0.6, 0, 1.6), (0.06, 0.22, 0.4), bevel=0.0)
+    kit.end_part()
     keg(p, (1.1, 0.75, 0.38), r=0.2, h=0.44, tone="oak_dk", seal=True)
     beam("feed_hose", p["soot"], (1.1, 0.75, 0.7), (0.65, 0.3, 0.9), thick=0.05)
 

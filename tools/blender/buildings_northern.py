@@ -212,6 +212,47 @@ def h03U_igloo():
     drift(p, (-1.5, 0.0, 0.1), (0.8, 2.2, 0.5))
 
 
+def ramp(name, dk, md, lt, hi):
+    """Rampa nobre de 4 degraus (sombra, corpo, luz, brilho quase branco) para o material da raça."""
+    return {
+        "dk": mat(name + "_shadow", dk),
+        "md": mat(name, md),
+        "lt": mat(name + "_light", lt),
+        "hi": mat(name + "_glint", hi, emit=1.0),
+    }
+
+
+def copper_ramp():
+    return ramp("still_copper", 0x8A4E26, 0xD28B52, 0xF0B882, 0xFFE8C8)
+
+
+def ice_ramp():
+    return ramp("crown_ice", 0x2D6FB5, 0x55C6F0, 0xEAFBFF, 0xFFFFFF)
+
+
+def copper_band(x, y, z, r, sides=8, h=0.12):
+    g = copper_ramp()
+    cyl("cu_band_dk", g["dk"], (x, y, z - 0.03), r * 1.02, h * 0.3, sides=sides, bevel=0.0)
+    cyl("cu_band", g["md"], (x, y, z), r * 1.06, h, sides=sides, bevel=0.0)
+    cyl("cu_band_lt", g["lt"], (x, y, z + h), r * 1.08, h * 0.3, sides=sides, top_radius=r * 1.02, bevel=0.0)
+
+
+def tall_still(p, x, y, z0):
+    """Coluna de destilação alta de cobre em rampa, cabeça facetada de três tons, lamparina-piloto no topo."""
+    g = copper_ramp()
+    cyl("column_dk", g["dk"], (x, y, z0), 0.34, 0.5, sides=8, top_radius=0.3, bevel=0.0)
+    cyl("column", g["md"], (x, y, z0 + 0.5), 0.3, 1.7, sides=8, top_radius=0.24, bevel=0.0)
+    for z in (z0 + 0.9, z0 + 1.5):
+        copper_band(x, y, z, 0.27)
+    cyl("head_dk", g["dk"], (x, y, z0 + 2.2), 0.4, 0.2, sides=8, top_radius=0.3, bevel=0.0)
+    cyl("head", g["md"], (x, y, z0 + 2.4), 0.3, 0.3, sides=8, top_radius=0.42, bevel=0.0)
+    cyl("head_lt", g["lt"], (x, y, z0 + 2.7), 0.42, 0.25, sides=8, top_radius=0.0, bevel=0.0)
+    box("head_glint", g["hi"], (x + 0.15, y - 0.15, z0 + 2.75), (0.08, 0.08, 0.08), bevel=0.0, rot_z=math.pi / 4)
+    kit.begin_part("anim_glow", unique=True)
+    cyl("pilot", p["lamp"], (x, y, z0 + 2.95), 0.1, 0.22, sides=6, top_radius=0.02, bevel=0.0)
+    kit.end_part()
+
+
 def h06L_modern_igloo():
     """Bunker de gelo comprimido com casca de ferro rebitado em duas camadas, galpão de destilaria e porta blindada."""
     p = pal()
@@ -234,9 +275,8 @@ def h06L_modern_igloo():
     # Galpão de destilaria acoplado atrás, com o alambique de cobre e o tanque de estocagem.
     box("still_shed", p["tarp"], (-1.05, 1.1, 0.1), (1.0, 1.1, 0.8), bevel=0.03)
     prism("still_roof", p["snow"], (-1.05, 1.1, 0.9), (1.2, 1.3, 0.4), ridge=0.75, bevel=0.02, rot_z=math.radians(90))
-    cyl("still", p["copper"], (-1.05, 1.1, 1.1), 0.3, 0.55, sides=8, top_radius=0.22, bevel=0.0)
-    dome("still_head", p["copper"], (-1.05, 1.1, 1.65), 0.22, squash=0.9, sides=8)
-    beam("condenser", p["copper"], (-1.05, 1.1, 1.8), (-0.2, 1.55, 1.3), thick=0.08)
+    tall_still(p, -1.05, 1.1, 1.1)
+    beam("condenser", copper_ramp()["md"], (-1.05, 1.1, 3.2), (-0.2, 1.55, 1.3), thick=0.1)
     cyl("tank", p["snow_dk"], (0.6, 1.35, 0.1), 0.38, 1.0, sides=10, bevel=0.0)
     ring("tank_band", p["iron_dk"], (0.6, 1.35, 0.5), 0.38, 0.07, sides=10)
     cyl("tank_cap", p["snow"], (0.6, 1.35, 1.1), 0.36, 0.08, sides=10, bevel=0.0)
@@ -756,6 +796,36 @@ def h07W_snowveil_fountain():
     drum(p, (-1.4, -0.9, 0.1))
 
 
+def side_bottle(p, y):
+    """Garrafa acumuladora lateral com anéis e domo, e a órbita grande de gelo saturado presa por 3 garras grossas."""
+    cyl("bottle", p["iron"], (0.0, y, 0.2), 0.3, 2.0, sides=9, bevel=0.0)
+    for z in (0.7, 1.4):
+        ring("bottle_band", p["iron_dk"], (0.0, y, z), 0.3, 0.09, sides=9)
+    dome("bottle_dome", p["iron"], (0.0, y, 2.2), 0.3, squash=0.7, sides=9)
+    for a in range(3):
+        ar = math.radians(a * 120 + 30)
+        beam("orb_claw", p["iron_dk"], (math.cos(ar) * 0.15, y + math.sin(ar) * 0.15, 2.3), (math.cos(ar) * 0.45, y + math.sin(ar) * 0.45, 3.0), thick=0.1)
+    kit.begin_part("anim_glow", unique=True)
+    ball("orb", mat("orb_cold", 0x2EE6FF, emit=2.0), (0.0, y, 2.85), 0.42, 8)
+    kit.end_part()
+
+
+def ice_spire():
+    """Coroa do World Freezer: espigão TODO de gelo (azul fundo, ciano, branco) do chão ao ponto de luz no topo."""
+    g = ice_ramp()
+    cyl("spire_dk", g["dk"], (0, 0, 0.2), 0.52, 1.3, sides=6, top_radius=0.4, bevel=0.0)
+    cyl("spire", g["md"], (0, 0, 1.5), 0.4, 1.8, sides=6, top_radius=0.3, bevel=0.0, rot=("Z", 0.3))
+    cyl("spire_lt", g["lt"], (0, 0, 3.3), 0.3, 1.3, sides=6, top_radius=0.0, bevel=0.0, rot=("Z", 0.3))
+    box("spire_glint", g["hi"], (0.1, -0.1, 2.2), (0.09, 0.09, 0.09), bevel=0.0, rot_z=math.pi / 4)
+    for k in range(3):
+        a = math.radians(k * 120 + 90)
+        beam("spire_shard", g["md"], (math.cos(a) * 0.3, math.sin(a) * 0.3, 1.8), (math.cos(a) * 0.62, math.sin(a) * 0.62, 2.9), thick=0.14)
+    kit.begin_part("anim_glow", unique=True)
+    cyl("spire_gem_low", mat("spire_light", 0xBFFBFF, emit=2.5), (0, 0, 4.5), 0.01, 0.22, sides=6, top_radius=0.2, bevel=0.0)
+    cyl("spire_gem_up", mat("spire_light", 0xBFFBFF, emit=2.5), (0, 0, 4.72), 0.2, 0.3, sides=6, top_radius=0.0, bevel=0.0)
+    kit.end_part()
+
+
 def h03O_world_freezer():
     """Estação-relógio de pressão: monte cônico de neve sobre três garrafas acumuladoras num coletor ortogonal
     rebitado, com o grande mostrador e o escape; as três órbitas de gelo nos berços são a contagem regressiva."""
@@ -767,28 +837,17 @@ def h03O_world_freezer():
     box("manifold_base", p["iron_dk"], (0, 0, 0.1), (1.0, 2.6, 0.18), bevel=0.02)
     beam("manifold", p["iron"], (0.4, -1.1, 0.55), (0.4, 1.1, 0.55), thick=0.17)
     beam("manifold_back", p["iron"], (-0.4, -1.1, 0.55), (-0.4, 1.1, 0.55), thick=0.14)
-    for y in (-0.95, 0.0, 0.95):
+    beam("manifold_link", p["iron"], (-0.4, 0.0, 0.55), (0.4, 0.0, 0.55), thick=0.12)
+    for y in (-0.95, 0.95):
         beam("manifold_link", p["iron"], (-0.4, y, 0.55), (0.4, y, 0.55), thick=0.12)
-        # Garrafa acumuladora vertical com os anéis, a cúpula e o berço da órbita.
-        cyl("bottle", p["iron"], (0.0, y, 0.2), 0.3, 2.0, sides=9, bevel=0.0)
-        for z in (0.7, 1.4):
-            ring("bottle_band", p["iron_dk"], (0.0, y, z), 0.3, 0.09, sides=9)
-        dome("bottle_dome", p["iron"], (0.0, y, 2.2), 0.3, squash=0.7, sides=9)
-        for a in range(3):
-            ar = math.radians(a * 120 + 30)
-            beam("orb_cradle", p["iron_dk"], (math.cos(ar) * 0.1, y + math.sin(ar) * 0.1, 2.35), (math.cos(ar) * 0.3, y + math.sin(ar) * 0.3, 2.65), thick=0.05)
-        ball("orb", p["ice"], (0.0, y, 2.7), 0.28, 8)
-    # Mostrador grande voltado para a lane, escape de relojoaria ao lado e a lamparina.
-    cyl("gauge_post", p["iron_dk"], (1.3, 0, 0.1), 0.1, 0.65, sides=6, bevel=0.0)
-    cyl("gauge_rim", p["iron_dk"], (1.3, 0, 0.75), 0.68, 0.14, sides=12, bevel=0.0, rot=("Y", math.radians(90)))
-    cyl("gauge_face", p["bone"], (1.38, 0, 0.75), 0.58, 0.05, sides=12, bevel=0.0, rot=("Y", math.radians(90)))
-    beam("gauge_needle", p["soot"], (1.45, 0, 0.75), (1.45, 0.28, 1.1), thick=0.05)
-    beam("gauge_needle2", p["lamp"], (1.45, 0, 0.75), (1.45, -0.3, 0.55), thick=0.04)
-    for i in range(8):
-        a = math.radians(i * 45)
-        box("gauge_tick", p["soot"], (1.44, math.cos(a) * 0.5, 0.75 + math.sin(a) * 0.5), (0.03, 0.06, 0.06), bevel=0.0)
-    cyl("escape_gear", p["rust"], (1.1, -1.2, 0.4), 0.28, 0.12, sides=8, bevel=0.0, rot=("Y", math.radians(90)))
-    cyl("escape_gear2", p["iron_dk"], (1.1, -1.55, 0.55), 0.18, 0.12, sides=8, bevel=0.0, rot=("Y", math.radians(90)))
+        side_bottle(p, y)
+    ice_spire()
+    # Cristais de gelo ciano na frente, no lugar do mostrador (rampa azul fundo, ciano, branco).
+    g = ice_ramp()
+    for x, y, h, r in ((1.3, 0.0, 1.1, 0.3), (1.25, -0.45, 0.7, 0.22), (1.3, 0.45, 0.8, 0.24)):
+        cyl("crystal_dk", g["dk"], (x, y, 0.1), r, h * 0.4, sides=6, top_radius=r * 0.85, bevel=0.0)
+        cyl("crystal", g["md"], (x, y, 0.1 + h * 0.4), r * 0.85, h * 0.35, sides=6, top_radius=r * 0.6, bevel=0.0)
+        cyl("crystal_lt", g["lt"], (x, y, 0.1 + h * 0.75), r * 0.6, h * 0.45, sides=6, top_radius=0.0, bevel=0.0)
     lamp(p, (1.45, 1.2, 0.1), post=0.7)
     drum(p, (-1.5, 1.35, 0.1))
 

@@ -427,26 +427,39 @@ def h076_discharge_tower():
     post(p, (1.0, 0.8, 0.1))
 
 
+CALTROP_HUB = (0.0, 0.0, 1.9)
+# Pontas do estrepe (as mesmas de kTips em src/render/BuildingAnim.cpp do jogo): três abertas a 120 graus, quase
+# deitadas, e a do meio a prumo.
+CALTROP_TIPS = ((1.6, 0.0, 3.0), (-0.8, 1.39, 3.0), (-0.8, -1.39, 3.0), (0.0, 0.0, 4.6))
+
+
+def prong(p, hub, tip, radius=0.4):
+    """Ponta do estrepe: espigão grosso de aço do cubo até a ponta, com o terço final em âmbar aceso."""
+    a, b = Vector(hub), Vector(tip)
+    d = b - a
+    kit.spike(p["steel"], hub, height=d.z, radius=radius, lean=(d.x, d.y))
+    c = a + d * 0.62
+    kit.spike(p["ember"], tuple(c), height=d.z * 0.42, radius=radius * 0.62, lean=(d.x * 0.42, d.y * 0.42))
+
+
 def h061_guard_tower():
-    """Torre-punho baixa e grossa de três estratos que alargam para cima, pedregulho em berço de vidro e calha."""
+    """Para-raios em estrepe: um nó compacto de basalto com três patas cravadas no soco e quatro pontas grossas de aço abertas, de ponta de âmbar; cada tiro sai de uma ponta."""
     p = pal()
     pad(p, (2.8, 2.8))
-    for i, (w, d, dx, tone) in enumerate(((2.2, 2.2, 0.0, "char"), (2.45, 2.35, 0.1, "basalt_dk"), (2.65, 2.5, -0.1, "char"))):
-        box("stratum_big", p[tone], (dx, 0, 0.1 + 0.85 * i), (w, d, 0.85), bevel=0.04, taper=0.92, taper_y=0.92, rot_z=0.1 * (i - 1))
-    seam(p, (1.18, 0.3, 1.05), (0.06, 0.9, 0.06))
-    seam(p, (1.28, -0.4, 1.95), (0.06, 0.7, 0.06))
-    # Berço de quatro garras de vidro segurando o pedregulho; a calha de fratura aponta para o campo (+x).
-    kit.begin_part("anim_rock")
-    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        beam("cradle_claw", p["smoke"], (-0.1 + sx * 0.5, sy * 0.5, 2.6), (-0.1 + sx * 0.75, sy * 0.75, 3.35), thick=0.14)
-    rock(p, "basalt", (-0.1, 0, 2.7), 0.7, 0.95, sides=7, top=0.75)
-    seam(p, (-0.1, 0, 3.0), (0.06, 0.5, 0.06), rot_z=0.5)
-    chute = (0.85, 0, 2.35)
-    tbox("chute", p["char_dk"], chute, (1.3, 0.6, 0.2), (0.0, 0.4, 0.0), bevel=0.02)
-    tbox("chute_lip", p["steel"], at(chute, (0.0, 0.4, 0.0), (0.9, 0.0, 0.2)), (0.2, 0.7, 0.2), (0.0, 0.4, 0.0), bevel=0.0)
+    cyl("socle", p["char"], (0, 0, 0.1), 1.3, 0.55, sides=6, top_radius=1.05, bevel=0.04, rot=("Z", 0.5))
+    seam(p, (0.95, 0.3, 0.3), (0.06, 0.7, 0.08), rot_z=0.5)
+    # O estrepe inteiro é a peça que carrega e atira.
+    kit.begin_part("anim_rod")
+    hub = CALTROP_HUB
+    rock(p, "basalt", (0, 0, 1.35), 0.62, 1.1, sides=6, top=0.8)
+    cyl("collar", p["rust"], (0, 0, 1.78), 0.7, 0.24, sides=6, bevel=0.0)
+    for i in range(3):
+        a = math.pi / 3 + i * math.tau / 3
+        foot = (math.cos(a) * 1.3, math.sin(a) * 1.3, 0.5)
+        kit.spike(p["basalt_dk"], (hub[0], hub[1], hub[2] - 0.1), height=foot[2] - hub[2] + 0.1, radius=0.36, lean=(foot[0], foot[1]))
+    for tip in CALTROP_TIPS:
+        prong(p, hub, tip)
     kit.end_part()
-    gas_valve(p, (1.0, -1.1, 0.1))
-    sleeper(p, (1.25, 0.9, 0.1), rot_z=0.5, length=1.0)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -676,11 +689,55 @@ def h060_obelisk_of_elements():
     valve(p, (1.35, 0.0, 0.1), s=0.7)
 
 
+def big_link(center, rx, rz, yaw, thick=0.22, gap=None):
+    """Elo gigante oval de pé (rz > rx), girado yaw em z, em ferrugem polida: sombra embaixo, corpo, luz em cima e brilho na quina alta.
+    gap = índice de uma viga ausente (elo partido)."""
+    ramp = (mat("link_dk", 0x7A4A30), mat("link_md", 0xB8744C), mat("link_lt", 0xDE9A6A))
+    hi = mat("link_hi", 0xFFD9B0, emit=1.0)
+    cx, cy, cz = center
+    c, s = math.cos(yaw), math.sin(yaw)
+    n = 8
+    pts = []
+    for i in range(n):
+        u, v = math.cos(math.tau * i / n + math.pi / 8) * rx, math.sin(math.tau * i / n + math.pi / 8) * rz
+        pts.append((cx + u * c, cy + u * s, cz + v))
+    for i in range(n):
+        if i == gap:
+            continue
+        up = (pts[i][2] + pts[(i + 1) % n][2]) / 2 - cz
+        tone = ramp[0] if up < -rz * 0.3 else ramp[2] if up > rz * 0.3 else ramp[1]
+        beam("link_beam", tone, pts[i], pts[(i + 1) % n], thick=thick)
+    box("link_glint", hi, (cx + rx * 0.3 * c, cy + rx * 0.3 * s, cz + rz * 0.97), (0.12, 0.12, 0.12), bevel=0.0, rot_z=math.pi / 4)
+
+
+def oval_link(center, axis, side, a, b, thick, tone):
+    """Elo oval de 8 vigas no plano de axis (eixo longo, semi-comprimento a) e side (semi-largura b)."""
+    pts = []
+    for i in range(8):
+        t = math.tau * i / 8 + math.pi / 8
+        pts.append(Vector(center) + axis * (math.cos(t) * a) + side * (math.sin(t) * b))
+    for i in range(8):
+        beam("chain_link", tone, pts[i], pts[(i + 1) % 8], thick=thick)
+
+
+def thick_chain(p, start, end, count=5, a=0.4, b=0.22, thick=0.18):
+    """Corrente contínua de elos grossos encaixados (planos alternados) de start até end."""
+    start, end = Vector(start), Vector(end)
+    d = (end - start).normalized()
+    s1 = d.cross(Vector((0, 0, 1))).normalized()
+    s2 = d.cross(s1).normalized()
+    step = (end - start).length / count
+    for k in range(count):
+        c = start + d * (step * (k + 0.5))
+        oval_link(c, d, s1 if k % 2 == 0 else s2, a, b, thick, p["steel"])
+
+
 def h063_linker():
-    """Anel radial de lajes em torno de um obelisco quebrado, rachaduras unindo os setores e quatro correntes."""
+    """Anel radial de lajes em torno de um obelisco grosso de basalto com o topo partido em diagonal; do vão da fratura sai um elo oval gigante de ferrugem polida, aberto, e duas correntes de elos grossos presas ao chão."""
     p = pal()
     pad(p)
     cyl("hub_floor", p["char_dk"], (0, 0, 0.1), 1.1, 0.2, sides=12, bevel=0.0)
+    cyl("hub_step", p["char"], (0, 0, 0.3), 0.95, 0.22, sides=8, top_radius=0.8, bevel=0.0)
     for i in range(8):
         a = math.tau * i / 8 + 0.2
         pos = (math.cos(a) * 1.35, math.sin(a) * 1.35, 0.1)
@@ -688,16 +745,25 @@ def h063_linker():
     for i in range(4):
         a = math.tau * i / 4 + 0.2 + math.pi / 8 + 0.2
         seam(p, (math.cos(a) * 0.62, math.sin(a) * 0.62, 0.3), (1.0, 0.09, 0.04), rot_z=a)
-    # Obelisco quebrado: metade alta e metade baixa, o pulso de vidro preso na fenda.
-    tbox("obelisk_hi", p["char"], (-0.12, -0.2, 0.3), (0.42, 0.7, 2.7), (0.0, 0.0, 0.0), bevel=0.03, taper=0.55, taper_y=0.7)
-    tbox("obelisk_lo", p["basalt_dk"], (0.15, 0.25, 0.3), (0.4, 0.62, 1.9), (0.0, -0.12, 0.0), bevel=0.03, taper=0.5, taper_y=0.7)
-    seam(p, (0.03, 0.02, 0.3), (0.08, 0.5, 1.5))
-    gem(p, "glass", (0.2, 0.0, 1.0), 0.15, 0.55, sides=5)
-    for i in range(4):
-        a = math.tau * i / 4 + math.pi / 4
-        chain(p, (math.cos(a) * 0.3, math.sin(a) * 0.3, 2.0), (math.cos(a) * 1.65, math.sin(a) * 1.65, 0.46), links=8, tone="steel", thick=0.1)
-        cyl("chain_stake", p["steel"], (math.cos(a) * 1.68, math.sin(a) * 1.68, 0.1), 0.06, 0.4, sides=5, bevel=0.0)
-    post(p, (1.55, 0.2, 0.1), 0.6)
+    # Obelisco grosso e afunilado de basalto claro; o topo partido em diagonal (face de fratura clara) com uma lasca tombada.
+    tbox("obelisk", p["basalt"], (-0.12, -0.2, 0.5), (1.1, 1.2, 2.5), (0.0, 0.0, 0.0), bevel=0.04, taper=0.6, taper_y=0.62)
+    tbox("break_face", p["ash"], (-0.12, -0.2, 2.95), (0.62, 0.7, 0.14), (0.0, 0.5, 0.0), bevel=0.0, taper=0.9, taper_y=0.9)
+    tbox("shard", p["basalt_dk"], (0.55, 0.45, 0.3), (0.45, 0.35, 1.3), (0.0, 0.9, 0.5), bevel=0.03, taper=0.35, taper_y=0.4)
+    tbox("chip", p["char"], (-0.75, 0.55, 0.3), (0.3, 0.3, 0.3), (0.5, 0.2, 0.3), bevel=0.02)
+    kit.begin_part("anim_glow", unique=True)
+    seam(p, (-0.12, -0.2, 2.9), (0.55, 0.1, 0.08), rot_z=0.4)
+    seam(p, (0.1, 0.5, 0.5), (0.09, 0.4, 1.4))
+    kit.end_part()
+    gem(p, "glass", (0.35, -0.55, 0.9), 0.15, 0.55, sides=5)
+    # Coroa: elo oval gigante saindo da fratura, com o furo aberto; o brilho fica na fratura, abaixo do furo.
+    big_link((-0.12, -0.2, 4.0), 0.62, 0.98, math.pi / 4, thick=0.26)
+    for sgn in (1, -1):
+        ang = math.pi / 4
+        top = (-0.12 + math.cos(ang) * 0.62 * sgn, -0.2 + math.sin(ang) * 0.62 * sgn, 3.9)
+        foot = (sgn * 1.35 + 0.0, sgn * 0.95, 0.5)
+        thick_chain(p, top, foot)
+        cyl("chain_stake", p["steel"], (foot[0], foot[1], 0.1), 0.14, 0.45, sides=6, bevel=0.0)
+    post(p, (1.55, -0.2, 0.1), 0.6)
 
 
 def h062_pressure_generator():
@@ -729,43 +795,63 @@ def h062_pressure_generator():
 # ---------------------------------------------------------------------------------------------------------
 
 
+def quartz_ramp():
+    """Rampa nobre da raça (quartzo de fratura): dk embaixo, md corpo, lt luz, hi brilho quase branco."""
+    return {
+        "dk": mat("quartz_dk", 0x2C6E80),
+        "md": mat("quartz_md", 0x5FB6CC),
+        "lt": mat("quartz_lt", 0xA8E4F0),
+        "hi": mat("quartz_hi", 0xFFFFFF, emit=1.0),
+    }
+
+
+def quartz_needle(pos, radius, height, lean=(0.0, 0.0)):
+    """Agulha de quartzo em quatro degraus de cor (pés escuros, ponta quase branca); lean inclina o topo (dx, dy)."""
+    q = quartz_ramp()
+    x, y, z = pos
+    cuts = ((0.0, 0.3, "dk", 1.0, 0.95), (0.3, 0.65, "md", 0.95, 0.7), (0.65, 0.88, "lt", 0.7, 0.35), (0.88, 1.0, "hi", 0.35, 0.0))
+    for t0, t1, tone, r0, r1 in cuts:
+        cx, cy = x + lean[0] * t0, y + lean[1] * t0
+        cyl("needle_" + tone, q[tone], (cx, cy, z + height * t0), radius * r0, height * (t1 - t0), sides=6, top_radius=max(radius * r1, 1e-3), bevel=0.0)
+
+
+def quartz_crown(pos, radius, height, count=4):
+    """Cacho de agulhas de quartzo abertas para fora: a coroa lendária da raça."""
+    x, y, z = pos
+    for i in range(count):
+        a = i * math.tau / count + 0.4
+        quartz_needle((x + math.cos(a) * radius, y + math.sin(a) * radius, z), 0.26, height * (0.75 + 0.15 * (i % 2)), lean=(math.cos(a) * 0.4, math.sin(a) * 0.4))
+
+
 def h04E_tower_of_logged_seam():
-    """Coluna estratigráfica altíssima de lajes deslocadas em torno de um vazio, halo quebrado e a broca fossilizada."""
+    """Coluna estratigráfica de lajes deslocadas em dois tons fortes, fratura de âmbar descendo em faixa contínua e uma coroa dominante de agulhas de quartzo sobre a broca fossilizada."""
     p = pal()
     pad(p, (3.0, 3.0))
     box("tower_foot", p["basalt_dk"], (0, 0, 0.1), (2.8, 2.8, 0.35), bevel=0.04, taper=0.92, taper_y=0.92)
-    seam(p, (0, 0, 0.45), (0.3, 0.3, 3.0))
-    # Camadas de quatro lajes em volta do vazio central, cada camada girada um pouco: lascas deslocadas.
-    for layer in range(6):
-        z = 0.45 + layer * 0.55
-        spin = 0.15 * layer
+    box("tower_step", p["char_dk"], (0, 0, 0.45), (2.3, 2.3, 0.18), bevel=0.03, taper=0.9, taper_y=0.9)
+    # Camadas de quatro lajes em volta do vazio central, cada camada girada um pouco: lascas deslocadas, em dois tons de contraste forte.
+    for layer in range(4):
+        z = 0.6 + layer * 0.62
         k = 1.0 - 0.07 * layer
         for q in range(4):
-            a = spin + q * math.pi / 2
-            reach = 0.68 * k
-            pos = (math.cos(a) * reach, math.sin(a) * reach, z)
-            tone = "char" if (layer + q) % 2 == 0 else "basalt_dk"
-            box("tower_slab", p[tone], pos, (0.85 * k, 0.7 * k, 0.5), bevel=0.03, rot_z=a)
-    # Halo quebrado em três arcos com quatro núcleos de materiais, presos por escoras.
-    zh = 3.95
-    for k in range(3):
-        loop(p, "steel", (0, 0, zh), 1.15, 0.12, n=4, plane="xy", a0=k * math.tau / 3 + 0.15, span=math.tau / 3 - 0.55)
-    cores = (("char", 0), ("smoke", 1), ("ash", 2), ("rust", 3))
-    for tone, q in cores:
-        a = q * math.pi / 2 + 0.6
-        pos = (math.cos(a) * 1.15, math.sin(a) * 1.15, zh - 0.12)
-        beam("halo_strut", p["steel"], (math.cos(a) * 0.5, math.sin(a) * 0.5, 3.6), pos, thick=0.07)
-        if q == 0:
-            box("core_cube", p[tone], pos, (0.26, 0.26, 0.26), bevel=0.0, rot_z=a)
-        elif q == 1:
-            gem(p, tone, (pos[0], pos[1], pos[2] - 0.1), 0.15, 0.4, sides=5)
-        elif q == 2:
-            dome("core_cloud", p[tone], pos, 0.19, squash=0.8, sides=7)
-        else:
-            kit.spike(p[tone], (pos[0], pos[1], pos[2] - 0.1), height=0.42, radius=0.11)
-    bit(p, (0, 0, 3.9), height=0.9, radius=0.26, up=True)
+            a = 0.15 * layer + q * math.pi / 2
+            pos = (math.cos(a) * 0.68 * k, math.sin(a) * 0.68 * k, z)
+            box("tower_slab", p["char_dk" if (layer + q) % 2 == 0 else "ash_dk"], pos, (0.85 * k, 0.7 * k, 0.58), bevel=0.03, rot_z=a)
+    # A fratura de âmbar: núcleo no vazio e duas faixas contínuas descendo as faces da frente e da câmera.
+    kit.begin_part("anim_glow", unique=True)
+    seam(p, (0, 0, 0.45), (0.3, 0.3, 2.9))
+    beam("fracture_front", p["ember"], (1.1, 0.0, 0.55), (0.82, 0.0, 3.0), thick=0.24)
+    beam("fracture_side", p["ember"], (0.0, -1.1, 0.55), (0.0, -0.82, 3.0), thick=0.24)
+    kit.end_part()
+    # Coroa: broca fossilizada como colar e um cacho de agulhas de quartzo grandes, cianas escuras no pé e brancas na ponta.
+    bit(p, (0, 0, 3.0), height=0.6, radius=0.3, up=True)
+    quartz_crown((0, 0, 3.1), 0.5, 2.0)
+    quartz_needle((0, 0, 3.1), 0.28, 2.0)
+    kit.begin_part("anim_glow", unique=True)
+    box("crown_core", p["ember"], (0, 0, 3.05), (0.6, 0.6, 0.35), bevel=0.0, rot_z=0.5)
+    kit.end_part()
     sleeper(p, (1.1, 0.9, 0.1), rot_z=0.2, length=1.0)
-    valve(p, (1.4, -1.1, 0.1), s=0.8)
+    valve(p, (1.2, -1.1, 0.1), s=0.8)
 
 
 BUILDINGS = {

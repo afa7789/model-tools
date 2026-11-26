@@ -161,6 +161,50 @@ def merlons(material, a, b, z, count, size, along_x):
         box("merlon", material, pos, dims, bevel=0.02)
 
 
+def _mitre_rings(points, radii, sides):
+    """One ring of `sides` points per path point: a circle square to the path at the two ends and, at every
+    bend, the previous ring slid along its segment onto the plane that halves the bend (a mitre joint)."""
+    pts = [Vector(q) for q in points]
+    dirs = [(b - a).normalized() for a, b in itertools.pairwise(pts)]
+    frame = dirs[0].to_track_quat("Z", "Y").to_matrix()
+    rings = [[pts[0] + frame @ Vector((math.cos(k * math.tau / sides), math.sin(k * math.tau / sides), 0.0)) * radii[0] for k in range(sides)]]
+    for i, d in enumerate(dirs):
+        end = pts[i + 1]
+        plane = (d + dirs[i + 1]).normalized() if i + 1 < len(dirs) else d
+        grow = radii[i + 1] / radii[i]
+        ring_ = []
+        for v in rings[-1]:
+            hit = v + d * ((end - v).dot(plane) / d.dot(plane))  # along the segment, onto the joint plane
+            ring_.append(end + (hit - end) * grow)
+        rings.append(ring_)
+    return rings
+
+
+def sweep(name, materials, points, radii, sides=6, bevel=0.0):
+    """Bent, tapering solid through `points` (nightcap, arm, lip): the round sections meet on mitre joints, so a
+    knee shows neither a gap nor the flat end of a segment. materials = one material, or one per segment; each
+    run of segments of one colour is its own closed solid (the game draws one mesh per colour)."""
+    n = len(points) - 1
+    mats = list(materials) if isinstance(materials, (list, tuple)) else [materials] * n
+    rings = _mitre_rings(points, [max(r, 1e-3) for r in radii], sides)
+    obs, start = [], 0
+    for i in range(1, n + 1):
+        if i < n and mats[i] == mats[start]:
+            continue
+        bm = bmesh.new()
+        loops = [[bm.verts.new(v) for v in ring_] for ring_ in rings[start : i + 1]]
+        bm.faces.new(reversed(loops[0]))
+        bm.faces.new(loops[-1])
+        for lo, hi in itertools.pairwise(loops):
+            for k in range(sides):
+                j = (k + 1) % sides
+                bm.faces.new((lo[k], lo[j], hi[j], hi[k]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        obs.append(_finish(bm, name, mats[start], bevel))
+        start = i
+    return obs
+
+
 def ring(name, material, center, radius, height, thick=0.04, sides=12):
     """Cinta em volta de um tanque/chaminé."""
     return cyl(name, material, center, radius + thick, height, sides=sides, bevel=0.0)
@@ -582,6 +626,62 @@ CASTLES = {"oil_compact": compact_refinery, "oil_torchbound": torchbound_bastion
 # ---------------------------------------------------------------------------------------------------------
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Kit premium (prédios lendários): o jogo não tem metal nem emissão no shader, só cor chapada por peça. Ouro é
+# uma rampa de 4 degraus posta em peças separadas (sombra embaixo, corpo, luz em cima, brilho na quina); "glow"
+# é uma cor saturada clara numa peça `anim_glow*` que o jogo faz pulsar.
+# ---------------------------------------------------------------------------------------------------------
+
+
+def gold():
+    """Rampa de ouro: dk (sombra), md (corpo), lt (luz), hi (brilho, quase branco)."""
+    return {
+        "dk": mat("gold_shadow", 0x9C6B1C),
+        "md": mat("gold_body", 0xD9A22E),
+        "lt": mat("gold_light", 0xF6D25C),
+        "hi": mat("gold_glint", 0xFFF3B8, emit=1.0),
+    }
+
+
+def glint(center, size=0.09):
+    """Brilho especular falso: cubinho quase branco numa quina alta (lê como reflexo no pixel-art)."""
+    return box("glint", gold()["hi"], (center[0], center[1], center[2] - size / 2), (size, size, size), bevel=0.0, rot_z=math.pi / 4)
+
+
+def gold_band(center, radius, height=0.16, sides=8):
+    """Cinta de ouro em volta de um fuste: lábio de sombra embaixo, corpo e lábio de luz em cima."""
+    g = gold()
+    x, y, z = center
+    cyl("gold_band_dk", g["dk"], (x, y, z - height * 0.25), radius * 1.02, height * 0.25, sides=sides, bevel=0.0)
+    cyl("gold_band", g["md"], (x, y, z), radius * 1.06, height, sides=sides, bevel=0.0)
+    cyl("gold_band_lt", g["lt"], (x, y, z + height), radius * 1.09, height * 0.3, sides=sides, top_radius=radius * 1.02, bevel=0.0)
+
+
+def gold_cap(center, radius, height, sides=4, rot_z=math.pi / 4):
+    """Piramídio de ouro (topo de obelisco): saia de sombra, corpo, ponta clara e um brilho no ápice."""
+    g = gold()
+    x, y, z = center
+    rot = ("Z", rot_z)
+    cyl("gold_cap_dk", g["dk"], (x, y, z), radius * 1.08, height * 0.14, sides=sides, top_radius=radius, bevel=0.0, rot=rot)
+    cyl("gold_cap", g["md"], (x, y, z + height * 0.14), radius, height * 0.5, sides=sides, top_radius=radius * 0.42, bevel=0.0, rot=rot)
+    cyl("gold_cap_lt", g["lt"], (x, y, z + height * 0.64), radius * 0.42, height * 0.36, sides=sides, top_radius=0.0, bevel=0.0, rot=rot)
+    glint((x + radius * 0.3, y - radius * 0.3, z + height * 0.72), size=max(0.07, radius * 0.22))
+
+
+def gold_orb(center, radius, sides=8):
+    """Esfera de ouro facetada: metade de baixo em sombra, metade de cima corpo, calota clara e brilho."""
+    g = gold()
+    x, y, z = center
+    low = dome("gold_orb_dk", g["dk"], (0, 0, 0), radius, squash=1.0, sides=sides)
+    low.data.transform(Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.pi, 4, "X"))
+    dome("gold_orb", g["md"], (x, y, z), radius, squash=1.0, sides=sides)
+    dome("gold_orb_lt", g["lt"], (x, y, z + radius * 0.62), radius * 0.62, squash=0.62, sides=sides)
+    glint((x + radius * 0.45, y - radius * 0.45, z + radius * 0.75), size=max(0.07, radius * 0.3))
+
+
+SIL_VIEWS = (("front", 0.0, 4.0), ("side", -90.0, 4.0), ("game", -35.0, 52.0))
+
+
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     _mats.clear()
@@ -589,8 +689,23 @@ def reset():
     _part_count.clear()
 
 
+def close_solid(mesh):
+    """Every kit piece leaves as a closed solid facing out: the game culls back faces, so an open rim (a dome
+    without its underside) or an inward face shows the background through the piece. Holes are capped flat."""
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    rim = [e for e in bm.edges if e.is_boundary]
+    if rim:
+        bmesh.ops.holes_fill(bm, edges=rim, sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    return len(rim)
+
+
 def bake():
-    """Aplica modificadores, sombreia chapado e junta por material (um mesh por cor = poucas draw calls)."""
+    """Aplica modificadores, fecha cada peça (close_solid), sombreia chapado e junta por material (um mesh por
+    cor = poucas draw calls)."""
     obs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     bpy.ops.object.select_all(action="DESELECT")
     for o in obs:
@@ -599,6 +714,7 @@ def bake():
     bpy.ops.object.convert(target="MESH")
     by_mat = {}
     for o in obs:
+        close_solid(o.data)
         for p in o.data.polygons:
             p.use_smooth = False
         by_mat.setdefault((o.get("part", ""), o.data.materials[0].name), []).append(o)
@@ -625,16 +741,35 @@ def stats():
     return tris, lo, hi
 
 
-def render(path, yaw_deg, tilt_deg=52.0, ground=0x6B5A45, span=6.4, top=2.6):
-    """Prévia na inclinação da câmera do jogo (ortográfica), com chão de lama e sol baixo."""
+def _blackout():
+    """Silhueta: todo mesh ganha um material preto sem luz; devolve como desfazer."""
+    black = bpy.data.materials.new("sil_black")
+    black.use_nodes = True
+    bsdf = black.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    bsdf.inputs["Roughness"].default_value = 1.0
+    bsdf.inputs["Specular IOR Level"].default_value = 0.0
+    saved = []
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH":
+            saved.append((o, o.data.materials[0]))
+            o.data.materials[0] = black
+    return saved
+
+
+def render(path, yaw_deg, tilt_deg=52.0, ground=0x6B5A45, span=6.4, top=2.6, silhouette=False):
+    """Prévia na inclinação da câmera do jogo (ortográfica), com chão de lama e sol baixo.
+    silhouette: preto sobre branco, sem chão nem sol (a leitura da forma antes da cor)."""
     scene = bpy.context.scene
     extra = []
-    bm = bmesh.new()
-    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=14.0)
-    extra.append(_finish(bm, "ground", mat("ground", ground)))
+    saved = _blackout() if silhouette else []
+    if not silhouette:
+        bm = bmesh.new()
+        bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=14.0)
+        extra.append(_finish(bm, "ground", mat("ground", ground)))
     cam_data = bpy.data.cameras.new("cam")
     cam_data.type = "ORTHO"
-    cam_data.ortho_scale = span * 1.5
+    cam_data.ortho_scale = span * 1.9
     cam = bpy.data.objects.new("cam", cam_data)
     scene.collection.objects.link(cam)
     tilt, yaw = math.radians(tilt_deg), math.radians(yaw_deg)
@@ -644,7 +779,7 @@ def render(path, yaw_deg, tilt_deg=52.0, ground=0x6B5A45, span=6.4, top=2.6):
     cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam
     sun_data = bpy.data.lights.new("sun", "SUN")
-    sun_data.energy = 3.2
+    sun_data.energy = 0.0 if silhouette else 3.2
     sun_data.color = (1.0, 0.86, 0.68)
     sun_data.angle = math.radians(2)
     sun = bpy.data.objects.new("sun", sun_data)
@@ -652,8 +787,8 @@ def render(path, yaw_deg, tilt_deg=52.0, ground=0x6B5A45, span=6.4, top=2.6):
     scene.collection.objects.link(sun)
     world = bpy.data.worlds.new("w")
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs[0].default_value = (0.42, 0.44, 0.52, 1)
-    world.node_tree.nodes["Background"].inputs[1].default_value = 0.75
+    world.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1) if silhouette else (0.42, 0.44, 0.52, 1)
+    world.node_tree.nodes["Background"].inputs[1].default_value = 1.0 if silhouette else 0.75
     scene.world = world
     for engine in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
         try:
@@ -665,6 +800,8 @@ def render(path, yaw_deg, tilt_deg=52.0, ground=0x6B5A45, span=6.4, top=2.6):
     scene.render.resolution_x, scene.render.resolution_y = 1100, 820
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
+    for o, material in saved:
+        o.data.materials[0] = material
     for o in (*extra, cam, sun):
         bpy.data.objects.remove(o)
 
@@ -680,6 +817,9 @@ def build(name, out_dir, render_dir, make=None, views=(("front", -35.0), ("back"
         span = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z, 0.5)
         for tag, yaw in views:
             render(os.path.join(render_dir, f"{name}_{tag}.png"), yaw, span=span, top=hi.z)
+        if "--sil" in sys.argv:  # silhuetas: frente, lado e a vista alta da partida
+            for tag, yaw, tilt in SIL_VIEWS:
+                render(os.path.join(render_dir, f"{name}_sil_{tag}.png"), yaw, tilt_deg=tilt, span=span, top=hi.z, silhouette=True)
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
         bpy.ops.object.select_all(action="SELECT")
