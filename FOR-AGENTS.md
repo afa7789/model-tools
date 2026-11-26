@@ -53,12 +53,28 @@ an adapter under `model_tools/adapters/`.
 - Do not start Blender in a check or a test; bakes are explicit.
 - Do not touch another agent's uncommitted files in a shared checkout; work in a worktree.
 
-## Migration state (2026-11-25)
+## Commands that work today
+```bash
+python3 -m model_tools.cli profile --profile profiles/silvermoon.toml
+python3 -m model_tools.cli sprite  --profile profiles/silvermoon.toml bake icons ground   # into the game's assets/sprites
+python3 -m model_tools.cli sprite  --profile profiles/silvermoon.toml --out /tmp/try bake icons   # anywhere else
+python3 -m model_tools.cli sprite  --profile profiles/silvermoon.toml check
+python3 -m model_tools.cli lowpoly --profile profiles/castle_fight.toml review <id> <family>
+python3 -m model_tools.cli lowpoly --profile profiles/castle_fight.toml install [id ...]     # writes into the game
+```
+`mt sprite` runs the copy of Silvermoon's pipeline in `content/silvermoon/` with the game folder, sprite folder and run
+folder taken from the profile (`MT_HOME`, `MT_OUT`, `MT_RUNS`). `mt lowpoly` runs this repo's own scripts with
+`CF_GAME` set from the profile. The games' old entry points still exist and still work: nothing was removed.
+
+## Migration state (2026-11-26)
 | Piece | State |
 |---|---|
 | profile reader, projection, Blender runner, adapters registry, `mt profile` | done, tested |
-| PNG and DDS writers | moved; Silvermoon uses them through shims |
+| PNG and DDS writers | in `model_tools/pack`; Silvermoon's old tree uses them through shims |
+| `mt sprite bake/check` for Silvermoon | works from `content/silvermoon/`; icons baked through it match the reference (142 files); other groups not re-run yet |
+| `mt lowpoly review/install` for Castle Fight | wired to the existing scripts; not run yet (install writes into the game) |
 | reference hashes | Silvermoon: 600 files; Castle Fight: not taken yet |
-| camera from the profile inside `silver_art`, pixel pass | next |
-| rig and animation behind one interface, output adapters, `mt sprite` / `mt lowpoly` / `mt check` | not started |
+| old folders | kept: Silvermoon `tools/art_pipeline/`, this repo's `tools/blender/`. Remove only after a full bake through `mt` matches |
+| game constants still inside `content/silvermoon/silver_art` (camera, palette, sun) | to be read from the profile |
+| rig and animation behind one interface, output adapters, `mt check` for lowpoly | not started |
 | second-case chapter in `paper/` | not started |

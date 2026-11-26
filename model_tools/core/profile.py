@@ -37,6 +37,8 @@ class Profile:
     pixel: dict = field(default_factory=dict)
     palette: dict = field(default_factory=dict)
     gates: dict = field(default_factory=dict)
+    sprite: dict = field(default_factory=dict)
+    lowpoly: dict = field(default_factory=dict)
 
     def path(self, relative):
         """A path the profile names, resolved against the project that owns it."""
@@ -78,6 +80,8 @@ def parse(raw, home):
         pixel=raw.get("pixel", {}),
         palette=raw.get("palette", {}),
         gates=raw.get("gates", {}),
+        sprite=raw.get("sprite", {}),
+        lowpoly=raw.get("lowpoly", {}),
     )
 
 

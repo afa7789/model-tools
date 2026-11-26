@@ -27,3 +27,7 @@ dds = true
 [gates]
 projection_px = 1
 footing = true
+
+[sprite]
+entry = "content/silvermoon/render.py"
+runs = "artifacts/runs/art"

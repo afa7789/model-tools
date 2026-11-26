@@ -50,11 +50,15 @@ class CliTest(unittest.TestCase):
     def test_profile_shows(self):
         self.assertEqual(cli.main(["profile", "--profile", str(ROOT / "profiles" / "silvermoon.toml")]), 0)
 
-    def test_unmigrated_tool_says_so(self):
-        self.assertEqual(cli.main(["sprite", "--profile", str(ROOT / "profiles" / "silvermoon.toml")]), 3)
+    def test_tool_missing_from_a_profile_says_so(self):
+        self.assertEqual(cli.main(["sprite", "--profile", str(ROOT / "profiles" / "castle_fight.toml"), "bake"]), 3)
+        self.assertEqual(cli.main(["lowpoly", "--profile", str(ROOT / "profiles" / "silvermoon.toml"), "review"]), 3)
+
+    def test_unknown_sprite_stage(self):
+        self.assertEqual(cli.main(["sprite", "--profile", str(ROOT / "profiles" / "silvermoon.toml"), "paint"]), 2)
 
     def test_bad_profile_exits_2(self):
-        self.assertEqual(cli.main(["check", "--profile", str(ROOT / "no-such.toml")]), 2)
+        self.assertEqual(cli.main(["profile", "--profile", str(ROOT / "no-such.toml")]), 2)
 
     def test_blender_command(self):
         got = blender.command("render.py", ["icons"], blender="blender")
