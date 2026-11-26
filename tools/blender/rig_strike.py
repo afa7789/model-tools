@@ -150,7 +150,10 @@ _PICK = [(-2, (0.10, 0.0, 0.85), (0.0, -0.55, 0.85)), (0, (0.0, 0.70, -0.45), (0
 # a tool swung level from the side: it stops ahead (a long tool swung on across the body points at the camera or
 # hides its head against the worker)
 _AHEAD = ((-0.10, 0.85, 0.0), (-0.35, 0.93, -0.05))
-_FLAT_CUT = [(-2, *_SIDE), (0, *_AHEAD), (1, *_AHEAD)]
+# the wind-up is out at the side, level, a little ahead of the shoulder (a slice's _SIDE draws the hand and the blade
+# back: on a long tool the worker reaches behind itself before every blow)
+_OUT_SIDE = ((0.75, 0.15, -0.10), (0.95, 0.10, 0.0))
+_FLAT_CUT = [(-2, *_OUT_SIDE), (0, *_AHEAD), (1, *_AHEAD)]
 
 
 def _work(contacts, keys=_TOOL, hands="one"):
