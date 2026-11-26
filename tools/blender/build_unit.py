@@ -804,13 +804,18 @@ def make_actions(arm):
         act = bpy.data.actions.new(name)
         arm.animation_data.action = act
         frames = sorted(poses)
+        last = {}       # bone -> the Euler keyed before: the next key takes the equivalent angles nearest to it
         for frame in frames:
             bpy.context.scene.frame_set(frame)
             for bone, (rx, ry, rz, ly, *up) in poses[frame].items():
                 if bone not in arm.pose.bones:
                     continue
                 pb = arm.pose.bones[bone]
-                pb.rotation_euler = (D(rx), D(ry), D(rz))
+                turn = mathutils.Euler((D(rx), D(ry), D(rz)), "XYZ")
+                # the same pose has several sets of angles, and the curves run between the numbers: a key that
+                # flips to another set swings the limb the long way round (behind the back, through the trunk)
+                turn = turn.to_matrix().to_euler("XYZ", last[bone]) if bone in last else turn
+                last[bone] = pb.rotation_euler = turn
                 pb.location = (0, up[0] if up else 0, ly)       # up: along the bone (rig_poses)
                 pb.keyframe_insert("rotation_euler", frame=frame)
                 pb.keyframe_insert("location", frame=frame)
