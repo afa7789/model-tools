@@ -134,4 +134,4 @@ def joints():
 # malha tomava o topo (a luneta) e o tripe ia para tras: o portao mede a ponta mais longe do cotovelo, que e o tripe.
 # E o eixo do proprio cajado (reto para baixo): medido quadro a quadro, e a palavra que deixa a parte de cima do cajado
 # longe da cabeca nos quadros de contato dos dois golpes (com +-0,05 para fora ela encosta na cabeca num deles).
-H.build("builder_elf", "biped", PALETTE, make, joints(), hand="L:0,0,-1.25")
+H.build("builder_elf", "biped", PALETTE, make, joints(), hand="L:0,0,-1.25;R:still")       # the plans stay at the side while the staff works

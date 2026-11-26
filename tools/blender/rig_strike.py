@@ -141,8 +141,9 @@ _SPIN = _SLICE[:4] + [(3, *_ACROSS), (5, (0.50, 0.65, 0.02), (0.55, 0.85, 0.0)),
 # an axe swung from the side, down across the front: a builder's second tool must not repeat the hammer
 _FELL = [(-2, (0.70, -0.10, 0.45), (0.75, -0.45, 0.50)), (0, (-0.20, 0.70, -0.30), (-0.50, 0.70, -0.50)),
          (1, (-0.20, 0.70, -0.30), (-0.50, 0.70, -0.50))]
-# a pick swung from far behind the head, both hands, down to the ground ahead
-_PICK = [(-2, (0.10, -0.35, 0.80), (0.0, -0.90, 0.40)), (0, (0.0, 0.70, -0.45), (0.0, 0.55, -0.85)),
+# a pick raised over the head, both hands, and swung down to the ground ahead (the hands stay over the shoulders:
+# drawn back behind the head the arms read as reaching backward from the match camera)
+_PICK = [(-2, (0.10, 0.0, 0.85), (0.0, -0.55, 0.85)), (0, (0.0, 0.70, -0.45), (0.0, 0.55, -0.85)),
          (1, (0.0, 0.70, -0.45), (0.0, 0.55, -0.85))]
 
 
@@ -153,8 +154,10 @@ _FLAT_CUT = [(-2, *_SIDE), (0, *_AHEAD), (1, *_AHEAD)]
 
 
 def _work(contacts, keys=_TOOL, hands="one"):
-    """A builder's loop of blows: one strike per contact sample of the reference."""
-    return {"hands": hands, "keys": keys, "contacts": contacts, "lead": 3, "tail": 3}
+    """A builder's loop of blows: one strike per contact sample of the reference. The blows chain (the tool goes
+    from a contact straight up to the next wind-up, not back to the carry between them) and the hand that holds
+    nothing waits in the stance: the reference's free arm hangs back behind the shoulder for the whole loop."""
+    return {"hands": hands, "keys": keys, "contacts": contacts, "lead": 3, "tail": 3, "chain": True, "free": "stance"}
 
 
 def _one(keys, **more):
@@ -355,13 +358,17 @@ def _softened(rest, hand, weapon, soft):
 
 def track(spec, keys, contacts, count, rest, side, soft=1.0):
     """[(sample, hand, weapon, is contact)] of a side's arm: the stance, then per contact the
-    strike's keys, the stance again. Keys that fall on a taken sample are pushed one later."""
+    strike's keys, the stance again (a "chain" of blows: only before the first and after the last).
+    Keys that fall on a taken sample are pushed one later."""
     lead, tail = spec.get("lead", LEAD), spec.get("tail", TAIL)
     out = [(0, *rest, False)]
+    chain = spec.get("chain", False)
     for c in contacts:
         strike = [(c + at, *_softened(rest, _world(side, hand), P.unit(_world(side, weapon)), soft), at == 0)
                   for at, hand, weapon in keys]
-        for at, *key in [(c - lead, *rest, False), *strike, (c + tail, *rest, False)]:
+        before = [] if chain and c != contacts[0] else [(c - lead, *rest, False)]
+        after = [] if chain and c != contacts[-1] else [(c + tail, *rest, False)]
+        for at, *key in [*before, *strike, *after]:
             out.append((min(max(at, out[-1][0] + 1), count - 1), *key))
     out.append((max(count - 1, out[-1][0] + 1), *rest, False))
     return out

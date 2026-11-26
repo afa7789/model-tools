@@ -59,6 +59,16 @@ class Strikes(unittest.TestCase):
                 self.assertLessEqual(max(abs(p["root"][3]) for p in clip), RS.ROOT_MAX * RF.top("biped") + 1e-6)
                 self.assertLess(math.dist(tips[0], tips[-1]), 0.4)        # back in the stance (the body still settles)
 
+    def test_a_work_loop_chains_its_blows_and_the_free_arm_waits(self):
+        blade = SPEAR_UP[0][1]
+        clip = M.motion("biped", "tool_hammer", 24, SPEAR_UP)["clip"]
+        first, last = RS.STRIKES["tool_hammer"]["contacts"][0], RS.STRIKES["tool_hammer"]["contacts"][-1]
+        tips = [tip("biped", p, "L", blade) for p in clip]
+        between = min(math.dist(tips[0], t) for t in tips[first:last + 1])
+        self.assertGreater(between, 0.4, "the tool went back to the carry between two blows")
+        wrists = [P.joints("biped", p)["forearm.R"][1] for p in clip]      # the hand that holds nothing
+        self.assertLess(max(math.dist(wrists[0], w) for w in wrists), 0.15 * RF.top("biped"))
+
     def test_the_contact_is_held_and_registered(self):
         m = M.motion("biped", "chop", 24, SPEAR_UP)
         hit = m["hit"]
