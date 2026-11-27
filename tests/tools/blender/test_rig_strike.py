@@ -185,7 +185,8 @@ class Silhouettes(unittest.TestCase):
         self.assertGreater(aimed, forward(0) + 0.1)         # out of the body's outline
         self.assertLess(aimed, 0.6)                         # and far from level: a levelled stave is a lance
         self.assertGreater(loosed, aimed + 0.05)            # the release kicks it on
-        self.assertLess(forward(m["hit"] + 6), aimed)       # and the arm comes down at once
+        self.assertLess(forward(m["hit"] + 6), loosed)      # the kick is over: the bow is back on its aim, still up
+        self.assertLess(forward(len(m["clip"]) - 1), aimed)     # and down again by the end of the clip
 
     def test_a_gun_on_the_body_is_panned_by_the_torso(self):
         yaw = [P.pad(p.get("spine", ()))[1] for p in M.motion("biped", "hipfire_sweep", 24, None, 1.0)["clip"]]
