@@ -379,10 +379,47 @@ class Silhouettes(unittest.TestCase):
         reach = [P.joints("biped", pose)["forearm.L"][1][2] for pose in clip]
         self.assertGreater(max(reach) - min(reach), 0.5)            # the left one chops
 
-    def test_a_riders_slice_rises_where_its_chop_falls(self):
+    def test_a_riders_cuts_come_down_ahead_from_two_wind_ups_and_never_point_back(self):
         grip = (("L", None), ("R", (0.0, 1.0, 0.0)))
-        self.assertGreater(blade("mounted", "slice", grip, fore="rider.forearm.R")[2], 0.3)
-        self.assertLess(blade("mounted", "chop", grip, fore="rider.forearm.R")[2], -0.3)
+        wound = {}
+        for name in ("slice", "chop"):                      # the figure faces -y
+            m = M.motion("mounted", name, 24, grip, 1.0)
+            lines = [[row[1] for row in P.frames("mounted", pose)["rider.forearm.R"]] for pose in m["clip"]]
+            self.assertLess(max(line[1] for line in lines), 0.35, f"{name}: the blade points behind the rider")
+            down = blade("mounted", name, grip, fore="rider.forearm.R")
+            self.assertLess(down[1], -0.7, f"{name}: the cut does not end ahead")
+            self.assertLess(down[2], -0.2, f"{name}: the cut does not come down")
+            wound[name] = lines[m["hit"] - 2]
+        self.assertGreater(apart(wound["slice"], wound["chop"]), 35.0, "the two cuts are wound up alike")
+        self.assertLess(wound["slice"][0], -0.6, "the slice is not wound up out at the weapon's side")
+        self.assertGreater(wound["chop"][2], 0.8, "the chop is not wound up overhead")
+
+    def test_a_riders_strike_is_solved_on_the_arm_the_unit_models(self):
+        # an arm modelled raised with the weapon ahead (the family's hangs): upper arm out and down, forearm up and ahead
+        own = (-0.40, 0.31, 0.10, 0.07, -0.36, -0.44)
+        held = (-0.13, -0.31, -1.46)
+        grip = (("L", None), ("R", held), ("own.R", own))
+        limb = ("rider.arm.R", "rider.forearm.R")
+        for name, keys in (("chop", RS._RIDER_CHOP), ("slice", RS._RIDER_SWEEP), ("wide_swing", M._RIDER_WIDE)):
+            m = M.motion("mounted", name, 24, grip, 1.0)
+            pose = m["clip"][m["hit"] + 1]
+            shoulder, upper, fore, _, frame = RS._limb("mounted", pose, limb)
+            wrist = RS._own_wrist("mounted", pose, limb, own)
+            hand, weapon = next((h, w) for at, h, w in keys if at == 0)
+            want = [shoulder[i] + c * (upper + fore) for i, c in enumerate(RS._world("R", hand))]
+            self.assertLess(math.dist(wrist, want), 0.12 * (upper + fore), f"{name}: the unit's wrist is not where the key puts it")
+            line = [sum(frame[i][k] * c for k, c in enumerate(P.unit(held))) for i in range(3)]
+            self.assertLess(apart(line, P.unit(RS._world("R", weapon))), 12.0, f"{name}: the blade does not point as keyed")       # the mount lunges under it
+            for bone in limb:                                   # as carried: the unit's rest
+                for end in (m["clip"][0], m["clip"][-1]):
+                    self.assertLess(max(abs(c) for c in P.pad(end[bone])[:3]), 6.0, f"{name}: {bone} does not start and end as carried")
+
+    def test_an_armed_rider_casts_with_the_weapon_lifted_upright_and_the_clip_is_short(self):
+        grip = (("L", None), ("R", (0.0, 1.0, 0.0)))
+        clip = M.motion("mounted", "cast_staff", 24, grip, 1.0)["clip"]
+        self.assertLess(len(clip), 13, "a spell clip this long swallows the attack clips after it")
+        up = [[row[1] for row in P.frames("mounted", pose)["rider.forearm.R"]][2] for pose in clip]
+        self.assertGreater(max(up), 0.9, "the weapon is not lifted upright")
 
     def test_a_riders_strike_starts_and_ends_with_the_arms_as_the_unit_carries_them(self):
         grip = (("L", None), ("R", (0.0, 1.0, 0.0)))

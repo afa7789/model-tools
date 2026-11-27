@@ -887,6 +887,8 @@ _RIDER = [                  # (name, mount clip, rider KayKit motion, kind, note
     ("shoot", "Idle", "shoot_2h", "attack", "rider: rifle / crossbow"),
     ("throw", "Idle", "throw", "attack", "rider: throws"),
     ("cast", "Idle", "cast_raise", "spell", "rider: spell, raise"),
+    # an armed rider's cast: "cast" leaves the weapon arm as carried and lifts the rein hand alone for two seconds
+    ("cast_staff", "Idle", "cast_staff", "spell", "rider: the weapon lifted upright ahead and held, the free arm thrown open"),
     ("cheer", "Idle", "cheer", "spell", "rider: war cry"),
     ("mount_kick", "Attack_Kick", "idle", "attack", "the mount kicks"),
     ("death", "Death", "death_a", "death", "the mount falls and the rider slumps (sat upright on a dead mount)"),
@@ -1221,7 +1223,7 @@ def _held(family, poses, name, layers, grip):
     if name not in _GUNS + _BOWS or found is None or found[1] is None:
         return poses
     layer, limbs = found
-    main = RS.hands({"hands": "one"}, dict(grip or ()))[1] if grip and any(b for s, b in grip if not s.startswith("axis.")) else None
+    main = RS.hands({"hands": "one"}, dict(grip or ()))[1] if grip and any(b for s, b in grip if not s.startswith(("axis.", "own."))) else None
     if name in _BOWS and main == "R" and all(b.endswith((".L", ".R")) for limb in limbs.values() for b in limb):
         poses = [RS.mirror(pose, layer["bones"]) for pose in poses]
     torso = next((b for b, pair in layer["bones"].items() if pair == ("spine", "head")), None)

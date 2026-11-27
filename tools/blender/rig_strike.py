@@ -59,11 +59,19 @@ _OVERHAND = [(-3, (0.20, -0.45, -0.15), (0.0, 0.85, 0.50)), (-2, (0.20, -0.60, -
 _LANCED = ((0.45, 0.70, -0.45), (0.25, 0.80, -0.55))
 _LANCE = [(-3, (0.50, -0.30, 0.35), (0.30, 0.50, 0.80)), (-2, (0.50, -0.40, 0.40), (0.30, 0.40, 0.85)),
           (0, *_LANCED), (2, *_LANCED)]
-# a rider's second cut must not repeat the chop (up, then down beside the mount): the blade swings from low behind,
-# under the hand, and rises ahead on the weapon's side, clear of the mount's neck
-_RISEN = ((0.45, 0.75, 0.30), (0.25, 0.80, 0.55))
-_RIDER_SWEEP = [(-3, (0.50, -0.45, -0.35), (0.30, -0.75, -0.55)), (-2, (0.50, -0.55, -0.30), (0.30, -0.85, -0.40)),
-                (-1, (0.55, 0.30, -0.45), (0.35, 0.60, -0.70)), (0, *_RISEN), (2, *_RISEN)]
+# a rider's chop (the standing _CHOP lays the blade back over the shoulder, a body length behind the rider and into a
+# banner on his back, and brings it down straight ahead: through the mount's neck and head). Raised above and AHEAD of
+# the shoulder, blade up and tipped at the target, never back; brought down ahead on the weapon's side, the tip turned
+# in past the mount's nose: the blade passes beside the neck and ends at the target
+_RIDER_UP = ((0.30, 0.15, 0.70), (0.20, 0.25, 0.95))
+_RIDER_DOWN = ((0.40, 0.72, -0.25), (-0.12, 0.88, -0.45))
+_RIDER_CHOP = [(-3, *_RIDER_UP), (-2, (0.30, 0.10, 0.74), (0.20, 0.18, 0.96)), (0, *_RIDER_DOWN), (2, *_RIDER_DOWN)]
+# a rider's second cut must not repeat the chop: wound up OUT at the weapon's side, blade out and up (never behind the
+# rider: it went low and back along the mount's flank, and ended parked upright ahead, a cut that never came down on
+# the target), it comes round ahead and down across the front, outside the mount's neck, and ends past its head
+_RIDER_CUT = ((0.30, 0.78, -0.18), (-0.32, 0.88, -0.32))
+_RIDER_SWEEP = [(-3, (0.72, 0.12, 0.45), (0.80, 0.12, 0.60)), (-2, (0.74, 0.08, 0.48), (0.82, 0.05, 0.60)),
+                (-1, (0.62, 0.55, 0.12), (0.45, 0.85, 0.10)), (0, *_RIDER_CUT), (2, *_RIDER_CUT)]
 # a gun: levelled at the target; seen from above a muzzle that only climbs does not read, so the shot throws the
 # weapon straight back along the ground (rig_motions._held shoves the body with it), then it settles level again
 _LEVEL = ((0.10, 0.58, -0.12), (0.0, 1.0, 0.0))
@@ -256,7 +264,7 @@ def _one(keys, **more):
 # not cut to start at the wind-up (a work loop, a spray). "root": body heights the root may travel
 # where ROOT_MAX is too little.
 STRIKES = {
-    "chop": _one(_CHOP), "jump_chop": _one(_CHOP), "fist_slam": _one(_CHOP), "big_arm_slam": _one(_CHOP),
+    "chop": _one(_CHOP, rider=_RIDER_CHOP), "jump_chop": _one(_CHOP), "fist_slam": _one(_CHOP), "big_arm_slam": _one(_CHOP),
     # lead 5: a cut with a key between the wind-up and the contact (-1: the blade passing the front) has four keys before
     # the contact; with LEAD they were each pushed a sample late (track) and the contact the game times its hit on
     # (rig_motions.WINDUP) was that passing key, a frame before the blade arrives
@@ -427,12 +435,13 @@ def _cone(w, cos_g, sin_g, steps=36):
     return [[cos_g * w[i] + sin_g * (math.cos(a) * u[i] + math.sin(a) * v[i]) for i in range(3)] for a in turns]
 
 
-def reach(shoulder, upper, fore, blade, hand, w, prev=None):
+def reach(shoulder, upper, fore, blade, hand, w, prev=None, along=None):
     """(upper arm direction, forearm direction) that point the blade along w with the wrist as
     near `hand` as the grip allows: the forearm lies on the cone the grip angle draws around w;
     of those directions the one that leaves the elbow an upper arm's length from the shoulder,
-    low, and near the frame before (`prev`: its forearm direction)."""
-    cos_g = max(-1.0, min(1.0, P.unit(blade)[1]))
+    low, and near the frame before (`prev`: its forearm direction). `along`: where the forearm
+    lies in the frame the blade is given in, when that is not the frame's own axis (_own)."""
+    cos_g = max(-1.0, min(1.0, sum(p * q for p, q in zip(P.unit(blade), P.unit(along or (0.0, 1.0, 0.0))))))
     best = None
     for f in _cone(w, cos_g, math.sqrt(1.0 - cos_g * cos_g)):
         elbow = [hand[i] - fore * f[i] - shoulder[i] for i in range(3)]
@@ -452,10 +461,30 @@ def _limb(family, pose, limb):
     return arm[0], math.dist(*arm), math.dist(*fore), fore[1], P.frames(family, pose)[limb[1]]
 
 
-def stance(family, pose, limb, blade, axis=None):
+def _own(own, total):
+    """A unit's own arm (hand_unit "own.<side>": its upper arm and its forearm as vectors in the family's bones' rest
+    frames) as (upper arm line, forearm line, upper arm length, forearm length), the lengths in the unit's proportion
+    and summing to `total`, the family's arm: a key's hand is in arm lengths, so only the proportion matters."""
+    upper, fore = own[:3], own[3:]
+    a, b = (math.sqrt(sum(c * c for c in v)) for v in (upper, fore))
+    return P.unit(upper), P.unit(fore), total * a / (a + b), total * b / (a + b)
+
+
+def _own_wrist(family, pose, limb, own):
+    """Where the unit's own wrist is when the family's arm is posed so: the family's bones turn, the unit's lie in them."""
+    shoulder, upper, fore, _, _ = _limb(family, pose, limb)
+    line_u, line_f, len_u, len_f = _own(own, upper + fore)
+    frames = P.frames(family, pose)
+    turned = [[sum(frames[bone][i][k] * line[k] for k in range(3)) for i in range(3)] for bone, line in zip(limb, (line_u, line_f))]
+    return [shoulder[i] + len_u * turned[0][i] + len_f * turned[1][i] for i in range(3)]
+
+
+def stance(family, pose, limb, blade, axis=None, own=None):
     """A posed arm as a key: (hand from the shoulder in arm lengths, where the blade points),
-    both in armature axes."""
+    both in armature axes. `own`: the hand is the unit's own wrist (_own_wrist)."""
     shoulder, upper, fore, wrist, frame = _limb(family, pose, limb)
+    if own:
+        wrist = _own_wrist(family, pose, limb, own)
     b = P.unit(blade or axis or (0.0, 1.0, 0.0))
     return ([(wrist[i] - shoulder[i]) / (upper + fore) for i in range(3)],
             [sum(frame[i][k] * b[k] for k in range(3)) for i in range(3)])
@@ -545,12 +574,20 @@ def _second_hand(family, pose, limb, side, main, w):
     return {limb[0]: [elbow[i] - shoulder[i] for i in range(3)], limb[1]: [end[i] - elbow[i] for i in range(3)]}
 
 
-def _strike_arm(family, pose, limb, blade, key, prev, axis=None):
-    """repose targets of a striking arm for a key (hand, weapon), and its forearm direction."""
+def _strike_arm(family, pose, limb, blade, key, prev, axis=None, own=None):
+    """repose targets of a striking arm for a key (hand, weapon), and its forearm direction. `own` (_own): the arm is
+    solved as the UNIT's, whose bones lie elsewhere in the family's frames than the family's own (a rider's arm is
+    modelled raised, the weapon ahead; the family's hangs). Solved on the family's arm and re-keyed as turns
+    (hand_unit._as_family), the blade pointed as keyed but the wrist landed up to 0.8 m from its key (a hand keyed out
+    at the side ended over the head, the blade through the helmet)."""
     shoulder, upper, fore, _, _ = _limb(family, pose, limb)
     hand, w = key
     b = P.unit(blade or axis or (0.0, 1.0, 0.0))
     target = [shoulder[i] + hand[i] * (upper + fore) for i in range(3)]
+    if own:
+        line_u, line_f, len_u, len_f = _own(own, upper + fore)
+        up, f = reach(shoulder, len_u, len_f, b, target, w, prev, line_f)
+        return {limb[0]: ((line_u, up), (line_u, up)), limb[1]: ((b, w), (line_f, f))}, f
     up, f = reach(shoulder, upper, fore, b, target, w, prev)
     return {limb[0]: up, limb[1]: ((b, w), ((0.0, 1.0, 0.0), f))}, f
 
@@ -622,7 +659,9 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     # "axis.L"/"axis.R": where a bare forearm of the unit points at rest, in the family's forearm frame (hand_unit:
     # a unit's arm is modelled where its sheet draws it, and a bare hand strikes along the unit's forearm, not the family's)
     axis = {k[-1]: v for k, v in (grip or {}).items() if k.startswith("axis.")}
-    grip = {k: v for k, v in (grip or {}).items() if not k.startswith("axis.")}
+    # "own.L"/"own.R": the unit's own arm (_own), for the strikes where no other hand follows the family's wrist
+    arm = {k[-1]: v for k, v in (grip or {}).items() if k.startswith("own.") and spec["hands"] not in ("two", "pair")}
+    grip = {k: v for k, v in (grip or {}).items() if not k.startswith(("axis.", "own."))}
     still = {s for s, b in grip.items() if _still(b)}
     grip = _moving(grip)
     sides, main = hands(spec, grip)
@@ -637,7 +676,7 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     riding = limbs["R"][0].startswith("rider.")
     held = {s: None if spec["hands"] == "pair" and s != main else grip.get(s) for s in "LR"}
     tracks = {s: track(spec, keys_for(spec, held[s], riding, spec["hands"] == "pair" and s != main), contacts, len(poses),
-                       stance(family, idle, limbs[s], held[s], axis.get(s)), s, soft) for s in sides}
+                       stance(family, idle, limbs[s], held[s], axis.get(s), arm.get(s)), s, soft) for s in sides}
     out, prev = [], {}
     c, pair = contacts[0], spec["hands"] == "pair"
     for i, pose in enumerate(poses):
@@ -649,7 +688,7 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
                                               _ramp(i, *(c + a for a in DRAWN)) ** 2)
             else:
                 targets, prev[side] = _strike_arm(family, pose, limbs[side], held[side], at(tracks[side], i),
-                                                  prev.get(side), axis.get(side))
+                                                  prev.get(side), axis.get(side), arm.get(side))
             pose = P.repose(family, pose, targets)
         for side in set("LR") - set(sides):
             free = None if side in still else _free(family, pose, spec, limbs, side, main, tracks, i, idle)

@@ -298,8 +298,8 @@ def _turns(arm):
 def _family_grip(arm, grip):
     """The grips (blades in the unit's forearm frames) in the family's forearm frames: the strikes are solved on
     the family's arm, where the weapon must lie as it lies in the world at rest."""
-    out = dict(grip)
-    for bone in arm.data.bones:
+    out, bones = dict(grip), arm.data.bones
+    for bone in bones:
         blade = grip.get(bone.name[-1]) if bone.name.endswith(("forearm.L", "forearm.R")) else None
         if blade and any(blade) and bone.name in FAMILY_REST:
             out[bone.name[-1]] = tuple(FAMILY_REST[bone.name].inverted() @ bone.matrix_local.to_3x3() @ Vector(blade))
@@ -307,6 +307,12 @@ def _family_grip(arm, grip):
             # a bare hand strikes along the UNIT's forearm (rig_strike axis): an arm drawn bent ahead of the family's
             # hanging one otherwise ends every punch and cast that much higher
             out["axis." + bone.name[-1]] = tuple(FAMILY_REST[bone.name].inverted() @ bone.matrix_local.to_3x3() @ Vector((0, 1, 0)))
+    for side in "LR":
+        # a rider's arms are modelled in the pose (the one role a riding family has holds them at the unit's rest):
+        # its strikes are solved on the unit's own arm (rig_strike._own), given as it lies in the family's frames
+        limb = [bones.get(f"rider.{part}.{side}") for part in ("arm", "forearm")]
+        if all(b and b.name in FAMILY_REST for b in limb):
+            out["own." + side] = tuple(c for b in limb for c in FAMILY_REST[b.name].inverted() @ (b.tail_local - b.head_local))
     return out
 
 
@@ -326,6 +332,45 @@ def _as_family(arm, act, turns):
             last[name] = q
             arm.pose.bones[name].rotation_quaternion = q
             arm.pose.bones[name].keyframe_insert("rotation_quaternion", frame=frame)
+    arm.animation_data.action = None
+
+
+DROPPED = (0.85, -0.12, 0.45)    # out to its side, a little behind (the ground under a rider on its back), toward the head: where a fallen rider's weapon points, as its trunk sees it
+DROP_BY = 0.4       # share of the death clip by which the weapon arm has dropped
+
+
+def _dropped(arm, act, grip):
+    """A rider's weapon arm in the reference's death: it starts as the unit carries it and drops out to the rider's
+    own side, the weapon laid out past the shoulder, by DROP_BY of the clip. The reference's dying arm, keyed for an
+    arm that hangs, turned an arm modelled raised with the weapon ahead across the rider: on the first frame the blade
+    lay through its own head (a pop from the idle), and it ended inside the fallen rider and the mount. The arm turns
+    as one piece about the shoulder, in the trunk's frame: laid on its back, the rider has the weapon on the ground
+    beside it."""
+    side = BU.sibling("rig_strike").hands({"hands": "one"}, grip)[1]
+    upper, fore = (arm.pose.bones.get(f"rider.{part}.{side}") for part in ("arm", "forearm"))
+    blade = (grip or {}).get(side)
+    if not upper or not fore or not blade or not any(blade):
+        return
+    rest = upper.bone.matrix_local.to_3x3()
+    line = (fore.bone.matrix_local.to_3x3() @ Vector(blade)).normalized()
+    out, ahead, up = DROPPED
+    turn = line.rotation_difference(Vector((out if side == "L" else -out, -ahead, up)).normalized())
+    down = (rest.inverted() @ turn.to_matrix() @ rest).to_quaternion()
+    first, last = (int(round(f)) for f in act.frame_range)
+    for cb in (cb for layer in act.layers for strip in layer.strips for cb in strip.channelbags):
+        for curve in [f for f in cb.fcurves if f.data_path.startswith((f'pose.bones["{upper.name}"]', f'pose.bones["{fore.name}"]'))]:
+            cb.fcurves.remove(curve)
+    arm.animation_data.action = act
+    by = first + max(2, round((last - first) * DROP_BY))
+    for frame in range(first, by + 1):
+        t = (frame - first) / (by - first)
+        upper.rotation_quaternion = Quaternion((1, 0, 0, 0)).slerp(down, t * t * (3 - 2 * t))
+        fore.rotation_quaternion = (1, 0, 0, 0)
+        for bone in (upper, fore):
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+    for bone in (upper, fore):
+        bone.keyframe_insert("rotation_quaternion", frame=last)
+        bone.rotation_quaternion = (1, 0, 0, 0)
     arm.animation_data.action = None
 
 
@@ -591,6 +636,8 @@ def _animate(unit, arm, fit=False, hand=None):
         if act.name.startswith(("attack", "spin", "swing")) or cast:     # the proc clips are keyed on the weapon too
             _as_family(arm, act, turns)
         if act.name == "death":
+            if (BU.ANIM or {}).get("death") == "death":     # the reference's rider dies; a death keyed by hand has its own arms
+                _dropped(arm, act, own_grip)
             AR.settle(arm, act)
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
