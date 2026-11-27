@@ -23,10 +23,12 @@ PALETTE = {     # osso/gelo no lugar do marrom (cor por função do Undead); nad
 HIP, KNEE, ANKLE, LEG_X, KNEE_X, FOOT_X = 1.3, 0.8, 0.22, 0.18, 0.17, 0.2
 WAIST, NECK, TOP = 1.55, 2.2, 2.72
 SH_X, SH_Y = 0.5, 2.1
-# pose do papel (idle_caster / walk_caster): cajado inclinado à frente na mão direita, ponta com o botijão passa do corpo
-FOOT, TIP = Vector((-0.6, 0.5, -0.2)), Vector((-0.34, 2.3, 1.05))
+# pose do papel (idle_caster / walk_caster): cajado quase em pé à frente do flanco, na mão direita, botijão acima do ombro e
+# para fora. Inclinado à frente (ponta em 0,34 / 2,3 / 1,05), apontava para a câmera da partida e virava um borrão
+# castanho e verde junto às pernas, com o botijão colado aos cristais verdes do ombro
+FOOT, TIP = Vector((-0.74, 0.35, 0.3)), Vector((-0.63, 2.8, 0.76))
 HAND_R = FOOT.lerp(TIP, 0.55)
-ELBOW_R = (-0.7, 1.62, 0.1)
+ELBOW_R = (-0.76, 1.66, 0.08)
 ELBOW_L, HAND_L = (0.7, 1.6, 0.06), (0.66, 1.3, 0.3)       # livro à altura do quadril (baixo, lia bloco solto no joelho)
 BLADE = TIP - HAND_R
 
@@ -107,9 +109,10 @@ def cane():
     """Cajado grosso inclinado à frente; o botijão verde vivo fica na ponta alta, à frente do corpo."""
     at = lambda t: FOOT.lerp(TIP, t)        # noqa: E731
     H.frustum("forearm.R", "shaft", at(0.0), at(0.68), (0.18, 0.18), (0.18, 0.18), sides=6)      # haste 1,5x e clara: a fina lia 2 px
-    H.frustum("forearm.R", "gold", at(0.64), at(0.7), (0.24, 0.24), (0.24, 0.24), sides=8)
-    H.frustum("forearm.R", "green", at(0.7), at(0.94), (0.21, 0.21), (0.22, 0.22), sides=8)       # botijão
-    H.frustum("forearm.R", "gold", at(0.94), at(1.0), (0.24, 0.24), (0.2, 0.2), sides=8)
+    # tampas douradas largas emolduram o botijão: verde liso ao lado dos cristais verdes do ombro, fundia com eles
+    H.frustum("forearm.R", "gold", at(0.62), at(0.7), (0.27, 0.27), (0.27, 0.27), sides=8)
+    H.frustum("forearm.R", "green", at(0.7), at(0.92), (0.21, 0.21), (0.22, 0.22), sides=8)       # botijão
+    H.frustum("forearm.R", "gold", at(0.92), at(1.0), (0.27, 0.27), (0.22, 0.22), sides=8)
     H.frustum("forearm.R", "crystal", at(1.0), at(1.12), (0.14, 0.14), (0.05, 0.05), sides=6)
 
 

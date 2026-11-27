@@ -84,10 +84,12 @@ class Strikes(unittest.TestCase):
         self.assertLess(min(back[hit:hit + 2]) - back[0], -0.05 * RF.top("biped"), "the shot does not shove the body back")
         self.assertLess(abs(back[-1] - back[0]), 0.02 * RF.top("biped"))    # and it comes home
 
-    def test_a_staff_caster_aims_with_the_staff_in_front_tipped_forward_and_thrusts_its_head_out_on_the_shot(self):
-        """Laid level on the shoulder with its head on the target (the old staff_aim), a staff read as a bazooka from the
-        match camera, half its shaft behind the caster's head. Now: drawn nearly upright in front and held, then the
-        head thrust out ahead at the target, the shaft tipped forward but never level; the empty hand opens ahead."""
+    def test_a_staff_caster_draws_the_staff_up_at_its_side_and_thrusts_its_head_level_at_the_target(self):
+        """Laid level on the shoulder (round 1) a staff read as a bazooka; tipped 45 degrees forward from the chest
+        (round 2) its lower half ran through the front leg and from the match camera the head landed by the feet. Now:
+        drawn up upright out at its side, then the head driven out nearly level at the target's body height, turned a
+        little in toward its line (hand_unit._slid slides the staff through the fist, so the butt stays short); the
+        head never dips below level; the empty hand opens ahead, not out to the side."""
         staff = (0.0, -1.7, 0.3)                                            # upright in the right hand
         for family in ("naga", "biped"):
             with self.subTest(family):
@@ -98,17 +100,20 @@ class Strikes(unittest.TestCase):
                 tips = [tip(family, p, "R", staff) for p in clip]
                 line = [P.unit([t[i] - w[i] for i in range(3)]) for t, w in zip(tips, wrists)]
                 upright = [math.degrees(math.acos(d[2])) for d in line]
-                self.assertLess(upright[hit - 2], 25.0, "the staff is not drawn up before the shot")
-                self.assertTrue(30.0 < upright[hit] < 60.0, f"the staff at the shot is {upright[hit]:.0f} degrees off upright")
-                self.assertLess(line[hit][1], -0.4, "the head does not lead toward the target")
-                for i in range(len(clip)):
-                    self.assertGreater(upright[i] if i else 90.0, 0.0)
-                    self.assertLess(upright[i], 65.0, f"sample {i}: the staff is laid down like a gun")
                 top = RF.top(family)
+                self.assertLess(upright[hit - 2], 25.0, "the staff is not drawn up before the shot")
+                self.assertGreater(wrists[hit - 2][2] - wrists[0][2], 0.2 * top, "the hand does not draw the staff up")
+                self.assertGreater(js[hit - 2]["arm.R"][0][0] - wrists[hit - 2][0], 0.1 * top, "the draw is not out at its side")
+                self.assertTrue(70.0 < upright[hit] < 90.0, f"the staff at the shot is {upright[hit]:.0f} degrees off upright")
+                self.assertLess(line[hit][1], -0.9, "the head does not lead toward the target")
+                self.assertGreater(line[hit][0], 0.05, "the head does not turn in toward the target's line")
+                for i in range(len(clip)):
+                    self.assertLess(upright[i], 90.0, f"sample {i}: the head dips below level (a jab at the ground)")
                 self.assertGreater(tips[hit - 2][1] - tips[hit][1], 0.25 * top, "no thrust of the head on the shot")
                 self.assertGreater(wrists[hit][1], js[hit]["arm.R"][0][1] - 1.2 * top, "the hand flew off")
                 free = [j["forearm.L"][1] for j in js]
                 self.assertGreater(free[0][1] - free[hit][1], 0.15 * top, "the empty hand does not open toward the target")
+                self.assertLess(free[hit][0] - js[hit]["arm.L"][0][0], 0.2 * top, "the empty hand is flung out to the side")
                 self.assertLess(math.dist(tips[0], tips[-1]), 0.1)          # back in the stance
                 self.assertLess(math.dist(free[0], free[-1]), 0.1)
 

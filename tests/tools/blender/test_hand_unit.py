@@ -128,11 +128,11 @@ from mathutils import Vector
 bpy.ops.import_scene.gltf(filepath=sys.argv[-1])
 arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 body = next(o for o in bpy.data.objects if o.type == "MESH" and o.vertex_groups.get("forearm.L"))
-g = body.vertex_groups["forearm.L"].index
+g = {body.vertex_groups[n].index for n in ("forearm.L", "staff.L") if body.vertex_groups.get(n)}     # staff.L: hand_unit._slid
 arm.data.pose_position = "REST"
 bpy.context.view_layer.update()
 head = arm.matrix_world @ arm.pose.bones["forearm.L"].head
-tip = max((body.matrix_world @ v.co for v in body.data.vertices if any(e.group == g and e.weight > 0.5 for e in v.groups)),
+tip = max((body.matrix_world @ v.co for v in body.data.vertices if any(e.group in g and e.weight > 0.5 for e in v.groups)),
           key=lambda p: (p - head).length)
 local = (arm.matrix_world @ arm.pose.bones["forearm.L"].matrix).inverted() @ tip
 arm.data.pose_position = "POSE"
@@ -170,6 +170,55 @@ class StandingDrop(unittest.TestCase):
         self.assertLess(abs(seen["lying"][2]), 0.5, "the staff ends lying (elbow to staff head within 30 degrees of the ground)")
         self.assertGreater(seen["headward"], 0.0, "the staff falls with the body, head past the shoulders: it never "
                            "turns end over end (the searched drop turned the arm 178 degrees, the crescent through the legs)")
+
+ICE_QUEEN = ROOT / "tools/blender/units/n014.py"      # staff_aim, dropped="ground"
+SLID = """
+import bpy, json, struct, sys
+from mathutils import Vector
+path = sys.argv[-1]
+bpy.ops.import_scene.gltf(filepath=path)
+data = open(path, "rb").read()
+contact = {a["name"]: (a.get("extras") or {}).get("contact") for a in json.loads(data[20:20 + struct.unpack("<I", data[12:16])[0]])["animations"]}
+arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+pb = arm.pose.bones
+def play(clip, frame):
+    arm.animation_data.action = bpy.data.actions[clip]
+    arm.animation_data.action_slot = bpy.data.actions[clip].slots[0]
+    bpy.context.scene.frame_set(frame)
+def headward():            # the staff (its bone runs from the fist toward the head) along pelvis -> head
+    line = (arm.matrix_world.to_3x3() @ pb["staff.R"].matrix.to_3x3() @ Vector((0, 1, 0))).normalized()
+    return line.dot((arm.matrix_world.to_3x3() @ (pb["head"].head - pb["pelvis"].head)).normalized())
+out = {}
+play("attack", 1)
+out["rest"] = pb["staff.R"].location.y
+play("attack", contact["attack"])
+out["shot"] = pb["staff.R"].location.y
+play("idle", 1)
+out["idle"] = pb["staff.R"].location.y
+death = bpy.data.actions["death"].frame_range
+out["headward"] = min((play("death", f), headward())[1] for f in range(int(death[0]), int(death[1]) + 1))
+print("SLID", out)
+"""
+
+
+@unittest.skipUnless(os.environ.get("SLOW") and shutil.which("blender"), "SLOW=1: Blender, ~15 s")
+class StaffSlides(unittest.TestCase):
+    def test_the_staff_slides_through_the_fist_on_the_shot_and_the_dropped_staff_never_reverses(self):
+        """staff_aim levels the head at the target: gripped at its middle, the staff's lower half then ran through the
+        legs or stuck out behind. hand_unit._slid puts the staff on its own bone and slides it ahead through the fist
+        while it is tipped (nothing at rest, nothing in the other clips). And the searched drop (dropped="ground")
+        turned the arm 145 degrees on n014, the staff end over end: it now falls with the body, head past the head."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "n014.glb"
+            subprocess.run(["blender", "-b", "--factory-startup", "-P", str(ICE_QUEEN), "--", str(out)],
+                           capture_output=True, check=True)
+            log = subprocess.run(["blender", "-b", "--factory-startup", "--python-expr", SLID, "--", str(out)],
+                                 capture_output=True, text=True, check=True).stdout
+        seen = eval(next(ln for ln in log.splitlines() if ln.startswith("SLID "))[len("SLID "):])     # noqa: S307 - our own probe's repr
+        self.assertAlmostEqual(seen["rest"], 0.0, places=3)
+        self.assertAlmostEqual(seen["idle"], 0.0, places=3)
+        self.assertGreater(seen["shot"], 0.6, "the staff did not slide ahead through the fist on the shot")
+        self.assertGreater(seen["headward"], 0.0, "the dropped staff turns end over end")
 
 
 if __name__ == "__main__":

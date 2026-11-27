@@ -19,9 +19,10 @@ PALETTE = {     # cores lidas da prancha; vermelho vivo -> vinho, preto -> carv�
 
 HIP, KNEE, ANKLE, LEG_X = 1.05, 0.55, 0.17, 0.29
 WAIST, NECK, TOP = 1.36, 2.0, 2.72
-# pose do papel caster: cajado inclinado à frente na mão esquerda, a cabeça dele (espiral dourada) à frente do chapéu,
-# perto do eixo do corpo; o cabo passa para trás do corpo e equilibra a caixa
-BOT, TIP = Vector((0.85, 0.35, -0.7)), Vector((0.25, 2.65, 1.0))
+# pose do papel caster: cajado inclinado à frente na mão esquerda, a cabeça dele (espiral dourada) à frente do chapéu e
+# para fora da aba (perto do eixo do corpo, de cima a haste só aparecia sob o chapéu e o disco); o cabo passa para trás
+# do corpo e equilibra a caixa
+BOT, TIP = Vector((0.85, 0.35, -0.7)), Vector((0.6, 2.6, 1.1))
 SH_L, ELBOW_L = (0.6, 1.95, 0.0), (0.82, 1.6, -0.15)
 WRIST_L = tuple(BOT.lerp(TIP, 0.5))
 

@@ -2,7 +2,7 @@
 
     blender -b --factory-startup -P tools/blender/units/u005.py -- <out.glb>
 
-Stooped old man in a tattered hooded coat, cane with a green lantern in the right hand (forearm.R), book under the left hand (forearm.L).
+Stooped old man in a tattered hooded coat, cane with a green lantern in the right hand (forearm.R), open book held in the left hand (forearm.L).
 """
 import pathlib
 import sys
@@ -19,11 +19,11 @@ PALETTE = {     # manto carvão-esverdeado (a cor do necromante comum), capuz um
 HIP, KNEE, ANKLE, LEG_X, FOOT_X = 1.1, 0.62, 0.18, 0.24, 0.24
 WAIST, NECK, TOP = 1.42, 2.0, 2.6
 # pose do papel (caster): bengala inclinada à frente na mão direita, lanterna verde 1,5x ACIMA do ombro e perto do centro;
-# livro creme aberto à frente do peito (preso à coluna: o braço esquerdo só o apoia, não o balança)
+# livro creme aberto NA MÃO esquerda (no antebraço: sobe com o braço no feitiço, não flutua à cintura)
 BUTT, HEAD = (-0.56, 0.3, -0.2), (-0.16, 2.78, 1.0)      # p3: lanterna mais perto do centro (lê dos dois lados)
 EL_R, WR_R = (-0.62, 1.6, 0.04), (-0.39, 1.52, 0.37)
 EL_L, WR_L = (0.58, 1.56, 0.04), (0.34, 1.42, 0.42)
-BOOK = (0.12, 1.5, 0.6)
+BOOK = (0.30, 1.5, 0.63)       # sobre a palma esquerda (punho 0,34, 1,42, 0,42): a mão o segura por baixo
 
 
 def lerp(a, b, t):
@@ -68,11 +68,11 @@ def arm_l():
     H.frustum("arm.L", "robe", (0.4, 2.1, 0), EL_L, (0.16, 0.18), (0.115, 0.12), sides=6)                   # p3: braço fino, manga em sino
     H.frustum("forearm.L", "robe", EL_L, lerp(EL_L, WR_L, 0.8), (0.12, 0.12), (0.17, 0.16), sides=6)
     H.frustum("forearm.L", "skin", lerp(EL_L, WR_L, 0.75), lerp(EL_L, WR_L, 1.15), (0.08, 0.08), (0.11, 0.09), sides=6)
-    # livro aberto 1,3x, deitado (a câmera de partida vê as páginas creme de cima), no centro à frente do peito
+    # livro aberto 1,3x, deitado (a câmera de partida vê as páginas creme de cima), na mão esquerda
     x, y, z = BOOK
-    H.frustum("spine", "cover", (x, y - 0.06, z - 0.3), (x, y - 0.16, z + 0.3), (0.43, 0.05), (0.4, 0.04), sides=4)
+    H.frustum("forearm.L", "cover", (x, y - 0.06, z - 0.3), (x, y - 0.16, z + 0.3), (0.43, 0.05), (0.4, 0.04), sides=4)
     for sx in (-1, 1):
-        H.frustum("spine", "pages", (x + sx * 0.2, y + 0.02, z - 0.27), (x + sx * 0.2, y - 0.08, z + 0.27), (0.19, 0.07), (0.17, 0.05), sides=4)
+        H.frustum("forearm.L", "pages", (x + sx * 0.2, y + 0.02, z - 0.27), (x + sx * 0.2, y - 0.08, z + 0.27), (0.19, 0.07), (0.17, 0.05), sides=4)
 
 
 def arm_r():
@@ -115,4 +115,5 @@ def joints():
 
 
 DROPPED = "ground"      # morte: o tronco deita reto (flat) e o cajado cai do porte para o chão ao lado do corpo (com (0,35, -0,7, 0,75) ficava em pé no ar)
-H.build("u005", "biped", PALETTE, make, joints(), dropped=DROPPED, flat=True)
+# "L:still": o livro na mão esquerda não é arma e a mão não abre vazia no ataque (o braço ia sozinho e o livro ficava)
+H.build("u005", "biped", PALETTE, make, joints(), hand="R;L:still", dropped=DROPPED, flat=True)

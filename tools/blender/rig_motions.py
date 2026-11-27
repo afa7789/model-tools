@@ -838,7 +838,7 @@ _KK = {  # name: (capture, clip, kind, note[, impact frame when the fastest move
     "reverse_slash": ("kk_melee", _ML + "1H_Attack_Slice_Horizontal", "attack", "reverse grip: rising backhand rip"),
     "fan_gust": ("kk_melee", _ML + "1H_Attack_Slice_Horizontal", "attack", "fan: flat backhand snap outward"),
     "staff_point": ("kk_ranged", _RG + "Magic_Shoot", "attack", "staff head dips back and jabs at the target"),
-    "staff_aim": ("kk_ranged", _RG + "Magic_Shoot", "attack", "staff caster: staff in front drawn up and held, head thrust out at the target on the shot (shaft ~45 deg off upright), empty hand opens"),
+    "staff_aim": ("kk_ranged", _RG + "Magic_Shoot", "attack", "staff caster: staff drawn up upright at its side and held, head driven out nearly level at the target on the shot (the staff slides through the fist: hand_unit._slid), empty hand opens ahead"),
     "flail_sling": ("kk_general", "Throw", "attack", "chained weight: one circle overhead, released forward"),
     "dart": ("kk_general", "Throw", "attack", "dart or light javelin: cocked at the cheek, pushed straight out"),
     "throw_side": ("kk_general", "Throw", "attack", "sidearm throw of a flat blade (crescent, glaive): arm opens out to the side, whips round ahead"),

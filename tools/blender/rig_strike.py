@@ -185,23 +185,26 @@ _POINT = [(-3, (0.20, -0.30, -0.40), (0.0, 0.80, 0.60)), (-2, (0.20, -0.40, -0.4
           (0, *_AIMED), (2, *_AIMED)]
 # a tall staff (its head two metres past the hand) is not couched at the hip: there its head lay at knee height, far
 # under where the shot starts, and read as a pole. Nor is it laid level on the shoulder with its head on the target:
-# from the match camera that read as a bazooka (half the shaft behind the head). A caster's aim keeps the staff IN
-# FRONT of the body, as it is carried: the shaft stands tipped forward, its head leading ahead of the caster at about
-# head height, the butt low beside the feet, never behind the shoulder. Wound up, the staff is drawn a little back and
-# up (nearly upright, hand at the chest) and held there; the shot thrusts the head out at the target (the hand straight
-# out ahead: the travel along the ground the match camera reads; the shaft only 30 degrees off upright, as the trunk
-# leans 12 more into it: a staff held near its middle tipped further put its butt behind the caster), it kicks back a
-# little and settles on the aim before it goes home. The hand that holds nothing opens toward the target ("open").
-# The hand is out at its own side and the head leans a little in over it, so the butt swings OUT past the hip and the
-# hem (hand at 0.15-0.26 out, a staff gripped at its middle crossed the skirt or the hip in the hold and the thrust)
-_STAFF_DRAWN = ((0.36, 0.28, -0.24), (-0.08, 0.21, 0.97))
-_STAFF_THRUST = ((0.26, 0.86, -0.12), (-0.08, 0.50, 0.86))
-_STAFF_RECOIL = ((0.30, 0.62, -0.18), (-0.08, 0.31, 0.95))
-_STAFF_AIMED = ((0.28, 0.74, -0.16), (-0.08, 0.42, 0.90))
+# from the match camera that read as a bazooka (half the shaft behind the head). Nor tipped 45 degrees forward from a
+# hand at the chest: a staff gripped near its middle then ran its lower half down through the front leg and the hem,
+# the butt by the feet, and from the high camera the head, as high as it was ahead, landed by the feet (a jab at the
+# ground). The caster's aim: wound up, the staff is drawn UP upright (hand at the shoulder's height), OUT at its own
+# side (hand half an arm out: on the centre line the shaft stood in front of the chest and the head over the face),
+# and held; the shot drives the head out at the target nearly level (22 degrees up as keyed: the trunk's 12 degree
+# lean and the arm take most of it), at the height of the target's body, and the staff SLIDES forward through the
+# hand (hand_unit._slid, "slide": the shaft runs along its own line while it is tipped past its carry, so only a short
+# butt stays behind the fist: nothing of it crosses the legs or sticks out behind); it kicks back, settles on the aim
+# and goes home, sliding back as it rises. The head turns a little in toward the target's line, which swings the
+# short butt out past the hip. The empty hand opens ("open")
+_STAFF_DRAWN = ((0.50, 0.30, -0.06), (0.0, 0.18, 0.98))
+_STAFF_THRUST = ((0.26, 0.86, -0.10), (-0.18, 0.90, 0.36))
+_STAFF_RECOIL = ((0.30, 0.64, -0.14), (-0.15, 0.84, 0.52))
+_STAFF_AIMED = ((0.28, 0.74, -0.12), (-0.15, 0.86, 0.48))
 _SIGHT = [(-3, *_STAFF_DRAWN), (-2, *_STAFF_DRAWN), (0, *_STAFF_THRUST), (1, *_STAFF_THRUST), (3, *_STAFF_RECOIL),
           (5, *_STAFF_AIMED), (9, *_STAFF_AIMED)]
-# the empty hand: ahead of the chest during the aim, thrown open out and ahead at the target on the shot
-_OFFERED = ((0.30, 0.86, 0.02), (0.30, 0.94, 0.15))
+# the empty hand: ahead of the chest during the aim, thrown open ahead at the target on the shot (0.30 out, it read
+# from the match camera as an arm flung level out to the side)
+_OFFERED = ((0.12, 0.90, -0.04), (0.12, 0.98, 0.10))
 _OFFER = [(-2, (0.22, 0.45, -0.30), (0.25, 0.85, -0.45)), (0, *_OFFERED), (8, *_OFFERED)]
 # a chained weight: one full circle overhead, released forward
 _SLING = [(-4, (0.15, 0.10, 0.80), (0.60, 0.0, 0.80)), (-3, (0.15, 0.0, 0.80), (0.0, -0.60, 0.80)),
@@ -282,7 +285,8 @@ def _one(keys, **more):
 # as a second motion at this size and drags a cape or a pauldron skinned to it). "upright":
 # the keys for a weapon carried upright (UPRIGHT). "contacts": fixed contact samples, the clip is
 # not cut to start at the wind-up (a work loop, a spray). "root": body heights the root may travel
-# where ROOT_MAX is too little.
+# where ROOT_MAX is too little. "slide": the held staff slides along its own line while it is tipped forward past its
+# carry (hand_unit._slid: a staff gripped at its middle and levelled keeps only a short butt behind the fist).
 STRIKES = {
     "chop": _one(_CHOP, rider=_RIDER_CHOP, wide=_WIDE_CHOP), "jump_chop": _one(_CHOP), "fist_slam": _one(_CHOP), "big_arm_slam": _one(_CHOP),
     # lead 5: a cut with a key between the wind-up and the contact (-1: the blade passing the front) has four keys before
@@ -309,7 +313,7 @@ STRIKES = {
     "bow_up": {"hands": "pair", "keys": _BOW, "upright": _BOW_LOW, "bare": _BOW_LOB, "off": _DRAW, "contacts": (7,), "lead": 7,
                "tail": 8, "cut": True},
     "reverse_slash": _one(_RISING, lead=5), "fan_gust": _one(_BACKHAND, lead=5), "staff_point": _one(_POINT),
-    "staff_aim": _one(_SIGHT, tail=13, open=_OFFER, own=True),
+    "staff_aim": _one(_SIGHT, tail=13, open=_OFFER, own=True, slide=True),
     "flail_sling": _one(_SLING, lead=6),
     "chop_2h": {"hands": "two", "keys": _CHOP},
     "slice_2h": {"hands": "two", "keys": _SLICE, "lead": 5},

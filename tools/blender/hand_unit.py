@@ -378,7 +378,7 @@ def _dropped(arm, act, grip, where=None):
             cb.fcurves.remove(curve)
     arm.animation_data.action = act
     by = first + max(2, round((last - first) * DROP_BY))
-    down = _on_ground(arm, upper, fore, (by, last), turned) if where == "ground" else turned(*(where or DROPPED))
+    down = _on_ground(arm, upper, fore, (first, by, last), turned, line) if where == "ground" else turned(*(where or DROPPED))
     for frame in range(first, by + 1):
         t = (frame - first) / (by - first)
         upper.rotation_quaternion = Quaternion((1, 0, 0, 0)).slerp(down, t * t * (3 - 2 * t))
@@ -392,55 +392,103 @@ def _dropped(arm, act, grip, where=None):
 
 
 GROUND_TRIES = 96       # directions tried for a weapon laid on the ground (_on_ground)
+GROUND_ROLLS = (0.0, 90.0, 180.0, 270.0)        # and rolls about the laid line (where the fist and forearm end up)
 GROUND_CROSS = 0.01     # metres of height one weapon face through the body costs (_on_ground)
+GROUND_HEADWARD = 2.0   # metres of height a weapon pointing toward the feet costs, per unit of the cosine (_on_ground)
+GROUND_TURN = 0.005     # metres of height a degree of the arm's turn past GROUND_FREE costs (the arm wheels round the staff)
+GROUND_FREE = 90.0
 
 
-def _on_ground(arm, upper, fore, frames, turned):
-    """The turn of a dropped arm (turned(out, ahead, up) -> the upper arm's) that lays what the forearm holds lowest
-    beside the body on the last of `frames` of the death (the arm has dropped by the first): of GROUND_TRIES
-    directions, the one whose highest weapon vertex is least above the body's floor, a weapon point under that floor
-    counting double (the death is settled on its lowest vertex: a staff driven into the ground would lift the corpse),
-    every weapon face through the body on those frames GROUND_CROSS more (laid lowest, a staff went under the robe)."""
+def _on_ground(arm, upper, fore, frames, turned, line):
+    """The turn of a dropped arm (turned(out, ahead, up, roll) -> the upper arm's) that lays what the forearm holds
+    lowest beside the body on the last frame of the death: of GROUND_TRIES directions x GROUND_ROLLS, the one whose
+    highest weapon vertex is least above the body's floor, a weapon point under that floor counting double (the death
+    is settled on its lowest vertex: a staff driven into the ground would lift the corpse), every weapon face through
+    the body GROUND_CROSS more, and the weapon (`line`, in the forearm's rest) pointing toward the feet GROUND_HEADWARD
+    more, both on every frame of the drop as _dropped keys it (`frames`: first, dropped by, last) and on the last. The
+    lowest lay alone was a REVERSAL on 17 of 18 staff casters (upper arm turned 124-178 degrees, head toward the feet):
+    the swing to it ran the staff end over end through the legs. Turned no further than the body falls, the staff
+    follows it and lies past the head; the roll puts the fist where the staff can lie lowest. A turn past GROUND_FREE
+    costs GROUND_TURN a degree (half a turn wheels the whole arm round the staff in the fall)."""
     meshes = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
-    parts = {}
-    for o in meshes:
-        names = {g.index: g.name for g in o.vertex_groups}
-        top = [names[max(v.groups, key=lambda e: e.weight).group] if v.groups else "" for v in o.data.vertices]
-        polys = [p.vertices[:] for p in o.data.polygons]
-        parts[o.name] = ({v for v, t in enumerate(top) if t == fore.name},
-                         [p for p in polys if all(top[i] == fore.name for i in p)],
-                         [p for p in polys if not any(top[i] in (fore.name, upper.name) for i in p)])
+    parts = {o.name: _drop_parts(o, fore.name, upper.name) for o in meshes}
+    trunk = (arm.pose.bones.get("pelvis"), arm.pose.bones.get("head"))
+    along = fore.bone.matrix_local.to_3x3().inverted() @ line
 
     def measured(frame):
-        bpy.context.scene.frame_set(frame)
-        bpy.context.view_layer.update()
-        weapon, body, crossed = [], [], 0
-        for o in meshes:
-            ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
-            mine, held, rest = parts[o.name]
-            co = [ev.matrix_world @ v.co for v in ev.data.vertices]
-            for i, c in enumerate(co):
-                (weapon if i in mine else body).append(c.z)
-            if held and rest:
-                crossed += len(BVHTree.FromPolygons(co, held).overlap(BVHTree.FromPolygons(co, rest)))
-        return weapon, min(body), crossed
+        return _drop_measured(frame, meshes, parts, fore, along, trunk)
 
+    def cost(q, weapon, floor, crossed, headward):
+        turn = math.degrees(2 * math.acos(min(1.0, abs(q.w))))
+        return (max(weapon) - floor + 2 * max(0.0, floor - min(weapon)) + GROUND_CROSS * crossed
+                + GROUND_HEADWARD * max(0.0, -headward) + GROUND_TURN * max(0.0, turn - GROUND_FREE)), turn
+
+    def dropping(q, first, by):       # (faces crossed, worst headward) over the drop as _dropped keys it
+        crossed, worst = 0, 1.0
+        for frame in range(first + 1, by + 1):
+            t = (frame - first) / (by - first)
+            upper.rotation_quaternion = Quaternion((1, 0, 0, 0)).slerp(q, t * t * (3 - 2 * t))
+            _, _, n, h = measured(frame)
+            crossed, worst = crossed + n, min(worst, h)
+        return crossed, worst
+
+    first, by, last_frame = frames
     best = None
-    for k in range(GROUND_TRIES):
-        z = 1 - 2 * (k + 0.5) / GROUND_TRIES                 # Fibonacci sphere
-        a = k * math.pi * (3 - math.sqrt(5))
-        r = math.sqrt(1 - z * z)
-        q = turned(r * math.cos(a), r * math.sin(a), z)
+    for (x, y, z), roll in ((d, roll) for d in _sphere(GROUND_TRIES) for roll in GROUND_ROLLS):
+        q = turned(x, y, z, roll)
         upper.rotation_quaternion, fore.rotation_quaternion = q, (1, 0, 0, 0)
-        crossed = sum(measured(frame)[2] for frame in frames[:-1])
-        weapon, floor, last = measured(frames[-1])
+        weapon, floor, crossed, headward = measured(last_frame)
         if not weapon:
             return q
-        cost = max(weapon) - floor + 2 * max(0.0, floor - min(weapon)) + GROUND_CROSS * (crossed + last)
-        if best is None or cost < best[0]:
-            best = (cost, q)
+        if best is not None and cost(q, weapon, floor, crossed, headward)[0] >= best[0]:
+            continue        # the drop itself is measured only for a lay that could win
+        n, worst = dropping(q, first, by)
+        total, turn = cost(q, weapon, floor, crossed + n, min(headward, worst))
+        if best is None or total < best[0]:
+            best = (total, q, turn, roll, crossed + n, max(weapon) - floor, min(headward, worst))
     upper.rotation_quaternion, fore.rotation_quaternion = (1, 0, 0, 0), (1, 0, 0, 0)
+    print(f"ON_GROUND {upper.name}: turn {best[2]:.0f} deg, roll {best[3]:.0f}, crossings {best[4]}, weapon top "
+          f"{best[5]:.2f} m over the floor, headward >= {best[6]:.2f}", flush=True)
     return best[1]
+
+
+def _sphere(n):
+    """n directions spread evenly over the sphere (Fibonacci), as (x, y, z)."""
+    for k in range(n):
+        z = 1 - 2 * (k + 0.5) / n
+        a = k * math.pi * (3 - math.sqrt(5))
+        r = math.sqrt(1 - z * z)
+        yield r * math.cos(a), r * math.sin(a), z
+
+
+def _drop_parts(obj, fore, upper):
+    """(vertices on the forearm `fore`, its faces, the faces of the body without that arm) of a skinned mesh."""
+    names = {g.index: g.name for g in obj.vertex_groups}
+    top = [names[max(v.groups, key=lambda e: e.weight).group] if v.groups else "" for v in obj.data.vertices]
+    polys = [p.vertices[:] for p in obj.data.polygons]
+    return ({v for v, t in enumerate(top) if t == fore}, [p for p in polys if all(top[i] == fore for i in p)],
+            [p for p in polys if not any(top[i] in (fore, upper) for i in p)])
+
+
+def _drop_measured(frame, meshes, parts, fore, along, trunk):
+    """On `frame` as posed now: (weapon vertex heights, the body's floor, weapon faces through the body, the weapon
+    line `along` (forearm rest frame) dotted with the trunk's pelvis -> head; 1 without those bones)."""
+    bpy.context.scene.frame_set(frame)
+    bpy.context.view_layer.update()
+    weapon, body, crossed = [], [], 0
+    for o in meshes:
+        ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        mine, held, rest = parts[o.name]
+        co = [ev.matrix_world @ v.co for v in ev.data.vertices]
+        for i, c in enumerate(co):
+            (weapon if i in mine else body).append(c.z)
+        if held and rest:
+            crossed += len(BVHTree.FromPolygons(co, held).overlap(BVHTree.FromPolygons(co, rest)))
+    pelvis, head = trunk
+    headward = 1.0
+    if pelvis and head:
+        headward = (fore.matrix.to_3x3() @ along).normalized().dot((head.head - pelvis.head).normalized())
+    return weapon, min(body), crossed, headward
 
 
 FLAT_FROM, FLAT_TO = 0.35, 0.7     # shares of the death clip over which the chest is laid down (the reference's fall)
@@ -693,6 +741,166 @@ def _own_wings(arm, extras):
     return [pb.name for pb in wings]
 
 
+SLIDE_KEEP = 0.22       # share of the staff's length (at least SLIDE_MIN metres) left behind the fist once it has slid
+SLIDE_MIN = 0.25
+SLIDE_FROM, SLIDE_BY = 10.0, 30.0       # degrees past its carry the staff tips before it slides, and by which it has slid all the way
+STAFF_OFF = 0.25        # mean metres off the forearm bone past which a piece on the forearm is the staff, not the fist or a sleeve
+SLIDE_STEP = 0.05       # metres a staff off its carry slides on at a time until its butt is clear of the body
+SLIDE_MOVED = 5.0       # degrees off its carry past which a staff is in the strike (not at rest: a rest that crosses is the model's)
+
+
+def slide_share(tilt, carried):
+    """How far (0..1) a staff tipped `tilt` degrees off upright has slid through the hand, carried `carried` off
+    upright: none until SLIDE_FROM past the carry (an upright draw stays gripped where it was), all of it by SLIDE_BY
+    more, smoothly between (it slides back the same way as it rises)."""
+    t = min(max((tilt - carried - SLIDE_FROM) / SLIDE_BY, 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def _clip_of(name, picks):
+    """The motion an action plays, from the unit's picks: attack, attack2... are the combo of the attack slot."""
+    slot = name.rstrip("0123456789")
+    clips = str((picks or {}).get(slot) or "").split("+")
+    index = int(name[len(slot):] or 1) - 1
+    return clips[index] if 0 <= index < len(clips) else None
+
+
+def _off_segment(p, a, b):
+    ab = b - a
+    t = min(max((p - a).dot(ab) / max(ab.length_squared, 1e-9), 0.0), 1.0)
+    return (p - (a + ab * t)).length
+
+
+def _islands(mesh, verts):
+    """The connected pieces (vertex lists) of the mesh's vertices `verts`."""
+    links = {i: [] for i in verts}
+    for e in mesh.edges:
+        a, b = e.vertices
+        if a in links and b in links:
+            links[a].append(b)
+            links[b].append(a)
+    out, seen = [], set()
+    for start in verts:
+        if start in seen:
+            continue
+        island, todo = [], [start]
+        seen.add(start)
+        while todo:
+            i = todo.pop()
+            island.append(i)
+            todo += [j for j in links[i] if j not in seen]
+            seen.update(links[i])
+        out.append(island)
+    return out
+
+
+def _staff_pieces(body, group, elbow, wrist):
+    """The vertices of the pieces rigid on the forearm `group` that lie off its bone (elbow -> wrist) by more than
+    STAFF_OFF on average: the staff and its head, not the fist or the sleeve."""
+    mesh = body.data
+    rigid = {v.index for v in mesh.vertices if len(v.groups) == 1 and v.groups[0].group == group.index}
+    return [i for island in _islands(mesh, rigid)
+            if sum(_off_segment(mesh.vertices[j].co, elbow, wrist) for j in island) / len(island) > STAFF_OFF
+            for i in island]
+
+
+def _staff_bone(arm, body, side, staff, wrist, line):
+    """The prop bone `staff.<side>` under the forearm, from the wrist along the staff, with the staff's vertices."""
+    name = f"staff.{side}"
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    bone = arm.data.edit_bones.new(name)
+    bone.head, bone.tail = wrist, wrist + line * 0.3
+    bone.parent = arm.data.edit_bones[f"forearm.{side}"]
+    bpy.ops.object.mode_set(mode="OBJECT")         # (frees the Bone references taken before)
+    body.vertex_groups[f"forearm.{side}"].remove(staff)
+    body.vertex_groups.new(name=name).add(staff, 1.0, "REPLACE")
+    pb = arm.pose.bones[name]
+    pb.rotation_mode = "QUATERNION"
+    return pb
+
+
+def _slide_keys(arm, act, pb, slide, most, crossed):
+    """Key the staff bone's slide along its line on every frame of `act`: slide_share of `slide` by its tilt off the
+    carry, then (off the carry by SLIDE_MOVED) on, up to `most`, while it crosses body faces the carry does not.
+    Returns the most it slid on past its share."""
+    arm.animation_data.action = act
+    first, last = (int(round(f)) for f in act.frame_range)
+    tilts = []
+    for frame in range(first, last + 1):
+        bpy.context.scene.frame_set(frame)
+        d = (arm.matrix_world.to_3x3() @ pb.matrix.to_3x3() @ Vector((0, 1, 0))).normalized()
+        tilts.append(math.degrees(math.acos(max(-1.0, min(1.0, d.z)))))
+    bpy.context.scene.frame_set(first)
+    carried = crossed(0.0)      # the body faces the carry itself crosses are the model's, not the strike's
+    ats, pushed = [], 0.0       # all measured before the first key: a keyed location would be re-applied on each frame_set
+    for frame, tilt in zip(range(first, last + 1), tilts):
+        at = found = slide * slide_share(tilt, tilts[0])
+        if abs(tilt - tilts[0]) > SLIDE_MOVED:      # off the carry (tipped, or drawn up): slid on until clear of the body
+            bpy.context.scene.frame_set(frame)
+            n = best = len(crossed(at) - carried)
+            tried = at
+            while n and tried < most:
+                tried = min(most, tried + SLIDE_STEP)
+                n = len(crossed(tried) - carried)
+                if n < best:
+                    best, found = n, tried
+        pushed = max(pushed, found - at)
+        ats.append(found)
+    for frame, at in zip(range(first, last + 1), ats):
+        pb.location = (0.0, at, 0.0)
+        pb.keyframe_insert("location", frame=frame)
+    return pushed
+
+
+def _slid(arm, body, grip):
+    """A staff the strikes "slide" (rig_strike: staff_aim) moves along its own line through the fist while it is tipped
+    forward past its carry (slide_share): a staff gripped at its middle and levelled at the target otherwise ran its
+    lower half down through the front leg and the hem, or stuck out behind the caster. The staff's pieces (those on
+    the weapon forearm lying off its bone: not the fist or the sleeve) go onto a prop bone `staff.<side>` under the
+    forearm, from the wrist along the staff, at rest where they were (every other clip is unchanged); each sliding
+    clip keys it per frame, so that only SLIDE_KEEP of the staff stays behind the fist when it is levelled; on any frame
+    off the carry (the upright draw too) it slides on, SLIDE_STEP at a time up to the butt at the fist, while it goes
+    through body faces the carry does not (a fist that lands close to the chest, a wide hip under the draw)."""
+    rs = BU.sibling("rig_strike")
+    acts = [a for a in bpy.data.actions if rs.STRIKES.get(_clip_of(a.name, BU.ANIM) or "", {}).get("slide")]
+    side = rs.hands({"hands": "one"}, grip)[1]
+    blade = (grip or {}).get(side)
+    fore = arm.data.bones.get(f"forearm.{side}")
+    group = body.vertex_groups.get(f"forearm.{side}")
+    if not acts or not fore or not group or not blade or not any(blade):
+        return
+    line = (fore.matrix_local.to_3x3() @ Vector(blade)).normalized()
+    wrist = fore.tail_local.copy()
+    staff = _staff_pieces(body, group, fore.head_local, wrist)
+    if not staff:
+        return
+    mesh = body.data
+    along = [(mesh.vertices[i].co - wrist).dot(line) for i in staff]
+    length = max(along) - min(along)
+    slide = max(0.0, -min(along) - max(SLIDE_KEEP * length, SLIDE_MIN))
+    pb = _staff_bone(arm, body, side, staff, wrist, line)
+    mine = set(staff)
+    arm_groups = {g.index for g in body.vertex_groups if g.name in (f"forearm.{side}", f"arm.{side}")}
+    top = [max(v.groups, key=lambda e: e.weight).group if v.groups else -1 for v in mesh.vertices]
+    polys = [p.vertices[:] for p in mesh.polygons]
+    held = [p for p in polys if all(i in mine for i in p)]
+    rest = [p for p in polys if not any(i in mine or top[i] in arm_groups for i in p)]
+
+    def crossed(at):
+        pb.location = (0.0, at, 0.0)
+        bpy.context.view_layer.update()
+        co = [v.co for v in body.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.vertices]
+        return {j for _, j in BVHTree.FromPolygons(co, held).overlap(BVHTree.FromPolygons(co, rest))}
+
+    most = -min(along) - SLIDE_MIN / 2        # the butt at the fist
+    pushed = max(_slide_keys(arm, act, pb, slide, most, crossed) for act in acts)
+    pb.location = (0.0, 0.0, 0.0)
+    arm.animation_data.action = None
+    print(f"SLID {pb.name}: {len(staff)} vertices, staff {length:.2f} m, slides {slide:.2f} m (+{pushed:.2f} to clear the body) "
+          f"in {[a.name for a in acts]}", flush=True)
+
+
 # build(again=) for an archer's arrow: the string hand stays EMPTY after the shot, through the second draw and the way
 # down, and the next arrow is in it only when the arm hangs in the carry again (back in the hand as it came to the
 # string, it read as the shot arrow that never left; held through the way down it pointed across the trunk)
@@ -752,7 +960,7 @@ def _animate(unit, arm, fit=False, hand=None, own_arm=False, dropped=None, faced
     HELD["miss"] = _hold(arm, own_grip, BU.ANIM)
     for pb in arm.pose.bones:
         pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)
-    return kept
+    return kept, own_grip
 
 
 def _root_scaled(arm, k):
@@ -801,7 +1009,8 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
     body.parent = arm
     body.modifiers.new("rig", "ARMATURE").object = arm
-    kept = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand, own_arm, dropped, faced, flat)
+    kept, own_grip = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand, own_arm, dropped, faced, flat)
+    _slid(arm, body, own_grip)
     if thrown:
         _thrown(arm, thrown, again)
     if root:
