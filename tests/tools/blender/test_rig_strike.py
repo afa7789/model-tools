@@ -95,6 +95,12 @@ class Strikes(unittest.TestCase):
         plain = P.frames("biped", straight["clip"][straight["hit"]])["forearm.R"]
         self.assertLess(plain[1][1], -0.9)           # without the axis the family's own forearm points ahead
 
+    def test_a_bow_stays_up_after_it_looses(self):
+        clip = M.motion("biped", "bow", 24, (("L", (0.0, -0.2, 1.0)), ("R", None)))["clip"]
+        wrists = [P.joints("biped", p)["forearm.L"][1] for p in clip]
+        up = sum(w[2] - wrists[0][2] > 0.3 * RF.top("biped") * 0.5 for w in wrists)
+        self.assertGreaterEqual(up, len(clip) // 2, "the bow arm is raised for less than half of the clip")
+
     def test_the_contact_is_held_and_registered(self):
         m = M.motion("biped", "chop", 24, SPEAR_UP)
         hit = m["hit"]
