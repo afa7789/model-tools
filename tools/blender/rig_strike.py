@@ -68,8 +68,9 @@ _RIDER_DOWN = ((0.40, 0.72, -0.25), (-0.12, 0.88, -0.45))
 _RIDER_CHOP = [(-3, *_RIDER_UP), (-2, (0.30, 0.10, 0.74), (0.20, 0.18, 0.96)), (0, *_RIDER_DOWN), (2, *_RIDER_DOWN)]
 # a rider's second cut must not repeat the chop: wound up OUT at the weapon's side, blade out and up (never behind the
 # rider: it went low and back along the mount's flank, and ended parked upright ahead, a cut that never came down on
-# the target), it comes round ahead and down across the front, outside the mount's neck, and ends past its head
-_RIDER_CUT = ((0.30, 0.78, -0.18), (-0.32, 0.88, -0.32))
+# the target), it comes round ahead and down on the weapon's side, outside the mount's neck, and ends beside its head,
+# the tip barely turned in (turned in past a horse's nose, a long spear ended through a rhino's wide head)
+_RIDER_CUT = ((0.38, 0.78, -0.18), (-0.08, 0.93, -0.35))
 _RIDER_SWEEP = [(-3, (0.72, 0.12, 0.45), (0.80, 0.12, 0.60)), (-2, (0.74, 0.08, 0.48), (0.82, 0.05, 0.60)),
                 (-1, (0.62, 0.55, 0.12), (0.45, 0.85, 0.10)), (0, *_RIDER_CUT), (2, *_RIDER_CUT)]
 # a gun: levelled at the target; seen from above a muzzle that only climbs does not read, so the shot throws the

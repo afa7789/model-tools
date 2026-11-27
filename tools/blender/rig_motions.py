@@ -1431,8 +1431,10 @@ LUNGES["mounted_flyer"] = LUNGES["drake"]      # the same body under a rider
 # back by a shot. "sweep": samples after the contact by which the "after" pose is reached (default: held).
 _MOUNT_GORE = {"root": (-0.10, 0.40, 0.36), "stay": _FOUR,
                "turns": {"spine.2": (-6, -6, 4), "head": (-14, -22, 6)}}
+# (the sweep goes the way the rider's cut does, from the right, the weapon's side, across: swept the other way, the
+# mount's head swung into the blade held ahead on that side, a rhino's through a spear)
 _MOUNT_SWIPE = {"root": (-0.06, 0.30, 0.28), "stay": _FOUR, "sweep": 3,
-                "turns": {"root": ((0, 0, 20), (0, 0, 2), (0, 0, -24)), "head": ((-6, 28, 0), (-12, 4, 0), (-6, -32, 0))}}
+                "turns": {"root": ((0, 0, -20), (0, 0, -2), (0, 0, 24)), "head": ((-6, -28, 0), (-12, -4, 0), (-6, 32, 0))}}
 _MOUNT_CHARGE = {"root": (-0.14, 0.50, 0.45), "stay": _FOUR, "turns": {"spine.2": (6, -6), "head": (14, -16)}}
 # a flying mount under a gun: it noses in on the aim and the shot throws it back along the ground (a neck snapped out
 # and held reads as a hover from above: the rifle is a few pixels), most of the way home four samples later
