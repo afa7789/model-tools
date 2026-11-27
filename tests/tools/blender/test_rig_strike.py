@@ -225,6 +225,20 @@ class Silhouettes(unittest.TestCase):
             for pose, bone in itertools.product((clip[0], clip[-1]), ("rider.arm.R", "rider.forearm.R")):
                 self.assertLess(max(abs(c) for c in P.pad(pose[bone])[:3]), 10.0, (name, bone))
 
+    def test_a_role_bipeds_strike_starts_and_ends_with_the_arms_as_its_role_holds_them(self):
+        grip = (("L", None), ("R", (0.0, 1.0, 0.0)))
+        for carry, bones in (("idle_fwd", ("arm.L", "forearm.L", "arm.R", "forearm.R")), ("idle_shoulder", ("arm.R", "forearm.R"))):
+            held = M.motion("biped", carry, 24, grip)["clip"][0]
+            for name in ("chop", "wide_swing", "shoot_2h", "cast_raise"):
+                clip = M.motion("biped", name, 24, grip, 1.0, 1.0, carry)["clip"]
+                for pose, bone in itertools.product((clip[0], clip[-1]), bones):
+                    if name == "shoot_2h" and bone.endswith(".L"):
+                        continue                            # a two-handed grip: the other hand goes to the shaft
+                    off = max(abs(a - b) for a, b in zip(P.pad(pose[bone])[:3], P.pad(held[bone])[:3]))
+                    self.assertLess(off, 13.0, (carry, name, bone))    # a chop's first sample is already winding up
+        free = M.motion("biped", "chop", 24, grip, 1.0)["clip"][0]          # no role: the family's idle arm, as before
+        self.assertGreater(max(abs(c) for c in P.pad(free["arm.R"])[:3]), 10.0)
+
     def test_a_riders_wide_swing_never_takes_the_hand_behind_the_shoulder(self):
         clip = M.motion("mounted", "wide_swing", 24, (("L", None), ("R", (0.0, 1.0, 0.0))), 1.0)["clip"]
         for pose in clip:                                   # the figure faces -y

@@ -1178,17 +1178,24 @@ def _spun(poses, hit):
     return out
 
 
-def _stance(family):
+def _stance(family, carry=None, grip=None):
     """The pose a strike's arms start from and return to: the family's idle. A rider's arms are held at the unit's own
     rest by the one role a riding family has (ROLES "rider", idle and walk): its strikes start and end there too, not in
-    the reference rider's idle, which no unit of the family ever shows (the weapon jumped at both ends of every clip)."""
+    the reference rider's idle, which no unit of the family ever shows (the weapon jumped at both ends of every clip).
+    `carry`: the unit's own idle when it is a standing role loop ("idle_fwd", "idle_shoulder": ROLES): the arms that
+    role holds wait as IT holds them, for the same reason (a rifle levelled in the idle dropped to the family's hanging
+    arm on the first and the last frame of every shot)."""
     idle = motion(family, DEFAULTS[family]["idle"])["clip"][0]
-    if not _has_role(family, RIDER_ROLES[0]):
+    if _has_role(family, RIDER_ROLES[0]):
+        return {**idle, **{bone: (0.0,) * 5 for bone in _role_arms(family, "both", None)}}
+    role = role_of(carry or "")
+    if not role or not _has_role(family, role[1]):
         return idle
-    return {**idle, **{bone: (0.0,) * 5 for bone in _role_arms(family, "both", None)}}
+    held = _role(family, carry, dict(grip or ()))["clip"][0]
+    return {**idle, **{bone: held[bone] for bone in _role_arms(family, "both", None) if bone in held}}
 
 
-def _struck(family, poses, name, map_name, grip, soft=1.0):
+def _struck(family, poses, name, map_name, grip, soft=1.0, carry=None):
     """The reference's poses with the body's step and lean scaled down and the strike's arms keyed
     on the unit's weapons (rig_strike): the motion mirrored for a weapon in the left hand, the arms
     from and back to the idle stance. Returns (poses, contact sample, samples cut from the start)."""
@@ -1201,7 +1208,10 @@ def _struck(family, poses, name, map_name, grip, soft=1.0):
     sided = all(b.endswith((".L", ".R")) for limb in limbs.values() for b in limb)
     if sided and spec["hands"] in ("one", "two", "off", "free") and RS.left_handed(spec, grip):
         poses = [RS.mirror(pose, bones) for pose in poses]
-    idle = _stance(family)
+    idle = _stance(family, carry, grip)
+    role = role_of(carry or "")
+    if role and _has_role(family, role[1]) and ROLES[role[1]]["hold"] == "both" and spec["hands"] == "one":
+        spec = {**spec, "free": "stance"}       # the other hand is held too (a shield, a fist ahead): it waits as held
     out, hit = RS.arms(family, poses, spec, grip, idle, limbs, soft)
     if name == "spin_2h" and not layer.get("still_root"):
         out = _spun(out, hit)
@@ -1567,7 +1577,7 @@ def _mount_strike(family, poses, name, hit, soft, stride):
     return _lunge(family, poses, {**spec, "beats": beats}, soft, stride)
 
 
-def _from_ref(family, layers, count, name="", grip=None, stand=False, soft=1.0, stride=1.0):
+def _from_ref(family, layers, count, name="", grip=None, stand=False, soft=1.0, stride=1.0, carry=None):
     """([pose] planted on the floor, contact sample of a strike or None). A strike's clip starts at
     its wind-up, so it may be shorter than `count`. `stand`: an attack that is not a leap, whose
     body is to stay on the spot."""
@@ -1576,7 +1586,7 @@ def _from_ref(family, layers, count, name="", grip=None, stand=False, soft=1.0, 
     if name in LUNGES.get(family, ()):
         poses, hit = _lunge(family, poses, LUNGES[family][name], soft, stride), _LUNGE_HIT
     elif found:
-        poses, hit, cut = _struck(family, poses, *found, grip, soft)
+        poses, hit, cut = _struck(family, poses, *found, grip, soft, carry)
     elif stand and not got["air"]:
         if any("legs" in RT.MAPS[layer[2]] for layer in layers):
             poses = RT.clip(family, layers, count, RS.ROOT_MAX * RF.top(family))["poses"]     # the feet stay: foot IK
@@ -1641,13 +1651,14 @@ def _beaten(family, poses):
 
 
 @functools.lru_cache(maxsize=None)
-def motion(family, name, rate=24, grip=None, soft=1.0, stride=1.0):
+def motion(family, name, rate=24, grip=None, soft=1.0, stride=1.0, carry=None):
     """{"kind", "impact", "note", "poses": {1..10: pose}, "clip": [pose] * rate, "frames":
     clip length at 24 fps} of one motion (cached: treat the result as read-only). `grip` is the
     unit's weapons ((side, blade), ...) for the strikes keyed on them (rig_strike); `stride` is the
-    unit's travel in leg lengths over the family's (_stay)."""
+    unit's travel in leg lengths over the family's (_stay); `carry` is the unit's idle motion, when a strike's arms
+    must start from and return to a role's hold (_stance)."""
     if name in PROC_TIMING:
-        return _proc(family, name, dict(grip or ()), soft)
+        return _proc(family, name, dict(grip or ()), soft, carry)
     if role_of(name) and _has_role(family, role_of(name)[1]):
         return _role(family, name, dict(grip or ()))
     if name.startswith("today_"):
@@ -1664,7 +1675,8 @@ def motion(family, name, rate=24, grip=None, soft=1.0, stride=1.0):
         return {"kind": m["kind"], "impact": m["impact"], "note": m["note"], "poses": poses, "props": m.get("props", ()),
                 "clip": _complete(P.strip(poses, rate)), "frames": LENGTH[m["kind"]]}
     kind, note, layers, *hit = REF_MOTIONS[family][name]
-    full, struck = _from_ref(family, layers, rate, name, grip, kind == "attack" and family not in RF.HOVER, soft, stride)
+    full, struck = _from_ref(family, layers, rate, name, grip, kind == "attack" and family not in RF.HOVER, soft, stride,
+                             carry)
     strip = RT.ten(full, FRAMES)
     auto = impact(family, strip) if kind in ("attack", "spell") else None
     out = {"kind": kind, "impact": hit[0] if hit else auto, "note": note, "poses": dict(enumerate(strip, start=1)),
@@ -1738,12 +1750,12 @@ def _beast_poses(family, name, idle, count):
     return [{**idle, **pose} for pose in P.strip(raw(family, keys), count)]
 
 
-def _proc(family, name, grip, soft):
+def _proc(family, name, grip, soft, carry=None):
     """The motion dict (as `motion` returns) of a whirl or a wide swing: the idle stance with the arms keyed on the
     weapon (a beast: the forelegs), the body turning, contact on the share of the clip the game's proc table names."""
     frames, share = PROC_TIMING[name]
     count, hit = frames + 1, round(share * frames)
-    idle = _stance(family)
+    idle = _stance(family, carry, grip)
     yaw = _whirled(count) if name == "whirl" else [0.0] * count
     if family in PROC_ARMS:
         layer = RT.MAPS[PROC_ARMS[family]]
@@ -1936,7 +1948,8 @@ def clips(family, choice=None, grip=None, soft=1.0, fit=None):
     reach, legs = fit or (1.0, 1.0)
     for slot, name in _expanded(picks):
         strike = slot.startswith("attack") and fit is not None
-        m = motion(family, name, 24, held or None, soft, round(min(reach / legs, STRIDE_MAX), 2) if strike else 1.0)
+        carry = picks.get("idle") if role_of(picks.get("idle") or "") and slot not in ("idle", "walk", "death") else None
+        m = motion(family, name, 24, held or None, soft, round(min(reach / legs, STRIDE_MAX), 2) if strike else 1.0, carry)
         span = max(m["frames"], len(m["clip"]) - 1)
         last = len(m["clip"]) - 1
         clip = _fitted(m["clip"], reach, legs) if strike else m["clip"]
