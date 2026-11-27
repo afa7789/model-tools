@@ -376,6 +376,7 @@ SPECS = {
     "desert-fire-bolt": ("n02T", on_bone("bolt", ("BUTT", "TIP"))),
     "human-storm-hammer": ("h016", on_bone("hammer", None)),                        # the storm hammer in the rider's fist
     "human-mortar-shell": ("hmtm", on_bone("ld.shell", ("SHELL_TAIL", "SHELL_NOSE"))),   # the shell the loader drops in the tube
+    "mech-goliath-shell": ("n02J", on_bone("missile", ("MISSILE_TAIL", "MISSILE_NOSE"))),   # the rack's middle rocket
 }
 
 

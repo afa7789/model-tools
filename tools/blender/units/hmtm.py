@@ -65,6 +65,7 @@ def barrel():
     H.frustum("head", "gold", (0.0, along(0.2)[1] - 0.05, along(0.2)[2]), (0.0, 0.05 + PIVOT_Y - 0.5, 0.0), (0.12, 0.12), (0.1, 0.1), sides=6)
 
 
+SMOKES = ("fx.smoke", "fx.smoke2", "fx.smoke3")
 PUFF = along(0.8)        # o clarão e a fumaça do tiro, miúdos e escondidos DENTRO do tubo maciço; o tiro os tira e amplia
 
 
@@ -72,10 +73,10 @@ def puff():
     a, b = (tuple(c + k * d for c, d in zip(PUFF, AXIS_T)) for k in (-0.05, 0.07))
     H.frustum("fx.flash", "flash", a, PUFF, (0.012, 0.012), (0.04, 0.04), sides=6)
     H.frustum("fx.flash", "flash", PUFF, b, (0.04, 0.04), (0.004, 0.004), sides=6)
-    for dx, dy, dz, r in ((0.0, 0.0, 0.0, 0.034), (0.03, 0.012, 0.01, 0.026), (-0.026, 0.016, -0.012, 0.028), (0.004, 0.03, 0.02, 0.024)):
-        c = (PUFF[0] + dx, PUFF[1] + dy, PUFF[2] + dz)
-        H.frustum("fx.smoke", "smoke", (c[0], c[1] - r, c[2]), c, (r * 0.5, r * 0.5), (r, r), sides=6)
-        H.frustum("fx.smoke", "smoke", c, (c[0], c[1] + r, c[2]), (r, r), (r * 0.5, r * 0.5), sides=6)
+    for bone, r in zip(SMOKES, (0.034, 0.03, 0.026)):      # três bolinhas, cada uma no seu osso: juntas e grandes liam como um bloco
+        c = PUFF
+        H.frustum(bone, "smoke", (c[0], c[1] - r, c[2]), c, (r * 0.5, r * 0.5), (r, r), sides=6)
+        H.frustum(bone, "smoke", c, (c[0], c[1] + r, c[2]), (r, r), (r * 0.5, r * 0.5), sides=6)
 
 
 BAR_Y, BAR_Z = 0.9, -0.85       # a barra de empurrar, atrás: a mão do chefe de peça vai nela no andar
@@ -282,7 +283,7 @@ def joints():
     return out
 
 
-EXTRAS = [("bore", "head", along(1.0), along(1.1)), ("fx.flash", "head", PUFF, along(0.9)), ("fx.smoke", "head", PUFF, along(0.9)),
+EXTRAS = [("bore", "head", along(1.0), along(1.1)), ("fx.flash", "head", PUFF, along(0.9)), *((bone, "head", PUFF, along(0.9)) for bone in SMOKES),
           *loader_bones(), *gunner_bones()]
 
 
@@ -313,6 +314,11 @@ def crouch(who, k):
 
 def recoil(d):
     return (0, 0, 0, *(AXIS * d))
+
+
+def wisp(d, side, up):
+    """Uma bolinha de fumaça a d do fundo do tubo ao longo do eixo, `side` metros para o lado e `up` acima dali."""
+    return (0, 0, 0, *(AXIS * d + Vector((side, up, 0))))
 
 
 LOADER = {
@@ -360,10 +366,12 @@ REST = {
     "head": [(24, recoil(0.0)), (25, recoil(-0.36)), (27, recoil(-0.4)), (33, recoil(0.04)), (38, recoil(0.0))],
     "hull": [(24, (0, 0, 0)), (25, (-4, 0, 0, 0, -0.07, -0.1)), (28, (1.5, 0, 0, 0, 0.02, -0.14)), (38, (0, 0, 0))],
     **{f"wheel{i}": [(24, (0, 0, 0)), (27, (-30, 0, 0)), (38, (0, 0, 0))] for i in (1, 2, 3, 4)},
-    # clarão (3 quadros) e fumaça (até o 38) saem de dentro do tubo para a frente da boca, ampliados
+    # clarão (3 quadros) e fumaça (três bolinhas, uma atrás da outra, 0,3 s ao todo) saem de dentro do tubo para a
+    # frente da boca: a fumaça fica junto dela, sobe um pouco e abre para os lados, encolhe e volta para dentro
     "fx.flash": [(24, recoil(0.0)), (25, recoil(1.0)), (27, recoil(1.15)), (28, recoil(1.15)), (29, recoil(0.0))],
-    "fx.smoke": [(24, recoil(0.0)), (25, recoil(0.95)), (28, recoil(1.35)), (33, (0, 0, 0, *(AXIS * 1.6 + Vector((0, 0.25, 0))))),
-                 (38, (0, 0, 0, *(AXIS * 1.8 + Vector((0, 0.5, 0))))), (39, recoil(0.0))],
+    "fx.smoke": [(24, recoil(0.0)), (25, recoil(1.0)), (30, wisp(1.1, 0.0, 0.3)), (31, recoil(0.0))],
+    "fx.smoke2": [(25, recoil(0.0)), (26, wisp(1.0, 0.12, 0.05)), (31, wisp(1.1, 0.24, 0.4)), (32, recoil(0.0))],
+    "fx.smoke3": [(26, recoil(0.0)), (27, wisp(1.0, -0.1, 0.1)), (31, wisp(1.05, -0.22, 0.5)), (32, recoil(0.0))],
 }
 LATE = 4
 
@@ -374,7 +382,9 @@ def late(table):
 
 ATTACK = {**LOADER, **late(REST)}
 SIZES = late({"fx.flash": [(24, (1.0,)), (25, (7.0,)), (27, (5.0,)), (28, (0.3,)), (29, (1.0,))],
-              "fx.smoke": [(24, (1.0,)), (25, (5.0,)), (28, (8.0,)), (33, (9.0,)), (37, (5.0,)), (38, (0.3,)), (39, (1.0,))]})
+              "fx.smoke": [(24, (1.0,)), (25, (4.0,)), (27, (4.5,)), (30, (1.8,)), (31, (1.0,))],
+              "fx.smoke2": [(25, (1.0,)), (26, (3.2,)), (28, (3.6,)), (31, (1.6,)), (32, (1.0,))],
+              "fx.smoke3": [(26, (1.0,)), (27, (2.6,)), (29, (2.8,)), (31, (1.4,)), (32, (1.0,))]})
 DEATH = {
     "head": [(1, (0, 0, 0)), (8, (6, 0, 0)), (20, (64, 0, 0)), (24, (56, 0, 0)), (28, (64, 0, 0))],
     "hull": [(8, (0, 0, 0)), (20, (0, 0, 8, 0, 0.04, 0)), (23, (0, 0, 6, 0, 0.04, 0)), (26, (0, 0, 8, 0, 0.04, 0))],
