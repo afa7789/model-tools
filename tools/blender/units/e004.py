@@ -2,7 +2,7 @@
 
     blender -b --factory-startup -P tools/blender/units/e004.py -- <out.glb>
 
-Arco longo (1,9 m) na mao ESQUERDA, osso forearm.L, deitado ao longo de z como no perfil e na vista de cima.
+Grande arco lunar (2,55 m) na mao ESQUERDA, osso forearm.L, deitado ao longo de z como no perfil e na vista de cima.
 """
 import math
 import pathlib
@@ -16,7 +16,7 @@ PALETTE = {     # cores lidas da prancha
     "armor": 0x666A70, "armor_lt": 0x8B8F96, "armor_dk": 0x4E5058, "skin": 0x8A74C4, "cloak": 0x8E9094, "hood": 0x3B3550,
     "brown": 0x8E4A30, "belt": 0x4F2F22, "hair": 0x2F4FA8, "bow": 0xCFE2F4, "string": 0xE6E2EE, "bronze": 0xC08A40,
     "quiver": 0x6B4230, "arrow": 0xF2F2F6, "eye": 0xFF3030, "boot": 0x555961, "mask": 0x34363C, "glove": 0x4A4A66,
-    "plume": 0xF4F2EC, "plume_tip": 0xD8344A, "bow_dk": 0x8FA6C4,      # topo da lendária: pluma branca de ponta vermelha, arco lunar claro
+    "plume": 0xF4F2EC, "plume_tip": 0xD8344A, "bow_dk": 0x4A6FB0,      # topo da lendária: pluma branca de ponta vermelha, arco lunar claro
     "sole": 0x3A3C44, "pouch": 0x7A5238, "hood_lt": 0x564E72,
 }
 
@@ -112,16 +112,29 @@ def arms():
 PITCH = 22.0
 
 
+# metade da frente do arco ao longo da haste: o arco inteiro tem 2,55 m (era 1,95: do alto as duas pontas que sobravam
+# da bacia liam como um par de adagas claras)
+FRONT = 1.3
+
+
 def bow():
+    """Grande arco lunar: crescente funda e afilada, miolo escuro junto ao cabo, pontas de bronze e corda grossa o
+    bastante para fechar o D na câmera da partida (cerca de 7 px por metro: a corda de 0,024 m sumia)."""
     x, y, z = EL_X, WR_Y - 0.08, WR_Z + 0.02
-    pts = [(x, y + 0.38, z + 0.91), (x, y + 0.22, z + 0.56), (x, y + 0.08, z + 0.21), (x, y, z), (x, y + 0.03, z - 0.29),
-           (x + 0.04, y + 0.14, z - 0.66), (x + 0.08, y + 0.26, z - 1.04)]
-    pts = [H.lifted(p, (y, z), PITCH) for p in pts]
-    rad = [(0.05, 0.06), (0.09, 0.12), (0.11, 0.15), (0.11, 0.16), (0.11, 0.15), (0.09, 0.12), (0.05, 0.06)]     # crescente lunar 2x
-    H.chain("forearm.L", "bow", pts, rad, sides=6)
-    H.frustum("forearm.L", "bronze", H.lifted((x, y, z + 0.2), (y, z), PITCH), H.lifted((x, y, z - 0.2), (y, z), PITCH),
-              (0.07, 0.09), (0.07, 0.09), sides=6)                                                            # empunhadura
-    H.frustum("forearm.L", "string", pts[0], pts[-1], (0.012, 0.012), (0.012, 0.012), sides=4)
+
+    def at(dx, dy, dz):
+        return H.lifted((x + dx, y + dy, z + dz), (y, z), PITCH)
+    front = [at(0, 0.03, 0.2), at(0, 0.1, 0.42), at(0, 0.24, 0.8), at(0, 0.4, 1.1), at(0, 0.5, FRONT)]
+    back = [at(0, 0.03, -0.2), at(0.02, 0.1, -0.42), at(0.05, 0.22, -0.78), at(0.09, 0.38, -1.06), at(0.12, 0.5, -1.25)]
+    rad = [(0.1, 0.14), (0.11, 0.16), (0.1, 0.14), (0.07, 0.1), (0.04, 0.05)]
+    for limb in (front, back):
+        H.chain("forearm.L", "bow_dk", limb[:2], rad[:2], sides=6)                                             # miolo
+        H.chain("forearm.L", "bow", limb[1:], rad[1:], sides=6)
+        tip = tuple(2 * a - b for a, b in zip(limb[-1], limb[-2]))
+        tip = tuple(e + (t - e) * 0.7 for e, t in zip(limb[-1], tip))
+        H.frustum("forearm.L", "bronze", limb[-1], tip, (0.055, 0.07), (0.015, 0.02), sides=6)                  # ponteira
+    H.frustum("forearm.L", "bronze", front[0], back[0], (0.08, 0.1), (0.08, 0.1), sides=6)                     # empunhadura
+    H.frustum("forearm.L", "string", front[-1], back[-1], (0.035, 0.035), (0.035, 0.035), sides=4)
 
 
 # a flecha na mao da corda (osso proprio): pende com o antebraco direito, deita no alvo quando ele puxa a corda, sai
@@ -130,7 +143,7 @@ ARROW = H.arrow_bone("forearm.R", (-EL_X, WR_Y, WR_Z), (0, WR_Y - EL_Y, WR_Z - E
 
 
 def make():
-    H.arrow(ARROW, "quiver", "bronze", "arrow")
+    H.arrow(ARROW, "bow", "bronze", "arrow")          # haste clara como o arco: flecha encantada, lê contra a armadura cinza
     head()
     torso()
     cloak()
@@ -152,4 +165,4 @@ def joints():
 
 # a haste aponta para a ponta da FRENTE (fora, frente, cima): a medida da malha pode tomar a ponta de tras
 H.build("e004", "biped", PALETTE, make, joints(), extras=[ARROW], thrown="arrow", again=H.NEXT_ARROW,
-        hand=f"L:0,{0.98 * math.cos(math.radians(PITCH)):.2f},{0.98 * math.sin(math.radians(PITCH)):.2f}")
+        hand=f"L:0,{FRONT * math.cos(math.radians(PITCH)):.2f},{FRONT * math.sin(math.radians(PITCH)):.2f}")
