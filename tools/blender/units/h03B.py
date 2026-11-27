@@ -209,4 +209,5 @@ def joints():
 
 # playtest alpha-19 ("humanoide muito pequeno" na montaria): o cavaleiro cresce 1.3x em volta do assento, a montaria não
 RIDER_K = 1.3
-H.build("h03B", "mounted", PALETTE, make, joints(), rider=RIDER_K)
+# a pegada medida (anim_refresh.grips) pega o canto do FIO do cutelo largo, não a ponta do dorso: o golpe saía de lado
+H.build("h03B", "mounted", PALETTE, make, joints(), rider=RIDER_K, hand="R:-0.08,0.75,0.18")

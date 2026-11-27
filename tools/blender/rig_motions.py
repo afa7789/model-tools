@@ -1177,6 +1177,16 @@ def _spun(poses, hit):
     return out
 
 
+def _stance(family):
+    """The pose a strike's arms start from and return to: the family's idle. A rider's arms are held at the unit's own
+    rest by the one role a riding family has (ROLES "rider", idle and walk): its strikes start and end there too, not in
+    the reference rider's idle, which no unit of the family ever shows (the weapon jumped at both ends of every clip)."""
+    idle = motion(family, DEFAULTS[family]["idle"])["clip"][0]
+    if not _has_role(family, RIDER_ROLES[0]):
+        return idle
+    return {**idle, **{bone: (0.0,) * 5 for bone in _role_arms(family, "both", None)}}
+
+
 def _struck(family, poses, name, map_name, grip, soft=1.0):
     """The reference's poses with the body's step and lean scaled down and the strike's arms keyed
     on the unit's weapons (rig_strike): the motion mirrored for a weapon in the left hand, the arms
@@ -1190,7 +1200,7 @@ def _struck(family, poses, name, map_name, grip, soft=1.0):
     sided = all(b.endswith((".L", ".R")) for limb in limbs.values() for b in limb)
     if sided and spec["hands"] in ("one", "two", "off", "free") and RS.left_handed(spec, grip):
         poses = [RS.mirror(pose, bones) for pose in poses]
-    idle = motion(family, DEFAULTS[family]["idle"])["clip"][0]
+    idle = _stance(family)
     out, hit = RS.arms(family, poses, spec, grip, idle, limbs, soft)
     if name == "spin_2h" and not layer.get("still_root"):
         out = _spun(out, hit)
@@ -1685,8 +1695,12 @@ _BEHIND = ((0.85, -0.55, 0.05), (0.80, -0.65, 0.0))          # arm out and far b
 _MIDWAY = ((0.75, 0.45, 0.02), (0.80, 0.55, 0.0))
 _FAR = ((-0.45, 0.75, 0.0), (-0.85, 0.50, -0.05))            # the arm across, the blade past the target
 _WIDE = [(-3, *_BEHIND), (-2, (0.85, -0.50, 0.05), (0.80, -0.60, 0.0)), (-1, *_MIDWAY), (0, *_FAR), (2, *_FAR)]
-_RIDER_WIDE = [(-3, (0.55, -0.50, -0.30), (0.40, -0.80, -0.40)), (-1, (0.55, 0.30, -0.35), (0.40, 0.70, -0.50)),
-               (0, (0.40, 0.70, -0.30), (-0.30, 0.90, -0.30)), (2, (0.40, 0.70, -0.30), (-0.30, 0.90, -0.30))]
+# a rider's wide arc: level, from straight out on the weapon's side round to across the front, over the mount's head (wound
+# up low behind, as it was, the blade lay a body length behind the rider and came forward down the mount's flank)
+_RIDER_OUT = ((0.85, 0.25, 0.0), (1.0, -0.05, 0.08))
+_RIDER_FAR = ((0.20, 0.80, 0.15), (-0.50, 0.85, 0.10))
+_RIDER_WIDE = [(-3, *_RIDER_OUT), (-2, (0.85, 0.20, 0.0), (0.98, -0.15, 0.08)), (-1, (0.70, 0.55, 0.10), (0.65, 0.75, 0.10)),
+               (0, *_RIDER_FAR), (2, *_RIDER_FAR)]
 PROC_STRIKES = {"whirl": {"hands": "dual", "keys": _WHIRL, "lead": 5, "tail": 6},
                 "wide_swing": {"hands": "one", "keys": _WIDE, "rider": _RIDER_WIDE, "lead": 4, "tail": 5}}
 _TWIST = {"whirl": {}, "wide_swing": {0: 0.0, 2: -40.0, 5: 40.0, 8: 45.0, 11: 0.0}}      # torso yaw by sample (degrees)
@@ -1727,7 +1741,7 @@ def _proc(family, name, grip, soft):
     weapon (a beast: the forelegs), the body turning, contact on the share of the clip the game's proc table names."""
     frames, share = PROC_TIMING[name]
     count, hit = frames + 1, round(share * frames)
-    idle = motion(family, DEFAULTS[family]["idle"])["clip"][0]
+    idle = _stance(family)
     yaw = _whirled(count) if name == "whirl" else [0.0] * count
     if family in PROC_ARMS:
         layer = RT.MAPS[PROC_ARMS[family]]

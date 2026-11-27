@@ -218,6 +218,19 @@ class Silhouettes(unittest.TestCase):
         self.assertGreater(blade("mounted", "slice", grip, fore="rider.forearm.R")[2], 0.3)
         self.assertLess(blade("mounted", "chop", grip, fore="rider.forearm.R")[2], -0.3)
 
+    def test_a_riders_strike_starts_and_ends_with_the_arms_as_the_unit_carries_them(self):
+        grip = (("L", None), ("R", (0.0, 1.0, 0.0)))
+        for name in ("chop", "wide_swing", "cast"):         # the rider role holds the arms at rest in the idle and the walk
+            clip = M.motion("mounted", name, 24, grip, 1.0)["clip"]
+            for pose, bone in itertools.product((clip[0], clip[-1]), ("rider.arm.R", "rider.forearm.R")):
+                self.assertLess(max(abs(c) for c in P.pad(pose[bone])[:3]), 10.0, (name, bone))
+
+    def test_a_riders_wide_swing_never_takes_the_hand_behind_the_shoulder(self):
+        clip = M.motion("mounted", "wide_swing", 24, (("L", None), ("R", (0.0, 1.0, 0.0))), 1.0)["clip"]
+        for pose in clip:                                   # the figure faces -y
+            joints = P.joints("mounted", pose)
+            self.assertLess(joints["rider.forearm.R"][1][1] - joints["rider.arm.R"][0][1], 0.05)
+
 
 def ring(start, turn, radius, frames=16, z=1.0):
     """A point carried `turn` degrees round the vertical axis, level, from `start` (0 ahead: -y)."""
