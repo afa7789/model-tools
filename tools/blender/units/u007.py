@@ -163,7 +163,8 @@ SACK_BALLS = ((1.0, 0.36), (1.3, 0.3))       # o saco como duas esferas (fraçã
 # volumes do corpo (osso, centro, raios; x, cima, frente do script): a barriga e a cabeça
 BODY = (("spine", Vector((0, 1.36, 0.18)), Vector((0.8, 0.78, 0.8))), ("head", Vector((0, 2.24, 0.26)), Vector((0.26, 0.32, 0.26))))
 SWING = (-6, -3, 2, 9)      # quadros a partir do contato: a corda estica na linha do antebraço (sobe, fica, fica, solta)
-BEHIND = 0.1        # quanto a linha da corda pode apontar para trás na preparação
+BEHIND = -0.25      # a linha da corda na preparação aponta ao menos isto para a FRENTE (y da armadura = para trás): o peso não vai para trás do corpo
+SAG = 0.6           # quanto o peso cai da linha do antebraço no contato do corte de lado
 FLOOR = 0.38        # altura mínima do centro do saco
 
 
@@ -208,7 +209,8 @@ def _wave(act, f, first, last, hit):
     t = (f - first) / max(1, last - first)
     if act.name.startswith("attack"):
         w = _ramp(f - hit, *SWING)
-        return w, Vector((0, -0.5 * math.sin(math.pi * w), 0)) if f > hit else Vector()      # volta ao prumo pela frente
+        sag = Vector((0, 0, -SAG * w)) if act.name == "attack2" and f >= hit else Vector()     # o corte de lado chega à altura do peito do alvo, não da cabeça
+        return w, sag + (Vector((0, -0.5 * math.sin(math.pi * w), 0)) if f > hit else Vector())      # volta ao prumo pela frente
     if act.name == "walk":
         return 0.0, Vector((0, -0.16 * math.sin(2 * math.pi * 2 * t), 0))
     if act.name == "spell":        # incensa: balança o saco de um lado ao outro, erguido
@@ -263,7 +265,7 @@ def _censer(arm):
             bpy.context.view_layer.update()
             w, sway = _wave(act, f, first, last, hit)
             line = (fore.tail - fore.head).normalized()
-            line.y = min(line.y, BEHIND)        # o peso não vai para trás do corpo (y da armadura = para trás)
+            line.y = min(line.y, BEHIND)
             side = out * 0.6 * math.sin(math.pi * w) if f < hit else Vector()       # sobe por fora, desce a prumo
             d = (Vector((0, 0, -1)) * (1 - w) + line.normalized() * w + side + sway).normalized()
             d = _clear(arm, pb.head.copy(), d)
