@@ -314,7 +314,7 @@ POSES = {
     "present": (Vector((-0.30, 0.80, 0.52)), Vector((0.70, 1.52, 0.42))),
 }
 CHOP = [(-8, "guard"), (-7, "guard"), (-5, "raised"), (-3, "raised"), (0, "down"), (1, "down"), (3, "back"), (7, "back"), (14, "guard"), (15, "guard")]
-SALUTE = [(0, "guard"), (4, "guard"), (12, "present"), (30, "present"), (42, "guard"), (43, "guard")]
+SALUTE = [(-15, "guard"), (-11, "guard"), (-4, "present"), (14, "present"), (26, "guard"), (35, "guard")]      # a partir do contato do cast_raise (quadro 16 de 51): acaba na guarda antes do fim do clipe
 
 
 def keyed(arm):
