@@ -283,6 +283,10 @@ def _family_grip(arm, grip):
         blade = grip.get(bone.name[-1]) if bone.name.endswith(("forearm.L", "forearm.R")) else None
         if blade and any(blade) and bone.name in FAMILY_REST:
             out[bone.name[-1]] = tuple(FAMILY_REST[bone.name].inverted() @ bone.matrix_local.to_3x3() @ Vector(blade))
+        elif not blade and bone.name.endswith(("forearm.L", "forearm.R")) and bone.name in FAMILY_REST:
+            # a bare hand strikes along the UNIT's forearm (rig_strike axis): an arm drawn bent ahead of the family's
+            # hanging one otherwise ends every punch and cast that much higher
+            out["axis." + bone.name[-1]] = tuple(FAMILY_REST[bone.name].inverted() @ bone.matrix_local.to_3x3() @ Vector((0, 1, 0)))
     return out
 
 
@@ -553,7 +557,8 @@ def _animate(unit, arm, fit=False, hand=None):
     turns = _turns(arm)
     for act in list(bpy.data.actions):
         AR.to_quaternion(arm, act)
-        if act.name.startswith(("attack", "spin", "swing")):     # the proc clips are keyed on the weapon too
+        cast = act.name == "spell" and BU.sibling("rig_motions").keyed_on_weapon(BU.FAMILY, (BU.ANIM or {}).get("spell", ""))
+        if act.name.startswith(("attack", "spin", "swing")) or cast:     # the proc clips are keyed on the weapon too
             _as_family(arm, act, turns)
         if act.name == "death":
             AR.settle(arm, act)

@@ -1148,7 +1148,7 @@ def _held(family, poses, name, layers, grip):
     if name not in _GUNS + _BOWS or found is None or found[1] is None:
         return poses
     layer, limbs = found
-    main = RS.hands({"hands": "one"}, dict(grip or ()))[1] if grip and any(b for _, b in grip) else None
+    main = RS.hands({"hands": "one"}, dict(grip or ()))[1] if grip and any(b for s, b in grip if not s.startswith("axis.")) else None
     if name in _BOWS and main == "R" and all(b.endswith((".L", ".R")) for limb in limbs.values() for b in limb):
         poses = [RS.mirror(pose, layer["bones"]) for pose in poses]
     torso = next((b for b, pair in layer["bones"].items() if pair == ("spine", "head")), None)
@@ -1877,6 +1877,13 @@ def unit_in_path(path):
     if len(parts) >= 4 and parts[-4] == "draft" and parts[-3] in rows:
         return parts[-3]
     return None
+
+
+def keyed_on_weapon(family, name):
+    """True when a motion's arms are keyed on the unit's weapons (rig_strike): hand_unit re-keys such a clip so the
+    unit's arm bones turn in the world as the family's do."""
+    entry = REF_MOTIONS.get(family, {}).get(name)
+    return bool(entry) and _strike(entry[2], name) is not None
 
 
 def unit_picks(unit_id, family):

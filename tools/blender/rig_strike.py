@@ -147,6 +147,17 @@ _BASH = [(-3, (0.20, -0.10, -0.50), (0.0, 0.0, -1.0)), (-2, (0.20, -0.20, -0.50)
 _SPIN = _SLICE[:4] + [(3, *_ACROSS), (5, (0.50, 0.65, 0.02), (0.55, 0.85, 0.0)), (7, *_SIDE), (9, *_SIDE)]
 
 
+# a cast: the open hand rises ahead of the face, palm up and forward, and holds; a long channel holds both hands out
+# ahead at chest height and pumps them
+_RAISE = ((0.20, 0.50, 0.62), (0.05, 0.50, 0.86))
+_RAISED = [(-2, (0.25, 0.30, 0.05), (0.10, 0.80, 0.55)), (0, *_RAISE), (7, *_RAISE)]
+_OUT_A, _OUT_B = ((0.15, 0.80, 0.10), (0.05, 0.95, 0.30)), ((0.20, 0.66, 0.22), (0.05, 0.85, 0.52))
+_CHANNEL = [(0, *_OUT_A), (3, *_OUT_B), (6, *_OUT_A), (9, *_OUT_B), (12, *_OUT_A), (14, *_OUT_A)]
+_PRESENT = ((0.18, 0.52, -0.12), None)
+_PRESENTED = [(0, *_PRESENT), (7, *_PRESENT)]
+_PRESENTED_LONG = [(0, *_PRESENT), (14, *_PRESENT)]
+
+
 # an axe swung from the side, down across the front: a builder's second tool must not repeat the hammer
 _FELL = [(-2, (0.70, -0.10, 0.45), (0.75, -0.45, 0.50)), (0, (-0.20, 0.70, -0.30), (-0.50, 0.70, -0.50)),
          (1, (-0.20, 0.70, -0.30), (-0.50, 0.70, -0.50))]
@@ -219,6 +230,11 @@ STRIKES = {
     # the staff stays planted at the side and the free hand is thrust at the target, held (a staff brought down
     # from overhead ends where staff_point's jab does: two look-alikes); with nothing held the striking hand pushes
     "cast_shoot": {"hands": "free", "keys": _PUSH},
+    # a spell cast with something in the hand: the armed arm waits in the stance (a staff swung with the reference's
+    # raised arms flips butt-first, lies through the trunk or goes behind the back) and the hands that hold nothing
+    # cast; with both hands full the main one lifts its weapon ahead as it is carried (None: the stance's own line)
+    "cast_raise": {"hands": "cast", "keys": _RAISED, "armed": _PRESENTED, "contacts": (7,), "lead": 5, "tail": 6},
+    "cast_long": {"hands": "cast", "keys": _CHANNEL, "armed": _PRESENTED_LONG, "contacts": (5,), "lead": 4, "tail": 4},
     "tool_chop": _work((4, 11, 18), _FLAT_CUT),
     "tool_hammer": _work((3, 10, 17)),
     "tool_pickaxe": _work((4, 11, 18), _PICK, "two"),
@@ -241,12 +257,15 @@ def hands(spec, grip):
     else the armed hand (the longer weapon of two), the right when bare unless the grip names the
     left alone (an empty blade: a bare hand that strikes); "off" strikes with the other hand,
     "none" with neither."""
+    waits = {s for s, b in (grip or {}).items() if _still(b)}
     grip = _moving(grip)
     length = {s: math.sqrt(sum(c * c for c in grip.get(s) or ())) for s in "LR"}
     left = grip.get("L") is not None and grip.get("R") is None
     main = "L" if length["L"] > length["R"] or (left and not length["R"]) else "R"
     other = "L" if main == "R" else "R"
     off = other if length[main] or spec["hands"] != "free" else main        # nothing held: the hand that strikes casts
+    if spec["hands"] == "cast":
+        return tuple(s for s in (main, other) if not length[s] and s not in waits) or (main,), main
     return {"dual": ("L", "R"), "pair": (main, other), "off": (other,), "free": (off,), "none": ()}.get(spec["hands"], (main,)), main
 
 
@@ -261,6 +280,8 @@ def keys_for(spec, blade, riding=False, second=False):
     rider's own where the strike has them, the other hand's of a "pair" (a bow's string hand)."""
     if second:
         return spec["off"]
+    if blade and "armed" in spec:
+        return spec["armed"]
     if riding and "rider" in spec:
         return spec["rider"]
     if not blade:
@@ -362,11 +383,11 @@ def _limb(family, pose, limb):
     return arm[0], math.dist(*arm), math.dist(*fore), fore[1], P.frames(family, pose)[limb[1]]
 
 
-def stance(family, pose, limb, blade):
+def stance(family, pose, limb, blade, axis=None):
     """A posed arm as a key: (hand from the shoulder in arm lengths, where the blade points),
     both in armature axes."""
     shoulder, upper, fore, wrist, frame = _limb(family, pose, limb)
-    b = P.unit(blade or (0.0, 1.0, 0.0))
+    b = P.unit(blade or axis or (0.0, 1.0, 0.0))
     return ([(wrist[i] - shoulder[i]) / (upper + fore) for i in range(3)],
             [sum(frame[i][k] * b[k] for k in range(3)) for i in range(3)])
 
@@ -388,8 +409,8 @@ def track(spec, keys, contacts, count, rest, side, soft=1.0):
     out = [(0, *rest, False)]
     chain = spec.get("chain", False)
     for c in contacts:
-        strike = [(c + at, *_softened(rest, _world(side, hand), P.unit(_world(side, weapon)), soft), at == 0)
-                  for at, hand, weapon in keys]
+        strike = [(c + at, *_softened(rest, _world(side, hand), P.unit(_world(side, weapon)) if weapon else rest[1], soft),
+                   at == 0) for at, hand, weapon in keys]
         before = [] if chain and c != contacts[0] else [(c - lead, *rest, False)]
         after = [(c + tail, *rest, False)]
         for at, *key in [*before, *strike, *after]:
@@ -455,11 +476,11 @@ def _second_hand(family, pose, limb, side, main, w):
     return {limb[0]: [elbow[i] - shoulder[i] for i in range(3)], limb[1]: [end[i] - elbow[i] for i in range(3)]}
 
 
-def _strike_arm(family, pose, limb, blade, key, prev):
+def _strike_arm(family, pose, limb, blade, key, prev, axis=None):
     """repose targets of a striking arm for a key (hand, weapon), and its forearm direction."""
     shoulder, upper, fore, _, _ = _limb(family, pose, limb)
     hand, w = key
-    b = P.unit(blade or (0.0, 1.0, 0.0))
+    b = P.unit(blade or axis or (0.0, 1.0, 0.0))
     target = [shoulder[i] + hand[i] * (upper + fore) for i in range(3)]
     up, f = reach(shoulder, upper, fore, b, target, w, prev)
     return {limb[0]: up, limb[1]: ((b, w), ((0.0, 1.0, 0.0), f))}, f
@@ -470,7 +491,7 @@ def _free(family, pose, spec, limbs, side, main, tracks, i, idle):
     grip, standing as in the idle for a beast's foreleg, else the reference's swing drawn in."""
     if spec["hands"] == "two":
         return _second_hand(family, pose, limbs[side], side, limbs[main], at(tracks[main], i)[1])
-    if spec["hands"] in ("off", "free") or spec.get("free") == "stance" or not limbs[side][0].endswith(("arm.L", "arm.R")):
+    if spec["hands"] in ("off", "free", "cast") or spec.get("free") == "stance" or not limbs[side][0].endswith(("arm.L", "arm.R")):
         return None             # the weapon arm of a shield bash waits in the stance: the shield is the strike
     return _free_arm(family, pose, limbs[side])
 
@@ -481,7 +502,11 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     return to, `limbs` {side: (upper bone, fore bone)}. Unless the strike names its contacts the
     clip starts LEAD samples before the contact: the game starts a swing when the hit lands, so
     the wind-up is the clip's first frames."""
-    still = {s for s, b in (grip or {}).items() if _still(b)}
+    # "axis.L"/"axis.R": where a bare forearm of the unit points at rest, in the family's forearm frame (hand_unit:
+    # a unit's arm is modelled where its sheet draws it, and a bare hand strikes along the unit's forearm, not the family's)
+    axis = {k[-1]: v for k, v in (grip or {}).items() if k.startswith("axis.")}
+    grip = {k: v for k, v in (grip or {}).items() if not k.startswith("axis.")}
+    still = {s for s, b in grip.items() if _still(b)}
     grip = _moving(grip)
     sides, main = hands(spec, grip)
     lead = spec.get("lead", LEAD)
@@ -493,12 +518,12 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     riding = limbs["R"][0].startswith("rider.")
     held = {s: None if spec["hands"] == "pair" and s != main else grip.get(s) for s in "LR"}
     tracks = {s: track(spec, keys_for(spec, held[s], riding, spec["hands"] == "pair" and s != main), contacts, len(poses),
-                       stance(family, idle, limbs[s], held[s]), s, soft) for s in sides}
+                       stance(family, idle, limbs[s], held[s], axis.get(s)), s, soft) for s in sides}
     out, prev = [], {}
     for i, pose in enumerate(poses):
         for side in sides:
             targets, prev[side] = _strike_arm(family, pose, limbs[side], held[side], at(tracks[side], i),
-                                              prev.get(side))
+                                              prev.get(side), axis.get(side))
             pose = P.repose(family, pose, targets)
         for side in set("LR") - set(sides):
             free = None if side in still else _free(family, pose, spec, limbs, side, main, tracks, i, idle)

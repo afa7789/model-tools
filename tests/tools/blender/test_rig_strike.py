@@ -70,6 +70,31 @@ class Strikes(unittest.TestCase):
         wrists = [P.joints("biped", p)["forearm.R"][1] for p in clip]      # the hand that holds nothing
         self.assertLess(max(math.dist(wrists[0], w) for w in wrists), 0.15 * RF.top("biped"))
 
+    def test_a_cast_leaves_the_staff_where_it_is_carried_and_the_free_hand_rises(self):
+        staff = (0.0, -1.2, 0.3)                                            # upright in the right hand
+        for name in ("cast_raise", "cast_long"):
+            with self.subTest(name):
+                clip = M.motion("biped", name, 24, (("L", None), ("R", staff)))["clip"]
+                tips = [tip("biped", p, "R", staff) for p in clip]
+                wrists = [P.joints("biped", p)["forearm.R"][1] for p in clip]
+                line = [P.unit([t[i] - w[i] for i in range(3)]) for t, w in zip(tips, wrists)]
+                self.assertLess(max(math.dist(line[0], d) for d in line), 0.35, "the staff turned in the hand")
+                free = [P.joints("biped", p)["forearm.L"][1] for p in clip]
+                self.assertGreater(max(math.dist(free[0], w) for w in free), 0.5 * RF.top("biped") * 0.5)
+                self.assertLess(math.dist(free[0], free[-1]), 0.1)          # back in the stance
+
+    def test_a_bare_hand_strikes_along_the_units_own_forearm(self):
+        bent = (0.0, 0.7071, 0.7071)                 # a forearm drawn 45 degrees off the family's, in its frame
+        straight = M.motion("biped", "punch", 24, (("L", None), ("R", ())))
+        turned = M.motion("biped", "punch", 24, (("L", None), ("R", ()), ("axis.R", bent)))
+        hit = turned["hit"]
+        frame = P.frames("biped", turned["clip"][hit])["forearm.R"]
+        aim = [sum(frame[i][k] * bent[k] for k in range(3)) for i in range(3)]
+        self.assertLess(aim[1], -0.9, "the unit's forearm does not point at the target")     # forward is -y
+        self.assertLess(abs(aim[2]), 0.25)
+        plain = P.frames("biped", straight["clip"][straight["hit"]])["forearm.R"]
+        self.assertLess(plain[1][1], -0.9)           # without the axis the family's own forearm points ahead
+
     def test_the_contact_is_held_and_registered(self):
         m = M.motion("biped", "chop", 24, SPEAR_UP)
         hit = m["hit"]
