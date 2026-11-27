@@ -5,7 +5,8 @@
 Demonio violeta de mascara e chifres em lira (1,4x mais abertos, pontas creme, aro verde entre as pontas), orelhas
 pontudas longas, capa nas costas. Crescentes das maos 1,5x em creme. Sem olhos na mascara (menos de 2 px na partida). As laminas em crescente da prancha (que pendem ao lado do
 corpo e varrem para a frente) sao as armas: uma em cada mao, presa ao antebraco (cabo no punho, gancho para a
-frente), para o golpe do clipe dual_slice/dual_chop sair da lamina e nao de uma asa solta nos ombros.
+frente): chapa fina creme com dorso escuro e guarda sob o punho, para ler como lamina e nao como cauda. A da
+direita e arremessada de lado (throw_side: o braco abre ao lado, nunca atras da cabeca, e solta a frente).
 """
 import math
 import pathlib
@@ -97,7 +98,11 @@ def blade(s, side):
     x, y, z = hd[0], hd[1] - 0.05, hd[2] + 0.04
     pts = [(x, y + 0.14, z - 0.08), (x, y - 0.26, z + 0.04), (x, y - 0.56, z + 0.16), (x, y - 0.78, z + 0.42), (x, y - 0.78, z + 0.76), (x, y - 0.5, z + 1.04)]
     widths = [0.07, 0.11, 0.16, 0.18, 0.14, 0.02]
-    H.chain(bone, "blade", pts, [(0.07, w) for w in widths], sides=4)
+    H.chain(bone, "blade", pts, [(0.04, w) for w in widths], sides=4)                  # chapa fina: lâmina, não cauda
+    out = [(0.0, -0.1), (-0.05, -0.12), (-0.13, -0.1), (-0.16, 0.02), (-0.1, 0.13)]     # dorso escuro por fora da curva
+    spine = [(x, py + dy, pz + dz) for (_, py, pz), (dy, dz) in zip(pts[1:], out)] + [pts[5]]
+    H.chain(bone, "horn", spine, [(0.055, 0.05)] * 5 + [(0.02, 0.02)], sides=4)
+    H.frustum(bone, "horn", (x, y - 0.14, z - 0.2), (x, y - 0.1, z + 0.2), (0.07, 0.05), (0.07, 0.05), sides=4)        # guarda sob o punho
     H.frustum(bone, "cord", (x, y + 0.2, z - 0.1), (x, y - 0.1, z - 0.01), (0.07, 0.07), (0.065, 0.065), sides=6)      # cabo
     H.frustum(bone, "blade_dk", (x, y - 0.5, z + 0.16), (x, y - 0.76, z + 0.22), (0.06, 0.08), (0.03, 0.03), sides=4)   # espora
 

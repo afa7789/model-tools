@@ -804,6 +804,7 @@ _KK = {  # name: (capture, clip, kind, note[, impact frame when the fastest move
     "staff_point": ("kk_ranged", _RG + "Magic_Shoot", "attack", "staff head dips back and jabs at the target"),
     "flail_sling": ("kk_general", "Throw", "attack", "chained weight: one circle overhead, released forward"),
     "dart": ("kk_general", "Throw", "attack", "dart or light javelin: cocked at the cheek, pushed straight out"),
+    "throw_side": ("kk_general", "Throw", "attack", "sidearm throw of a flat blade (crescent, glaive): arm opens out to the side, whips round ahead"),
     "hipfire_sweep": ("kk_ranged", _RG + "2H_Shooting", "attack", "gun or nozzle at the hip, fanned while firing"),
     "tool_chop": ("kk_tools", "Chop", "attack", "builder: axe"),
     "tool_hammer": ("kk_tools", "Hammer", "attack", "builder: hammer"),
@@ -907,7 +908,7 @@ def _entry(kind, note, *layers):
 
 
 _NEW_ACTS = ("fist_slam", "big_arm_slam", "big_arm_swipe", "claw_rake", "reverse_slash", "fan_gust", "staff_point",
-             "flail_sling", "hipfire_sweep", "shield_bash", "dart")
+             "flail_sling", "hipfire_sweep", "shield_bash", "dart", "throw_side")
 
 
 def _upper_body(map_name, base):

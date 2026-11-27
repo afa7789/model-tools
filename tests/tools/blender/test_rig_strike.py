@@ -231,6 +231,14 @@ class Silhouettes(unittest.TestCase):
             joints = P.joints("mounted", pose)
             self.assertLess(joints["rider.forearm.R"][1][1] - joints["rider.arm.R"][0][1], 0.05)
 
+    def test_a_sidearm_throw_never_takes_the_hand_behind_the_shoulder(self):
+        for family in ("biped", "harpy"):                   # the figure faces -y; the overarm throw does go behind
+            clip = M.motion(family, "throw_side", 24, (("L", None), ("R", (0.0, 1.0, 0.0))), 1.0)["clip"]
+            back = [P.joints(family, p)["forearm.R"][1][1] - P.joints(family, p)["arm.R"][0][1] for p in clip]
+            self.assertLess(max(back), back[0] + 1e-6, family)              # never further back than the arm hangs
+            reach = [P.joints(family, p)["forearm.R"][1][1] for p in clip]
+            self.assertGreater(max(reach) - min(reach), 0.4, family)        # and the hand does go out at the target
+
 
 def ring(start, turn, radius, frames=16, z=1.0):
     """A point carried `turn` degrees round the vertical axis, level, from `start` (0 ahead: -y)."""
