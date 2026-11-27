@@ -1436,7 +1436,7 @@ _MOUNT_GORE = {"root": (-0.10, 0.40, 0.36), "stay": _FOUR,
 # (the sweep goes the way the rider's cut does, from the right, the weapon's side, across: swept the other way, the
 # mount's head swung into the blade held ahead on that side, a rhino's through a spear)
 _MOUNT_SWIPE = {"root": (-0.06, 0.30, 0.28), "stay": _FOUR, "sweep": 3,
-                "turns": {"root": ((0, 0, -20), (0, 0, -2), (0, 0, 24)), "head": ((-6, -28, 0), (-12, -4, 0), (-6, 32, 0))}}
+                "turns": {"root": ((0, 0, -9), (0, 0, 0), (0, 0, 12)), "head": ((-6, -24, 0), (-12, -4, 0), (-6, 28, 0))}}
 _MOUNT_CHARGE = {"root": (-0.14, 0.50, 0.45), "stay": _FOUR, "turns": {"spine.2": (6, -6), "head": (14, -16)}}
 # a flying mount under a gun: it noses in on the aim and the shot throws it back along the ground (a neck snapped out
 # and held reads as a hover from above: the rifle is a few pixels), most of the way home four samples later
@@ -1792,10 +1792,15 @@ _WIDE = [(-3, *_BEHIND), (-2, (0.85, -0.50, 0.05), (0.80, -0.60, 0.0)), (-1, *_M
 # a rider's wide arc: level, from out and ahead on the weapon's side round to across the front, over the mount's head (wound
 # up low behind, as it was, the blade lay a body length behind the rider and came forward down the mount's flank; keyed
 # straight out to the side, the hand of a unit whose arm is modelled raised still ended behind its shoulder)
-_RIDER_OUT = ((0.75, 0.45, 0.0), (0.80, 0.55, 0.08))
+# the wind-up is raised, out and AHEAD (level and square out at the side, under a trunk twisted 40 degrees to that side,
+# the blade read from the match camera as dropped behind the mount's rump)
+_RIDER_OUT = ((0.62, 0.50, 0.38), (0.62, 0.62, 0.48))
 _RIDER_FAR = ((0.20, 0.80, 0.15), (-0.50, 0.85, 0.10))
-_RIDER_WIDE = [(-3, *_RIDER_OUT), (-2, (0.78, 0.40, 0.0), (0.85, 0.45, 0.08)), (-1, (0.60, 0.65, 0.10), (0.45, 0.88, 0.10)),
+_RIDER_WIDE = [(-3, *_RIDER_OUT), (-2, (0.64, 0.46, 0.40), (0.66, 0.56, 0.50)), (-1, (0.60, 0.65, 0.20), (0.45, 0.88, 0.15)),
                (0, *_RIDER_FAR), (2, *_RIDER_FAR)]
+# share of the swing's torso twist a rider keeps: sat in a saddle he turns a little, and what he carries on his back (a
+# banner pole) turns with his trunk: at the full 85 degrees it whipped round like a second weapon, with a pop on the cut
+RIDER_TWIST = 0.3
 PROC_STRIKES = {"whirl": {"hands": "dual", "keys": _WHIRL, "lead": 5, "tail": 6},
                 "wide_swing": {"hands": "one", "keys": _WIDE, "rider": _RIDER_WIDE, "lead": 4, "tail": 5}}
 _TWIST = {"whirl": {}, "wide_swing": {0: 0.0, 2: -40.0, 5: 40.0, 8: 45.0, 11: 0.0}}      # torso yaw by sample (degrees)
@@ -1842,7 +1847,7 @@ def _proc(family, name, grip, soft, carry=None):
         layer = RT.MAPS[PROC_ARMS[family]]
         torso = next(b for b, pair in layer["bones"].items() if pair == ("spine", "head"))
         spec = {**PROC_STRIKES[name], "contacts": (hit,)}
-        flip = -1.0 if RS.left_handed(spec, grip) else 1.0
+        flip = (-1.0 if RS.left_handed(spec, grip) else 1.0) * (RIDER_TWIST if torso.startswith("rider.") else 1.0)
         poses = [{**idle, torso: (*P.pad(idle.get(torso, ()))[:1], flip * _turn(_TWIST[name], i), *P.pad(idle.get(torso, ()))[2:]),
                   "root": _yawed(idle, yaw[i])} for i in range(count)]
         clip, _ = RS.arms(family, poses, spec, grip, idle, _limbs(layer["bones"]), soft)
@@ -1993,6 +1998,41 @@ def _slither(family, m):
             "clip": clip}
 
 
+# A mount's walk was the reference animal's legs under a body, a rider and a tail that stood still (root 2 cm, trunk 1
+# degree): from the match camera, with the upper legs under a barding, a pose that slid. Over it: the legs swing wider,
+# the body rises and falls over them (plant: the lowest hoof stays on the floor) and rocks twice a stride, the head nods against the rock, the tail swishes
+# once a stride, and the rider sits the rock out (his trunk takes it back, a beat late, the head after it).
+TROT = {"legs": 1.3, "rock": 3.0, "nod": 9.0, "tail": 16.0, "rider": 0.8, "late": 0.9}
+
+
+def _trot(family, m):
+    """The walk `m` of a mount under a rider with the wider stride, the rock and the rider's counter-motion over it."""
+    names = RF.bones(family)
+    legs = [b for b in names if b.startswith("leg")]
+    loop = m["clip"]
+    last = len(loop) - 1
+    mean = {b: sum(P.pad(p.get(b, ()))[0] for p in loop[:-1]) / last for b in legs}
+    clip = []
+    for i, pose in enumerate(loop):
+        a = 2.0 * math.pi * i / last
+        out = {**pose, **{b: (mean[b] + (P.pad(pose.get(b, ()))[0] - mean[b]) * TROT["legs"], *P.pad(pose.get(b, ()))[1:]) for b in legs}}
+        rx, ry, rz, lift, _ = P.pad(out.get("root", ()))
+        out["root"] = (rx + TROT["rock"] * math.sin(2.0 * a), ry, rz, lift, 0.0)     # planted anew: no height kept
+        out = plant(family, {1: out})[1]        # the lowest hoof stays on the floor: the body rises and falls over the wider swing
+        if "head" in names:
+            out["head"] = _turned_by(out, "head", -TROT["nod"] * math.sin(2.0 * a - TROT["late"]) * _probe(family, "head", 0))
+        for n, tail in enumerate(b for b in ("tail.1", "tail.2") if b in names):
+            out[tail] = _turned_by(out, tail, side=TROT["tail"] * math.sin(a - TROT["late"] * n) / (n + 1))
+        back = -TROT["rider"] * TROT["rock"] * math.sin(2.0 * a - TROT["late"])
+        out["rider.spine"] = _turned_by(out, "rider.spine", back)
+        if "rider.head" in names:
+            out["rider.head"] = _turned_by(out, "rider.head", -0.5 * back)
+        clip.append(out)
+    clip = _complete(clip)
+    return {**m, "note": m["note"] + "; wider stride, rock and the rider sitting it out", "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)),
+            "clip": clip}
+
+
 # ---------------------------------------------------------------- what the builder keys
 def _slots(idle, walk, attack, death, spell):
     return {"idle": idle, "walk": walk, "attack": attack, "death": death, "spell": spell}
@@ -2106,6 +2146,8 @@ def clips(family, choice=None, grip=None, soft=1.0, fit=None):
             m = _alive(family, m)
         if slot == "walk" and family == "naga":
             m = _slither(family, m)
+        if slot == "walk" and family == "mounted" and (name == "walk" or role_of(name)):
+            m = _trot(family, m)
         span = max(m["frames"], len(m["clip"]) - 1)
         last = len(m["clip"]) - 1
         clip = _fitted(m["clip"], reach, legs) if strike else m["clip"]

@@ -14,7 +14,7 @@ PALETTE = {
     "horse": 0x7E5230, "horse_dk": 0x5E3C24, "mane": 0x2E2A2C, "muzzle": 0x5A3A26,
     "eye": 0xE0A040, "hoof": 0x302A28, "coat": 0x3F4529, "coat_dk": 0x30351F, "olive": 0x5E6234, "pad": 0xC9A23C,
     "leather": 0x5E4330, "boot": 0x2B2625, "iron": 0x8A8C92, "skin": 0xD0906E,
-    "helmet": 0xB4BAC4, "steel": 0xC4CAD3, "bevel": 0xE4E8EE, "steel_dk": 0x4A4E57, "wood": 0x6B4A33, "wrap": 0x3E2C20,      # lâmina mais clara (sumia na pedra), dorso escuro
+    "helmet": 0xB4BAC4, "steel": 0x9CA4B2, "bevel": 0xE4E8EE, "steel_dk": 0x4A4E57, "wood": 0x6B4A33, "wrap": 0x3E2C20,      # face da lâmina em aço médio (clara, fundia com a barda dourada clara no repouso), bisel claro no fio, dorso escuro
     "gold": 0xDC9C12, "gold_lt": 0xF0C234, "gold_dk": 0x8E5E12,       # barda dourada: o separador do par h03B/h03C
     "banner": 0x8B2BD6, "band": 0xF2D262,                              # pano do estandarte violeta (solta do dourado da barda), faixa ouro claro
 }

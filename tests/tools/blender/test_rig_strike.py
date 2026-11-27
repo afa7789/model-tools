@@ -470,6 +470,39 @@ class Silhouettes(unittest.TestCase):
             joints = P.joints("mounted", pose)
             self.assertLess(joints["rider.forearm.R"][1][1] - joints["rider.arm.R"][0][1], 0.05)
 
+    def test_a_riders_wide_swing_is_wound_up_raised_ahead_and_barely_turns_what_is_on_his_back(self):
+        m = M.motion("mounted", "wide_swing", 24, (("L", None), ("R", (0.0, 1.0, 0.0))), 1.0)
+        wound = [row[1] for row in P.frames("mounted", m["clip"][m["hit"] - 2])["rider.forearm.R"]]
+        self.assertLess(wound[1], -0.3, "the blade is not ahead at the wind-up")       # the figure faces -y
+        self.assertGreater(wound[2], 0.3, "the blade is not raised at the wind-up")
+        yaw = [P.pad(pose["rider.spine"])[1] for pose in m["clip"]]
+        self.assertLess(max(abs(y) for y in yaw), 20.0, "the rider's trunk (and a banner on his back) whips round")
+        self.assertLess(max(abs(b - a) for a, b in zip(yaw, yaw[1:])), 15.0, "the trunk turns in one sample (a pop)")
+        biped = M.motion("biped", "wide_swing", 24, (("L", None), ("R", (0.0, 1.0, 0.0))), 1.0)["clip"]
+        self.assertGreater(max(abs(P.pad(pose["spine"])[1]) for pose in biped), 35.0)   # a figure on its feet still twists
+
+    def test_a_mount_walks_with_a_wide_stride_a_rising_body_and_a_rider_that_sits_it_out(self):
+        base = M.motion("mounted", "walk")["clip"]
+        walk = dict((slot, keys) for slot, keys, *_ in M.clips("mounted", {"walk": "walk_rider"}))["walk"]
+        poses = [walk[f] for f in sorted(walk)]
+
+        def swing(clip, bone, axis=0):
+            return max(P.pad(p[bone])[axis] for p in clip) - min(P.pad(p[bone])[axis] for p in clip)
+        self.assertGreater(swing(poses, "leg1.upper"), 1.2 * swing(base, "leg1.upper"), "the stride is the reference's")
+        self.assertGreater(swing(poses, "head"), 15.0, "the mount's head does not nod")
+        self.assertGreater(swing(poses, "tail.1", 2), 20.0, "the tail does not swish")
+        seat = [P.joints("mounted", p)["rider.spine"][0][2] for p in poses]
+        self.assertGreater(max(seat) - min(seat), 0.05 * RF.top("mounted"), "the body does not rise and fall")
+        hoof = [min(j[1][2] for n, j in P.joints("mounted", p).items() if n.startswith("leg")) for p in poses]
+        self.assertLess(max(hoof) - min(hoof), 0.005, "the lowest hoof leaves the floor")
+        trunk = [P.joints("mounted", p)["rider.spine"] for p in poses]
+        lean = [math.degrees(math.atan2(t[1] - h[1], t[2] - h[2])) for h, t in trunk]
+        self.assertLess(max(lean) - min(lean), 8.0, "the rider (and what he carries) is thrown about")
+        for family, slot in (("mounted_flyer", "walk"), ("quadruped", "walk")):     # only a rider's mount on legs
+            got = dict((s, k) for s, k, *_ in M.clips(family))[slot]
+            ref = M.motion(family, M.DEFAULTS[family][slot])["clip"]
+            self.assertEqual(P.pad(got[sorted(got)[3]]["root"]), P.pad(ref[3]["root"]), family)
+
     def test_a_sidearm_throw_never_takes_the_hand_behind_the_shoulder(self):
         for family in ("biped", "harpy"):                   # the figure faces -y
             clip = M.motion(family, "throw_side", 24, (("L", None), ("R", (0.0, 1.0, 0.0))), 1.0)["clip"]
