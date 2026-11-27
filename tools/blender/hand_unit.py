@@ -365,8 +365,11 @@ def _dropped(arm, act, grip, where=None):
     rest = upper.bone.matrix_local.to_3x3()
     line = (fore.bone.matrix_local.to_3x3() @ Vector(blade)).normalized()
 
-    def turned(out, ahead, up):
-        turn = line.rotation_difference(Vector((out if side == "L" else -out, -ahead, up)).normalized())
+    def turned(out, ahead, up, roll=0.0):
+        aim = Vector((out if side == "L" else -out, -ahead, up)).normalized()
+        turn = line.rotation_difference(aim)
+        if roll:        # then about the laid line (through the shoulder): a crook/crescent head lies flat, not on edge
+            turn = Quaternion(aim, math.radians(roll)) @ turn
         return (rest.inverted() @ turn.to_matrix() @ rest).to_quaternion()
 
     first, last = (int(round(f)) for f in act.frame_range)
@@ -784,7 +787,8 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     (rig_strike.reach `face`) instead of turning about its own line as the elbow finds its place.
     `dropped`: (out, behind, toward the head) where the weapon of a STANDING unit points once it lies dead: its weapon arm
     starts the death as carried and drops there (_dropped), instead of the family's dying arm keyed for one that hangs;
-    "ground": the direction that lays the weapon lowest beside the fallen body is searched (_on_ground).
+    "ground": the direction that lays the weapon lowest beside the fallen body is searched (_on_ground); an optional 4th
+    number rolls the laid weapon that many degrees about its line (a crescent or crook head flat on the ground).
     `flat`: the family's death ends with the chest laid level on the ground (_flattened), not propped up."""
     out = pathlib.Path(out or sys.argv[sys.argv.index("--") + 1])
     bpy.ops.wm.read_factory_settings(use_empty=True)

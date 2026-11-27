@@ -144,7 +144,12 @@ def at(clip, frame):
     line = (arm.matrix_world @ pb.matrix @ local) - (arm.matrix_world @ pb.head)
     return tuple(line.normalized())
 last = int(bpy.data.actions["death"].frame_range[1])
-print("STAFF", {"idle": at("idle", 1), "death": at("death", 1), "lying": at("death", last)})
+def headward(frame):       # the staff line along the trunk (pelvis -> head joints; imported tails are guessed): > 0 while its head points past the shoulders
+    line = Vector(at("death", frame))
+    pb = arm.pose.bones
+    return line.dot((arm.matrix_world.to_3x3() @ (pb["head"].head - pb["pelvis"].head)).normalized())
+print("STAFF", {"idle": at("idle", 1), "death": at("death", 1), "lying": at("death", last),
+                "headward": min(headward(f) for f in range(int(bpy.data.actions["death"].frame_range[0]), last + 1))})
 """
 
 
@@ -163,6 +168,8 @@ class StandingDrop(unittest.TestCase):
         turn = math.degrees(math.acos(max(-1.0, min(1.0, sum(a * b for a, b in zip(seen["idle"], seen["death"]))))))
         self.assertLess(turn, 20.0, "the staff starts the death where the idle carries it")
         self.assertLess(abs(seen["lying"][2]), 0.5, "the staff ends lying (elbow to staff head within 30 degrees of the ground)")
+        self.assertGreater(seen["headward"], 0.0, "the staff falls with the body, head past the shoulders: it never "
+                           "turns end over end (the searched drop turned the arm 178 degrees, the crescent through the legs)")
 
 
 if __name__ == "__main__":

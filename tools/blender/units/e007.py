@@ -139,5 +139,7 @@ def joints():
     return out
 
 
-DROPPED = "ground"      # morte: o tronco deita reto (flat) e o cajado cai do porte para o chão ao lado do corpo (com (0,35, -0,7, 0,75) ficava em pé no ar)
+# morte: o tronco deita reto (flat) e o cajado tomba para trás junto com o corpo, a lua além da cabeça e deitada (rolada 90°).
+# "ground" escolhia o cajado invertido (giro de 178° do braço: a lua passava pelas pernas e parava no quadril).
+DROPPED = (0.6, -0.3, 0.75, 90)
 H.build("e007", "biped", PALETTE, make, joints(), dropped=DROPPED, faced=True, flat=True)
