@@ -325,4 +325,6 @@ def _censer(arm):
     arm.animation_data.action = None
 
 
-H.build("u007", "biped", PALETTE, make, joints(), extras=CENSER, hand="R:-", keyed=_censer, own_arm=True)
+# limp=False: a morte deita os braços aqui mesmo (_death, LAID); os braços da família deitados pelo hand_unit._limp,
+# com o incensário rígido no antebraço, afundavam no chão e o settle erguia o corpo 0,55 m
+H.build("u007", "biped", PALETTE, make, joints(), extras=CENSER, hand="R:-", keyed=_censer, own_arm=True, limp=False)

@@ -17,6 +17,7 @@ Coordinates are the families': x left (+) / right (-), y up, z front, metres (a 
 should keep its rest direction, since the clips turn it from there.
 """
 import contextlib
+import functools
 import math
 import pathlib
 import sys
@@ -272,6 +273,7 @@ def _join(palette, out, decimate=None):
 
 
 FAMILY_REST = {}    # arm bone -> its rest orientation in the family's own skeleton (_family_rest)
+FAMILY_FRAMES = {}  # every bone -> its rest orientation in the family's own skeleton (_limp)
 
 
 def _arm_bone(name):
@@ -283,6 +285,8 @@ def _family_rest():
     rig = BU.build_armature()
     FAMILY_REST.clear()
     FAMILY_REST.update({b.name: b.matrix_local.to_3x3() for b in rig.data.bones if _arm_bone(b.name)})
+    FAMILY_FRAMES.clear()
+    FAMILY_FRAMES.update({b.name: b.matrix_local.to_3x3() for b in rig.data.bones})
     data = rig.data
     bpy.data.objects.remove(rig)
     bpy.data.armatures.remove(data)
@@ -461,13 +465,15 @@ def _sphere(n):
         yield r * math.cos(a), r * math.sin(a), z
 
 
-def _drop_parts(obj, fore, upper):
-    """(vertices on the forearm `fore`, its faces, the faces of the body without that arm) of a skinned mesh."""
+def _drop_parts(obj, fore, upper, held=()):
+    """(vertices on the forearm `fore` and the bones in `held` (props under it), their faces, the faces of the body
+    without that arm) of a skinned mesh."""
     names = {g.index: g.name for g in obj.vertex_groups}
     top = [names[max(v.groups, key=lambda e: e.weight).group] if v.groups else "" for v in obj.data.vertices]
     polys = [p.vertices[:] for p in obj.data.polygons]
-    return ({v for v, t in enumerate(top) if t == fore}, [p for p in polys if all(top[i] == fore for i in p)],
-            [p for p in polys if not any(top[i] in (fore, upper) for i in p)])
+    mine = {fore, *held}
+    return ({v for v, t in enumerate(top) if t in mine}, [p for p in polys if all(top[i] in mine for i in p)],
+            [p for p in polys if not any(top[i] in mine or top[i] == upper for i in p)])
 
 
 def _drop_measured(frame, meshes, parts, fore, along, trunk):
@@ -524,6 +530,157 @@ def _flattened(arm, act):
         spine.keyframe_insert("rotation_quaternion", frame=frame)
     spine.rotation_quaternion = (1, 0, 0, 0)
     arm.animation_data.action = None
+
+
+LIMP_BY = 0.5      # share of the death clip by which the arms lie as the family's lie (the reference's fall)
+LIMP_ROLLS = 24    # turns of a held weapon about the forearm tried for the corpse (_limp)
+LIMP_TURN = 200.0  # degrees the forearm may roll on the way down (further reads as a twirl of the wrist)
+LIMP_SPREADS = (0.5, 0.75, 1.0)    # shares of the reference's arm turns the corpse may keep, the least that fits first:
+SPREAD_SINK = 0.02                 # flung wide they read as poles from the match camera; how far an arm may sink (m)
+LIMP_UNDER = 5.0  # metres of height a metre of weapon under the corpse's floor costs (_laid_roll: settle floats the corpse)
+LIMP_GAIN = 0.3   # metres lower a hand holding something still (no weapon: bolas, a shield on the chest) must lie to be rolled
+
+
+def _limp(arm, act, grip, skip=None):
+    """The family's death with the unit's arms lying as the FAMILY's lie, not turned as they turn. The reference keys
+    each arm bone's turn from the family's hanging rest; on an arm modelled raised (a big fist carried up, a weapon
+    held ahead) the same turn from its own rest locked the arm straight up off the corpse like a pole (n00K, n012,
+    h034, u008...). Here every arm bone starts as the idle carries it (no pop from a role's hold) and goes, by LIMP_BY
+    of the clip, to lie as the family's arm lies relative to its parent, part of its turn kept (_spread; the reference's
+    flail of the first frames, turned on a held weapon, threw a gun upright and a spear down through the feet; its arms
+    flung wide read from the match camera as poles off the corpse). A weapon held on the forearm is
+    turned about the forearm on the way (_laid_roll) to lie lowest beside the body: a sword hung through the floor, a
+    hammer stood up under the corpse. `skip`: the side _dropped keys itself."""
+    pbs = arm.pose.bones
+    sides = [(side, chain) for side, chain in ((s, [pbs.get(f"arm.{s}"), pbs.get(f"forearm.{s}")]) for s in "LR")
+             if side != skip and all(b and b.parent and b.name in FAMILY_FRAMES and b.parent.name in FAMILY_FRAMES for b in chain)]
+    if not sides:
+        return
+    first, last = (int(round(f)) for f in act.frame_range)
+    by = first + max(2, round((last - first) * LIMP_BY))
+    idle = bpy.data.actions.get("idle")
+    carried = _sampled(arm, idle, [int(round(idle.frame_range[0]))]).popitem()[1] if idle else None
+    poses = _sampled(arm, act, range(first, last + 1))
+    ease = {f: (lambda t: t * t * (3 - 2 * t))(min(1.0, (f - first) / (by - first))) for f in poses}
+    limp, rolls = {}, {}
+    for side, chain in sides:
+        blade = (grip or {}).get(side)
+        armed = bool(blade)     # a weapon, or a hand that holds something still (bolas, a shield): rolled to lie
+        for k in LIMP_SPREADS:      # the least spread that keeps the arm (and what it holds, rolled to lie) off the floor
+            limp.update(_limp_keys(chain, k, poses, carried, ease))
+            if armed:
+                rolls[chain[1].name], under = _laid_roll(arm, *chain, poses, limp, ease, 0.0 if any(blade) else LIMP_GAIN)
+            else:
+                under = _sunk(arm, chain, poses[last], limp, last)
+            if under <= SPREAD_SINK:
+                break
+        print(f"LIMP arm.{side}: spread {k:.2f} of the reference's turns, {under:.2f} m under the corpse's floor", flush=True)
+    arm.animation_data.action = act
+    for (name, f), q in sorted(limp.items(), key=lambda e: e[0][1]):
+        pbs[name].rotation_quaternion = q @ Quaternion((0, 1, 0), math.radians(rolls.get(name, 0.0)) * ease[f])
+        pbs[name].keyframe_insert("rotation_quaternion", frame=f)
+    for pb in pbs:
+        pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)
+    arm.animation_data.action = None
+
+
+def _limp_keys(chain, spread, poses, carried, ease):
+    """{(bone, frame): turn} of the arm `chain` going from the idle's carry (`carried`) to lying as the family's arm
+    lies with `spread` of the reference's turn kept, by `ease` per frame."""
+    out = {}
+    for b in chain:
+        flat = _lies(b)
+        held = carried[b.name][0] if carried else poses[min(poses)][b.name][0]
+        for f, pose in poses.items():
+            down = flat @ Quaternion((1, 0, 0, 0)).slerp(pose[b.name][0], spread)
+            if held.dot(down) < 0:
+                down.negate()
+            out[(b.name, f)] = held.slerp(down, ease[f])
+    return out
+
+
+def _sunk(arm, chain, pose, limp, frame):
+    """Metres the arm `chain` (with what hangs from its forearm) lies under the rest of the corpse's floor on `frame`
+    (posed as `pose`, the arms as `limp` has them): a long arm tucked in went into the ground and settle lifted the
+    whole corpse onto it."""
+    upper, fore = chain
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
+    parts = {o.name: _drop_parts(o, fore.name, upper.name, [upper.name, *(c.name for c in fore.children_recursive)]) for o in meshes}
+    arm.animation_data.action = None
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion, pb.location = pose[pb.name]
+    for (name, f), q in limp.items():
+        if f == frame:
+            arm.pose.bones[name].rotation_quaternion = q
+    limb, floor, _, _ = _drop_measured(frame, meshes, parts, fore, Vector((0, 1, 0)), (None, None))
+    return max(0.0, floor - min(limb)) if limb else 0.0
+
+
+def _lies(b):
+    """The local turn that makes the unit's bone `b` lie in its parent as the family's bone lies in the family's."""
+    unit, parent = b.bone.matrix_local.to_3x3(), b.parent.bone.matrix_local.to_3x3()
+    return (unit.inverted() @ parent @ FAMILY_FRAMES[b.parent.name].inverted() @ FAMILY_FRAMES[b.name]).to_quaternion()
+
+
+def _sampled(arm, action, frames):
+    """{frame: {bone: (rotation, location)}} of `action`, every bone from rest on each frame."""
+    arm.animation_data.action = action
+    out = {}
+    for frame in frames:
+        for pb in arm.pose.bones:
+            pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)
+        bpy.context.scene.frame_set(frame)
+        out[frame] = {pb.name: (pb.rotation_quaternion.copy(), pb.location.copy()) for pb in arm.pose.bones}
+    return out
+
+
+def _laid_roll(arm, upper, fore, poses, limp, ease, gain=0.0):
+    """(degrees about the forearm's own line, metres it then lies under the corpse's floor): the roll, turned in as
+    the arm goes limp (`ease` per frame), that lays what the forearm holds lowest beside the body on the last frame of
+    the death (`poses`: the clip's, the arms `limp`): the highest weapon vertex over the body's floor, a weapon point
+    under that floor LIMP_UNDER times more (settle lifts the whole corpse onto it: it floats) and every weapon face
+    through the body GROUND_CROSS more (as _on_ground). Either way round to that roll is tried (up to LIMP_TURN): on
+    the way the weapon must not go under the rest floor either (a spear held ahead swung down through the feet)."""
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
+    parts = {o.name: _drop_parts(o, fore.name, upper.name, [c.name for c in fore.children_recursive]) for o in meshes}
+    arm.animation_data.action = None
+    last = max(poses)
+    measured = functools.partial(_held_measured, arm, meshes, parts, fore, poses, limp, ease)
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)
+    weapon, floor, _, _ = _drop_measured(last, meshes, parts, fore, Vector((0, 1, 0)), (None, None))
+    if not weapon:
+        return 0.0, 0.0
+    ground = min(min(weapon), floor)
+    transit = [f for f in sorted(poses) if 0.0 < ease[f] < 1.0]
+    best = unrolled = None
+    for k in range(LIMP_ROLLS):
+        roll = 360.0 * k / LIMP_ROLLS
+        weapon, floor, crossed = measured(last, roll)
+        top, under = max(weapon) - floor, max(0.0, floor - min(weapon))
+        laid = top + LIMP_UNDER * under + GROUND_CROSS * crossed
+        for way in (w for w in (roll, roll - 360.0) if abs(w) <= LIMP_TURN):
+            path = sum(LIMP_UNDER * max(0.0, ground - min(measured(f, way)[0])) for f in transit)
+            best = min(best or (laid + path, way, crossed, top, path, under), (laid + path, way, crossed, top, path, under),
+                       key=lambda c: (round(c[0], 6), abs(c[1])))
+        unrolled = unrolled or best
+    if best[0] - GROUND_CROSS * best[2] > unrolled[0] - GROUND_CROSS * unrolled[2] - gain:
+        best = unrolled         # `gain`: a roll must lay it that much lower (faces through aside: a shield on the chest) to be worth the turn
+    print(f"LIMP {fore.name}: roll {best[1]:.0f} deg, weapon top {best[3]:.2f} m over the floor, crossings {best[2]}, "
+          f"under the floor on the way {best[4] / LIMP_UNDER:.2f} m (sum over the frames)", flush=True)
+    return best[1], best[5]
+
+
+def _held_measured(arm, meshes, parts, fore, poses, limp, ease, frame, roll):
+    """_drop_measured's (weapon heights, body floor, faces through) on `frame` posed as `poses` with the arms `limp` and
+    the forearm `fore` turned `roll` degrees about its line, as far as the arm has gone limp (`ease`)."""
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion, pb.location = poses[frame][pb.name]
+    for (name, f), q in limp.items():
+        if f == frame:
+            arm.pose.bones[name].rotation_quaternion = q
+    fore.rotation_quaternion = limp[(fore.name, frame)] @ Quaternion((0, 1, 0), math.radians(roll) * ease[frame])
+    return _drop_measured(frame, meshes, parts, fore, Vector((0, 1, 0)), (None, None))[:3]
 
 
 def _level(head, tail):
@@ -931,7 +1088,7 @@ def _thrown(arm, bone, again=None):
     arm.animation_data.action = None
 
 
-def _animate(unit, arm, fit=False, hand=None, own_arm=False, dropped=None, faced=False, flat=False):
+def _animate(unit, arm, fit=False, hand=None, own_arm=False, dropped=None, faced=False, flat=False, limp=True):
     BU.ANIM = BU.sibling("rig_motions").unit_picks(unit, BU.FAMILY)
     BU.FIT = AR.fit(arm, BU.FAMILY) if fit else None
     BU.GRIP = AR.grips(arm)
@@ -944,23 +1101,33 @@ def _animate(unit, arm, fit=False, hand=None, own_arm=False, dropped=None, faced
         BU.GRIP.update({"face." + side: (1.0,) for side in "LR" if BU.GRIP.get(side) and any(BU.GRIP[side])})
     kept = AR.keyed(arm)
     turns = _turns(arm)
-    for act in list(bpy.data.actions):
+    for act in list(bpy.data.actions):      # all first: the death starts from the idle's arms (_limp)
         AR.to_quaternion(arm, act)
+    for act in list(bpy.data.actions):
         cast = act.name == "spell" and BU.sibling("rig_motions").keyed_on_weapon(BU.FAMILY, (BU.ANIM or {}).get("spell", ""))
         if act.name.startswith(("attack", "spin", "swing")) or cast:     # the proc clips are keyed on the weapon too
             _as_family(arm, act, turns)
         if act.name == "death":
-            if flat:        # first: the arm drops onto the ground beside the body as it finally lies
-                _flattened(arm, act)
-            if (BU.ANIM or {}).get("death") == "death" or dropped:     # the reference's rider dies; a death keyed by hand has its own arms
-                _dropped(arm, act, own_grip, dropped)
-            AR.settle(arm, act)
+            _death(arm, act, own_grip, dropped, flat, limp)
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
     HELD["miss"] = _hold(arm, own_grip, BU.ANIM)
     for pb in arm.pose.bones:
         pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)
     return kept, own_grip
+
+
+def _death(arm, act, grip, dropped, flat, limp):
+    """The family's death on the unit: laid flat (`flat`, first: the arm drops onto the ground beside the body as it
+    finally lies), the arms lying as the family's (death_a and `limp`, the dropped weapon arm aside), the weapon arm
+    dropped (the reference's rider dies, or build(dropped=); a death keyed by hand has its own arms), settled on the floor."""
+    if flat:
+        _flattened(arm, act)
+    if limp and (BU.ANIM or {}).get("death") == "death_a":
+        _limp(arm, act, grip, BU.sibling("rig_strike").hands({"hands": "one"}, grip)[1] if dropped else None)
+    if (BU.ANIM or {}).get("death") == "death" or dropped:
+        _dropped(arm, act, grip, dropped)
+    AR.settle(arm, act)
 
 
 def _root_scaled(arm, k):
@@ -975,7 +1142,7 @@ def _root_scaled(arm, k):
 
 
 def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False, hand=None, decimate=None, thrown=None,
-          rider=None, root=None, again=None, keyed=None, own_arm=False, dropped=None, faced=False, flat=False):
+          rider=None, root=None, again=None, keyed=None, own_arm=False, dropped=None, faced=False, flat=False, limp=True):
     """Build the unit and export <out.glb> (default: the path after `--`). `extras` adds the unit's own prop
     bones to the family, [(name, parent, head, tail)]: a claw the pinch clip closes, a second head. `fit`: the
     strikes travel in proportion to the unit's own length (anim_refresh.fit) instead of the family's, for a
@@ -997,7 +1164,9 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     starts the death as carried and drops there (_dropped), instead of the family's dying arm keyed for one that hangs;
     "ground": the direction that lays the weapon lowest beside the fallen body is searched (_on_ground); an optional 4th
     number rolls the laid weapon that many degrees about its line (a crescent or crook head flat on the ground).
-    `flat`: the family's death ends with the chest laid level on the ground (_flattened), not propped up."""
+    `flat`: the family's death ends with the chest laid level on the ground (_flattened), not propped up.
+    `limp`: False for a unit whose `keyed` lays its own arms in the death: they are settled as the reference keys them
+    (_limp lays them as the family's for everyone else)."""
     out = pathlib.Path(out or sys.argv[sys.argv.index("--") + 1])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     PIECES.clear()
@@ -1009,7 +1178,7 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
     body.parent = arm
     body.modifiers.new("rig", "ARMATURE").object = arm
-    kept, own_grip = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand, own_arm, dropped, faced, flat)
+    kept, own_grip = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand, own_arm, dropped, faced, flat, limp)
     _slid(arm, body, own_grip)
     if thrown:
         _thrown(arm, thrown, again)

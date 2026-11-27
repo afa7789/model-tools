@@ -221,5 +221,48 @@ class StaffSlides(unittest.TestCase):
         self.assertGreater(seen["headward"], 0.0, "the dropped staff turns end over end")
 
 
+GHOUL = ROOT / "tools/blender/units/n00K.py"     # death_a, a big fist carried raised, a hook in the other hand
+LIMP = """
+import bpy, sys
+bpy.ops.import_scene.gltf(filepath=sys.argv[-1])
+arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+body = next(o for o in bpy.data.objects if o.type == "MESH" and o.vertex_groups.get("forearm.L"))
+names = {g.index: g.name for g in body.vertex_groups}
+top = [names[max(v.groups, key=lambda e: e.weight).group] if v.groups else "" for v in body.data.vertices]
+def posed(clip, frame):
+    arm.animation_data.action = bpy.data.actions[clip]
+    arm.animation_data.action_slot = bpy.data.actions[clip].slots[0]
+    bpy.context.scene.frame_set(frame)
+    ev = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    return [ev.matrix_world @ v.co for v in ev.data.vertices]
+death = [int(f) for f in bpy.data.actions["death"].frame_range]
+lying = posed("death", death[1])
+arms = [c.z for c, t in zip(lying, top) if t.startswith(("arm.", "forearm."))]
+rest = [c.z for c, t in zip(lying, top) if not t.startswith(("arm.", "forearm."))]
+idle = posed("idle", int(bpy.data.actions["idle"].frame_range[0]))
+first = posed("death", death[0])
+hands = [i for i, t in enumerate(top) if t.startswith("forearm.")]
+print("LIMP", {"arms": max(arms), "body": max(rest), "start": max((idle[i] - first[i]).length for i in hands)})
+"""
+
+
+@unittest.skipUnless(os.environ.get("SLOW") and shutil.which("blender"), "SLOW=1: Blender, ~10 s")
+class LimpCorpse(unittest.TestCase):
+    def test_the_arms_lie_as_the_familys_and_start_as_the_idle_carries_them(self):
+        """death_a keyed each arm bone's turn from the family's hanging rest: turned from an arm modelled raised, the
+        corpse kept a fist locked straight up like a pole (n00K: 2.49 m, over its 2.22 m dorsal fins). hand_unit._limp
+        lays the arms as the family's lie, starting from the idle's carry."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "n00K.glb"
+            subprocess.run(["blender", "-b", "--factory-startup", "-P", str(GHOUL), "--", str(out)],
+                           capture_output=True, check=True)
+            log = subprocess.run(["blender", "-b", "--factory-startup", "--python-expr", LIMP, "--", str(out)],
+                                 capture_output=True, text=True, check=True).stdout
+        seen = eval(next(ln for ln in log.splitlines() if ln.startswith("LIMP "))[len("LIMP "):])     # noqa: S307 - our own probe's repr
+        self.assertLess(seen["arms"], seen["body"] - 0.5, "an arm stands up off the corpse")
+        # the hands still move with the trunk (the reference's first death frame stands 0.27 m off the idle's): 0.54 m
+        self.assertLess(seen["start"], 0.8, "the death's first frame pops the hands away from the idle's carry (was 2.32 m)")
+
+
 if __name__ == "__main__":
     unittest.main()
