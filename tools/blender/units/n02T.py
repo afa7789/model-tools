@@ -25,6 +25,7 @@ SHOULDER = (0.55, 1.62, 0.08)
 # besta: coronha atras das maos, arco no eixo do corpo, virote em chamas na ponta
 BUTT, TIP = Vector((0.24, 1.3, -0.5)), Vector((0.0, 1.2, 1.62))
 ELBOW = {"L": (0.72, 1.16, -0.12), "R": (-0.64, 1.12, 0.38)}
+BOLT = ("bolt", "forearm.L", tuple(BUTT.lerp(TIP, 0.6)), tuple(TIP))
 WRIST = {"L": tuple(BUTT.lerp(TIP, 0.27) + Vector((0.04, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.58) + Vector((-0.06, 0.03, 0)))}
 
 
@@ -95,8 +96,12 @@ def crossbow():
     mid = at(0.74)
     H.chain(f, "steel", [mid + Vector((-0.74, 0.04, -0.36)), mid + Vector((-0.34, 0.06, 0.0)), mid + Vector((0.34, 0.06, 0.0)),
                          mid + Vector((0.74, 0.04, -0.36))], [(0.1, 0.1), (0.15, 0.14), (0.15, 0.14), (0.1, 0.1)], sides=4)
-    H.frustum(f, "flame", at(0.86), TIP, (0.13, 0.13), (0.22, 0.22), sides=6)                       # virote em chamas
-    H.frustum(f, "flame_y", TIP, TIP + Vector((0, 0.24, 0.16)), (0.22, 0.22), (0.04, 0.04), sides=6)
+    # o virote em chamas vai no seu proprio osso (BOLT): some no disparo (H.build thrown) e e a malha do projetil
+    b, up = BOLT[0], Vector((0, 0.15, 0))
+    H.frustum(b, "wood", at(0.5) + up, at(0.88) + up, (0.05, 0.05), (0.05, 0.05), sides=4)          # haste sobre a coronha
+    H.frustum(f, "mask", mid + Vector((-0.72, 0.07, -0.38)), mid + Vector((0.72, 0.07, -0.38)), (0.06, 0.06), (0.06, 0.06), sides=4)   # corda clara: fecha o D do arco
+    H.frustum(b, "flame", at(0.86), TIP, (0.13, 0.13), (0.22, 0.22), sides=6)                       # virote em chamas
+    H.frustum(b, "flame_y", TIP, TIP + Vector((0, 0.24, 0.16)), (0.22, 0.22), (0.04, 0.04), sides=6)
 
 
 def make():
@@ -120,4 +125,7 @@ def joints():
     return out
 
 
-H.build("n02T", "biped", PALETTE, make, joints(), hand="R:-")
+# a besta vai no antebraço esquerdo (mão de trás, na coronha): do pulso esquerdo à ponta do virote
+_W = Vector(WRIST["L"])
+H.build("n02T", "biped", PALETTE, make, joints(), extras=[BOLT], thrown="bolt",
+        hand=f"L:{TIP.x - _W.x:.2f},{TIP.z - _W.z:.2f},{TIP.y - _W.y:.2f}")

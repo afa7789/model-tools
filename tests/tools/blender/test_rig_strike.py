@@ -70,6 +70,18 @@ class Strikes(unittest.TestCase):
         wrists = [P.joints("biped", p)["forearm.R"][1] for p in clip]      # the hand that holds nothing
         self.assertLess(max(math.dist(wrists[0], w) for w in wrists), 0.15 * RF.top("biped"))
 
+    def test_a_braced_crossbow_keeps_both_arms_as_its_role_carries_them_and_the_body_takes_the_shot(self):
+        grip = (("L", (-0.22, -1.43, 0.1)), ("R", None))                    # the stock in the rear hand, across its forearm
+        m = M.motion("biped", "shoot_braced", 24, grip, carry="idle_fwd")
+        clip, hit = m["clip"], m["hit"]
+        arms = ("arm.L", "forearm.L", "arm.R", "forearm.R")
+        for pose in clip:
+            for bone in arms:
+                self.assertLess(math.dist(P.pad(pose.get(bone, ())), P.pad(clip[0].get(bone, ()))), 1e-6, f"{bone} moves: the prod rolls")
+        back = [P.pad(p.get("root", ()))[3] for p in clip]
+        self.assertLess(min(back[hit:hit + 2]) - back[0], -0.05 * RF.top("biped"), "the shot does not shove the body back")
+        self.assertLess(abs(back[-1] - back[0]), 0.02 * RF.top("biped"))    # and it comes home
+
     def test_a_tall_staff_is_aimed_before_the_shot_with_its_head_up_and_only_pushed_out_on_it(self):
         staff = (0.0, -1.7, 0.3)                                            # upright in the right hand
         for family in ("naga", "biped"):

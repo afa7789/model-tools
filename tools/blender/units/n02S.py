@@ -27,6 +27,7 @@ HEAD_Z = 0.38
 # besta: coronha atras das maos, arco no eixo do corpo, virote-bomba na ponta
 BUTT, TIP = Vector((0.24, 1.6, -0.66)), Vector((0.0, 1.5, 1.3))
 ELBOW = {"L": (0.78, 1.46, -0.26), "R": (-0.76, 1.4, 0.28)}      # cotovelos abertos: de frente os dois bracos aparecem dos lados da besta
+BOLT = ("bolt", "forearm.L", tuple(BUTT.lerp(TIP, 0.6)), tuple(TIP))
 WRIST = {"L": tuple(BUTT.lerp(TIP, 0.27) + Vector((0.04, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.58) + Vector((-0.06, 0.03, 0)))}
 
 
@@ -66,10 +67,13 @@ def crossbow():
     mid = at(0.74)
     H.chain(f, "prod", [mid + Vector((-0.98, 0.04, -0.34)), mid + Vector((-0.42, 0.06, 0.04)), mid + Vector((0.42, 0.06, 0.04)),
                          mid + Vector((0.98, 0.04, -0.34))], [(0.13, 0.14), (0.2, 0.21), (0.2, 0.21), (0.13, 0.14)], sides=4)     # arco largo atravessado a frente
-    H.frustum(f, "rope", mid + Vector((-0.95, 0.05, -0.36)), mid + Vector((0.95, 0.05, -0.36)), (0.045, 0.045), (0.045, 0.045), sides=4)   # corda
-    H.frustum(f, "bomb", at(0.84), at(0.93), (0.13, 0.13), (0.23, 0.23), sides=6)      # bomba 1,35x: o virote lia 2 px
-    H.frustum(f, "bomb", at(0.93), TIP, (0.23, 0.23), (0.16, 0.16), sides=6)
-    H.frustum(f, "flame", TIP + Vector((0, 0.0, -0.04)), TIP + Vector((0, 0.16, 0.24)), (0.15, 0.15), (0.04, 0.04), sides=6)
+    H.frustum(f, "muzzle", mid + Vector((-0.95, 0.07, -0.36)), mid + Vector((0.95, 0.07, -0.36)), (0.07, 0.07), (0.07, 0.07), sides=4)   # corda clara e grossa: fecha o D do arco (a besta lia como bloco azul)
+    # o virote-bomba vai no seu proprio osso (BOLT): some no disparo (H.build thrown) e e a malha do projetil
+    b, up = BOLT[0], Vector((0, 0.12, 0))
+    H.frustum(b, "rope", at(0.5) + up, at(0.86) + up, (0.05, 0.05), (0.05, 0.05), sides=4)        # haste sobre a coronha
+    H.frustum(b, "bomb", at(0.84), at(0.93), (0.13, 0.13), (0.23, 0.23), sides=6)      # bomba 1,35x: o virote lia 2 px
+    H.frustum(b, "bomb", at(0.93), TIP, (0.23, 0.23), (0.16, 0.16), sides=6)
+    H.frustum(b, "flame", TIP + Vector((0, 0.0, -0.04)), TIP + Vector((0, 0.16, 0.24)), (0.15, 0.15), (0.04, 0.04), sides=6)
 
 
 def shovel():
@@ -123,4 +127,7 @@ def joints():
     return out
 
 
-H.build("n02S", "biped", PALETTE, make, joints())
+# a besta vai no antebraço esquerdo (mão de trás, na coronha): do pulso esquerdo à ponta do virote
+_W = Vector(WRIST["L"])
+H.build("n02S", "biped", PALETTE, make, joints(), extras=[BOLT], thrown="bolt",
+        hand=f"L:{TIP.x - _W.x:.2f},{TIP.z - _W.z:.2f},{TIP.y - _W.y:.2f}")

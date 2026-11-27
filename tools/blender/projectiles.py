@@ -372,6 +372,8 @@ SPECS = {
     "north-crystal-spear": ("n02I", on_bone("spear", ("BUTT", "TIP"))),
     "chaos-quill": ("z000", piece_fn("quills", keep=(6,))),                         # one of the two middle quills
     "corr-incubus-crescent": ("h04I", on_bone("crescent", None)),
+    "desert-gnoll-bomb-bolt": ("n02S", on_bone("bolt", ("BUTT", "TIP"))),                # the fuse-bomb bolt on the crossbow
+    "desert-fire-bolt": ("n02T", on_bone("bolt", ("BUTT", "TIP"))),
     "human-storm-hammer": ("h016", on_bone("hammer", None)),                        # the storm hammer in the rider's fist
 }
 

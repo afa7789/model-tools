@@ -268,6 +268,10 @@ STRIKES = {
     "shoot_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15), "burst_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15),
     "shoot_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
     "burst_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
+    # a crossbow the role holds levelled in both hands (idle_fwd): neither arm is keyed, both wait as the role holds
+    # them. A weapon gripped ACROSS its forearm (a crossbow's stock in the rear hand) is rolled about its own line by
+    # the elbow reach() picks: keyed as a rifle, the prod stood on end. The shot is the body's: rig_motions._BRACED
+    "shoot_braced": {"hands": "none", "keys": [], "free": "stance", "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
     # the bow comes down over the four samples after the follow-through (FOLLOW);
     # "cut": the clip ends when the arms are home (the reference stands on for a second: the game holds the last frame
     # anyway, and a clip longer than the cooldown has what comes after the contact played faster)

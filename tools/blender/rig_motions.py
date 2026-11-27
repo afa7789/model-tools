@@ -829,6 +829,7 @@ _KK = {  # name: (capture, clip, kind, note[, impact frame when the fastest move
     "burst_1h": ("kk_ranged", _RG + "1H_Shooting", "attack", "one-hand rapid fire"),
     "shoot_2h": ("kk_ranged", _RG + "2H_Shoot", "attack", "two-hand shot: rifle, crossbow"),
     "burst_2h": ("kk_ranged", _RG + "2H_Shooting", "attack", "two-hand rapid fire"),
+    "shoot_braced": ("kk_ranged", _RG + "2H_Shoot", "attack", "crossbow braced in both hands as its role carries it: the trunk leans into the stock, the shot throws it back"),
     "throw": ("kk_general", "Throw", "attack", "overarm throw: axe, spear, grenade"),
     "fist_slam": ("kk_melee", _ML + "1H_Attack_Chop", "attack", "one fist hammers down from overhead"),
     "big_arm_slam": ("kk_melee", _ML + "1H_Attack_Chop", "attack", "the big arm lifts and drops like a log"),
@@ -944,7 +945,7 @@ def _entry(kind, note, *layers):
     return (kind, f"{note} ({' + '.join(models)})", list(layers))
 
 
-_NEW_ACTS = ("fist_slam", "big_arm_slam", "big_arm_swipe", "claw_rake", "reverse_slash", "fan_gust", "staff_point", "staff_aim",
+_NEW_ACTS = ("fist_slam", "big_arm_slam", "big_arm_swipe", "claw_rake", "reverse_slash", "fan_gust", "staff_point", "staff_aim", "shoot_braced",
              "flail_sling", "hipfire_sweep", "shield_bash", "dart", "throw_side")
 
 
@@ -1154,9 +1155,11 @@ def _limbs(bones):
     return out
 
 
-_GUNS = ("shoot_1h", "shoot_2h", "burst_1h", "burst_2h", "hipfire_sweep")     # KayKit holds these in the right hand
+_GUNS = ("shoot_1h", "shoot_2h", "burst_1h", "burst_2h", "hipfire_sweep", "shoot_braced")     # KayKit holds these in the right hand
 _BOWS = ("bow", "bow_up")                                                     # and the bow in the left
 _KICK = {0: 0.0, 2: 0.0, 3: 1.0, 5: 0.6, 9: 0.0}       # samples from the shot: share of the recoil
+# a braced crossbow (shoot_braced: the arms do not move): the trunk leans in over the stock to aim, then the kick
+_BRACED = {0: 0.0, 1: -0.5, 2: -0.5, 3: 1.4, 5: 0.8, 9: 0.0}
 # samples from the shot (rig_strike's contact): an archer leans back on the draw and snaps forward loosing (these were
 # counted from the clip's start for a contact on sample 5: with the contact on 7 the snap came two samples before the shot)
 _LOOSE = {-7: 0.0, -4: 0.7, -1: 1.0, 0: -0.8, 2: -0.3, 5: 0.0}
@@ -1230,10 +1233,11 @@ def _held(family, poses, name, layers, grip):
     back, shove = 14.0 * _probe(family, torso, 0), 0.0 if carried else -0.14 * RF.top(family)
     out = []
     for i, pose in enumerate(poses):
-        k = P.pad(P.sample({at: {"k": (share, 0, 0, 0)} for at, share in _KICK.items()}, i)["k"])[0]
+        k = _share(_KICK, i)
         rx, *rest = P.pad(pose.get(torso, ()))
         lift = P.pad(pose.get("root", ()))
-        out.append({**pose, torso: (rx + back * k, *rest), "root": (*lift[:3], lift[3] + shove * k, lift[4])})
+        lean = _share(_BRACED, i) if name == "shoot_braced" else k
+        out.append({**pose, torso: (rx + back * lean, *rest), "root": (*lift[:3], lift[3] + shove * k, lift[4])})
     return out
 
 
@@ -2134,7 +2138,7 @@ WINDUP = {
     "bow": (1, 10, 2, 1), "bow_up": (1, 10, 2, 1),
     "throw": _THROWN, "throw_side": _THROWN, "dart": (1, 5, 3, 2), "cast_shoot": _THROWN, "staff_point": (2, 4, 3, 2),
     "staff_aim": (2, 3, 7, 2),      # aimed in 0.12 s and HELD on the target 0.3 s before the shot: the shot leaves an aimed staff
-    "shoot_1h": _SHOT, "burst_1h": _SHOT, "shoot_2h": _SHOT, "burst_2h": _SHOT,
+    "shoot_1h": _SHOT, "burst_1h": _SHOT, "shoot_2h": _SHOT, "burst_2h": _SHOT, "shoot_braced": _SHOT,
 }
 _NO_WINDUP = ("tool_", "hipfire_sweep", "cast_raise", "cast_long", "cast_staff")       # a work loop, a spray, a held cast: as keyed
 
