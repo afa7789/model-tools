@@ -75,7 +75,10 @@ _SHOT = [(-2, *_LEVEL), (-1, *_LEVEL), (0, (0.10, 0.28, -0.06), (0.0, 0.95, 0.30
 FOLLOW = 4                                                  # samples after the shot that both arms stay as loosed
 _CANT = (0.0, 0.15, 1.0)                                    # the stave: upright, its top limb a little ahead
 _KICKED = (0.0, 0.60, 0.80)                                 # loosed: the top limb rocks at the target
-_BOWED = ((0.0, 0.97, 0.02), _CANT)
+# the bow hand is ACROSS, toward the string side: side-on, the arrow passes in front of the chest and beside the cheek,
+# not through the head (straight ahead of the bow shoulder, the line from the string hand to it crossed the face)
+ACROSS = -0.30
+_BOWED = ((ACROSS, 0.92, 0.02), _CANT)
 
 
 
@@ -87,7 +90,7 @@ def _bow(raise_, aim, kick):
     return [(-6, *raise_), (-5, *aim), (-1, *aim), (0, *kick), (1, *kick), (2, *aim), (FOLLOW, *aim)]
 
 
-_BOW = _bow(((0.10, 0.60, -0.20), (0.30, 0.30, 0.90)), _BOWED, ((0.0, 0.97, 0.08), _KICKED))
+_BOW = _bow(((0.10, 0.60, -0.20), (0.30, 0.30, 0.90)), _BOWED, ((ACROSS, 0.92, 0.08), _KICKED))
 # a bow skinned along its forearm stands only on a forearm that hangs: the upper arm alone points at the target, the
 # forearm drops under it and the stave rises above the hand
 _BOWED_LOW = ((0.0, 0.52, -0.42), (0.0, 0.10, 1.0))
@@ -110,18 +113,14 @@ _BOW_LOB = _bow(((0.05, 0.40, -0.62), (0.0, 0.90, -0.35)), _BOW_UP, ((0.02, 0.74
 # along the line and opens out (the beat that shows the shot), stays there for the follow-through and goes home with
 # the bow: it never nocks and draws again after the shot (the game shows the draw BEFORE it, rig_motions.WINDUP).
 # The arrow in the hand is laid on the line between the two hands by the unit's build (hand_unit: its own prop bone).
-_DRAWN = ((-0.14, 0.16, 0.20), (-0.15, 0.98, -0.02))
-_LOOSED = ((0.10, -0.22, 0.20), (0.35, 0.80, 0.30))
+# the drawn hand is OUT on its own side of the shoulder: that is beside the cheek of a head that looks at the target
+_DRAWN = ((0.26, 0.16, 0.20), (-0.15, 0.98, -0.02))
+_LOOSED = ((0.38, -0.16, 0.20), (0.35, 0.80, 0.30))
 # (a key on every sample of the pull: eased between two keys three samples apart, nearly all of it showed in one; the
 # pull ends on the sample before the shot, where rig_motions.WINDUP holds it)
-_DRAW = [(-5, (-0.30, 0.74, 0.04), (-0.30, 0.95, 0.0)), (-4, (-0.27, 0.60, 0.08), (-0.26, 0.96, 0.0)),
-         (-3, (-0.23, 0.45, 0.12), (-0.22, 0.97, 0.0)), (-2, (-0.18, 0.30, 0.16), (-0.18, 0.98, 0.0)), (-1, *_DRAWN),
+_DRAW = [(-5, (-0.30, 0.74, 0.04), (-0.30, 0.95, 0.0)), (-4, (-0.20, 0.62, 0.08), (-0.26, 0.96, 0.0)),
+         (-3, (-0.04, 0.50, 0.12), (-0.22, 0.97, 0.0)), (-2, (0.11, 0.38, 0.16), (-0.18, 0.98, 0.0)), (-1, *_DRAWN),
          (0, *_LOOSED), (FOLLOW, *_LOOSED)]
-DRAWN = ((-0.14, 0.16, 0.20), (-0.15, 0.98, -0.02))
-_LOOSED = ((0.10, -0.22, 0.20), (0.35, 0.80, 0.30))
-# (a key on every sample of the pull: eased between two keys three samples apart, nearly all of it showed in one)
-_DRAW = [(-5, (-0.30, 0.74, 0.04), (-0.30, 0.95, 0.0)), (-4, (-0.26, 0.56, 0.09), (-0.25, 0.96, 0.0)),
-         (-3, (-0.20, 0.36, 0.15), (-0.20, 0.97, 0.0)), (-2, *_DRAWN), (-1, *_DRAWN), (0, *_LOOSED), (FOLLOW, *_LOOSED)]
 DRAWN = (-5, -1, -1, 0)     # samples from the contact: the string forearm comes onto the line of the arrow, lies on it, leaves it
 ELBOW_UP = 0.3      # how much the string elbow is lifted off the line of the arrow (0: it may hang under it)
 _PALM = ((-0.10, 0.98, 0.0), (-0.10, 1.0, 0.0))
@@ -620,7 +619,7 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
                 own = _ramp(i, c - lead, c - lead + 2, c + FOLLOW, c + spec.get("tail", TAIL))
                 targets, prev[side] = _nocked(family, pose, limbs[side], _limb(family, pose, limbs[main])[3],
                                               at(tracks[side], i), prev.get(side), axis.get(side), own,
-                                              _ramp(i, *(c + a for a in DRAWN)))
+                                              _ramp(i, *(c + a for a in DRAWN)) ** 2)
             else:
                 targets, prev[side] = _strike_arm(family, pose, limbs[side], held[side], at(tracks[side], i),
                                                   prev.get(side), axis.get(side))

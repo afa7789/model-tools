@@ -105,7 +105,8 @@ class Strikes(unittest.TestCase):
         m = M.motion("biped", "bow", 24, (("L", (0.0, -0.2, 1.0)), ("R", None)))
         drawn = P.joints("biped", m["clip"][m["hit"] - 1])
         (shoulder, _), (elbow, wrist) = drawn["arm.R"], drawn["forearm.R"]
-        self.assertGreaterEqual(wrist[1], shoulder[1], "the string hand stops ahead of the shoulder line")      # forward is -y
+        # forward is -y; side-on the string shoulder is behind the head, and the cheek is at the head's own line
+        self.assertGreaterEqual(wrist[1], drawn["head"][0][1], "the string hand stops ahead of the cheek")
         self.assertGreater(wrist[2] - shoulder[2], 0.1, "the string hand is drawn below the cheek")
         self.assertLess((wrist[1] - elbow[1]) / math.dist(elbow, wrist), -0.8, "the string forearm does not lie along the arrow")
         rest = P.joints("biped", m["clip"][0])["forearm.L"][1][2]
@@ -143,6 +144,9 @@ class Strikes(unittest.TestCase):
             line = P.unit([bow[i] - string[i] for i in range(3)])
             self.assertGreater(sum(a * b for a, b in zip(line, shown)), math.cos(math.radians(10)), f"{name}: the arrow is off the line between the hands")
             self.assertGreater(-line[1], math.cos(math.radians(30)), f"{name}: the line between the hands is not at the target")
+            head, t = js["head"][0], (js["head"][0][1] - string[1]) / (bow[1] - string[1])
+            beside = head[0] - (string[0] + (bow[0] - string[0]) * t)          # the string hand is the right: -x
+            self.assertGreater(beside, 0.2 * math.dist(js["arm.L"][0], js["arm.R"][0]), f"{name}: the arrow passes through the head")
             pull = [hands(i)[1][1] for i in range(hit - 5, hit)]
             self.assertTrue(all(b > a for a, b in zip(pull, pull[1:])), f"{name}: the pull is not seen sample by sample {pull}")
             self.assertLess(max(b - a for a, b in zip(pull, pull[1:])), 0.6 * (pull[-1] - pull[0]), f"{name}: the pull shows in one sample")
