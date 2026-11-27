@@ -75,32 +75,38 @@ _SHOT = [(-2, *_LEVEL), (-1, *_LEVEL), (0, (0.10, 0.28, -0.06), (0.0, 0.95, 0.30
 _CANT = (0.0, 0.15, 1.0)                                    # the stave: upright, its top limb a little ahead
 _KICKED = (0.0, 0.60, 0.80)                                 # loosed: the top limb rocks at the target
 _BOWED = ((0.0, 0.97, 0.02), _CANT)
-_BOW = [(-4, (0.10, 0.60, -0.20), (0.30, 0.30, 0.90)), (-3, *_BOWED), (-1, *_BOWED),
-        (0, (0.0, 0.97, 0.08), _KICKED), (1, (0.0, 0.97, 0.08), _KICKED), (2, *_BOWED), (10, *_BOWED)]
+
+
+
+def _bow(raise_, aim, kick):
+    """A bow arm's keys: up on the target two samples in, held there through the draw (the string hand's _DRAW), the
+    kick of the release, and up for three samples more before it comes down (the follow-through)."""
+    return [(-6, *raise_), (-5, *aim), (-1, *aim), (0, *kick), (1, *kick), (2, *aim), (3, *aim)]
+
+
+_BOW = _bow(((0.10, 0.60, -0.20), (0.30, 0.30, 0.90)), _BOWED, ((0.0, 0.97, 0.08), _KICKED))
 # a bow skinned along its forearm stands only on a forearm that hangs: the upper arm alone points at the target, the
 # forearm drops under it and the stave rises above the hand
 _BOWED_LOW = ((0.0, 0.52, -0.42), (0.0, 0.10, 1.0))
 _LOW_KICK = ((0.0, 0.66, -0.34), (0.0, 0.45, 0.89))
-_BOW_LOW = [(-4, (0.0, 0.25, -0.60), (0.0, 0.0, 1.0)), (-3, *_BOWED_LOW), (-1, *_BOWED_LOW),
-            (0, *_LOW_KICK), (1, *_LOW_KICK), (2, *_BOWED_LOW), (10, *_BOWED_LOW)]
+_BOW_LOW = _bow(((0.0, 0.25, -0.60), (0.0, 0.0, 1.0)), _BOWED_LOW, _LOW_KICK)
 # a bow the hand does not carry (skinned to the upper arm, the chest): it stays upright only while the upper arm
 # hangs, so the forearm alone levels at the target and pushes out on the release
 _BOW_AIM = ((0.02, 0.50, -0.55), (0.0, 1.0, 0.0))
-_BOW_HUNG = [(-4, (0.05, 0.35, -0.65), (0.0, 0.90, -0.35)), (-3, *_BOW_AIM), (-1, *_BOW_AIM),
-             (0, (0.02, 0.62, -0.48), (0.0, 1.0, 0.12)), (2, *_BOW_AIM), (10, *_BOW_AIM)]
+_BOW_HUNG = _bow(((0.05, 0.35, -0.65), (0.0, 0.90, -0.35)), _BOW_AIM, ((0.02, 0.62, -0.48), (0.0, 1.0, 0.12)))
 # the same bow shot high (bow_up): the upper arm swings a little forward and the stave cants with it, foot ahead
 # and head back, as a bow aimed up does (swung far it reads as a lance); the release kicks the stave on forward
 _BOW_UP = ((0.02, 0.60, -0.42), (0.0, 1.0, 0.12))
-_BOW_LOB = [(-4, (0.05, 0.40, -0.62), (0.0, 0.90, -0.35)), (-3, *_BOW_UP), (-1, *_BOW_UP),
-            (0, (0.02, 0.74, -0.30), (0.0, 0.95, 0.30)), (2, *_BOW_UP), (10, *_BOW_UP)]
-# the string hand: out to the bow, drawn back to the cheek (above and behind the shoulder line, the elbow behind:
+_BOW_LOB = _bow(((0.05, 0.40, -0.62), (0.0, 0.90, -0.35)), _BOW_UP, ((0.02, 0.74, -0.30), (0.0, 0.95, 0.30)))
+# the string hand: out to the bow as it comes up, drawn back over three samples to the cheek (above and behind the shoulder line, the elbow behind:
 # stopped level at the chest ahead of the shoulder the draw read short), the forearm along the arrow, and on the release it
 # snaps on back past the cheek and opens out (the beat that shows the shot), one sample, then home: sprung forward it
 # hung low at the target, a second bow arm under the first
 _DRAWN = ((-0.22, -0.10, 0.18), (-0.40, 0.91, -0.05))
 _LOOSED = ((0.12, -0.42, 0.10), (0.15, -0.25, 0.95))
-_DRAW = [(-3, (-0.40, 0.72, 0.0), (-0.45, 0.89, 0.0)), (-2, *_DRAWN), (-1, *_DRAWN), (0, *_LOOSED), (1, *_LOOSED),
-         (4, (-0.40, 0.72, 0.0), (-0.45, 0.89, 0.0)), (6, *_DRAWN), (10, *_DRAWN)]     # nocks and draws again: the bow stays up
+# The draw is seen BEFORE the shot (the game starts the clip ahead of the hit, rig_motions.WINDUP), so the hand does not
+# nock and draw again after it: it stays open by the cheek for the follow-through and goes home
+_DRAW = [(-5, (-0.40, 0.72, 0.0), (-0.45, 0.89, 0.0)), (-2, *_DRAWN), (-1, *_DRAWN), (0, *_LOOSED), (3, *_LOOSED)]
 _PALM = ((-0.10, 0.98, 0.0), (-0.10, 1.0, 0.0))
 _PUSH = [(-3, (0.20, -0.30, -0.10), (0.10, 0.90, 0.35)), (-2, (0.20, -0.35, -0.10), (0.10, 0.90, 0.35)),
          (0, *_PALM), (4, *_PALM)]
@@ -120,8 +126,7 @@ _DART = [(-2, (0.22, -0.12, 0.22), (0.0, 1.0, 0.10)), (-1, (0.22, -0.20, 0.24), 
 # a flat blade flung sidearm (a crescent, a glaive, a disc): the arm opens level out to its own side, never behind the
 # shoulder (the overarm _THROW lays the weapon back over the head: a long blade sat behind the thrower, and from the
 # match camera only travel along the ground reads), whips round ahead and lets go at the target; the empty hand
-# follows through across the chest. One sample shorter than _THROW (lead 3): the game lets the projectile go 0.18 s after
-# the hit, and the arm must be out ahead by then, not still at the side
+# follows through across the chest
 _FLUNG = ((-0.25, 0.85, 0.0), (-0.45, 0.88, -0.05))
 _SIDEARM = [(-3, (0.85, 0.10, 0.05), (0.97, 0.12, 0.05)), (-2, (0.88, 0.04, 0.08), (0.99, 0.02, 0.08)),
             (0, (0.0, 0.96, 0.05), (0.0, 1.0, -0.05)), (2, *_FLUNG)]
@@ -218,27 +223,33 @@ def _one(keys, **more):
 # where ROOT_MAX is too little.
 STRIKES = {
     "chop": _one(_CHOP), "jump_chop": _one(_CHOP), "fist_slam": _one(_CHOP), "big_arm_slam": _one(_CHOP),
-    "slice_diagonal": _one(_DIAGONAL, rider=_RIDER_SWEEP), "claw_rake": _one(_DIAGONAL),
-    "slice_horizontal": _one(_SLICE), "big_arm_swipe": _one(_SLICE),
+    # lead 5: a cut with a key between the wind-up and the contact (-1: the blade passing the front) has four keys before
+    # the contact; with LEAD they were each pushed a sample late (track) and the contact the game times its hit on
+    # (rig_motions.WINDUP) was that passing key, a frame before the blade arrives
+    "slice_diagonal": _one(_DIAGONAL, rider=_RIDER_SWEEP, lead=5), "claw_rake": _one(_DIAGONAL, lead=5),
+    "slice_horizontal": _one(_SLICE, lead=5), "big_arm_swipe": _one(_SLICE, lead=5),
     "stab": _one(_STAB, upright=_OVERHAND, rider=_LANCE), "punch": _one(_PUNCH, free="stance"),
-    "throw": _one(_THROW, free="stance"), "dart": _one(_DART, free="stance", lead=3),
-    "throw_side": _one(_SIDEARM, free="stance", lead=3),
+    "throw": _one(_THROW, free="stance"), "dart": _one(_DART, free="stance"),
+    "throw_side": _one(_SIDEARM, free="stance"),
     "shoot_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15), "burst_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15),
     "shoot_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
     "burst_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
-    "bow": {"hands": "pair", "keys": _BOW, "upright": _BOW_LOW, "bare": _BOW_HUNG, "off": _DRAW, "contacts": (5,), "lead": 5,
-            "tail": 16},        # the bow comes down over six samples (in three it snapped from the aim to the carry)
-    "bow_up": {"hands": "pair", "keys": _BOW, "upright": _BOW_LOW, "bare": _BOW_LOB, "off": _DRAW, "contacts": (5,), "lead": 5,
-               "tail": 16},
-    "reverse_slash": _one(_RISING), "fan_gust": _one(_BACKHAND), "staff_point": _one(_POINT),
-    "flail_sling": _one(_SLING, lead=5),
+    # the bow comes down over four samples, 0.46 s (in three of the old, shorter ones it snapped from the aim to the carry);
+    # "cut": the clip ends a sample after the arms are home (the reference stands on for a second: the game holds the last
+    # frame anyway, and a clip longer than the cooldown is played faster)
+    "bow": {"hands": "pair", "keys": _BOW, "upright": _BOW_LOW, "bare": _BOW_HUNG, "off": _DRAW, "contacts": (7,), "lead": 7,
+            "tail": 7, "cut": True},
+    "bow_up": {"hands": "pair", "keys": _BOW, "upright": _BOW_LOW, "bare": _BOW_LOB, "off": _DRAW, "contacts": (7,), "lead": 7,
+               "tail": 7, "cut": True},
+    "reverse_slash": _one(_RISING, lead=5), "fan_gust": _one(_BACKHAND, lead=5), "staff_point": _one(_POINT),
+    "flail_sling": _one(_SLING, lead=6),
     "chop_2h": {"hands": "two", "keys": _CHOP},
-    "slice_2h": {"hands": "two", "keys": _SLICE},
+    "slice_2h": {"hands": "two", "keys": _SLICE, "lead": 5},
     "stab_2h": {"hands": "two", "keys": _STAB, "upright": _OVERHAND, "rider": _LANCE},
-    "spin_2h": {"hands": "two", "keys": _SPIN, "tail": 13},
+    "spin_2h": {"hands": "two", "keys": _SPIN, "tail": 13, "lead": 5},
     "hipfire_sweep": {"hands": "two", "keys": _SWEEP, "contacts": (1,), "lead": 1, "tail": 16},
     "dual_chop": {"hands": "dual", "keys": _CHOP},
-    "dual_slice": {"hands": "dual", "keys": _DIAGONAL},
+    "dual_slice": {"hands": "dual", "keys": _DIAGONAL, "lead": 5},
     "dual_stab": {"hands": "dual", "keys": _STAB},
     "shield_bash": {"hands": "off", "keys": _BASH, "root": 0.22},      # the body goes in behind the shield
     "kick": {"hands": "none", "keys": []},
@@ -530,6 +541,8 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
         poses, contacts = poses[hit - lead:], (lead,)
     else:
         contacts = spec["contacts"]
+    if spec.get("cut"):
+        poses = poses[:contacts[-1] + spec.get("tail", TAIL) + 2]
     riding = limbs["R"][0].startswith("rider.")
     held = {s: None if spec["hands"] == "pair" and s != main else grip.get(s) for s in "LR"}
     tracks = {s: track(spec, keys_for(spec, held[s], riding, spec["hands"] == "pair" and s != main), contacts, len(poses),

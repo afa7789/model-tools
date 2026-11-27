@@ -552,8 +552,9 @@ GONE = 0.001       # a thrown weapon's scale while it is in the air (zero would 
 
 
 def _thrown(arm, bone, again=None):
-    """A weapon thrown by the attack clips, on its own prop bone: it leaves the hand on the frame after the hit (the
-    game launches the projectile then) and grows back over the last quarter of the clip (a new one drawn), so the held
+    """A weapon thrown by the attack clips, on its own prop bone: it leaves the hand ON the contact frame (the game
+    starts the clip ahead of the sim's hit so that the contact falls on it, and launches the projectile there: a frame
+    later the weapon was both in the hand and in the air) and grows back over the last quarter of the clip (a new one drawn), so the held
     last frame, the idle and the walk carry it again. `again` (gone until, whole at: shares of the clip after the hit):
     an archer's next arrow, in the hand only once the arm hangs in the carry again (NEXT_ARROW)."""
     pb = arm.pose.bones[bone]
@@ -565,7 +566,7 @@ def _thrown(arm, bone, again=None):
         whole = last
         if again:
             back, whole = (hit + max(2, round((last - hit) * share)) for share in again)
-        left = hit if again else hit + 1        # an arrow is gone ON the hit: that sample is the string hand already open, snapped back
+        left = hit
         for frame, size in ((first, 1.0), (left - 1, 1.0), (left, GONE), (back, GONE), (whole, 1.0), (last, 1.0)):
             pb.scale = (size, size, size)
             pb.keyframe_insert("scale", frame=frame)
@@ -643,7 +644,7 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", export_yup=True, export_animations=True,
                               export_animation_mode="ACTIONS", export_apply=False, export_skins=True,
-                              export_morph=False)
+                              export_morph=False, export_extras=True)
     held = "-" if HELD["miss"] is None else f"{HELD['miss']:.2f}"
     print(f"HAND_UNIT {unit}: family={BU.FAMILY} tris={tris} pieces={pieces} other_hand_miss={held} grip={BU.GRIP} strike_arc={kept:.2f} "
           f"actions={sorted(a.name for a in bpy.data.actions)}", flush=True)

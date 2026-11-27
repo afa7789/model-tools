@@ -109,8 +109,12 @@ class Strikes(unittest.TestCase):
         self.assertGreater(wrist[2] - shoulder[2], 0.1, "the string hand is drawn below the cheek")
         self.assertLess((wrist[1] - elbow[1]) / math.dist(elbow, wrist), -0.8, "the string forearm does not lie along the arrow")
         rest = P.joints("biped", m["clip"][0])["forearm.L"][1][2]
-        late = P.joints("biped", m["clip"][m["hit"] + 13])["forearm.L"][1][2]
+        late = P.joints("biped", m["clip"][m["hit"] + 4])["forearm.L"][1][2]
         self.assertGreater(late - rest, 0.3, "the bow snaps from the aim to the carry")
+        after = [P.joints("biped", p)["forearm.R"][1][1] for p in m["clip"][m["hit"] + 2:]]
+        nocked = P.joints("biped", m["clip"][m["hit"] - 5])["forearm.R"][1][1]         # the hand out at the bow, before the draw
+        self.assertGreater(min(after), nocked + 0.2, "the string hand goes out to the bow again after the shot (a second draw)")
+        self.assertLessEqual(len(m["clip"]), m["hit"] + 9, "the clip stands on after the arms are home")
 
     def test_a_rider_slumps_when_the_mount_dies(self):
         for family in ("mounted", "mounted_flyer", "bird_rider"):
@@ -127,10 +131,37 @@ class Strikes(unittest.TestCase):
         self.assertLess(tips[hit][1], -1.0)                                 # the tip is out ahead (-y)
 
     def test_an_attack_lands_by_the_contact_frame(self):
-        for family, pick in (("biped", "stab+keyed_overhead+bow"), ("quadruped", "bite"), ("spider", "bite")):
+        for family, pick in (("biped", "keyed_overhead+cast_raise"), ("quadruped", "bite"), ("spider", "bite")):
             for slot, _, _, contacts, _ in M.clips(family, {"attack": pick}):
                 if slot.startswith("attack"):
-                    self.assertLessEqual(contacts[0], M.CONTACT, (family, slot))
+                    self.assertLessEqual(contacts[0], M.CONTACT_MAX, (family, slot))
+        work = M.clips("biped", {"attack": "tool_chop"}, {"R": (0.0, 1.0, 0.0), "L": None}, 1.0, (1.0, 1.0))
+        self.assertLessEqual(next(c[3][0] for c in work if c[0] == "attack"), M.CONTACT)      # a work loop: as it was
+
+    def test_the_contact_key_of_every_strike_sits_on_the_sample_the_clip_reports(self):
+        """The game times the sim's hit on the reported contact: a strike whose keys before the contact do not fit in its
+        lead has them pushed late, and the blade arrives a sample after the hit (the slices did, with LEAD 4)."""
+        rest = ((0.0, 0.0, -1.0), (0.0, 0.0, -1.0))
+        for name, spec in RS.STRIKES.items():
+            if "contacts" in spec or not spec["keys"]:
+                continue
+            lead = spec.get("lead", RS.LEAD)
+            for keys in {id(k): k for k in (spec["keys"], spec.get("upright"), spec.get("rider")) if k}.values():
+                landed = [at for at, _, _, contact in RS.track(spec, keys, (lead,), 24, rest, "R") if contact]
+                self.assertEqual(landed, [lead], name)
+
+    def test_a_strike_is_wound_up_at_its_own_pace_and_held_before_the_contact(self):
+        """The game starts the clip ahead of the hit, so the wind-up is keyed to be seen: a bow is up, drawn and held for
+        half a second before it looses, a throw is cocked and held, a blade is raised and held; the contact is the frame
+        named by WINDUP and the clip after it is unchanged."""
+        grip = {"R": (0.0, 1.0, 0.0), "L": None}
+        for name, row in (("bow", M.WINDUP["bow"]), ("throw", M.WINDUP["throw"]), ("chop", M._BLADE), ("shoot_2h", M._SHOT)):
+            _, poses, _, contacts, _ = next(c for c in M.clips("biped", {"attack": name}, grip, 1.0, (1.0, 1.0)) if c[0] == "attack")
+            _, rise, hold, strike = row
+            self.assertEqual(contacts[0], 1 + rise + hold + strike, name)
+            self.assertEqual(poses[1 + rise], poses[1 + rise + hold], name)        # the wound-up pose is held
+            self.assertNotEqual(poses[1 + rise], poses[contacts[0]], name)
+        self.assertGreaterEqual(M.WINDUP["bow"][1] + M.WINDUP["bow"][2], 11)       # 0.46 s from the carry to the full draw
 
     def test_new_strikes_exist_where_the_arms_are(self):
         for family in ("biped", "harpy", "naga", "wraith"):

@@ -2009,21 +2009,67 @@ def clips(family, choice=None, grip=None, soft=1.0, fit=None):
         hit = 1 + round((m["impact"] - 1) * span / (FRAMES - 1)) if m["impact"] else None
         if "hit" in m:
             hit = 1 + round(m["hit"] * span / last)
-        if slot.startswith("attack") and hit and hit > CONTACT:
-            poses, hit = _early(poses, hit), CONTACT
+        if slot.startswith("attack") and hit:
+            cocked = 1 + round((m["hit"] - _windup(name)[0]) * span / last) if "hit" in m and _windup(name) else None
+            poses, hit = _wound(poses, hit, name, cocked)
         out.append((slot, poses, cyclic, (hit,) if hit else (), ()))
     return out
 
 
-CONTACT = 6     # the frame an attack lands on at the latest: the game starts the clip when the hit is dealt
+# The game starts an attack clip BEFORE the sim deals the hit, so that the clip's contact frame (the action's `contact`,
+# carried to the game by its tools/anchor_table.py) falls on the hit: the wind-up is seen, at the pace keyed here. A hit
+# the game could not foresee (the first blow on reaching the target) plays the frames before the contact squeezed into
+# CONTACT - 1 frames, as every attack was before.
+CONTACT = 6         # a work loop's first blow lands on this frame (a builder's clips play back to back, never foreseen)
+CONTACT_MAX = 9     # a motion without a WINDUP row: its own wind-up at its own pace, landing on this frame at the latest
+# motion: (cock, rise, hold, strike). `cock`: samples before the contact at which a strike keyed on the weapon (rig_strike)
+# is wound up; then frames at 24/s: the stance to the wound-up pose, that pose held, and from it to the contact. Bounded by
+# the catalog's cooldowns (a bow 1.0 s, a throw 0.6 s, a blade 0.5 s: the game plays what comes after the contact faster
+# when the clip is longer than the cooldown, never the wind-up).
+_BLADE = (2, 4, 2, 2)       # a blade: up in 0.17 s, held 0.08 s, down in 0.08 s
+_THROWN = (2, 5, 3, 2)      # a throw: cocked in 0.2 s, held 0.12 s, the whip 0.08 s
+_SHOT = (1, 3, 2, 1)        # a gun: levelled in 0.12 s, aimed 0.08 s, the shot
+WINDUP = {
+    "bow": (1, 10, 1, 2), "bow_up": (1, 10, 1, 2),      # raised 0.14 s, drawn 0.21 s, held 0.11 s, loosed
+    "throw": _THROWN, "throw_side": _THROWN, "dart": (1, 5, 3, 2), "cast_shoot": _THROWN, "staff_point": (2, 4, 3, 2),
+    "shoot_1h": _SHOT, "burst_1h": _SHOT, "shoot_2h": _SHOT, "burst_2h": _SHOT,
+}
+_NO_WINDUP = ("tool_", "hipfire_sweep", "cast_raise", "cast_long")       # a work loop, a spray, a held cast: as keyed
 
 
-def _early(poses, hit):
-    """An attack's keys with everything before the hit played faster, so the hit is on frame CONTACT:
-    the game starts a swing when the sim deals the hit (ClipPlayer), a long wind-up lands late."""
+def _windup(name):
+    """The WINDUP row of a strike keyed on the weapon (a blade's by default), None for a motion that has none."""
+    if name.startswith(_NO_WINDUP) or name not in RS.STRIKES:
+        return None
+    return WINDUP.get(name, _BLADE)
+
+
+def _wound(poses, hit, name, cocked=None):
+    """({frame: pose}, contact frame) of an attack's keys re-timed before the contact: a strike with a wound-up pose
+    (`cocked`, its frame) takes its WINDUP's pace, with that pose held; any other attack that lands after CONTACT_MAX
+    (a work loop: CONTACT) has what comes before the hit played faster to land on it. After the contact nothing changes."""
+    if cocked is None or not 1 < cocked < hit:
+        limit = CONTACT if name.startswith("tool_") else CONTACT_MAX
+        return (_early(poses, hit, limit), limit) if hit > limit else (poses, hit)
+    _, rise, hold, strike = _windup(name)
+    held, contact = 1 + rise + hold, 1 + rise + hold + strike
     out = {}
     for frame in sorted(poses):
-        early = 1 + round((frame - 1) * (CONTACT - 1) / (hit - 1)) if frame <= hit else frame - hit + CONTACT
+        if frame <= cocked:
+            out[1 + round((frame - 1) * rise / (cocked - 1))] = poses[frame]
+        elif frame <= hit:
+            out[held + max(1, round((frame - cocked) * strike / (hit - cocked)))] = poses[frame]
+        else:
+            out[frame - hit + contact] = poses[frame]
+    out[held] = poses[cocked]
+    return out, contact
+
+
+def _early(poses, hit, contact=CONTACT):
+    """An attack's keys with everything before the hit played faster, so the hit is on frame `contact`."""
+    out = {}
+    for frame in sorted(poses):
+        early = 1 + round((frame - 1) * (contact - 1) / (hit - 1)) if frame <= hit else frame - hit + contact
         out[early] = poses[frame]
     return out
 
