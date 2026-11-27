@@ -24,7 +24,7 @@ def build():
     fx.anim("plate", [(0, 0.4), (0.15, 1.0), (0.6, 1.0), (0.9, TINY)])
     fx.begin("flash")  # clarão: um disco claro no chão que abre e some (era uma esfera na altura do peito)
     fx.revolve(disc(0.55, 0.03, 0.02), rgb(1.0, 1.0, 1.0), rgb(0.8, 0.82, 0.86), sides=8, flat=True)
-    fx.anim("flash", [(0, 0.3), (0.08, 1.5), (0.22, 1.1), (0.3, TINY)])
+    fx.anim("flash", [(0, 0.3), (0.08, 1.0), (0.2, 0.8), (0.28, TINY)])
     fx.begin("rim", head=(0, 0, 0.05))
     fx.revolve(annulus(R - 0.16, R, 0.06, 0.05), rgb(0.85, 0.87, 0.92), rgb(1.0, 1.0, 1.0), sides=12)
     fx.anim("rim", [(0, 0.3, 1, 0), (0.2, 1.0, 1, 0.5), (0.7, 1.0, 1, 1.5), (0.95, TINY, 1, 1.8)])
