@@ -101,6 +101,12 @@ class Strikes(unittest.TestCase):
         up = sum(w[2] - wrists[0][2] > 0.3 * RF.top("biped") * 0.5 for w in wrists)
         self.assertGreaterEqual(up, len(clip) // 2, "the bow arm is raised for less than half of the clip")
 
+    def test_a_rider_slumps_when_the_mount_dies(self):
+        for family in ("mounted", "mounted_flyer", "bird_rider"):
+            with self.subTest(family):
+                clip = M.motion(family, "death")["clip"]
+                self.assertGreater(abs(clip[-1]["rider.spine"][0] - clip[0]["rider.spine"][0]), 45.0, "the rider sits upright on a dead mount")
+
     def test_the_contact_is_held_and_registered(self):
         m = M.motion("biped", "chop", 24, SPEAR_UP)
         hit = m["hit"]

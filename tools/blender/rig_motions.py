@@ -850,7 +850,7 @@ _RIDER = [                  # (name, mount clip, rider KayKit motion, kind, note
     ("cast", "Idle", "cast_raise", "spell", "rider: spell, raise"),
     ("cheer", "Idle", "cheer", "spell", "rider: war cry"),
     ("mount_kick", "Attack_Kick", "idle", "attack", "the mount kicks"),
-    ("death", "Death", "idle", "death", "the mount falls"),
+    ("death", "Death", "death_a", "death", "the mount falls and the rider slumps (sat upright on a dead mount)"),
 ]
 _GAITS = ("walk", "walk_b", "run")     # KayKit gaits: their arms are replaced by a hanging swing
 _STANCES = ("idle", "idle_b")          # KayKit idles: arms drawn in to the stance the gaits swing from
@@ -925,7 +925,7 @@ def _upper_body(map_name, base):
 
 def _flyer_rider(mount, rider_still, death):
     out = {"fly": _entry("loop", "fly, rider sits", mount["fly"], kk("idle", "kaykit_rider")),
-           "death": _entry("death", "the mount falls", death, kk("idle", "kaykit_rider"))}
+           "death": _entry("death", "the mount falls, the rider slumps", death, kk("death_a", "kaykit_rider"))}
     for name, motion, kind, note in _RIDER_ACTS:
         out[name] = _entry(kind, note, rider_still, kk(motion, "kaykit_rider"))
     return out
@@ -980,7 +980,7 @@ def _snake_body(map_name, extra=()):
 REF_MOTIONS.update({
     "drake": _DRAKE,
     "mounted_flyer": {**{name: (kind, note.replace(")", " + KayKit rider)"),
-                                layers + [kk("idle", "kaykit_rider")])
+                                layers + [kk("death_a" if name == "death" else "idle", "kaykit_rider")])     # the rider slumps
                          for name, (kind, note, layers) in _DRAKE.items()},
                       **{name: _entry(kind, note, *_DRAKE_STILL, kk(motion, "kaykit_rider"))
                          for name, motion, kind, note in _RIDER_ACTS}},
