@@ -571,13 +571,16 @@ POD = {"lash": {"kind": "attack", "impact": 6,
                         "at the target along the ground, tendrils thrown forward after it; held, then back",
                 "keys": {1: REST, 4: _whip(14, 26, -40, -0.08), 6: _whip(-26, -34, 70, 0.22),
                          7: _whip(-24, -32, 55, 0.20), 8: _whip(-22, -28, 45, 0.18), 10: REST}},
+       # the bud on the stalk is the emitter: the base stays planted on its tendrils (thrown whole, the pod toppled 45-70
+       # degrees, its tendrils left the ground and the bud pointed at the sky as the bolt left); the stalk cocks back,
+       # then the bud is thrust out at the target while the body only leans in (slid along their bones the stalk's
+       # pieces came apart on n019)
        "pulse": {"kind": "attack", "impact": 3,
-                 "note": "pulse: tips back to gather, then the whole body is thrown at the target, eye first, and "
-                         "held there; the stalk and tendrils whip behind, one bounce back",
-                 "keys": _thrown({"body": (-16, 0, 0), "root": (0, 0, 0, 0.62, 0.06),
-                                  "stalk.1": (35, 0, 0), "stalk.2": (25, 0, 0), **{f"{t}.1": (-35, 0, 0) for t in _TENDRILS}},
-                                 {"body": (16, 0, 0), "root": (0, 0, 0, -0.20, 0.04),
-                                  "stalk.1": (-20, 0, 0), "stalk.2": (-15, 0, 0), **{f"{t}.1": (20, 0, 0) for t in _TENDRILS}})}}
+                 "note": "pulse: the bud on its stalk cocks back, then is thrust out at the target, the body leaning in "
+                         "over planted tendrils; held, one bounce back",
+                 "keys": _thrown({"body": (-6, 0, 0), "root": (0, 0, 0, 0.06), "stalk.1": (-42, 0, 0), "stalk.2": (-32, 0, 0)},
+                                 {"body": (5, 0, 0), "root": (0, 0, 0, -0.04), "stalk.1": (28, 0, 0), "stalk.2": (18, 0, 0)})}}
+
 
 def _reach(wound, struck, held=None):
     """The drawings of a strike that reads from the game camera, which looks down on the units: a short
@@ -623,8 +626,8 @@ QUADRUPED["quill_volley"] = {
     "note": "back quills: rocks back on the haunches, then drives forward over planted feet with the front down and "
             "the rump up so the quills tip over the head and fly; held, then settles",
     "keys": _reach({"root": (10, 0, 0, -0.18), "head": (20, 0, 0), "spine.1": (-6, 0, 0)},
-                   {"root": (-18, 0, 0, 0.42), "head": (-22, 0, 0), "spine.1": (-12, 0, 0)},
-                   {"root": (-16, 0, 0, 0.39), "head": (-20, 0, 0), "spine.1": (-10, 0, 0)})}
+                   {"root": (-10, 0, 0, 0.42), "head": (-16, 0, 0), "spine.1": (-8, 0, 0)},
+                   {"root": (-9, 0, 0, 0.39), "head": (-14, 0, 0), "spine.1": (-7, 0, 0)})}
 QUADRUPED["tail_shot"] = {
     "kind": "attack", "impact": 5, "stay": _FOUR,
     "note": "tail gun: the raised tail curls back as the body leans in, whips forward over the back and fires; the shot "
@@ -636,7 +639,15 @@ QUADRUPED["tail_shot"] = {
              7: {"tail.1": (-44, 0, 0), "tail.2": (-24, 0, 0), "root": (8, 0, 0, -0.26), "head": (6, 0, 0)},
              8: {"tail.1": (-16, 0, 0), "tail.2": (-8, 0, 0), "root": (0, 0, 0, 0.05)},
              10: REST}}
-WYRM = {"spit": _spit("spine.1", 0.45, swept=_swept())}
+# the head is what spits: drawn back a little (it reared 40 degrees and that was the one strong pose: the snout at the
+# sky), then thrown out ahead and down, stretched along its bone, as the body darts forward under it
+WYRM = {"spit": {"kind": "attack", "impact": 5, "stay": (),
+                 "note": "spit: the head draws back, then is thrust out ahead, neck stretched, as the body darts "
+                         "forward with the wings swept back; held, then back",
+                 "aims": {5: _swept(), 8: _swept()},
+                 "keys": _reach({"spine.1": (4, 0, 0), "head": (2, 0, 0, 0, -0.04), "root": (0, 0, 0, -0.20)},
+                                {"spine.1": (-8, 0, 0), "head": (-14, 0, 0, 0, 0.30), "root": (0, 0, 0, 0.80)},
+                                {"spine.1": (-7, 0, 0), "head": (-12, 0, 0, 0, 0.26), "root": (0, 0, 0, 0.72)})}}
 _RAY_SWEPT = _swept((0.50, 0.80, 0.10), (0.30, 0.95, 0.0))
 RAY = {"spit": {"kind": "attack", "impact": 5, "aims": {5: _RAY_SWEPT, 8: _RAY_SWEPT},
                 "note": "spit: the front pitches up as it drifts back, then it darts forward flat with the wings "
@@ -664,12 +675,18 @@ CRAWLER = {"spit": _spit("body", 0.30, _CRAWLER_REAR),
                               4: {"head": (14, 0, 0, 0, -0.10), "body": (8, 0, 0), "root": (0, 0, 0, -0.36)},
                               5: {"head": (4, 0, 0, 0, -0.02), "root": (0, 0, 0, -0.12)},
                               6: {"head": (-4, 0, 0), "root": (0, 0, 0, 0.06)}, 8: REST, 10: REST}},
+           # the claws open wide as it draws in, snap shut ahead on the target, open and snap again (one rear-up with
+           # the claws over its back read as a recoil, not a pinch)
            "pinch": {"kind": "attack", "impact": 5, "props": _CLAWS, "stay": _CRAWLER_REAR,
-                     "note": "pinch: draws back with both claws thrown wide, lunges over planted rear feet and snaps "
-                             "them shut across the front; held shut on the target, then back",
-                     "keys": _reach(_with(_claws(35, 55), {"body": (12, 0, 0), "root": (0, 0, 0, -0.10)}),
-                                    _with(_claws(-8, -26), {"body": (-10, 0, 0), "root": (0, 0, 0, 0.32)}),
-                                    _with(_claws(-6, -24), {"body": (-8, 0, 0), "root": (0, 0, 0, 0.30)}))}}
+                     "note": "pinch: draws in with both claws opened wide ahead, lunges over planted rear feet and snaps "
+                             "them shut across the front, opens and snaps once more; then back",
+                     "keys": {1: REST, 2: _with(_claws(8, 45), {"body": (4, 0, 0), "root": (0, 0, 0, -0.10)}),
+                              3: _with(_claws(10, 50), {"body": (4, 0, 0), "root": (0, 0, 0, -0.12)}),
+                              5: _with(_claws(-4, -24), {"body": (-6, 0, 0), "root": (0, 0, 0, 0.40)}),
+                              6: _with(_claws(0, 18), {"body": (-5, 0, 0), "root": (0, 0, 0, 0.38)}),
+                              7: _with(_claws(-4, -24), {"body": (-6, 0, 0), "root": (0, 0, 0, 0.38)}),
+                              8: _with(_claws(-3, -20), {"body": (-4, 0, 0), "root": (0, 0, 0, 0.36)}),
+                              9: _with(_claws(2, 6), {"root": (0, 0, 0, 0.06)}), 10: REST}}}
 # the carriage (spine.1 carries every other piece) rocks on its wheels, the front piece kicks on top of that
 SLED = {"fire": {**_recoil({"spine.1": (10, 0, 0), "spine.4": (4, 0, 0)}, {"spine.1": (-3, 0, 0)}),
                  "note": "fires: the carriage rocks back on its wheels, the front kicks up, one bounce forward"}}
@@ -940,19 +957,27 @@ def _slump(lean, fold, arms):
     return {"base": (lean, 0, 0), "spine": (0.6 * fold, 0, 0), "head": (fold, 0, 0),
             "arm.L": (10, arms, 0), "arm.R": (10, -arms, 0), "forearm.L": (-15, 0, 0), "forearm.R": (-15, 0, 0)}
 
-
+# where the arms lie once the column is down (x out, y back, z up): out ahead of the shoulders along the facing, a little
+# apart and a little down to the ground. Keyed as turns they kept the arm as the unit models it (a stream reaching AHEAD of
+# a wave, a blade arm) and the column tipped flat stood that arm straight down: the corpse lay in the air propped on it.
+# Along the facing they run across the match screen with the body (laid out to the sides, one of them ran down the
+# screen from the body and read as a leg).
+_LAID_ARMS = {"arm.L": (0.35, -0.92, -0.15), "forearm.L": (0.32, -0.93, -0.12),
+              "arm.R": (-0.35, -0.92, -0.15), "forearm.R": (-0.32, -0.93, -0.12)}
 WRAITH["topple"] = {
     "kind": "death", "impact": None, "floor": _FELL, "grounds": "base",
     "note": "struck: rears back with the arms thrown up, then folds forward and falls face down along its facing, "
-            "arms flung out beside it, the pool it rose from left on the ground; one bounce, then still",
+            "arms flung out ahead on the ground, the pool it rose from left on the ground; one bounce, then still",
+    "aims": {d: _LAID_ARMS for d in (5, 6, 7, 10)},
     "keys": {1: REST, 2: _push(14, 35, 25), 3: _slump(-35, -20, 25),
              5: _slump(-88, -10, 40), 6: _slump(-80, -16, 45), 7: _slump(-90, -8, 40), 10: _slump(-90, -8, 40)}}
 # a wave whose crest curls over its front (the water elementals) fell on that crest and lay propped up as an arch: it
-# spills forward with the curl thrown back open, lying flat along the ground in front of its pool
+# spills forward with the curl thrown back open, lying flat along the ground in front of its pool, arms laid out ahead
 WRAITH["spill"] = {
     "kind": "death", "impact": None, "floor": _FELL, "grounds": "base",
     "note": "struck: the wave rears back, then spills forward along its facing, the crest unrolling flat as it lands "
-            "in front of the pool it rose from; one surge, then still",
+            "in front of the pool it rose from, the arm streams laid out ahead on the ground; one surge, then still",
+    "aims": {d: _LAID_ARMS for d in (5, 6, 7, 10)},
     "keys": {1: REST, 2: _push(14, 35, 25), 3: _slump(-35, 10, 25),
              5: _slump(-88, 45, 40), 6: _slump(-80, 35, 45), 7: _slump(-90, 50, 40), 10: _slump(-90, 50, 40)}}
 # a tail swept back off the base (h03R's bolt) rose as high as the body once the base lay flat: the base goes down half
@@ -1233,7 +1258,8 @@ _DRAKE = {"fly": _entry("loop", "hover, wings beating", *_DRAKE_STILL),
                            "(fire, frost, acid; LUNGES)", *_DRAKE_STILL),
           "spit": _entry("attack", "spit: the body rears under wings swept back, then head, body and wings are thrown "
                          "forward, jaws held open (a small body under tall wings; LUNGES)", *_DRAKE_STILL),
-          "headbutt": _entry("attack", "head ram", (_MOUNT, A_ + "Attack_Headbutt", "animal_drake"), _WINGS),
+          "headbutt": _entry("attack", "head ram: the neck rears, then the head is driven down and out at the target, "
+                             "brow first, the body thrown in behind it (LUNGES)", *_DRAKE_STILL),
           "claw": _entry("attack", "claw: rears with the wings raised, then dives at the target, both fore claws raking "
                          "down across the front, wings mantled out wide, head snapping in (LUNGES)", *_DRAKE_STILL),
           "death": _entry("death", "falls", (_MOUNT, A_ + "Death", "animal_drake"),
@@ -1641,6 +1667,10 @@ _PAWS_OUT = {f"leg{n}.{part}": tuple((side * d[0], d[1], d[2]) for d in beats)
              for n, side in ((1, 1), (2, -1))
              for part, beats in (("upper", ((0.25, -0.55, 0.60), (0.15, -1.00, -0.25))),
                                  ("lower", ((0.10, -0.90, 0.30), (0.05, -1.00, -0.35))))}
+_PAWS_SLAM = {f"leg{n}.{part}": tuple((side * d[0], d[1], d[2]) for d in beats)       # raised high, then down ahead
+              for n, side in ((1, 1), (2, -1))
+              for part, beats in (("upper", ((0.25, -0.35, 0.90), (0.15, -0.70, -0.70))),
+                                  ("lower", ((0.20, -0.60, 0.75), (0.05, -0.55, -0.83))))}
 _PAW_HOOK = {"leg1.upper": ((0.90, -0.10, -0.30), (0.25, -0.95, -0.15), (-0.20, -0.95, -0.20)),      # out to its side,
              "leg1.lower": ((0.95, 0.10, -0.10), (-0.35, -0.90, -0.10), (-0.70, -0.65, -0.15))}     # hooked across the front
 # a drake's claw (its spell): both fore claws cocked up ahead of the chest, then raked down across the front; the wings
@@ -1663,7 +1693,9 @@ LUNGES = {
                  "turns": {"spine.2": (6, -8), "head": (40, -16, -20)}},
         "gore": {"root": (-0.14, 0.50, 0.44), "stay": _FOUR,
                  "turns": {"spine.2": (-8, -8, 8), "head": (12, -24, 6)}},
-        "hawk": {"root": (-0.22, 0.42, 0.36), "stay": _FOUR,
+        # the reach is short and back by sample 19: held out to the end of the clip, the body snapped back on the loop
+        "hawk": {"root": (-0.22, 0.42, 0.14), "stay": _FOUR,
+                 "beats": {"stance": (0, 19), "wound": (2, 3), "struck": (5,), "after": (10,)},
                  "turns": {"root": (16, -8), "spine.2": (16, -10), "head": (16, -2, 0)}},
         # a second strike for a beast that already gores: where the gore drives straight in, this one crosses the front
         # (the body's yaw and the head's own side turn), which is what tells them apart from above
@@ -1671,8 +1703,11 @@ LUNGES = {
                   "beats": {"stance": (0, 21), "wound": (2, 3), "struck": (5,), "after": (8, 14)},
                   "turns": {"root": ((0, 0, 20), (0, 0, 2), (0, 0, -22)),
                             "head": ((-8, 30, 0), (-14, 4, 0), (-6, -36, 0))}},
-        "paw_slam": {"root": (-0.08, 0.40, 0.40), "stay": _HIND, "aims": _PAWS_OUT,
-                     "turns": {"root": (14, -6), "head": (6, 14)}},
+        # rears on the hind legs (the body pitched up AND risen over them, the tail lifted off the floor: pitched alone it
+        # sat back on its haunches) with both forepaws raised high, then the front comes down and the paws slam the
+        # ground ahead (the root pitched 14 degrees and the paws swung forward read as a hop and a belly-flop)
+        "paw_slam": {"root": (-0.10, 0.30, 0.28), "stay": _HIND, "aims": _PAWS_SLAM,
+                     "turns": {"root": ((38, 0, 0, 0, 0.25), -2), "tail.1": (-35, 0), "head": (-10, 16)}},
         # the shoulder turns into the hook (the root's yaw), the paw's arm stretched a little past its length
         "claw_punch": {"root": (-0.08, 0.42, 0.42), "stay": ("leg2",) + _HIND, "aims": _PAW_HOOK,
                        "turns": {"root": ((0, 0, 12), (0, 0, -14), (0, 0, -18)), "head": (6, -10),
@@ -1683,6 +1718,10 @@ LUNGES = {
                    "turns": {**_NECK_OUT, "head": (-6, 40), "jaw": (-6, -40)}},
         "bite": {"root": (-0.08, 0.36, 0.30), "wings": FLYER_WINGS, "aims": _WINGS_BACK,
                  "turns": {**_NECK_OUT, "head": (0, 40), "jaw": (-34, -30, 0)}},
+        # a ram (n01B/n01D's spell): the neck rears with the head tipped back, then the head is driven down and out,
+        # brow first, the body thrown in behind it; no jaw
+        "headbutt": {"root": (-0.12, 0.44, 0.36), "wings": FLYER_WINGS, "aims": _WINGS_BACK,
+                     "turns": {**_NECK_OUT, "head": (-16, 34)}},
         # a small body under tall wings: the head alone is a few pixels, so the body rears and dives with it
         "spit": {"root": (-0.14, 0.40, 0.34), "wings": FLYER_WINGS, "aims": _WINGS_BACK,
                  "turns": {"root": (10, -8), **_NECK_OUT, "head": (-6, 48), "jaw": (-6, -40)}},
@@ -2250,6 +2289,50 @@ def _alive(family, m):
             "clip": clip, "frames": 2 * m["frames"]}
 
 
+# A wraith's idle is the reference's arms over a body that stood still (KayKit has no legs to breathe on): eight frames
+# of a hovering spirit or a standing wave were one frozen figure. Over it the body floats: it rises and sinks twice in
+# the two-second loop (the base slides along itself, a pool on the root stays on the ground), rocks a little fore and
+# aft, and the arms trail the bob a beat late. Nothing moves at the first sample (the strikes start from it).
+FLOAT = {"bob": 0.06, "rock": 4.0, "trail": 8.0}       # share of the family's height; degrees of the base; of the arms
+
+
+def _floated(family, m):
+    """The idle motion `m` of a wraith with the float over it, twice as long."""
+    names = RF.bones(family)
+    loop = m["clip"][:-1] + m["clip"]
+    last = len(loop) - 1
+    clip = []
+    for i, pose in enumerate(loop):
+        a = 2.0 * math.pi * i / last
+        rise = FLOAT["bob"] * RF.top(family) * (1.0 - math.cos(2.0 * a)) / 2.0
+        rx, ry, rz, lift, up = P.pad(pose.get("base", ()))
+        out = {**pose, "base": (rx + FLOAT["rock"] * math.sin(a) * _probe(family, "base", 0), ry, rz, lift, up + rise)}
+        for arm in (b for b in ("arm.L", "arm.R") if b in names):
+            trail = FLOAT["trail"] * (math.sin(2.0 * a - 1.2) + math.sin(1.2))
+            out[arm] = _turned_by(pose, arm, trail * _probe(family, arm, 0))
+        clip.append(out)
+    clip = _complete(clip)
+    return {**m, "note": m["note"] + "; floats: bob, rock, arms trailing", "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)),
+            "clip": clip, "frames": 2 * m["frames"]}
+
+
+# A drake's glide was the reference animal's walk, whose legs barely swing under a crouched body, beneath wings beating
+# as in the hover: from the match camera it slid and looked like the idle (n01B, every drake's review). The legs swing
+# STRIDE times as wide about their mean pitch; the wings keep their beat.
+STRIDE = 2.2
+
+
+def _strode(family, m):
+    """The walk `m` of a drake with its legs' swing widened."""
+    legs = [b for b in RF.bones(family) if b.startswith("leg")]
+    loop = m["clip"]
+    last = len(loop) - 1
+    mean = {b: sum(P.pad(p.get(b, ()))[0] for p in loop[:-1]) / last for b in legs}
+    clip = [{**pose, **{b: (mean[b] + (P.pad(pose.get(b, ()))[0] - mean[b]) * STRIDE, *P.pad(pose.get(b, ()))[1:]) for b in legs}}
+            for pose in loop]
+    return {**m, "note": m["note"] + "; legs stride wide", "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip}
+
+
 # A naga's walk was the reference snake's tail tip wagging under a trunk that stood still: from the match camera the
 # figure slid. One wave per loop runs down the tail from the body to the tip, growing, and the body weaves against
 # it (the root turns and leans into the bend; the trunk takes most of the turn back so the head and what the hands
@@ -2413,6 +2496,22 @@ def _fitted(clip, reach, legs):
     return out
 
 
+def _looped(family, slot, name, m):
+    """The idle or walk motion `m` with what its family lays over the reference's loop: a breath, a float, a stride,
+    a slither, a trot."""
+    if slot == "idle" and family in ALIVE and (name == "idle" or role_of(name)):
+        return _alive(family, m)
+    if slot == "idle" and family == "wraith" and name == "idle":
+        return _floated(family, m)
+    if slot == "walk" and family == "drake" and name == "glide":
+        return _strode(family, m)
+    if slot == "walk" and family == "naga":
+        return _slither(family, m)
+    if slot == "walk" and family == "mounted" and (name == "walk" or role_of(name)):
+        return _trot(family, m, GAITS.get(ROLES[role_of(name)[1]].get("gait"), TROT) if role_of(name) else TROT)
+    return m
+
+
 def clips(family, choice=None, grip=None, soft=1.0, fit=None):
     """The clips a unit of `family` gets, in build_unit's format [(name, {frame: pose},
     cyclic, contacts, lags)]: DEFAULTS[family] overridden by the spec's `choice`
@@ -2428,12 +2527,7 @@ def clips(family, choice=None, grip=None, soft=1.0, fit=None):
         strike = slot.startswith("attack") and fit is not None
         carry = picks.get("idle") if role_of(picks.get("idle") or "") and slot not in ("idle", "walk", "death") else None
         m = motion(family, name, 24, held or None, soft, round(min(reach / legs, STRIDE_MAX), 2) if strike else 1.0, carry)
-        if slot == "idle" and family in ALIVE and (name == "idle" or role_of(name)):
-            m = _alive(family, m)
-        if slot == "walk" and family == "naga":
-            m = _slither(family, m)
-        if slot == "walk" and family == "mounted" and (name == "walk" or role_of(name)):
-            m = _trot(family, m, GAITS.get(ROLES[role_of(name)[1]].get("gait"), TROT) if role_of(name) else TROT)
+        m = _looped(family, slot, name, m)
         span = max(m["frames"], len(m["clip"]) - 1)
         last = len(m["clip"]) - 1
         clip = _fitted(m["clip"], reach, legs) if strike else m["clip"]

@@ -9,6 +9,9 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import bpy  # noqa: E402
+from mathutils import Vector  # noqa: E402
+
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
@@ -140,4 +143,22 @@ def joints():
     return out
 
 
-H.build("n01B", "drake", PALETTE, make, joints())
+# morte (keyed_crash da família): o corpo baixo e quadrado deste dragão tomba de lado com as quatro pernas retas para
+# fora, e da câmera de partida a carcaça lia como uma caixa EM PÉ sobre quatro pernas. Aqui as pernas dobram para trás
+# rente ao corpo (FOLD da direção que a queda lhes dá, rumo a BACK) a partir do desenho 4, e o corpo é assentado de novo.
+FOLD, BACK = 0.75, Vector((0.0, 1.0, -0.25))
+LEGS = [f"leg{n}.{part}" for n in (1, 2, 3, 4) for part in ("upper", "lower")]
+
+
+def legs_folded(arm):
+    act = bpy.data.actions["death"]
+    motion = H.BU.sibling("rig_motions").MOTIONS["drake"][H.BU.ANIM["death"][len("keyed_"):]]
+    arm.animation_data.action = act
+    bpy.context.scene.frame_set(round(act.frame_range[1]))
+    laid = {b: (arm.pose.bones[b].tail - arm.pose.bones[b].head).normalized() for b in LEGS}
+    folded = {b: tuple(d.lerp(BACK.normalized(), FOLD).normalized()) for b, d in laid.items()}
+    H._aimed_death(arm, act, {"keys": motion["keys"], "aims": {d: folded for d in (4, 5, 6, 7, 10)}})
+    H._grounded(arm, act, motion["floor"], motion.get("grounds", "root"))
+
+
+H.build("n01B", "drake", PALETTE, make, joints(), keyed=legs_folded)

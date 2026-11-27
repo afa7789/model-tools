@@ -1,12 +1,19 @@
 """Gyrocopter (h06R): medido em artifacts/model-sheets/refs/h06R/sheet.jpg (perfil ~0.0072 m por pixel).
 
     blender -b --factory-startup -P tools/blender/units/h06R.py -- <out.glb>
+
+Morte: keyed_capsize da família (mergulha, bate de nariz, tomba de lado) e o rotor se solta na batida e cai deitado no
+chão ao lado dos destroços (crashed()): inteiro em cima do casco ele ficava de pé como uma parede ou, tombado só um
+terço, o gyro terminava de pé nos esquis com o rotor intacto (lia como pouso duro).
 """
 import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import bpy  # noqa: E402
+from mathutils import Quaternion, Vector  # noqa: E402
+
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
@@ -120,4 +127,67 @@ def make():
 JOINTS = {"hull": ((0, YC, -0.4), (0, YC, 0.6)), "gondola": ((0, 2.0, 0.15), (0, 2.0, 0.9)),
           "rudder": ((0, 2.0, -1.2), (0, 2.7, -1.6)), "prop": ((HUB[0], HUB[1], HUB[2]), (HUB[0], HUB[1], HUB[2] - 0.3))}
 
-H.build("h06R", "aircraft", PALETTE, make, JOINTS)
+# o rotor solto: entre estes desenhos da morte (1..10) sai do cubo e deita no chão; cai FLUNG metros além de onde o cubo
+# termina, para fora do casco, girado TURN graus, o cubo a LIFT do chão (as pás deitadas, o anel do cubo encostado)
+BREAK = (3.5, 5.5)
+FLUNG, TURN, LIFT = 0.9, 35.0, 0.28
+
+
+def _smooth(t):
+    t = min(max(t, 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def crashed(arm):
+    """O rotor solto na morte. Antes, o casco é assentado de novo sem contar o rotor (o assentamento da família contou
+    as pás em pé do casco tombado e o deixaria no ar): o ponto mais baixo do resto fica no chão como a queda manda."""
+    act = bpy.data.actions["death"]
+    floor = H.BU.sibling("rig_motions").MOTIONS["aircraft"][H.BU.ANIM["death"][len("keyed_"):]]["floor"]
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
+    rotor = H._on_bone(meshes, "prop")
+    root, prop = arm.pose.bones["root"], arm.pose.bones["prop"]
+    rest = {pb.name: pb.bone.matrix_local.copy() for pb in arm.pose.bones}
+    to_root = (arm.matrix_world.to_3x3() @ root.bone.matrix_local.to_3x3()).inverted()
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)
+    arm.animation_data.action = None
+    bpy.context.view_layer.update()
+    low_rest, _ = H._low_middle(meshes, rotor)
+    ground = min(low_rest, 0.0)
+    arm.animation_data.action = act
+    first, last = (round(v) for v in act.frame_range)
+    drawing = {f: 1 + (f - first) * 9 / max(last - first, 1) for f in range(first, last + 1)}
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        want = ground + (low_rest - ground) * H._fall_share(floor, drawing[f])
+        low, _ = H._low_middle(meshes, rotor)
+        root.location = root.location + to_root @ Vector((0, 0, want - low))
+        root.keyframe_insert("location", frame=f)
+    bpy.context.scene.frame_set(last)
+    hub, centre = prop.matrix.translation.copy(), root.matrix.translation.copy()
+    out = Vector((hub.x - centre.x, hub.y - centre.y, 0.0))
+    out = out.normalized() if out.length > 1e-3 else Vector((1, 0, 0))
+    spot = hub + out * FLUNG
+    spot.z = LIFT
+    lying = Quaternion((0, 0, 1), math.radians(TURN)) @ rest["prop"].to_quaternion()
+    before = None
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        w = _smooth((drawing[f] - BREAK[0]) / (BREAK[1] - BREAK[0]))
+        if w > 0.0:
+            carried = prop.matrix.copy()
+            world = carried.to_quaternion().slerp(lying, w).to_matrix().to_4x4()
+            world.translation = carried.translation.lerp(spot, w) + Vector((0, 0, 0.6 * math.sin(math.pi * w)))
+            prop.matrix_basis = (prop.parent.matrix @ rest["hull"].inverted() @ rest["prop"]).inverted() @ world
+            bpy.context.view_layer.update()
+        q = prop.rotation_quaternion.copy()
+        if before is not None and before.dot(q) < 0:
+            q.negate()
+        before = prop.rotation_quaternion = q
+        prop.keyframe_insert("rotation_quaternion", frame=f)
+        prop.keyframe_insert("location", frame=f)
+    arm.animation_data.action = None
+    print(f"H06R rotor: lies at ({spot.x:.2f}, {spot.y:.2f}, {spot.z:.2f}), hub ended at z={hub.z:.2f}", flush=True)
+
+
+H.build("h06R", "aircraft", PALETTE, make, JOINTS, keyed=crashed)

@@ -11,13 +11,18 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import bpy  # noqa: E402
+from mathutils import Quaternion  # noqa: E402
+
 import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
     # cor de topo: corpo espectral ciano-palido (com croma: nao e o branco/prata das irmas), elmo o mais claro
     "armor": 0x3FA8B0, "skin": 0x62D2C8, "trim": 0xD6FFF4, "hair": 0x2C6F78, "eye": 0xFFFFFF,
-    "gold": 0xB58A3C, "helm": 0xD4FFF2, "blade": 0x9CF0E2, "cloth": 0x5FC4C4, "paul": 0x58BCC0,
+    # lâminas em aço lilás (a prata da prancha puxada para o violeta das chamas): em menta clara como o corpo, corpo e
+    # lâminas viravam um borrão só na câmera de partida
+    "gold": 0xB58A3C, "helm": 0xD4FFF2, "blade": 0xA898D8, "cloth": 0x5FC4C4, "paul": 0x58BCC0,
     "cuff": 0x358C9C, "flame": 0xB45CF2, "gem": 0xB45CF2, "boot": 0x49A8B4, "wisp": 0x2F7F92,
 }
 
@@ -128,7 +133,31 @@ def joints():
     return out
 
 
+# morte (keyed_topple): a família deita os antebraços à frente no chão, mas o crescente fica no plano do braço e, com o
+# braço deitado, ficava de pé sob o corpo (o corpo deitava em cima da lâmina, à altura do peito). Cada antebraço gira
+# ROLL graus em torno de si entre os desenhos ROLLED: a lâmina deita no chão; e o corpo é assentado de novo (o ponto mais
+# baixo no chão como a queda manda). Deitadas, as duas lâminas se cruzam à frente da cabeça (braços mais abertos não
+# separam: as curvas se encontram).
+ROLL, ROLLED = -90.0, (3.0, 5.0)       # medido: 0 deixava o corpo a 0,96 m do chão sobre a lâmina, -90 a 0,11 m
+
+
+def blades_flat(arm):
+    act = bpy.data.actions["death"]
+    motion = H.BU.sibling("rig_motions").MOTIONS["wraith"][H.BU.ANIM["death"][len("keyed_"):]]
+    arm.animation_data.action = act
+    first, last = (round(v) for v in act.frame_range)
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        t = min(max((1 + (f - first) * 9 / max(last - first, 1) - ROLLED[0]) / (ROLLED[1] - ROLLED[0]), 0.0), 1.0)
+        for side, s in (("L", 1), ("R", -1)):
+            pb = arm.pose.bones[f"forearm.{side}"]
+            pb.rotation_quaternion = pb.rotation_quaternion @ Quaternion((0, 1, 0), math.radians(s * ROLL * t * t * (3 - 2 * t)))
+            pb.keyframe_insert("rotation_quaternion", frame=f)
+    arm.animation_data.action = None
+    H._grounded(arm, act, motion["floor"], motion.get("grounds", "root"))
+
+
 # grip: a palavra NÃO é a corda real da lâmina (a real, "0,1.13,0.7", media 0,47 H no dual_stab; "0,1,0" media 0,48):
 # com a lâmina dita nivelada o antebraço fica travado na estocada. Dita "à frente e para baixo", o antebraço estende e
 # os três golpes passam o attack_gate. Parado e andando não mudam (só os clipes de golpe usam o grip).
-H.build("e00B", "wraith", PALETTE, make, joints(), hand="L:0,0.6,-0.8;R:0,0.6,-0.8")
+H.build("e00B", "wraith", PALETTE, make, joints(), hand="L:0,0.6,-0.8;R:0,0.6,-0.8", keyed=blades_flat)

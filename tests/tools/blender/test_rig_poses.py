@@ -367,7 +367,7 @@ class Lunge(unittest.TestCase):
         return min(js[b][1][1] for b in bones)                        # forward is -y
 
     def test_a_beast_reaches_half_a_body_over_hind_feet_that_stay_and_holds(self):
-        for name in ("bite", "maul", "gore", "hawk"):
+        for name in ("bite", "maul", "gore"):
             with self.subTest(name=name):
                 m = M.motion("quadruped", name)
                 clip = m["clip"]
@@ -381,6 +381,15 @@ class Lunge(unittest.TestCase):
                 for leg in ("leg3", "leg4"):
                     drag = stance[f"{leg}.lower"][1][1] - P.joints("quadruped", clip[M._LUNGE_HIT])[f"{leg}.lower"][1][1]
                     self.assertLess(drag, 0.45 * (stance["spine.2"][1][1] - chest[0]), leg)       # the body stretches
+
+    def test_a_spit_lunge_is_home_well_before_the_loop_comes_round(self):
+        """Triage 2026-11-27 (n02Z): the hawk's reach was held to the end of the clip and the body snapped back on the
+        loop; it reaches, comes back while the clip runs and stands still at home from sample 19."""
+        clip = M.motion("quadruped", "hawk")["clip"]
+        stance, struck = (self._front("quadruped", clip[i], ("spine.2",)) for i in (0, M._LUNGE_HIT))
+        self.assertGreater(stance - struck, 0.3 * RF.top("quadruped"))
+        for i in range(19, len(clip)):
+            self.assertAlmostEqual(clip[i]["root"][3], clip[0]["root"][3], delta=0.01)
 
     def test_a_beast_strikes_with_its_head_ahead_and_down_never_up(self):
         """At the contact the head ends ahead and down from where the model draws it; under a paw strike it may lift a
@@ -412,10 +421,15 @@ class Lunge(unittest.TestCase):
         other = [P.joints("quadruped", clip[i])["leg2.lower"][1][1] for i in (0, M._LUNGE_HIT)]
         self.assertAlmostEqual(other[0], other[1], delta=0.15)        # the other forepaw stands
 
-    def test_forepaws_are_thrown_ahead_of_the_head(self):
+    def test_forepaws_are_raised_high_then_slammed_ahead_of_the_head(self):
+        """Triage 2026-11-27 (n02B): the slam hopped and belly-flopped. It rears on planted hind feet, the chest risen
+        and the forepaws high, then the paws come down on the ground ahead of the head."""
         clip = M.motion("quadruped", "paw_slam")["clip"]
-        stance, struck = (P.joints("quadruped", clip[i]) for i in (0, M._LUNGE_HIT))
+        stance, wound, struck = (P.joints("quadruped", clip[i]) for i in (0, 3, M._LUNGE_HIT))
+        self.assertGreater(wound["spine.2"][1][2] - stance["spine.2"][1][2], 0.4)       # reared: the chest up
+        self.assertGreater(wound["leg1.lower"][1][2] - wound["spine.2"][1][2], 0.4)     # the paws over it
         self.assertGreater(stance["leg1.lower"][1][1] - struck["leg1.lower"][1][1], 0.9)
+        self.assertLess(struck["leg1.lower"][1][2], stance["leg1.lower"][1][2] + 0.1)   # down on the ground
         self.assertLess(struck["leg1.lower"][1][1], struck["head"][1][1] + 0.1)
         self.assertAlmostEqual(struck["leg3.lower"][1][1], stance["leg3.lower"][1][1], delta=0.1)
 
@@ -596,3 +610,53 @@ class GroundedDeaths(unittest.TestCase):
             for leg in (b for b in RF.bones(fam) if b.startswith("leg") and b.endswith(".upper")):
                 head, tail = js[leg]
                 self.assertLess(tail[2] - head[2], 0.0, (fam, leg))      # the knee under the hip
+
+    def test_a_fallen_column_lays_its_arms_out_ahead_on_the_ground(self):
+        """Triage 2026-11-27 (h02W/X/Y, e00B): the column tipped flat stood an arm modelled reaching ahead straight down
+        and the corpse lay in the air on it. The arms are aimed (hand_unit._aimed_death solves them on the unit's bones)
+        out ahead, never down more than a little."""
+        for name in ("topple", "spill"):
+            aims = M.MOTIONS["wraith"][name]["aims"]
+            for drawing in (5, 6, 7, 10):
+                for bone in ("arm.L", "arm.R", "forearm.L", "forearm.R"):
+                    x, y, z = aims[drawing][bone]
+                    self.assertLess(y, -0.5, (name, bone))                # ahead
+                    self.assertGreater(z, -0.35, (name, bone))            # nearly level
+                    self.assertGreater(x * (1 if bone.endswith(".L") else -1), 0.3, (name, bone))      # out to its side
+
+
+class CreatureStrikes(unittest.TestCase):
+    """Triage 2026-11-27, creature round 2: keyed strikes that did not read from the match camera."""
+
+    def test_a_wraith_idle_floats(self):
+        clip = dict(M.clips("wraith")[0][1])
+        rises = [P.pad(pose.get("base", ()))[4] for pose in clip.values()]
+        self.assertAlmostEqual(rises[0], 0.0, delta=1e-6)                 # still at the first sample: strikes start there
+        self.assertGreater(max(rises), 0.03 * RF.top("wraith"))
+
+    def test_a_pod_pulses_its_bud_forward_over_planted_tendrils(self):
+        m = M.motion("pod", "keyed_pulse")
+        stance, wound, struck = (P.joints("pod", m["poses"][f]) for f in (1, 2, m["impact"]))
+        self.assertLess(struck["stalk.2"][1][1] - stance["stalk.2"][1][1], -0.4)      # the bud thrust ahead
+        self.assertGreater(wound["stalk.2"][1][1], stance["stalk.2"][1][1])           # cocked back first
+        self.assertLess(abs(P.pad(m["poses"][m["impact"]]["root"])[3]), 0.1)         # the base stays put
+        tip, base = struck["stalk.2"][1], struck["stalk.2"][0]
+        self.assertLess(tip[2] - base[2], abs(tip[1] - base[1]))                     # pointing ahead, not at the sky
+
+    def test_a_wyrm_spits_head_out_ahead_not_up(self):
+        m = M.motion("wyrm", "keyed_spit")
+        for f in range(1, M.FRAMES + 1):
+            head, tail = P.joints("wyrm", m["poses"][f])["head"]
+            self.assertLess(tail[2] - head[2], 0.35 * math.dist(head, tail), f)     # the snout never rears at the sky
+
+    def test_a_drake_headbutt_rams_the_head_out(self):
+        clip = M.motion("drake", "headbutt")["clip"]
+        stance, struck = (P.joints("drake", clip[i])["head"][1] for i in (0, M._LUNGE_HIT))
+        self.assertGreater(stance[1] - struck[1], 0.5)
+
+    def test_a_drake_glide_strides_wider_than_the_reference_walk(self):
+        def swing(poses):
+            pitches = [P.pad(p.get("leg1.upper", ()))[0] for p in poses]
+            return max(pitches) - min(pitches)
+        walk = dict(next(p for s, p, *_ in M.clips("drake") if s == "walk"))
+        self.assertGreater(swing(walk.values()), 2.0 * swing(M.motion("drake", "glide")["clip"]))

@@ -3,13 +3,17 @@
     blender -b --factory-startup -P tools/blender/units/z000.py -- <out.glb>
 
 Scale read off the profile: 0.0033 m per pixel, front = left in the sheet, nose z=+1.18, ground y=0, tail tip z=-1.4.
-The two giant curved horns grow from the shoulders (pink stem, cream curve) and are the 'quills' of the volley.
+The two giant curved horns grow from the shoulders (pink stem, cream curve) and arch forward over the head, high.
+The back quills sit on their own bone (`quills`): the volley flares the fan up and FORWARD at the contact (keyed()).
 """
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import bpy  # noqa: E402
+
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     "crimson": 0xA8142E, "pink": 0xB0197A, "pink_lt": 0xC4208F, "dark": 0x3E1A38, "cream": 0xF2D2B0,
@@ -38,19 +42,21 @@ def trunk():
 
 def quills():
     """Leque de espinhos de osso nas costas, 1,3x e mais grossos (leem na câmera de partida): três de cada lado e dois
-    no meio, abrindo para trás e para fora; as pontas ficam abaixo do topo das hastes (1,76) e antes da ponta da cauda."""
+    no meio, abrindo para trás e para fora; as pontas ficam abaixo do topo das hastes (1,76) e antes da ponta da cauda.
+    No osso próprio `quills` (raiz do leque no lombo): o ataque os levanta para a frente."""
     for s in (-1, 1):
         for z, tx, ty in ((0.0, 0.3, 1.52), (-0.12, 0.42, 1.42), (-0.24, 0.5, 1.26)):
-            H.frustum("spine.1", "cream", (s * 0.14, 0.86, z), (s * tx, ty, z - 0.8), (0.075, 0.075), (0.02, 0.02), sides=4)
+            H.frustum("quills", "cream", (s * 0.14, 0.86, z), (s * tx, ty, z - 0.8), (0.075, 0.075), (0.02, 0.02), sides=4)
     for z, ty in ((0.04, 1.58), (-0.1, 1.46)):
-        H.frustum("spine.1", "cream", (0, 0.9, z), (0, ty, z - 0.82), (0.075, 0.075), (0.02, 0.02), sides=4)
+        H.frustum("quills", "cream", (0, 0.9, z), (0, ty, z - 0.82), (0.075, 0.075), (0.02, 0.02), sides=4)
 
 
 def horns(s):
-    """Haste rosa que sobe do ombro e curva de osso que desce para a frente: o braco do disparo de espinhos."""
+    """Haste rosa que sobe do ombro e curva de osso que arqueia para a frente, alta, por fora da cabeça: a ponta fica
+    acima e à frente do focinho (descia até o chão na frente da cara e lia como uma vara atravessando a cabeça)."""
     H.chain("spine.2", "pink_lt", [(s * 0.2, 0.9, 0.32), (s * 0.4, 1.35, 0.32), (s * 0.56, 1.76, 0.3)],
             [(0.11, 0.11), (0.085, 0.085), (0.065, 0.065)], sides=6)
-    H.chain("spine.2", "cream", [(s * 0.56, 1.76, 0.3), (s * 0.72, 1.7, 0.6), (s * 0.88, 1.42, 0.92), (s * 0.94, 1.0, 1.08), (s * 0.84, 0.55, 1.1)],
+    H.chain("spine.2", "cream", [(s * 0.56, 1.76, 0.3), (s * 0.68, 1.9, 0.52), (s * 0.8, 1.9, 0.76), (s * 0.9, 1.78, 0.96), (s * 0.94, 1.6, 1.08)],
             [(0.08, 0.08), (0.075, 0.075), (0.06, 0.06), (0.04, 0.04), (0.006, 0.006)], sides=6)
 
 
@@ -112,4 +118,30 @@ def joints():
     return out
 
 
-H.build("z000", "quadruped", PALETTE, make, joints())
+# o osso do leque: da raiz no lombo ao longo do espinho do meio
+EXTRAS = [("quills", "spine.1", (0, 0.88, -0.05), (0, 1.5, -0.85))]
+# o leque no ataque, por quadro a partir do contato: deita para trás ao juntar, levanta para cima e PARA A FRENTE na
+# soltura (graus, o topo tomba para a frente), segura, volta. Os espinhos apontavam para cima e para trás.
+FLARE = [(-12, 0), (-4, -14), (-1, 40), (0, 82), (5, 78), (10, 30), (14, 0)]
+
+
+def keyed(arm):
+    """O leque de espinhos: chaveado no ataque (FLARE em volta do contato) e parado em todo outro clipe."""
+    rest = {pb.name: pb.bone.matrix_local.copy() for pb in arm.pose.bones}
+    for act in bpy.data.actions:
+        first, last = (round(v) for v in act.frame_range)
+        if act.name.startswith("attack"):
+            c = int(act["contact"])
+            track = {}
+            for d, p in FLARE:      # a clip too short for a key puts it on the end: the later key wins
+                track[max(first, min(last, c + d))] = (p,)
+            track = sorted(track.items())
+            frames = {f: {"quills": K.basis(rest["quills"], K.ease(track, f))} for f in range(first, last + 1)}
+        else:
+            frames = {f: {"quills": K.basis(rest["quills"], ())} for f in (first, last)}
+        K.key(arm, act, frames)
+    arm.animation_data.action = None
+    print(f"Z000 quills: flare {max(p for _, p in FLARE)} deg at the contact", flush=True)
+
+
+H.build("z000", "quadruped", PALETTE, make, joints(), extras=EXTRAS, keyed=keyed)

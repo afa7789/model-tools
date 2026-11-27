@@ -13,7 +13,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "fur": 0xDDE0E6, "grey": 0x8A9098, "black": 0x1E1E22, "paw": 0xF4F4F6, "gold": 0xD9A030,
-    "eye": 0x30C8E8, "rope": 0xA89878, "teeth": 0xE8D8B0, "fur_dk": 0xC0C6D0,
+    "eye": 0x30C8E8, "teeth": 0xE8D8B0, "fur_dk": 0xC0C6D0,
 }
 
 # juntas (metros): (x, y, z) do ombro/quadril, cotovelo/joelho e pulso/tornozelo
@@ -80,13 +80,6 @@ def paw(bone, s, p, toe_z):
     H.frustum(bone, "paw", (s * x, 0.05, z + 0.05), (s * x, 0.03, toe_z), (0.095, 0.05), (0.085, 0.03), sides=4)
 
 
-def rope(bone, s):
-    """A corda amarrada no tornozelo traseiro esquerdo do desenho."""
-    H.frustum(bone, "rope", (s * 0.18, 0.2, -0.57), (s * 0.19, 0.07, -0.62), (0.05, 0.05), (0.05, 0.05), sides=6)
-    pts = [(s * 0.19, 0.03, -0.62), (s * 0.22, 0.025, -0.9), (s * 0.2, 0.025, -1.2)]
-    H.chain(bone, "rope", pts, [(0.022, 0.02)] * 3, sides=4)
-
-
 def leg(s, geo, n, toe_z):
     hip, knee, ank = (mir(p, s) for p in geo)
     up, lo = f"leg{n}.upper", f"leg{n}.lower"
@@ -98,8 +91,6 @@ def leg(s, geo, n, toe_z):
     H.frustum(lo, "fur", knee, mid, (0.08, 0.08), (0.07, 0.075))
     H.frustum(lo, "black", mid, foot, (0.08, 0.08), (0.095, 0.09))     # meia preta
     paw(lo, s, geo[2], toe_z)
-    if n == 4:
-        rope(lo, s)
 
 
 def make():
