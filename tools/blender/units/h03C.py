@@ -26,7 +26,7 @@ TOP = 2.46
 # papel rider (idle_rider / walk_rider seguram os braços do cavaleiro no descanso): o braço direito é modelado NA POSE,
 # arma erguida à frente; rider.arm.R / rider.forearm.R vão ao cotovelo e ao pulso por joints
 ELBOW_R, HAND_R = (-0.75, 1.56, -0.02), (-0.7, 1.84, 0.32)
-POLE_Z = -0.5        # a haste do estandarte: atrás do guarda-nuca do cavaleiro crescido (RIDER_K), com folga para o aceno da cabeça
+POLE_Z = -0.46       # a haste do estandarte: atrás do guarda-nuca do cavaleiro crescido (RIDER_K), com folga para o aceno da cabeça
 
 
 def neck_w(p):
@@ -176,20 +176,20 @@ def machete():
 
 def banner():
     """Estandarte alto, haste nas costas: o acento e a peça de identidade. Pano violeta VIVO (plano y-z, cai para trás),
-    todo acima da linha do capacete, grande (0,9 x 0,62 m), em cunha com a barra em dois bicos e faixa ouro claro.
+    todo acima da linha do capacete, grande (0,76 x 0,62 m), em cunha com a barra em dois bicos e faixa ouro claro.
     A haste fica ATRÁS do guarda-nuca do cavaleiro crescido (em z = -0,2 atravessava o capacete em todos os clipes),
     presa às costas por dois suportes."""
-    pz, cz = POLE_Z, POLE_Z - 0.06 - 0.44
+    pz, cz = POLE_Z, POLE_Z - 0.06 - 0.38       # pano mais curto: deitado para trás na morte, a ponta do pano era o ponto mais baixo e erguia o cavalo do chão
     H.frustum("rider.spine", "steel_dk", (0, 1.42, pz), (0, 3.16, pz), (0.06, 0.06), (0.055, 0.055), sides=4)
     for y in (1.52, 1.8):       # suportes das costas à haste
         H.frustum("rider.spine", "leather", (0, y, -0.14), (0, y, pz), (0.07, 0.05), (0.06, 0.045), sides=4)
     H.frustum("rider.spine", "gold", (0, 3.12, pz), (0, 3.26, pz), (0.1, 0.1), (0.02, 0.02), sides=4)
     H.frustum("rider.spine", "gold", (0, 2.46, pz), (0, 2.52, pz), (0.08, 0.08), (0.08, 0.08), sides=4)                      # anel sob o pano
-    H.frustum("rider.spine", "banner", (0, 3.14, cz), (0, 2.7, cz), (0.08, 0.44), (0.08, 0.44), sides=4)
+    H.frustum("rider.spine", "banner", (0, 3.14, cz), (0, 2.7, cz), (0.08, 0.38), (0.08, 0.38), sides=4)
     for half in (-1, 1):        # barra em dois bicos
-        z = cz + half * 0.22
-        H.frustum("rider.spine", "banner", (0, 2.71, z), (0, 2.52, z + half * 0.07), (0.08, 0.22), (0.07, 0.07), sides=4)
-    H.frustum("rider.spine", "band", (0, 3.0, cz), (0, 2.86, cz), (0.095, 0.445), (0.095, 0.445), sides=4)
+        z = cz + half * 0.19
+        H.frustum("rider.spine", "banner", (0, 2.71, z), (0, 2.52, z + half * 0.07), (0.08, 0.19), (0.07, 0.07), sides=4)
+    H.frustum("rider.spine", "band", (0, 3.0, cz), (0, 2.86, cz), (0.095, 0.385), (0.095, 0.385), sides=4)
 
 
 def make():
