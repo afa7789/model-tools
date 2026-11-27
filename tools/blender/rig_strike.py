@@ -191,6 +191,12 @@ _CHANNEL = [(0, *_OUT_A), (3, *_OUT_B), (6, *_OUT_A), (9, *_OUT_B), (12, *_OUT_A
 _PRESENT = ((0.18, 0.52, -0.12), None)
 _PRESENTED = [(0, *_PRESENT), (7, *_PRESENT)]
 _PRESENTED_LONG = [(0, *_PRESENT), (14, *_PRESENT)]
+# a caster with a staff (cast_staff): the staff is lifted off the ground and held out ahead, upright, its head tipped
+# at the target, while the hand that holds nothing is thrown open, out to its side and up; both held, then home
+_LIFT = ((0.30, 0.60, 0.40), (0.05, 0.10, 1.0))
+_LIFTED = [(0, *_LIFT), (4, *_LIFT)]
+_OPEN = ((0.75, 0.25, 0.45), (0.70, 0.20, 0.70))
+_OPENED = [(0, *_OPEN), (4, *_OPEN)]
 
 
 # an axe swung from the side, down across the front: a builder's second tool must not repeat the hammer
@@ -277,6 +283,10 @@ STRIKES = {
     # cast; with both hands full the main one lifts its weapon ahead as it is carried (None: the stance's own line)
     "cast_raise": {"hands": "cast", "keys": _RAISED, "armed": _PRESENTED, "contacts": (7,), "lead": 5, "tail": 6},
     "cast_long": {"hands": "cast", "keys": _CHANNEL, "armed": _PRESENTED_LONG, "contacts": (5,), "lead": 4, "tail": 4},
+    # both arms act (a cast leaves the armed one in the stance: with a staff in it the cast was one small hand); short
+    # ("cut": 0.9 s): the game plays no attack clip while a spell clip runs, and a unit that casts every few seconds
+    # (a Siren's Purge) stood through its shots in a two-second channel
+    "cast_staff": {"hands": "dual", "keys": _OPENED, "armed": _LIFTED, "contacts": (3,), "lead": 3, "tail": 7, "cut": True},
     "tool_chop": _work((4, 11, 18), _FLAT_CUT),
     "tool_hammer": _work((3, 10, 17)),
     "tool_pickaxe": _work((4, 11, 18), _PICK, "two"),

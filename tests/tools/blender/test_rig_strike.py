@@ -70,6 +70,33 @@ class Strikes(unittest.TestCase):
         wrists = [P.joints("biped", p)["forearm.R"][1] for p in clip]      # the hand that holds nothing
         self.assertLess(max(math.dist(wrists[0], w) for w in wrists), 0.15 * RF.top("biped"))
 
+    def test_a_staff_cast_lifts_the_staff_upright_opens_the_free_arm_and_is_short(self):
+        staff = (0.0, -1.7, 0.3)                                            # upright in the right hand
+        for family in ("naga", "biped"):
+            with self.subTest(family):
+                clip = M.motion(family, "cast_staff", 24, (("L", None), ("R", staff)))["clip"]
+                self.assertLess(len(clip), 13, "a spell clip this long swallows the attack clips after it")
+                wrists = [P.joints(family, p)["forearm.R"][1] for p in clip]
+                tips = [tip(family, p, "R", staff) for p in clip]
+                self.assertGreater(max(w[2] for w in wrists) - wrists[0][2], 0.08 * RF.top(family), "the staff was not lifted")
+                held = [P.unit([t[i] - w[i] for i in range(3)]) for t, w in zip(tips[3:8], wrists[3:8])]
+                self.assertGreater(min(d[2] for d in held), 0.85, "the staff is not upright while held")
+                free = [P.joints(family, p)["forearm.L"][1] for p in clip]
+                self.assertGreater(max(w[2] for w in free) - free[0][2], 0.15 * RF.top(family), "the free hand did not rise")
+                self.assertLess(math.dist(free[0], free[-1]), 0.1)          # back in the stance
+                self.assertLess(math.dist(tips[0], tips[-1]), 0.1)
+
+    def test_a_naga_walk_sends_a_wave_down_the_tail_and_loops(self):
+        walk = M.motion("naga", "walk")
+        clip = M._slither("naga", walk)["clip"]
+        self.assertEqual(len(clip), len(walk["clip"]))
+        ends = [[P.joints("naga", p)[bone][1] for p in clip] for bone in ("tail.3", "tail.6")]
+        was = [P.joints("naga", p)["tail.3"][1] for p in walk["clip"]]      # the reference wags the tip only
+        sway = [max(p[0] for p in pts) - min(p[0] for p in pts) for pts in (was, *ends)]
+        self.assertGreater(sway[1], sway[0] + 0.05 * RF.top("naga"), "the tail near the body stands still")
+        self.assertGreater(sway[2], sway[1], "the wave does not grow toward the tip")
+        self.assertLess(math.dist(ends[1][0], ends[1][-1]), 1e-6, "the loop does not close")
+
     def test_a_cast_leaves_the_staff_where_it_is_carried_and_the_free_hand_rises(self):
         staff = (0.0, -1.2, 0.3)                                            # upright in the right hand
         for name in ("cast_raise", "cast_long"):

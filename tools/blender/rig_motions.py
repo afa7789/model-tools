@@ -846,6 +846,7 @@ _KK = {  # name: (capture, clip, kind, note[, impact frame when the fastest move
     "tool_pickaxe": ("kk_tools", "Pickaxe", "attack", "builder: pickaxe"),
     "tool_saw": ("kk_tools", "Saw", "attack", "builder: saw"),
     "cast_raise": ("kk_ranged", _RG + "Magic_Raise", "spell", "spell: raise"),
+    "cast_staff": ("kk_ranged", _RG + "Magic_Raise", "spell", "spell with a staff: the staff is lifted and held out ahead, upright, the free arm thrown open"),
     "cast_shoot": ("kk_ranged", _RG + "Magic_Shoot", "spell", "spell: shoot a bolt"),
     "cast_channel": ("kk_ranged", _RG + "Magic_Spellcasting", "spell", "spell: channel"),
     "cast_long": ("kk_ranged", _RG + "Magic_Spellcasting_Long", "spell", "spell: long channel"),
@@ -950,7 +951,7 @@ def _upper_body(map_name, base):
     """KayKit actions on an upper body (naga, centaur, wraith) over `base` layers per slot."""
     acts = _NEW_ACTS + ("chop", "slice_diagonal", "slice_horizontal", "stab", "stab_2h", "slice_2h", "chop_2h", "spin_2h",
             "dual_chop", "dual_slice", "dual_stab", "punch", "kick", "bow", "shoot_1h", "burst_1h", "shoot_2h",
-            "burst_2h", "throw", "cast_raise", "cast_shoot", "cast_channel", "cast_long", "summon", "cheer",
+            "burst_2h", "throw", "cast_raise", "cast_staff", "cast_shoot", "cast_channel", "cast_long", "summon", "cheer",
             "tool_hammer", "tool_chop", "tool_pickaxe")
     out = {name: _entry(_KK[name][2], _KK[name][3], *base["still"], kk(name, map_name)) for name in acts}
     out["idle"] = _entry("loop", "idle", *base["idle"], kk("idle", map_name))
@@ -1955,6 +1956,32 @@ def _alive(family, m):
             "clip": clip, "frames": 2 * m["frames"]}
 
 
+# A naga's walk was the reference snake's tail tip wagging under a trunk that stood still: from the match camera the
+# figure slid. One wave per loop runs down the tail from the body to the tip, growing, and the body weaves against
+# it (the root turns and leans into the bend; the trunk takes most of the turn back so the head and what the hands
+# hold stay on the heading).
+SLITHER = {"tail": 8.0, "grow": 3.0, "lag": 0.9, "yaw": 7.0, "lean": 4.0, "trunk": 0.7}
+
+
+def _slither(family, m):
+    """The walk `m` of a naga with the wave down its tail and the weave of its body over it."""
+    names = RF.bones(family)
+    torso = next(b for b, pair in RT.MAPS[PROC_ARMS[family]]["bones"].items() if pair == ("spine", "head"))
+    tails = [b for b in names if b.startswith("tail.")]
+    last = len(m["clip"]) - 1
+    clip = []
+    for i, pose in enumerate(m["clip"]):
+        a = 2.0 * math.pi * i / last
+        yaw = SLITHER["yaw"] * math.sin(a)
+        out = {**pose, "root": _turned_by(pose, "root", yaw=yaw, side=SLITHER["lean"] * math.sin(a)),
+               torso: _turned_by(pose, torso, yaw=-SLITHER["trunk"] * yaw)}
+        for n, tail in enumerate(tails):
+            out[tail] = _turned_by(pose, tail, side=(SLITHER["tail"] + SLITHER["grow"] * n) * math.sin(a - SLITHER["lag"] * (n + 1)))
+        clip.append(out)
+    return {**m, "note": m["note"] + "; wave down the tail, body weaving", "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)),
+            "clip": clip}
+
+
 # ---------------------------------------------------------------- what the builder keys
 def _slots(idle, walk, attack, death, spell):
     return {"idle": idle, "walk": walk, "attack": attack, "death": death, "spell": spell}
@@ -2066,6 +2093,8 @@ def clips(family, choice=None, grip=None, soft=1.0, fit=None):
         m = motion(family, name, 24, held or None, soft, round(min(reach / legs, STRIDE_MAX), 2) if strike else 1.0, carry)
         if slot == "idle" and family in ALIVE and (name == "idle" or role_of(name)):
             m = _alive(family, m)
+        if slot == "walk" and family == "naga":
+            m = _slither(family, m)
         span = max(m["frames"], len(m["clip"]) - 1)
         last = len(m["clip"]) - 1
         clip = _fitted(m["clip"], reach, legs) if strike else m["clip"]
@@ -2105,7 +2134,7 @@ WINDUP = {
     "throw": _THROWN, "throw_side": _THROWN, "dart": (1, 5, 3, 2), "cast_shoot": _THROWN, "staff_point": (2, 4, 3, 2),
     "shoot_1h": _SHOT, "burst_1h": _SHOT, "shoot_2h": _SHOT, "burst_2h": _SHOT,
 }
-_NO_WINDUP = ("tool_", "hipfire_sweep", "cast_raise", "cast_long")       # a work loop, a spray, a held cast: as keyed
+_NO_WINDUP = ("tool_", "hipfire_sweep", "cast_raise", "cast_long", "cast_staff")       # a work loop, a spray, a held cast: as keyed
 
 
 def _windup(name):
