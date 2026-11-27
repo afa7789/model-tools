@@ -123,33 +123,135 @@ def joints():
     return out
 
 
-COIL = (-14.0, 22.0)       # graus: tronco para trás e ombro da coronha recuado na preparação da estocada
+COIL = (-14.0, -10.0)       # graus: tronco para trás e ombro da coronha recuado na preparação da estocada
+LUNGE = 34.0              # graus: na estocada o tronco gira para o outro lado e leva o fuzil atravessado até a linha do alvo
+SLIDE = tuple(i / 20 for i in range(20, -11, -1) if abs(i) >= 6)      # onde a mão direita pode segurar: frações do caminho do punho esquerdo ao seu punho de repouso (negativo: na coronha)
+REACH = 0.99
+MISS = {}       # por clipe: o pior quadro, metros entre o punho direito e o ponto do fuzil que ele busca
+ARMS = ("arm.L", "forearm.L", "arm.R", "forearm.R")
+
+
+def _b(v):
+    """(x, cima, frente) do script -> eixos da armadura."""
+    return Vector((v[0], -v[2], v[1]))
+
+
+def _local(arm, name, turn, parent=None):
+    """A rotação própria do osso para que ele gire `turn` (no espaço de repouso do tronco), dado o giro do pai."""
+    rest = arm.data.bones[name].matrix_local.to_3x3()
+    turn = turn.to_matrix() if parent is None else parent.to_matrix().inverted() @ turn.to_matrix()
+    return (rest.inverted() @ turn @ rest).to_quaternion()
+
+
+def _thrust(arm):
+    """Os dois ossos do braço esquerdo na estocada: o fuzil TRANSLADA sobre a própria linha (o antebraço, onde ele está
+    preso, não gira) até o cotovelo, que estava atrás do ombro, passar para a frente dele."""
+    from mathutils import Quaternion
+    axis = _b(AXIS)
+    elbow = _b(Vector(ELBOW["L"]) - Vector((SH_X, SH_Y, 0)))
+    turn = elbow.rotation_difference(elbow - axis * 2 * elbow.dot(axis))
+    return _local(arm, "arm.L", turn), _local(arm, "forearm.L", Quaternion(), turn)
+
+
+def _in_trunk(arm, name):
+    """A matriz do osso como se o tronco estivesse em repouso."""
+    spine = arm.pose.bones["spine"]
+    return spine.bone.matrix_local @ spine.matrix.inverted() @ arm.pose.bones[name].matrix
+
+
+def _on_rifle(arm):
+    """Punho direito sobre o fuzil: no ponto de repouso se o braço alcança, senão escorrega pela linha (SLIDE)."""
+    bones = arm.data.bones
+    fore = _in_trunk(arm, "forearm.L") @ bones["forearm.L"].matrix_local.inverted()
+    here, rest = bones["forearm.L"].tail_local, bones["forearm.R"].tail_local
+    shoulder = bones["arm.R"].head_local
+    span = (bones["arm.R"].length + bones["forearm.R"].length) * REACH
+    spots = [fore @ here.lerp(rest, s) for s in SLIDE]
+    return next((p for p in spots if (p - shoulder).length <= span), min(spots, key=lambda p: (p - shoulder).length))
+
+
+def _hold_right(arm):
+    """Braço direito por dois ossos até o ponto do fuzil (_on_rifle), cotovelo para fora e para baixo."""
+    bones = arm.data.bones
+    upper, fore = bones["arm.R"], bones["forearm.R"]
+    shoulder = upper.head_local
+    to = _on_rifle(arm) - shoulder
+    clip = arm.animation_data.action.name
+    MISS[clip] = max(MISS.get(clip, 0.0), to.length - (upper.length + fore.length) * REACH)
+    reach = min(to.length, (upper.length + fore.length) * REACH)
+    line = to.normalized()
+    along = (upper.length ** 2 - fore.length ** 2 + reach ** 2) / (2 * reach)
+    out = Vector((-0.6, 0.2, -1.0))
+    out = (out - line * out.dot(line)).normalized()
+    elbow = line * along + out * math.sqrt(max(upper.length ** 2 - along ** 2, 0.0))
+    turn = (upper.tail_local - upper.head_local).rotation_difference(elbow)
+    bend = (fore.tail_local - fore.head_local).rotation_difference(line * reach - elbow)
+    arm.pose.bones["arm.R"].rotation_quaternion = _local(arm, "arm.R", turn)
+    arm.pose.bones["forearm.R"].rotation_quaternion = _local(arm, "forearm.R", bend, turn)
+
+
+def _about(arm, name, x, z):
+    """Giro próprio do osso: z graus em torno da vertical, x em torno do eixo dos ombros."""
+    from mathutils import Quaternion
+    frame = arm.data.bones[name].matrix_local.to_3x3().inverted()
+    return Quaternion(frame @ Vector((0, 0, 1)), math.radians(z)) @ Quaternion(frame @ Vector((1, 0, 0)), math.radians(x))
+
+
+def _stab(arm, act):
+    """A estocada inteira, chaveada pela unidade. stab_2h arma com a mão ao lado do peito: nesta figura sem pescoço e de
+    chapéu largo o fuzil subia à altura do rosto, por baixo da aba; e leva a mão de TRÁS ao alcance máximo, onde a da
+    frente não chega ao fuzil (ficava 1,3 m fora dele). Aqui a preparação é a própria guarda, com o tronco recuado e
+    torcido; no golpe o tronco gira para o outro lado, o fuzil corre sobre a própria linha e a mão direita escorrega até
+    a coronha. `act["contact"]` é o quadro do golpe: fica como a família o marcou."""
+    import bpy
+    from mathutils import Quaternion
+    pbs, scene = arm.pose.bones, bpy.context.scene
+    arm.animation_data.action = act
+    first, last = (int(round(f)) for f in act.frame_range)
+    hit = int(act["contact"])
+    was = {}
+    for f in range(first, last + 1):        # como a família chaveou, antes de qualquer chave nova mexer nas curvas
+        scene.frame_set(f)
+        was[f] = {name: pbs[name].rotation_quaternion.copy() for name in ("arm.L", "spine", "head")}
+
+    def swung(f):       # quanto do golpe a família já deu no quadro (o sinal do quatérnio não importa)
+        return 2 * math.acos(min(1.0, abs(was[f]["arm.L"].w)))
+    thrust = _thrust(arm)
+    coil, lunge, face = _about(arm, "spine", *COIL), _about(arm, "spine", 0.0, LUNGE), _about(arm, "head", 0.0, -LUNGE)
+    for f in range(first, last + 1):
+        scene.frame_set(f)
+        k = min(1.0, swung(f) / swung(hit)) if f >= hit else 0.0
+        back = min(1.0, (f - first) / max(1, hit - first - 2)) if f < hit else 0.0
+        for name, to in zip(ARMS[:2], thrust):
+            pbs[name].rotation_quaternion = Quaternion().slerp(to, k)
+        pbs["spine"].rotation_quaternion = was[f]["spine"] @ Quaternion().slerp(coil, back) @ Quaternion().slerp(lunge, k)
+        pbs["head"].rotation_quaternion = was[f]["head"] @ Quaternion().slerp(face, k)
+        bpy.context.view_layer.update()
+        _hold_right(arm)
+        for name in (*ARMS, "spine", "head"):
+            pbs[name].keyframe_insert("rotation_quaternion", frame=f)
+
+
+def _both_hands(arm, act):
+    """A mão direita volta ao fuzil em cada quadro de um golpe da família (hand_unit._hold mira um ponto fixo do fuzil,
+    que o braço não alcança quando a mão de trás vai longe: ela ficava 1,3 m fora)."""
+    import bpy
+    arm.animation_data.action = act
+    first, last = (int(round(f)) for f in act.frame_range)
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        _hold_right(arm)
+        for name in ARMS[2:]:
+            arm.pose.bones[name].keyframe_insert("rotation_quaternion", frame=f)
 
 
 def keyed(arm):
-    """A preparação da estocada é a própria guarda recolhida. stab_2h arma com a mão ao lado do peito: nesta figura sem
-    pescoço e de chapéu largo o fuzil subia à altura do rosto, por baixo da aba, e o braço da frente cruzava o chapéu.
-    Aqui os braços ficam como na guarda (as duas mãos no fuzil) e o tronco recua e torce; o golpe sai dali."""
     import bpy
-    from mathutils import Quaternion
-    act = bpy.data.actions["attack"]
-    hit = int(act["contact"])
-    arm.animation_data.action = act
-    spine = arm.pose.bones["spine"]
-    frame = arm.data.bones["spine"].matrix_local.to_3x3().inverted()
-    lean = Quaternion(frame @ Vector((0, 0, 1)), math.radians(COIL[1])) @ Quaternion(frame @ Vector((1, 0, 0)), math.radians(COIL[0]))
-    first = int(act.frame_range[0])
-    for f in range(first + 1, first + hit):
-        bpy.context.scene.frame_set(f)
-        k = min(1.0, (f - first) / max(1, hit - 3))
-        for name in ("arm.L", "forearm.L", "arm.R", "forearm.R"):
-            pb = arm.pose.bones[name]
-            pb.rotation_quaternion = (1, 0, 0, 0)
-            pb.keyframe_insert("rotation_quaternion", frame=f)
-        spine.rotation_quaternion = spine.rotation_quaternion @ Quaternion().slerp(lean, k)
-        spine.keyframe_insert("rotation_quaternion", frame=f)
+    _stab(arm, bpy.data.actions["attack"])
+    _both_hands(arm, bpy.data.actions["attack2"])
     _death(arm, bpy.data.actions["death"])
     arm.animation_data.action = None
+    print("N03G right hand off the rifle, worst frame (m):", {k: round(v, 2) for k, v in MISS.items()}, flush=True)
 
 
 # morte: o braço do fuzil cai para fora e o fuzil deita ao lado do corpo, a ponta para o lado da cabeça (no tronco: y para
