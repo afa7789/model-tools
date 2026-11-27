@@ -113,11 +113,12 @@ def lerp(a, b, t):
 def cleaver(s, side):
     """Cutelo deitado: cabo escuro curto, lâmina retangular larga deslocada para fora do punho, gume claro por fora."""
     x, y, z = WRIST[side]
-    H.frustum(f"forearm.{side}", "grip", (x, y + 0.02, z - 0.16), (x, y - 0.02, z + 0.3), (0.09, 0.09), (0.09, 0.09), sides=4)
-    H.frustum(f"forearm.{side}", "rust", (x - s * 0.1, y + 0.04, z + 0.2), (x - s * 0.24, y + 0.1, z + 0.22), (0.05, 0.05), (0.05, 0.05), sides=4)
+    bone = "cleaver" if side == "R" else f"forearm.{side}"      # o direito é o arremessado (osso próprio)
+    H.frustum(bone, "grip", (x, y + 0.02, z - 0.16), (x, y - 0.02, z + 0.3), (0.09, 0.09), (0.09, 0.09), sides=4)
+    H.frustum(bone, "rust", (x - s * 0.1, y + 0.04, z + 0.2), (x - s * 0.24, y + 0.1, z + 0.22), (0.05, 0.05), (0.05, 0.05), sides=4)
     bx = x + s * 0.12
-    H.frustum(f"forearm.{side}", "blade", (bx, y - 0.02, z + 0.28), (bx, y - 0.1, z + 1.0), (0.2, 0.07), (0.26, 0.07), sides=4)
-    H.frustum(f"forearm.{side}", "blade_dk", (bx + s * 0.25, y - 0.02, z + 0.3), (bx + s * 0.31, y - 0.1, z + 1.0), (0.07, 0.06), (0.07, 0.06), sides=4)   # gume
+    H.frustum(bone, "blade", (bx, y - 0.02, z + 0.28), (bx, y - 0.1, z + 1.0), (0.2, 0.07), (0.26, 0.07), sides=4)
+    H.frustum(bone, "blade_dk", (bx + s * 0.25, y - 0.02, z + 0.3), (bx + s * 0.31, y - 0.1, z + 1.0), (0.07, 0.06), (0.07, 0.06), sides=4)   # gume
 
 
 def bolas():
@@ -152,4 +153,5 @@ def joints():
     return out
 
 
-H.build("n01O", "biped", PALETTE, make, joints(), hand="L:0.1,1,-0.1;R:0.1,1,-0.1")        # as lâminas apontam à frente; a boleadeira não é a arma
+THROWN = [("cleaver", "forearm.R", WRIST["R"], (WRIST["R"][0], WRIST["R"][1], WRIST["R"][2] + 0.6))]
+H.build("n01O", "biped", PALETTE, make, joints(), extras=THROWN, thrown="cleaver", hand="L:still;R:0.1,1,-0.1")        # as lâminas apontam à frente; a boleadeira não é a arma
