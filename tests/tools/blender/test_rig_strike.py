@@ -74,10 +74,12 @@ class Strikes(unittest.TestCase):
         grip = (("L", (-0.22, -1.43, 0.1)), ("R", None))                    # the stock in the rear hand, across its forearm
         m = M.motion("biped", "shoot_braced", 24, grip, carry="idle_fwd")
         clip, hit = m["clip"], m["hit"]
-        arms = ("arm.L", "forearm.L", "arm.R", "forearm.R")
-        for pose in clip:
-            for bone in arms:
+        cock = [hit + b for b in RS.STRIKES["shoot_braced"]["cock"]]
+        for i, pose in enumerate(clip):
+            for bone in ("arm.L", "forearm.L") + (() if cock[0] < i < cock[3] else ("arm.R", "forearm.R")):
                 self.assertLess(math.dist(P.pad(pose.get(bone, ())), P.pad(clip[0].get(bone, ()))), 1e-6, f"{bone} moves: the prod rolls")
+        front = [P.joints("biped", p)["forearm.R"][1][1] for p in clip]            # the front hand, armature y (back is +)
+        self.assertGreater(front[cock[1]] - front[hit], 0.1, "the front hand does not go back to span the string")
         back = [P.pad(p.get("root", ()))[3] for p in clip]
         self.assertLess(min(back[hit:hit + 2]) - back[0], -0.05 * RF.top("biped"), "the shot does not shove the body back")
         self.assertLess(abs(back[-1] - back[0]), 0.02 * RF.top("biped"))    # and it comes home

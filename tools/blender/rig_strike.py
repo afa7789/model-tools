@@ -280,7 +280,8 @@ STRIKES = {
     # a crossbow the role holds levelled in both hands (idle_fwd): neither arm is keyed, both wait as the role holds
     # them. A weapon gripped ACROSS its forearm (a crossbow's stock in the rear hand) is rolled about its own line by
     # the elbow reach() picks: keyed as a rifle, the prod stood on end. The shot is the body's: rig_motions._BRACED
-    "shoot_braced": {"hands": "none", "keys": [], "free": "stance", "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
+    "shoot_braced": {"hands": "none", "keys": [], "free": "stance", "contacts": (3,), "lead": 3, "tail": 14, "root": 0.22,
+                     "cock": (5, 8, 9, 12)},      # samples after the shot: the front hand goes back to the string, pulls, returns
     # the bow comes down over the four samples after the follow-through (FOLLOW);
     # "cut": the clip ends when the arms are home (the reference stands on for a second: the game holds the last frame
     # anyway, and a clip longer than the cooldown has what comes after the contact played faster)
@@ -591,6 +592,28 @@ def _strike_arm(family, pose, limb, blade, key, prev, axis=None, own=None):
         return {limb[0]: ((line_u, up), (line_u, up)), limb[1]: ((b, w), (line_f, f))}, f
     up, f = reach(shoulder, upper, fore, b, target, w, prev)
     return {limb[0]: up, limb[1]: ((b, w), ((0.0, 1.0, 0.0), f))}, f
+
+
+COCK = 0.75         # forearm lengths the front hand is drawn back along the stock to span a crossbow
+
+
+def cocked(family, poses, limbs, grip, hit, beats):
+    """The poses with the hand that does NOT hold the weapon (a crossbow's front hand) drawn straight back toward the
+    body and returned, over `beats` (samples after `hit`: leaves, back, still back, home): the string is spanned
+    before the next bolt is on it. The elbow keeps its side, so the pose is the stance's at both ends."""
+    main = hands({"hands": "one"}, {s: b for s, b in (grip or {}).items() if not s.startswith("axis.")})[1]
+    limb = limbs["L" if main == "R" else "R"]
+    out = []
+    for i, pose in enumerate(poses):
+        share = _ramp(i, *(hit + b for b in beats))
+        if share > 0.0:
+            shoulder, upper, fore, wrist, _ = _limb(family, pose, limb)
+            elbow = P.joints(family, pose)[limb[0]][1]
+            target = [wrist[0], wrist[1] + share * COCK * fore, wrist[2]]
+            knee, end = P.two_bone(shoulder, target, upper, fore, [elbow[k] - shoulder[k] for k in range(3)])
+            pose = P.repose(family, pose, {limb[0]: [knee[k] - shoulder[k] for k in range(3)], limb[1]: [end[k] - knee[k] for k in range(3)]})
+        out.append(pose)
+    return out
 
 
 def _ramp(i, up, on, off, down):

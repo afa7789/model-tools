@@ -1232,7 +1232,7 @@ def _held(family, poses, name, layers, grip):
     if name in _BOWS or torso is None:
         return poses
     carried = layer.get("still_root") and family not in RF.HOVER      # a rider on legs: the mount stands; in the air it is shoved
-    back, shove = 14.0 * _probe(family, torso, 0), 0.0 if carried else -0.14 * RF.top(family)
+    back, shove = 14.0 * _probe(family, torso, 0), 0.0 if carried else -(0.20 if name == "shoot_braced" else 0.14) * RF.top(family)
     out = []
     for i, pose in enumerate(poses):
         k = _share(_KICK, i)
@@ -1289,6 +1289,8 @@ def _struck(family, poses, name, map_name, grip, soft=1.0, carry=None):
     if role and _has_role(family, role[1]) and ROLES[role[1]]["hold"] == "both" and spec["hands"] == "one":
         spec = {**spec, "free": "stance"}       # the other hand is held too (a shield, a fist ahead): it waits as held
     out, hit = RS.arms(family, poses, spec, grip, idle, limbs, soft)
+    if spec.get("cock"):
+        out = RS.cocked(family, out, limbs, grip, hit, spec["cock"])
     if name == "spin_2h" and not layer.get("still_root"):
         out = _spun(out, hit)
     if name == "jump_chop" and not layer.get("still_root"):
