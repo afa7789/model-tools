@@ -390,11 +390,15 @@ def walk(f, first, last):
 
 
 def idle(f, first, last):
+    """A espera, com movimento no chão (a câmera de partida não vê o que sobe e desce): o municiador gira entre o tubo
+    e a frente e troca o peso de perna com o projétil, o chefe de peça vira para os lados e balança o martelo para fora."""
     a = 2 * math.pi * (f - first) / (last - first + 1)
-    pose = {"ld.hips": (0, -55, 1.5 * math.sin(a), 0, 0, 0), "ld.chest": (2 * math.sin(a), 3 * math.sin(a), -1.5 * math.sin(a)),
-            "ld.nog": (0, 22 * math.sin(a), 0),
-            "gn.hips": STAND["gn.hips"], "gn.chest": (1.5 * math.sin(a + 1), 0, 0), "gn.nog": (0, -18 * math.sin(a + 0.6), 0),
-            "gn.bicep.R": (-5 - 5 * math.sin(2 * a), 0, 0), "gn.bicep.L": (0, 0, 3 + 3 * math.sin(a))}
+    look, sway = math.sin(a), math.sin(2 * a)
+    pose = {"ld.hips": (0, -55 + 30 * look, 0, 0.05 * sway, 0, 0.04 * look), "ld.chest": (3 * sway, 12 * look, 0),
+            "ld.nog": (0, 20 * look, 0), "ld.femur.L": (0, 0, -4 * sway), "ld.femur.R": (0, 0, -4 * sway),
+            "gn.hips": (0, 20 - 28 * look, 0, -0.04 * sway, 0, 0), "gn.chest": (2 * sway, -10 * look, 0),
+            "gn.nog": (0, -22 * math.sin(a + 0.6), 0), "gn.femur.L": (0, 0, 3 * sway), "gn.femur.R": (0, 0, 3 * sway),
+            "gn.bicep.R": (-10 * max(0.0, look), 0, -22 * max(0.0, look)), "gn.bicep.L": (14 * sway, 0, 4)}
     return pose, {"ik": 1.0}
 
 
