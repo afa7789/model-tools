@@ -639,6 +639,44 @@ class Silhouettes(unittest.TestCase):
             reach = [j["forearm.R"][1][1] for j in joints]
             self.assertGreater(max(reach) - min(reach), 0.4, family)        # and the hand does go out at the target
 
+    def test_a_throw_passes_ahead_with_the_weapon_before_it_lets_go(self):
+        """The sample before the release has the hand ahead of the shoulder and the weapon tipped at the target (from
+        the cocked pose straight to the release the weapon went up and vanished), and the release is at full stretch."""
+        blade = (0.0, 1.0, 0.0)
+        m = M.motion("biped", "throw", 24, (("L", None), ("R", blade)), 1.0)
+        clip, hit = m["clip"], m["hit"]
+        before, at = (P.joints("biped", clip[i]) for i in (hit - 1, hit))
+        ahead = before["arm.R"][0][1] - before["forearm.R"][1][1]
+        self.assertGreater(ahead, 0.3 * RF.top("biped") * 0.25, "the hand is not ahead before the release")
+        pointing = P.unit([t - w for t, w in zip(tip("biped", clip[hit - 1], "R", blade), before["forearm.R"][1])])
+        self.assertLess(pointing[1], -0.4, "the weapon does not point at the target before the release")
+        out = at["arm.R"][0][1] - at["forearm.R"][1][1]
+        self.assertGreater(out, ahead, "the release is not further out than the whip")
+
+    def test_a_cast_raises_the_free_hand_up_and_out_to_its_side(self):
+        """Read from the high camera a hand raised ahead of the face moved toward the camera: the cast's hand goes up
+        AND out to its own side; with both hands full the main one hoists its weapon over the shoulder."""
+        for grip, side in (((("L", None), ("R", (0.0, -1.2, 0.3))), "L"), ((("L", (0.0, 1.0, 0.0)), ("R", (0.0, 1.0, 0.0))), "R")):
+            with self.subTest(side=side):
+                m = M.motion("biped", "cast_raise", 24, grip)
+                pose = P.joints("biped", m["clip"][m["hit"]])
+                shoulder, wrist = pose[f"arm.{side}"][0], pose[f"forearm.{side}"][1]
+                out = (wrist[0] - shoulder[0]) * (1 if side == "L" else -1)
+                self.assertGreater(wrist[2], shoulder[2], "the hand is not over the shoulder")
+                self.assertGreater(out, 0.15, "the hand is not out at its side")
+
+    def test_a_drakes_claw_is_not_its_breath(self):
+        """The drake's spell (claw) mantles the wings OUT where the breath sweeps them back, and rakes the fore claws."""
+        claw, breath = (M.motion("drake", n) for n in ("claw", "breath"))
+        hit = M._LUNGE_HIT
+
+        def wing_back(pose):
+            j = P.joints("drake", pose)["wing1.lower"]
+            return j[1][1] - j[0][1]
+        self.assertLess(wing_back(claw["clip"][hit]), wing_back(breath["clip"][hit]) - 0.2)
+        paws = [P.joints("drake", claw["clip"][i])["leg1.lower"][1][1] for i in (0, hit)]
+        self.assertLess(paws[1], paws[0] - 0.2, "the fore claw does not reach out ahead")
+
 
 
 def ring(start, turn, radius, frames=16, z=1.0):

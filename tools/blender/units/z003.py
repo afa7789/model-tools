@@ -21,6 +21,7 @@ PALETTE = {
     "bone": 0xE4DFCB, "bone_dk": 0xB9B39C, "tunic": 0x3C5861, "tunic_dk": 0x30474F, "plate": 0xA7ACB3, "apron": 0x6A452E,
     "strap": 0x45301F, "pants": 0x36373D, "boot": 0x3F2E2C, "sole": 0x2E2A2C, "brass": 0xC8A050, "hole": 0x4A3622,
     "steel": 0x8A8D92, "steel_dk": 0x5A5C60, "tank": 0xA9AEB4, "flame": 0xFF7A1A, "flame_lt": 0xFFE04A,
+    "gren": 0x5E2E86, "gren_lt": 0xD07CFF,         # a granada da skill: violeta arcano (o estilo do A09D no jogo)
 }
 
 HIP_X, KNEE_X, ANK_X = 0.33, 0.38, 0.4
@@ -112,6 +113,20 @@ def flamethrower():
     H.frustum(f, "flame_lt", at(0.93), at(1.08), (0.1, 0.22), (0.03, 0.05), sides=4)
 
 
+# a granada da skill (Mindscrambler Grenade): osso proprio no punho esquerdo, escondida DENTRO do punho fechado no cano
+# (escala 1) em todo clipe; no spell (lob) a mao esquerda larga o cano, a granada cresce na palma enquanto o braco
+# arma por cima do ombro, some no contato (o jogo solta o projetil do conjurador) e volta escondida no fim
+GRENADE = tuple(Vector(WRIST["L"]) + Vector((0.11, -0.06, 0)))
+SHOWN, GONE = 1.9, 0.001
+
+
+def grenade():
+    g = Vector(GRENADE)
+    H.frustum("grenade", "gren", g - Vector((0, 0.08, 0)), g + Vector((0, 0.08, 0)), (0.09, 0.09), (0.09, 0.09), sides=8)
+    H.frustum("grenade", "gren_lt", g - Vector((0, 0.025, 0)), g + Vector((0, 0.025, 0)), (0.095, 0.095), (0.095, 0.095), sides=8)
+    H.frustum("grenade", "brass", g + Vector((0, 0.07, 0)), g + Vector((0, 0.1, 0)), (0.045, 0.045), (0.035, 0.035), sides=6)
+
+
 def make():
     head()
     torso()
@@ -119,6 +134,7 @@ def make():
         leg(s, side)
         arm(s, side)
     flamethrower()
+    grenade()
 
 
 def joints():
@@ -132,4 +148,22 @@ def joints():
     return out
 
 
-H.build("z003", "biped", PALETTE, make, joints(), hand="R:-0.36,1.54,-0.11")
+def lobbed(arm):
+    """A granada do spell: cresce na mao que arma (metade do caminho ate o contato), fica ate o quadro antes do
+    contato, some nele e volta escondida no punho no ultimo quadro. Os outros clipes nao a tocam (escala 1, no punho)."""
+    import bpy
+    act = bpy.data.actions["spell"]
+    first, last = (int(round(f)) for f in act.frame_range)
+    hit = int(act["contact"])
+    pb = arm.pose.bones["grenade"]
+    arm.animation_data.action = act
+    for frame, size in ((first, 1.0), (first + (hit - first) // 2, SHOWN), (hit - 1, SHOWN), (hit, GONE),
+                        (last - 1, GONE), (last, 1.0)):
+        pb.scale = (size, size, size)
+        pb.keyframe_insert("scale", frame=frame)
+    pb.scale = (1.0, 1.0, 1.0)
+    arm.animation_data.action = None
+
+
+H.build("z003", "biped", PALETTE, make, joints(), hand="R:-0.36,1.54,-0.11",
+        extras=[("grenade", "forearm.L", GRENADE, tuple(Vector(GRENADE) + Vector((0, 0.3, 0))))], keyed=lobbed)

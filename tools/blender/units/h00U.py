@@ -91,7 +91,7 @@ def glaive():
     """A glaive da skill: estrela de 4 pontas 1,5x, deitada (a face para a câmera de partida), no eixo do corpo, à
     frente. Cada ponta é um losango LARGO e deitado (0,5 m de largura), com um disco claro no meio: lê como estrela e
     não como cruz fina, dos dois lados."""
-    f, c = "forearm.L", Vector(STAR)
+    f, c = "glaive", Vector(STAR)
     H.frustum(f, "sash", c - Vector((0, 0.05, 0)), c + Vector((0, 0.05, 0)), (0.3, 0.3), (0.27, 0.27), sides=8)   # disco turquesa (um tom abaixo das pontas)
     H.frustum(f, "gold", c - Vector((0, 0.09, 0)), c + Vector((0, 0.16, 0)), (0.17, 0.17), (0.12, 0.12), sides=8)    # cubo: o cabo do punho
     for dx, dz in ((1, 1), (-1, 1), (1, -1), (-1, -1)):       # em X: nenhuma ponta aponta para o corpo
@@ -125,4 +125,7 @@ def joints():
 # a palavra da mão: a glaive "aponta" para a frente do punho (fora, frente, cima = 0,1,0). Testadas também para fora,
 # fora-frente e dentro-frente: só esta e dentro-frente deixam a estrela fora do tronco, da cabeça e das coxas em todo
 # quadro do arremesso (sobreposição de triângulos por quadro, BVH do Blender), e esta alcança mais no portão (1,10 H)
-H.build("h00U", "biped", PALETTE, make, joints(), hand="L:0,1,0")
+# a glaive é arremessada: osso próprio (preso ao punho esquerdo pelo cubo), some no contato e volta no fim do clipe
+# (hand_unit._thrown); antes ela ficava na mão e o projétil do jogo saía como uma segunda glaive
+GLAIVE = [("glaive", "forearm.L", GRIP, tuple(Vector(GRIP) + Vector((0, 0, 0.5))))]
+H.build("h00U", "biped", PALETTE, make, joints(), extras=GLAIVE, thrown="glaive", hand="L:0,1,0")

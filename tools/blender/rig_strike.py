@@ -152,9 +152,15 @@ _PUNCH = [(-3, (0.20, -0.30, -0.10), (0.10, 0.90, 0.35)), (-2, (0.20, -0.35, -0.
 # an overarm throw (a spear, a bomb, a ladle of stew), read from the match camera: the hand cocks ABOVE the shoulder,
 # never behind it, with the weapon upright and tipped at the target (laid back over the head, as a real overarm
 # wind-up goes, a long weapon sat behind the thrower for two samples and from above the throw started at the back);
-# then the arm whips out ahead, which is the travel along the ground that the camera reads
+# then the arm whips out ahead, which is the travel along the ground that the camera reads. The whip has its own
+# sample (-1: the hand ahead of the brow, the weapon tipped at the target), the last one with the weapon in the hand:
+# from the cocked pose straight to the release, the weapon went up and vanished and never travelled at the target.
+# The release is the arm at full stretch, level ahead (keyed on the unit's own arm, "own": on the family's re-keyed as
+# turns the hand of an arm modelled bent ended at the chest), and the empty hand follows through down ahead.
 _THROW = [(-3, (0.28, 0.06, 0.74), (0.08, 0.16, 0.98)), (-2, (0.28, 0.0, 0.80), (0.08, 0.05, 1.0)),
-          (0, (0.0, 0.95, 0.35), (0.0, 1.0, -0.10)), (2, (0.0, 0.90, 0.05), (0.0, 0.90, -0.45))]
+          (-1, (0.16, 0.50, 0.64), (0.04, 0.74, 0.67)),
+          (0, (0.0, 0.97, 0.22), (0.0, 1.0, -0.05)), (2, (0.0, 0.94, 0.02), (0.0, 0.92, -0.40)),
+          (4, (-0.05, 0.86, -0.20), (-0.05, 0.80, -0.60))]
 # a dart or a light javelin: cocked beside the head, point at the target, and pushed straight out at shoulder height
 # (the overarm _THROW swings the arm through a quarter circle from behind the head: right for an axe or a heavy spear)
 _DARTED = ((0.0, 0.96, 0.12), (0.0, 1.0, -0.04))
@@ -225,14 +231,19 @@ _BASH = [(-3, (0.20, -0.10, -0.50), (0.0, 0.0, -1.0)), (-2, (0.20, -0.20, -0.50)
 _SPIN = _SLICE[:4] + [(3, *_ACROSS), (5, (0.50, 0.65, 0.02), (0.55, 0.85, 0.0)), (7, *_SIDE), (9, *_SIDE)]
 
 
-# a cast: the open hand rises ahead of the face, palm up and forward, and holds; a long channel holds both hands out
+# a cast, read from the match camera (high, three-quarter): the open hand rises UP and OUT to its own side and holds
+# (raised ahead of the face it came toward the camera as much as it rose, so on screen it hardly moved: "looks like the
+# idle"; and a hand raised over the head crossed it, a cleaver through the horns); a long channel holds both hands out
 # ahead at chest height and pumps them
-_RAISE = ((0.20, 0.50, 0.62), (0.05, 0.50, 0.86))
-_RAISED = [(-2, (0.25, 0.30, 0.05), (0.10, 0.80, 0.55)), (0, *_RAISE), (7, *_RAISE)]
+_RAISE = ((0.68, 0.10, 0.68), (0.58, 0.14, 0.80))
+_RAISED = [(-2, (0.45, 0.22, 0.05), (0.45, 0.45, 0.77)), (0, *_RAISE), (7, *_RAISE)]
 _OUT_A, _OUT_B = ((0.15, 0.80, 0.10), (0.05, 0.95, 0.30)), ((0.20, 0.66, 0.22), (0.05, 0.85, 0.52))
 _CHANNEL = [(0, *_OUT_A), (3, *_OUT_B), (6, *_OUT_A), (9, *_OUT_B), (12, *_OUT_A), (14, *_OUT_A)]
+# with both hands full the main one lifts its weapon up and out to its side as it is carried (None: the stance's own
+# line), the hand over the shoulder: pushed ahead at chest height (0.18 out, 0.52 ahead, under the shoulder) the glaive
+# only moved toward the camera, which from above reads as the idle
 _PRESENT = ((0.18, 0.52, -0.12), None)
-_PRESENTED = [(0, *_PRESENT), (7, *_PRESENT)]
+_HOISTED = [(0, (0.48, 0.30, 0.42), None), (7, (0.48, 0.30, 0.42), None)]
 _PRESENTED_LONG = [(0, *_PRESENT), (14, *_PRESENT)]
 # a caster with a staff (cast_staff): the staff is lifted off the ground and held out ahead, upright, its head tipped
 # at the target, while the hand that holds nothing is thrown open, out to its side and up; both held, then home
@@ -295,8 +306,12 @@ STRIKES = {
     "slice_diagonal": _one(_DIAGONAL, rider=_RIDER_SWEEP, lead=5), "claw_rake": _one(_DIAGONAL, lead=5),
     "slice_horizontal": _one(_SLICE, lead=5), "big_arm_swipe": _one(_SLICE, lead=5),
     "stab": _one(_STAB, upright=_OVERHAND, rider=_LANCE), "punch": _one(_PUNCH, free="stance"),
-    "throw": _one(_THROW, free="stance"), "dart": _one(_DART, free="stance"),
+    "throw": _one(_THROW, free="stance", own=True, faced=True, lead=5), "dart": _one(_DART, free="stance"),
     "throw_side": _one(_SIDEARM, free="stance"),
+    # a grenade (or a flask) lobbed overarm by the hand that holds nothing while the other keeps its weapon in its hold
+    # (z003's spell: the flamethrower stays at the hip, the front hand leaves the barrel and throws); the thrown thing
+    # is the unit's own prop bone (its script keys it)
+    "lob": {"hands": "cast", "keys": _THROW, "own": True, "lead": 5},
     "shoot_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15), "burst_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15),
     "shoot_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
     "burst_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
@@ -330,8 +345,10 @@ STRIKES = {
     "cast_shoot": {"hands": "free", "keys": _PUSH},
     # a spell cast with something in the hand: the armed arm waits in the stance (a staff swung with the reference's
     # raised arms flips butt-first, lies through the trunk or goes behind the back) and the hands that hold nothing
-    # cast; with both hands full the main one lifts its weapon ahead as it is carried (None: the stance's own line)
-    "cast_raise": {"hands": "cast", "keys": _RAISED, "armed": _PRESENTED, "contacts": (7,), "lead": 5, "tail": 6},
+    # cast; with both hands full the main one hoists its weapon (_HOISTED). Solved on the unit's own arms ("own"): an
+    # arm modelled bent to carry something landed a forearm short of the key, the raised hand at the chin
+    "cast_raise": {"hands": "cast", "keys": _RAISED, "armed": _HOISTED, "contacts": (7,), "lead": 5, "tail": 6, "own": True,
+                   "faced": True},
     "cast_long": {"hands": "cast", "keys": _CHANNEL, "armed": _PRESENTED_LONG, "contacts": (5,), "lead": 4, "tail": 4},
     # both arms act (a cast leaves the armed one in the stance: with a staff in it the cast was one small hand); short
     # ("cut": 0.9 s): the game plays no attack clip while a spell clip runs, and a unit that casts every few seconds
@@ -735,8 +752,8 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     faced = {k[-1] for k in (grip or {}) if k.startswith("face.")}
     grip = {k: v for k, v in (grip or {}).items() if not k.startswith(("axis.", "own.", "face.", "limb."))}
     still = {s for s, b in grip.items() if _still(b)}
+    sides, main = hands(spec, grip)     # before _moving: a cast leaves an arm the grip holds still alone (n01O's cleaver)
     grip = _moving(grip)
-    sides, main = hands(spec, grip)
     lead = spec.get("lead", LEAD)
     if "contacts" not in spec:
         hit = min(max(contact(family, poses, limbs, sides), lead), len(poses) - 4)
@@ -749,7 +766,10 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     held = {s: None if spec["hands"] == "pair" and s != main else grip.get(s) for s in "LR"}
     tracks = {s: track(spec, keys_for(spec, held[s], riding, spec["hands"] == "pair" and s != main), contacts, len(poses),
                        stance(family, idle, limbs[s], held[s], axis.get(s), arm.get(s)), s, soft) for s in sides}
-    face = {s: (tracks[s][0][2], _forearm(family, idle, limbs[s], arm.get(s))) for s in sides if s in faced and held[s]}
+    # "faced" in the strike: every held weapon keeps its roll as if the unit had asked (the own-arm solve of a hoisted or
+    # thrown weapon otherwise came home on the other branch of the elbow: forearm turned 150 degrees off its stance)
+    face = {s: (tracks[s][0][2], _forearm(family, idle, limbs[s], arm.get(s))) for s in sides
+            if (s in faced or spec.get("faced")) and held[s]}
     # "open": the hand that holds nothing is keyed too, on those keys (a staff caster's empty hand opens at the target);
     # not a hand the unit keeps still, nor one the role holds (free "stance")
     opened = tuple(s for s in "LR" if "open" in spec and s not in sides and s not in still and not grip.get(s)

@@ -112,11 +112,11 @@ def spear():
     def at(t):
         return g + d * t
 
-    H.frustum("forearm.R", "shaft", at(-1.6), at(0.25), (0.08, 0.08), (0.08, 0.08), sides=6)
-    H.chain("forearm.R", "blade", [at(0.2), at(0.45), at(0.75), at(1.0)],
+    H.frustum("spear", "shaft", at(-1.6), at(0.25), (0.08, 0.08), (0.08, 0.08), sides=6)
+    H.chain("spear", "blade", [at(0.2), at(0.45), at(0.75), at(1.0)],
             [(0.1, 0.07), (0.27, 0.09), (0.2, 0.08), (0.03, 0.03)], sides=4)
     for s in (-1, 1):
-        H.frustum("forearm.R", "leaf", at(-0.05), at(0.3) + side * s * 0.3, (0.09, 0.07), (0.16, 0.07), sides=4)
+        H.frustum("spear", "leaf", at(-0.05), at(0.3) + side * s * 0.3, (0.09, 0.07), (0.16, 0.07), sides=4)
 
 
 def make():
@@ -142,5 +142,8 @@ def joints():
     return out
 
 
-# a ponta é o lado curto (a medida lia o cabo longo como lâmina: a lança saía de costas no arremesso)
-H.build("e006", "centaur", PALETTE, make, joints(), hand="R:-0.04,0.72,-0.69")
+# a ponta é o lado curto (a medida lia o cabo longo como lâmina: a lança saía de costas no arremesso). A lança é
+# arremessada: osso próprio no punho direito, some no contato e volta no fim do clipe (hand_unit._thrown); antes ela
+# ficava na mão e o projétil do jogo saía como uma segunda lança
+SPEAR = [("spear", "forearm.R", GRIP, tuple(Vector(GRIP) + Vector(AIM).normalized() * 0.6))]
+H.build("e006", "centaur", PALETTE, make, joints(), extras=SPEAR, thrown="spear", hand="R:-0.04,0.72,-0.69")

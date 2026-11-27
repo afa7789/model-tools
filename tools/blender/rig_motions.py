@@ -1062,6 +1062,7 @@ _KK = {  # name: (capture, clip, kind, note[, impact frame when the fastest move
     "burst_2h": ("kk_ranged", _RG + "2H_Shooting", "attack", "two-hand rapid fire"),
     "shoot_braced": ("kk_ranged", _RG + "2H_Shoot", "attack", "crossbow braced in both hands as its role carries it: the trunk leans into the stock, the shot throws it back"),
     "throw": ("kk_general", "Throw", "attack", "overarm throw: axe, spear, grenade"),
+    "lob": ("kk_general", "Throw", "spell", "grenade lobbed overarm by the free hand, the weapon kept in the other"),
     "fist_slam": ("kk_melee", _ML + "1H_Attack_Chop", "attack", "one fist hammers down from overhead"),
     "big_arm_slam": ("kk_melee", _ML + "1H_Attack_Chop", "attack", "the big arm lifts and drops like a log"),
     "big_arm_swipe": ("kk_melee", _ML + "1H_Attack_Slice_Horizontal", "attack", "the big arm scythes across"),
@@ -1233,8 +1234,8 @@ _DRAKE = {"fly": _entry("loop", "hover, wings beating", *_DRAKE_STILL),
           "spit": _entry("attack", "spit: the body rears under wings swept back, then head, body and wings are thrown "
                          "forward, jaws held open (a small body under tall wings; LUNGES)", *_DRAKE_STILL),
           "headbutt": _entry("attack", "head ram", (_MOUNT, A_ + "Attack_Headbutt", "animal_drake"), _WINGS),
-          "claw": _entry("attack", "foreleg claw", (_MOUNT, A_ + "Idle", "animal_drake"), _WINGS,
-                         kk("dual_chop", "kaykit_forelegs")),
+          "claw": _entry("attack", "claw: rears with the wings raised, then dives at the target, both fore claws raking "
+                         "down across the front, wings mantled out wide, head snapping in (LUNGES)", *_DRAKE_STILL),
           "death": _entry("death", "falls", (_MOUNT, A_ + "Death", "animal_drake"),
                           ("h009", _DR + "Death", "dragon_wings"))}
 _CREDIT["n017"] = "Quaternius wolf"
@@ -1642,6 +1643,15 @@ _PAWS_OUT = {f"leg{n}.{part}": tuple((side * d[0], d[1], d[2]) for d in beats)
                                  ("lower", ((0.10, -0.90, 0.30), (0.05, -1.00, -0.35))))}
 _PAW_HOOK = {"leg1.upper": ((0.90, -0.10, -0.30), (0.25, -0.95, -0.15), (-0.20, -0.95, -0.20)),      # out to its side,
              "leg1.lower": ((0.95, 0.10, -0.10), (-0.35, -0.90, -0.10), (-0.70, -0.65, -0.15))}     # hooked across the front
+# a drake's claw (its spell): both fore claws cocked up ahead of the chest, then raked down across the front; the wings
+# mantled out wide and flat on the strike (the breath and the bite sweep them back along the body). The aims are solved
+# on the FAMILY's wing, which rests level out to the side, and the unit gets the turn on its own: every drake's wing is
+# modelled raised, so the family's is aimed down-out to lay the unit's out level
+_CLAW_RAKE = {f"leg{n}.{part}": tuple((side * d[0], d[1], d[2]) for d in beats)
+              for n, side in ((1, 1), (2, -1))
+              for part, beats in (("upper", ((0.35, -0.55, 0.75), (0.05, -0.90, -0.40), (0.05, -0.85, -0.50))),
+                                  ("lower", ((0.25, -0.85, 0.45), (-0.45, -0.70, -0.55), (-0.45, -0.65, -0.60))))}
+_CLAW_AIMS = {**_CLAW_RAKE, **{f"wing{n}.upper": (None, (side * 0.35, 0.10, -0.93)) for n, side in ((1, 1), (2, -1))}}
 _SPIDER_BITE = {"root": (-0.14, 0.60, 0.56), "stay": _SPIDER_STAND,
                 "turns": {"body": (8, -6), "head": (6, -16)},
                 "aims": {bone: (_fore(_FORE_UP)[bone], d) for bone, d in _fore(_FORE_OUT).items()}}
@@ -1676,6 +1686,12 @@ LUNGES = {
         # a small body under tall wings: the head alone is a few pixels, so the body rears and dives with it
         "spit": {"root": (-0.14, 0.40, 0.34), "wings": FLYER_WINGS, "aims": _WINGS_BACK,
                  "turns": {"root": (10, -8), **_NECK_OUT, "head": (-6, 48), "jaw": (-6, -40)}},
+        # the drake's spell (claw): the breath/bite/spit sweep the wings BACK and thrust the head; this one must not
+        # read as either, nor as the wing beat it replaced (a forelegs chop under the flap: from above only the flap
+        # showed): it rears with the wings raised high, then dives along the ground with both fore claws raking down
+        # across the front and the wings mantled OUT wide and flat, the head snapping in low between the claws
+        "claw": {"root": (-0.12, 0.46, 0.40), "wings": FLYER_WINGS, "aims": _CLAW_AIMS, "ride": 0.2,
+                 "turns": {"root": (12, -14), **_NECK_OUT, "head": (-10, 46), "jaw": (-30, -8)}},
     },
     "bird": {
         "bite": {"root": (-0.06, 0.36, 0.30), "wings": FLYER_WINGS, "aims": _WINGS_BACK,
@@ -1831,18 +1847,19 @@ def _lunge(family, poses, spec, soft=1.0, stride=1.0):
         pose = {**layer, **P.sample(keys, i)}
         for bone in (b for b in pose if b.startswith("wing")):
             if bone in keyed:       # swept by the strike's aims: the layer's beat rides on the sweep
-                pose[bone] = _ridden(pose[bone], layer.get(bone, ()), stance.get(bone, P.pad(())), abs(i - hit))
+                pose[bone] = _ridden(pose[bone], layer.get(bone, ()), stance.get(bone, P.pad(())), abs(i - hit),
+                                     spec.get("ride", FLYER_WINGS))
             else:
                 pose[bone] = RS._toward(P.pad(pose[bone]), stance.get(bone, P.pad(())), spec.get("wings", 0.35))
         out.append(pose)
     return out
 
 
-def _ridden(keyed, layer, stance, off_hit):
-    """A wing the strike aims (swept back) with FLYER_WINGS of the layer's beat about the stance laid on it, faded in
+def _ridden(keyed, layer, stance, off_hit, ride=FLYER_WINGS):
+    """A wing the strike aims (swept back) with `ride` of the layer's beat about the stance laid on it, faded in
     over the two samples either side of the contact (there the sweep alone shows the head clear of the wings)."""
     k, a = P.pad(keyed), P.pad(layer)
-    share = FLYER_WINGS * min(1.0, off_hit / 2)
+    share = ride * min(1.0, off_hit / 2)
     return (*(k[c] + share * (a[c] - stance[c]) for c in range(3)), *k[3:])
 
 
