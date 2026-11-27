@@ -163,6 +163,14 @@ _RISING = [(-3, (-0.40, 0.30, -0.40), (-0.60, 0.20, -0.75)), (-2, (-0.45, 0.25, 
 _AIMED = ((0.10, 0.62, -0.40), (0.0, 1.0, 0.10))
 _POINT = [(-3, (0.20, -0.30, -0.40), (0.0, 0.80, 0.60)), (-2, (0.20, -0.40, -0.40), (0.0, 0.85, 0.50)),
           (0, *_AIMED), (2, *_AIMED)]
+# a tall staff (its head two metres past the hand) is not couched at the hip: there its head lay at knee height, far
+# under where the shot starts, and read as a pole. It is brought up beside the shoulder, tipped a little up so the head
+# is at the height of the caster's own, aimed and held there, and pushed out along its line on the shot
+# (the forearm lies back along a staff carried upright, so the wrist cannot go far past the shoulder: the push is the
+# hand going from behind the shoulder to just ahead of it)
+_SIGHTED = ((0.25, -0.25, -0.30), (0.0, 0.93, 0.36))
+_SHOT_OUT = ((0.25, -0.02, -0.30), (0.0, 0.93, 0.36))
+_SIGHT = [(-3, *_SIGHTED), (-2, *_SIGHTED), (0, *_SHOT_OUT), (2, *_SHOT_OUT)]
 # a chained weight: one full circle overhead, released forward
 _SLING = [(-4, (0.15, 0.10, 0.80), (0.60, 0.0, 0.80)), (-3, (0.15, 0.0, 0.80), (0.0, -0.60, 0.80)),
           (-2, (0.10, 0.10, 0.80), (-0.60, 0.0, 0.80)), (-1, (0.10, 0.30, 0.80), (0.0, 0.60, 0.80)),
@@ -264,6 +272,7 @@ STRIKES = {
     "bow_up": {"hands": "pair", "keys": _BOW, "upright": _BOW_LOW, "bare": _BOW_LOB, "off": _DRAW, "contacts": (7,), "lead": 7,
                "tail": 8, "cut": True},
     "reverse_slash": _one(_RISING, lead=5), "fan_gust": _one(_BACKHAND, lead=5), "staff_point": _one(_POINT),
+    "staff_aim": _one(_SIGHT, tail=6),
     "flail_sling": _one(_SLING, lead=6),
     "chop_2h": {"hands": "two", "keys": _CHOP},
     "slice_2h": {"hands": "two", "keys": _SLICE, "lead": 5},

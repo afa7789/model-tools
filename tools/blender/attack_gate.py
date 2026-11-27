@@ -70,7 +70,7 @@ BODY, LEAP = 0.3, 0.6           # a snout's or a hoof's strike, and how far a bo
 RANGED = ("bow", "shoot", "burst", "cast", "keyed_spit", "keyed_recoil", "keyed_shoot", "keyed_fire", "hipfire",
           "breath", "keyed_quill", "keyed_tail_shot", "keyed_back_tube", "keyed_bomb", "keyed_strafe", "keyed_aim",
           "keyed_pulse", "keyed_brace", "pulse", "wyvern_breath", "keyed_warcry", "keyed_roar", "summon", "cheer", "lash",
-          "staff_point", "fan_gust", "flail_sling", "hawk", "spit", "mount_cast")
+          "staff_point", "staff_aim", "fan_gust", "flail_sling", "hawk", "spit", "mount_cast")
 BODIES = ("bite", "headbutt", "keyed_ram", "keyed_pounce", "jump", "keyed_rear_up", "keyed_spike_gore", "kick",
           "mount_kick", "lunge", "strike", "keyed_lash", "keyed_arm_slam", "pinch", "sting", "wyvern_sting", "claw",
           "charge", "keyed_sting", "mount_bite", "maul", "gore", "paw_slam", "keyed_bite_volley", "keyed_pinch")

@@ -70,6 +70,21 @@ class Strikes(unittest.TestCase):
         wrists = [P.joints("biped", p)["forearm.R"][1] for p in clip]      # the hand that holds nothing
         self.assertLess(max(math.dist(wrists[0], w) for w in wrists), 0.15 * RF.top("biped"))
 
+    def test_a_tall_staff_is_aimed_before_the_shot_with_its_head_up_and_only_pushed_out_on_it(self):
+        staff = (0.0, -1.7, 0.3)                                            # upright in the right hand
+        for family in ("naga", "biped"):
+            with self.subTest(family):
+                m = M.motion(family, "staff_aim", 24, (("L", None), ("R", staff)))
+                clip, hit = m["clip"], m["hit"]
+                wrists = [P.joints(family, p)["forearm.R"][1] for p in clip]
+                tips = [tip(family, p, "R", staff) for p in clip]
+                line = [P.unit([t[i] - w[i] for i in range(3)]) for t, w in zip(tips, wrists)]
+                self.assertLess(math.dist(line[hit - 2], line[hit]), 0.15, "the staff is not on the target before the shot")
+                self.assertLess(line[hit][1], -0.85, "the head does not point ahead")
+                self.assertGreater(tips[hit][2], wrists[hit][2] + 0.3, "the head is not above the hand (couched)")
+                self.assertGreater(wrists[hit - 2][1] - wrists[hit][1], 0.05 * RF.top(family), "no push on the shot")
+                self.assertLess(math.dist(tips[0], tips[-1]), 0.1)          # back in the stance
+
     def test_a_staff_cast_lifts_the_staff_upright_opens_the_free_arm_and_is_short(self):
         staff = (0.0, -1.7, 0.3)                                            # upright in the right hand
         for family in ("naga", "biped"):

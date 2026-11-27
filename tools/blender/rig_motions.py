@@ -837,6 +837,7 @@ _KK = {  # name: (capture, clip, kind, note[, impact frame when the fastest move
     "reverse_slash": ("kk_melee", _ML + "1H_Attack_Slice_Horizontal", "attack", "reverse grip: rising backhand rip"),
     "fan_gust": ("kk_melee", _ML + "1H_Attack_Slice_Horizontal", "attack", "fan: flat backhand snap outward"),
     "staff_point": ("kk_ranged", _RG + "Magic_Shoot", "attack", "staff head dips back and jabs at the target"),
+    "staff_aim": ("kk_ranged", _RG + "Magic_Shoot", "attack", "tall staff: levelled at the shoulder with its head at the target, held, pushed out on the shot"),
     "flail_sling": ("kk_general", "Throw", "attack", "chained weight: one circle overhead, released forward"),
     "dart": ("kk_general", "Throw", "attack", "dart or light javelin: cocked at the cheek, pushed straight out"),
     "throw_side": ("kk_general", "Throw", "attack", "sidearm throw of a flat blade (crescent, glaive): arm opens out to the side, whips round ahead"),
@@ -943,7 +944,7 @@ def _entry(kind, note, *layers):
     return (kind, f"{note} ({' + '.join(models)})", list(layers))
 
 
-_NEW_ACTS = ("fist_slam", "big_arm_slam", "big_arm_swipe", "claw_rake", "reverse_slash", "fan_gust", "staff_point",
+_NEW_ACTS = ("fist_slam", "big_arm_slam", "big_arm_swipe", "claw_rake", "reverse_slash", "fan_gust", "staff_point", "staff_aim",
              "flail_sling", "hipfire_sweep", "shield_bash", "dart", "throw_side")
 
 
@@ -2132,6 +2133,7 @@ WINDUP = {
     # showed the string forearm (and the arrow still in the hand) half way to the open hand, tilted up at the sky
     "bow": (1, 10, 2, 1), "bow_up": (1, 10, 2, 1),
     "throw": _THROWN, "throw_side": _THROWN, "dart": (1, 5, 3, 2), "cast_shoot": _THROWN, "staff_point": (2, 4, 3, 2),
+    "staff_aim": (2, 3, 7, 2),      # aimed in 0.12 s and HELD on the target 0.3 s before the shot: the shot leaves an aimed staff
     "shoot_1h": _SHOT, "burst_1h": _SHOT, "shoot_2h": _SHOT, "burst_2h": _SHOT,
 }
 _NO_WINDUP = ("tool_", "hipfire_sweep", "cast_raise", "cast_long", "cast_staff")       # a work loop, a spray, a held cast: as keyed
