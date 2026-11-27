@@ -70,6 +70,43 @@ class Strikes(unittest.TestCase):
         wrists = [P.joints("biped", p)["forearm.R"][1] for p in clip]      # the hand that holds nothing
         self.assertLess(max(math.dist(wrists[0], w) for w in wrists), 0.15 * RF.top("biped"))
 
+    def test_a_cast_leaves_the_staff_where_it_is_carried_and_the_free_hand_rises(self):
+        staff = (0.0, -1.2, 0.3)                                            # upright in the right hand
+        for name in ("cast_raise", "cast_long"):
+            with self.subTest(name):
+                clip = M.motion("biped", name, 24, (("L", None), ("R", staff)))["clip"]
+                tips = [tip("biped", p, "R", staff) for p in clip]
+                wrists = [P.joints("biped", p)["forearm.R"][1] for p in clip]
+                line = [P.unit([t[i] - w[i] for i in range(3)]) for t, w in zip(tips, wrists)]
+                self.assertLess(max(math.dist(line[0], d) for d in line), 0.35, "the staff turned in the hand")
+                free = [P.joints("biped", p)["forearm.L"][1] for p in clip]
+                self.assertGreater(max(math.dist(free[0], w) for w in free), 0.5 * RF.top("biped") * 0.5)
+                self.assertLess(math.dist(free[0], free[-1]), 0.1)          # back in the stance
+
+    def test_a_bare_hand_strikes_along_the_units_own_forearm(self):
+        bent = (0.0, 0.7071, 0.7071)                 # a forearm drawn 45 degrees off the family's, in its frame
+        straight = M.motion("biped", "punch", 24, (("L", None), ("R", ())))
+        turned = M.motion("biped", "punch", 24, (("L", None), ("R", ()), ("axis.R", bent)))
+        hit = turned["hit"]
+        frame = P.frames("biped", turned["clip"][hit])["forearm.R"]
+        aim = [sum(frame[i][k] * bent[k] for k in range(3)) for i in range(3)]
+        self.assertLess(aim[1], -0.9, "the unit's forearm does not point at the target")     # forward is -y
+        self.assertLess(abs(aim[2]), 0.25)
+        plain = P.frames("biped", straight["clip"][straight["hit"]])["forearm.R"]
+        self.assertLess(plain[1][1], -0.9)           # without the axis the family's own forearm points ahead
+
+    def test_a_bow_stays_up_after_it_looses(self):
+        clip = M.motion("biped", "bow", 24, (("L", (0.0, -0.2, 1.0)), ("R", None)))["clip"]
+        wrists = [P.joints("biped", p)["forearm.L"][1] for p in clip]
+        up = sum(w[2] - wrists[0][2] > 0.3 * RF.top("biped") * 0.5 for w in wrists)
+        self.assertGreaterEqual(up, len(clip) // 2, "the bow arm is raised for less than half of the clip")
+
+    def test_a_rider_slumps_when_the_mount_dies(self):
+        for family in ("mounted", "mounted_flyer", "bird_rider"):
+            with self.subTest(family):
+                clip = M.motion(family, "death")["clip"]
+                self.assertGreater(abs(clip[-1]["rider.spine"][0] - clip[0]["rider.spine"][0]), 45.0, "the rider sits upright on a dead mount")
+
     def test_the_contact_is_held_and_registered(self):
         m = M.motion("biped", "chop", 24, SPEAR_UP)
         hit = m["hit"]
@@ -154,7 +191,8 @@ class Silhouettes(unittest.TestCase):
         self.assertGreater(aimed, forward(0) + 0.1)         # out of the body's outline
         self.assertLess(aimed, 0.6)                         # and far from level: a levelled stave is a lance
         self.assertGreater(loosed, aimed + 0.05)            # the release kicks it on
-        self.assertLess(forward(m["hit"] + 6), aimed)       # and the arm comes down at once
+        self.assertLess(forward(m["hit"] + 6), loosed)      # the kick is over: the bow is back on its aim, still up
+        self.assertLess(forward(len(m["clip"]) - 1), aimed)     # and down again by the end of the clip
 
     def test_a_gun_on_the_body_is_panned_by_the_torso(self):
         yaw = [P.pad(p.get("spine", ()))[1] for p in M.motion("biped", "hipfire_sweep", 24, None, 1.0)["clip"]]

@@ -850,7 +850,7 @@ _RIDER = [                  # (name, mount clip, rider KayKit motion, kind, note
     ("cast", "Idle", "cast_raise", "spell", "rider: spell, raise"),
     ("cheer", "Idle", "cheer", "spell", "rider: war cry"),
     ("mount_kick", "Attack_Kick", "idle", "attack", "the mount kicks"),
-    ("death", "Death", "idle", "death", "the mount falls"),
+    ("death", "Death", "death_a", "death", "the mount falls and the rider slumps (sat upright on a dead mount)"),
 ]
 _GAITS = ("walk", "walk_b", "run")     # KayKit gaits: their arms are replaced by a hanging swing
 _STANCES = ("idle", "idle_b")          # KayKit idles: arms drawn in to the stance the gaits swing from
@@ -925,7 +925,7 @@ def _upper_body(map_name, base):
 
 def _flyer_rider(mount, rider_still, death):
     out = {"fly": _entry("loop", "fly, rider sits", mount["fly"], kk("idle", "kaykit_rider")),
-           "death": _entry("death", "the mount falls", death, kk("idle", "kaykit_rider"))}
+           "death": _entry("death", "the mount falls, the rider slumps", death, kk("death_a", "kaykit_rider"))}
     for name, motion, kind, note in _RIDER_ACTS:
         out[name] = _entry(kind, note, rider_still, kk(motion, "kaykit_rider"))
     return out
@@ -980,7 +980,7 @@ def _snake_body(map_name, extra=()):
 REF_MOTIONS.update({
     "drake": _DRAKE,
     "mounted_flyer": {**{name: (kind, note.replace(")", " + KayKit rider)"),
-                                layers + [kk("idle", "kaykit_rider")])
+                                layers + [kk("death_a" if name == "death" else "idle", "kaykit_rider")])     # the rider slumps
                          for name, (kind, note, layers) in _DRAKE.items()},
                       **{name: _entry(kind, note, *_DRAKE_STILL, kk(motion, "kaykit_rider"))
                          for name, motion, kind, note in _RIDER_ACTS}},
@@ -1148,7 +1148,7 @@ def _held(family, poses, name, layers, grip):
     if name not in _GUNS + _BOWS or found is None or found[1] is None:
         return poses
     layer, limbs = found
-    main = RS.hands({"hands": "one"}, dict(grip or ()))[1] if grip and any(b for _, b in grip) else None
+    main = RS.hands({"hands": "one"}, dict(grip or ()))[1] if grip and any(b for s, b in grip if not s.startswith("axis.")) else None
     if name in _BOWS and main == "R" and all(b.endswith((".L", ".R")) for limb in limbs.values() for b in limb):
         poses = [RS.mirror(pose, layer["bones"]) for pose in poses]
     torso = next((b for b, pair in layer["bones"].items() if pair == ("spine", "head")), None)
@@ -1877,6 +1877,13 @@ def unit_in_path(path):
     if len(parts) >= 4 and parts[-4] == "draft" and parts[-3] in rows:
         return parts[-3]
     return None
+
+
+def keyed_on_weapon(family, name):
+    """True when a motion's arms are keyed on the unit's weapons (rig_strike): hand_unit re-keys such a clip so the
+    unit's arm bones turn in the world as the family's do."""
+    entry = REF_MOTIONS.get(family, {}).get(name)
+    return bool(entry) and _strike(entry[2], name) is not None
 
 
 def unit_picks(unit_id, family):

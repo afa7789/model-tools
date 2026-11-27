@@ -24,7 +24,7 @@ n020	L:0.3,0.54,-0.5;R:0.3,0.54,-0.5	two daggers pointing down, ahead and out
 n02U	R:0,0.28,-0.71	club hanging head-down ahead of the right hand
 n02X	R:0,0.05,1.45	valve-wheel wrench carried upright, wheel at the top
 n01I	L:-0.08,0.63,-0.55	the big left arm's claws point down and ahead of its wrist
-n00S	L:-;R:-	siren: two bare clawed hands, thrust together
+n00S	R:0,0.3,1.7	siren: coral staff upright in the right hand, orb at the top (the row said bare hands from before the staff was modelled: the staff rode the forearm and jabbed butt-first)
 n035	R:-	bare clawed arms (the wide forearms measure as two blades): the right hand casts
 h00W	L:-0.1,0.46,-0.09;R:-0.2,0.92,-0.18	both forearms are drawn folded level ahead of their hanging bones: the visible forearm's line is the blade; the right is given the longer one so the left, the free hand of a cast, thrusts the armillary it carries at the target
 n03I	L	the fan is the weapon (left); the right hand, measured as armed too, is the free one that casts
