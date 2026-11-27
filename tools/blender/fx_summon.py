@@ -3,7 +3,7 @@
     blender -b --python tools/blender/fx_summon.py
 
 Grava assets/fx3d/summon.glb. Autorado em claro (branco e cinza): o motor multiplica pela cor da raça de quem invoca
-(render/SkillFx3d, `tint`). Tudo fica no CHÃO ou na BORDA do círculo (raio 0,9): disco, anel que gira, bolinhas de
+(render/SkillFx3d, `tint`). Tudo fica no CHÃO ou na BORDA do círculo (raio 0,9): dois anéis (o de fora gira), clarão rasteiro, bolinhas de
 fumaça baixas e quatro fiapos finos de até ~1 u. Nada no centro acima do chão: as nuvens grandes no meio e o clarão
 em esfera cobriam quem invocava e a unidade recém-nascida por ~1 s (os "blocos brancos"). Termina antes de 1 s.
 """
@@ -19,8 +19,8 @@ R = 0.9  # raio do círculo: pouco maior que o corpo de uma unidade comum
 
 def build():
     fx = Fx("summon")
-    fx.begin("plate")
-    fx.revolve(disc(R, 0.01), rgb(0.55, 0.57, 0.62), rgb(0.36, 0.38, 0.44), sides=10, flat=True)
+    fx.begin("plate")  # um segundo anel fino por dentro: o disco cheio pintava o chão inteiro sob quem nascia
+    fx.revolve(annulus(R * 0.5, R * 0.6, 0.03, 0.01), rgb(0.6, 0.62, 0.68), rgb(0.8, 0.82, 0.88), sides=10)
     fx.anim("plate", [(0, 0.4), (0.15, 1.0), (0.6, 1.0), (0.9, TINY)])
     fx.begin("flash")  # clarão: um disco claro no chão que abre e some (era uma esfera na altura do peito)
     fx.revolve(disc(0.55, 0.03, 0.02), rgb(1.0, 1.0, 1.0), rgb(0.8, 0.82, 0.86), sides=8, flat=True)
