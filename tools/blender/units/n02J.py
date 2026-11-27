@@ -158,13 +158,14 @@ LEVEL = math.degrees(math.atan2(TUBE.y, TUBE.z))                    # arfagem qu
 TOE = math.degrees(math.atan2(TUBE.x, math.hypot(TUBE.y, TUBE.z))) + 12     # guinada que o traz do lado para o alvo (os dois canhões apontam o mesmo ponto, a 2,5 m)
 CONTACT, ATTACK_END, DEATH_END = 8, 22, 40
 AIR_CONTACT, AIR_END = 9, 24
+DIP = 12            # graus abaixo do nível: o alvo, encostado, é mais baixo que a boca do canhão
 GROUND_Y = 0.2      # altura do eixo de um canhão deitado no chão
 
 
 def gun(s, level, slide=0.0, lift=0.0):
     """O canhão do lado s: `level` 0 = erguido como no repouso, 1 = deitado e virado para o alvo; `slide` metros
     recuado no próprio eixo; `lift` graus a boca sobe (o coice)."""
-    p, y = LEVEL * level - lift, -s * TOE * level
+    p, y = (LEVEL + DIP) * level - lift, -s * TOE * level
     d = K.turn(p, y, 0) @ K.to_blender((s * TUBE.x, TUBE.y, TUBE.z)).normalized() * -slide
     return (p, y, 0, d.x, d.z, -d.y)
 
