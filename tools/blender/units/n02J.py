@@ -97,8 +97,10 @@ def cannon(s, side):
     H.frustum(f"barrel.{side}", "iron", a, (s * 0.5, 1.82, -0.08), (0.2, 0.2), (0.16, 0.16), sides=8)   # shoulder housing
     # o clarão e a fumaça do tiro: miúdos e escondidos dentro da boca maciça; o tiro os amplia para fora dela
     m, n = muzzle(s, FX_AT), muzzle(s, FX_AT + 0.05)
-    H.frustum(f"fx.flash.{side}", "flash", m, n, (0.012, 0.012), (0.075, 0.075), sides=6)
-    H.frustum(f"fx.flash.{side}", "yellow", m, muzzle(s, FX_AT + 0.07), (0.008, 0.008), (0.035, 0.035), sides=4)
+    k = muzzle(s, FX_AT + 0.012)        # uma língua de fogo: larga junto à boca, em ponta para a frente
+    H.frustum(f"fx.flash.{side}", "flash", m, k, (0.03, 0.03), (0.075, 0.075), sides=6)
+    H.frustum(f"fx.flash.{side}", "flash", k, n, (0.075, 0.075), (0.01, 0.01), sides=6)
+    H.frustum(f"fx.flash.{side}", "yellow", k, muzzle(s, FX_AT + 0.068), (0.04, 0.04), (0.006, 0.006), sides=4)
     H.frustum(f"fx.smoke.{side}", "smoke", m, muzzle(s, FX_AT + 0.025), (0.03, 0.03), (0.07, 0.07), sides=8)
     H.frustum(f"fx.smoke.{side}", "smoke", muzzle(s, FX_AT + 0.025), n, (0.07, 0.07), (0.03, 0.03), sides=8)
 
@@ -176,7 +178,7 @@ SHOT = {
     "slide": [(7, (0.0,)), (8, (0.38,)), (10, (0.26,)), (15, (0.0,))],
     "lift": [(7, (0.0,)), (8, (9.0,)), (11, (0.0,))],
     "other": [(7, (0.0,)), (8, (5.0,)), (12, (0.0,))],        # o outro canhão sacode no berço
-    "flash": [(7, (1.0,)), (8, (8.0,)), (9, (6.0,)), (10, (1.0,))],
+    "flash": [(7, (1.0,)), (8, (7.0,)), (9, (5.0,)), (10, (1.0,))],
     "smoke": [(8, (1.0,)), (9, (3.5,)), (12, (5.0,)), (15, (3.5,)), (18, (1.0,))],
     "drift": [(8, (0.0,)), (9, (0.3,)), (17, (0.7,)), (18, (0.0,))],
 }
