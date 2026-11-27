@@ -320,6 +320,14 @@ class Silhouettes(unittest.TestCase):
         self.assertEqual(RS.hands({"hands": "one"}, {"L": None, "R": None})[1], "R")
         self.assertEqual(RS.hands({"hands": "one"}, {"L": (), "R": (0.0, 1.0, 0.0)})[1], "R")
 
+    def test_a_carried_bow_holds_its_aim_through_the_loose(self):
+        """The stave rocked 28 degrees on the release for three samples: a bow flicking down and up inside the hold."""
+        for name in ("keys", "upright"):
+            keys = {at: P.unit(blade) for at, _, blade in RS.STRIKES["bow"][name]}
+            turn = math.degrees(math.acos(min(1.0, sum(a * b for a, b in zip(keys[-1], keys[0])))))
+            self.assertLessEqual(turn, RS.KICK_MAX, f"bow {name}: the stave kicks {turn:.0f} degrees on the loose")
+            self.assertEqual(keys[2], keys[-1], f"bow {name}: the stave does not come back on its aim")
+
     def test_a_bow_no_hand_carries_stays_on_a_hanging_arm(self):
         m = M.motion("biped", "bow", 24, (("L", ()), ("R", None)), 1.0)
         head, tail = P.joints("biped", m["clip"][m["hit"] + 1])["arm.L"]

@@ -71,10 +71,14 @@ _SHOT = [(-2, *_LEVEL), (-1, *_LEVEL), (0, (0.10, 0.28, -0.06), (0.0, 0.95, 0.30
          (4, *_LEVEL), (12, *_LEVEL)]
 # a bow, read from the game's camera (56 degrees above the ground): the bow arm points at the target and the stave
 # stands upright across it (leaning out it points at the camera from one side, leaning far ahead it lies down like a staff); the string hand pulls back along the ground
-# and on the release snaps open forward while the bow kicks. Everything is over four samples after the shot.
+# and on the release snaps open while the bow holds its aim (a small kick: KICK_MAX). Everything is over four samples after the shot.
 FOLLOW = 4                                                  # samples after the shot that both arms stay as loosed
 _CANT = (0.0, 0.15, 1.0)                                    # the stave: upright, its top limb a little ahead
-_KICKED = (0.0, 0.60, 0.80)                                 # loosed: the top limb rocks at the target
+# loosed: the top limb rocks at the target by KICK_MAX degrees at most. It rocked 28 (to 37 off upright): three samples
+# of a stave lying half down in the middle of a held aim, which from the match camera read as the bow flicking down to
+# its carry and back up. The shot shows in the string hand flying open and the trunk coming forward, not in the stave.
+KICK_MAX = 6.0
+_KICKED = (0.0, 0.24, 0.97)
 # the bow hand is ACROSS, toward the string side: side-on, the arrow passes in front of the chest and beside the cheek,
 # not through the head (straight ahead of the bow shoulder, the line from the string hand to it crossed the face)
 ACROSS = -0.30
@@ -94,7 +98,7 @@ _BOW = _bow(((0.10, 0.60, -0.20), (0.30, 0.30, 0.90)), _BOWED, ((ACROSS, 0.92, 0
 # a bow skinned along its forearm stands only on a forearm that hangs: the upper arm alone points at the target, the
 # forearm drops under it and the stave rises above the hand
 _BOWED_LOW = ((0.0, 0.52, -0.42), (0.0, 0.10, 1.0))
-_LOW_KICK = ((0.0, 0.66, -0.34), (0.0, 0.45, 0.89))
+_LOW_KICK = ((0.0, 0.56, -0.40), (0.0, 0.19, 0.98))
 _BOW_LOW = _bow(((0.0, 0.25, -0.60), (0.0, 0.0, 1.0)), _BOWED_LOW, _LOW_KICK)
 # a bow the hand does not carry (skinned to the upper arm, the chest): it stays upright only while the upper arm
 # hangs, so the forearm alone levels at the target and pushes out on the release
