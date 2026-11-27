@@ -73,10 +73,10 @@ def arms_javelin():
         PP.limb(f"forearm.{side}", "fur", tuple(elbow), tuple(elbow.lerp(wrist, 0.9)), (0.13, 0.14), (0.1, 0.105), swell=1.18, at=0.3)
         PP.fist(f"forearm.{side}", "fur_dk", tuple(wrist), tuple(TIP - BUTT), 0.13, knuckles=(-s, 0, 0))
     neck, barb = JAV_BUTT.lerp(JAV_TIP, 0.72), JAV_BUTT.lerp(JAV_TIP, 0.84)
-    H.frustum("forearm.L", "shaft", JAV_BUTT, neck, (0.06, 0.06), (0.06, 0.06), sides=6)
-    H.frustum("forearm.L", "scarf", JAV_BUTT.lerp(JAV_TIP, 0.64), neck, (0.09, 0.09), (0.09, 0.09), sides=6)    # amarra laranja
-    H.frustum("forearm.L", "steel", neck, barb, (0.06, 0.05), (0.15, 0.05), sides=4)                              # folha clara
-    H.frustum("forearm.L", "steel", barb, JAV_TIP, (0.15, 0.05), (0.02, 0.02), sides=4)
+    H.frustum("dart", "shaft", JAV_BUTT, neck, (0.06, 0.06), (0.06, 0.06), sides=6)
+    H.frustum("dart", "scarf", JAV_BUTT.lerp(JAV_TIP, 0.64), neck, (0.09, 0.09), (0.09, 0.09), sides=6)    # amarra laranja
+    H.frustum("dart", "steel", neck, barb, (0.06, 0.05), (0.15, 0.05), sides=4)                              # folha clara
+    H.frustum("dart", "steel", barb, JAV_TIP, (0.15, 0.05), (0.02, 0.02), sides=4)
 
 
 def make():
@@ -98,4 +98,8 @@ def joints():
     return out
 
 
-H.build("n00A", "biped", PALETTE, make, joints())
+# o dardo é arremessado: osso próprio na mão esquerda, some depois do golpe e volta no fim do clipe (hand_unit._thrown)
+BLADE = JAV_TIP - Vector(WRIST["L"])
+DART = [("dart", "forearm.L", WRIST["L"], tuple(Vector(WRIST["L"]) + (JAV_TIP - JAV_BUTT).normalized() * 0.5))]
+H.build("n00A", "biped", PALETTE, make, joints(), extras=DART, thrown="dart",
+        hand=f"L:{BLADE.x:.2f},{BLADE.z:.2f},{BLADE.y:.2f}")

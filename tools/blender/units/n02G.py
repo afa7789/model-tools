@@ -57,10 +57,10 @@ def cape():
 
 def spear():
     grip = BUTT.lerp(TIP, 0.72)
-    H.frustum("forearm.L", "shaft", BUTT, grip, (0.15, 0.15), (0.15, 0.15), sides=6)      # cabo claro e grosso: 3 px de jogo
-    H.frustum("forearm.L", "rope", BUTT.lerp(TIP, 0.66), grip, (0.2, 0.2), (0.2, 0.2), sides=6)      # amarra laranja
-    H.frustum("forearm.L", "iron", grip, BUTT.lerp(TIP, 0.84), (0.14, 0.09), (0.34, 0.1), sides=4)     # folha larga e clara
-    H.frustum("forearm.L", "iron", BUTT.lerp(TIP, 0.84), TIP, (0.34, 0.1), (0.04, 0.04), sides=4)
+    H.frustum("spear", "shaft", BUTT, grip, (0.15, 0.15), (0.15, 0.15), sides=6)      # cabo claro e grosso: 3 px de jogo
+    H.frustum("spear", "rope", BUTT.lerp(TIP, 0.66), grip, (0.2, 0.2), (0.2, 0.2), sides=6)      # amarra laranja
+    H.frustum("spear", "iron", grip, BUTT.lerp(TIP, 0.84), (0.14, 0.09), (0.34, 0.1), sides=4)     # folha larga e clara
+    H.frustum("spear", "iron", BUTT.lerp(TIP, 0.84), TIP, (0.34, 0.1), (0.04, 0.04), sides=4)
 
 
 def torso():
@@ -115,4 +115,8 @@ def joints():
     return out
 
 
-H.build("n02G", "biped", PALETTE, make, joints())
+# a lança é arremessada: osso próprio na mão esquerda, some depois do golpe e volta no fim do clipe (hand_unit._thrown)
+BLADE = TIP - Vector(WRIST["L"])
+SPEAR = [("spear", "forearm.L", WRIST["L"], tuple(Vector(WRIST["L"]) + (TIP - BUTT).normalized() * 0.6))]
+H.build("n02G", "biped", PALETTE, make, joints(), extras=SPEAR, thrown="spear",
+        hand=f"L:{BLADE.x:.2f},{BLADE.z:.2f},{BLADE.y:.2f}")
