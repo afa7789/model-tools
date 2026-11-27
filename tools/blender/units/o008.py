@@ -228,5 +228,6 @@ def joints():
 RIDER_K = 1.12
 # a medida da arma (vértice mais longe do punho) pegava um canto da cabeça da maça, fora da linha do cabo: na morte o
 # braço caía "com a arma deitada" e a maça ficava em pé; a linha é dita aqui (punho -> topo da cabeça)
-# morte: a maça tomba para fora e para o chão ao lado do kodo (para fora, para baixo, para trás no mundo)
+# morte: a maça deita para trás, além da cabeça do cavaleiro caído de costas, nivelada à altura do dorso (~1,8 m):
+# mais baixa, atravessava o próprio tambor do flanco
 H.build("o008", "mounted", PALETTE, make, joints(), rider=RIDER_K, hand="R:-0.08,0.97,0.59", dropped=(0.7, 0.0, 1.0))
