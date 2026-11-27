@@ -197,6 +197,20 @@ def _about(arm, name, x, z):
     return Quaternion(frame @ Vector((0, 0, 1)), math.radians(z)) @ Quaternion(frame @ Vector((1, 0, 0)), math.radians(x))
 
 
+def _track(keys, at):
+    """O valor de uma trilha [(quadro, valor)] no quadro `at`, linear entre as chaves."""
+    for (f0, v0), (f1, v1) in zip(keys, keys[1:]):
+        if f0 <= at <= f1:
+            return v0 + (v1 - v0) * (at - f0) / max(1, f1 - f0)
+    return keys[0][1] if at < keys[0][0] else keys[-1][1]
+
+
+# estocada, em quadros a partir do contato: a guarda recolhe (COIL), o golpe sai em quatro amostras que aceleram
+# (era um quadro só: um salto), encosta, cede um pouco (o coice de quem bateu) e volta
+STAB_COIL = [(-8, 0.0), (-4, 1.0), (-3, 0.85), (-2, 0.5), (-1, 0.15), (0, 0.0)]
+STAB_GO = [(-4, 0.0), (-3, 0.08), (-2, 0.28), (-1, 0.6), (0, 1.0), (1, 1.0), (3, 0.9), (6, 0.86), (9, 0.6), (14, 0.0)]
+
+
 def _stab(arm, act):
     """A estocada inteira, chaveada pela unidade. stab_2h arma com a mão ao lado do peito: nesta figura sem pescoço e de
     chapéu largo o fuzil subia à altura do rosto, por baixo da aba; e leva a mão de TRÁS ao alcance máximo, onde a da
@@ -212,16 +226,12 @@ def _stab(arm, act):
     was = {}
     for f in range(first, last + 1):        # como a família chaveou, antes de qualquer chave nova mexer nas curvas
         scene.frame_set(f)
-        was[f] = {name: pbs[name].rotation_quaternion.copy() for name in ("arm.L", "spine", "head")}
-
-    def swung(f):       # quanto do golpe a família já deu no quadro (o sinal do quatérnio não importa)
-        return 2 * math.acos(min(1.0, abs(was[f]["arm.L"].w)))
+        was[f] = {name: pbs[name].rotation_quaternion.copy() for name in ("spine", "head")}
     thrust = _thrust(arm)
     coil, lunge, face = _about(arm, "spine", *COIL), _about(arm, "spine", 0.0, LUNGE), _about(arm, "head", 0.0, -LUNGE)
     for f in range(first, last + 1):
         scene.frame_set(f)
-        k = min(1.0, swung(f) / swung(hit)) if f >= hit else 0.0
-        back = min(1.0, (f - first) / max(1, hit - first - 2)) if f < hit else 0.0
+        k, back = _track(STAB_GO, f - hit), _track(STAB_COIL, f - hit)
         for name, to in zip(ARMS[:2], thrust):
             pbs[name].rotation_quaternion = Quaternion().slerp(to, k)
         pbs["spine"].rotation_quaternion = was[f]["spine"] @ Quaternion().slerp(coil, back) @ Quaternion().slerp(lunge, k)
@@ -232,23 +242,86 @@ def _stab(arm, act):
             pbs[name].keyframe_insert("rotation_quaternion", frame=f)
 
 
-def _both_hands(arm, act):
-    """A mão direita volta ao fuzil em cada quadro de um golpe da família (hand_unit._hold mira um ponto fixo do fuzil,
-    que o braço não alcança quando a mão de trás vai longe: ela ficava 1,3 m fora)."""
+def _aim(arm, wrist, axis, near):
+    """Os dois ossos do braço esquerdo com o fuzil ao longo de `axis` e o punho o mais perto de `wrist` que o braço deixa
+    (espaço de repouso do tronco). O fuzil está preso ao antebraço: resta o giro em torno da própria linha, escolhido
+    para o cotovelo cair à distância do braço (e perto de `near`, o do quadro anterior). Devolve também o cotovelo."""
+    from mathutils import Quaternion
+    bones = arm.data.bones
+    upper, fore = bones["arm.L"], bones["forearm.L"]
+    shoulder, reach = upper.head_local, upper.length
+    base = _b(AXIS).rotation_difference(axis)
+    best = None
+    for step in range(72):
+        turn = Quaternion(axis, math.radians(step * 5)) @ base
+        elbow = wrist - turn @ (fore.tail_local - fore.head_local)
+        cost = abs((elbow - shoulder).length - reach) * 4 + (elbow - near).length
+        best = min(best, (cost, step, turn, elbow), key=lambda c: c[:2]) if best else (cost, step, turn, elbow)
+    _, _, turn, elbow = best
+    elbow = shoulder + (elbow - shoulder).normalized() * reach
+    swing = (upper.tail_local - upper.head_local).rotation_difference(elbow - shoulder)
+    return _local(arm, "arm.L", swing), _local(arm, "forearm.L", turn, swing), elbow
+
+
+def _leaned(arm):
+    """Quanto o tronco girou desde o repouso (com a bacia e a raiz): para mirar no mundo, não no tronco."""
+    spine = arm.pose.bones["spine"]
+    return (spine.matrix @ spine.bone.matrix_local.inverted()).to_3x3()
+
+
+def _posed(arm, act, keys, world=()):
+    """Chaveia o braço do fuzil por poses (linha do fuzil, punho) dadas no tronco, [(quadro a partir do contato, nome)],
+    misturadas entre as chaves; as de `world` miram no mundo (o tronco inclinado da família não as leva ao chão). A mão
+    direita segue no fuzil (_hold_right)."""
     import bpy
+    pbs, scene = arm.pose.bones, bpy.context.scene
     arm.animation_data.action = act
     first, last = (int(round(f)) for f in act.frame_range)
+    hit = int(act["contact"]) if "contact" in act else first
+    near = arm.data.bones["forearm.L"].head_local.copy()
     for f in range(first, last + 1):
-        bpy.context.scene.frame_set(f)
+        scene.frame_set(f)
+        lean = _leaned(arm).inverted()
+        at = min(max(f - hit, keys[0][0]), keys[-1][0])
+        (f0, a), (f1, b) = next((p, q) for p, q in zip(keys, keys[1:]) if p[0] <= at <= q[0])
+        t = (at - f0) / max(1, f1 - f0)
+        line = {n: (lean @ _b(POSES[n][0]) if n in world else _b(POSES[n][0])).normalized() for n in (a, b)}
+        axis = line[a].slerp(line[b], t)
+        wrist = _b(POSES[a][1]).lerp(_b(POSES[b][1]), t)
+        if a == b == "guard":
+            turns = ((1, 0, 0, 0), (1, 0, 0, 0))
+            near = arm.data.bones["forearm.L"].head_local.copy()
+        else:
+            *turns, near = _aim(arm, wrist, axis, near)
+        for name, turn in zip(ARMS[:2], turns):
+            pbs[name].rotation_quaternion = turn
+        bpy.context.view_layer.update()
         _hold_right(arm)
-        for name in ARMS[2:]:
-            arm.pose.bones[name].keyframe_insert("rotation_quaternion", frame=f)
+        for name in ARMS:
+            pbs[name].keyframe_insert("rotation_quaternion", frame=f)
+
+
+# poses do fuzil no tronco (x, cima, frente): (linha da coronha à ponta, punho esquerdo)
+POSES = {
+    "guard": (AXIS, Vector(WRIST["L"])),
+    # erguido À FRENTE do rosto, a ponta para cima e um pouco adiante (chop_2h deitava o fuzil para trás da cabeça, os
+    # braços por dentro da aba do chapéu)
+    "raised": (Vector((-0.12, 0.93, 0.34)), Vector((0.45, 1.95, 0.80))),
+    # o corte acaba com a baioneta à frente, na altura do peito do alvo (acabava cravada no chão diante dos pés)
+    "down": (Vector((-0.04, -0.10, 0.99)), Vector((0.42, 1.45, 1.05))),
+    "back": (Vector((-0.06, -0.02, 0.99)), Vector((0.44, 1.50, 0.92))),
+    # trejeito (o clipe do spell: a unidade não lança nada): apresenta a arma, a ponta para cima, as mãos nela
+    "present": (Vector((-0.30, 0.80, 0.52)), Vector((0.70, 1.52, 0.42))),
+}
+CHOP = [(-8, "guard"), (-7, "guard"), (-5, "raised"), (-3, "raised"), (0, "down"), (1, "down"), (3, "back"), (7, "back"), (14, "guard"), (15, "guard")]
+SALUTE = [(0, "guard"), (4, "guard"), (12, "present"), (30, "present"), (42, "guard"), (43, "guard")]
 
 
 def keyed(arm):
     import bpy
     _stab(arm, bpy.data.actions["attack"])
-    _both_hands(arm, bpy.data.actions["attack2"])
+    _posed(arm, bpy.data.actions["attack2"], CHOP, world=("down", "back"))
+    _posed(arm, bpy.data.actions["spell"], SALUTE)
     _death(arm, bpy.data.actions["death"])
     arm.animation_data.action = None
     print("N03G right hand off the rifle, worst frame (m):", {k: round(v, 2) for k, v in MISS.items()}, flush=True)
