@@ -93,10 +93,11 @@ _BOW_HUNG = [(-4, (0.05, 0.35, -0.65), (0.0, 0.90, -0.35)), (-3, *_BOW_AIM), (-1
 _BOW_UP = ((0.02, 0.60, -0.42), (0.0, 1.0, 0.12))
 _BOW_LOB = [(-4, (0.05, 0.40, -0.62), (0.0, 0.90, -0.35)), (-3, *_BOW_UP), (-1, *_BOW_UP),
             (0, (0.02, 0.74, -0.30), (0.0, 0.95, 0.30)), (2, *_BOW_UP), (10, *_BOW_UP)]
-# the string hand: out to the bow, drawn back level to the chest with the elbow behind, and on the release it
+# the string hand: out to the bow, drawn back to the cheek (above and behind the shoulder line, the elbow behind:
+# stopped level at the chest ahead of the shoulder the draw read short), the forearm along the arrow, and on the release it
 # snaps on back past the cheek and opens out (the beat that shows the shot), one sample, then home: sprung forward it
 # hung low at the target, a second bow arm under the first
-_DRAWN = ((-0.12, 0.08, 0.06), (-0.30, 0.95, 0.05))
+_DRAWN = ((-0.22, -0.10, 0.18), (-0.40, 0.91, -0.05))
 _LOOSED = ((0.12, -0.42, 0.10), (0.15, -0.25, 0.95))
 _DRAW = [(-3, (-0.40, 0.72, 0.0), (-0.45, 0.89, 0.0)), (-2, *_DRAWN), (-1, *_DRAWN), (0, *_LOOSED), (1, *_LOOSED),
          (4, (-0.40, 0.72, 0.0), (-0.45, 0.89, 0.0)), (6, *_DRAWN), (10, *_DRAWN)]     # nocks and draws again: the bow stays up
@@ -226,9 +227,9 @@ STRIKES = {
     "shoot_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
     "burst_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
     "bow": {"hands": "pair", "keys": _BOW, "upright": _BOW_LOW, "bare": _BOW_HUNG, "off": _DRAW, "contacts": (5,), "lead": 5,
-            "tail": 13},
+            "tail": 16},        # the bow comes down over six samples (in three it snapped from the aim to the carry)
     "bow_up": {"hands": "pair", "keys": _BOW, "upright": _BOW_LOW, "bare": _BOW_LOB, "off": _DRAW, "contacts": (5,), "lead": 5,
-               "tail": 13},
+               "tail": 16},
     "reverse_slash": _one(_RISING), "fan_gust": _one(_BACKHAND), "staff_point": _one(_POINT),
     "flail_sling": _one(_SLING, lead=5),
     "chop_2h": {"hands": "two", "keys": _CHOP},

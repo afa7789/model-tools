@@ -124,7 +124,13 @@ def bow():
     H.frustum("forearm.L", "string", pts[0], pts[-1], (0.012, 0.012), (0.012, 0.012), sides=4)
 
 
+# a flecha na mao da corda (osso proprio): pende com o antebraco direito, deita no alvo quando ele puxa a corda, sai
+# no disparo (hand_unit._thrown: o jogo larga o projetil nesse quadro) e ha outra na mao quando ela volta a corda
+ARROW = H.arrow_bone("forearm.R", (-EL_X, WR_Y, WR_Z), (0, WR_Y - EL_Y, WR_Z - EL_Z))
+
+
 def make():
+    H.arrow(ARROW, "quiver", "bronze", "arrow")
     head()
     torso()
     cloak()
@@ -145,5 +151,5 @@ def joints():
 
 
 # a haste aponta para a ponta da FRENTE (fora, frente, cima): a medida da malha pode tomar a ponta de tras
-H.build("e004", "biped", PALETTE, make, joints(),
+H.build("e004", "biped", PALETTE, make, joints(), extras=[ARROW], thrown="arrow", again=H.NEXT_ARROW,
         hand=f"L:0,{0.98 * math.cos(math.radians(PITCH)):.2f},{0.98 * math.sin(math.radians(PITCH)):.2f}")

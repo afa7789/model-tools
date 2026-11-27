@@ -101,6 +101,17 @@ class Strikes(unittest.TestCase):
         up = sum(w[2] - wrists[0][2] > 0.3 * RF.top("biped") * 0.5 for w in wrists)
         self.assertGreaterEqual(up, len(clip) // 2, "the bow arm is raised for less than half of the clip")
 
+    def test_a_bow_is_drawn_to_the_cheek_and_comes_down_slowly(self):
+        m = M.motion("biped", "bow", 24, (("L", (0.0, -0.2, 1.0)), ("R", None)))
+        drawn = P.joints("biped", m["clip"][m["hit"] - 1])
+        (shoulder, _), (elbow, wrist) = drawn["arm.R"], drawn["forearm.R"]
+        self.assertGreaterEqual(wrist[1], shoulder[1], "the string hand stops ahead of the shoulder line")      # forward is -y
+        self.assertGreater(wrist[2] - shoulder[2], 0.1, "the string hand is drawn below the cheek")
+        self.assertLess((wrist[1] - elbow[1]) / math.dist(elbow, wrist), -0.8, "the string forearm does not lie along the arrow")
+        rest = P.joints("biped", m["clip"][0])["forearm.L"][1][2]
+        late = P.joints("biped", m["clip"][m["hit"] + 13])["forearm.L"][1][2]
+        self.assertGreater(late - rest, 0.3, "the bow snaps from the aim to the carry")
+
     def test_a_rider_slumps_when_the_mount_dies(self):
         for family in ("mounted", "mounted_flyer", "bird_rider"):
             with self.subTest(family):

@@ -120,6 +120,26 @@ def chain(bones, tone, points, radii, sides=6):
             for i in range(len(points) - 1)]
 
 
+def arrow_bone(parent, wrist, toward, name="arrow"):
+    """The `extras` row of an arrow held in the hand on `parent` (a forearm): a prop bone from the wrist along
+    `toward` (the forearm's own line, so a draw that lays the forearm at the target lays the arrow there). With
+    build(thrown=name) it leaves at the shot and a new one is in the hand by the end of the clip."""
+    d = Vector(toward).normalized()
+    return (name, parent, tuple(wrist), tuple(Vector(wrist) + d * 0.5))
+
+
+def arrow(row, shaft, tip, feather, length=1.0):
+    """The pieces of the arrow of arrow_bone's `row`: nock and feathers behind the hand, the head ahead of it."""
+    name, _, head, tail = row
+    d = (Vector(tail) - Vector(head)).normalized()
+
+    def at(t):
+        return tuple(Vector(head) + d * t)
+    frustum(name, shaft, at(-0.15), at(length - 0.3), (0.03, 0.03), (0.03, 0.03), sides=4)
+    frustum(name, tip, at(length - 0.3), at(length - 0.15), (0.065, 0.065), (0.008, 0.008), sides=4)
+    frustum(name, feather, at(-0.15), at(0.02), (0.075, 0.02), (0.035, 0.02), sides=4)
+
+
 def lifted(p, pivot, degrees):
     """The point p (x, y, z) turned `degrees` nose-up (forward toward up) about the axis across the body through
     pivot (y, z): a head drawn lower than the unit carries it, turned as one piece about where it meets the neck."""
@@ -524,20 +544,25 @@ def _own_wings(arm, extras):
     return [pb.name for pb in wings]
 
 
+NEXT_ARROW = (0.17, 0.24)      # build(again=): the string hand is back from the quiver at the bow (rig_strike._DRAW, key 4)
 GONE = 0.001       # a thrown weapon's scale while it is in the air (zero would make a singular bone matrix)
 
 
-def _thrown(arm, bone):
+def _thrown(arm, bone, again=None):
     """A weapon thrown by the attack clips, on its own prop bone: it leaves the hand on the frame after the hit (the
     game launches the projectile then) and grows back over the last quarter of the clip (a new one drawn), so the held
-    last frame, the idle and the walk carry it again."""
+    last frame, the idle and the walk carry it again. `again` (gone until, whole at: shares of the clip after the hit):
+    an archer's next arrow, in the hand when it comes back from the quiver to the string."""
     pb = arm.pose.bones[bone]
     for act in (a for a in bpy.data.actions if a.name.startswith("attack")):
         first, last = (int(round(f)) for f in act.frame_range)
         hit = int(act.get("contact", 0)) or first + (last - first) // 4
         back = max(hit + 2, first + round((last - first) * 0.75))
         arm.animation_data.action = act
-        for frame, size in ((first, 1.0), (hit, 1.0), (hit + 1, GONE), (back, GONE), (last, 1.0)):
+        whole = last
+        if again:
+            back, whole = (hit + max(2, round((last - hit) * share)) for share in again)
+        for frame, size in ((first, 1.0), (hit, 1.0), (hit + 1, GONE), (back, GONE), (whole, 1.0), (last, 1.0)):
             pb.scale = (size, size, size)
             pb.keyframe_insert("scale", frame=frame)
     pb.scale = (1.0, 1.0, 1.0)
@@ -582,7 +607,7 @@ def _root_scaled(arm, k):
 
 
 def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False, hand=None, decimate=None, thrown=None,
-          rider=None, root=None):
+          rider=None, root=None, again=None):
     """Build the unit and export <out.glb> (default: the path after `--`). `extras` adds the unit's own prop
     bones to the family, [(name, parent, head, tail)]: a claw the pinch clip closes, a second head. `fit`: the
     strikes travel in proportion to the unit's own length (anim_refresh.fit) instead of the family's, for a
@@ -590,7 +615,8 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     a row of data/hand_grip.tsv gives it ("L:0,1.5,0.8"), for a unit that changed how it carries its weapon.
     `decimate`: ratio every piece of more than 12 faces is collapsed to before the join (model rich, then cut).
     `thrown`: the prop bone (one of `extras`) of a weapon the attack clips throw: gone from the hit until the last quarter
-    of the clip (_thrown); give its blade with `hand`, the grip measure only reads pieces on the forearms.
+    of the clip (_thrown), or over `again` (gone until, whole at: shares of the clip after the hit; NEXT_ARROW for a
+    bow); give its blade with `hand`, the grip measure only reads pieces on the forearms.
     `root`: the root's travel in every clip scaled by this (_root_scaled), for a figure much shorter than its family.
     `rider`: a mounted unit's rider scaled by this about its seat (_rider_grown), with the pieces made inside riding()."""
     out = pathlib.Path(out or sys.argv[sys.argv.index("--") + 1])
@@ -606,7 +632,7 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     body.modifiers.new("rig", "ARMATURE").object = arm
     kept = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand)
     if thrown:
-        _thrown(arm, thrown)
+        _thrown(arm, thrown, again)
     if root:
         _root_scaled(arm, root)
     _own_wings(arm, extras)
