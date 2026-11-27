@@ -232,12 +232,24 @@ class Silhouettes(unittest.TestCase):
             self.assertLess(joints["rider.forearm.R"][1][1] - joints["rider.arm.R"][0][1], 0.05)
 
     def test_a_sidearm_throw_never_takes_the_hand_behind_the_shoulder(self):
-        for family in ("biped", "harpy"):                   # the figure faces -y; the overarm throw does go behind
+        for family in ("biped", "harpy"):                   # the figure faces -y
             clip = M.motion(family, "throw_side", 24, (("L", None), ("R", (0.0, 1.0, 0.0))), 1.0)["clip"]
             back = [P.joints(family, p)["forearm.R"][1][1] - P.joints(family, p)["arm.R"][0][1] for p in clip]
             self.assertLess(max(back), back[0] + 1e-6, family)              # never further back than the arm hangs
             reach = [P.joints(family, p)["forearm.R"][1][1] for p in clip]
             self.assertGreater(max(reach) - min(reach), 0.4, family)        # and the hand does go out at the target
+
+    def test_an_overarm_throw_cocks_over_the_shoulder_not_behind_it(self):
+        for family in ("biped", "harpy", "centaur", "wraith"):      # the figure faces -y: behind is +y
+            clip = M.motion(family, "throw", 24, (("L", None), ("R", (0.0, 1.0, 0.0))), 1.0)["clip"]
+            joints = [P.joints(family, p) for p in clip]
+            back = [j["forearm.R"][1][1] - j["arm.R"][0][1] for j in joints]
+            self.assertLess(max(back), max(back[0], 0.0) + 0.05, family)    # the wrist: never behind the shoulder
+            cocked = max(joints, key=lambda j: j["forearm.R"][1][2])       # the wind-up: the hand at its highest
+            self.assertGreater(cocked["forearm.R"][1][2], cocked["arm.R"][0][2], family)   # above the shoulder
+            reach = [j["forearm.R"][1][1] for j in joints]
+            self.assertGreater(max(reach) - min(reach), 0.4, family)        # and the hand does go out at the target
+
 
 
 def ring(start, turn, radius, frames=16, z=1.0):

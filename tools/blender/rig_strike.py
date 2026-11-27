@@ -106,7 +106,11 @@ _PUSH = [(-3, (0.20, -0.30, -0.10), (0.10, 0.90, 0.35)), (-2, (0.20, -0.35, -0.1
 _FIST = ((-0.05, 0.98, 0.05), (-0.05, 1.0, 0.0))
 _PUNCH = [(-3, (0.20, -0.30, -0.10), (0.10, 0.90, 0.35)), (-2, (0.20, -0.35, -0.10), (0.10, 0.90, 0.35)),
           (0, *_FIST), (2, *_FIST)]
-_THROW = [(-3, (0.30, -0.45, 0.50), (0.20, -0.40, 0.85)), (-2, (0.30, -0.55, 0.50), (0.20, -0.55, 0.75)),
+# an overarm throw (a spear, a bomb, a ladle of stew), read from the match camera: the hand cocks ABOVE the shoulder,
+# never behind it, with the weapon upright and tipped at the target (laid back over the head, as a real overarm
+# wind-up goes, a long weapon sat behind the thrower for two samples and from above the throw started at the back);
+# then the arm whips out ahead, which is the travel along the ground that the camera reads
+_THROW = [(-3, (0.28, 0.06, 0.74), (0.08, 0.16, 0.98)), (-2, (0.28, 0.0, 0.80), (0.08, 0.05, 1.0)),
           (0, (0.0, 0.95, 0.35), (0.0, 1.0, -0.10)), (2, (0.0, 0.90, 0.05), (0.0, 0.90, -0.45))]
 # a dart or a light javelin: cocked beside the head, point at the target, and pushed straight out at shoulder height
 # (the overarm _THROW swings the arm through a quarter circle from behind the head: right for an axe or a heavy spear)
