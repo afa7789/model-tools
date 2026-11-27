@@ -136,4 +136,5 @@ def joints():
     return out
 
 
-H.build("u00D", "biped", PALETTE, make, joints(), hand="R:%.2f,%.2f,%.2f" % (-BLADE.x, BLADE.z, BLADE.y))
+DROPPED = (0.35, -0.7, 0.75)       # morte: o braço do cajado cai do porte e o cajado deita com a cabeça além da cabeça da unidade
+H.build("u00D", "biped", PALETTE, make, joints(), hand="R:%.2f,%.2f,%.2f" % (-BLADE.x, BLADE.z, BLADE.y), dropped=DROPPED)

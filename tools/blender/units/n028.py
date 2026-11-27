@@ -151,4 +151,5 @@ def joints():
     return out
 
 
-H.build("n028", "biped", PALETTE, make, joints(), hand="R")       # data/hand_grip.tsv ainda diz maos nuas: agora ha cajado
+DROPPED = (0.35, -0.7, 0.75)       # morte: o braço do cajado cai do porte e o cajado deita com a cabeça além da cabeça da unidade
+H.build("n028", "biped", PALETTE, make, joints(), hand="R", dropped=DROPPED, faced=True)  # data/hand_grip.tsv ainda diz maos nuas: agora ha cajado
