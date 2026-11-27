@@ -226,4 +226,7 @@ def joints():
 
 # playtest alpha-19 ("humanoide muito pequeno" na montaria): o cavaleiro cresce 1.12x em volta do assento, a montaria não
 RIDER_K = 1.12
-H.build("o008", "mounted", PALETTE, make, joints(), rider=RIDER_K)
+# a medida da arma (vértice mais longe do punho) pegava um canto da cabeça da maça, fora da linha do cabo: na morte o
+# braço caía "com a arma deitada" e a maça ficava em pé; a linha é dita aqui (punho -> topo da cabeça)
+# morte: a maça tomba para fora e para o chão ao lado do kodo (para fora, para baixo, para trás no mundo)
+H.build("o008", "mounted", PALETTE, make, joints(), rider=RIDER_K, hand="R:-0.08,0.97,0.59", dropped=(0.7, 0.0, 1.0))

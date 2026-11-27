@@ -495,8 +495,8 @@ def main():
     rows = table()
     for look in args[1:] or list(rows):
         mesh = rows[look][0]
-        if mesh == "-":
-            continue                                   # no head: the lightning line is the attack
+        if mesh in ("-", "held"):
+            continue                                   # no head: the lightning line is the attack; held: nothing flies (a rider's reach strike)
         if mesh == "own":
             build(look, args[0])
         else:

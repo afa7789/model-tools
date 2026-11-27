@@ -8,6 +8,7 @@ Os bracos sao modelados como na prancha (esq. erguido); as juntas dos ossos segu
 import pathlib
 import sys
 
+import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -129,8 +130,9 @@ def limb(bones, shoulder, elbow, wrist):
     H.frustum(fore, "skin", lerp(elbow, wrist, 0.78), wrist, (0.125, 0.125), (0.13, 0.13), sides=6)
 
 
-SH_C, SH_N = Vector((0.26, 2.84, 0.34)), Vector((0.0, 0.6, 0.8)).normalized()
-ELBOW_L, HAND_L = (0.74, 2.5, 0.2), (0.48, 2.76, 0.26)
+# escudo e mão 0,12 adiante ao longo da normal: a borda de trás cortava a faixa e a testa do cavaleiro no repouso
+SH_C, SH_N = Vector((0.26, 2.912, 0.436)), Vector((0.0, 0.6, 0.8)).normalized()
+ELBOW_L, HAND_L = (0.74, 2.5, 0.2), (0.48, 2.832, 0.356)
 
 
 def shield_arm():
@@ -147,6 +149,9 @@ def shield_arm():
 
 
 LANCE_A, LANCE_B = (-0.82, 1.28, -0.7), (-0.84, 1.6, 1.4)
+# o conto fica curto atrás do punho (0,2 da linha): com 0,85 m para trás ele entrava no tronco do cavaleiro no corte
+# e varria a sela ao cair na morte
+LANCE_BUTT = tuple(a + (b - a) * 0.2 for a, b in zip(LANCE_A, LANCE_B))
 
 
 def spear():
@@ -156,7 +161,7 @@ def spear():
     H.frustum("rider.forearm.R", "skin", lerp(LANCE_A, LANCE_B, 0.39), lerp(LANCE_A, LANCE_B, 0.52), (0.165, 0.17), (0.15, 0.155), sides=6)
     a, b = lerp(LANCE_A, LANCE_B, 0.4), lerp(LANCE_A, LANCE_B, 0.51)
     H.frustum("rider.forearm.R", "skin_dk", (a[0] + 0.1, a[1] + 0.13, a[2]), (b[0] + 0.1, b[1] + 0.13, b[2]), (0.055, 0.05), (0.04, 0.04), sides=4)
-    H.frustum("rider.forearm.R", "wood", LANCE_A, LANCE_B, (0.11, 0.11), (0.095, 0.095), sides=6)
+    H.frustum("rider.forearm.R", "wood", LANCE_BUTT, LANCE_B, (0.11, 0.11), (0.095, 0.095), sides=6)
     H.frustum("rider.forearm.R", "plate_dk", (-0.84, 1.58, 1.32), (-0.84, 1.62, 1.46), (0.13, 0.13), (0.16, 0.16), sides=6)
     H.frustum("rider.forearm.R", "steel", (-0.84, 1.6, 1.42), (-0.84, 1.7, 2.15), (0.24, 0.1), (0.02, 0.02), sides=4)
 
@@ -194,4 +199,22 @@ def joints():
 # da lança e a lança saía da mão; o escudo fica parado, só a mão direita golpeia
 # playtest alpha-19 ("humanoide muito pequeno" na montaria): o cavaleiro cresce 1.12x em volta do assento, a montaria não
 RIDER_K = 1.12
-H.build("o006", "mounted", PALETTE, make, joints(), hand="L:still;R", rider=RIDER_K)
+def shield_stays(arm):
+    """Morte e magia: o braço do escudo fica como o cavaleiro o carrega. Na morte o braço da referência, feito para um
+    braço pendente, atravessava a cabeça com o escudo (75 faces); na magia (cast_staff chaveia os dois braços) o
+    escudo girava para trás das costas, por dentro do tronco."""
+    names = ("rider.arm.L", "rider.forearm.L")
+    for act in (bpy.data.actions[name] for name in ("death", "spell")):
+        for cb in (cb for layer in act.layers for strip in layer.strips for cb in strip.channelbags):
+            for curve in [f for f in cb.fcurves if f.data_path.startswith(tuple(f'pose.bones["{n}"]' for n in names))]:
+                cb.fcurves.remove(curve)
+        arm.animation_data.action = act
+        for frame in (int(round(f)) for f in act.frame_range):
+            for name in names:
+                arm.pose.bones[name].rotation_quaternion = (1, 0, 0, 0)
+                arm.pose.bones[name].keyframe_insert("rotation_quaternion", frame=frame)
+    arm.animation_data.action = None
+
+
+# morte: a lança tomba para fora e para o chão ao lado do kodo (ficava nivelada a 1,5 m, através da sela na queda)
+H.build("o006", "mounted", PALETTE, make, joints(), hand="L:still;R", rider=RIDER_K, dropped=(0.8, -0.7, 0.3), keyed=shield_stays)

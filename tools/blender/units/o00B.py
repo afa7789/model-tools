@@ -128,7 +128,8 @@ def rider_legs():
 
 
 # arms and spear in absolute coordinates: the spear is oversized, held upright on the forearm, clear above the mount
-SHOULDER_L, ELBOW_L, HAND_L = (0.5, 3.1, 0.1), (0.85, 2.85, 0.35), (0.6, 2.55, 0.85)
+# a mão esquerda pousa na espádua da barda, atrás da orelha do kodo (ficava dentro da orelha)
+SHOULDER_L, ELBOW_L, HAND_L = (0.5, 3.1, 0.1), (0.85, 2.85, 0.35), (0.45, 2.62, 0.7)
 # papel rider (idle_rider / walk_rider seguram os braços no descanso): braço direito NA POSE, lança inclinada à frente
 BUTT, TIP = (-1.08, 2.3, -0.9), (-0.8, 3.75, 2.45)
 SHOULDER_R, ELBOW_R = (-0.5, 3.1, 0.1), (-1.02, 2.72, 0.1)
@@ -144,19 +145,20 @@ HAND_R = lerp(BUTT, TIP, 0.42)
 def left_hand():
     H.frustum("rider.arm.L", "skin", SHOULDER_L, ELBOW_L, (0.28, 0.27), (0.24, 0.24), sides=6)
     H.frustum("rider.forearm.L", "skin", ELBOW_L, HAND_L, (0.22, 0.22), (0.2, 0.2), sides=6)
-    H.frustum("rider.forearm.L", "skin_dk", (0.62, 2.62, 0.8), (0.58, 2.46, 0.92), (0.24, 0.24), (0.2, 0.2), sides=6)
+    H.frustum("rider.forearm.L", "skin_dk", (0.47, 2.69, 0.65), (0.43, 2.53, 0.77), (0.24, 0.24), (0.2, 0.2), sides=6)
 
 
 def spear():
     H.frustum("rider.arm.R", "skin", SHOULDER_R, ELBOW_R, (0.28, 0.27), (0.24, 0.24), sides=6)
     H.frustum("rider.forearm.R", "skin", ELBOW_R, lerp(ELBOW_R, HAND_R, 0.8), (0.22, 0.22), (0.2, 0.2), sides=6)
     H.frustum("rider.forearm.R", "skin_dk", lerp(ELBOW_R, HAND_R, 0.7), lerp(ELBOW_R, HAND_R, 1.3), (0.25, 0.25), (0.22, 0.22), sides=6)
-    H.frustum("rider.forearm.R", "wood", BUTT, lerp(BUTT, TIP, 0.8), (0.16, 0.16), (0.15, 0.15), sides=6)
+    # o conto começa a 0,2 da linha: inteiro, ele entrava na barda do flanco no repouso
+    H.frustum("rider.forearm.R", "wood", lerp(BUTT, TIP, 0.2), lerp(BUTT, TIP, 0.8), (0.16, 0.16), (0.15, 0.15), sides=6)
     H.frustum("rider.forearm.R", "plate_dk", lerp(BUTT, TIP, 0.76), lerp(BUTT, TIP, 0.82), (0.2, 0.2), (0.2, 0.2), sides=6)
     H.frustum("rider.forearm.R", "steel", lerp(BUTT, TIP, 0.8), lerp(BUTT, TIP, 0.9), (0.14, 0.12), (0.34, 0.14), sides=4)     # folha larga e clara
     H.frustum("rider.forearm.R", "steel", lerp(BUTT, TIP, 0.9), TIP, (0.34, 0.14), (0.04, 0.04), sides=4)
     a, b = lerp(BUTT, TIP, 0.6), lerp(BUTT, TIP, 0.76)                                                          # flâmula laranja: o acento
-    H.panel("rider.forearm.R", "flag", [a, b, (b[0], b[1] - 0.75, b[2] - 0.1), (a[0], a[1] - 0.45, a[2] - 0.3)], thickness=0.2)
+    H.panel("rider.forearm.R", "flag", [a, b, (b[0], b[1] - 0.5, b[2] - 0.1), (a[0], a[1] - 0.32, a[2] - 0.3)], thickness=0.2)
 
 
 def make():
@@ -188,4 +190,5 @@ def joints():
 
 # playtest alpha-19 ("humanoide muito pequeno" na montaria): o cavaleiro cresce 1.12x em volta do assento, a montaria não
 RIDER_K = 1.12
-H.build("o00B", "mounted", PALETTE, make, joints(), rider=RIDER_K)
+# morte: a lança deita sobre o dorso largo do kodo, um pouco erguida (nivelada, atravessava a barda: 130 faces)
+H.build("o00B", "mounted", PALETTE, make, joints(), rider=RIDER_K, dropped=(1.0, 0.7, 0.3))

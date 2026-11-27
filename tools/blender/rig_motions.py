@@ -879,7 +879,9 @@ _RIDER = [                  # (name, mount clip, rider KayKit motion, kind, note
     ("gallop", "Gallop", "idle", "loop", "gallop, rider sits"),
     ("chop", "Idle", "chop", "attack", "rider: one-hand chop"),
     ("slice", "Idle", "slice_diagonal", "attack", "rider: diagonal slice"),
-    ("lance", "Idle", "stab_2h", "attack", "rider: lance thrust"),
+    # one-handed: the two-handed stab sent the rein/shield hand to the shaft and is not solved on the rider's own arm
+    # (rig_strike.arms: no "own" for "two"): a lance modelled raised ended upright through its rider's helmet in the wind-up
+    ("lance", "Idle", "stab", "attack", "rider: lance thrust, one hand"),
     ("slice_2h", "Idle", "slice_2h", "attack", "rider: two-hand slice"),
     ("charge_chop", "Gallop", "chop", "attack", "charge: gallop and chop"),
     ("charge_lance", "Gallop", "stab_2h", "attack", "charge: gallop, lance couched"),

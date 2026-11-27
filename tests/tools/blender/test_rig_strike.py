@@ -464,6 +464,13 @@ class Silhouettes(unittest.TestCase):
         up = [[row[1] for row in P.frames("mounted", pose)["rider.forearm.R"]][2] for pose in clip]
         self.assertGreater(max(up), 0.9, "the weapon is not lifted upright")
 
+    def test_a_riders_lance_is_one_handed_and_so_solved_on_the_arm_the_unit_models(self):
+        # two-handed ("two"), rig_strike.arms drops the rider's "own" arm and sends the rein/shield hand to the shaft:
+        # a lance modelled raised ended upright through its rider's helmet in the wind-up (o00B)
+        strike = M._strike(M.REF_MOTIONS["mounted"]["lance"][2], "lance")[0]
+        self.assertEqual(RS.STRIKES[strike]["hands"], "one")
+        self.assertIn("rider", RS.STRIKES[strike])
+
     def test_a_riders_strike_starts_and_ends_with_the_arms_as_the_unit_carries_them(self):
         grip = (("L", None), ("R", (0.0, 1.0, 0.0)))
         for name in ("chop", "wide_swing", "cast"):         # the rider role holds the arms at rest in the idle and the walk
