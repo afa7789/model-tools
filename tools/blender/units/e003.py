@@ -4,7 +4,6 @@
 
 Arco longo (1,9 m) na mao ESQUERDA, osso forearm.L, deitado ao longo de z como no perfil e na vista de cima.
 """
-import math
 import pathlib
 import sys
 
@@ -99,18 +98,11 @@ def arms():
     P.mitten("forearm.R", "skin", (-EL_X, WR_Y, WR_Z), (-EL_X, WR_Y - 0.25, WR_Z + 0.06), 0.09, thumb=(0, 0, 1), curl=0.05)
 
 
-# o arco deitado e nivelado ao lado do quadril cruza a silhueta da bacia no perfil (como lia no e004): a ponta da frente
-# sobe PITCH graus em torno do cabo. Abaixo de 30: acima disso rig_strike (UPRIGHT) le o arco como levado em pe ao longo
-# do antebraco e troca o disparo pelo de antebraco pendurado.
-PITCH = 22.0
-
-
 def bow():
     x, y, z = GRIP
     # rodada 2: o arco abre para fora nas duas pontas (um arco em planta, visto de cima), nao uma reta colada ao flanco
     pts = [(x + 0.34, y + 0.38, z + 0.91), (x + 0.16, y + 0.22, z + 0.56), (x + 0.04, y + 0.08, z + 0.21), (x, y, z),
            (x + 0.05, y + 0.03, z - 0.29), (x + 0.2, y + 0.14, z - 0.66), (x + 0.42, y + 0.26, z - 1.04)]
-    pts = [H.lifted(p, (y, z), PITCH) for p in pts]
     # leva seq: o arco castanho-escuro sobre chao castanho lia com ~1 px. Madeira clara, 1,5x mais grosso, pontas
     # (recurvas) em castanho e fio azul mais grosso: le pelo valor, nao so pela espessura
     rad = [(0.09, 0.1), (0.14, 0.16), (0.15, 0.19), (0.15, 0.19), (0.15, 0.19), (0.14, 0.16), (0.09, 0.1)]
@@ -140,6 +132,4 @@ def joints():
     return out
 
 
-# a haste aponta para a ponta da FRENTE (fora, frente, cima): a medida da malha pode tomar a ponta de tras
-H.build("e003", "biped", PALETTE, make, joints(),
-        hand=f"L:0,{0.98 * math.cos(math.radians(PITCH)):.2f},{0.98 * math.sin(math.radians(PITCH)):.2f}")
+H.build("e003", "biped", PALETTE, make, joints())
