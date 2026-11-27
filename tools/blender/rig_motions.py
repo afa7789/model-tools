@@ -1695,11 +1695,12 @@ _BEHIND = ((0.85, -0.55, 0.05), (0.80, -0.65, 0.0))          # arm out and far b
 _MIDWAY = ((0.75, 0.45, 0.02), (0.80, 0.55, 0.0))
 _FAR = ((-0.45, 0.75, 0.0), (-0.85, 0.50, -0.05))            # the arm across, the blade past the target
 _WIDE = [(-3, *_BEHIND), (-2, (0.85, -0.50, 0.05), (0.80, -0.60, 0.0)), (-1, *_MIDWAY), (0, *_FAR), (2, *_FAR)]
-# a rider's wide arc: level, from straight out on the weapon's side round to across the front, over the mount's head (wound
-# up low behind, as it was, the blade lay a body length behind the rider and came forward down the mount's flank)
-_RIDER_OUT = ((0.85, 0.25, 0.0), (1.0, -0.05, 0.08))
+# a rider's wide arc: level, from out and ahead on the weapon's side round to across the front, over the mount's head (wound
+# up low behind, as it was, the blade lay a body length behind the rider and came forward down the mount's flank; keyed
+# straight out to the side, the hand of a unit whose arm is modelled raised still ended behind its shoulder)
+_RIDER_OUT = ((0.75, 0.45, 0.0), (0.80, 0.55, 0.08))
 _RIDER_FAR = ((0.20, 0.80, 0.15), (-0.50, 0.85, 0.10))
-_RIDER_WIDE = [(-3, *_RIDER_OUT), (-2, (0.85, 0.20, 0.0), (0.98, -0.15, 0.08)), (-1, (0.70, 0.55, 0.10), (0.65, 0.75, 0.10)),
+_RIDER_WIDE = [(-3, *_RIDER_OUT), (-2, (0.78, 0.40, 0.0), (0.85, 0.45, 0.08)), (-1, (0.60, 0.65, 0.10), (0.45, 0.88, 0.10)),
                (0, *_RIDER_FAR), (2, *_RIDER_FAR)]
 PROC_STRIKES = {"whirl": {"hands": "dual", "keys": _WHIRL, "lead": 5, "tail": 6},
                 "wide_swing": {"hands": "one", "keys": _WIDE, "rider": _RIDER_WIDE, "lead": 4, "tail": 5}}
