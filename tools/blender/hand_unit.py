@@ -570,8 +570,19 @@ def _animate(unit, arm, fit=False, hand=None):
     return kept
 
 
+def _root_scaled(arm, k):
+    """The root's travel in every clip scaled by k: the family's clips move the root in the family's own metres, and a
+    figure half the family's height hops twice its size when it dies or steps."""
+    for act in bpy.data.actions:
+        for cb in (cb for layer in act.layers for st in layer.strips for cb in st.channelbags):
+            for f in cb.fcurves:
+                if f.data_path == 'pose.bones["root"].location':
+                    for key in f.keyframe_points:
+                        key.co.y, key.handle_left.y, key.handle_right.y = key.co.y * k, key.handle_left.y * k, key.handle_right.y * k
+
+
 def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False, hand=None, decimate=None, thrown=None,
-          rider=None):
+          rider=None, root=None):
     """Build the unit and export <out.glb> (default: the path after `--`). `extras` adds the unit's own prop
     bones to the family, [(name, parent, head, tail)]: a claw the pinch clip closes, a second head. `fit`: the
     strikes travel in proportion to the unit's own length (anim_refresh.fit) instead of the family's, for a
@@ -580,6 +591,7 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     `decimate`: ratio every piece of more than 12 faces is collapsed to before the join (model rich, then cut).
     `thrown`: the prop bone (one of `extras`) of a weapon the attack clips throw: gone from the hit until the last quarter
     of the clip (_thrown); give its blade with `hand`, the grip measure only reads pieces on the forearms.
+    `root`: the root's travel in every clip scaled by this (_root_scaled), for a figure much shorter than its family.
     `rider`: a mounted unit's rider scaled by this about its seat (_rider_grown), with the pieces made inside riding()."""
     out = pathlib.Path(out or sys.argv[sys.argv.index("--") + 1])
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -595,6 +607,8 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     kept = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand)
     if thrown:
         _thrown(arm, thrown)
+    if root:
+        _root_scaled(arm, root)
     _own_wings(arm, extras)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", export_yup=True, export_animations=True,
