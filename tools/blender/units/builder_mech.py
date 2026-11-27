@@ -102,4 +102,5 @@ def joints():
     return out
 
 
-H.build("builder_mech", "biped", PALETTE, make, joints())
+# a marreta sobe da mão para dentro e para a frente: a medida da pegada lia o cabo abaixo do punho e o golpe saía de costas
+H.build("builder_mech", "biped", PALETTE, make, joints(), hand="R:-0.48,0.30,0.58")

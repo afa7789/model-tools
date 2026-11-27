@@ -803,6 +803,7 @@ _KK = {  # name: (capture, clip, kind, note[, impact frame when the fastest move
     "fan_gust": ("kk_melee", _ML + "1H_Attack_Slice_Horizontal", "attack", "fan: flat backhand snap outward"),
     "staff_point": ("kk_ranged", _RG + "Magic_Shoot", "attack", "staff head dips back and jabs at the target"),
     "flail_sling": ("kk_general", "Throw", "attack", "chained weight: one circle overhead, released forward"),
+    "dart": ("kk_general", "Throw", "attack", "dart or light javelin: cocked at the cheek, pushed straight out"),
     "hipfire_sweep": ("kk_ranged", _RG + "2H_Shooting", "attack", "gun or nozzle at the hip, fanned while firing"),
     "tool_chop": ("kk_tools", "Chop", "attack", "builder: axe"),
     "tool_hammer": ("kk_tools", "Hammer", "attack", "builder: hammer"),
@@ -906,14 +907,15 @@ def _entry(kind, note, *layers):
 
 
 _NEW_ACTS = ("fist_slam", "big_arm_slam", "big_arm_swipe", "claw_rake", "reverse_slash", "fan_gust", "staff_point",
-             "flail_sling", "hipfire_sweep", "shield_bash")
+             "flail_sling", "hipfire_sweep", "shield_bash", "dart")
 
 
 def _upper_body(map_name, base):
     """KayKit actions on an upper body (naga, centaur, wraith) over `base` layers per slot."""
     acts = _NEW_ACTS + ("chop", "slice_diagonal", "slice_horizontal", "stab", "stab_2h", "slice_2h", "chop_2h", "spin_2h",
             "dual_chop", "dual_slice", "dual_stab", "punch", "kick", "bow", "shoot_1h", "burst_1h", "shoot_2h",
-            "burst_2h", "throw", "cast_raise", "cast_shoot", "cast_channel", "cast_long", "summon", "cheer")
+            "burst_2h", "throw", "cast_raise", "cast_shoot", "cast_channel", "cast_long", "summon", "cheer",
+            "tool_hammer", "tool_chop", "tool_pickaxe")
     out = {name: _entry(_KK[name][2], _KK[name][3], *base["still"], kk(name, map_name)) for name in acts}
     out["idle"] = _entry("loop", "idle", *base["idle"], kk("idle", map_name))
     out["walk"] = _entry("loop", "move", *base["walk"], kk("walk", map_name))

@@ -107,7 +107,16 @@ _PUNCH = [(-3, (0.20, -0.30, -0.10), (0.10, 0.90, 0.35)), (-2, (0.20, -0.35, -0.
           (0, *_FIST), (2, *_FIST)]
 _THROW = [(-3, (0.30, -0.45, 0.50), (0.20, -0.40, 0.85)), (-2, (0.30, -0.55, 0.50), (0.20, -0.55, 0.75)),
           (0, (0.0, 0.95, 0.35), (0.0, 1.0, -0.10)), (2, (0.0, 0.90, 0.05), (0.0, 0.90, -0.45))]
-_TOOL = [(-2, *_HIGH), (0, (0.05, 0.75, -0.35), (0.0, 0.75, -0.65)), (1, (0.05, 0.75, -0.35), (0.0, 0.75, -0.65))]
+# a dart or a light javelin: cocked beside the head, point at the target, and pushed straight out at shoulder height
+# (the overarm _THROW swings the arm through a quarter circle from behind the head: right for an axe or a heavy spear)
+_DARTED = ((0.0, 0.96, 0.12), (0.0, 1.0, -0.04))
+_DART = [(-2, (0.22, -0.12, 0.22), (0.0, 1.0, 0.10)), (-1, (0.22, -0.20, 0.24), (0.0, 1.0, 0.08)), (0, *_DARTED), (2, *_DARTED)]
+# a worker's blow, read from the match camera (above, three-quarter): the wind-up is ONE short beat with the hand
+# over the brow and the tool upright, tipped at the site (a strike's _HIGH lays the tool back over the shoulder: held
+# through the ease into the contact it sat behind the worker for most of the loop); the contact, out ahead, is the
+# held pose, so the tool travels along the ground toward the site
+_RAISED = ((0.15, 0.30, 0.72), (0.0, 0.35, 0.94))
+_TOOL = [(-1, *_RAISED), (0, (0.05, 0.75, -0.35), (0.0, 0.75, -0.65)), (1, (0.05, 0.75, -0.35), (0.0, 0.75, -0.65))]
 # backhand: the arm cocks across the chest and rips outward, flat (a fan) or rising (a reverse grip)
 _FLAT = ((0.60, 0.55, 0.05), (0.80, 0.55, 0.0))
 _BACKHAND = [(-3, (-0.35, 0.40, 0.0), (-0.85, 0.35, 0.0)), (-2, (-0.40, 0.35, 0.0), (-0.90, 0.20, 0.0)),
@@ -141,26 +150,34 @@ _SPIN = _SLICE[:4] + [(3, *_ACROSS), (5, (0.50, 0.65, 0.02), (0.55, 0.85, 0.0)),
 # an axe swung from the side, down across the front: a builder's second tool must not repeat the hammer
 _FELL = [(-2, (0.70, -0.10, 0.45), (0.75, -0.45, 0.50)), (0, (-0.20, 0.70, -0.30), (-0.50, 0.70, -0.50)),
          (1, (-0.20, 0.70, -0.30), (-0.50, 0.70, -0.50))]
-# a pick raised over the head, both hands, and swung down to the ground ahead (the hands stay over the shoulders:
-# drawn back behind the head the arms read as reaching backward from the match camera)
-_PICK = [(-2, (0.10, 0.0, 0.85), (0.0, -0.55, 0.85)), (0, (0.0, 0.70, -0.45), (0.0, 0.55, -0.85)),
+# a pick raised over the brow, both hands, upright, and swung down to the ground ahead (drawn back behind the head
+# the arms and the pick read as reaching backward from the match camera)
+_PICK = [(-1, (0.10, 0.28, 0.80), (0.0, 0.35, 0.94)), (0, (0.0, 0.70, -0.45), (0.0, 0.55, -0.85)),
          (1, (0.0, 0.70, -0.45), (0.0, 0.55, -0.85))]
 
 
 # a tool swung level from the side: it stops ahead (a long tool swung on across the body points at the camera or
 # hides its head against the worker)
 _AHEAD = ((-0.10, 0.85, 0.0), (-0.35, 0.93, -0.05))
-# the wind-up is out at the side, level, a little ahead of the shoulder (a slice's _SIDE draws the hand and the blade
-# back: on a long tool the worker reaches behind itself before every blow)
-_OUT_SIDE = ((0.75, 0.15, -0.10), (0.95, 0.10, 0.0))
-_FLAT_CUT = [(-2, *_OUT_SIDE), (0, *_AHEAD), (1, *_AHEAD)]
+# the wind-up is out at the side but ahead of the shoulder, level, the tool already half turned to the site (a slice's
+# _SIDE draws the hand and the blade back: on a long tool the worker reaches behind itself before every blow)
+_OUT_SIDE = ((0.60, 0.35, -0.10), (0.85, 0.50, 0.0))
+_FLAT_CUT = [(-1, *_OUT_SIDE), (0, *_AHEAD), (1, *_AHEAD)]
+
+
+# between the blows of a work loop the tool waits ahead of the body, head up: every work clip starts and ends there
+# (the game plays a builder's work clips back to back with no blend: a clip that starts and ends in the carry puts the
+# tool back over the shoulder, on the worker's back, every few blows)
+_READY = ((0.10, 0.50, -0.10), (0.0, 0.50, 0.87))
 
 
 def _work(contacts, keys=_TOOL, hands="one"):
-    """A builder's loop of blows: one strike per contact sample of the reference. The blows chain (the tool goes
-    from a contact straight up to the next wind-up, not back to the carry between them) and the hand that holds
-    nothing waits in the stance: the reference's free arm hangs back behind the shoulder for the whole loop."""
-    return {"hands": hands, "keys": keys, "contacts": contacts, "lead": 3, "tail": 3, "chain": True, "free": "stance"}
+    """A builder's loop of blows: one strike per contact sample of the reference. The blows chain (after a contact
+    the tool comes back to the ready pose ahead of the body, _READY, never to the carry), the clip starts and ends
+    ready too, and the hand that holds nothing waits in the stance: the reference's free arm
+    hangs back behind the shoulder for the whole loop."""
+    return {"hands": hands, "keys": keys, "contacts": contacts, "lead": 3, "tail": 3, "chain": True, "free": "stance",
+            "home": _READY}
 
 
 def _one(keys, **more):
@@ -179,7 +196,7 @@ STRIKES = {
     "slice_diagonal": _one(_DIAGONAL, rider=_RIDER_SWEEP), "claw_rake": _one(_DIAGONAL),
     "slice_horizontal": _one(_SLICE), "big_arm_swipe": _one(_SLICE),
     "stab": _one(_STAB, upright=_OVERHAND, rider=_LANCE), "punch": _one(_PUNCH, free="stance"),
-    "throw": _one(_THROW, free="stance"),
+    "throw": _one(_THROW, free="stance"), "dart": _one(_DART, free="stance", lead=3),
     "shoot_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15), "burst_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15),
     "shoot_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
     "burst_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
@@ -361,16 +378,20 @@ def _softened(rest, hand, weapon, soft):
 
 def track(spec, keys, contacts, count, rest, side, soft=1.0):
     """[(sample, hand, weapon, is contact)] of a side's arm: the stance, then per contact the
-    strike's keys, the stance again (a "chain" of blows: only before the first and after the last).
+    strike's keys, the stance again (a "chain" of blows: no stance before the blows after the first; "home": that
+    pose in place of the stance).
     Keys that fall on a taken sample are pushed one later."""
     lead, tail = spec.get("lead", LEAD), spec.get("tail", TAIL)
+    if "home" in spec:      # the pose the clip starts from and returns to, where it is not the stance
+        hand, weapon = spec["home"]
+        rest = _softened(rest, _world(side, hand), P.unit(_world(side, weapon)), soft)
     out = [(0, *rest, False)]
     chain = spec.get("chain", False)
     for c in contacts:
         strike = [(c + at, *_softened(rest, _world(side, hand), P.unit(_world(side, weapon)), soft), at == 0)
                   for at, hand, weapon in keys]
         before = [] if chain and c != contacts[0] else [(c - lead, *rest, False)]
-        after = [] if chain and c != contacts[-1] else [(c + tail, *rest, False)]
+        after = [(c + tail, *rest, False)]
         for at, *key in [*before, *strike, *after]:
             out.append((min(max(at, out[-1][0] + 1), count - 1), *key))
     out.append((max(count - 1, out[-1][0] + 1), *rest, False))

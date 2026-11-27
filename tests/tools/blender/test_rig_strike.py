@@ -64,8 +64,9 @@ class Strikes(unittest.TestCase):
         clip = M.motion("biped", "tool_hammer", 24, SPEAR_UP)["clip"]
         first, last = RS.STRIKES["tool_hammer"]["contacts"][0], RS.STRIKES["tool_hammer"]["contacts"][-1]
         tips = [tip("biped", p, "L", blade) for p in clip]
-        between = min(math.dist(tips[0], t) for t in tips[first:last + 1])
-        self.assertGreater(between, 0.4, "the tool went back to the carry between two blows")
+        carry = tip("biped", M.motion("biped", "idle")["clip"][0], "L", blade)
+        self.assertGreater(min(math.dist(carry, t) for t in tips), 0.4, "the tool went back to the carry in a work clip")
+        self.assertLess(math.dist(tips[0], tips[-1]), 0.05)       # the clips play back to back: one ready pose
         wrists = [P.joints("biped", p)["forearm.R"][1] for p in clip]      # the hand that holds nothing
         self.assertLess(max(math.dist(wrists[0], w) for w in wrists), 0.15 * RF.top("biped"))
 

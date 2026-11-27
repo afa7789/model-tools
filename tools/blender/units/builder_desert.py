@@ -121,4 +121,5 @@ def joints():
     return out
 
 
-H.build("builder_desert", "biped", PALETTE, make, joints())
+# a cabeça da picareta fica à frente e para dentro da mão direita: a medida lia uma ponta do arco e o golpe saía de lado
+H.build("builder_desert", "biped", PALETTE, make, joints(), hand="R:-0.82,0.43,-0.30")
