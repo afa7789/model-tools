@@ -8,6 +8,7 @@ estendido para o alvo; atravessado no punho ele fica de pe quando o braco aponta
 tablet no antebraco direito, aljava inclinada e garrafa nas costas. Elfo esguio: tronco estreito, bracos finos,
 pernas longas.
 """
+import math
 import pathlib
 import sys
 
@@ -108,24 +109,42 @@ def hands():
     P.fist("forearm.L", "skin", (GRIP_X, GRIP_Y + 0.02, GRIP_Z), (0, 0, 1), 0.11, knuckles=(0, -1, 0))
 
 
+# o arco deitado e nivelado ao lado do quadril cruzava a silhueta do tronco no perfil (lia como atravessado no corpo):
+# a ponta da frente sobe PITCH graus em torno do cabo. Abaixo de 30: acima disso rig_strike (UPRIGHT) le o arco como
+# levado em pe ao longo do antebraco e troca o disparo pelo de antebraco pendurado.
+PITCH = 22.0
+
+
+def tilt(p):
+    return H.lifted(p, (GRIP_Y, GRIP_Z), PITCH)
+
+
 def bow():
-    """Arco de 2,5 m deitado ao longo de z, atravessado no punho: as pontas mais altas que o cabo, a corda por cima
-    (vira para o arqueiro quando o braco aponta para o alvo); a luneta por fora, junto do cabo."""
+    """Arco de 2,5 m atravessado no punho, levado ao lado do corpo com a ponta da frente erguida (PITCH; medido deitado
+    ao longo de z e girado no cabo por `tilt`): as pontas curvam para o lado da corda (vira para o arqueiro quando o
+    braco aponta para o alvo); a luneta por fora, junto do cabo."""
     x, y = GRIP_X, GRIP_Y
+
+    def chain(bone, tone, points, radii, sides):
+        H.chain(bone, tone, [tilt(p) for p in points], radii, sides=sides)
+
+    def frustum(bone, tone, a, b, ra, rb, sides):
+        H.frustum(bone, tone, tilt(a), tilt(b), ra, rb, sides=sides)
+
     pts = [(x, y + 0.12, 1.3), (x, y + 0.24, 1.12), (x, y + 0.1, 0.8), (x, y + 0.02, 0.4), (x, y, GRIP_Z + 0.14),
            (x, y, GRIP_Z - 0.14), (x, y + 0.02, -0.3), (x, y + 0.1, -0.7), (x, y + 0.24, -1.02), (x, y + 0.12, -1.2)]
     rad = [(0.07, 0.06), (0.09, 0.08), (0.11, 0.1), (0.13, 0.12), (0.13, 0.12),
            (0.13, 0.12), (0.13, 0.12), (0.11, 0.1), (0.09, 0.08), (0.07, 0.06)]       # 2x mais grosso, pontas recurvadas
-    H.chain("forearm.L", "bow", pts, rad, sides=4)
-    H.frustum("forearm.L", "bow_dk", (x, y, GRIP_Z + 0.16), (x, y, GRIP_Z - 0.16), (0.135, 0.125), (0.135, 0.125), sides=6)     # cabo
-    H.frustum("forearm.L", "string", (x, y + 0.26, 1.12), (x, y + 0.26, -1.02), (0.02, 0.02), (0.02, 0.02), sides=4)
+    chain("forearm.L", "bow", pts, rad, sides=4)
+    frustum("forearm.L", "bow_dk", (x, y, GRIP_Z + 0.16), (x, y, GRIP_Z - 0.16), (0.135, 0.125), (0.135, 0.125), sides=6)     # cabo
+    frustum("forearm.L", "string", (x, y + 0.26, 1.12), (x, y + 0.26, -1.02), (0.02, 0.02), (0.02, 0.02), sides=4)
     # luneta de tres tubos presa ao arco, por fora
     sx, z0 = x + 0.2, GRIP_Z - 0.38
-    H.chain("forearm.L", "gold", [(sx, y, z0), (sx, y, z0 + 0.3), (sx, y, z0 + 0.6), (sx, y, z0 + 0.88)],
+    chain("forearm.L", "gold", [(sx, y, z0), (sx, y, z0 + 0.3), (sx, y, z0 + 0.6), (sx, y, z0 + 0.88)],
             [(0.07, 0.07), (0.05, 0.05), (0.07, 0.07), (0.05, 0.05)], sides=6)
     for z in (z0 + 0.28, z0 + 0.62):
-        H.frustum("forearm.L", "gold", (sx, y, z - 0.05), (sx, y, z + 0.05), (0.09, 0.09), (0.09, 0.09), sides=6)
-    H.frustum("forearm.L", "frame", (x + 0.02, y, GRIP_Z + 0.2), (sx, y, GRIP_Z + 0.2), (0.03, 0.03), (0.03, 0.03), sides=4)
+        frustum("forearm.L", "gold", (sx, y, z - 0.05), (sx, y, z + 0.05), (0.09, 0.09), (0.09, 0.09), sides=6)
+    frustum("forearm.L", "frame", (x + 0.02, y, GRIP_Z + 0.2), (sx, y, GRIP_Z + 0.2), (0.03, 0.03), (0.03, 0.03), sides=4)
 
 
 def back_gear():
@@ -161,4 +180,6 @@ def joints():
     return out
 
 
-H.build("n023", "biped", PALETTE, make, joints())
+# a haste aponta para a ponta da FRENTE (fora, frente, cima): a medida da malha pode tomar a ponta de tras
+H.build("n023", "biped", PALETTE, make, joints(),
+        hand=f"L:0,{1.24 * math.cos(math.radians(PITCH)):.2f},{1.24 * math.sin(math.radians(PITCH)):.2f}")

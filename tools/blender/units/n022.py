@@ -3,8 +3,8 @@
     blender -b --factory-startup -P tools/blender/units/n022.py -- <out.glb>
 
 Elfo esguio de capuz com bico e murca teal claro, mascara de gas, casaco longo. Papel fwd: arco longo de madeira clara
-deitado e nivelado a altura da cintura, ao lado esquerdo. A mao ESQUERDA e a do arco (punho no meio do arco, embaixo do
-ombro: no disparo o braco roda para a frente e o arco fica em pe diante do corpo); a direita pende solta e puxa a
+levado ao lado esquerdo, fora do corpo, com a ponta da frente erguida. A mao ESQUERDA e a do arco (punho no meio do arco,
+embaixo do ombro: no disparo o braco roda para a frente e o arco fica em pe diante do corpo); a direita pende solta e puxa a
 corda no disparo.
 """
 import math
@@ -86,22 +86,26 @@ def boot(f, x):
     H.chain(f, "coat_dk", [(x, 0.18, 0.08), (x, 0.14, 0.27), (x, 0.13, 0.43)], [(0.13, 0.12), (0.128, 0.09), (0.085, 0.055)], sides=6)
 
 
-# pose do papel (idle_fwd / walk_fwd): arco deitado e nivelado, da ponta de tras (fora do quadril esquerdo) a ponta da
-# frente (diante do corpo). O punho esquerdo fica no meio dele e EMBAIXO do ombro: os ataques giram o braco como o da
-# familia (pendurado), entao so uma mao embaixo do ombro vai para a frente do ombro no disparo.
-HEADING, HALF = math.radians(24), 1.15
-MID = (0.43, 1.44, -0.04)
-AIM = (-math.sin(HEADING), 0.0, math.cos(HEADING))
+# pose do papel (idle_fwd / walk_fwd): arco levado na mao esquerda AO LADO do corpo, ponta da frente erguida (PITCH) e
+# um pouco aberta para fora: deitado e nivelado a altura da cintura ele cruzava a silhueta do tronco no perfil e a
+# frente da barriga de frente (lia como arco atravessado no peito). O punho fica EMBAIXO do ombro, fora da barra do
+# casaco: os ataques giram o braco como o da familia (pendurado), so assim a mao vai para a frente do ombro no disparo.
+# PITCH fica abaixo de 30 graus: acima disso rig_strike (UPRIGHT) le o arco como levado em pe ao longo do antebraco e
+# troca o disparo pelo de antebraco pendurado (o arco subia acima da cabeca, colado ao corpo)
+PITCH, OUT, HALF = math.radians(22), math.radians(5), 1.15
+MID = (0.56, 1.3, 0.24)
+AIM = (math.sin(OUT) * math.cos(PITCH), math.sin(PITCH), math.cos(OUT) * math.cos(PITCH))      # do cabo a ponta da frente
+BELLY = (0.0, math.cos(PITCH), -math.sin(PITCH))                                                # para onde as pontas curvam (a corda)
 
 
 def on_bow(t, lift=0.0):
-    """Ponto do arco a t metros do meio (frente +), `lift` acima da linha."""
-    return (MID[0] + AIM[0] * t, MID[1] + lift, MID[2] + AIM[2] * t)
+    """Ponto do arco a t metros do meio (ponta da frente +), `lift` para o lado da corda."""
+    return tuple(MID[i] + AIM[i] * t + BELLY[i] * lift for i in range(3))
 
 
 # o braco direito (o da corda) pende solto, como o da familia: so assim ele vai ate o arco e recua ate o rosto no disparo
 # (com a mao direita tambem no arco, atravessada a frente do corpo, ela caia para tras do quadril)
-ELBOW = {"L": (0.56, 1.72, -0.34), "R": (-0.48, 1.6, -0.05)}
+ELBOW = {"L": (0.6, 1.7, -0.1), "R": (-0.48, 1.6, -0.05)}
 WRIST = {"L": on_bow(0.0), "R": (-0.47, 1.2, 0.08)}
 
 
@@ -119,8 +123,8 @@ def arms():
 
 
 def bow():
-    """Arco longo deitado e nivelado, rigido no punho esquerdo (forearm.L): as pontas mais altas que o cabo (de pe, no
-    disparo, elas curvam para o arqueiro), a corda por cima."""
+    """Arco longo rigido no punho esquerdo (forearm.L): as pontas curvam para o lado da corda (de pe, no disparo,
+    para o arqueiro)."""
     f = "forearm.L"
     H.chain(f, "bow", [on_bow(-HALF, 0.34), on_bow(-0.7, 0.1), on_bow(0.0), on_bow(0.7, 0.1), on_bow(HALF, 0.34)],
             [(0.08, 0.08), (0.1, 0.1), (0.11, 0.11), (0.1, 0.1), (0.08, 0.08)], sides=6)
@@ -151,4 +155,4 @@ def joints():
 
 # a mao do arco e a esquerda e a haste aponta para a ponta da FRENTE (fora, frente, cima, em metros): a medida da malha
 # tomava a ponta de tras e o arco subia de lado, acima da cabeca
-H.build("n022", "biped", PALETTE, make, joints(), hand=f"L:{AIM[0] * HALF:.2f},{AIM[2] * HALF:.2f},0")
+H.build("n022", "biped", PALETTE, make, joints(), hand=f"L:{AIM[0] * HALF:.2f},{AIM[2] * HALF:.2f},{AIM[1] * HALF:.2f}")

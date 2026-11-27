@@ -4,6 +4,7 @@
 
 Arco longo (1,9 m) na mao ESQUERDA, osso forearm.L, deitado ao longo de z como no perfil e na vista de cima.
 """
+import math
 import pathlib
 import sys
 
@@ -105,13 +106,21 @@ def arms():
     P.mitten("forearm.R", "glove", (-EL_X, WR_Y, WR_Z), (-EL_X, WR_Y - 0.26, WR_Z + 0.06), 0.095, thumb=(0, 0, 1), curl=0.05)
 
 
+# o arco deitado e nivelado ao lado do quadril cruzava a silhueta da bacia no perfil (lia como atravessado no corpo):
+# a ponta da frente sobe PITCH graus em torno do cabo. Abaixo de 30: acima disso rig_strike (UPRIGHT) le o arco como
+# levado em pe ao longo do antebraco e troca o disparo pelo de antebraco pendurado.
+PITCH = 22.0
+
+
 def bow():
     x, y, z = EL_X, WR_Y - 0.08, WR_Z + 0.02
     pts = [(x, y + 0.38, z + 0.91), (x, y + 0.22, z + 0.56), (x, y + 0.08, z + 0.21), (x, y, z), (x, y + 0.03, z - 0.29),
            (x + 0.04, y + 0.14, z - 0.66), (x + 0.08, y + 0.26, z - 1.04)]
+    pts = [H.lifted(p, (y, z), PITCH) for p in pts]
     rad = [(0.05, 0.06), (0.09, 0.12), (0.11, 0.15), (0.11, 0.16), (0.11, 0.15), (0.09, 0.12), (0.05, 0.06)]     # crescente lunar 2x
     H.chain("forearm.L", "bow", pts, rad, sides=6)
-    H.frustum("forearm.L", "bronze", (x, y, z + 0.2), (x, y, z - 0.2), (0.07, 0.09), (0.07, 0.09), sides=6)      # empunhadura
+    H.frustum("forearm.L", "bronze", H.lifted((x, y, z + 0.2), (y, z), PITCH), H.lifted((x, y, z - 0.2), (y, z), PITCH),
+              (0.07, 0.09), (0.07, 0.09), sides=6)                                                            # empunhadura
     H.frustum("forearm.L", "string", pts[0], pts[-1], (0.012, 0.012), (0.012, 0.012), sides=4)
 
 
@@ -135,4 +144,6 @@ def joints():
     return out
 
 
-H.build("e004", "biped", PALETTE, make, joints())
+# a haste aponta para a ponta da FRENTE (fora, frente, cima): a medida da malha pode tomar a ponta de tras
+H.build("e004", "biped", PALETTE, make, joints(),
+        hand=f"L:0,{0.98 * math.cos(math.radians(PITCH)):.2f},{0.98 * math.sin(math.radians(PITCH)):.2f}")
