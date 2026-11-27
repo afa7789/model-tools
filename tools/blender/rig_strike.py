@@ -115,7 +115,8 @@ _DART = [(-2, (0.22, -0.12, 0.22), (0.0, 1.0, 0.10)), (-1, (0.22, -0.20, 0.24), 
 # a flat blade flung sidearm (a crescent, a glaive, a disc): the arm opens level out to its own side, never behind the
 # shoulder (the overarm _THROW lays the weapon back over the head: a long blade sat behind the thrower, and from the
 # match camera only travel along the ground reads), whips round ahead and lets go at the target; the empty hand
-# follows through across the chest
+# follows through across the chest. One sample shorter than _THROW (lead 3): the game lets the projectile go 0.18 s after
+# the hit, and the arm must be out ahead by then, not still at the side
 _FLUNG = ((-0.25, 0.85, 0.0), (-0.45, 0.88, -0.05))
 _SIDEARM = [(-3, (0.85, 0.10, 0.05), (0.97, 0.12, 0.05)), (-2, (0.88, 0.04, 0.08), (0.99, 0.02, 0.08)),
             (0, (0.0, 0.96, 0.05), (0.0, 1.0, -0.05)), (2, *_FLUNG)]
@@ -216,7 +217,7 @@ STRIKES = {
     "slice_horizontal": _one(_SLICE), "big_arm_swipe": _one(_SLICE),
     "stab": _one(_STAB, upright=_OVERHAND, rider=_LANCE), "punch": _one(_PUNCH, free="stance"),
     "throw": _one(_THROW, free="stance"), "dart": _one(_DART, free="stance", lead=3),
-    "throw_side": _one(_SIDEARM, free="stance"),
+    "throw_side": _one(_SIDEARM, free="stance", lead=3),
     "shoot_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15), "burst_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15),
     "shoot_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
     "burst_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
