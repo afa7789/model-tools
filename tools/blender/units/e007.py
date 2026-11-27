@@ -139,5 +139,5 @@ def joints():
     return out
 
 
-DROPPED = (0.35, -0.10, 0.93)
+DROPPED = (0.35, -0.7, 0.75)
 H.build("e007", "biped", PALETTE, make, joints(), dropped=DROPPED, faced=True)
