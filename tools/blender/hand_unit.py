@@ -295,7 +295,7 @@ def _turns(arm):
             for b in arm.data.bones if b.name in FAMILY_REST}
 
 
-def _family_grip(arm, grip):
+def _family_grip(arm, grip, own=False):
     """The grips (blades in the unit's forearm frames) in the family's forearm frames: the strikes are solved on
     the family's arm, where the weapon must lie as it lies in the world at rest."""
     out, bones = dict(grip), arm.data.bones
@@ -310,7 +310,9 @@ def _family_grip(arm, grip):
     for side in "LR":
         # a rider's arms are modelled in the pose (the one role a riding family has holds them at the unit's rest):
         # its strikes are solved on the unit's own arm (rig_strike._own), given as it lies in the family's frames
-        limb = [bones.get(f"rider.{part}.{side}") for part in ("arm", "forearm")]
+        # `own`: a standing unit asks for the same (build(own_arm=True)): an arm modelled far from the family's hanging
+        # one (a fist raised to hold a weight on a rope) had its wrist land behind the shoulder in a chop's wind-up
+        limb = [bones.get(f"rider.{part}.{side}") or (own and bones.get(f"{part}.{side}")) for part in ("arm", "forearm")]
         if all(b and b.name in FAMILY_REST for b in limb):
             out["own." + side] = tuple(c for b in limb for c in FAMILY_REST[b.name].inverted() @ (b.tail_local - b.head_local))
     return out
@@ -619,7 +621,7 @@ def _thrown(arm, bone, again=None):
     arm.animation_data.action = None
 
 
-def _animate(unit, arm, fit=False, hand=None):
+def _animate(unit, arm, fit=False, hand=None, own_arm=False):
     BU.ANIM = BU.sibling("rig_motions").unit_picks(unit, BU.FAMILY)
     BU.FIT = AR.fit(arm, BU.FAMILY) if fit else None
     BU.GRIP = AR.grips(arm)
@@ -627,7 +629,7 @@ def _animate(unit, arm, fit=False, hand=None):
     if hand:                # the table's word on which hand strikes and whether it is bare, where the measure misreads the pieces
         BU.GRIP = AR.held(arm, BU.GRIP, hand)
     own_grip = dict(BU.GRIP)        # in the unit's own forearm frames: what _hold measures the rest pose with
-    BU.GRIP = _family_grip(arm, BU.GRIP)
+    BU.GRIP = _family_grip(arm, BU.GRIP, own_arm)
     kept = AR.keyed(arm)
     turns = _turns(arm)
     for act in list(bpy.data.actions):
@@ -659,7 +661,7 @@ def _root_scaled(arm, k):
 
 
 def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False, hand=None, decimate=None, thrown=None,
-          rider=None, root=None, again=None, keyed=None):
+          rider=None, root=None, again=None, keyed=None, own_arm=False):
     """Build the unit and export <out.glb> (default: the path after `--`). `extras` adds the unit's own prop
     bones to the family, [(name, parent, head, tail)]: a claw the pinch clip closes, a second head. `fit`: the
     strikes travel in proportion to the unit's own length (anim_refresh.fit) instead of the family's, for a
@@ -672,7 +674,9 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     `root`: the root's travel in every clip scaled by this (_root_scaled), for a figure much shorter than its family.
     `rider`: a mounted unit's rider scaled by this about its seat (_rider_grown), with the pieces made inside riding().
     `keyed`: the unit's own keying, keyed(arm), run on the finished actions just before the export: a crew on `extras`
-    bones no family clip moves (hmtm), or a clip of the family the unit plays its own way."""
+    bones no family clip moves (hmtm), or a clip of the family the unit plays its own way.
+    `own_arm`: the strikes are solved on the unit's own arms (_family_grip "own.L/R", as a rider's always are) instead
+    of the family's re-keyed as turns: for a standing unit whose striking arm is modelled far from the family's rest."""
     out = pathlib.Path(out or sys.argv[sys.argv.index("--") + 1])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     PIECES.clear()
@@ -684,7 +688,7 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
     body.parent = arm
     body.modifiers.new("rig", "ARMATURE").object = arm
-    kept = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand)
+    kept = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand, own_arm)
     if thrown:
         _thrown(arm, thrown, again)
     if root:

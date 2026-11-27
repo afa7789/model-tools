@@ -4,9 +4,14 @@ verde-pálida podre À MOSTRA (costura, manchas roxas, bolhas, a placa de metal 
 oliva e uma tira no peito), sacos da peste e vidros de gosma verde no cinto de corda, respiro com fumaça verde no ombro
 e a mangueira da prancha; braços compridos e magros, a mão direita ergue um saco da peste pela corda (o golpe por cima).
 Tamanho: escala de data/models.tsv fixada para ele ficar entre o Suffocated Zombie e o Flesh Golem na partida.
+Rodada de 2026-11-27: o saco pende num osso próprio ("censer") chaveado aqui (_censer): a prumo no mundo, esticado na
+linha do antebraço nos golpes, balançado no trejeito do spell (a unidade não lança nada: Rot é aura, Infection é no
+golpe), pousado no chão na morte, sempre fora da barriga e da cabeça; os golpes são resolvidos no braço da própria
+unidade (own_arm) e a mão bate nua (hand="R:-").
 
     blender -b --factory-startup -P tools/blender/units/u007.py -- <out.glb>
 """
+import math
 import pathlib
 import sys
 
@@ -27,8 +32,14 @@ WAIST, NECK, TOP = 1.36, 2.08, 2.62
 SH_X, SH_Y = 0.6, 1.98
 # pose do papel (idle_brute / walk_brute): punho esquerdo pendendo à frente do joelho; o direito ergue o saco pela corda
 L_EL, L_WR = (0.84, 1.48, 0.26), (0.8, 1.04, 0.6)
-R_EL, R_WR = (-0.86, 1.82, 0.46), (-0.58, 2.28, 0.86)
-SACK = Vector((-0.52, 1.6, 1.02))
+R_EL, R_WR = (-0.86, 1.82, 0.46), (-0.74, 2.26, 1.0)
+# o saco pende de uma corda: osso próprio ("censer", filho do antebraço, da mão ao centro do saco), chaveado por quadro
+# em _censer. Preso rígido ao antebraço ele media como uma lâmina apontada para BAIXO, contra o antebraço erguido: os
+# golpes viravam o braço para apontar essa "lâmina" (o braço descia para o lado) e o saco entrava na barriga.
+GRIP = Vector(R_WR) + (Vector(R_WR) - Vector(R_EL)).normalized() * 0.16
+ROPE = 0.73
+SACK = GRIP - Vector((0, ROPE, 0))
+CENSER = [("censer", "forearm.R", tuple(GRIP), tuple(SACK))]
 # a barriga: (y, meia largura, meia profundidade, z do centro), dos quadris ao peito
 BELLY = ((0.78, 0.36, 0.34, 0.06), (0.94, 0.6, 0.58, 0.14), (1.18, 0.76, 0.74, 0.2), (1.44, 0.76, 0.72, 0.2),
          (1.7, 0.66, 0.6, 0.14), (1.92, 0.52, 0.44, 0.06), (2.08, 0.36, 0.3, 0.02))
@@ -113,8 +124,7 @@ def arm(s, side, el, wr):
 
 def sack():
     """O saco da peste erguido pela corda na mão direita, à frente do peito, pingando gosma: o golpe o desce por cima."""
-    f, c = "forearm.R", SACK
-    grip = Vector(R_WR) + Vector((0.04, 0.05, 0.1))
+    f, c, grip = "censer", SACK, GRIP
     H.frustum(f, "rope", grip, c + Vector((0, 0.36, 0)), (0.05, 0.05), (0.05, 0.05), sides=4)
     H.chain(f, "sack", [c + Vector((0, y, 0)) for y in (0.36, 0.2, 0.0)], [(0.08, 0.08), (0.24, 0.22), (0.34, 0.3)], sides=8)
     H.chain(f, "sack_dk", [c + Vector((0, y, 0)) for y in (0.0, -0.22, -0.34)], [(0.34, 0.3), (0.28, 0.26), (0.1, 0.1)], sides=8)
@@ -148,4 +158,125 @@ def joints():
     return out
 
 
-H.build("u007", "biped", PALETTE, make, joints())
+# ---------------------------------------------------------------- o saco na corda
+SACK_BALLS = ((1.0, 0.36), (1.3, 0.3))       # o saco como duas esferas (fração da corda, raio), para não atravessar o corpo
+# volumes do corpo (osso, centro, raios; x, cima, frente do script): a barriga e a cabeça
+BODY = (("spine", Vector((0, 1.36, 0.18)), Vector((0.8, 0.78, 0.8))), ("head", Vector((0, 2.24, 0.26)), Vector((0.26, 0.32, 0.26))))
+SWING = (-6, -3, 2, 9)      # quadros a partir do contato: a corda estica na linha do antebraço (sobe, fica, fica, solta)
+BEHIND = 0.1        # quanto a linha da corda pode apontar para trás na preparação
+FLOOR = 0.38        # altura mínima do centro do saco
+
+
+def _b(v):
+    """(x, cima, frente) do script -> eixos da armadura."""
+    return Vector((v[0], -v[2], v[1]))
+
+
+def _ramp(f, up, on, off, down):
+    k = (f - up) / max(1, on - up) if f < on else 1.0 if f <= off else 1 - (f - off) / max(1, down - off)
+    k = min(1.0, max(0.0, k))
+    return k * k * (3 - 2 * k)
+
+
+def _clear(arm, grip, d):
+    """A direção da corda afastada do corpo (BODY) e do chão."""
+    pbs = arm.pose.bones
+    for _ in range(40):
+        push = Vector()
+        for along, radius in SACK_BALLS:
+            c = grip + d * ROPE * along
+            for bone, centre, radii in BODY:
+                pb = pbs[bone]
+                local = pb.bone.matrix_local @ pb.matrix.inverted() @ c - _b(centre)       # no repouso do osso
+                r = _b(radii)
+                r = Vector((abs(r.x), abs(r.y), abs(r.z))) + Vector((radius,) * 3)
+                if sum((local[i] / r[i]) ** 2 for i in range(3)) < 1.0:
+                    push += (pb.matrix @ pb.bone.matrix_local.inverted()).to_3x3() @ local.normalized()
+        if not push.length:
+            break
+        d = (d + push.normalized() * 0.08).normalized()
+    if grip.z + d.z * ROPE < FLOOR:         # deitado no chão: a corda sobe até o saco pousar, para o lado em que já ia
+        z = min(1.0, (FLOOR - grip.z) / ROPE)
+        flat = Vector((d.x, d.y, 0))
+        flat = flat.normalized() if flat.length > 0.05 else Vector((-1, 0, 0))
+        d = flat * math.sqrt(1 - z * z) + Vector((0, 0, z))
+    return d
+
+
+def _wave(act, f, first, last, hit):
+    """(peso da linha do antebraço, balanço extra na armadura) do clipe no quadro f."""
+    t = (f - first) / max(1, last - first)
+    if act.name.startswith("attack"):
+        w = _ramp(f - hit, *SWING)
+        return w, Vector((0, -0.5 * math.sin(math.pi * w), 0)) if f > hit else Vector()      # volta ao prumo pela frente
+    if act.name == "walk":
+        return 0.0, Vector((0, -0.16 * math.sin(2 * math.pi * 2 * t), 0))
+    if act.name == "spell":        # incensa: balança o saco de um lado ao outro, erguido
+        k = _ramp(f - hit, -6, 0, 14, 22)
+        return 0.0, Vector((0.55 * math.sin(2 * math.pi * (f - hit) / 12.0), -0.45, 0)) * k
+    return 0.0, Vector()
+
+
+# morte: o braço do saco começa como o papel o segura e cai aberto para o lado (a morte da família o deixava espetado
+# para o céu, o saco dentro da cabeça); direções no tronco (x, cima, frente)
+LAID = (Vector((-0.9, 0.25, -0.2)), Vector((-0.8, 0.5, 0.25)))
+LAID_BY = 0.45
+
+
+def _death(arm, act):
+    from mathutils import Quaternion
+    arm.animation_data.action = act
+    first, last = (int(round(f)) for f in act.frame_range)
+    bones, pbs = arm.data.bones, arm.pose.bones
+    upper, fore = bones["arm.R"], bones["forearm.R"]
+    turn = (upper.tail_local - upper.head_local).rotation_difference(_b(LAID[0]))
+    bend = (fore.tail_local - fore.head_local).rotation_difference(_b(LAID[1]))
+    rest_u, rest_f = upper.matrix_local.to_3x3(), fore.matrix_local.to_3x3()
+    laid = {"arm.R": (rest_u.inverted() @ turn.to_matrix() @ rest_u).to_quaternion(),
+            "forearm.R": (rest_f.inverted() @ turn.to_matrix().inverted() @ bend.to_matrix() @ rest_f).to_quaternion()}
+    for f in range(first, last + 1):
+        k = min(1.0, (f - first) / max(1.0, (last - first) * LAID_BY))
+        k = k * k * (3 - 2 * k)
+        for name, q in laid.items():
+            pbs[name].rotation_quaternion = Quaternion().slerp(q, k)
+            pbs[name].keyframe_insert("rotation_quaternion", frame=f)
+
+
+def _censer(arm):
+    """Chaveia o osso da corda em todo quadro de todo clipe: pende a prumo no mundo; nos golpes estica na linha do
+    antebraço (o peso gira com a mão: no alto na preparação, à frente no contato) e solta depois."""
+    import bpy
+    pbs, scene = arm.pose.bones, bpy.context.scene
+    pb, fore = pbs["censer"], pbs["forearm.R"]
+    rest = pb.bone.matrix_local.to_3x3()
+    rest_dir = (pb.bone.tail_local - pb.bone.head_local).normalized()
+    out = Vector((-1, 0, 0))
+    _death(arm, bpy.data.actions["death"])
+    for act in bpy.data.actions:
+        arm.animation_data.action = act
+        first, last = (int(round(f)) for f in act.frame_range)
+        hit = int(act["contact"]) if "contact" in act else first
+        prev = None
+        for f in range(first, last + 1):
+            pb.rotation_quaternion = (1, 0, 0, 0)
+            scene.frame_set(f)
+            bpy.context.view_layer.update()
+            w, sway = _wave(act, f, first, last, hit)
+            line = (fore.tail - fore.head).normalized()
+            line.y = min(line.y, BEHIND)        # o peso não vai para trás do corpo (y da armadura = para trás)
+            side = out * 0.6 * math.sin(math.pi * w) if f < hit else Vector()       # sobe por fora, desce a prumo
+            d = (Vector((0, 0, -1)) * (1 - w) + line.normalized() * w + side + sway).normalized()
+            d = _clear(arm, pb.head.copy(), d)
+            turn = rest_dir.rotation_difference(d).to_matrix()
+            base = fore.matrix.to_3x3() @ fore.bone.matrix_local.to_3x3().inverted() @ rest
+            q = (base.inverted() @ turn @ rest).to_quaternion()
+            if prev:
+                q.make_compatible(prev)
+            prev = q
+            pb.rotation_mode = "QUATERNION"
+            pb.rotation_quaternion = q
+            pb.keyframe_insert("rotation_quaternion", frame=f)
+    arm.animation_data.action = None
+
+
+H.build("u007", "biped", PALETTE, make, joints(), extras=CENSER, hand="R:-", keyed=_censer, own_arm=True)

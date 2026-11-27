@@ -416,6 +416,28 @@ class Silhouettes(unittest.TestCase):
                 for end in (m["clip"][0], m["clip"][-1]):
                     self.assertLess(max(abs(c) for c in P.pad(end[bone])[:3]), 6.0, f"{name}: {bone} does not start and end as carried")
 
+    def test_a_standing_units_strike_is_solved_on_its_own_arm_when_it_asks(self):
+        # u007 (hand_unit.build(own_arm=True)): a bare fist modelled raised ahead to hold a weight on a rope; solved on
+        # the family's hanging arm and re-keyed as turns, the chop's wind-up put this wrist behind the shoulder
+        own = (-0.26, 0.16, -0.46, 0.12, -0.44, -0.54)
+        axis = (0.17, -0.62, -0.76)
+        limb = ("arm.R", "forearm.R")
+        drift = {}
+        for name, keys in (("chop", RS._CHOP), ("slice_horizontal", RS._SLICE)):
+            for asked in (True, False):
+                grip = (("L", None), ("R", ()), ("axis.R", axis)) + ((("own.R", own),) if asked else ())
+                m = M.motion("biped", name, 24, grip, 1.0)
+                for at in (-2, 0):
+                    pose = m["clip"][m["hit"] + (at or 1)]
+                    shoulder, upper, fore, _, _ = RS._limb("biped", pose, limb)
+                    wrist = RS._own_wrist("biped", pose, limb, own)
+                    hand = next(h for k, h, _ in keys if k == at)
+                    want = [shoulder[i] + c * (upper + fore) for i, c in enumerate(RS._world("R", hand))]
+                    drift[name, asked, at] = math.dist(wrist, want) / (upper + fore)
+                    if asked:
+                        self.assertLess(drift[name, asked, at], 0.15, f"{name} {at}: the unit's wrist is not where the key puts it")
+        self.assertGreater(drift["chop", False, -2], 0.4)       # what the opt-in is for
+
     def test_an_armed_rider_casts_with_the_weapon_lifted_upright_and_the_clip_is_short(self):
         grip = (("L", None), ("R", (0.0, 1.0, 0.0)))
         clip = M.motion("mounted", "cast_staff", 24, grip, 1.0)["clip"]
