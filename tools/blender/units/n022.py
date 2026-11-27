@@ -134,7 +134,7 @@ def bow():
 
 
 # a flecha na mao da corda (osso proprio): pende com o antebraco direito, deita no alvo quando ele puxa a corda, sai
-# no disparo (hand_unit._thrown: o jogo larga o projetil nesse quadro) e ha outra na mao no fim do clipe
+# no disparo (hand_unit._thrown: o jogo larga o projetil nesse quadro) e so ha outra na mao quando o braco volta a pender (H.NEXT_ARROW)
 ARROW = H.arrow_bone("forearm.R", WRIST["R"], tuple(WRIST["R"][i] - ELBOW["R"][i] for i in range(3)))
 
 

@@ -544,7 +544,10 @@ def _own_wings(arm, extras):
     return [pb.name for pb in wings]
 
 
-NEXT_ARROW = (0.17, 0.24)      # build(again=): the string hand is back from the quiver at the bow (rig_strike._DRAW, key 4)
+# build(again=) for an archer's arrow: the string hand stays EMPTY after the shot, through the second draw and the way
+# down, and the next arrow is in it only when the arm hangs in the carry again (back in the hand as it came to the
+# string, it read as the shot arrow that never left; held through the way down it pointed across the trunk)
+NEXT_ARROW = (0.88, 0.98)
 GONE = 0.001       # a thrown weapon's scale while it is in the air (zero would make a singular bone matrix)
 
 
@@ -552,7 +555,7 @@ def _thrown(arm, bone, again=None):
     """A weapon thrown by the attack clips, on its own prop bone: it leaves the hand on the frame after the hit (the
     game launches the projectile then) and grows back over the last quarter of the clip (a new one drawn), so the held
     last frame, the idle and the walk carry it again. `again` (gone until, whole at: shares of the clip after the hit):
-    an archer's next arrow, in the hand when it comes back from the quiver to the string."""
+    an archer's next arrow, in the hand only once the arm hangs in the carry again (NEXT_ARROW)."""
     pb = arm.pose.bones[bone]
     for act in (a for a in bpy.data.actions if a.name.startswith("attack")):
         first, last = (int(round(f)) for f in act.frame_range)
@@ -562,7 +565,8 @@ def _thrown(arm, bone, again=None):
         whole = last
         if again:
             back, whole = (hit + max(2, round((last - hit) * share)) for share in again)
-        for frame, size in ((first, 1.0), (hit, 1.0), (hit + 1, GONE), (back, GONE), (whole, 1.0), (last, 1.0)):
+        left = hit if again else hit + 1        # an arrow is gone ON the hit: that sample is the string hand already open, snapped back
+        for frame, size in ((first, 1.0), (left - 1, 1.0), (left, GONE), (back, GONE), (whole, 1.0), (last, 1.0)):
             pb.scale = (size, size, size)
             pb.keyframe_insert("scale", frame=frame)
     pb.scale = (1.0, 1.0, 1.0)
