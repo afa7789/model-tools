@@ -123,5 +123,7 @@ def joints():
     return out
 
 
-DROPPED = (0.35, -0.7, 0.75)       # morte: o cajado cai do porte e deita com a lanterna no chão além da cabeça
-H.build("n014", "biped", PALETTE, make, joints(), dropped=DROPPED)
+# morte: o tronco deita reto (flat: a morte da família termina com o peito 15 graus erguido sobre a capa) e o cajado cai
+# do porte para o chão ao lado do corpo ("ground": a direção que o deita mais baixo; com (0,35, -0,7, 0,75) a ponteira
+# ficava 2 m no ar e a haste cruzava o tronco)
+H.build("n014", "biped", PALETTE, make, joints(), dropped="ground", flat=True)

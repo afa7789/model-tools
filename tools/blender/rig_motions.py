@@ -838,7 +838,7 @@ _KK = {  # name: (capture, clip, kind, note[, impact frame when the fastest move
     "reverse_slash": ("kk_melee", _ML + "1H_Attack_Slice_Horizontal", "attack", "reverse grip: rising backhand rip"),
     "fan_gust": ("kk_melee", _ML + "1H_Attack_Slice_Horizontal", "attack", "fan: flat backhand snap outward"),
     "staff_point": ("kk_ranged", _RG + "Magic_Shoot", "attack", "staff head dips back and jabs at the target"),
-    "staff_aim": ("kk_ranged", _RG + "Magic_Shoot", "attack", "tall staff: levelled at the shoulder with its head at the target, held, pushed out on the shot"),
+    "staff_aim": ("kk_ranged", _RG + "Magic_Shoot", "attack", "staff caster: staff in front drawn up and held, head thrust out at the target on the shot (shaft ~45 deg off upright), empty hand opens"),
     "flail_sling": ("kk_general", "Throw", "attack", "chained weight: one circle overhead, released forward"),
     "dart": ("kk_general", "Throw", "attack", "dart or light javelin: cocked at the cheek, pushed straight out"),
     "throw_side": ("kk_general", "Throw", "attack", "sidearm throw of a flat blade (crescent, glaive): arm opens out to the side, whips round ahead"),
@@ -1225,7 +1225,7 @@ def _held(family, poses, name, layers, grip):
     if name not in _GUNS + _BOWS or found is None or found[1] is None:
         return poses
     layer, limbs = found
-    main = RS.hands({"hands": "one"}, dict(grip or ()))[1] if grip and any(b for s, b in grip if not s.startswith(("axis.", "own.", "face."))) else None
+    main = RS.hands({"hands": "one"}, dict(grip or ()))[1] if grip and any(b for s, b in grip if not s.startswith(("axis.", "own.", "face.", "limb."))) else None
     if name in _BOWS and main == "R" and all(b.endswith((".L", ".R")) for limb in limbs.values() for b in limb):
         poses = [RS.mirror(pose, layer["bones"]) for pose in poses]
     torso = next((b for b, pair in layer["bones"].items() if pair == ("spine", "head")), None)
@@ -1299,9 +1299,32 @@ def _struck(family, poses, name, map_name, grip, soft=1.0, carry=None):
         out = _spun(out, hit)
     if name == "jump_chop" and not layer.get("still_root"):
         out = _leapt(family, out, hit)
+    if name in _THRUSTS and torso:
+        out = _thrust(family, out, torso, hit, _THRUSTS[name], not layer.get("still_root"))
     if (map_name == "kaykit_rider" and family in RF.HOVER) or family == "harpy":
         out = _glided(out)
     return out, hit, len(poses) - len(out)
+
+
+# a staff caster's shot (staff_aim): the trunk sits back on the wound-up staff, leans into the thrust and the body comes
+# a step's worth along the ground with it (what the match camera reads), rocks back on the recoil and settles. Samples
+# from the contact: share of THRUST_LEAN degrees and of THRUST_STEP body heights, forward
+_THRUSTS = {"staff_aim": {-4: 0.0, -2: -0.3, 0: 1.0, 1: 1.0, 3: 0.35, 5: 0.5, 9: 0.4, 13: 0.0}}
+THRUST_LEAN, THRUST_STEP = 12.0, 0.04
+
+
+def _thrust(family, poses, torso, hit, table, step):
+    """The poses with the trunk leaned into a thrust and (`step`: the body stands on its own legs) the root carried
+    forward with it, by a _THRUSTS table around the contact sample `hit`."""
+    lean, ahead = -THRUST_LEAN * _probe(family, torso, 0), THRUST_STEP * RF.top(family) if step else 0.0
+    table = {hit + at: share for at, share in table.items()}
+    out = []
+    for i, pose in enumerate(poses):
+        k = _share(table, i)
+        rx, *rest = P.pad(pose.get(torso, ()))
+        root = P.pad(pose.get("root", ()))
+        out.append({**pose, torso: (rx + lean * k, *rest), "root": (*root[:3], root[3] + ahead * k, root[4])})
+    return out
 
 
 RIDER_WINGS = 0.6       # share of its wing beat a flying mount keeps while its rider strikes

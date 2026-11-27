@@ -184,13 +184,25 @@ _AIMED = ((0.10, 0.62, -0.40), (0.0, 1.0, 0.10))
 _POINT = [(-3, (0.20, -0.30, -0.40), (0.0, 0.80, 0.60)), (-2, (0.20, -0.40, -0.40), (0.0, 0.85, 0.50)),
           (0, *_AIMED), (2, *_AIMED)]
 # a tall staff (its head two metres past the hand) is not couched at the hip: there its head lay at knee height, far
-# under where the shot starts, and read as a pole. It is brought up beside the shoulder, tipped a little up so the head
-# is at the height of the caster's own, aimed and held there, and pushed out along its line on the shot
-# (the forearm lies back along a staff carried upright, so the wrist cannot go far past the shoulder: the push is the
-# hand going from behind the shoulder to just ahead of it)
-_SIGHTED = ((0.25, -0.25, -0.30), (0.0, 0.93, 0.36))
-_SHOT_OUT = ((0.25, -0.02, -0.30), (0.0, 0.93, 0.36))
-_SIGHT = [(-3, *_SIGHTED), (-2, *_SIGHTED), (0, *_SHOT_OUT), (2, *_SHOT_OUT)]
+# under where the shot starts, and read as a pole. Nor is it laid level on the shoulder with its head on the target:
+# from the match camera that read as a bazooka (half the shaft behind the head). A caster's aim keeps the staff IN
+# FRONT of the body, as it is carried: the shaft stands tipped forward, its head leading ahead of the caster at about
+# head height, the butt low beside the feet, never behind the shoulder. Wound up, the staff is drawn a little back and
+# up (nearly upright, hand at the chest) and held there; the shot thrusts the head out at the target (the hand straight
+# out ahead: the travel along the ground the match camera reads; the shaft only 30 degrees off upright, as the trunk
+# leans 12 more into it: a staff held near its middle tipped further put its butt behind the caster), it kicks back a
+# little and settles on the aim before it goes home. The hand that holds nothing opens toward the target ("open").
+# The hand is out at its own side and the head leans a little in over it, so the butt swings OUT past the hip and the
+# hem (hand at 0.15-0.26 out, a staff gripped at its middle crossed the skirt or the hip in the hold and the thrust)
+_STAFF_DRAWN = ((0.36, 0.28, -0.24), (-0.08, 0.21, 0.97))
+_STAFF_THRUST = ((0.26, 0.86, -0.12), (-0.08, 0.50, 0.86))
+_STAFF_RECOIL = ((0.30, 0.62, -0.18), (-0.08, 0.31, 0.95))
+_STAFF_AIMED = ((0.28, 0.74, -0.16), (-0.08, 0.42, 0.90))
+_SIGHT = [(-3, *_STAFF_DRAWN), (-2, *_STAFF_DRAWN), (0, *_STAFF_THRUST), (1, *_STAFF_THRUST), (3, *_STAFF_RECOIL),
+          (5, *_STAFF_AIMED), (9, *_STAFF_AIMED)]
+# the empty hand: ahead of the chest during the aim, thrown open out and ahead at the target on the shot
+_OFFERED = ((0.30, 0.86, 0.02), (0.30, 0.94, 0.15))
+_OFFER = [(-2, (0.22, 0.45, -0.30), (0.25, 0.85, -0.45)), (0, *_OFFERED), (8, *_OFFERED)]
 # a chained weight: one full circle overhead, released forward
 _SLING = [(-4, (0.15, 0.10, 0.80), (0.60, 0.0, 0.80)), (-3, (0.15, 0.0, 0.80), (0.0, -0.60, 0.80)),
           (-2, (0.10, 0.10, 0.80), (-0.60, 0.0, 0.80)), (-1, (0.10, 0.30, 0.80), (0.0, 0.60, 0.80)),
@@ -297,7 +309,7 @@ STRIKES = {
     "bow_up": {"hands": "pair", "keys": _BOW, "upright": _BOW_LOW, "bare": _BOW_LOB, "off": _DRAW, "contacts": (7,), "lead": 7,
                "tail": 8, "cut": True},
     "reverse_slash": _one(_RISING, lead=5), "fan_gust": _one(_BACKHAND, lead=5), "staff_point": _one(_POINT),
-    "staff_aim": _one(_SIGHT, tail=6),
+    "staff_aim": _one(_SIGHT, tail=13, open=_OFFER, own=True),
     "flail_sling": _one(_SLING, lead=6),
     "chop_2h": {"hands": "two", "keys": _CHOP},
     "slice_2h": {"hands": "two", "keys": _SLICE, "lead": 5},
@@ -319,8 +331,10 @@ STRIKES = {
     "cast_long": {"hands": "cast", "keys": _CHANNEL, "armed": _PRESENTED_LONG, "contacts": (5,), "lead": 4, "tail": 4},
     # both arms act (a cast leaves the armed one in the stance: with a staff in it the cast was one small hand); short
     # ("cut": 0.9 s): the game plays no attack clip while a spell clip runs, and a unit that casts every few seconds
-    # (a Siren's Purge) stood through its shots in a two-second channel
-    "cast_staff": {"hands": "dual", "keys": _OPENED, "armed": _LIFTED, "contacts": (3,), "lead": 3, "tail": 7, "cut": True},
+    # (a Siren's Purge) stood through its shots in a two-second channel. Solved on the unit's own arms ("own"): on the
+    # family's, the staff of an arm modelled bent swung out long on the way up and stood upright in one frame
+    "cast_staff": {"hands": "dual", "keys": _OPENED, "armed": _LIFTED, "contacts": (3,), "lead": 3, "tail": 7, "cut": True,
+                   "own": True},
     "tool_chop": _work((4, 11, 18), _FLAT_CUT),
     "tool_hammer": _work((3, 10, 17)),
     "tool_pickaxe": _work((4, 11, 18), _PICK, "two"),
@@ -707,11 +721,15 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     # "axis.L"/"axis.R": where a bare forearm of the unit points at rest, in the family's forearm frame (hand_unit:
     # a unit's arm is modelled where its sheet draws it, and a bare hand strikes along the unit's forearm, not the family's)
     axis = {k[-1]: v for k, v in (grip or {}).items() if k.startswith("axis.")}
-    # "own.L"/"own.R": the unit's own arm (_own), for the strikes where no other hand follows the family's wrist
-    arm = {k[-1]: v for k, v in (grip or {}).items() if k.startswith("own.") and spec["hands"] not in ("two", "pair")}
+    # "own.L"/"own.R": the unit's own arm (_own), for the strikes where no other hand follows the family's wrist;
+    # "limb.L"/"limb.R" (every standing arm) the same, for a strike that asks for it ("own": a staff caster's aim and
+    # cast, whose hand keys landed a forearm short of where they were keyed on an arm modelled bent to carry a staff)
+    arm = {k[-1]: v for k, v in (grip or {}).items() if k.startswith("limb.") and spec.get("own")}
+    arm.update({k[-1]: v for k, v in (grip or {}).items() if k.startswith("own.")})
+    arm = arm if spec["hands"] not in ("two", "pair") else {}
     # "face.L"/"face.R": that side's weapon has a face and keeps its roll (reach `face`; hand_unit.build(faced=True))
     faced = {k[-1] for k in (grip or {}) if k.startswith("face.")}
-    grip = {k: v for k, v in (grip or {}).items() if not k.startswith(("axis.", "own.", "face."))}
+    grip = {k: v for k, v in (grip or {}).items() if not k.startswith(("axis.", "own.", "face.", "limb."))}
     still = {s for s, b in grip.items() if _still(b)}
     grip = _moving(grip)
     sides, main = hands(spec, grip)
@@ -728,10 +746,16 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     tracks = {s: track(spec, keys_for(spec, held[s], riding, spec["hands"] == "pair" and s != main), contacts, len(poses),
                        stance(family, idle, limbs[s], held[s], axis.get(s), arm.get(s)), s, soft) for s in sides}
     face = {s: (tracks[s][0][2], _forearm(family, idle, limbs[s], arm.get(s))) for s in sides if s in faced and held[s]}
+    # "open": the hand that holds nothing is keyed too, on those keys (a staff caster's empty hand opens at the target);
+    # not a hand the unit keeps still, nor one the role holds (free "stance")
+    opened = tuple(s for s in "LR" if "open" in spec and s not in sides and s not in still and not grip.get(s)
+                   and spec.get("free") != "stance")
+    tracks.update({s: track(spec, spec["open"], contacts, len(poses), stance(family, idle, limbs[s], None, axis.get(s), arm.get(s)),
+                            s, soft) for s in opened})
     out, prev = [], {}
     c, pair = contacts[0], spec["hands"] == "pair"
     for i, pose in enumerate(poses):
-        for side in sides:
+        for side in sides + opened:
             if pair and side != main:       # the string hand: after the bow arm, whose wrist it aims at
                 own = _ramp(i, c - lead, c - lead + 2, c + FOLLOW, c + spec.get("tail", TAIL))
                 targets, prev[side] = _nocked(family, pose, limbs[side], _limb(family, pose, limbs[main])[3],
@@ -741,7 +765,7 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
                 targets, prev[side] = _strike_arm(family, pose, limbs[side], held[side], at(tracks[side], i),
                                                   prev.get(side), axis.get(side), arm.get(side), face.get(side))
             pose = P.repose(family, pose, targets)
-        for side in set("LR") - set(sides):
+        for side in set("LR") - set(sides) - set(opened):
             free = None if side in still else _free(family, pose, spec, limbs, side, main, tracks, i, idle)
             pose = P.repose(family, pose, free) if free else {**pose, **{b: P.pad(idle.get(b, ())) for b in limbs[side]}}
         out.append(pose)

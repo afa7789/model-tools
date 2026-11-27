@@ -84,38 +84,73 @@ class Strikes(unittest.TestCase):
         self.assertLess(min(back[hit:hit + 2]) - back[0], -0.05 * RF.top("biped"), "the shot does not shove the body back")
         self.assertLess(abs(back[-1] - back[0]), 0.02 * RF.top("biped"))    # and it comes home
 
-    def test_a_tall_staff_is_aimed_before_the_shot_with_its_head_up_and_only_pushed_out_on_it(self):
+    def test_a_staff_caster_aims_with_the_staff_in_front_tipped_forward_and_thrusts_its_head_out_on_the_shot(self):
+        """Laid level on the shoulder with its head on the target (the old staff_aim), a staff read as a bazooka from the
+        match camera, half its shaft behind the caster's head. Now: drawn nearly upright in front and held, then the
+        head thrust out ahead at the target, the shaft tipped forward but never level; the empty hand opens ahead."""
         staff = (0.0, -1.7, 0.3)                                            # upright in the right hand
         for family in ("naga", "biped"):
             with self.subTest(family):
                 m = M.motion(family, "staff_aim", 24, (("L", None), ("R", staff)))
                 clip, hit = m["clip"], m["hit"]
-                wrists = [P.joints(family, p)["forearm.R"][1] for p in clip]
+                js = [P.joints(family, p) for p in clip]
+                wrists = [j["forearm.R"][1] for j in js]
                 tips = [tip(family, p, "R", staff) for p in clip]
                 line = [P.unit([t[i] - w[i] for i in range(3)]) for t, w in zip(tips, wrists)]
-                self.assertLess(math.dist(line[hit - 2], line[hit]), 0.15, "the staff is not on the target before the shot")
-                self.assertLess(line[hit][1], -0.85, "the head does not point ahead")
-                self.assertGreater(tips[hit][2], wrists[hit][2] + 0.3, "the head is not above the hand (couched)")
-                self.assertGreater(wrists[hit - 2][1] - wrists[hit][1], 0.05 * RF.top(family), "no push on the shot")
+                upright = [math.degrees(math.acos(d[2])) for d in line]
+                self.assertLess(upright[hit - 2], 25.0, "the staff is not drawn up before the shot")
+                self.assertTrue(30.0 < upright[hit] < 60.0, f"the staff at the shot is {upright[hit]:.0f} degrees off upright")
+                self.assertLess(line[hit][1], -0.4, "the head does not lead toward the target")
+                for i in range(len(clip)):
+                    self.assertGreater(upright[i] if i else 90.0, 0.0)
+                    self.assertLess(upright[i], 65.0, f"sample {i}: the staff is laid down like a gun")
+                top = RF.top(family)
+                self.assertGreater(tips[hit - 2][1] - tips[hit][1], 0.25 * top, "no thrust of the head on the shot")
+                self.assertGreater(wrists[hit][1], js[hit]["arm.R"][0][1] - 1.2 * top, "the hand flew off")
+                free = [j["forearm.L"][1] for j in js]
+                self.assertGreater(free[0][1] - free[hit][1], 0.15 * top, "the empty hand does not open toward the target")
                 self.assertLess(math.dist(tips[0], tips[-1]), 0.1)          # back in the stance
+                self.assertLess(math.dist(free[0], free[-1]), 0.1)
+
+    def test_a_staff_caster_keeps_a_held_off_hand_and_solves_on_its_own_arm(self):
+        """"open" keys only an EMPTY other hand (a book stays as the reference carries it), and "own" makes staff_aim
+        (and only the strikes that ask) solve the armed arm on the unit's own arm ("limb.<side>" of hand_unit)."""
+        staff, book = (0.0, -1.7, 0.3), (0.1, 0.3, 0.0)
+        plain = M.motion("biped", "staff_aim", 24, (("L", None), ("R", staff)))["clip"]
+        held = M.motion("biped", "staff_aim", 24, (("L", book), ("R", staff)))["clip"]
+        hit = M.motion("biped", "staff_aim", 24, (("L", None), ("R", staff)))["hit"]
+        self.assertGreater(math.dist(P.joints("biped", plain[hit])["forearm.L"][1], P.joints("biped", held[hit])["forearm.L"][1]), 0.1)
+        bent = (0.0, 0.1, -0.5, 0.0, 0.5, 0.0)                              # an arm modelled bent ahead, as the family sees it
+        for name, moves in (("staff_aim", True), ("cast_staff", True), ("chop", False)):
+            with self.subTest(name):
+                a = M.motion("biped", name, 24, (("L", None), ("R", staff)))["clip"]
+                b = M.motion("biped", name, 24, (("L", None), ("R", staff), ("limb.R", bent)))["clip"]
+                differs = any(math.dist(P.joints("biped", p)["forearm.R"][1], P.joints("biped", q)["forearm.R"][1]) > 1e-6
+                              for p, q in zip(a, b))
+                self.assertEqual(differs, moves)
 
     def test_a_faced_staff_keeps_its_roll_through_the_aim_the_shot_and_the_cast(self):
         """A staff lying nearly along the forearm (a druid's, carried tilted ahead): the elbow's place decided its roll,
-        so the crook spun 70 degrees between the aim and the shot and a half turn on the way into and out of a cast."""
+        so the crook spun 70 degrees between the aim and the shot and a half turn on the way into and out of a cast.
+        Measured as the roll ABOUT the staff (the staff itself now tips 35 degrees from the hold to the shot)."""
         staff = (-0.134, -1.93, -0.929)                                     # e007: in the left hand, as its family sees it
         side = P.unit(P.cross(staff, (1.0, 0.0, 0.0)))                      # where a crook on it would open
 
         def steps(name, grip):
             m = M.motion("biped", name, 24, grip)
             frames = [P.frames("biped", p)["forearm.L"] for p in m["clip"]]
-            crook = [[sum(f[i][k] * side[k] for k in range(3)) for i in range(3)] for f in frames]
-            turn = [math.degrees(math.acos(max(-1.0, min(1.0, sum(a * b for a, b in zip(p, q)))))) for p, q in zip(crook, crook[1:])]
+            on = [[[sum(f[i][k] * v[k] for k in range(3)) for i in range(3)] for f in frames] for v in (side, P.unit(staff))]
+            crook, line = on
+            turn = []
+            for c0, c1, s0, s1 in zip(crook, crook[1:], line, line[1:]):
+                carried = P.unit(P.turn(s0, s1, c0))                         # the crook carried along by the staff's own tip
+                turn.append(math.degrees(math.acos(max(-1.0, min(1.0, sum(a * b for a, b in zip(carried, c1)))))))
             return m.get("hit"), turn
 
-        plain, faced = (("L", staff), ("R", None)), (("L", staff), ("R", None), ("face.L", (1.0,)))
+        faced = (("L", staff), ("R", None), ("face.L", (1.0,)))
         hit, turn = steps("staff_aim", faced)
-        self.assertLess(max(turn[hit - 2:hit + 1]), 10.0, "the crook turns between the aim and the shot")
-        self.assertGreater(max(steps("staff_aim", plain)[1][hit - 2:hit + 1]), 45.0)       # what it cures
+        self.assertLess(max(turn[hit - 2:hit + 1]), 15.0, "the crook turns between the aim and the shot")   # 10 as keyed today
+        self.assertLess(max(turn), 30.0, "the crook spins on the way into or out of the aim")
         self.assertLess(max(steps("cast_staff", faced)[1]), 30.0, "the crook spins on the way into or out of the cast")
 
     def test_a_staff_cast_lifts_the_staff_upright_opens_the_free_arm_and_is_short(self):
