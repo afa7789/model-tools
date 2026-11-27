@@ -239,6 +239,26 @@ class Silhouettes(unittest.TestCase):
         free = M.motion("biped", "chop", 24, grip, 1.0)["clip"][0]          # no role: the family's idle arm, as before
         self.assertGreater(max(abs(c) for c in P.pad(free["arm.R"])[:3]), 10.0)
 
+    def test_a_standing_idle_breathes_and_a_mount_nods_with_the_feet_still(self):
+        for family, idle, torso, legs in (("biped", "idle_fwd", "spine", ("thigh.L", "shin.R", "root")),
+                                          ("biped", "idle", "spine", ("thigh.L", "shin.R", "root")),
+                                          ("mounted", "idle_rider", "rider.spine", ("leg1.upper", "leg3.lower", "root"))):
+            base = M.motion(family, idle)
+            poses = dict((slot, keys) for slot, keys, *_ in M.clips(family, {"idle": idle}))["idle"]
+            frames = sorted(poses)
+            self.assertGreater(frames[-1] - frames[0], 1.5 * base["frames"], (family, idle))     # one breath: two loops
+            pitch = [P.pad(poses[f][torso])[0] for f in frames]
+            self.assertGreater(max(pitch) - min(pitch), 3.5, (family, idle))                    # reads at match scale
+            self.assertEqual(P.pad(poses[frames[0]][torso]), P.pad(base["clip"][0][torso]))     # strikes start from it
+            for bone in legs:                                                                   # the feet do not slide
+                for i, f in enumerate(frames):
+                    want = P.pad(base["clip"][round(i * (len(base["clip"]) - 1) * 2 / len(frames)) % (len(base["clip"]) - 1)][bone])
+                    self.assertLess(max(abs(a - b) for a, b in zip(P.pad(poses[f][bone]), want)), 4.0, (family, bone))
+        nod = [P.pad(pose["head"])[0] for pose in poses.values()]                               # the mount's own head
+        self.assertGreater(max(nod) - min(nod), 8.0)
+        drake = dict((slot, keys) for slot, keys, *_ in M.clips("drake"))["idle"]               # a flyer already beats its wings
+        self.assertLessEqual(max(drake) - min(drake), M.motion("drake", M.DEFAULTS["drake"]["idle"])["frames"] + 1)
+
     def test_a_riders_wide_swing_never_takes_the_hand_behind_the_shoulder(self):
         clip = M.motion("mounted", "wide_swing", 24, (("L", None), ("R", (0.0, 1.0, 0.0))), 1.0)["clip"]
         for pose in clip:                                   # the figure faces -y

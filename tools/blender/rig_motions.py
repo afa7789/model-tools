@@ -1841,6 +1841,51 @@ def _role(family, name, grip):
             "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip}
 
 
+# A standing idle that reads from the match camera. The reference idles move a degree or two: at the size a unit is
+# drawn, eight frames of it are one frozen figure. Over them goes one slow breath (the trunk tips forward and comes
+# back, the head stays level) and one shift of weight (the trunk turns a little to one side and to the other); a
+# mount nods and swishes its tail under a rider that breathes. The loop is played twice so the breath takes two
+# seconds; nothing moves at the first sample (the strikes start from it: _stance). Arms hang from the trunk, so what
+# they hold goes with it and never through it; legs and root stay, the feet do not slide.
+BREATH = {"pitch": 7.0, "yaw": 7.0, "head": 0.6}        # degrees of the trunk; share of them the head takes back
+MOUNT_BREATH = {"nod": 12.0, "tail": 22.0, "rider": 4.0}
+ALIVE = ("biped", "naga", "centaur", "mounted")         # on their own feet or coils; hoverers and flyers already bob
+
+
+def _turned_by(pose, bone, pitch=0.0, yaw=0.0, side=0.0):
+    rx, ry, rz, *rest = P.pad(pose.get(bone, ()))
+    return (rx + pitch, ry + yaw, rz + side, *rest)
+
+
+def _alive(family, m):
+    """The idle motion `m` (a family idle or a role's) with the breath and the weight shift over it, twice as long."""
+    names = RF.bones(family)
+    riding = "rider.spine" in names
+    torso = "rider.spine" if riding else next(b for b, pair in RT.MAPS[PROC_ARMS[family]]["bones"].items() if pair == ("spine", "head"))
+    head = "rider.head" if riding else "head"
+    loop = m["clip"][:-1] + m["clip"]
+    last = len(loop) - 1
+    clip = []
+    for i, pose in enumerate(loop):
+        a = 2.0 * math.pi * i / last
+        breath, shift = (1.0 - math.cos(a)) / 2.0, math.sin(a)
+        depth = MOUNT_BREATH["rider"] if riding else BREATH["pitch"]
+        pitch = -depth * breath * _probe(family, torso, 0)
+        yaw = 0.0 if riding else BREATH["yaw"] * shift
+        out = {**pose, torso: _turned_by(pose, torso, pitch, yaw)}
+        if head in names:
+            back = depth * BREATH["head"] * breath * _probe(family, head, 0)
+            out[head] = _turned_by(pose, head, back * _probe(family, torso, 0) * _probe(family, head, 0), -yaw * BREATH["head"])
+        if riding:
+            out["head"] = _turned_by(pose, "head", -MOUNT_BREATH["nod"] * breath * _probe(family, "head", 0))
+        for n, tail in enumerate(b for b in ("tail.1", "tail.2") if b in names and (riding or family == "centaur")):
+            out[tail] = _turned_by(pose, tail, side=MOUNT_BREATH["tail"] * math.sin(a - 0.9 * n) / (n + 1))
+        clip.append(out)
+    clip = _complete(clip)
+    return {**m, "note": m["note"] + "; breath and weight shift over it", "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)),
+            "clip": clip, "frames": 2 * m["frames"]}
+
+
 # ---------------------------------------------------------------- what the builder keys
 def _slots(idle, walk, attack, death, spell):
     return {"idle": idle, "walk": walk, "attack": attack, "death": death, "spell": spell}
@@ -1950,6 +1995,8 @@ def clips(family, choice=None, grip=None, soft=1.0, fit=None):
         strike = slot.startswith("attack") and fit is not None
         carry = picks.get("idle") if role_of(picks.get("idle") or "") and slot not in ("idle", "walk", "death") else None
         m = motion(family, name, 24, held or None, soft, round(min(reach / legs, STRIDE_MAX), 2) if strike else 1.0, carry)
+        if slot == "idle" and family in ALIVE and (name == "idle" or role_of(name)):
+            m = _alive(family, m)
         span = max(m["frames"], len(m["clip"]) - 1)
         last = len(m["clip"]) - 1
         clip = _fitted(m["clip"], reach, legs) if strike else m["clip"]
