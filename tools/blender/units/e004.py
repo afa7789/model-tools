@@ -115,6 +115,7 @@ PITCH = 22.0
 # metade da frente do arco ao longo da haste: o arco inteiro tem 2,55 m (era 1,95: do alto as duas pontas que sobravam
 # da bacia liam como um par de adagas claras)
 FRONT = 1.3
+OUT = 0.24
 
 
 def bow():
@@ -124,8 +125,10 @@ def bow():
 
     def at(dx, dy, dz):
         return H.lifted((x + dx, y + dy, z + dz), (y, z), PITCH)
-    front = [at(0, 0.03, 0.2), at(0, 0.1, 0.42), at(0, 0.24, 0.8), at(0, 0.4, 1.1), at(0, 0.5, FRONT)]
-    back = [at(0, 0.03, -0.2), at(0.02, 0.1, -0.42), at(0.05, 0.22, -0.78), at(0.09, 0.38, -1.06), at(0.12, 0.5, -1.25)]
+    # as pontas abrem OUT para fora: a corda passa por fora da cotoveleira (no plano do braço ela atravessava o cotovelo)
+    lay = ((0, 0.03, 0.2), (0.03, 0.1, 0.42), (0.1, 0.24, 0.8), (0.17, 0.4, 1.1), (OUT, 0.5, FRONT))
+    front = [at(*p) for p in lay]
+    back = [at(dx, dy, -dz * 0.96) for dx, dy, dz in lay]
     rad = [(0.1, 0.14), (0.11, 0.16), (0.1, 0.14), (0.07, 0.1), (0.04, 0.05)]
     for limb in (front, back):
         H.chain("forearm.L", "bow_dk", limb[:2], rad[:2], sides=6)                                             # miolo
