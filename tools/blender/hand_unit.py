@@ -341,21 +341,23 @@ DROPPED = (0.85, -0.12, 0.45)    # out to its side, a little behind (the ground 
 DROP_BY = 0.4       # share of the death clip by which the weapon arm has dropped
 
 
-def _dropped(arm, act, grip):
+def _dropped(arm, act, grip, where=None):
     """A rider's weapon arm in the reference's death: it starts as the unit carries it and drops out to the rider's
     own side, the weapon laid out past the shoulder, by DROP_BY of the clip. The reference's dying arm, keyed for an
     arm that hangs, turned an arm modelled raised with the weapon ahead across the rider: on the first frame the blade
     lay through its own head (a pop from the idle), and it ended inside the fallen rider and the mount. The arm turns
     as one piece about the shoulder, in the trunk's frame: laid on its back, the rider has the weapon on the ground
-    beside it."""
+    beside it. `where` (build(dropped=)): a standing unit asks for the same on its own arm, and says where the weapon
+    points once it lies (out to its side, behind, toward the head, as its trunk sees it; DROPPED for a rider): the
+    family's death starts with the arms hanging, so a staff carried in the role's hold swung level in the first frame."""
     side = BU.sibling("rig_strike").hands({"hands": "one"}, grip)[1]
-    upper, fore = (arm.pose.bones.get(f"rider.{part}.{side}") for part in ("arm", "forearm"))
+    upper, fore = (arm.pose.bones.get(f"rider.{part}.{side}") or (where and arm.pose.bones.get(f"{part}.{side}")) for part in ("arm", "forearm"))
     blade = (grip or {}).get(side)
     if not upper or not fore or not blade or not any(blade):
         return
     rest = upper.bone.matrix_local.to_3x3()
     line = (fore.bone.matrix_local.to_3x3() @ Vector(blade)).normalized()
-    out, ahead, up = DROPPED
+    out, ahead, up = where or DROPPED
     turn = line.rotation_difference(Vector((out if side == "L" else -out, -ahead, up)).normalized())
     down = (rest.inverted() @ turn.to_matrix() @ rest).to_quaternion()
     first, last = (int(round(f)) for f in act.frame_range)
@@ -621,7 +623,7 @@ def _thrown(arm, bone, again=None):
     arm.animation_data.action = None
 
 
-def _animate(unit, arm, fit=False, hand=None, own_arm=False):
+def _animate(unit, arm, fit=False, hand=None, own_arm=False, dropped=None, faced=False):
     BU.ANIM = BU.sibling("rig_motions").unit_picks(unit, BU.FAMILY)
     BU.FIT = AR.fit(arm, BU.FAMILY) if fit else None
     BU.GRIP = AR.grips(arm)
@@ -630,6 +632,8 @@ def _animate(unit, arm, fit=False, hand=None, own_arm=False):
         BU.GRIP = AR.held(arm, BU.GRIP, hand)
     own_grip = dict(BU.GRIP)        # in the unit's own forearm frames: what _hold measures the rest pose with
     BU.GRIP = _family_grip(arm, BU.GRIP, own_arm)
+    if faced:       # the held weapon keeps its roll through the strikes (rig_strike.reach `face`)
+        BU.GRIP.update({"face." + side: (1.0,) for side in "LR" if BU.GRIP.get(side) and any(BU.GRIP[side])})
     kept = AR.keyed(arm)
     turns = _turns(arm)
     for act in list(bpy.data.actions):
@@ -638,8 +642,8 @@ def _animate(unit, arm, fit=False, hand=None, own_arm=False):
         if act.name.startswith(("attack", "spin", "swing")) or cast:     # the proc clips are keyed on the weapon too
             _as_family(arm, act, turns)
         if act.name == "death":
-            if (BU.ANIM or {}).get("death") == "death":     # the reference's rider dies; a death keyed by hand has its own arms
-                _dropped(arm, act, own_grip)
+            if (BU.ANIM or {}).get("death") == "death" or dropped:     # the reference's rider dies; a death keyed by hand has its own arms
+                _dropped(arm, act, own_grip, dropped)
             AR.settle(arm, act)
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
@@ -661,7 +665,7 @@ def _root_scaled(arm, k):
 
 
 def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False, hand=None, decimate=None, thrown=None,
-          rider=None, root=None, again=None, keyed=None, own_arm=False):
+          rider=None, root=None, again=None, keyed=None, own_arm=False, dropped=None, faced=False):
     """Build the unit and export <out.glb> (default: the path after `--`). `extras` adds the unit's own prop
     bones to the family, [(name, parent, head, tail)]: a claw the pinch clip closes, a second head. `fit`: the
     strikes travel in proportion to the unit's own length (anim_refresh.fit) instead of the family's, for a
@@ -676,7 +680,11 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     `keyed`: the unit's own keying, keyed(arm), run on the finished actions just before the export: a crew on `extras`
     bones no family clip moves (hmtm), or a clip of the family the unit plays its own way.
     `own_arm`: the strikes are solved on the unit's own arms (_family_grip "own.L/R", as a rider's always are) instead
-    of the family's re-keyed as turns: for a standing unit whose striking arm is modelled far from the family's rest."""
+    of the family's re-keyed as turns: for a standing unit whose striking arm is modelled far from the family's rest.
+    `faced`: the held weapon has a face (a crook, a sickle on a staff): it keeps its roll through the strikes and casts
+    (rig_strike.reach `face`) instead of turning about its own line as the elbow finds its place.
+    `dropped`: (out, behind, toward the head) where the weapon of a STANDING unit points once it lies dead: its weapon arm
+    starts the death as carried and drops there (_dropped), instead of the family's dying arm keyed for one that hangs."""
     out = pathlib.Path(out or sys.argv[sys.argv.index("--") + 1])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     PIECES.clear()
@@ -688,7 +696,7 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
     body.parent = arm
     body.modifiers.new("rig", "ARMATURE").object = arm
-    kept = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand, own_arm)
+    kept = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand, own_arm, dropped, faced)
     if thrown:
         _thrown(arm, thrown, again)
     if root:

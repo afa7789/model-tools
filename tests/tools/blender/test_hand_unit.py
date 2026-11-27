@@ -98,10 +98,6 @@ class LevelBones(unittest.TestCase):
             self.assertAlmostEqual(turn, family[bone], delta=2.0, msg=bone)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 MORTAR = ROOT / "tools/blender/units/hmtm.py"     # a crew on `extras` bones, keyed by the unit itself (build(keyed=))
 
 
@@ -123,3 +119,51 @@ class KeyedByTheUnit(unittest.TestCase):
             miss = [float(line.split("hand_miss=")[1]) for line in run.stdout.splitlines() if line.startswith("HMTM ")]
             self.assertEqual(len(miss), 5)
             self.assertLess(max(miss), 0.15)
+
+
+DRUID = ROOT / "tools/blender/units/e007.py"      # a standing caster, staff in the role's hold (build(dropped=))
+STAFF = """
+import bpy, math, sys
+from mathutils import Vector
+bpy.ops.import_scene.gltf(filepath=sys.argv[-1])
+arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+body = next(o for o in bpy.data.objects if o.type == "MESH" and o.vertex_groups.get("forearm.L"))
+g = body.vertex_groups["forearm.L"].index
+arm.data.pose_position = "REST"
+bpy.context.view_layer.update()
+head = arm.matrix_world @ arm.pose.bones["forearm.L"].head
+tip = max((body.matrix_world @ v.co for v in body.data.vertices if any(e.group == g and e.weight > 0.5 for e in v.groups)),
+          key=lambda p: (p - head).length)
+local = (arm.matrix_world @ arm.pose.bones["forearm.L"].matrix).inverted() @ tip
+arm.data.pose_position = "POSE"
+def at(clip, frame):
+    arm.animation_data.action = bpy.data.actions[clip]
+    arm.animation_data.action_slot = bpy.data.actions[clip].slots[0]
+    bpy.context.scene.frame_set(frame)
+    pb = arm.pose.bones["forearm.L"]
+    line = (arm.matrix_world @ pb.matrix @ local) - (arm.matrix_world @ pb.head)
+    return tuple(line.normalized())
+last = int(bpy.data.actions["death"].frame_range[1])
+print("STAFF", {"idle": at("idle", 1), "death": at("death", 1), "lying": at("death", last)})
+"""
+
+
+@unittest.skipUnless(os.environ.get("SLOW") and shutil.which("blender"), "SLOW=1: Blender, ~20 s")
+class StandingDrop(unittest.TestCase):
+    def test_a_standing_units_weapon_starts_the_death_as_carried_and_ends_lying(self):
+        """The family's death starts with the arms hanging: a staff carried in the caster's hold swung level in the
+        first frame and ended under the body. build(dropped=) keys the weapon arm from the carry down to the ground."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "e007.glb"
+            subprocess.run(["blender", "-b", "--factory-startup", "-P", str(DRUID), "--", str(out)],
+                           capture_output=True, check=True)
+            log = subprocess.run(["blender", "-b", "--factory-startup", "--python-expr", STAFF, "--", str(out)],
+                                 capture_output=True, text=True, check=True).stdout
+        seen = eval(next(ln for ln in log.splitlines() if ln.startswith("STAFF "))[len("STAFF "):])     # noqa: S307 - our own probe's repr
+        turn = math.degrees(math.acos(max(-1.0, min(1.0, sum(a * b for a, b in zip(seen["idle"], seen["death"]))))))
+        self.assertLess(turn, 20.0, "the staff starts the death where the idle carries it")
+        self.assertLess(abs(seen["lying"][2]), 0.5, "the staff ends lying (elbow to staff head within 30 degrees of the ground)")
+
+
+if __name__ == "__main__":
+    unittest.main()

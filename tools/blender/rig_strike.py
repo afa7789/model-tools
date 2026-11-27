@@ -437,12 +437,20 @@ def _cone(w, cos_g, sin_g, steps=36):
     return [[cos_g * w[i] + sin_g * (math.cos(a) * u[i] + math.sin(a) * v[i]) for i in range(3)] for a in turns]
 
 
-def reach(shoulder, upper, fore, blade, hand, w, prev=None, along=None):
+FACE = 1.0          # weight of a faced weapon's roll against the wrist's place (reach `face`)
+
+
+def reach(shoulder, upper, fore, blade, hand, w, prev=None, along=None, face=None):
     """(upper arm direction, forearm direction) that point the blade along w with the wrist as
     near `hand` as the grip allows: the forearm lies on the cone the grip angle draws around w;
     of those directions the one that leaves the elbow an upper arm's length from the shoulder,
     low, and near the frame before (`prev`: its forearm direction). `along`: where the forearm
-    lies in the frame the blade is given in, when that is not the frame's own axis (_own)."""
+    lies in the frame the blade is given in, when that is not the frame's own axis (_own). `face` (where the weapon
+    points, where the forearm points, both at the stance): a weapon with a face (a crook, a sickle, a crescent on a
+    staff) keeps its roll, so of the cone the direction nearest the stance's forearm carried along by the shortest turn
+    of the weapon wins: a staff lying nearly along the forearm has a narrow cone, on which a hand's breadth of
+    elbow is half a turn of the staff about itself (the crook spun between the aim and the shot)."""
+    kept = P.turn(face[0], w, face[1]) if face else None
     cos_g = max(-1.0, min(1.0, sum(p * q for p, q in zip(P.unit(blade), P.unit(along or (0.0, 1.0, 0.0))))))
     best = None
     for f in _cone(w, cos_g, math.sqrt(1.0 - cos_g * cos_g)):
@@ -451,6 +459,8 @@ def reach(shoulder, upper, fore, blade, hand, w, prev=None, along=None):
         cost = abs(far - upper) + 0.10 * upper * elbow[2] / far
         if prev is not None:
             cost += 0.15 * upper * math.dist(f, prev)
+        if kept:
+            cost += FACE * upper * math.dist(f, kept)
         if best is None or cost < best[0]:
             best = (cost, [c / far for c in elbow], f)
     return best[1], best[2]
@@ -490,6 +500,13 @@ def stance(family, pose, limb, blade, axis=None, own=None):
     b = P.unit(blade or axis or (0.0, 1.0, 0.0))
     return ([(wrist[i] - shoulder[i]) / (upper + fore) for i in range(3)],
             [sum(frame[i][k] * b[k] for k in range(3)) for i in range(3)])
+
+
+def _forearm(family, pose, limb, own=None):
+    """Where the forearm of a posed arm points, in armature axes (`own`: the unit's own, as it lies in the family's)."""
+    frame = P.frames(family, pose)[limb[1]]
+    line = _own(own, 1.0)[1] if own else (0.0, 1.0, 0.0)
+    return [sum(frame[i][k] * line[k] for k in range(3)) for i in range(3)]
 
 
 def _softened(rest, hand, weapon, soft):
@@ -576,7 +593,7 @@ def _second_hand(family, pose, limb, side, main, w):
     return {limb[0]: [elbow[i] - shoulder[i] for i in range(3)], limb[1]: [end[i] - elbow[i] for i in range(3)]}
 
 
-def _strike_arm(family, pose, limb, blade, key, prev, axis=None, own=None):
+def _strike_arm(family, pose, limb, blade, key, prev, axis=None, own=None, face=None):
     """repose targets of a striking arm for a key (hand, weapon), and its forearm direction. `own` (_own): the arm is
     solved as the UNIT's, whose bones lie elsewhere in the family's frames than the family's own (a rider's arm is
     modelled raised, the weapon ahead; the family's hangs). Solved on the family's arm and re-keyed as turns
@@ -588,9 +605,9 @@ def _strike_arm(family, pose, limb, blade, key, prev, axis=None, own=None):
     target = [shoulder[i] + hand[i] * (upper + fore) for i in range(3)]
     if own:
         line_u, line_f, len_u, len_f = _own(own, upper + fore)
-        up, f = reach(shoulder, len_u, len_f, b, target, w, prev, line_f)
+        up, f = reach(shoulder, len_u, len_f, b, target, w, prev, line_f, face)
         return {limb[0]: ((line_u, up), (line_u, up)), limb[1]: ((b, w), (line_f, f))}, f
-    up, f = reach(shoulder, upper, fore, b, target, w, prev)
+    up, f = reach(shoulder, upper, fore, b, target, w, prev, face=face)
     return {limb[0]: up, limb[1]: ((b, w), ((0.0, 1.0, 0.0), f))}, f
 
 
@@ -685,7 +702,9 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     axis = {k[-1]: v for k, v in (grip or {}).items() if k.startswith("axis.")}
     # "own.L"/"own.R": the unit's own arm (_own), for the strikes where no other hand follows the family's wrist
     arm = {k[-1]: v for k, v in (grip or {}).items() if k.startswith("own.") and spec["hands"] not in ("two", "pair")}
-    grip = {k: v for k, v in (grip or {}).items() if not k.startswith(("axis.", "own."))}
+    # "face.L"/"face.R": that side's weapon has a face and keeps its roll (reach `face`; hand_unit.build(faced=True))
+    faced = {k[-1] for k in (grip or {}) if k.startswith("face.")}
+    grip = {k: v for k, v in (grip or {}).items() if not k.startswith(("axis.", "own.", "face."))}
     still = {s for s, b in grip.items() if _still(b)}
     grip = _moving(grip)
     sides, main = hands(spec, grip)
@@ -701,6 +720,7 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     held = {s: None if spec["hands"] == "pair" and s != main else grip.get(s) for s in "LR"}
     tracks = {s: track(spec, keys_for(spec, held[s], riding, spec["hands"] == "pair" and s != main), contacts, len(poses),
                        stance(family, idle, limbs[s], held[s], axis.get(s), arm.get(s)), s, soft) for s in sides}
+    face = {s: (tracks[s][0][2], _forearm(family, idle, limbs[s], arm.get(s))) for s in sides if s in faced and held[s]}
     out, prev = [], {}
     c, pair = contacts[0], spec["hands"] == "pair"
     for i, pose in enumerate(poses):
@@ -712,7 +732,7 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
                                               _ramp(i, *(c + a for a in DRAWN)) ** 2)
             else:
                 targets, prev[side] = _strike_arm(family, pose, limbs[side], held[side], at(tracks[side], i),
-                                                  prev.get(side), axis.get(side), arm.get(side))
+                                                  prev.get(side), axis.get(side), arm.get(side), face.get(side))
             pose = P.repose(family, pose, targets)
         for side in set("LR") - set(sides):
             free = None if side in still else _free(family, pose, spec, limbs, side, main, tracks, i, idle)

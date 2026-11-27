@@ -1223,7 +1223,7 @@ def _held(family, poses, name, layers, grip):
     if name not in _GUNS + _BOWS or found is None or found[1] is None:
         return poses
     layer, limbs = found
-    main = RS.hands({"hands": "one"}, dict(grip or ()))[1] if grip and any(b for s, b in grip if not s.startswith(("axis.", "own."))) else None
+    main = RS.hands({"hands": "one"}, dict(grip or ()))[1] if grip and any(b for s, b in grip if not s.startswith(("axis.", "own.", "face."))) else None
     if name in _BOWS and main == "R" and all(b.endswith((".L", ".R")) for limb in limbs.values() for b in limb):
         poses = [RS.mirror(pose, layer["bones"]) for pose in poses]
     torso = next((b for b, pair in layer["bones"].items() if pair == ("spine", "head")), None)

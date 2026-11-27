@@ -99,6 +99,25 @@ class Strikes(unittest.TestCase):
                 self.assertGreater(wrists[hit - 2][1] - wrists[hit][1], 0.05 * RF.top(family), "no push on the shot")
                 self.assertLess(math.dist(tips[0], tips[-1]), 0.1)          # back in the stance
 
+    def test_a_faced_staff_keeps_its_roll_through_the_aim_the_shot_and_the_cast(self):
+        """A staff lying nearly along the forearm (a druid's, carried tilted ahead): the elbow's place decided its roll,
+        so the crook spun 70 degrees between the aim and the shot and a half turn on the way into and out of a cast."""
+        staff = (-0.134, -1.93, -0.929)                                     # e007: in the left hand, as its family sees it
+        side = P.unit(P.cross(staff, (1.0, 0.0, 0.0)))                      # where a crook on it would open
+
+        def steps(name, grip):
+            m = M.motion("biped", name, 24, grip)
+            frames = [P.frames("biped", p)["forearm.L"] for p in m["clip"]]
+            crook = [[sum(f[i][k] * side[k] for k in range(3)) for i in range(3)] for f in frames]
+            turn = [math.degrees(math.acos(max(-1.0, min(1.0, sum(a * b for a, b in zip(p, q)))))) for p, q in zip(crook, crook[1:])]
+            return m.get("hit"), turn
+
+        plain, faced = (("L", staff), ("R", None)), (("L", staff), ("R", None), ("face.L", (1.0,)))
+        hit, turn = steps("staff_aim", faced)
+        self.assertLess(max(turn[hit - 2:hit + 1]), 10.0, "the crook turns between the aim and the shot")
+        self.assertGreater(max(steps("staff_aim", plain)[1][hit - 2:hit + 1]), 45.0)       # what it cures
+        self.assertLess(max(steps("cast_staff", faced)[1]), 30.0, "the crook spins on the way into or out of the cast")
+
     def test_a_staff_cast_lifts_the_staff_upright_opens_the_free_arm_and_is_short(self):
         staff = (0.0, -1.7, 0.3)                                            # upright in the right hand
         for family in ("naga", "biped"):
