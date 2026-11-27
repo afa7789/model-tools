@@ -2155,7 +2155,8 @@ def main():
         print(f"built {unit}: boxmod {len(body.data.polygons)} faces")
         bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True,
                                   export_animations=True, export_animation_mode="ACTIONS",
-                                  export_apply=False, export_skins=True, export_morph=False)
+                                  export_apply=False, export_skins=True, export_morph=False,
+                                  export_extras=True)       # the actions' `contact` reaches the game (anchor_table)
         return
     if isinstance(spec, dict) and spec.get("mode") == "skin":
         body = build_skin_body(spec, target=430, subdiv=2)
@@ -2194,7 +2195,8 @@ def main():
         bpy.ops.object.select_all(action="DESELECT")
         bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True,
                                   export_animations=True, export_animation_mode="ACTIONS",
-                                  export_apply=False, export_skins=True, export_morph=False)
+                                  export_apply=False, export_skins=True, export_morph=False,
+                                  export_extras=True)       # the actions' `contact` reaches the game (anchor_table)
         print(f"built {unit}: skin mode, {len(body.data.polygons)} faces -> {out}")
         return
     if isinstance(spec, dict):          # skeleton-first spec: rig decides placement
@@ -2296,7 +2298,8 @@ def main():
 
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True,
                               export_animations=True, export_animation_mode="ACTIONS",
-                              export_apply=False, export_skins=True, export_morph=False)
+                              export_apply=False, export_skins=True, export_morph=False,
+                                  export_extras=True)       # the actions' `contact` reaches the game (anchor_table)
     tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
     print(f"built {unit}: {len(parts)} parts joined, {len(BONES)} bones, "
           f"{len(bpy.data.actions)} actions, {len(body.data.polygons)} faces, ~{tris} tris, "

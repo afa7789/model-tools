@@ -555,7 +555,8 @@ def refresh(unit, family, slots, hand=None, skin=None):
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_yup=True,
                               export_animations=True, export_animation_mode="ACTIONS",
-                              export_apply=False, export_skins=True, export_morph=False)
+                              export_apply=False, export_skins=True, export_morph=False,
+                                  export_extras=True)       # the actions' `contact` reaches the game (anchor_table)
     for side in (".rig", ".joints", ".cook"):
         (MODELS / f"{unit}{side}").unlink(missing_ok=True)
 
