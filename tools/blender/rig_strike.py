@@ -55,10 +55,13 @@ _STAB = [(-3, *_BACK), (-2, (0.15, -0.45, -0.25), (0.0, 1.0, 0.08)), (0, *_OUT),
 _JAB = ((0.10, 0.35, -0.22), (0.0, 1.0, 0.0))                # couched: level at chest height, tip at the target
 _OVERHAND = [(-3, (0.20, -0.45, -0.15), (0.0, 0.85, 0.50)), (-2, (0.20, -0.60, -0.20), (0.0, 0.97, 0.20)),
              (0, *_JAB), (2, *_JAB)]
-# a rider strikes down past the mount: the arm reaches out to the side, forward and down at a foot target
-_LANCED = ((0.45, 0.70, -0.45), (0.25, 0.80, -0.55))
-_LANCE = [(-3, (0.50, -0.30, 0.35), (0.30, 0.50, 0.80)), (-2, (0.50, -0.40, 0.40), (0.30, 0.40, 0.85)),
-          (0, *_LANCED), (2, *_LANCED)]
+# a rider's lance is couched: drawn back level beside the hip, the tip already at the target, and thrust level and
+# forward past the mount's head on the weapon's side, the tip at the body height of a target on foot. (Raised overhead
+# and stabbed steeply down at a foot target, it read as a club blow that ended in the ground beside the mount's snout,
+# short of the target and under the line to it.)
+_LANCED = ((0.30, 0.92, -0.20), (0.04, 0.95, -0.30))
+_COUCHED = ((0.38, -0.22, -0.30), (0.03, 0.97, -0.22))
+_LANCE = [(-3, *_COUCHED), (-2, (0.40, -0.30, -0.30), (0.03, 0.97, -0.22)), (0, *_LANCED), (2, *_LANCED)]
 # a rider's chop (the standing _CHOP lays the blade back over the shoulder, a body length behind the rider and into a
 # banner on his back, and brings it down straight ahead: through the mount's neck and head). Raised above and AHEAD of
 # the shoulder, blade up and tipped at the target, never back; brought down ahead on the weapon's side, the tip turned
@@ -66,6 +69,10 @@ _LANCE = [(-3, (0.50, -0.30, 0.35), (0.30, 0.50, 0.80)), (-2, (0.50, -0.40, 0.40
 _RIDER_UP = ((0.30, 0.15, 0.70), (0.20, 0.25, 0.95))
 _RIDER_DOWN = ((0.40, 0.72, -0.25), (-0.12, 0.88, -0.45))
 _RIDER_CHOP = [(-3, *_RIDER_UP), (-2, (0.30, 0.10, 0.74), (0.20, 0.18, 0.96)), (0, *_RIDER_DOWN), (2, *_RIDER_DOWN)]
+# on a mount much wider than a horse (a kodo: rig_motions ROLES "kodo") the same blow lands further out and ahead, the
+# tip turned OUT: turned in past a horse's nose, a mace ended on the kodo's own head, half a mount short of the target
+_WIDE_DOWN = ((0.55, 0.80, -0.22), (0.14, 0.92, -0.38))
+_WIDE_CHOP = [(-3, *_RIDER_UP), (-2, (0.30, 0.10, 0.74), (0.20, 0.18, 0.96)), (0, *_WIDE_DOWN), (2, *_WIDE_DOWN)]
 # a rider's second cut must not repeat the chop: wound up OUT at the weapon's side, blade out and up (never behind the
 # rider: it went low and back along the mount's flank, and ended parked upright ahead, a cut that never came down on
 # the target), it comes round ahead and down on the weapon's side, outside the mount's neck, and ends beside its head,
@@ -265,7 +272,7 @@ def _one(keys, **more):
 # not cut to start at the wind-up (a work loop, a spray). "root": body heights the root may travel
 # where ROOT_MAX is too little.
 STRIKES = {
-    "chop": _one(_CHOP, rider=_RIDER_CHOP), "jump_chop": _one(_CHOP), "fist_slam": _one(_CHOP), "big_arm_slam": _one(_CHOP),
+    "chop": _one(_CHOP, rider=_RIDER_CHOP, wide=_WIDE_CHOP), "jump_chop": _one(_CHOP), "fist_slam": _one(_CHOP), "big_arm_slam": _one(_CHOP),
     # lead 5: a cut with a key between the wind-up and the contact (-1: the blade passing the front) has four keys before
     # the contact; with LEAD they were each pushed a sample late (track) and the contact the game times its hit on
     # (rig_motions.WINDUP) was that passing key, a frame before the blade arrives

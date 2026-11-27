@@ -471,6 +471,35 @@ class Silhouettes(unittest.TestCase):
         self.assertEqual(RS.STRIKES[strike]["hands"], "one")
         self.assertIn("rider", RS.STRIKES[strike])
 
+    def test_a_riders_lance_is_couched_and_thrust_level_and_forward(self):
+        for at, (hand, blade) in ((k[0], k[1:]) for k in RS._LANCE):
+            self.assertGreater(blade[1], 0.9, f"{at}: the tip is not at the target")
+            self.assertGreater(blade[2], -0.35, f"{at}: the lance stabs down at the ground beside the mount")
+            self.assertLess(hand[2], 0.0, f"{at}: raised over the shoulder it reads as a club")
+            self.assertGreater(hand[0], 0.25, f"{at}: not on the weapon's side of the mount's head")
+        self.assertLess(RS._LANCE[0][1][1], -0.2)        # drawn back first
+        self.assertGreater(RS._LANCE[2][1][1], 0.9)      # then out at full reach
+
+    def test_a_kodo_lumbers_and_its_rider_strikes_wide_of_its_head(self):
+        def swing(clip, bone, axis):
+            return max(P.pad(p[bone])[axis] for p in clip) - min(P.pad(p[bone])[axis] for p in clip)
+        walks = {role: list(dict((s, k) for s, k, *_ in M.clips("mounted", {"idle": f"idle_{role}", "walk": f"walk_{role}"}))["walk"].values())
+                 for role in ("rider", "kodo")}
+        self.assertLess(swing(walks["rider"], "root", 2), 0.5)       # a horse does not roll
+        self.assertGreater(swing(walks["kodo"], "root", 2), 12.0, "the body does not roll")
+        self.assertGreater(swing(walks["kodo"], "root", 1), 10.0, "the front does not sway")
+        self.assertGreater(swing(walks["kodo"], "head", 1), 20.0, "the head does not swing")
+        self.assertGreater(swing(walks["kodo"], "leg1.upper", 0), 1.4 * swing(walks["rider"], "leg1.upper", 0), "the stride is a horse's")
+        hoof = [min(j[1][2] for n, j in P.joints("mounted", p).items() if n.startswith("leg")) for p in walks["kodo"]]
+        self.assertLess(max(hoof) - min(hoof), 0.005, "the lowest hoof leaves the floor")
+        grip = (("L", None), ("R", (0.0, 1.0, 0.0)))
+        out = {}
+        for role in ("rider", "kodo"):
+            m = M.motion("mounted", "chop", 24, grip, 1.0, 1.0, f"idle_{role}")
+            wrist = [P.joints("mounted", pose)["rider.forearm.R"][1] for pose in m["clip"]]
+            out[role] = min(w[0] for w in wrist), max(abs(w[0]) for w in wrist)
+        self.assertGreater(out["kodo"][1], out["rider"][1] + 0.05, "the blow lands no further out than a horseman's")
+
     def test_a_riders_strike_starts_and_ends_with_the_arms_as_the_unit_carries_them(self):
         grip = (("L", None), ("R", (0.0, 1.0, 0.0)))
         for name in ("chop", "wide_swing", "cast"):         # the rider role holds the arms at rest in the idle and the walk

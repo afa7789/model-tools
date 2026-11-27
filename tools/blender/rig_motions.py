@@ -1290,6 +1290,8 @@ def _struck(family, poses, name, map_name, grip, soft=1.0, carry=None):
     role = role_of(carry or "")
     if role and _has_role(family, role[1]) and ROLES[role[1]]["hold"] == "both" and spec["hands"] == "one":
         spec = {**spec, "free": "stance"}       # the other hand is held too (a shield, a fist ahead): it waits as held
+    if role and _has_role(family, role[1]) and ROLES[role[1]].get("wide") and "wide" in spec:
+        spec = {**spec, "rider": spec["wide"]}
     out, hit = RS.arms(family, poses, spec, grip, idle, limbs, soft)
     if spec.get("cock"):
         out = RS.cocked(family, out, limbs, grip, hit, spec["cock"])
@@ -1879,9 +1881,12 @@ ROLES = {
     "brute": {"lean": 16.0, "hold": "both", "swing": 0.35},     # hunched, fists hanging ahead of the knees
     "stealth": {"lean": 12.0, "hold": "both", "swing": 0.0},    # trunk leaned in, blade ahead; no crouch (it costs height)
     "rider": {"lean": 0.0, "hold": "both", "swing": 0.0},       # a rider's arms and weapon as modelled; the mount moves
+    # the same on a kodo: a mount wide and heavy, short in the leg. It walks the LUMBER gait and the rider's strikes
+    # land further out (a strike's "wide" keys, where it has them)
+    "kodo": {"lean": 0.0, "hold": "both", "swing": 0.0, "gait": "lumber", "wide": True},
 }
 ROLE_ONLY = ("harpy",)          # arms of its own but no proc strikes: the standing roles hold them over its own idle/walk
-RIDER_ROLES = ("rider",)        # the roles of a family whose arms are a rider's (mounted, mounted_flyer, bird_rider)
+RIDER_ROLES = ("rider", "kodo")        # the roles of a family whose arms are a rider's (mounted, mounted_flyer, bird_rider)
 ROLE_BASES = ("idle", "walk")
 HEAD_BACK = 0.6
 
@@ -2004,11 +2009,17 @@ def _slither(family, m):
 # degree): from the match camera, with the upper legs under a barding, a pose that slid. Over it: the legs swing wider,
 # the body rises and falls over them (plant: the lowest hoof stays on the floor) and rocks twice a stride, the head nods against the rock, the tail swishes
 # once a stride, and the rider sits the rock out (his trunk takes it back, a beat late, the head after it).
-TROT = {"legs": 1.3, "rock": 3.0, "nod": 9.0, "tail": 16.0, "rider": 0.8, "late": 0.9}
+TROT = {"legs": 1.3, "rock": 3.0, "nod": 9.0, "tail": 16.0, "rider": 0.8, "late": 0.9, "roll": 0.0, "sway": 0.0, "swing": 0.0}
+# A kodo's walk (role "kodo"): on its short legs the trot showed nothing from the match camera (eight frames alike).
+# It lumbers: the legs swing twice as wide, the body ROLLS from side to side and its front sways once a stride (what
+# reads from above), the head swings against the sway and nods deeper, the tail lashes, the rider leans against the roll.
+LUMBER = {"legs": 2.0, "rock": 4.0, "nod": 13.0, "tail": 26.0, "rider": 0.8, "late": 0.9, "roll": 7.0, "sway": 6.0, "swing": 13.0}
+GAITS = {"lumber": LUMBER}
 
 
-def _trot(family, m):
-    """The walk `m` of a mount under a rider with the wider stride, the rock and the rider's counter-motion over it."""
+def _trot(family, m, TROT=TROT):
+    """The walk `m` of a mount under a rider with the wider stride, the rock and the rider's counter-motion over it
+    (`TROT`: the gait's numbers; LUMBER for a kodo)."""
     names = RF.bones(family)
     legs = [b for b in names if b.startswith("leg")]
     loop = m["clip"]
@@ -2019,14 +2030,16 @@ def _trot(family, m):
         a = 2.0 * math.pi * i / last
         out = {**pose, **{b: (mean[b] + (P.pad(pose.get(b, ()))[0] - mean[b]) * TROT["legs"], *P.pad(pose.get(b, ()))[1:]) for b in legs}}
         rx, ry, rz, lift, _ = P.pad(out.get("root", ()))
-        out["root"] = (rx + TROT["rock"] * math.sin(2.0 * a), ry, rz, lift, 0.0)     # planted anew: no height kept
+        roll, sway = TROT["roll"] * math.sin(a), TROT["sway"] * math.sin(a - TROT["late"])
+        out["root"] = (rx + TROT["rock"] * math.sin(2.0 * a), ry + sway, rz + roll, lift, 0.0)     # planted anew: no height kept
         out = plant(family, {1: out})[1]        # the lowest hoof stays on the floor: the body rises and falls over the wider swing
         if "head" in names:
-            out["head"] = _turned_by(out, "head", -TROT["nod"] * math.sin(2.0 * a - TROT["late"]) * _probe(family, "head", 0))
+            out["head"] = _turned_by(out, "head", -TROT["nod"] * math.sin(2.0 * a - TROT["late"]) * _probe(family, "head", 0),
+                                     yaw=-TROT["swing"] * math.sin(a - 2.0 * TROT["late"]))
         for n, tail in enumerate(b for b in ("tail.1", "tail.2") if b in names):
             out[tail] = _turned_by(out, tail, side=TROT["tail"] * math.sin(a - TROT["late"] * n) / (n + 1))
         back = -TROT["rider"] * TROT["rock"] * math.sin(2.0 * a - TROT["late"])
-        out["rider.spine"] = _turned_by(out, "rider.spine", back)
+        out["rider.spine"] = _turned_by(out, "rider.spine", back, side=-TROT["rider"] * roll)
         if "rider.head" in names:
             out["rider.head"] = _turned_by(out, "rider.head", -0.5 * back)
         clip.append(out)
@@ -2149,7 +2162,7 @@ def clips(family, choice=None, grip=None, soft=1.0, fit=None):
         if slot == "walk" and family == "naga":
             m = _slither(family, m)
         if slot == "walk" and family == "mounted" and (name == "walk" or role_of(name)):
-            m = _trot(family, m)
+            m = _trot(family, m, GAITS.get(ROLES[role_of(name)[1]].get("gait"), TROT) if role_of(name) else TROT)
         span = max(m["frames"], len(m["clip"]) - 1)
         last = len(m["clip"]) - 1
         clip = _fitted(m["clip"], reach, legs) if strike else m["clip"]

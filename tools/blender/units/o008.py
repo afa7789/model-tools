@@ -9,13 +9,15 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from mathutils import Vector  # noqa: E402
+
 import hand_unit as H  # noqa: E402
 
 PALETTE = {     # kodo areia de manta verde; dois tambores de pele creme nos flancos (a peça de identidade); placa de ombro em couro (o aço é do o00B)
     "hide": 0xA8905E, "hide_dk": 0x8A7448, "blanket": 0x72804A, "belly": 0x4E3A2A, "plate": 0x7A5238, "plate_dk": 0x5A3A28,
     "leather": 0x6A3A30, "horn": 0xDCCCA2, "eye": 0xE82020, "skin": 0x5E9A44, "skin_dk": 0x4A7C34,
     "mask": 0x7A2A3E, "band": 0xF08A1E, "vest": 0x8A2A3E, "pants": 0x5A3A28, "shield": 0x7C1E32, "rim": 0xA02C44,
-    "skin_lt": 0x86BC62, "pot": 0x6E3E2C, "wood": 0x5A4636, "steel": 0xA6A8B0, "boot": 0x3A2A20, "drumskin": 0xE8D6AA,
+    "skin_lt": 0x86BC62, "pot": 0x6E3E2C, "wood": 0x5A4636, "steel": 0xA6A8B0, "boot": 0x3A2A20, "drumskin": 0xE8D6AA, "iron": 0x3A3C46,
 }
 
 LEG_X, FORE_Z, HIND_Z = 0.42, 0.58, -0.58
@@ -180,9 +182,17 @@ def axe_arm():
     p, q = at(0.1), at(0.32)
     H.frustum("rider.forearm.R", "plate_dk", (p[0] + 0.14, p[1] + 0.12, p[2]), (q[0] + 0.14, q[1] + 0.12, q[2]), (0.06, 0.06), (0.045, 0.045), sides=4)
     H.frustum("rider.forearm.R", "wood", at(-0.14), MACE_B, (0.13, 0.13), (0.11, 0.11), sides=6)
-    H.frustum("rider.forearm.R", "band", at(0.86), at(0.96), (0.24, 0.24), (0.36, 0.36), sides=8)
-    H.frustum("rider.forearm.R", "drumskin", at(0.96), at(1.22), (0.36, 0.36), (0.38, 0.38), sides=8)       # cabeça acolchoada clara
-    H.frustum("rider.forearm.R", "drumskin", at(1.22), at(1.34), (0.38, 0.38), (0.2, 0.2), sides=8)
+    # cabeça de ferro escuro com quatro cravos de osso (creme e redonda, era um terceiro disco igual às peles dos tambores)
+    H.frustum("rider.forearm.R", "band", at(0.86), at(0.94), (0.2, 0.2), (0.24, 0.24), sides=8)
+    H.frustum("rider.forearm.R", "iron", at(0.94), at(1.04), (0.24, 0.24), (0.34, 0.34), sides=6)
+    H.frustum("rider.forearm.R", "iron", at(1.04), at(1.24), (0.34, 0.34), (0.34, 0.34), sides=6)
+    H.frustum("rider.forearm.R", "iron", at(1.24), at(1.34), (0.34, 0.34), (0.16, 0.16), sides=6)
+    axis = Vector(d).normalized()
+    u = axis.cross(Vector((0, 1, 0))).normalized()
+    v = axis.cross(u)
+    c = Vector(at(1.14))
+    for s in (u, -u, v, -v):
+        H.frustum("rider.forearm.R", "horn", tuple(c + s * 0.28), tuple(c + s * 0.62), (0.1, 0.1), (0.012, 0.012), sides=4)
 
 
 def rein_arm():

@@ -84,7 +84,7 @@ def head():
     F("head", "horn", (0, 1.0, 1.05), (0, 1.3, 1.2), (0.08, 0.08), (0.02, 0.02), sides=4)
     for s in (-1, 1):
         F("head", "eye", (s * 0.22, 0.95, 1.2), (s * 0.27, 0.97, 1.28), (0.05, 0.04), (0.035, 0.03), sides=4)
-        F("head", "hide_dk", (s * 0.3, 1.16, 0.84), (s * 0.42, 1.4, 0.82), (0.09, 0.07), (0.04, 0.04), sides=4)
+        F("head", "hide_dk", (s * 0.3, 1.14, 0.84), (s * 0.36, 1.27, 0.82), (0.09, 0.07), (0.04, 0.04), sides=4)        # orelhas curtas: a lança passa por cima delas
 
 
 def tail():
@@ -113,7 +113,8 @@ def rider_body():
     RF("rider.spine", "strap", (-0.22, 2.46, 0.44), (0.2, 1.72, 0.32), (0.06, 0.03), (0.06, 0.03), sides=4)
     RF("rider.head", "skin", (0, 2.42, 0.12), (0, 2.72, 0.14), (0.27, 0.26), (0.32, 0.3), sides=8)
     RF("rider.head", "skin_dk", (0, 2.5, 0.32), (0, 2.64, 0.46), (0.2, 0.08), (0.24, 0.1), sides=6)
-    RF("rider.head", "plate", (0, 2.72, 0.14), (0, 2.8, 0.14), (0.66, 0.63), (0.58, 0.55), sides=10)        # aba 1,3x: um disco em planta
+    RF("rider.head", "plate_dk", (0, 2.72, 0.14), (0, 2.8, 0.14), (0.66, 0.63), (0.58, 0.55), sides=10)     # aba escura: clara, fundia-se com a barda do dorso vista de cima
+    RF("rider.head", "flag", (0, 2.775, 0.14), (0, 2.805, 0.14), (0.41, 0.39), (0.39, 0.37), sides=10)         # faixa laranja ao pé da copa
     RF("rider.head", "plate_lt", (0, 2.78, 0.14), (0, HEAD_TOP, 0.14), (0.38, 0.36), (0.2, 0.19), sides=10)
     for s in (-1, 1):
         RF("rider.head", "eye", (s * 0.11, 2.62, 0.4), (s * 0.13, 2.63, 0.44), (0.045, 0.03), (0.035, 0.025), sides=4)
@@ -153,11 +154,12 @@ def spear():
     H.frustum("rider.forearm.R", "skin", ELBOW_R, lerp(ELBOW_R, HAND_R, 0.8), (0.22, 0.22), (0.2, 0.2), sides=6)
     H.frustum("rider.forearm.R", "skin_dk", lerp(ELBOW_R, HAND_R, 0.7), lerp(ELBOW_R, HAND_R, 1.3), (0.25, 0.25), (0.22, 0.22), sides=6)
     # o conto começa a 0,2 da linha: inteiro, ele entrava na barda do flanco no repouso
-    H.frustum("rider.forearm.R", "wood", lerp(BUTT, TIP, 0.2), lerp(BUTT, TIP, 0.8), (0.16, 0.16), (0.15, 0.15), sides=6)
-    H.frustum("rider.forearm.R", "plate_dk", lerp(BUTT, TIP, 0.76), lerp(BUTT, TIP, 0.82), (0.2, 0.2), (0.2, 0.2), sides=6)
-    H.frustum("rider.forearm.R", "steel", lerp(BUTT, TIP, 0.8), lerp(BUTT, TIP, 0.9), (0.14, 0.12), (0.34, 0.14), sides=4)     # folha larga e clara
-    H.frustum("rider.forearm.R", "steel", lerp(BUTT, TIP, 0.9), TIP, (0.34, 0.14), (0.04, 0.04), sides=4)
-    a, b = lerp(BUTT, TIP, 0.6), lerp(BUTT, TIP, 0.76)                                                          # flâmula laranja: o acento
+    H.frustum("rider.forearm.R", "wood", lerp(BUTT, TIP, 0.2), lerp(BUTT, TIP, 0.74), (0.16, 0.16), (0.15, 0.15), sides=6)
+    # folha longa e estreita (curta e larga, com o cabo curto, lia como uma maça de cabeça branca)
+    H.frustum("rider.forearm.R", "plate_dk", lerp(BUTT, TIP, 0.7), lerp(BUTT, TIP, 0.75), (0.2, 0.2), (0.2, 0.2), sides=6)
+    H.frustum("rider.forearm.R", "steel", lerp(BUTT, TIP, 0.74), lerp(BUTT, TIP, 0.81), (0.12, 0.1), (0.25, 0.1), sides=4)
+    H.frustum("rider.forearm.R", "steel", lerp(BUTT, TIP, 0.81), TIP, (0.25, 0.1), (0.03, 0.03), sides=4)
+    a, b = lerp(BUTT, TIP, 0.56), lerp(BUTT, TIP, 0.7)                                                          # flâmula laranja: o acento
     H.panel("rider.forearm.R", "flag", [a, b, (b[0], b[1] - 0.5, b[2] - 0.1), (a[0], a[1] - 0.32, a[2] - 0.3)], thickness=0.2)
 
 

@@ -130,9 +130,11 @@ def limb(bones, shoulder, elbow, wrist):
     H.frustum(fore, "skin", lerp(elbow, wrist, 0.78), wrist, (0.125, 0.125), (0.13, 0.13), sides=6)
 
 
-# escudo e mão 0,12 adiante ao longo da normal: a borda de trás cortava a faixa e a testa do cavaleiro no repouso
-SH_C, SH_N = Vector((0.26, 2.912, 0.436)), Vector((0.0, 0.6, 0.8)).normalized()
-ELBOW_L, HAND_L = (0.74, 2.5, 0.2), (0.48, 2.832, 0.356)
+# escudo à frente do peito, do lado esquerdo, de face para o inimigo e um pouco para cima (a câmera de partida vê a
+# face; a cabeça do cavaleiro fica livre atrás dele). Erguido acima da cabeça ele não protegia nada e lia como um
+# chapéu que escondia o cavaleiro em todo clipe.
+SH_C, SH_N = Vector((0.6, 2.1, 0.78)), Vector((0.2, 0.4, 0.9)).normalized()
+ELBOW_L, HAND_L = (0.76, 1.84, 0.3), (0.56, 2.04, 0.66)
 
 
 def shield_arm():
@@ -142,7 +144,7 @@ def shield_arm():
     grip = Vector(HAND_L) + Vector((-0.06, 0.02, 0.0))
     H.frustum("rider.forearm.L", "leather", grip + Vector((-0.2, -0.02, -0.01)), grip + Vector((0.16, -0.02, -0.01)), (0.05, 0.05), (0.05, 0.05), sides=4)   # alça
     H.frustum("rider.forearm.L", "skin", grip + Vector((-0.13, -0.03, -0.03)), grip + Vector((0.1, -0.03, -0.03)), (0.15, 0.14), (0.14, 0.13), sides=6)       # punho
-    H.frustum("rider.forearm.L", "skin_dk", grip + Vector((-0.1, -0.15, 0.04)), grip + Vector((0.08, -0.14, 0.06)), (0.05, 0.05), (0.04, 0.04), sides=4)     # polegar
+    H.frustum("rider.forearm.L", "skin_dk", grip + Vector((-0.1, 0.04, -0.14)), grip + Vector((0.08, 0.05, -0.13)), (0.05, 0.05), (0.04, 0.04), sides=4)     # polegar
     H.frustum("rider.forearm.L", "rim", SH_C - SH_N * 0.08, SH_C + SH_N * 0.04, (0.56, 0.56), (0.58, 0.58), sides=10)
     H.frustum("rider.forearm.L", "shield", SH_C + SH_N * 0.04, SH_C + SH_N * 0.12, (0.5, 0.5), (0.42, 0.42), sides=10)
     H.frustum("rider.forearm.L", "umbo", SH_C + SH_N * 0.12, SH_C + SH_N * 0.3, (0.24, 0.24), (0.08, 0.08), sides=6)
