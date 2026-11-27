@@ -176,9 +176,9 @@ SHOT = {
     "slide": [(7, (0.0,)), (8, (0.38,)), (10, (0.26,)), (15, (0.0,))],
     "lift": [(7, (0.0,)), (8, (9.0,)), (11, (0.0,))],
     "other": [(7, (0.0,)), (8, (5.0,)), (12, (0.0,))],        # o outro canhão sacode no berço
-    "flash": [(7, (1.0,)), (8, (8.0,)), (9, (6.0,)), (10, (0.5,)), (11, (1.0,))],
-    "smoke": [(8, (1.0,)), (9, (3.5,)), (12, (5.0,)), (15, (3.5,)), (18, (0.4,)), (19, (1.0,))],
-    "drift": [(8, (0.0,)), (9, (0.3,)), (17, (0.7,)), (18, (0.7,)), (19, (0.0,))],
+    "flash": [(7, (1.0,)), (8, (8.0,)), (9, (6.0,)), (10, (1.0,))],
+    "smoke": [(8, (1.0,)), (9, (3.5,)), (12, (5.0,)), (15, (3.5,)), (18, (1.0,))],
+    "drift": [(8, (0.0,)), (9, (0.3,)), (17, (0.7,)), (18, (0.0,))],
 }
 
 
@@ -209,7 +209,7 @@ AIR = {
     "lift": [(8, (0.0,)), (9, (5.0,)), (12, (0.0,))],
     "fly": [(8, (0.0,)), (9, (0.45,)), (10, (1.3,)), (18, (-0.3,)), (22, (0.0,))],
     "size": [(9, (1.0,)), (10, (H.GONE,)), (18, (H.GONE,)), (19, (1.0,))],
-    "flash": [(8, (1.0,)), (9, (10.0,)), (10, (7.0,)), (11, (0.5,)), (12, (1.0,))],
+    "flash": [(8, (1.0,)), (9, (10.0,)), (10, (7.0,)), (11, (1.0,))],
 }
 
 
@@ -261,6 +261,8 @@ def walk(f, first, last):
             "rack": (3 * math.sin(2 * a - 1.2), 0, 0)}, {}
 
 
+# O clarão e a fumaça nunca encolhem abaixo de 1: o jogo lê um osso que encolhe no clipe attack como arma arremessada
+# (tools/anchor_table.py, coluna release) e atrasaria o tiro.
 # clipe -> (a pose do quadro, os ossos da família que ele toma (None = todos), o último quadro quando o clipe é todo daqui)
 GUNS = ("barrel.L", "barrel.R")
 CLIPS = {"idle": (idle, ("head", *GUNS), None), "walk": (walk, GUNS, None), "attack": (shot("L"), None, ATTACK_END),
