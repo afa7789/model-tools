@@ -93,13 +93,13 @@ def arms(s, side, el, hand):
 
 
 def heart():
-    """Coração de fumaça violeta (Allure) pairando à frente do peito, acima da mão direita (-x): o acento no alto. Preso
-    ao tronco, não ao antebraço: no walk da família o braço vai para trás e o coração sumia atrás do corpo."""
-    cx, z = -0.42, 0.62
-    H.frustum("forearm.R", "heart", (-0.5, 1.42, 0.44), (-0.44, 2.04, 0.6), (0.09, 0.09), (0.04, 0.04), sides=4)      # fio de fumaça que sobe da mão
-    H.frustum("spine", "heart", (cx, 2.0, z), (cx, 2.44, z), (0.03, 0.03), (0.38, 0.24), sides=6)
+    """Coração de fumaça violeta (Allure) NA mão direita (-x), logo acima da palma e preso ao antebraço: é o que ela
+    segura e o que a mão empurra no ataque. Preso ao tronco e na altura do rosto ele pairava à frente do corpo e não
+    se lia como item da mão (playtest 2026-11-26)."""
+    cx, y, z = HAND_R[0], HAND_R[1] + 0.06, HAND_R[2] + 0.1
+    H.frustum("forearm.R", "heart", (cx, y, z), (cx, y + 0.32, z), (0.03, 0.03), (0.28, 0.18), sides=6)
     for s in (-1, 1):
-        H.frustum("spine", "heart_lt", (cx + s * 0.18, 2.42, z), (cx + s * 0.2, 2.68, z), (0.2, 0.24), (0.1, 0.12), sides=6)
+        H.frustum("forearm.R", "heart_lt", (cx + s * 0.13, y + 0.3, z), (cx + s * 0.15, y + 0.5, z), (0.15, 0.18), (0.07, 0.09), sides=6)
 
 
 def wand():
