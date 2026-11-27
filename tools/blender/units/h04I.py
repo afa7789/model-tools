@@ -29,6 +29,9 @@ HAND = (0.84, 1.26, 0.3)
 HALO_Y, HALO_Z, HALO_R, HALO_TUBE = 3.1, -0.04, 0.39, 0.07   # playtest 2026-11-24: aro fino com brilho (era octógono de blocos 0,15 m)
 
 
+THROWN = "crescent"
+
+
 def mx(p, s):
     return (p[0] * s, p[1], p[2])
 
@@ -90,7 +93,7 @@ def arms(s, side):
 
 def blade(s, side):
     """Crescente na mao (1,5x, creme): o cabo atravessa o punho, a lamina desce, curva para a frente e sobe em gancho."""
-    bone, hd = f"forearm.{side}", mx(HAND, s)
+    bone, hd = THROWN if side == "R" else f"forearm.{side}", mx(HAND, s)      # a da direita é a arremessada
     x, y, z = hd[0], hd[1] - 0.05, hd[2] + 0.04
     pts = [(x, y + 0.14, z - 0.08), (x, y - 0.26, z + 0.04), (x, y - 0.56, z + 0.16), (x, y - 0.78, z + 0.42), (x, y - 0.78, z + 0.76), (x, y - 0.5, z + 1.04)]
     widths = [0.07, 0.11, 0.16, 0.18, 0.14, 0.02]
@@ -119,4 +122,7 @@ def joints():
     return out
 
 
-H.build("h04I", "harpy", PALETTE, make, joints())
+# ataca à distância (5,2) arremessando a crescente da mão direita: osso próprio, some depois do golpe e volta no fim
+# do clipe (hand_unit._thrown); a esquerda fica na mão, parada
+THROW = [(THROWN, "forearm.R", mx(HAND, -1), tuple(c + d for c, d in zip(mx(HAND, -1), (0.0, -0.3, 0.52))))]
+H.build("h04I", "harpy", PALETTE, make, joints(), extras=THROW, thrown=THROWN, hand="R:0.00,1.08,-0.55;L:still")
