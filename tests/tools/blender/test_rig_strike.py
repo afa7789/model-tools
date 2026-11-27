@@ -116,6 +116,47 @@ class Strikes(unittest.TestCase):
         self.assertGreater(min(after), nocked + 0.2, "the string hand goes out to the bow again after the shot (a second draw)")
         self.assertLessEqual(len(m["clip"]), m["hit"] + 9, "the clip stands on after the arms are home")
 
+    def test_an_archer_draws_side_on_with_the_arrow_between_the_hands(self):
+        """Square to the target the hands were a shoulder apart across the shot and the draw read as holding the bow
+        up. Held: the bow shoulder leads, the head still looks ahead, the string hand is far behind the bow hand along
+        the shot and the forearm a unit SHOWS (folded on its bone, axis.R: n023) lies on the line between the hands.
+        The pull shows over several samples, the loose leaves no frame between the hold and the open hand, and both
+        arms stay up through the follow-through."""
+        axis = tuple(P.unit((0.02, 0.95, -0.31)))
+        for name in ("bow", "bow_up"):
+            m = M.motion("biped", name, 24, (("L", (0.0, 0.9, 0.4)), ("R", None), ("axis.R", axis)))
+            hit = m["hit"]
+
+            def hands(sample):
+                pose = m["clip"][sample]
+                js, frame = P.joints("biped", pose), P.frames("biped", pose)["forearm.R"]
+                elbow, wrist = js["forearm.R"]
+                shown = [sum(frame[i][k] * axis[k] for k in range(3)) for i in range(3)]
+                string = [elbow[i] + math.dist(elbow, wrist) * shown[i] for i in range(3)]
+                return js, string, js["forearm.L"][1], shown
+
+            js, string, bow, shown = hands(hit - 1)
+            self.assertLess(js["arm.L"][0][1], js["arm.R"][0][1] - 0.5 * math.dist(js["arm.L"][0], js["arm.R"][0]), name)
+            self.assertGreater(P.frames("biped", m["clip"][hit - 1])["head"][0][0], 0.95, f"{name}: the head turns away with the torso")
+            arm = math.dist(*js["arm.R"]) + math.dist(*js["forearm.R"])
+            self.assertGreater(string[1] - bow[1], 1.5 * arm, f"{name}: the string hand is not drawn back from the bow hand")
+            line = P.unit([bow[i] - string[i] for i in range(3)])
+            self.assertGreater(sum(a * b for a, b in zip(line, shown)), math.cos(math.radians(10)), f"{name}: the arrow is off the line between the hands")
+            self.assertGreater(-line[1], math.cos(math.radians(30)), f"{name}: the line between the hands is not at the target")
+            pull = [hands(i)[1][1] for i in range(hit - 5, hit)]
+            self.assertTrue(all(b > a for a, b in zip(pull, pull[1:])), f"{name}: the pull is not seen sample by sample {pull}")
+            self.assertLess(max(b - a for a, b in zip(pull, pull[1:])), 0.6 * (pull[-1] - pull[0]), f"{name}: the pull shows in one sample")
+            for after in (hit + 1, hit + RS.FOLLOW):
+                late, open_, grip, _ = hands(after)
+                self.assertGreater(open_[1], string[1], f"{name}: the open hand does not stay behind the cheek")
+                self.assertGreater(grip[2] - late["arm.L"][0][2], -0.1 * arm, f"{name}: the bow is down before the follow-through ends")
+            first, last = (P.joints("biped", m["clip"][i]) for i in (0, -1))
+            for limb in ("arm.L", "forearm.L", "arm.R", "forearm.R"):       # home on the last sample, none spent standing there
+                turn = [a - b for a, b in zip(P.unit([q - p for p, q in zip(*first[limb])]), P.unit([q - p for p, q in zip(*last[limb])]))]
+                self.assertLess(math.hypot(*turn), 0.05, f"{name}: {limb} does not end in the carry")
+            self.assertEqual(len(m["clip"]), hit + RS.STRIKES[name]["tail"] + 1, name)
+        self.assertEqual(M.WINDUP["bow"][3], 1, "a frame between the hold and the loose tilts the arrow at the sky")
+
     def test_a_rider_slumps_when_the_mount_dies(self):
         for family in ("mounted", "mounted_flyer", "bird_rider"):
             with self.subTest(family):

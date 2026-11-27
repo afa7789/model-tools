@@ -72,6 +72,7 @@ _SHOT = [(-2, *_LEVEL), (-1, *_LEVEL), (0, (0.10, 0.28, -0.06), (0.0, 0.95, 0.30
 # a bow, read from the game's camera (56 degrees above the ground): the bow arm points at the target and the stave
 # stands upright across it (leaning out it points at the camera from one side, leaning far ahead it lies down like a staff); the string hand pulls back along the ground
 # and on the release snaps open forward while the bow kicks. Everything is over four samples after the shot.
+FOLLOW = 4                                                  # samples after the shot that both arms stay as loosed
 _CANT = (0.0, 0.15, 1.0)                                    # the stave: upright, its top limb a little ahead
 _KICKED = (0.0, 0.60, 0.80)                                 # loosed: the top limb rocks at the target
 _BOWED = ((0.0, 0.97, 0.02), _CANT)
@@ -80,8 +81,10 @@ _BOWED = ((0.0, 0.97, 0.02), _CANT)
 
 def _bow(raise_, aim, kick):
     """A bow arm's keys: up on the target two samples in, held there through the draw (the string hand's _DRAW), the
-    kick of the release, and up for three samples more before it comes down (the follow-through)."""
-    return [(-6, *raise_), (-5, *aim), (-1, *aim), (0, *kick), (1, *kick), (2, *aim), (3, *aim)]
+    kick of the release, and up on the target through FOLLOW samples before it comes down (the follow-through: the
+    game squeezes what comes after the contact into what is left of the cooldown, about 0.4 s for an archer, so the
+    hold is half of that and the way down the other half, with no sample spent standing in the carry)."""
+    return [(-6, *raise_), (-5, *aim), (-1, *aim), (0, *kick), (1, *kick), (2, *aim), (FOLLOW, *aim)]
 
 
 _BOW = _bow(((0.10, 0.60, -0.20), (0.30, 0.30, 0.90)), _BOWED, ((0.0, 0.97, 0.08), _KICKED))
@@ -98,15 +101,29 @@ _BOW_HUNG = _bow(((0.05, 0.35, -0.65), (0.0, 0.90, -0.35)), _BOW_AIM, ((0.02, 0.
 # and head back, as a bow aimed up does (swung far it reads as a lance); the release kicks the stave on forward
 _BOW_UP = ((0.02, 0.60, -0.42), (0.0, 1.0, 0.12))
 _BOW_LOB = _bow(((0.05, 0.40, -0.62), (0.0, 0.90, -0.35)), _BOW_UP, ((0.02, 0.74, -0.30), (0.0, 0.95, 0.30)))
-# the string hand: out to the bow as it comes up, drawn back over three samples to the cheek (above and behind the shoulder line, the elbow behind:
-# stopped level at the chest ahead of the shoulder the draw read short), the forearm along the arrow, and on the release it
-# snaps on back past the cheek and opens out (the beat that shows the shot), one sample, then home: sprung forward it
-# hung low at the target, a second bow arm under the first
-_DRAWN = ((-0.22, -0.10, 0.18), (-0.40, 0.91, -0.05))
-_LOOSED = ((0.12, -0.42, 0.10), (0.15, -0.25, 0.95))
-# The draw is seen BEFORE the shot (the game starts the clip ahead of the hit, rig_motions.WINDUP), so the hand does not
-# nock and draw again after it: it stays open by the cheek for the follow-through and goes home
-_DRAW = [(-5, (-0.40, 0.72, 0.0), (-0.45, 0.89, 0.0)), (-2, *_DRAWN), (-1, *_DRAWN), (0, *_LOOSED), (3, *_LOOSED)]
+# the string hand. The archer stands SIDE-ON through the draw (rig_motions._swayed turns the torso, bow shoulder at the
+# target): square to the target the two hands were a shoulder's width apart across the shot and half an arm along it,
+# so from the match camera the draw read as "holding the bow up" and the arrow could not lie on the line between the
+# hands. Side-on, the string shoulder is behind the head and a hand just ahead of and above it IS at the cheek, the
+# elbow behind on the line of the arrow (_nocked places the wrist as keyed and the elbow behind it on that line). The
+# hand goes out to the bow as it comes up, draws back over three samples and holds. On the release it slides on back
+# along the line and opens out (the beat that shows the shot), stays there for the follow-through and goes home with
+# the bow: it never nocks and draws again after the shot (the game shows the draw BEFORE it, rig_motions.WINDUP).
+# The arrow in the hand is laid on the line between the two hands by the unit's build (hand_unit: its own prop bone).
+_DRAWN = ((-0.14, 0.16, 0.20), (-0.15, 0.98, -0.02))
+_LOOSED = ((0.10, -0.22, 0.20), (0.35, 0.80, 0.30))
+# (a key on every sample of the pull: eased between two keys three samples apart, nearly all of it showed in one; the
+# pull ends on the sample before the shot, where rig_motions.WINDUP holds it)
+_DRAW = [(-5, (-0.30, 0.74, 0.04), (-0.30, 0.95, 0.0)), (-4, (-0.27, 0.60, 0.08), (-0.26, 0.96, 0.0)),
+         (-3, (-0.23, 0.45, 0.12), (-0.22, 0.97, 0.0)), (-2, (-0.18, 0.30, 0.16), (-0.18, 0.98, 0.0)), (-1, *_DRAWN),
+         (0, *_LOOSED), (FOLLOW, *_LOOSED)]
+DRAWN = ((-0.14, 0.16, 0.20), (-0.15, 0.98, -0.02))
+_LOOSED = ((0.10, -0.22, 0.20), (0.35, 0.80, 0.30))
+# (a key on every sample of the pull: eased between two keys three samples apart, nearly all of it showed in one)
+_DRAW = [(-5, (-0.30, 0.74, 0.04), (-0.30, 0.95, 0.0)), (-4, (-0.26, 0.56, 0.09), (-0.25, 0.96, 0.0)),
+         (-3, (-0.20, 0.36, 0.15), (-0.20, 0.97, 0.0)), (-2, *_DRAWN), (-1, *_DRAWN), (0, *_LOOSED), (FOLLOW, *_LOOSED)]
+DRAWN = (-5, -1, -1, 0)     # samples from the contact: the string forearm comes onto the line of the arrow, lies on it, leaves it
+ELBOW_UP = 0.3      # how much the string elbow is lifted off the line of the arrow (0: it may hang under it)
 _PALM = ((-0.10, 0.98, 0.0), (-0.10, 1.0, 0.0))
 _PUSH = [(-3, (0.20, -0.30, -0.10), (0.10, 0.90, 0.35)), (-2, (0.20, -0.35, -0.10), (0.10, 0.90, 0.35)),
          (0, *_PALM), (4, *_PALM)]
@@ -234,13 +251,13 @@ STRIKES = {
     "shoot_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15), "burst_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15),
     "shoot_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
     "burst_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
-    # the bow comes down over four samples, 0.46 s (in three of the old, shorter ones it snapped from the aim to the carry);
-    # "cut": the clip ends a sample after the arms are home (the reference stands on for a second: the game holds the last
-    # frame anyway, and a clip longer than the cooldown is played faster)
+    # the bow comes down over the four samples after the follow-through (FOLLOW);
+    # "cut": the clip ends when the arms are home (the reference stands on for a second: the game holds the last frame
+    # anyway, and a clip longer than the cooldown has what comes after the contact played faster)
     "bow": {"hands": "pair", "keys": _BOW, "upright": _BOW_LOW, "bare": _BOW_HUNG, "off": _DRAW, "contacts": (7,), "lead": 7,
-            "tail": 7, "cut": True},
+            "tail": 8, "cut": True},
     "bow_up": {"hands": "pair", "keys": _BOW, "upright": _BOW_LOW, "bare": _BOW_LOB, "off": _DRAW, "contacts": (7,), "lead": 7,
-               "tail": 7, "cut": True},
+               "tail": 8, "cut": True},
     "reverse_slash": _one(_RISING, lead=5), "fan_gust": _one(_BACKHAND, lead=5), "staff_point": _one(_POINT),
     "flail_sling": _one(_SLING, lead=6),
     "chop_2h": {"hands": "two", "keys": _CHOP},
@@ -512,6 +529,54 @@ def _strike_arm(family, pose, limb, blade, key, prev, axis=None):
     return {limb[0]: up, limb[1]: ((b, w), ((0.0, 1.0, 0.0), f))}, f
 
 
+def _ramp(i, up, on, off, down):
+    """0 before `up`, 1 from `on` to `off`, 0 from `down`: linear between."""
+    if i <= up or i >= down:
+        return 0.0
+    return min(1.0, (i - up) / max(on - up, 1e-9), (down - i) / max(down - off, 1e-9))
+
+
+def _on_line(shoulder, upper, fore, target, line):
+    """(elbow, wrist) with the forearm along `line` and the wrist ON the line through `target`: the target slid back
+    along the line until the elbow, a forearm behind it, is an upper arm from the shoulder (the rear of the two places
+    where that holds: the other is the arm at full stretch). A line that passes farther from the shoulder than the
+    upper arm is long: the elbow at its nearest to the line, the forearm parallel to it."""
+    back = [target[i] - fore * line[i] - shoulder[i] for i in range(3)]
+    along = sum(p * q for p, q in zip(back, line))
+    foot = [back[i] - along * line[i] for i in range(3)]        # from the shoulder to the elbow's line, square to it
+    off = sum(c * c for c in foot)
+    if off < upper * upper:
+        elbow = [shoulder[i] + foot[i] - math.sqrt(upper * upper - off) * line[i] for i in range(3)]
+    else:
+        elbow = [shoulder[i] + upper * c for i, c in enumerate(P.unit(foot))]
+    return elbow, [elbow[i] + fore * line[i] for i in range(3)]
+
+
+def _nocked(family, pose, limb, grip, key, prev, axis, own, drawn):
+    """repose targets of a bow's string arm (the other hand of a "pair"), and its forearm direction. The hand holds
+    nothing and what must read is WHERE it is: out at the bow, then back along the arrow to the cheek. _strike_arm
+    serves the weapon first (it lays the forearm along the key's line and sends the elbow after the wrist: an arm the
+    line does not fit stays at full stretch until the target is almost home, so a draw of three samples showed in one,
+    and a unit whose forearm is modelled folded, n023's with a tablet on it, kept its hand ahead of the chest). Here
+    the wrist goes where the key puts it, the elbow behind it toward the line from `grip`, the bow hand's wrist; and
+    at the full draw (`drawn`, 0..1) the forearm lies ON that line (_on_line: the wrist slides back along the arrow
+    to where the arm's lengths allow it). `own` (0..1) blends from the stance, which is _strike_arm's."""
+    shoulder, upper, fore, _, _ = _limb(family, pose, limb)
+    hand, w = key
+    b = P.unit(axis or (0.0, 1.0, 0.0))
+    target = [shoulder[i] + hand[i] * (upper + fore) for i in range(3)]
+    back = P.unit([target[i] - grip[i] for i in range(3)])
+    elbow, wrist = P.two_bone(shoulder, target, upper, fore, [back[0], back[1], back[2] + ELBOW_UP])
+    if drawn > 0.0:
+        laid = _on_line(shoulder, upper, fore, target, [-c for c in back])
+        elbow, wrist = ([p + (q - p) * drawn for p, q in zip(*pair)] for pair in zip((elbow, wrist), laid))
+    reached = P.unit([wrist[i] - elbow[i] for i in range(3)])
+    line = P.unit([w[i] + (reached[i] - w[i]) * own for i in range(3)])
+    up, f = reach(shoulder, upper, fore, b, target, line, prev)
+    up = P.unit([up[i] + ((elbow[i] - shoulder[i]) / upper - up[i]) * own for i in range(3)])
+    return {limb[0]: up, limb[1]: ((b, line), ((0.0, 1.0, 0.0), f))}, f
+
+
 def _free(family, pose, spec, limbs, side, main, tracks, i, idle):
     """Targets (or posed values) of an arm that does not strike: on the shaft for a two-handed
     grip, standing as in the idle for a beast's foreleg, else the reference's swing drawn in."""
@@ -542,16 +607,23 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     else:
         contacts = spec["contacts"]
     if spec.get("cut"):
-        poses = poses[:contacts[-1] + spec.get("tail", TAIL) + 2]
+        poses = poses[:contacts[-1] + spec.get("tail", TAIL) + 1]
     riding = limbs["R"][0].startswith("rider.")
     held = {s: None if spec["hands"] == "pair" and s != main else grip.get(s) for s in "LR"}
     tracks = {s: track(spec, keys_for(spec, held[s], riding, spec["hands"] == "pair" and s != main), contacts, len(poses),
                        stance(family, idle, limbs[s], held[s], axis.get(s)), s, soft) for s in sides}
     out, prev = [], {}
+    c, pair = contacts[0], spec["hands"] == "pair"
     for i, pose in enumerate(poses):
         for side in sides:
-            targets, prev[side] = _strike_arm(family, pose, limbs[side], held[side], at(tracks[side], i),
-                                              prev.get(side), axis.get(side))
+            if pair and side != main:       # the string hand: after the bow arm, whose wrist it aims at
+                own = _ramp(i, c - lead, c - lead + 2, c + FOLLOW, c + spec.get("tail", TAIL))
+                targets, prev[side] = _nocked(family, pose, limbs[side], _limb(family, pose, limbs[main])[3],
+                                              at(tracks[side], i), prev.get(side), axis.get(side), own,
+                                              _ramp(i, *(c + a for a in DRAWN)))
+            else:
+                targets, prev[side] = _strike_arm(family, pose, limbs[side], held[side], at(tracks[side], i),
+                                                  prev.get(side), axis.get(side))
             pose = P.repose(family, pose, targets)
         for side in set("LR") - set(sides):
             free = None if side in still else _free(family, pose, spec, limbs, side, main, tracks, i, idle)

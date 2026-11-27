@@ -1120,16 +1120,48 @@ def _limbs(bones):
 _GUNS = ("shoot_1h", "shoot_2h", "burst_1h", "burst_2h", "hipfire_sweep")     # KayKit holds these in the right hand
 _BOWS = ("bow", "bow_up")                                                     # and the bow in the left
 _KICK = {0: 0.0, 2: 0.0, 3: 1.0, 5: 0.6, 9: 0.0}       # samples from the shot: share of the recoil
-_LOOSE = {0: 0.0, 2: 0.7, 4: 1.0, 5: -0.8, 7: -0.3, 9: 0.0}       # an archer leans back on the draw, snaps forward loosing
+# samples from the shot (rig_strike's contact): an archer leans back on the draw and snaps forward loosing (these were
+# counted from the clip's start for a contact on sample 5: with the contact on 7 the snap came two samples before the shot)
+_LOOSE = {-7: 0.0, -4: 0.7, -1: 1.0, 0: -0.8, 2: -0.3, 5: 0.0}
+# and stands side-on: the torso turns the bow shoulder at the target as the bow comes up, stays through the hold and the
+# follow-through (rig_strike.FOLLOW) and squares up as the bow comes down; the head stays on the target
+_SIDE_ON = {-7: 0.0, -5: 0.55, -3: 1.0, RS.FOLLOW: 1.0, 8: 0.0}
+SIDE_ON = 58.0      # degrees: all the way (90) the string arm crosses behind the head from the match camera
 _PAN = {0: 0.0, 1: 1.0, 3: -1.0, 5: 1.0, 7: -1.0, 9: 1.0, 11: -1.0, 13: 0.3, 17: 0.0}    # a sweep from the hip (rig_strike._SWEEP's beats)
 
 
-def _swayed(family, poses, torso, name, armed):
+def _share(table, i):
+    return P.pad(P.sample({at: {"k": (share, 0, 0, 0)} for at, share in table.items()}, i)["k"])[0]
+
+
+def _side_on(family, poses, torso, shoulder, hit):
+    """The poses with the torso turned about its own axis so that `shoulder` (the bow arm's upper bone) leads at the
+    target, by _SIDE_ON around the sample `hit`; the head is turned back by as much, so it looks where it looked."""
+    def lead(turn):     # how far ahead (-y) of the torso the shoulder is with the torso turned
+        js = P.joints(family, {torso: (0.0, turn, 0.0, 0.0)})
+        return js[torso][0][1] - js[shoulder][0][1]
+    sign = 1.0 if lead(10.0) > lead(-10.0) else -1.0
+    head = "head" if RF.parents(family).get("head") == torso else None
+    out = []
+    for i, pose in enumerate(poses):
+        turn = sign * SIDE_ON * _share(_SIDE_ON, i - hit)
+        rx, ry, *rest = P.pad(pose.get(torso, ()))
+        pose = {**pose, torso: (rx, ry + turn, *rest)}
+        if head:
+            hx, hy, *more = P.pad(pose.get(head, ()))
+            pose[head] = (hx, hy - turn, *more)
+        out.append(pose)
+    return out
+
+
+def _swayed(family, poses, torso, name, armed, bow=None):
     """What the torso adds to a shot the arms alone do not show: an archer leans back on the draw and
-    snaps forward on the release; a sweep from the hip turns the torso with the barrel, all the way
-    for a gun the hands do not carry (it is skinned to the body: the torso's turn is its only pan)."""
+    snaps forward on the release, side-on to the target when a hand carries the bow (`bow`: that arm's upper bone;
+    a bow skinned to the body stays square, it is aimed by the body); a sweep from the hip turns the torso with
+    the barrel, all the way for a gun the hands do not carry (it is skinned to the body: the torso's turn is its only pan)."""
     if name in _BOWS:
-        table, axis, gain = _LOOSE, 0, 9.0 * _probe(family, torso, 0)
+        hit = RS.STRIKES[name]["contacts"][0]
+        table, axis, gain = {hit + at: share for at, share in _LOOSE.items()}, 0, 9.0 * _probe(family, torso, 0)
     elif name == "hipfire_sweep":           # in the hands: the shoulders follow the barrel the arms pan
         table, axis, gain = _PAN, 1, 7.0 if armed else 30.0
     else:
@@ -1137,9 +1169,9 @@ def _swayed(family, poses, torso, name, armed):
     out = []
     for i, pose in enumerate(poses):
         turn = list(P.pad(pose.get(torso, ())))
-        turn[axis] += gain * P.pad(P.sample({at: {"k": (share, 0, 0, 0)} for at, share in table.items()}, i)["k"])[0]
+        turn[axis] += gain * _share(table, i)
         out.append({**pose, torso: tuple(turn)})
-    return out
+    return _side_on(family, out, torso, bow, hit) if name in _BOWS and bow else out
 
 
 def _held(family, poses, name, layers, grip):
@@ -1153,7 +1185,8 @@ def _held(family, poses, name, layers, grip):
     if name in _BOWS and main == "R" and all(b.endswith((".L", ".R")) for limb in limbs.values() for b in limb):
         poses = [RS.mirror(pose, layer["bones"]) for pose in poses]
     torso = next((b for b, pair in layer["bones"].items() if pair == ("spine", "head")), None)
-    poses = _swayed(family, poses, torso, name, main is not None) if torso else poses
+    bow = limbs[main][0] if main and name in _BOWS else None
+    poses = _swayed(family, poses, torso, name, main is not None, bow) if torso else poses
     if name in _BOWS or torso is None:
         return poses
     carried = layer.get("still_root") and family not in RF.HOVER      # a rider on legs: the mount stands; in the air it is shoved
@@ -2030,7 +2063,9 @@ _BLADE = (2, 4, 2, 2)       # a blade: up in 0.17 s, held 0.08 s, down in 0.08 s
 _THROWN = (2, 5, 3, 2)      # a throw: cocked in 0.2 s, held 0.12 s, the whip 0.08 s
 _SHOT = (1, 3, 2, 1)        # a gun: levelled in 0.12 s, aimed 0.08 s, the shot
 WINDUP = {
-    "bow": (1, 10, 1, 2), "bow_up": (1, 10, 1, 2),      # raised 0.14 s, drawn 0.21 s, held 0.11 s, loosed
+    # raised 0.14 s, drawn 0.21 s, held 0.12 s, loosed in ONE frame: over two, the frame between the hold and the release
+    # showed the string forearm (and the arrow still in the hand) half way to the open hand, tilted up at the sky
+    "bow": (1, 10, 2, 1), "bow_up": (1, 10, 2, 1),
     "throw": _THROWN, "throw_side": _THROWN, "dart": (1, 5, 3, 2), "cast_shoot": _THROWN, "staff_point": (2, 4, 3, 2),
     "shoot_1h": _SHOT, "burst_1h": _SHOT, "shoot_2h": _SHOT, "burst_2h": _SHOT,
 }
