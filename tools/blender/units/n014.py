@@ -23,10 +23,10 @@ PALETTE = {     # câmera de partida: casaco violeta-orquídea (o matiz dela), g
 HIP, KNEE, ANKLE, LEG_X = 1.2, 0.6, 0.1, 0.2
 WAIST, NECK, TOP = 1.5, 2.1, 2.72
 SH_X, SH_Y = 0.44, 1.85
-R_EL, R_WR = (-0.6, 1.48, -0.04), (-0.42, 1.5, 0.46)      # cotovelo atrás, punho à frente, na haste
+R_EL, R_WR = (-0.72, 1.48, -0.04), (-0.58, 1.5, 0.46)      # cotovelo atrás, punho à frente, na haste
 L_EL, L_WR = (0.53, 1.46, -0.06), (0.55, 1.1, 0.1)         # braço esquerdo fino, levemente dobrado
 # pose do papel (caster): cajado inclinado à frente na mão direita, lanterna ciano acima do ombro e perto do centro
-BUTT, HEAD = (-0.6, 0.25, -0.15), (-0.2, 2.36, 1.05)
+BUTT, HEAD = (-0.76, 0.25, -0.15), (-0.36, 2.36, 1.05)       # 0,16 para fora: a haste atravessava a barra do casaco (40 faces no repouso)
 
 
 def hem(p):
