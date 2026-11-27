@@ -1,12 +1,12 @@
 """Mortar (hmtm): o morteiro da folha (artifacts/model-sheets/refs/hmtm/sheet.jpg, perfil: 0.0038 m por pixel)
 sobre um carrinho de quatro rodas de ferro (a folha o desenha em patins; a familia vehicle precisa de rodas).
 A equipe tem ossos próprios (`extras`, filhos do root: quadril, peito, cabeça, braço e antebraço, coxa e canela por
-anão), que nenhum clipe da família move: o municiador (ld.*) anda ao lado da boca do tubo com o projétil atravessado no
-peito (osso ld.shell, as mãos presas nele por IK assada em chaves), o chefe de peça (gn.*) atrás, com o martelo. Os
-clipes são chaveados aqui (animate, pelo gancho `keyed` do hand_unit.build): andar com passos e rodas que giram, o
-tiro (o municiador entra, alinha o projétil com o tubo e o solta na boca; no contato o tubo recua no próprio eixo e os
-dois se encolhem com as mãos na cabeça), a morte (o tubo tomba para a frente, uma roda solta, cada anão cai para um
-lado) e a espera.
+anão), que nenhum clipe da família move: o municiador (ld.*) fica ao lado do tubo, atrás da boca, com o projétil
+atravessado no peito (osso ld.shell, as mãos presas nele por IK assada em chaves); o chefe de peça (gn.*) atrás, na
+barra de empurrar, com o martelo. Os clipes são chaveados aqui (animate, pelo gancho `keyed` do hand_unit.build): andar
+com passos, rodas que giram e o chefe empurrando; o tiro (o municiador vai à frente, alinha o projétil com o tubo, solta-o
+na boca e recua para trás dela; no contato, quadro 29, o tubo recua no próprio eixo com clarão e fumaça e os dois se
+encolhem); a morte (o tubo tomba para a frente, uma roda solta, cada anão cai para um lado) e a espera.
 
     blender -b --factory-startup -P tools/blender/units/hmtm.py -- <out.glb>
 """
