@@ -118,7 +118,7 @@ class KeyedByTheUnit(unittest.TestCase):
         with self.subTest("the crew's legs and the wheels are keyed in the walk"):
             self.assertLessEqual({"ld.femur.L", "ld.calf.R", "gn.femur.R", "wheel1", "wheel4"}, moved["walk"])
         with self.subTest("the attack carries the unit's own contact frame"):
-            self.assertEqual(clips["attack"]["extras"]["contact"], 25)
+            self.assertEqual(clips["attack"]["extras"]["contact"], 29)
         with self.subTest("the hands reach the shell while they hold it (IK baked to keys)"):
             miss = [float(line.split("hand_miss=")[1]) for line in run.stdout.splitlines() if line.startswith("HMTM ")]
             self.assertEqual(len(miss), 5)

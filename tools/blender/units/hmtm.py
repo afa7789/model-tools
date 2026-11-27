@@ -26,6 +26,7 @@ PALETTE = {
     "bore": 0x55585E, "sole": 0x2A2B2F, "jerkin": 0x8A4E30, "jerkin_dk": 0x6A3A24, "red": 0xE23A1C, "wood": 0x6E4A2E,
     "skin": 0xC9937A, "beard": 0x7A4E2C, "apron": 0xC4A06A, "brown": 0x5C3D28, "boot": 0x40281A, "steel": 0x8A8E93,
     "plate": 0x757A80, "white": 0xDEDCD2,
+    "flash": 0xFFC43A, "smoke": 0xD8D6CC, "rust": 0xB0602F, "rust_dk": 0x8A4526, "brass": 0xD2A84E,
     "khaki": 0x6F7560, "khaki_dk": 0x565A4C, "helmet_lt": 0xB9BEC8,      # o cáqui e o aço claro da raça (hfoo)
 }
 BREECH, MUZZLE = (0.0, 0.34, -0.42), (0.0, 1.36, 0.52)     # eixo do tubo (y, z), inclinado 47 graus
@@ -33,6 +34,9 @@ PIVOT_Y = 0.78
 AXLES = (("wheel1", "wheel2", 0.42), ("wheel3", "wheel4", -0.42))
 WHEEL_R, WHEEL_X = 0.25, 0.66
 RAIL_Y, RAIL_X = 0.28, 0.5
+
+
+AXIS_T = tuple((m - b) / math.dist(BREECH, MUZZLE) for b, m in zip(BREECH, MUZZLE))
 
 
 def along(t):
@@ -60,7 +64,27 @@ def barrel():
     H.frustum("head", "gold", (0.0, along(0.2)[1] - 0.05, along(0.2)[2]), (0.0, 0.05 + PIVOT_Y - 0.5, 0.0), (0.12, 0.12), (0.1, 0.1), sides=6)
 
 
+PUFF = along(0.8)        # o clarão e a fumaça do tiro, miúdos e escondidos DENTRO do tubo maciço; o tiro os tira e amplia
+
+
+def puff():
+    a, b = (tuple(c + k * d for c, d in zip(PUFF, AXIS_T)) for k in (-0.05, 0.07))
+    H.frustum("fx.flash", "flash", a, PUFF, (0.012, 0.012), (0.04, 0.04), sides=6)
+    H.frustum("fx.flash", "flash", PUFF, b, (0.04, 0.04), (0.004, 0.004), sides=6)
+    for dx, dy, dz, r in ((0.0, 0.0, 0.0, 0.034), (0.03, 0.012, 0.01, 0.026), (-0.026, 0.016, -0.012, 0.028), (0.004, 0.03, 0.02, 0.024)):
+        c = (PUFF[0] + dx, PUFF[1] + dy, PUFF[2] + dz)
+        H.frustum("fx.smoke", "smoke", (c[0], c[1] - r, c[2]), c, (r * 0.5, r * 0.5), (r, r), sides=6)
+        H.frustum("fx.smoke", "smoke", c, (c[0], c[1] + r, c[2]), (r, r), (r * 0.5, r * 0.5), sides=6)
+
+
+BAR_Y, BAR_Z = 0.9, -0.85       # a barra de empurrar, atrás: a mão do chefe de peça vai nela no andar
+
+
 def frame():
+    for s in (-1, 1):
+        H.frustum("hull", "iron", (s * RAIL_X, RAIL_Y, -0.6), (s * RAIL_X, BAR_Y, BAR_Z), (0.05, 0.05), (0.04, 0.04), sides=4)
+    H.box("hull", "iron_dk", (0, BAR_Y, BAR_Z), (2 * RAIL_X + 0.2, 0.07, 0.07))
+    H.box("hull", "wood", (0, BAR_Y, BAR_Z), (0.5, 0.09, 0.09))
     for s in (-1, 1):
         x = s * RAIL_X
         H.box("hull", "iron_dk", (x, RAIL_Y, 0.0), (0.12, 0.1, 1.3))                                  # longarina
@@ -129,7 +153,7 @@ def brodie(bone, cx, cz, y, r):
 
 
 # ---------------------------------------------------------------- o municiador (ld): ao lado da boca do tubo
-LX, LZ = 1.0, 0.9
+LX, LZ = 1.2, 0.2
 SHELL_Y, SHELL_Z = 1.0, LZ + 0.36                    # o projétil atravessado no peito, a ogiva para a esquerda dele
 SHELL_TAIL, SHELL_NOSE = (LX - 0.48, SHELL_Y, SHELL_Z), (LX + 0.5, SHELL_Y, SHELL_Z)
 SHELL_HEAD = (LX - 0.2, SHELL_Y, SHELL_Z)            # a cabeça do osso: 0,28 à frente do culote, 0,70 atrás da ponta
@@ -191,15 +215,15 @@ def loader_bones():
 
 
 # ---------------------------------------------------------------- o chefe de peça (gn): atrás, do outro lado
-GX, GZ = -0.85, -0.8
+GX, GZ = -0.45, -1.3
 
 
 def kettle(bone, cx, cz, y, r):
-    """Chapéu de ferro escuro de copa chata com faixa dourada: outro capacete, para o segundo tripulante não se
+    """Chapéu de latão claro de copa chata com faixa escura (de ferro escuro ele se fundia com o carrinho da câmera de partida): outro capacete, para o segundo tripulante não se
     confundir com o primeiro."""
-    tower(bone, "iron_dk", cx, cz, [(y - 0.02, r * 1.45, r * 1.45), (y + 0.02, r * 1.2, r * 1.2)], 8)
-    tower(bone, "gold", cx, cz, [(y + 0.02, r * 1.04, r * 1.04), (y + 0.08, r, r)], 8)
-    tower(bone, "iron", cx, cz, [(y + 0.08, r, r), (y + 0.2, r * 0.8, r * 0.8), (y + 0.23, r * 0.5, r * 0.5)], 8)
+    tower(bone, "brass", cx, cz, [(y - 0.02, r * 1.45, r * 1.45), (y + 0.02, r * 1.2, r * 1.2)], 8)
+    tower(bone, "iron_dk", cx, cz, [(y + 0.02, r * 1.04, r * 1.04), (y + 0.08, r, r)], 8)
+    tower(bone, "brass", cx, cz, [(y + 0.08, r, r), (y + 0.2, r * 0.8, r * 0.8), (y + 0.23, r * 0.5, r * 0.5)], 8)
 
 
 def gunner():
@@ -207,14 +231,14 @@ def gunner():
     faixa dourada, martelo em pé na mão direita."""
     cx, cz = GX, GZ
     boots_legs("gn", cx, cz, "khaki_dk", 0.13)
-    tower("gn.hips", "jerkin", cx, cz, [(0.56, 0.26, 0.2), (0.76, 0.31, 0.23)])
+    tower("gn.hips", "rust", cx, cz, [(0.56, 0.26, 0.2), (0.76, 0.31, 0.23)])
     tower("gn.hips", "brown", cx, cz, [(0.62, 0.285, 0.225), (0.7, 0.31, 0.235)])                     # cinto
     H.frustum("gn.hips", "gold", (cx, 0.62, cz + 0.23), (cx, 0.7, cz + 0.235), (0.06, 0.02), (0.06, 0.02), sides=4)
-    tower("gn.chest", "jerkin", cx, cz, [(0.72, 0.3, 0.22), (0.9, 0.36, 0.25), (1.06, 0.3, 0.21)])     # ombro > cintura
-    tower("gn.chest", "jerkin_dk", cx, cz, [(1.04, 0.31, 0.215), (1.12, 0.17, 0.15)])                  # ombros em rampa
+    tower("gn.chest", "rust", cx, cz, [(0.72, 0.3, 0.22), (0.9, 0.36, 0.25), (1.06, 0.3, 0.21)])     # ombro > cintura
+    tower("gn.chest", "rust_dk", cx, cz, [(1.04, 0.31, 0.215), (1.12, 0.17, 0.15)])                  # ombros em rampa
     for side, s in (("L", 1), ("R", -1)):
         x = cx + s * 0.38
-        tower(f"gn.bicep.{side}", "jerkin_dk", x, cz, [(1.06, 0.1, 0.11), (0.98, 0.135, 0.135), (0.84, 0.115, 0.115)])     # manga
+        tower(f"gn.bicep.{side}", "rust_dk", x, cz, [(1.06, 0.1, 0.11), (0.98, 0.135, 0.135), (0.84, 0.115, 0.115)])     # manga
         tower(f"gn.wrist.{side}", "khaki_dk", x, cz + 0.03, [(0.87, 0.125, 0.125), (0.8, 0.115, 0.115)])   # cotovelo
         tower(f"gn.wrist.{side}", "skin", x, cz + 0.05, [(0.82, 0.105, 0.105), (0.7, 0.095, 0.095)])
         tower(f"gn.wrist.{side}", "skin", x, cz + 0.07, [(0.72, 0.1, 0.11), (0.64, 0.125, 0.125), (0.58, 0.1, 0.11)])      # punho fechado
@@ -241,6 +265,7 @@ def gunner_bones():
 def make():
     frame()
     barrel()
+    puff()
     loader()
     gunner()
     for bl, br, z in AXLES:
@@ -256,7 +281,8 @@ def joints():
     return out
 
 
-EXTRAS = [("bore", "head", along(1.0), along(1.1)), *loader_bones(), *gunner_bones()]
+EXTRAS = [("bore", "head", along(1.0), along(1.1)), ("fx.flash", "head", PUFF, along(0.9)), ("fx.smoke", "head", PUFF, along(0.9)),
+          *loader_bones(), *gunner_bones()]
 
 
 # ---------------------------------------------------------------- os clipes da equipe (chaveados aqui: animate)
@@ -268,10 +294,10 @@ EXTRAS = [("bore", "head", along(1.0), along(1.1)), *loader_bones(), *gunner_bon
 AXIS = Vector(MUZZLE) - Vector(BREECH)
 TUBE = AXIS.length
 AXIS.normalize()
-CONTACT, ATTACK_END, DEATH_END = 25, 60, 44
+CONTACT, ATTACK_END, DEATH_END = 29, 64, 44
 OVER, DEEP = 0.42, -0.85        # a cabeça do osso do projétil ao longo do eixo, a partir da boca: apresentado, engolido
 SIDES = (("L", 1), ("R", -1))
-STAND = {"ld.hips": (0, -55, 0), "gn.hips": (0, 20, 0)}      # a espera: o municiador meio virado para o tubo
+STAND = {"ld.hips": (0, -55, 0), "gn.hips": (0, 0, 0)}      # a espera: o municiador meio virado para o tubo
 
 
 def ease(track, f):
@@ -303,22 +329,40 @@ def recoil(d):
     return (0, 0, 0, *(AXIS * d))
 
 
-ATTACK = {
-    "ld.hips": [(1, (0, -55, 0)), (7, (0, -90, 0, -0.12, 0, 0)), (11, (0, -90, 0, -0.28, 0, 0)), (24, (3, -90, 0, -0.28, 0, 0)),
-                (27, (0, -55, 0, -0.1, -0.13, 0)), (38, (0, -45, 0, 0, -0.13, 0)), (50, (0, -55, 0, 0, -0.05, 0)), (60, (0, -55, 0))],
-    "ld.femur.L": [(1, (0, 0, 0)), (5, (-28, 0, 0)), (9, (0, 0, 0)), (24, (0, 0, 0)), (27, (-43, 0, 0)), (38, (-43, 0, 0)), (50, (-17, 0, 0)), (60, (0, 0, 0))],
-    "ld.femur.R": [(3, (0, 0, 0)), (7, (14, 0, 0)), (11, (0, 0, 0)), (24, (0, 0, 0)), (27, (-43, 0, 0)), (38, (-43, 0, 0)), (50, (-17, 0, 0)), (60, (0, 0, 0))],
-    "ld.calf.L": [(1, (0, 0, 0)), (5, (30, 0, 0)), (9, (0, 0, 0)), (24, (0, 0, 0)), (27, (74, 0, 0)), (38, (74, 0, 0)), (50, (28, 0, 0)), (60, (0, 0, 0))],
-    "ld.calf.R": [(24, (0, 0, 0)), (27, (74, 0, 0)), (38, (74, 0, 0)), (50, (28, 0, 0)), (60, (0, 0, 0))],
-    "ld.chest": [(1, (0, 0, 0)), (8, (-8, 0, 0)), (16, (27, 0, 0)), (23, (28, 0, 0)), (27, (30, 40, 0)), (38, (34, 40, 0)),
-                 (47, (38, 8, 0)), (53, (14, 0, 0)), (60, (0, 0, 0))],
-    "ld.nog": [(1, (0, 0, 0)), (8, (-8, 0, 0)), (16, (-16, 0, 0)), (23, (-16, 0, 0)), (27, (28, 0, 0)), (40, (24, 0, 0)), (53, (4, 0, 0)), (60, (0, 0, 0))],
-    **{f"ld.bicep.{side}": [(1, (0, 0, 0)), (22, (-60, 0, s * 10)), (27, (-105, 0, -s * 8)), (40, (-105, 0, -s * 8)), (49, (0, 0, 0))] for side, s in SIDES},
-    **{f"ld.wrist.{side}": [(22, (0, 0, 0)), (27, (-35, 0, 0)), (40, (-35, 0, 0)), (49, (0, 0, 0))] for side, s in SIDES},
-    "ik": [(1, (1.0,)), (21, (1.0,)), (23, (0.0,)), (47, (0.0,)), (51, (1.0,))],
-    "w": [(7, (0.0,)), (16, (1.0,))],
-    "slide": [(20, (0.0,)), (24, (1.0,))],
-    "gn.hips": [(1, (0, 20, 0)), (24, (0, 20, 0)), (27, (0, 20, 0, 0, -0.13, 0)), (38, (0, 20, 0, 0, -0.13, 0)), (50, (0, 20, 0))],
+LOADER = {
+    # o municiador sai do lado do tubo, vai à frente da roda e entra (1-9), apresenta o projétil (até 13), solta-o (15-19) e
+    # recua para TRÁS da boca, ao lado da culatra, abaixado, antes do contato: a câmera de partida sobe a tela com a
+    # altura, e quem fica ao lado da boca fica debaixo do tiro que sai; atrás dela, não, olhe a unidade para onde olhar
+    "ld.hips": [(1, (0, -55, 0)), (5, (0, -70, 0, -0.08, 0, 0.45)), (9, (0, -90, 0, -0.46, 0, 0.7)), (16, (3, -90, 0, -0.46, 0, 0.7)),
+                (22, (0, -30, 0, -0.1, -0.04, 0.0)), (28, (0, 10, 0, -0.05, -0.13, -0.75)), (42, (0, 10, 0, -0.05, -0.13, -0.75)),
+                (54, (0, -55, 0, 0, -0.05, 0)), (64, (0, -55, 0))],
+    "ld.femur.L": [(1, (0, 0, 0)), (3, (-28, 0, 0)), (5, (10, 0, 0)), (7, (-24, 0, 0)), (9, (0, 0, 0)), (16, (0, 0, 0)), (18, (20, 0, 0)),
+                   (21, (-18, 0, 0)), (24, (18, 0, 0)), (28, (-43, 0, 0)), (42, (-43, 0, 0)), (46, (-10, 0, 0)), (50, (-30, 0, 0)),
+                   (54, (-17, 0, 0)), (64, (0, 0, 0))],
+    "ld.femur.R": [(1, (0, 0, 0)), (3, (14, 0, 0)), (5, (-24, 0, 0)), (7, (12, 0, 0)), (9, (0, 0, 0)), (16, (0, 0, 0)), (18, (-15, 0, 0)),
+                   (21, (20, 0, 0)), (24, (-15, 0, 0)), (28, (-43, 0, 0)), (42, (-43, 0, 0)), (46, (-30, 0, 0)), (50, (-8, 0, 0)),
+                   (54, (-17, 0, 0)), (64, (0, 0, 0))],
+    "ld.calf.L": [(1, (0, 0, 0)), (3, (30, 0, 0)), (5, (0, 0, 0)), (7, (25, 0, 0)), (9, (0, 0, 0)), (16, (0, 0, 0)), (19, (30, 0, 0)),
+                  (22, (5, 0, 0)), (25, (30, 0, 0)), (28, (74, 0, 0)), (42, (74, 0, 0)), (54, (28, 0, 0)), (64, (0, 0, 0))],
+    "ld.calf.R": [(3, (0, 0, 0)), (5, (30, 0, 0)), (7, (0, 0, 0)), (16, (0, 0, 0)), (21, (30, 0, 0)), (24, (5, 0, 0)), (28, (74, 0, 0)),
+                  (42, (74, 0, 0)), (54, (28, 0, 0)), (64, (0, 0, 0))],
+    "ld.chest": [(1, (0, 0, 0)), (6, (-8, 0, 0)), (13, (27, 0, 0)), (16, (28, 0, 0)), (22, (15, 10, 0)), (28, (32, 30, 0)), (42, (34, 30, 0)),
+                 (48, (10, 15, 0)), (54, (8, 0, 0)), (64, (0, 0, 0))],
+    "ld.nog": [(1, (0, 0, 0)), (6, (-8, 0, 0)), (13, (-16, 0, 0)), (16, (-16, 0, 0)), (22, (5, 0, 0)), (28, (28, 0, 0)), (42, (24, 0, 0)),
+               (54, (4, 0, 0)), (64, (0, 0, 0))],
+    "ld.bicep.L": [(1, (0, 0, 0)), (16, (-60, 0, 10)), (22, (-80, 0, 0)), (28, (-105, 0, -8)), (42, (-105, 0, -8)), (51, (0, 0, 0))],
+    "ld.wrist.L": [(16, (0, 0, 0)), (28, (-35, 0, 0)), (42, (-35, 0, 0)), (51, (0, 0, 0))],
+    # a mão direita vai por cima do ombro à mochila de munição antes de o projétil novo aparecer no peito
+    "ld.bicep.R": [(1, (0, 0, 0)), (16, (-60, 0, -10)), (22, (-80, 0, 0)), (28, (-105, 0, 8)), (42, (-105, 0, 8)), (47, (-165, 0, 8)),
+                   (51, (-165, 0, 8)), (56, (0, 0, 0))],
+    "ld.wrist.R": [(16, (0, 0, 0)), (28, (-35, 0, 0)), (42, (-35, 0, 0)), (47, (-85, 0, 0)), (51, (-85, 0, 0)), (56, (0, 0, 0))],
+    "ik": [(1, (1.0,)), (15, (1.0,)), (17, (0.0,)), (53, (0.0,)), (57, (1.0,))],
+    "w": [(5, (0.0,)), (13, (1.0,))],
+    "slide": [(15, (0.0,)), (19, (1.0,))],
+}
+# o resto do tiro, escrito com o contato no quadro 25 e levado ao 29 (late): o chefe de peça e o morteiro
+REST = {
+    "gn.hips": [(1, (0, 0, 0)), (24, (0, 0, 0)), (27, (0, 0, 0, 0, -0.13, -0.08)), (38, (0, 0, 0, 0, -0.13, -0.08)), (50, (0, 0, 0))],
     **{f"gn.femur.{side}": [(24, (0, 0, 0)), (27, (-43, 0, 0)), (38, (-43, 0, 0)), (50, (0, 0, 0))] for side, _ in SIDES},
     **{f"gn.calf.{side}": [(24, (0, 0, 0)), (27, (74, 0, 0)), (38, (74, 0, 0)), (50, (0, 0, 0))] for side, _ in SIDES},
     "gn.chest": [(1, (0, 0, 0)), (12, (-6, 0, 0)), (22, (-6, 0, 0)), (27, (28, 0, 0)), (38, (28, 0, 0)), (50, (0, 0, 0))],
@@ -326,9 +370,25 @@ ATTACK = {
     "gn.bicep.L": [(6, (0, 0, 0)), (13, (-165, 0, 0)), (21, (-165, 0, 0)), (25, (-50, 0, 0)), (28, (-125, 0, 10)), (38, (-125, 0, 10)), (50, (0, 0, 0))],
     "gn.wrist.L": [(21, (0, 0, 0)), (28, (-110, 0, 0)), (38, (-110, 0, 0)), (50, (0, 0, 0))],
     "gn.bicep.R": [(24, (0, 0, 0)), (27, (-25, 0, -12)), (38, (-25, 0, -12)), (50, (0, 0, 0))],
-    "head": [(24, recoil(0.0)), (25, recoil(-0.3)), (27, recoil(-0.34)), (33, recoil(0.03)), (38, recoil(0.0))],
-    "hull": [(24, (0, 0, 0)), (25, (-3.5, 0, 0, 0, -0.06, -0.05)), (28, (1.5, 0, 0, 0, 0.02, 0)), (33, (0, 0, 0))],
+    # o tubo recua no próprio eixo e o carrinho é jogado para trás sobre as rodas, que rolam e voltam
+    "head": [(24, recoil(0.0)), (25, recoil(-0.36)), (27, recoil(-0.4)), (33, recoil(0.04)), (38, recoil(0.0))],
+    "hull": [(24, (0, 0, 0)), (25, (-4, 0, 0, 0, -0.07, -0.1)), (28, (1.5, 0, 0, 0, 0.02, -0.14)), (38, (0, 0, 0))],
+    **{f"wheel{i}": [(24, (0, 0, 0)), (27, (-30, 0, 0)), (38, (0, 0, 0))] for i in (1, 2, 3, 4)},
+    # clarão (3 quadros) e fumaça (até o 38) saem de dentro do tubo para a frente da boca, ampliados
+    "fx.flash": [(24, recoil(0.0)), (25, recoil(1.0)), (27, recoil(1.15)), (28, recoil(1.15)), (29, recoil(0.0))],
+    "fx.smoke": [(24, recoil(0.0)), (25, recoil(0.95)), (28, recoil(1.35)), (33, (0, 0, 0, *(AXIS * 1.6 + Vector((0, 0.25, 0))))),
+                 (38, (0, 0, 0, *(AXIS * 1.8 + Vector((0, 0.5, 0))))), (39, recoil(0.0))],
 }
+LATE = 4
+
+
+def late(table):
+    return {name: [(k + LATE if k >= 21 else k, v) for k, v in track] for name, track in table.items()}
+
+
+ATTACK = {**LOADER, **late(REST)}
+SIZES = late({"fx.flash": [(24, (1.0,)), (25, (7.0,)), (27, (5.0,)), (28, (0.3,)), (29, (1.0,))],
+              "fx.smoke": [(24, (1.0,)), (25, (5.0,)), (28, (8.0,)), (33, (9.0,)), (37, (5.0,)), (38, (0.3,)), (39, (1.0,))]})
 DEATH = {
     "head": [(1, (0, 0, 0)), (8, (6, 0, 0)), (20, (64, 0, 0)), (24, (56, 0, 0)), (28, (64, 0, 0))],
     "hull": [(8, (0, 0, 0)), (20, (0, 0, 8, 0, 0.04, 0)), (23, (0, 0, 6, 0, 0.04, 0)), (26, (0, 0, 8, 0, 0.04, 0))],
@@ -345,13 +405,14 @@ DEATH = {
     **{f"ld.wrist.{side}": [(9, (0, 0, 0)), (22, (25, 0, 0))] for side, s in SIDES},
     "ik": [(4, (1.0,)), (8, (0.0,))],
     "w": [(4, (0.0,)), (18, (1.0,))],
-    "gn.hips": [(1, (0, 20, 0)), (9, (8, 0, 0, 0, -0.12, 0)), (24, (88, -40, 0, 0, -0.36, 0.15)), (27, (83, -40, 0, 0, -0.34, 0.15)),
-                (30, (88, -40, 0, 0, -0.36, 0.15))],
-    **{f"gn.femur.{side}": [(1, (0, 0, 0)), (9, (-40, 0, 0)), (24, (0, 0, 0))] for side, _ in SIDES},
-    **{f"gn.calf.{side}": [(1, (0, 0, 0)), (9, (68, 0, 0)), (24, (8, 0, 0))] for side, _ in SIDES},
-    "gn.nog": [(9, (0, 0, 0)), (24, (-20, 30, 0))],
-    "gn.bicep.L": [(1, (0, 0, 0)), (9, (-40, 0, 10)), (24, (-150, 0, 25))],
-    "gn.bicep.R": [(1, (0, 0, 0)), (9, (-30, 0, -20)), (24, (-95, 0, -70))],
+    # o chefe de peça cai de costas para trás e para fora: longe da culatra, que sobe e recua quando o tubo tomba
+    "gn.hips": [(1, (0, 0, 0)), (9, (-10, 10, 0, -0.05, -0.05, -0.12)), (24, (-88, 25, 0, -0.25, -0.35, -0.45)),
+                (27, (-83, 25, 0, -0.25, -0.33, -0.45)), (30, (-88, 25, 0, -0.25, -0.35, -0.45))],
+    **{f"gn.femur.{side}": [(1, (0, 0, 0)), (9, (-22, 0, 0)), (24, (8, 0, s * 8))] for side, s in SIDES},
+    **{f"gn.calf.{side}": [(1, (0, 0, 0)), (9, (30, 0, 0)), (24, (12, 0, 0))] for side, _ in SIDES},
+    "gn.nog": [(9, (0, 0, 0)), (24, (-6, 20, 0))],
+    "gn.bicep.L": [(1, (0, 0, 0)), (9, (-60, 0, 20)), (24, (-20, 0, 60))],
+    "gn.bicep.R": [(1, (0, 0, 0)), (9, (-40, 0, -20)), (24, (-25, 0, -75))],
 }
 GROUND = ((LX + 0.5, 0.17, LZ + 0.95), (-1.0, 0.0, 0.3))      # onde o projétil largado na morte fica: cabeça do osso, direção
 
@@ -360,8 +421,8 @@ def attack(f, _first, _last):
     pose = tracks(ATTACK, f)
     ctl = {k: pose.pop(k)[0] for k in ("ik", "w", "slide")}
     if f >= CONTACT:        # no ar; outro sai da mochila com o municiador abaixado
-        ctl.update(w=0.0, size=ease([(46, (H.GONE,)), (50, (1.0,))], f)[0])
-    return pose, {**ctl, "goal": "tube"}
+        ctl.update(w=0.0, size=ease([(51, (H.GONE,)), (55, (1.0,))], f)[0])
+    return pose, {**ctl, "goal": "tube", "sizes": {name: ease(track, f)[0] for name, track in SIZES.items()}}
 
 
 def death(f, _first, _last):
@@ -383,8 +444,9 @@ def walk(f, first, last):
     b = a + 2.2
     legs, bob = steps("gn", b, 24.0)
     pose.update(legs)
-    pose.update({"gn.hips": (0, 0, 0, 0, bob, 0), "gn.chest": (5, 5 * math.sin(b), 0), "gn.bicep.L": (24 * math.sin(b), 0, 0),
-                 "gn.wrist.L": (-12 - 8 * math.sin(b), 0, 0), "gn.bicep.R": (-6 * math.sin(b), 0, 0)})
+    # o chefe de peça empurra: inclinado para a frente, a mão esquerda na barra de trás, o martelo ao lado
+    pose.update({"gn.hips": (0, 0, 0, 0, bob, 0), "gn.chest": (14, 3 * math.sin(b), 0), "gn.nog": (-10, 0, 0),
+                 "gn.bicep.L": (-85 - 60 * bob, 0, 0), "gn.bicep.R": (-6 * math.sin(b), 0, 0)})
     pose.update({f"wheel{i}": (math.degrees(a), 0, 0) for i in (1, 2, 3, 4)})
     return pose, {"ik": 1.0}
 
@@ -396,7 +458,7 @@ def idle(f, first, last):
     look, sway = math.sin(a), math.sin(2 * a)
     pose = {"ld.hips": (0, -55 + 30 * look, 0, 0.05 * sway, 0, 0.04 * look), "ld.chest": (3 * sway, 12 * look, 0),
             "ld.nog": (0, 20 * look, 0), "ld.femur.L": (0, 0, -4 * sway), "ld.femur.R": (0, 0, -4 * sway),
-            "gn.hips": (0, 20 - 28 * look, 0, -0.04 * sway, 0, 0), "gn.chest": (2 * sway, -10 * look, 0),
+            "gn.hips": (0, -25 * look, 0, -0.04 * sway, 0, 0), "gn.chest": (2 * sway, -10 * look, 0),
             "gn.nog": (0, -22 * math.sin(a + 0.6), 0), "gn.femur.L": (0, 0, 3 * sway), "gn.femur.R": (0, 0, 3 * sway),
             "gn.bicep.R": (-10 * max(0.0, look), 0, -22 * max(0.0, look)), "gn.bicep.L": (14 * sway, 0, 4)}
     return pose, {"ik": 1.0}
@@ -475,8 +537,8 @@ def bake(arm, act, rest, mine, cons):
             world.translation = carried.translation.lerp(at, ctl["w"])
             bones["ld.shell"].matrix_basis = local(arm, rest, "ld.shell", world)
             bpy.context.view_layer.update()
-        size = ctl.get("size", 1.0)
-        bones["ld.shell"].scale = (size, size, size)
+        for name, size in {"ld.shell": ctl.get("size", 1.0), **ctl.get("sizes", {})}.items():
+            bones[name].scale = (size, size, size)
         bpy.context.view_layer.update()
         frame = {name: bones[name].matrix_basis.copy() for name in own if name not in hands}
         for name in hands:        # pai antes do filho: o antebraço lê o braço já resolvido
@@ -508,7 +570,7 @@ def key(arm, act, frames):
 def animate(arm):
     """Chaveia a equipe (e, no tiro e na morte, o morteiro todo) sobre os clipes da família."""
     rest = {pb.name: pb.bone.matrix_local.copy() for pb in arm.pose.bones}
-    mine = [name for name in rest if name.startswith(("ld.", "gn."))]
+    mine = [name for name in rest if name.startswith(("ld.", "gn.", "fx."))]
     cons = []
     for side, _ in SIDES:
         c = arm.pose.bones[f"ld.wrist.{side}"].constraints.new("IK")
