@@ -798,9 +798,240 @@ MOUNTED_FLYER = {"crash": {
              4: _crash(92, 22, 0.15, 0.40, 1.0), 5: _crash(86, 24, 0.22, 0.45, 1.0),
              6: _crash(92, 25, 0.25, 0.45, 1.0), 10: _crash(92, 25, 0.25, 0.45, 1.0)}}}
 
-MOTIONS = {"biped": BIPED, "quadruped": QUADRUPED, "spider": SPIDER, "spider_high": SPIDER, "vehicle": VEHICLE, "tracked": TRACKED,
-           "aircraft": AIRCRAFT, "crew": CREW, "pod": POD, "crawler": CRAWLER, "sled": SLED, "hydra": HYDRA,
-           "wyrm": WYRM, "ray": RAY, "walker": WALKER, "shard": SHARD, "wraith": WRAITH, "mounted_flyer": MOUNTED_FLYER}
+# ---------------------------------------------------------------- deaths of the bodies without a biped's
+# The references (and today's roll-over) left these upright: a spider reared onto its abdomen and hung there, a quadruped
+# bowed on four legs, a flyer rolled in the air at its own height. Read from the match camera (high 3/4, where a drop
+# alone does not show): the body collapses ONTO the ground and stays there, and what lies reads as a corpse (an animal on
+# its side with its legs out, a bug on its back with its legs curled, a column fallen along its facing, a wreck).
+# "floor": {drawing: share} of the rest pose's height over the floor that the lowest skinned vertex keeps (1 = where it
+# rests, 0 = on the floor), eased as a fall (hand_unit._grounded holds it there on EVERY frame: a body toppled about its
+# root neither sinks nor floats, a flyer modelled high over its origin comes down; the game drops a flyer's lift itself).
+_FELL = {1: 1.0, 4: 1.0, 5: 0.0}       # down by drawing 5 (0.7 s): the game fades the corpse over its last 0.6 s
+
+
+def _readable(family, clip):
+    """Clip values {bone: (rx, ry, rz, ...)} back to the readable (pitch, side, twist) raw() turns into them."""
+    out = {}
+    for bone, v in clip.items():
+        s = _signs(family, bone)
+        out[bone] = (v[0] * s[0], v[2] * s[1], v[1])
+    return out
+
+
+def _legs_to(family, upper, lower):
+    """Every leg's bones pointed, in the body's rest frame, along upper(out) / lower(out), `out` the leg's own way out
+    from the body in plan (readable keys: a turn of the root above them carries them with the body)."""
+    js, targets = P.joints(family), {}
+    for bone in (b for b in RF.bones(family) if b.startswith("leg") and b.endswith(".upper")):
+        hip, foot = js[bone][0], js[bone.replace(".upper", ".lower")][1]
+        out = P.unit((foot[0] - hip[0], foot[1] - hip[1], 0.0))
+        targets[bone], targets[bone.replace(".upper", ".lower")] = P.unit(upper(out)), P.unit(lower(out))
+    return _readable(family, {b: v for b, v in P.repose(family, {}, targets).items() if b in targets})
+
+
+def _flared(family):
+    """Legs thrown out flat and wide (the hit)."""
+    return _legs_to(family, lambda o: (o[0], o[1], 0.25), lambda o: (o[0], o[1], -0.35))
+
+
+def _curled(family):
+    """Legs folded under the body, the claws drawn in under the middle: on its back, a dead bug's legs curled up."""
+    return _legs_to(family, lambda o: (0.45 * o[0], 0.45 * o[1], -1.0), lambda o: (-0.9 * o[0], -0.9 * o[1], -0.45))
+
+
+def _scaled_legs(legs, share):
+    return {bone: tuple(c * share for c in v) for bone, v in legs.items()}
+
+
+def _curl(family, note):
+    """Thrown up by the hit with the legs flared, rolls over onto its back and lands with the legs curling up over the
+    belly; they twitch once and draw in."""
+    flared, curled = _flared(family), _curled(family)
+    return {"kind": "death", "impact": None, "floor": _FELL, "note": note,
+            "keys": {1: REST, 2: _with(_scaled_legs(flared, 0.6), {"body": (12, 0, 0), "head": (15, 0, 0)}),
+                     3: _with(_scaled_legs(curled, 0.4), {"root": (8, 60, 0), "head": (-10, 0, 0)}),
+                     4: _with(_scaled_legs(curled, 0.8), {"root": (4, 125, 0), "head": (-15, 0, 0)}),
+                     5: _with(curled, {"root": (0, 180, 0), "head": (-20, 0, 0)}),
+                     6: _with(_scaled_legs(curled, 0.75), {"root": (0, 172, 0), "head": (-20, 0, 0)}),
+                     7: _with(curled, {"root": (0, 178, 0), "head": (-22, 0, 0)}),
+                     10: _with(curled, {"root": (0, 178, 0), "head": (-22, 0, 0)})}}
+
+
+def _side_legs(front, hind, bend):
+    """A quadruped's legs as they lie on its side: fore legs `front` degrees ahead, hind ones `hind` back, knees `bend`."""
+    legs = {}
+    for leg, turn, sign in (("leg1", front, 1), ("leg2", front * 0.8, 1), ("leg3", hind, -1), ("leg4", hind * 0.8, -1)):
+        legs[f"{leg}.upper"] = (sign * turn, 0, 0)
+        legs[f"{leg}.lower"] = (-sign * bend, 0, 0)
+    return legs
+
+
+_QUAD_LIMP = {"head": (-20, 0, 0), "tail.1": (-25, 0, 0), "tail.2": (-15, 0, 0)}
+QUADRUPED["collapse"] = {
+    "kind": "death", "impact": None, "floor": _FELL,
+    "note": "struck: the head flies up, the fore legs buckle and the chest drops, the hind legs give and it rolls onto "
+            "its side, legs out stiff across the ground; one bounce, then still",
+    "keys": {1: REST,
+             2: _with(_quad_crouch(0.2, 0.0), {"root": (8, 0, 0), "head": (25, 0, 0), "tail.1": (20, 0, 0)}),
+             3: _with(_quad_crouch(1.0, 0.3), {"root": (-14, 6, 0), "head": (-30, 0, 0), "tail.1": (-10, 0, 0)}),
+             4: _with(_quad_crouch(1.0, 1.0), {"root": (-6, 40, 0), "head": (-35, 0, 0), "tail.1": (-20, 0, 0)}),
+             5: _with(_side_legs(42, 38, 10), _QUAD_LIMP, {"root": (0, 92, 0)}),
+             6: _with(_side_legs(48, 44, 22), _QUAD_LIMP, {"root": (0, 82, 0), "head": (-10, 0, 0)}),
+             7: _with(_side_legs(40, 36, 8), _QUAD_LIMP, {"root": (0, 90, 0)}),
+             10: _with(_side_legs(38, 34, 8), _QUAD_LIMP, {"root": (0, 90, 0)})}}
+# a body broader than it is tall (a flat lizard, a turtle) on its side stands as tall as it is wide: it goes over onto
+# its back with its legs in the air
+QUADRUPED["flip"] = {
+    "kind": "death", "impact": None, "floor": _FELL,
+    "note": "struck: the head flies up, the fore legs buckle, it rolls right over onto its back and lies legs up, "
+            "splayed; they kick once and go still",
+    "keys": {1: REST,
+             2: _with(_quad_crouch(0.2, 0.0), {"root": (8, 0, 0), "head": (25, 0, 0), "tail.1": (20, 0, 0)}),
+             3: _with(_quad_crouch(1.0, 0.3), {"root": (-10, 30, 0), "head": (-30, 0, 0), "tail.1": (-10, 0, 0)}),
+             4: _with(_side_legs(30, 26, 25), _QUAD_LIMP, {"root": (0, 110, 0)}),
+             5: _with(_side_legs(36, 32, 15), _QUAD_LIMP, {"root": (0, 180, 0)}),
+             6: _with(_side_legs(44, 40, 30), _QUAD_LIMP, {"root": (0, 172, 0)}),
+             7: _with(_side_legs(34, 30, 12), _QUAD_LIMP, {"root": (0, 178, 0)}),
+             10: _with(_side_legs(32, 28, 12), _QUAD_LIMP, {"root": (0, 178, 0)})}}
+SPIDER_HIGH = {**SPIDER}
+SPIDER["curl"] = _curl("spider", "struck: thrown up with the legs flared, rolls onto its back and lies with its legs "
+                                 "curled up over the belly; one twitch")
+SPIDER_HIGH["curl"] = _curl("spider_high", SPIDER["curl"]["note"])
+CRAWLER["curl"] = _curl("crawler", "struck: thrown up with the legs flared, flips onto its back and lies with its "
+                                   "legs curled up; one twitch")
+
+# a drake shot down falls as the flying mount does (the crash above), without a rider
+# its wings sprawl flat ACROSS the match camera (a wing laid back along the body runs up the screen: read as raised)
+_SPRAWLED = {"wing1.upper": (0.70, -0.70, -0.05), "wing1.lower": (0.45, -0.85, -0.10),
+             "wing2.upper": (-0.70, 0.70, 0.05), "wing2.lower": (-0.85, 0.45, -0.10)}
+DRAKE = {"crash": {**MOUNTED_FLYER["crash"], "floor": _FELL,
+                   "note": "shot down: knocked back and rearing, rolls onto its side as it comes down and slides to a "
+                           "stop, wings sprawled flat, neck and legs limp",
+                   "aims": {d: _SPRAWLED for d in MOUNTED_FLYER["crash"]["aims"]},
+                   "keys": {d: {b: v for b, v in pose.items() if not b.startswith("rider.")}
+                            for d, pose in MOUNTED_FLYER["crash"]["keys"].items()}}}
+
+# a shard falls over sideways: its blades and slab stand in the plane of its facing (a wind sprite's V seen from the
+# side), so a fall backward stood the front blade up on end; on its side they lie flat, turned on the ground (laid flat
+# square to the camera the V looked as it stands), the wings sprawled across the screen as a drake's do
+SHARD["shatter"] = {
+    "kind": "death", "impact": None, "floor": {1: 1.0, 3: 1.0, 5: 0.0},
+    "note": "struck: tips back as the plates on its crest burst off, keels over onto its side and lies broken on the "
+            "ground, the plates strewn past its top, the wings sprawled",
+    "aims": {d: _SPRAWLED for d in (5, 6, 7, 10)},
+    "keys": {1: REST,
+             2: {"root": (18, 0, 0), "tail.1": (-25, 0, 0), "plate.1": (-20, 0, 0, 0, 0.10),
+                 "plate.2": (15, 0, 0, 0, 0.12), "plate.3": (30, 0, 0, 0, 0.10)},
+             3: {"root": (25, 45, 0), "tail.1": (-30, 0, 0), "plate.1": (-60, 25, 0, 0, 0.35),
+                 "plate.2": (40, -30, 0, 0, 0.40), "plate.3": (75, 15, 0, 0, 0.35)},
+             5: {"root": (40, 90, 0), "tail.1": (-20, 0, 0), "plate.1": (-95, 40, 0, 0, 0.60),
+                 "plate.2": (80, -50, 0, 0, 0.75), "plate.3": (110, 30, 0, 0, 0.65)},
+             6: {"root": (38, 82, 0), "tail.1": (-15, 0, 0), "plate.1": (-100, 42, 0, 0, 0.62),
+                 "plate.2": (85, -52, 0, 0, 0.78), "plate.3": (112, 32, 0, 0, 0.68)},
+             7: {"root": (40, 90, 0), "tail.1": (-20, 0, 0), "plate.1": (-100, 42, 0, 0, 0.62),
+                 "plate.2": (85, -52, 0, 0, 0.78), "plate.3": (112, 32, 0, 0, 0.68)},
+             10: {"root": (40, 90, 0), "tail.1": (-20, 0, 0), "plate.1": (-100, 42, 0, 0, 0.62),
+                  "plate.2": (85, -52, 0, 0, 0.78), "plate.3": (112, 32, 0, 0, 0.68)}}}
+
+
+def _slump(lean, fold, arms):
+    """A limbless caster's column folding forward over what the root carries (a pool stays on the ground): the base
+    `lean` degrees (negative: forward), the spine and head `fold` more, the arms `arms` degrees out to their sides."""
+    return {"base": (lean, 0, 0), "spine": (0.6 * fold, 0, 0), "head": (fold, 0, 0),
+            "arm.L": (10, arms, 0), "arm.R": (10, -arms, 0), "forearm.L": (-15, 0, 0), "forearm.R": (-15, 0, 0)}
+
+
+WRAITH["topple"] = {
+    "kind": "death", "impact": None, "floor": _FELL, "grounds": "base",
+    "note": "struck: rears back with the arms thrown up, then folds forward and falls face down along its facing, "
+            "arms flung out beside it, the pool it rose from left on the ground; one bounce, then still",
+    "keys": {1: REST, 2: _push(14, 35, 25), 3: _slump(-35, -20, 25),
+             5: _slump(-88, -10, 40), 6: _slump(-80, -16, 45), 7: _slump(-90, -8, 40), 10: _slump(-90, -8, 40)}}
+# a wave whose crest curls over its front (the water elementals) fell on that crest and lay propped up as an arch: it
+# spills forward with the curl thrown back open, lying flat along the ground in front of its pool
+WRAITH["spill"] = {
+    "kind": "death", "impact": None, "floor": _FELL, "grounds": "base",
+    "note": "struck: the wave rears back, then spills forward along its facing, the crest unrolling flat as it lands "
+            "in front of the pool it rose from; one surge, then still",
+    "keys": {1: REST, 2: _push(14, 35, 25), 3: _slump(-35, 10, 25),
+             5: _slump(-88, 45, 40), 6: _slump(-80, 35, 45), 7: _slump(-90, 50, 40), 10: _slump(-90, 50, 40)}}
+# a tail swept back off the base (h03R's bolt) rose as high as the body once the base lay flat: the base goes down half
+# way and the trunk folds over it onto the ground, the tail left lying back along the floor
+WRAITH["slump"] = {
+    "kind": "death", "impact": None, "floor": _FELL, "grounds": "base",
+    "note": "struck: rears back with the arms thrown up, then the base sinks forward and the trunk folds over it onto "
+            "the ground, face down along its facing, the tail lying back along the floor; one bounce, then still",
+    "keys": {1: REST, 2: _push(14, 35, 25), 3: _slump(-25, -20, 25),
+             5: _slump(-48, -70, 40), 6: _slump(-44, -62, 45), 7: _slump(-48, -72, 40), 10: _slump(-48, -72, 40)}}
+
+
+def _coiled(share):
+    """A serpent's spine thrown into an S on the ground, `share` of the full curve."""
+    return {f"spine.{n}": (0, share * side, 0) for n, side in zip(range(2, 7), (22, -30, 30, -26, 20))}
+
+
+# a wyrm rolled onto its side, its wings sprawled across the screen as a drake's do
+WYRM["fall"] = {
+    "kind": "death", "impact": None, "floor": {1: 1.0, 2: 1.0, 5: 0.0},
+    "note": "struck: the head flies up and the wings stop, it drops nose first and lands rolled onto its side, the "
+            "body thrown into an S, the wings sprawled on the ground; one writhe, then still",
+    "aims": {d: _SPRAWLED for d in (5, 6, 7, 10)},
+    "keys": {1: REST, 2: {"head": (30, 0, 0), "spine.1": (12, 0, 0)},
+             3: _with(_coiled(0.4), {"root": (-25, 20, 0), "head": (-10, 0, 0)}),
+             5: _with(_coiled(1.0), {"root": (-4, 75, 0), "head": (-15, 25, 0)}),
+             6: _with(_coiled(-0.6), {"root": (-4, 68, 0), "head": (-10, -20, 0)}),
+             7: _with(_coiled(0.9), {"root": (-4, 78, 0), "head": (-15, 22, 0)}),
+             10: _with(_coiled(0.9), {"root": (-4, 78, 0), "head": (-15, 22, 0)})}}
+
+
+def _splayed(family, share):
+    """A pod's tendrils splayed out flat from the base (world directions), `share` of the way."""
+    js, out = P.joints(family), {}
+    for n in (1, 2, 3):
+        hip = js[f"tendril{n}.1"][0]
+        o = P.unit((hip[0], hip[1], 0.0))
+        out[f"tendril{n}.1"] = (o[0], o[1], -1.0 + 0.8 * share)
+        out[f"tendril{n}.2"] = (o[0], o[1], -1.0 + 1.0 * share)
+    return out
+
+
+POD["wilt"] = {
+    "kind": "death", "impact": None, "floor": _FELL,
+    "note": "struck: the stalk whips up, then wilts and falls forward over the base until its tip lies on the ground; "
+            "the body sags, the tendrils splay flat; the base stays rooted",
+    "aims": {4: _splayed("pod", 0.6), **{d: _splayed("pod", 1.0) for d in (5, 6, 7, 10)}},
+    "keys": {1: REST, 2: {"body": (8, 0, 0), "stalk.1": (20, 0, 0), "stalk.2": (25, 0, 0)},
+             3: {"body": (-6, 0, 0), "stalk.1": (-30, 0, 0), "stalk.2": (-25, 0, 0)},
+             4: {"body": (-14, 0, 0), "stalk.1": (-55, 8, 0), "stalk.2": (-55, 0, 0)},
+             5: {"body": (-18, 0, 0), "stalk.1": (-70, 10, 0), "stalk.2": (-65, 0, 0)},
+             6: {"body": (-16, 0, 0), "stalk.1": (-62, 10, 0), "stalk.2": (-55, 0, 0)},
+             7: {"body": (-18, 0, 0), "stalk.1": (-70, 10, 0), "stalk.2": (-68, 0, 0)},
+             10: {"body": (-18, 0, 0), "stalk.1": (-70, 10, 0), "stalk.2": (-68, 0, 0)}}}
+
+
+def _wreck(tip, note):
+    """An aircraft shot down: dives nose first, hits, bounces, slides on and settles tipped `tip` degrees onto one side."""
+    k = tip / 32
+    return {"kind": "death", "impact": None, "floor": {1: 1.0, 2: 1.0, 5: 0.0}, "note": note,
+            "keys": {1: REST, 2: {"root": (6, 8, 0), "prop": (0, 60, 0), "gondola": (10, 0, 0)},
+                     3: {"root": (-30, 14, 0, 0.30), "prop": (0, 105, 0), "gondola": (-15, 0, 0), "rudder": (0, 15, 0)},
+                     5: {"root": (-20, 24 * k, 0, 0.70), "prop": (0, 140, 0), "gondola": (20, 0, 0), "rudder": (0, -20, 0)},
+                     6: {"root": (-8, 30 * k, 0, 0.85), "prop": (0, 150, 0), "gondola": (-10, 0, 0), "rudder": (0, 10, 0)},
+                     7: {"root": (-16, tip, 0, 0.95), "prop": (0, 155, 0), "gondola": (6, 0, 0), "rudder": (0, -8, 0)},
+                     10: {"root": (-16, tip, 0, 1.00), "prop": (0, 155, 0), "gondola": (0, 0, 0), "rudder": (0, -8, 0)}}}
+
+
+# tipped no further than a third over: a rotor on top (h06R) stood up like a wall past that
+AIRCRAFT["crash"] = _wreck(32, "shot down: jolted, the nose drops and it dives, the prop winding down; hits the ground "
+                               "nose first, bounces, and the wreck slides on and settles tipped on one side")
+# a hull under tall sails (h07S) tipped a third still stood under them: it capsizes, the sails laid nearly flat
+AIRCRAFT["capsize"] = _wreck(75, "shot down: jolted, the nose drops and it dives; hits the ground nose first, bounces, "
+                                 "and the wreck slides on and rolls over onto its side, the sails laid on the ground")
+
+MOTIONS = {"biped": BIPED, "quadruped": QUADRUPED, "spider": SPIDER, "spider_high": SPIDER_HIGH, "vehicle": VEHICLE,
+           "tracked": TRACKED, "aircraft": AIRCRAFT, "crew": CREW, "pod": POD, "crawler": CRAWLER, "sled": SLED,
+           "hydra": HYDRA, "wyrm": WYRM, "ray": RAY, "walker": WALKER, "shard": SHARD, "wraith": WRAITH,
+           "mounted_flyer": MOUNTED_FLYER, "drake": DRAKE}
 
 # ---------------------------------------------------------------- from reference animations
 # (model, clip, map, kind, note): retargeted by rig_retarget from artifacts/anim-ref/<model>
@@ -2079,31 +2310,31 @@ def _slots(idle, walk, attack, death, spell):
 _MACHINE = ("today_idle", "today_walk", "today_death")
 DEFAULTS = {
     "biped": _slots("idle", "walk", "chop+slice_diagonal+slice_horizontal", "death_a", "cast_raise"),
-    "quadruped": _slots("idle", "walk", "bite", "death", "keyed_roar"),
+    "quadruped": _slots("idle", "walk", "bite", "keyed_collapse", "keyed_roar"),
     "mounted": _slots("idle", "walk", "chop", "death", "cast"),
-    "spider": _slots("idle", "walk", "bite", "death", "keyed_rear_up"),
-    "spider_high": _slots("idle", "walk", "bite", "death", "keyed_rear_up"),
-    "drake": _slots("fly", "glide", "bite", "death", "claw"),
+    "spider": _slots("idle", "walk", "bite", "keyed_curl", "keyed_rear_up"),
+    "spider_high": _slots("idle", "walk", "bite", "keyed_curl", "keyed_rear_up"),
+    "drake": _slots("fly", "glide", "bite", "keyed_crash", "claw"),
     "mounted_flyer": _slots("fly", "glide", "chop", "death", "cast"),
     "bird": _slots("hover", "fly", "bite", "death", "breath"),
     "bird_rider": _slots("hover", "fly", "lance", "death", "cast"),
     "harpy": _slots("idle", "walk", "chop", "death_a", "cast_shoot"),
     "ray": _slots("swim", "swim", "bite", "death", "lash"),
-    "shard": _slots("fly", "fly", "strike", "death", "pulse"),
+    "shard": _slots("fly", "fly", "strike", "keyed_shatter", "pulse"),
     "serpent": _slots("idle", "walk", "bite", "today_death", "lunge"),
     "sled": _slots("idle", "walk", "bite", "today_death", "lunge"),
-    "wyrm": _slots("idle", "walk", "bite", "today_death", "lunge"),
+    "wyrm": _slots("idle", "walk", "bite", "keyed_fall", "lunge"),
     "hydra": _slots("idle", "walk", "bite", "today_death", "keyed_roar"),
     "naga": _slots("idle", "walk", "stab", "death", "cast_shoot"),
     "centaur": _slots("idle", "walk", "chop", "death", "cheer"),
     "wraith": _slots("idle", "walk", "punch", "death", "cast_shoot"),
-    "crawler": _slots("idle", "walk", "bite", "death", "jump"),
+    "crawler": _slots("idle", "walk", "bite", "keyed_curl", "jump"),
     "crustacean": _slots("idle", "walk", "pinch", "death", "jump"),
     "walker": _slots("idle", "walk", "kick", "death", "shoot_big"),
-    **{fam: _slots(_MACHINE[0], _MACHINE[1], attack, _MACHINE[2], spell) for fam, attack, spell in (
-        ("vehicle", "keyed_recoil", "keyed_brace"), ("tracked", "keyed_arm_slam", "keyed_brace"),
-        ("aircraft", "keyed_strafe", "keyed_turn"), ("crew", "keyed_fire", "keyed_reload"),
-        ("pod", "keyed_lash", "keyed_pulse"))},
+    **{fam: _slots(_MACHINE[0], _MACHINE[1], attack, death, spell) for fam, attack, death, spell in (
+        ("vehicle", "keyed_recoil", _MACHINE[2], "keyed_brace"), ("tracked", "keyed_arm_slam", _MACHINE[2], "keyed_brace"),
+        ("aircraft", "keyed_strafe", "keyed_crash", "keyed_turn"), ("crew", "keyed_fire", _MACHINE[2], "keyed_reload"),
+        ("pod", "keyed_lash", "keyed_wilt", "keyed_pulse"))},
 }
 
 

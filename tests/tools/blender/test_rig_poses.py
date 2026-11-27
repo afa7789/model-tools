@@ -551,3 +551,48 @@ class FlyerWings(unittest.TestCase):
         m = M.motion("vehicle", "keyed_lob")
         self.assertEqual(m["props"], ("arm",))
         self.assertLess(min(P.pad(p.get("arm", ()))[0] for p in m["clip"]), -90)
+
+
+class GroundedDeaths(unittest.TestCase):
+    """Triage 2026-11-27: the deaths of the bodies without a biped's stayed upright (spiders reared onto the abdomen and
+    hung there, flyers rolled in the air at their own height). Each falls ONTO the ground: hand_unit._grounded holds the
+    lowest vertex at the motion's "floor" share of its rest height on every frame."""
+    FALLEN = ("quadruped", "spider", "spider_high", "crawler", "drake", "shard", "wyrm", "pod", "aircraft")
+
+    def deaths(self):
+        for fam, motions in M.MOTIONS.items():
+            for name, motion in motions.items():
+                if motion["kind"] == "death" and "floor" in motion:
+                    yield fam, name, motion
+
+    def test_the_families_die_by_a_grounded_keyed_death(self):
+        for fam in self.FALLEN:
+            name = M.DEFAULTS[fam]["death"]
+            self.assertTrue(name.startswith("keyed_"), fam)
+            self.assertIn("floor", M.MOTIONS[fam][name[len("keyed_"):]], fam)
+
+    def test_they_start_where_they_rest_and_are_down_by_drawing_five(self):
+        for fam, name, motion in self.deaths():
+            floor = sorted(motion["floor"].items())
+            self.assertEqual(floor[0], (1, 1.0), (fam, name))
+            self.assertLessEqual(floor[-1][0], 5, (fam, name))
+            self.assertEqual(floor[-1][1], 0.0, (fam, name))
+            self.assertEqual(motion["keys"][1], M.REST, (fam, name))
+
+    def test_an_aimed_bone_stays_aimed_on_every_later_drawing(self):
+        """A drawing between two aimed ones without its own aim swung the bone back to the keyed pose and out again
+        (a pod's tendrils jumped for two drawings)."""
+        for fam, name, motion in self.deaths():
+            aims = motion.get("aims", {})
+            if not aims:
+                continue
+            first = min(aims)
+            for drawing in (d for d in motion["keys"] if d >= first):
+                self.assertIn(drawing, aims, (fam, name, drawing))
+
+    def test_curled_legs_fold_under_the_body(self):
+        for fam in ("spider", "spider_high", "crawler"):
+            js = P.joints(fam, M.raw(fam, {1: M._curled(fam)})[1])
+            for leg in (b for b in RF.bones(fam) if b.startswith("leg") and b.endswith(".upper")):
+                head, tail = js[leg]
+                self.assertLess(tail[2] - head[2], 0.0, (fam, leg))      # the knee under the hip

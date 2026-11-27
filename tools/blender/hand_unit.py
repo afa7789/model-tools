@@ -1130,6 +1130,139 @@ def _death(arm, act, grip, dropped, flat, limp):
     AR.settle(arm, act)
 
 
+def _fall_share(floor, drawing):
+    """The share of the rest height kept on a drawing (rig_motions "floor" keys): eased between keys as a fall, slow off
+    the last height and fastest at the floor."""
+    keys = sorted(floor.items())
+    if drawing <= keys[0][0]:
+        return keys[0][1]
+    for (a, va), (b, vb) in zip(keys, keys[1:]):
+        if drawing <= b:
+            t = (drawing - a) / (b - a)
+            return va + (vb - va) * (t * t if vb < va else t * t * (3 - 2 * t))
+    return keys[-1][1]
+
+
+def _low_middle(meshes, skip):
+    """(lowest height, mean x) of the skinned vertices in the current pose, those in `skip` ({mesh name: indices}) left out."""
+    graph = bpy.context.evaluated_depsgraph_get()
+    low, xs, n = float("inf"), 0.0, 0
+    for o in meshes:
+        ev = o.evaluated_get(graph)
+        mesh = ev.to_mesh()
+        out = skip.get(o.name, ())
+        for v in mesh.vertices:
+            if v.index not in out:
+                p = ev.matrix_world @ v.co
+                low, xs, n = min(low, p.z), xs + p.x, n + 1
+        ev.to_mesh_clear()
+    return low, xs / max(n, 1)
+
+
+def _on_bone(meshes, bone):
+    """{mesh name: indices of the vertices skinned mostly to `bone`}."""
+    out = {}
+    for o in meshes:
+        group = o.vertex_groups.get(bone)
+        if group is not None:
+            out[o.name] = {v.index for v in o.data.vertices if any(g.group == group.index and g.weight > 0.5 for g in v.groups)}
+    return out
+
+
+def _grounded(arm, act, floor, bone="root"):
+    """A family death keyed to fall ONTO the ground (rig_motions "floor"): on every frame `bone` is moved, up or down,
+    so the lowest skinned vertex keeps `floor`'s share of its rest height over the floor (1 = where it rests, 0 = on the
+    floor), and sideways so the body's middle stays over where it stood. A body toppled about its root neither sinks
+    nor floats nor lands a body width aside (a roll about a point on the ground swings it out by its own height); a
+    flyer modelled high over its origin comes down. Along the facing it goes where the keys take it (a column falls
+    ahead, a wreck slides on). A `bone` under the root (rig_motions "grounds") moves only what hangs from it: what the
+    root carries (a pool on the ground) stays where it lies and is not measured. Run last on the death (after the
+    unit's own wings fold), on every frame: AR.settle only raises, on the keyed ones."""
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
+    moved = arm.pose.bones[bone]
+    skip = _on_bone(meshes, "root") if bone != "root" else {}
+    to_bone = (arm.matrix_world.to_3x3() @ moved.bone.matrix_local.to_3x3()).inverted()
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)
+    arm.animation_data.action = None
+    bpy.context.view_layer.update()
+    rest, middle = _low_middle(meshes, skip)
+    ground = min(rest, 0.0)
+    arm.animation_data.action = act
+    first, last = (round(v) for v in act.frame_range)
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        want = ground + (rest - ground) * _fall_share(floor, 1 + (f - first) * 9 / max(last - first, 1))
+        low, x = _low_middle(meshes, skip)
+        moved.location = moved.location + to_bone @ Vector((middle - x, 0, want - low))
+        moved.keyframe_insert("location", frame=f)
+    arm.animation_data.action = None
+    print(f"DEATH_GROUND bone={bone} rest_low={rest:.3f} floor={ground:.3f} last_share={_fall_share(floor, 10):.2f}", flush=True)
+
+
+def _aim_track(aims, drawings, bone):
+    """[(drawing, weight, direction)] of one bone over the death's keyed drawings: weight 0 where no aim holds it."""
+    return [(d, 1.0, aims[d][bone]) if bone in aims.get(d, {}) else (d, 0.0, None) for d in drawings]
+
+
+def _aim_at(track, drawing):
+    """(weight, direction) of an aimed bone on a drawing, eased between the keyed drawings."""
+    if drawing <= track[0][0]:
+        return track[0][1], track[0][2]
+    for (a, wa, da), (b, wb, db) in zip(track, track[1:]):
+        if drawing <= b:
+            t = (drawing - a) / (b - a)
+            t = t * t * (3 - 2 * t)
+            if da is None or db is None:
+                return wa + (wb - wa) * t, da or db
+            return 1.0, Vector(da).normalized().lerp(Vector(db).normalized(), t)
+    return track[-1][1], track[-1][2]
+
+
+def _aimed_death(arm, act, motion):
+    """The death's "aims" (world directions a bone points on a drawing, rig_motions) solved on the UNIT's bones, frame by
+    frame: the motion aims them on the family's skeleton and the unit gets those local turns on its own rest, so a wing
+    modelled another way than the family's (every drake) pointed into the ground and propped the corpse up."""
+    aims = motion.get("aims") or {}
+    bones = sorted({b for pose in aims.values() for b in pose if b in arm.pose.bones}, key=lambda n: len(arm.pose.bones[n].parent_recursive))
+    if not bones:
+        return
+    drawings = sorted(motion["keys"])
+    tracks = {b: _aim_track(aims, drawings, b) for b in bones}
+    rest = {pb.name: pb.bone.matrix_local.copy() for pb in arm.pose.bones}
+    arm.animation_data.action = act
+    first, last = (round(v) for v in act.frame_range)
+    before = {}
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        drawing = 1 + (f - first) * 9 / max(last - first, 1)
+        for name in bones:
+            pb = arm.pose.bones[name]
+            w, want = _aim_at(tracks[name], drawing)
+            if w > 0.0 and want is not None:
+                have = (pb.tail - pb.head).normalized()
+                turn = have.rotation_difference(have.slerp(Vector(want).normalized(), w))
+                world = Matrix.Translation(pb.head) @ turn.to_matrix().to_4x4() @ Matrix.Translation(-pb.head) @ pb.matrix
+                parent = pb.parent
+                pb.matrix_basis = (parent.matrix @ rest[parent.name].inverted() @ rest[name]).inverted() @ world
+                bpy.context.view_layer.update()
+            q = pb.rotation_quaternion.copy()
+            if name in before and before[name].dot(q) < 0:
+                q.negate()
+            before[name] = pb.rotation_quaternion = q
+            pb.keyframe_insert("rotation_quaternion", frame=f)
+    arm.animation_data.action = None
+
+
+def _death_motion():
+    """The death the unit plays, when it is a keyed one that falls onto the ground (rig_motions "floor")."""
+    name = (BU.ANIM or {}).get("death", "")
+    if not name.startswith("keyed_"):
+        return None
+    motion = BU.sibling("rig_motions").MOTIONS.get(BU.FAMILY, {}).get(name[len("keyed_"):], {})
+    return motion if motion.get("floor") else None
+
+
 def _root_scaled(arm, k):
     """The root's travel in every clip scaled by k: the family's clips move the root in the family's own metres, and a
     figure half the family's height hops twice its size when it dies or steps."""
@@ -1185,6 +1318,10 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     if root:
         _root_scaled(arm, root)
     _own_wings(arm, extras)
+    fall = _death_motion()
+    if fall:
+        _aimed_death(arm, bpy.data.actions["death"], fall)
+        _grounded(arm, bpy.data.actions["death"], fall["floor"], fall.get("grounds", "root"))
     if keyed:
         keyed(arm)
     bpy.ops.object.select_all(action="SELECT")
