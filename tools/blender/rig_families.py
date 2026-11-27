@@ -599,15 +599,31 @@ def _wave(names, amp=14.0):
     return {b: (2, amp, i / max(len(chain), 1), 0.0) for i, b in enumerate(chain)}
 
 
+# a vehicle rolling: the hull pitches over two bumps per wheel turn and rocks side to side once, rising on each bump
+ROLL_BUMP, ROLL_ROCK, ROLL_LIFT = 2.5, 2.0, 0.03
+
+
+def _rolling(family, names):
+    """Wheels turn ONE way about the family's x axis (a wheel bone runs out along its axle, so a right wheel's bone
+    points -x: the same local turn spun the right wheels backward); the hull bumps and rocks on them."""
+    body = _body(names)
+    out = {}
+    for f in range(1, CYCLE + 2, STEP):
+        t = 2 * math.pi * (f - 1) / CYCLE
+        pose = {body: (ROLL_BUMP * math.sin(2 * t), ROLL_ROCK * math.sin(t), 0.0,
+                       ROLL_LIFT * 0.5 * (1 + math.sin(2 * t - math.pi / 2)))}
+        for name, _, head, tail in FAMILIES[family]:
+            if name.startswith("wheel"):
+                out_x = 1.0 if tail[0] >= head[0] else -1.0
+                pose[name] = (0.0, out_x * 360.0 * (f - 1) / CYCLE, 0.0, 0.0)
+        out[f] = pose
+    return out
+
+
 def walk(family):
     names = bones(family)
     if any(b.startswith("wheel") for b in names):
-        out = _cycle({_body(names): (0, 1.5, 0.0, 0.01)})
-        # wheels spin monotonically around their own axis, not back and forth
-        for f, pose in out.items():
-            for w in (b for b in names if b.startswith("wheel")):
-                pose[w] = (0.0, 360.0 * (f - 1) / CYCLE, 0.0, 0.0)
-        return out
+        return _rolling(family, names)
     ch = {**_wave(names), **_gait(names), **_flap(names)}
     ch[_body(names)] = (0, 2.0, 0.0, 0.02)
     if "rider.spine" in names:

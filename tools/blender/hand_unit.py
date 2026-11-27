@@ -156,6 +156,20 @@ def wheel(bone, tone, centre, radius, width, sides=12):
     return frustum(bone, tone, (x - width / 2, y, z), (x + width / 2, y, z), (radius, radius), (radius, radius), sides)
 
 
+def wheel_marks(bone, spoke, lug, centre, radius, side, lugs=5):
+    """What makes a turning wheel read (hmtm's): spokes in a cross and an off-centre rivet on the outer face at
+    `centre` (side +1 = the wheel's outside is +x), and `lugs` blocks round the rim. A plain many-sided disc shows no
+    turn at all; the rivet and the odd lug count tell the way it turns at the sheet's eight frames a loop."""
+    x, y, z = centre
+    for size in ((0.05, 2 * radius * 0.86, 0.08), (0.05, 0.08, 2 * radius * 0.86)):
+        box(bone, spoke, (x, y, z), size)
+    box(bone, lug, (x + side * 0.02, y + radius * 0.4, z + radius * 0.4), (0.05, radius * 0.18, radius * 0.18))
+    for i in range(lugs):
+        a = 2 * math.pi * i / lugs
+        box(bone, lug, (x - side * 0.04, y + (radius + 0.005) * math.cos(a), z + (radius + 0.005) * math.sin(a)),
+            (0.14, radius * 0.16, radius * 0.16))
+
+
 def panel(bone, tone, points, thickness=0.03):
     """A thin flat plate with the outline `points` (coplanar, any order around the outline): a wing
     membrane, a cloak, a fin, a banner."""

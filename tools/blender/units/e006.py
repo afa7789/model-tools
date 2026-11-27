@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
@@ -36,9 +37,11 @@ def head():
     H.frustum("head", "leaf", (0, 2.62, -0.1), (0, 2.7, -0.1), (0.23, 0.21), (0.12, 0.1), sides=8)
     H.chain("head", "leaf", [(0, 2.45, -0.2), (0, 2.1, -0.32), (0, 1.9, -0.36)],
             [(0.22, 0.12), (0.27, 0.13), (0.27, 0.13)], sides=6)
-    # cabelo longo pelas costas até a garupa (preso ao tronco: não atravessa o corpo quando a cabeça vira)
-    H.chain("spine.3", "leaf", [(0, 1.92, -0.36), (0, 1.62, -0.5), (0, 1.5, -0.8), (0, 1.47, -1.0)],
-            [(0.27, 0.13), (0.28, 0.13), (0.24, 0.1), (0.1, 0.06)], sides=6)
+    # cabelo pelas costas até a cintura (preso ao tronco: não atravessa o corpo quando a cabeça vira). Ia até a garupa
+    # da corça: rígido no tronco humano, no arremesso (tronco à frente) a ponta subia e virava um tubo verde deitado
+    # sobre o dorso inteiro
+    H.chain("spine.3", "leaf", [(0, 1.92, -0.36), (0, 1.72, -0.42), (0, 1.56, -0.44)],
+            [(0.27, 0.13), (0.26, 0.12), (0.13, 0.07)], sides=6)
     H.frustum("head", "leaf", (0, 2.5, 0.12), (0, 2.58, 0.14), (0.14, 0.05), (0.1, 0.04), sides=4)           # franja
     H.frustum("head", "gold", (0, 2.52, 0.165), (0, 2.58, 0.165), (0.03, 0.02), (0.03, 0.02), sides=6)       # lua
     for s in (-1, 1):
@@ -146,4 +149,11 @@ def joints():
 # arremessada: osso próprio no punho direito, some no contato e volta no fim do clipe (hand_unit._thrown); antes ela
 # ficava na mão e o projétil do jogo saía como uma segunda lança
 SPEAR = [("spear", "forearm.R", GRIP, tuple(Vector(GRIP) + Vector(AIM).normalized() * 0.6))]
-H.build("e006", "centaur", PALETTE, make, joints(), extras=SPEAR, thrown="spear", hand="R:-0.04,0.72,-0.69")
+# morte: a dríade solta a lança, que cai deitada no chão ao lado direito, a ponta para a frente (a haste longa atrás
+# da mão atravessava o barril da corça na morte da referência; com o braço caído rígido, hand_unit._on_ground, ela
+# ainda cruzava o corpo: 1120 faces)
+def drop_spear(arm):
+    K.let_go(arm, "spear", where=(-1.05, 0.1, 0.15), along=(0.05, 0.0, 1.0))
+
+
+H.build("e006", "centaur", PALETTE, make, joints(), extras=SPEAR, thrown="spear", hand="R:-0.04,0.72,-0.69", keyed=drop_spear)

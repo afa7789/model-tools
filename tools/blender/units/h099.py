@@ -32,6 +32,7 @@ def wheel(bone, s, z, r):
     H.frustum(bone, "tyre", (a, r, z), (b, r, z), (r, r), (r, r), sides=10)
     H.frustum(bone, "hub", (b, r, z), (b + s * 0.05, r, z), (r * 0.62, r * 0.62), (r * 0.5, r * 0.5), sides=8)
     H.frustum(bone, "rust_dk", (b + s * 0.04, r, z), (b + s * 0.1, r, z), (r * 0.26, r * 0.26), (r * 0.2, r * 0.2), sides=6)
+    H.wheel_marks(bone, "rust_dk", "yellow", (b + s * 0.06, r, z), r, s)        # raios e garras: o giro se ve
 
 
 def hull():

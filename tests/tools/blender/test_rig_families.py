@@ -110,6 +110,22 @@ class Clips(unittest.TestCase):
         self.assertEqual(spins, sorted(spins))
         self.assertGreater(spins[-1], 300)
 
+    def test_vehicle_wheels_on_both_sides_roll_forward(self):
+        # a right wheel's bone points -x: its local turn must be the opposite one to roll the same way as the left
+        last = RF.walk("vehicle")[max(RF.walk("vehicle"))]
+        self.assertGreater(last["wheel1"][1], 300)
+        self.assertLess(last["wheel2"][1], -300)
+        self.assertEqual(last["wheel3"][1], last["wheel1"][1])
+        self.assertEqual(last["wheel4"][1], last["wheel2"][1])
+
+    def test_vehicle_hull_bumps_and_rocks_and_loops(self):
+        poses = RF.walk("vehicle")
+        hull = [pose["hull"] for _, pose in sorted(poses.items())]
+        self.assertGreater(max(abs(h[0]) for h in hull), 2.0)      # pitch over the bumps
+        self.assertGreater(max(abs(h[1]) for h in hull), 1.5)      # side to side
+        for a, b in zip(hull[0], hull[-1]):
+            self.assertAlmostEqual(a, b, places=6)
+
 
 class ScaledByLine(unittest.TestCase):
     """quadruped, wyrm, drake rebuilt from a snout-to-tail centre line (PIPELINE 22.L4-4b)."""

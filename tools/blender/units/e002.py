@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     "gold": 0xE0AA2C, "gold_dk": 0xB07F1C, "brown": 0x6B4527, "brown_dk": 0x4E321B, "teal": 0x2E9C84,
@@ -29,6 +30,7 @@ def wheel(bone, s, z):
     H.frustum(bone, "gold", (b - s * 0.06, R, z), (b, R, z), (R, R), (R, R), sides=10)
     H.frustum(bone, "white", (b + s * 0.02, R, z), (b + s * 0.07, R, z), (R * 0.2, R * 0.2), (R * 0.2, R * 0.2), sides=6)
     H.frustum(bone, "white", (b, R, z), (b + s * 0.34, R, z), (0.1, 0.1), (0.015, 0.015), sides=6)   # espigao do cubo
+    H.wheel_marks(bone, "gold", "white", (b + s * 0.02, R, z), R, s)            # raios e garras: o giro se ve
 
 
 def chassis():
@@ -81,14 +83,16 @@ def wing(s):
 
 
 def rotor():
+    """O mastro no osso head (pe no cubo: inclina como braco de lancamento); o cubo dourado e as tres laminas no osso
+    proprio `glaive` (de pe no centro do rotor): gira, e e ele que sai no tiro (projectiles.py: pecas 2-5 daqui)."""
     cx, cy, cz = HUB
     H.frustum("head", "brown_dk", (cx, cy, cz), (cx, ROTOR_Y - 0.12, cz), (0.1, 0.1), (0.08, 0.08), sides=6)
     H.frustum("head", "teal", (cx, ROTOR_Y - 0.2, cz), (cx, ROTOR_Y - 0.1, cz), (0.1, 0.1), (0.1, 0.1), sides=6)
-    H.frustum("head", "gold", (cx, ROTOR_Y - 0.1, cz), (cx, ROTOR_Y + 0.08, cz), (0.16, 0.16), (0.2, 0.2), sides=8)
+    H.frustum("glaive", "gold", (cx, ROTOR_Y - 0.1, cz), (cx, ROTOR_Y + 0.08, cz), (0.16, 0.16), (0.2, 0.2), sides=8)
     for deg in (0, 125, 235):
         a = math.radians(deg)
         tip = (math.sin(a) * ROTOR_R, ROTOR_Y, cz + math.cos(a) * ROTOR_R)
-        H.frustum("head", "white", (0, ROTOR_Y, cz), tip, (0.22, 0.03), (0.04, 0.015), sides=4)
+        H.frustum("glaive", "white", (0, ROTOR_Y, cz), tip, (0.22, 0.03), (0.04, 0.015), sides=4)
 
 
 def make():
@@ -105,11 +109,40 @@ def make():
 
 
 def joints():
-    out = {"head": ((HUB[0], ROTOR_Y, HUB[2]), (HUB[0], ROTOR_Y, HUB[2] + 0.5))}
+    out = {"head": (HUB, (HUB[0], HUB[1], HUB[2] + 0.5))}       # o pe do mastro: o tiro o inclina inteiro
     for bl, br, z in AXLES:
         out[bl] = ((WX0, R, z), (WX1, R, z))
         out[br] = ((-WX0, R, z), (-WX1, R, z))
     return out
 
 
-H.build("e002", "vehicle", PALETTE, make, joints())
+EXTRAS = [("glaive", "head", (HUB[0], ROTOR_Y, HUB[2]), (HUB[0], ROTOR_Y + 0.4, HUB[2]))]
+
+
+# ---------------------------------------------------------------- os clipes daqui (unit_keys.overlay)
+# Arfagem positiva: o topo vai a frente. O mastro (head) e a glaive sao daqui no ataque; o resto e o keyed_fire.
+def attack(f, first, last, hit):
+    """O mastro se inclina para tras enquanto a glaive acelera o giro, chicoteia a frente no golpe e a solta (some no
+    quadro do golpe: o jogo lanca a dele dali); a carroca so da um tranco; outra glaive cresce no fim e gira devagar."""
+    u = min(1.0, (f - first) / max(hit - first, 1))
+    mast = [(first, (0.0,)), (hit - 4, (-22.0,)), (hit - 1, (-26.0,)), (hit, (18.0,)), (hit + 3, (8.0,)),
+            (first + round((last - first) * 0.6), (-3.0,)), (last, (0.0,))]
+    hull = [(first, (0.0,)), (hit - 1, (2.0,)), (hit + 1, (-5.0,)), (hit + 4, (2.0,)), (hit + 9, (0.0,))]
+    spin = 240.0 * u * u if f <= hit else 240.0 + 30.0 * (f - hit)
+    pose = {"head": (K.ease(mast, f)[0], 0, 0), "hull": (K.ease(hull, f)[0], 0, 0), "root": (), "glaive": (0, spin, 0)}
+    return pose, {"glaive": K.thrown(f, first, last, hit)}
+
+
+def spinning(turns):
+    """A glaive girando `turns` voltas no laco (o laco fecha: voltas inteiras)."""
+    def pose_at(f, first, last, hit):
+        return {"glaive": (0, 360.0 * turns * (f - first) / max(last - first, 1), 0)}, {}
+    return pose_at
+
+
+def animate(arm):
+    K.overlay(arm, {"attack": (attack, ("head", "hull", "root", "glaive")), "idle": (spinning(1), ("glaive",)),
+                    "walk": (spinning(1), ("glaive",)), "spell": (spinning(2), ("glaive",))})
+
+
+H.build("e002", "vehicle", PALETTE, make, joints(), extras=EXTRAS, keyed=animate)

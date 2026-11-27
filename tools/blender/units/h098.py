@@ -30,6 +30,7 @@ def wheel(bone, s, z):
     H.frustum(bone, "grey", (a, R, z), (b, R, z), (R, R), (R, R), sides=10)
     H.frustum(bone, "grey_lt", (b, R, z), (b + s * 0.05, R, z), (R * 0.62, R * 0.62), (R * 0.5, R * 0.5), sides=8)
     H.frustum(bone, "gold", (b + s * 0.04, R, z), (b + s * 0.1, R, z), (R * 0.26, R * 0.26), (R * 0.2, R * 0.2), sides=6)
+    H.wheel_marks(bone, "black", "yellow", (b + s * 0.06, R, z), R, s)          # raios e garras: o giro se ve
 
 
 def chassis():

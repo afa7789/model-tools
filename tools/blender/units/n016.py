@@ -89,10 +89,11 @@ def arm(s, side):
 
 
 # playtest alpha-19: o martelo deitado no ombro com a cabeça para trás lia "segurando o martelo ao contrário" (na
-# partida a cabeça ficava sempre atrás do corpo). Agora ele vem à frente do ombro direito, cabo subindo 45 graus para
-# a frente (de cima a cabeça fica à frente do corpo), atravessada no plano do golpe com a face de bater (aço escuro)
-# virada para a frente: o chop desce a face no alvo
-GRIP, AIM, ACROSS = (-ARM_X, 1.0, SH_Z + 0.08), (-0.08, 0.72, 0.69), (0.0, -0.69, 0.72)
+# partida a cabeça ficava sempre atrás do corpo). Ele vem à frente do ombro direito, atravessado no plano do golpe com
+# a face de bater (aço escuro) virada para a frente: o chop desce a face no alvo. O cabo sobe 30 graus para a frente
+# (eram 45: a cabeça do martelo ficava na altura do rosto e, de lado, sumia dentro da cabeça e das presas em todo
+# quadro do idle e na volta de cada golpe); agora ela fica à frente do focinho, abaixo dele
+GRIP, AIM, ACROSS = (-ARM_X, 1.0, SH_Z + 0.08), (-0.08, 0.5, 0.86), (0.0, -0.86, 0.5)
 
 
 def hammer():

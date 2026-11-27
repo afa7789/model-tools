@@ -161,6 +161,13 @@ _THROW = [(-3, (0.28, 0.06, 0.74), (0.08, 0.16, 0.98)), (-2, (0.28, 0.0, 0.80), 
           (-1, (0.16, 0.50, 0.64), (0.04, 0.74, 0.67)),
           (0, (0.0, 0.97, 0.22), (0.0, 1.0, -0.05)), (2, (0.0, 0.94, 0.02), (0.0, 0.92, -0.40)),
           (4, (-0.05, 0.86, -0.20), (-0.05, 0.80, -0.60))]
+# a javelin (a long spear thrown overarm): the overarm _THROW cocks the weapon UPRIGHT beside the head (an axe's
+# wind-up), and from the match camera a long spear stood like a post and then was gone (e006). Here the arm is drawn
+# BACK at shoulder height with the point already at the target, a little up, the shaft running back past the
+# shoulder; held, it whips forward over the shoulder and lets go at full stretch (the release and follow-through
+# are _THROW's)
+_JAVELIN = [(-3, (0.30, -0.40, 0.40), (0.02, 0.88, 0.47)), (-2, (0.30, -0.48, 0.38), (0.02, 0.90, 0.43)),
+            (-1, (0.22, 0.30, 0.60), (0.0, 0.93, 0.36)), *_THROW[3:]]
 # a dart or a light javelin: cocked beside the head, point at the target, and pushed straight out at shoulder height
 # (the overarm _THROW swings the arm through a quarter circle from behind the head: right for an axe or a heavy spear)
 _DARTED = ((0.0, 0.96, 0.12), (0.0, 1.0, -0.04))
@@ -307,7 +314,7 @@ STRIKES = {
     "slice_horizontal": _one(_SLICE, lead=5), "big_arm_swipe": _one(_SLICE, lead=5),
     "stab": _one(_STAB, upright=_OVERHAND, rider=_LANCE), "punch": _one(_PUNCH, free="stance"),
     "throw": _one(_THROW, free="stance", own=True, faced=True, lead=5), "dart": _one(_DART, free="stance"),
-    "throw_side": _one(_SIDEARM, free="stance"),
+    "throw_side": _one(_SIDEARM, free="stance"), "javelin": _one(_JAVELIN, free="stance", own=True, faced=True, lead=5),
     # a grenade (or a flask) lobbed overarm by the hand that holds nothing while the other keeps its weapon in its hold
     # (z003's spell: the flamethrower stays at the hip, the front hand leaves the barrel and throws); the thrown thing
     # is the unit's own prop bone (its script keys it)

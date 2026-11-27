@@ -12,6 +12,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 # match camera: dark-teal body (the tone keeps its old name), cream-teal neck fronts, a brass valve ring per neck
 PALETTE = {"black": 0x235052, "black_lt": 0x2F6664, "teal": 0x74B8A8, "cyan": 0x34EAD2, "grey": 0x9FC2B0,
@@ -135,4 +136,21 @@ def joints():
     return out
 
 
-H.build("n01Q", "hydra", PALETTE, make, joints())
+# ---------------------------------------------------------------- andar (unit_keys.overlay, por cima do da familia)
+# O andar da familia (o treno de referencia) so balanca os pescocos: a espiral deslizava parada. Aqui spine.1 e a
+# espiral e spine.2-4 a coluna em pe (uma onda em fila, como a da naga, dobraria a coluna): a espiral gira para um lado
+# e para o outro sob a coluna (a raiz, no centro dela), a coluna devolve o giro e balanca para fora, e a espiral sobe e
+# desce na frente duas vezes por laco.
+def slither(f, first, last, hit):
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    return {"root": (3 * math.sin(2 * a), 14 * math.sin(a), 5 * math.sin(a + 0.5), 0, 0.04 * (1 - math.cos(2 * a)) / 2, 0),
+            "spine.1": (4 * math.sin(2 * a + 1.0), 0, 0),
+            "spine.2": (0, -10 * math.sin(a + 0.3), -6 * math.sin(a + 0.9)),
+            "spine.3": (0, -3 * math.sin(a + 0.6), -4 * math.sin(a + 1.5))}, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"walk": (slither, ("root", "spine.1", "spine.2", "spine.3"), True)})
+
+
+H.build("n01Q", "hydra", PALETTE, make, joints(), keyed=animate)

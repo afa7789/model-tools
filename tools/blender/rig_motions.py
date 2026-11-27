@@ -1098,6 +1098,7 @@ _KK = {  # name: (capture, clip, kind, note[, impact frame when the fastest move
     "staff_aim": ("kk_ranged", _RG + "Magic_Shoot", "attack", "staff caster: staff drawn up upright at its side and held, head driven out nearly level at the target on the shot (the staff slides through the fist: hand_unit._slid), empty hand opens ahead"),
     "flail_sling": ("kk_general", "Throw", "attack", "chained weight: one circle overhead, released forward"),
     "dart": ("kk_general", "Throw", "attack", "dart or light javelin: cocked at the cheek, pushed straight out"),
+    "javelin": ("kk_general", "Throw", "attack", "javelin: drawn back at shoulder height, point at the target, whipped over the shoulder and let go"),
     "throw_side": ("kk_general", "Throw", "attack", "sidearm throw of a flat blade (crescent, glaive): arm opens out to the side, whips round ahead"),
     "hipfire_sweep": ("kk_ranged", _RG + "2H_Shooting", "attack", "gun or nozzle at the hip, fanned while firing"),
     "tool_chop": ("kk_tools", "Chop", "attack", "builder: axe"),
@@ -1193,6 +1194,7 @@ _RIDER_ACTS = [("chop", "chop", "attack", "rider: one-hand chop"),
                ("bow", "bow", "attack", "rider: bow"),
                ("shoot", "shoot_2h", "attack", "rider: rifle / crossbow"),
                ("throw", "throw", "attack", "rider: throws (hammer, spear)"),
+               ("javelin", "javelin", "attack", "rider: a long spear drawn back level and thrown overarm"),
                ("cast", "cast_raise", "spell", "rider: spell, raise")]
 _CREDIT = {**dict.fromkeys(("kk_melee", "kk_ranged", "kk_general", "kk_move", "kk_sim", "kk_tools"), "KayKit"),
            "e006": "Quaternius animal", "h009": "Quaternius dragon",
@@ -1207,7 +1209,7 @@ def _entry(kind, note, *layers):
 
 
 _NEW_ACTS = ("fist_slam", "big_arm_slam", "big_arm_swipe", "claw_rake", "reverse_slash", "fan_gust", "staff_point", "staff_aim", "shoot_braced",
-             "flail_sling", "hipfire_sweep", "shield_bash", "dart", "throw_side")
+             "flail_sling", "hipfire_sweep", "shield_bash", "dart", "throw_side", "javelin")
 
 
 def _upper_body(map_name, base):
@@ -1758,7 +1760,8 @@ _MOUNT_RECOIL = {"root": (0.10, -0.60, -0.10), "sweep": 4, "wings": FLYER_WINGS,
 MOUNT_LUNGES = {
     "mounted": {"chop": _MOUNT_GORE, "slice": _MOUNT_SWIPE, "lance": _MOUNT_CHARGE},
     # under a throw the mount drives in with the arm (a hover under a thrown hammer: only the rider's arm moved, a few pixels)
-    "mounted_flyer": {"shoot": _MOUNT_RECOIL, "mount_cast": LUNGES["drake"]["breath"], "throw": LUNGES["drake"]["breath"]},
+    "mounted_flyer": {"shoot": _MOUNT_RECOIL, "mount_cast": LUNGES["drake"]["breath"], "throw": LUNGES["drake"]["breath"],
+                      "javelin": LUNGES["drake"]["breath"]},
     "bird_rider": {"shoot": LUNGES["bird"]["bite"]},
 }
 FITTED = {"quadruped": 1.25, "spider": 0.95, "spider_high": 0.95, "hydra": 1.0, "drake": 1.2, "wyrm": 0.9, "ray": 1.2,
@@ -2316,6 +2319,37 @@ def _floated(family, m):
             "clip": clip, "frames": 2 * m["frames"]}
 
 
+# A wraith's walk was the reference biped's walk on its upper body: the arms swung like a walker's (wild flailing on
+# n03C, an arm hiked up against the crest on h02X: the swing is keyed for the family's hanging arm, not the unit's)
+# over a base that never moved, so it slid. It hovers along: the base leans into the travel, bobs twice a loop and
+# sways, the arms are carried as modelled and trail back, swaying a little out of step; the trunk keeps a share of
+# the reference's walk (HOVER_WALK).
+HOVER_WALK = {"lean": 9.0, "bob": 0.05, "sway": 5.0, "trail": 14.0, "swing": 5.0, "trunk": 0.4}
+
+
+def _hovered(family, m):
+    """The walk `m` of a wraith as a hover: base lean/bob/sway, arms trailing (pitch + is forward for the base, back
+    for a hanging arm: rig_poses)."""
+    names = RF.bones(family)
+    last = len(m["clip"]) - 1
+    k = HOVER_WALK
+    clip = []
+    for i, pose in enumerate(m["clip"]):
+        a = 2.0 * math.pi * i / last
+        out = {**pose, **{b: tuple(c * k["trunk"] for c in P.pad(pose.get(b, ()))) for b in ("spine", "head") if b in names}}
+        out["base"] = (k["lean"], 0.0, k["sway"] * math.sin(a), 0.0, k["bob"] * RF.top(family) * (1.0 - math.cos(2.0 * a)) / 2.0)
+        for n, side in enumerate(("L", "R")):
+            if f"arm.{side}" in names:
+                out[f"arm.{side}"] = (k["trail"] + k["swing"] * math.sin(a + math.pi * n), 0.0, 0.0, 0.0)
+                out[f"forearm.{side}"] = (0.4 * k["trail"], 0.0, 0.0, 0.0)
+        clip.append(out)
+    return {**m, "note": "hovers along: base leans, bobs and sways, arms carried as modelled and trailing",
+            "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip}
+
+
+WRAITH_LOOPS = {"idle": _floated, "walk": _hovered}      # a wraith's own idle/walk over the reference's
+
+
 # A drake's glide was the reference animal's walk, whose legs barely swing under a crouched body, beneath wings beating
 # as in the hover: from the match camera it slid and looked like the idle (n01B, every drake's review). The legs swing
 # STRIDE times as wide about their mean pitch; the wings keep their beat.
@@ -2501,8 +2535,8 @@ def _looped(family, slot, name, m):
     a slither, a trot."""
     if slot == "idle" and family in ALIVE and (name == "idle" or role_of(name)):
         return _alive(family, m)
-    if slot == "idle" and family == "wraith" and name == "idle":
-        return _floated(family, m)
+    if family == "wraith" and name == slot and slot in WRAITH_LOOPS:
+        return WRAITH_LOOPS[slot](family, m)
     if slot == "walk" and family == "drake" and name == "glide":
         return _strode(family, m)
     if slot == "walk" and family == "naga":
@@ -2564,7 +2598,7 @@ WINDUP = {
     # raised 0.14 s, drawn 0.21 s, held 0.12 s, loosed in ONE frame: over two, the frame between the hold and the release
     # showed the string forearm (and the arrow still in the hand) half way to the open hand, tilted up at the sky
     "bow": (1, 10, 2, 1), "bow_up": (1, 10, 2, 1),
-    "throw": _THROWN, "throw_side": _THROWN, "dart": (1, 5, 3, 2), "cast_shoot": _THROWN, "staff_point": (2, 4, 3, 2),
+    "throw": _THROWN, "throw_side": _THROWN, "javelin": _THROWN, "dart": (1, 5, 3, 2), "cast_shoot": _THROWN, "staff_point": (2, 4, 3, 2),
     "staff_aim": (2, 3, 7, 2),      # aimed in 0.12 s and HELD on the target 0.3 s before the shot: the shot leaves an aimed staff
     "shoot_1h": _SHOT, "burst_1h": _SHOT, "shoot_2h": _SHOT, "burst_2h": _SHOT, "shoot_braced": _SHOT,
 }

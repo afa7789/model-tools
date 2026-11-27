@@ -4,11 +4,13 @@
 
 Escala da prancha: 0.00288 m por pixel (haste ate 2.1 m, pontas dos tentaculos a 0.2 m).
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
     # partida: bulbo verde vivo no topo (acento visto de cima), casco carvao-violeta e pupila verde-garrafa no lugar
@@ -78,4 +80,24 @@ def joints():
     return out
 
 
-H.build("n019", "pod", PALETTE, make, joints())
+# ---------------------------------------------------------------- andar (unit_keys.overlay, por cima do da familia)
+# O andar da familia pod abria e fechava os tres tentaculos quase nada e a cupula deslizava. Aqui cada tentaculo da um
+# passo na sua vez (terco do laco): sobe e vai a frente, desce e varre para tras; a cupula sobe a cada passo, se inclina
+# para a frente e balanca para o lado do tentaculo que pisa.
+def scuttle(f, first, last, hit):
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    pose = {"body": (6 + 3 * math.sin(3 * a), 5 * math.sin(a), 6 * math.sin(a + 0.6), 0, 0.06 * (1 - math.cos(3 * a)) / 2, 0)}
+    for n, (x, z) in TENDRILS.items():
+        d = math.hypot(x, z)
+        dx, dz = x / d, z / d
+        p = a - 2 * math.pi * (n - 1) / 3
+        lift = 24 * max(0.0, math.sin(p))
+        pose[f"tendril{n}.1"] = (-lift * dz, 20 * math.cos(p) * (1 if x >= 0 else -1), lift * dx)
+    return pose, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"walk": (scuttle, ("body", *(f"tendril{n}.1" for n in TENDRILS)), True)})
+
+
+H.build("n019", "pod", PALETTE, make, joints(), keyed=animate)

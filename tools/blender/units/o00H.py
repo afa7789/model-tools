@@ -33,6 +33,7 @@ def wheel(bone, s):
     H.frustum(bone, "tan_dk", (b, R, 0), (b + s * 0.03, R, 0), (R * 0.28, R * 0.28), (R * 0.26, R * 0.26), sides=8)
     H.frustum(bone, "gold", (b + s * 0.02, R, 0), (b + s * 0.07, R, 0), (0.14, 0.14), (0.1, 0.1), sides=8)
     H.frustum(bone, "black", (b + s * 0.06, R, 0), (b + s * 0.08, R, 0), (0.06, 0.06), (0.05, 0.05), sides=6)
+    H.wheel_marks(bone, "tan_dk", "gold", (b + s * 0.03, R, 0), R, s)           # raios e garras: o giro se ve
 
 
 def boiler():

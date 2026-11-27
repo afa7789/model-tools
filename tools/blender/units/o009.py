@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     "tan": 0xDCB67C, "tan_dk": 0xA87C48, "belly": 0xECCFA0, "mane": 0x4A2A1A, "spot": 0x6B3F22, "red": 0xC4541E,
@@ -157,12 +158,13 @@ def arms():
 
 def spear():
     """Lança de arremesso no lugar do fuzil (ícone Poisoned Spears): haste grossa nivelada à frente, por cima da cabeça
-    do leão, com a ponta larga em lima envenenada (o acento)."""
+    do leão, com a ponta larga em lima envenenada (o acento). No osso próprio `spear` (no punho direito): é arremessada
+    (hand_unit._thrown: some no golpe e volta no fim do clipe; antes o projétil do jogo saía com ela ainda na mão)."""
     x = -0.45
-    fr("rider.forearm.R", "skull", (x, 2.9, -1.1), (x, 3.04, 2.4), (0.2, 0.2), (0.2, 0.2), sides=6)      # haste clara e grossa: a 14 px a escura sumia
-    fr("rider.forearm.R", "metal", (x, 3.03, 2.3), (x, 3.04, 2.5), (0.27, 0.27), (0.27, 0.27), sides=6)
-    fr("rider.forearm.R", "venom", (x, 3.04, 2.45), (x, 3.08, 3.75), (0.48, 0.22), (0.04, 0.04), sides=4)
-    fr("rider.forearm.R", "feather", (x, 2.9, -1.1), (x, 2.88, -1.45), (0.2, 0.06), (0.1, 0.03), sides=4)      # penas do contrapeso
+    fr("spear", "skull", (x, 2.9, -1.1), (x, 3.04, 2.4), (0.2, 0.2), (0.2, 0.2), sides=6)      # haste clara e grossa: a 14 px a escura sumia
+    fr("spear", "metal", (x, 3.03, 2.3), (x, 3.04, 2.5), (0.27, 0.27), (0.27, 0.27), sides=6)
+    fr("spear", "venom", (x, 3.04, 2.45), (x, 3.08, 3.75), (0.48, 0.22), (0.04, 0.04), sides=4)
+    fr("spear", "feather", (x, 2.9, -1.1), (x, 2.88, -1.45), (0.2, 0.06), (0.1, 0.03), sides=4)      # penas do contrapeso
 
 
 def make():
@@ -198,4 +200,16 @@ def joints():
     return out
 
 
-H.build("o009", "mounted_flyer", PALETTE, make, joints())
+# a lança no osso próprio não entra na medida do punho (anim_refresh.grips só lê o antebraço): a lâmina vai dita, como
+# ela fica no descanso (do punho à ponta, nivelada à frente), e a mão esquerda segura a juba parada
+SPEAR = [("spear", "rider.forearm.R", T((-0.45, 2.95, 0.68), RIDER), T((-0.45, 2.97, 1.3), RIDER))]
+
+
+def drop_spear(arm):
+    """Na queda (keyed_crash) o piloto solta a lança, que cai deitada no chão à direita, a ponta para a frente: presa à
+    mão ela atravessava em pé o leão caído."""
+    K.let_go(arm, "spear", where=(-1.5, 0.12, 0.2), along=(0.08, 0.0, 1.0))
+
+
+H.build("o009", "mounted_flyer", PALETTE, make, joints(), extras=SPEAR, thrown="spear",
+        hand=f"R:0.00,{3.07 * R:.2f},{0.17 * R:.2f};L:still", keyed=drop_spear)

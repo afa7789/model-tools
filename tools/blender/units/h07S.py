@@ -2,15 +2,17 @@
 
     blender -b --factory-startup -P tools/blender/units/h07S.py -- <out.glb>
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     "wood": 0x4F312C, "wood_lt": 0x6A453B, "copper": 0xC8693A, "copper_lt": 0xE0894F, "sail": 0xE08A30,
-    "dark": 0x4A2A26, "batten": 0x4E2A22, "teal": 0x1E6B78, "deck": 0xC8A868, "bamboo": 0xCFB46C, "steel": 0x8A8F94,
+    "dark": 0x4A2A26, "batten": 0x4E2A22, "teal": 0x1E6B78, "deck": 0xC8A868, "bamboo": 0xCFB46C, "puff": 0xE2DED6,
     "smoke": 0x4A4644, "cargo": 0xB5502E, "black": 0x3A3230,
 }
 
@@ -58,10 +60,10 @@ def sail():
     for i in range(3):
         quad = [at(SAIL_T[i], tops[i], SAIL_BILLOW[i]), at(SAIL_T[i + 1], tops[i + 1], SAIL_BILLOW[i + 1]),
                 at(SAIL_T[i + 1], bots[i + 1], SAIL_BILLOW[i + 1]), at(SAIL_T[i], bots[i], SAIL_BILLOW[i])]
-        H.panel("hull", "sail", quad, 0.05)
+        H.panel("sail", "sail", quad, 0.05)
     for s in (0.0, 1 / 3, 2 / 3, 1.0):                                     # quatro ripas escuras, grossas, atravessando a vela (leem dos dois lados)
         pts = [at(t, b + (a - b) * s, o) for t, a, b, o in zip(SAIL_T, tops, bots, SAIL_BILLOW)]
-        H.chain("hull", "batten", pts, [(0.055, 0.055)] * 4, 4)
+        H.chain("sail", "batten", pts, [(0.055, 0.055)] * 4, 4)
     H.frustum("hull", "dark", (0, 1.7, 0), (0, 4.15, 0), (0.07, 0.07), (0.05, 0.05), 6)               # mastro
     H.box("hull", "teal", (0, 1.82, 0.05), (0.58, 0.5, 0.52))                                         # casa da máquina
     ring("hull", "dark", 0.3, 0.72, 0.07, 0.07, y=1.9, sides=6)
@@ -77,16 +79,21 @@ def rails():
     H.box("hull", "bamboo", (0, 1.84, -1.15), (1.0, 0.05, 0.05))
 
 
-def launchers():
-    """Três lanças de bambu na lateral esquerda, apontando à frente: ficam no osso que se mexe no ataque."""
-    for y in (1.42, 1.18, 0.94):
-        x = 0.86
-        ring("gondola", "bamboo", -0.9, 1.15, 0.06, 0.06, y=y, x=x, sides=6)
-        ring("gondola", "steel", 1.12, 1.62, 0.15, 0.01, y=y, x=x, sides=4)                            # ponta da lança
-        ring("gondola", "dark", -0.2, -0.12, 0.07, 0.07, y=y, x=x, sides=6)
-    for y in (1.42, 0.94):
-        H.frustum("gondola", "dark", (0.74, y, 0.3), (0.86, 1.18, 0.3), (0.03, 0.03), (0.03, 0.03), 4)  # braçadeira
-        H.frustum("gondola", "dark", (0.74, y, -0.5), (0.86, 1.18, -0.5), (0.03, 0.03), (0.03, 0.03), 4)
+GUN_Y, GUN_Z = 1.12, (0.42, -0.32)      # os dois canhões de cada bordo
+GUN_X0, GUN_X1 = 0.5, 1.2               # de dentro do barril até a boca
+
+
+def cannons():
+    """Canhões de bordo (a nota: broadside cannons): dois de bambu claro com boca de cobre de cada lado, apontando
+    para fora; os da esquerda (+x) ficam no osso guns.L (o tiro sai da boca deles: data/unit_muzzle.tsv)."""
+    for s, bone in ((1, "guns.L"), (-1, "guns.R")):
+        for z in GUN_Z:
+            H.frustum(bone, "bamboo", (s * GUN_X0, GUN_Y, z), (s * GUN_X1, GUN_Y, z), (0.12, 0.12), (0.11, 0.11), 8)
+            H.frustum(bone, "dark", (s * 0.8, GUN_Y, z), (s * 0.86, GUN_Y, z), (0.135, 0.135), (0.135, 0.135), 8)    # amarra
+            H.frustum(bone, "copper_lt", (s * (GUN_X1 - 0.1), GUN_Y, z), (s * (GUN_X1 + 0.03), GUN_Y, z), (0.16, 0.16), (0.17, 0.17), 8)
+            H.frustum(bone, "black", (s * (GUN_X1 + 0.03), GUN_Y, z), (s * (GUN_X1 + 0.04), GUN_Y, z), (0.1, 0.1), (0.1, 0.1), 8)  # boca
+    for i, z in enumerate(GUN_Z, 1):    # fumaça do tiro: bolinha escondida no tubo (escala 1), sai e cresce no golpe
+        H.frustum(f"puff.{i}", "puff", (GUN_X1 - 0.1, GUN_Y - 0.06, z), (GUN_X1 - 0.1, GUN_Y + 0.06, z), (0.07, 0.07), (0.07, 0.07), 6)
 
 
 def basket():
@@ -104,11 +111,57 @@ def make():
     chimney()
     sail()
     rails()
-    launchers()
+    cannons()
     basket()
 
 
 JOINTS = {"hull": ((0, YC, -0.4), (0, YC, 0.4)), "gondola": ((0, YC, -0.9), (0, YC, -0.1)),
           "rudder": ((0, 1.6, -0.95), (0, 2.1, -1.5)), "prop": ((0, YC, -1.4), (0, YC, -1.7))}
+EXTRAS = [("sail", "hull", (0, 1.7, 0), (0, 2.4, 0)),
+          ("guns.L", "hull", (GUN_X0, GUN_Y, 0.05), (GUN_X1, GUN_Y, 0.05)),
+          ("guns.R", "hull", (-GUN_X0, GUN_Y, 0.05), (-GUN_X1, GUN_Y, 0.05)),
+          *((f"puff.{i}", "hull", (GUN_X1 - 0.1, GUN_Y, z), (GUN_X1 - 0.1, GUN_Y + 0.3, z)) for i, z in enumerate(GUN_Z, 1))]
+PUFFS = tuple(e[0] for e in EXTRAS if e[0].startswith("puff"))
 
-H.build("h07S", "aircraft", PALETTE, make, JOINTS)
+
+# ---------------------------------------------------------------- os clipes daqui (unit_keys.overlay)
+# (arfagem: o topo vai a frente, guinada: a frente vira para a esquerda (+x), rolagem: o lado esquerdo sobe, dx, dy, dz)
+def broadside(f, first, last, hit):
+    """Bordada: o navio gira 72 graus e apresenta o bordo esquerdo ao alvo, os canhões disparam (fumaça na boca, o
+    bordo que atira sobe e o navio é empurrado para trás), segura e volta a apontar a proa."""
+    yaw = [(first, (0.0,)), (hit - 1, (-72.0,)), (hit + 12, (-72.0,)), (last - 2, (0.0,))]
+    kick = [(first, (0, 0, 0, 0)), (hit, (0, 0, 0, 0)), (hit + 2, (3, 11, -0.28, 0.06)), (hit + 9, (0, 0, -0.1, 0)),
+            (last, (0, 0, 0, 0))]
+    p, r, back, up = K.ease(kick, f)
+    y = K.ease(yaw, f)[0]
+    bob = 0.04 * math.sin(2 * math.pi * (f - first) / max(last - first, 1))
+    pose = {"root": (p, y, 0, 0, up + bob, back), "hull": (0, 0, r), "gondola": ()}
+    sizes = {}
+    for i, name in enumerate(PUFFS):
+        t = f - hit - i     # um quadro de atraso por canhão
+        grow = [(0, (1.0, 0.0, 0.0)), (2, (3.4, 0.22, 0.1)), (5, (3.0, 0.3, 0.3)), (8, (1.0, 0.0, 0.0))]
+        size, out, rise = K.ease(grow, t) if t >= 0 else (1.0, 0.0, 0.0)
+        pose[name] = (0, 0, 0, out, rise, 0)
+        sizes[name] = size
+    return pose, sizes
+
+
+def cruise(f, first, last, hit):
+    """Voo: a proa um pouco baixa, sobe e desce duas vezes no laço, balança de bordo, a vela panda e a fumaça abana."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    return {"root": (5 + 2 * math.sin(2 * a), 4 * math.sin(a + 0.4), 6 * math.sin(a), 0, 0.09 * math.sin(2 * a), 0),
+            "sail": (4 * math.sin(2 * a + 0.6), 10 * math.sin(a + 1.0), 0), "rudder": (0, 15 * math.sin(a + 0.5), 0)}, {}
+
+
+def drift(f, first, last, hit):
+    """Parado no ar: a vela e a fumaça mexem um pouco."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    return {"sail": (0, 4 * math.sin(a), 0), "rudder": (0, 7 * math.sin(a + 0.8), 0)}, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"attack": (broadside, ("root", "hull", "gondola", *PUFFS)), "walk": (cruise, ("root", "sail", "rudder")),
+                    "idle": (drift, ("sail", "rudder"))})
+
+
+H.build("h07S", "aircraft", PALETTE, make, JOINTS, extras=EXTRAS, keyed=animate)
