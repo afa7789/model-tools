@@ -791,10 +791,12 @@ MOUNTED_FLYER = {"crash": {
     "kind": "death", "impact": None,
     "note": "shot down: knocked back and rearing, rolls onto its side as it comes down and slides to a stop, wings crumpled, "
             "neck and legs limp; the rider is thrown out of the saddle and laid out beside the mount",
-    "aims": {6: _CRASHED, 7: _CRASHED, 8: _CRASHED, 10: _CRASHED},
-    "keys": {1: REST, 2: _CRASH_HIT, 4: _crash(50, 8, -0.10, 0.10, 0.5),
-             6: _crash(92, 22, 0.15, 0.40, 1.0), 7: _crash(86, 24, 0.22, 0.45, 1.0),
-             8: _crash(92, 25, 0.25, 0.45, 1.0), 10: _crash(92, 25, 0.25, 0.45, 1.0)}}}
+    # the game shows a corpse 1.6 s and fades it over the last 0.6 s: the mount is down by drawing 4 (0.56 s) and lies
+    # there while it is still whole (down at drawing 6, 0.93 s, the fallen pose only showed through the fade)
+    "aims": {4: _CRASHED, 5: _CRASHED, 6: _CRASHED, 10: _CRASHED},
+    "keys": {1: REST, 2: _CRASH_HIT, 3: _crash(55, 10, -0.05, 0.15, 0.6),
+             4: _crash(92, 22, 0.15, 0.40, 1.0), 5: _crash(86, 24, 0.22, 0.45, 1.0),
+             6: _crash(92, 25, 0.25, 0.45, 1.0), 10: _crash(92, 25, 0.25, 0.45, 1.0)}}}
 
 MOTIONS = {"biped": BIPED, "quadruped": QUADRUPED, "spider": SPIDER, "spider_high": SPIDER, "vehicle": VEHICLE, "tracked": TRACKED,
            "aircraft": AIRCRAFT, "crew": CREW, "pod": POD, "crawler": CRAWLER, "sled": SLED, "hydra": HYDRA,
