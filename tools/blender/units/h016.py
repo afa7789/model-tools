@@ -1,8 +1,9 @@
-"""Gryphon Rider (h016, familia mounted_flyer): grifo de cabeca de aguia e corpo de leao, piloto de aviador com garfo de tempestade.
+"""Gryphon Rider (h016, familia mounted_flyer): grifo de cabeca de aguia e corpo de leao, piloto de aviador com martelo de tempestade (arremessado).
 
     blender -b --factory-startup -P tools/blender/units/h016.py -- <out.glb>
 
-Montaria na escala da prancha (x1.5); piloto ~36 % da altura (assento -> capacete); garfo grosso e alto, longe das asas
+Montaria na escala da prancha (x1.5); piloto ~36 % da altura (assento -> capacete); martelo de cabeça exagerada no punho
+direito, à frente do piloto e longe das asas
 (asas abertas para os lados e varridas para tras, cada uma uma superficie continua presa ao ombro).
 """
 import pathlib
@@ -15,7 +16,7 @@ PALETTE = {
     "tan": 0xC99A5B, "tan_dk": 0x9A6E3C, "cream": 0xF2E6D0, "ivory": 0xF4E7BE, "ivory_dk": 0xE3CB8C, "beak": 0xE0A920, "eye": 0xFFD020,
     "red": 0x84321E, "dark": 0x2E2C38, "jacket": 0x30303C, "pants": 0x6A7690, "boot": 0x2A2526,
     "helmet": 0x6B4430, "gold": 0xD9A82E, "steel": 0x8795AD, "copper": 0xB8703F, "skin": 0xD9A890, "strap": 0x7A4B2D,
-    "cyan": 0x2FE3F2,        # pontas do garfo: o acento saturado no alto
+    "cyan": 0x2FE3F2,        # faces carregadas do martelo: o acento saturado no alto
 }
 
 
@@ -147,26 +148,36 @@ def rider_legs():
         fr("spine.2", "boot", (s * 0.7, 0.95, 0.3), (s * 0.72, 0.65, 0.4), (0.12, 0.13), (0.17, 0.12), sides=6)
 
 
+# braço direito (x-): cotovelo junto ao corpo, antebraço à frente, martelo de tempestade em pé no punho, ao lado do
+# pescoço do grifo e longe das asas; os OSSOS seguem as peças (ombro -> cotovelo -> punho): declarados pendurados com o
+# braço modelado erguido, todo clipe levava a arma para trás
+SH_R, EL_R, WR_R = (-0.55, 2.4, 0.0), (-0.8, 1.95, 0.06), (-0.84, 2.02, 0.56)
+SH_L, EL_L, WR_L = (0.55, 2.4, 0.0), (0.72, 1.95, 0.22), (0.47, 1.54, 0.58)
+HEAD_Y = 1.3            # do punho ao centro da cabeça do martelo (coordenadas do piloto)
+HAMMER = "hammer"       # osso próprio: o martelo é arremessado (hand_unit._thrown) e é o projétil (projectiles.py, own)
+
+
 def arms():
-    # direito (x-): erguido com o garfo; esquerdo: na rédea, a frente
-    fr("rider.arm.R", "jacket", (-0.55, 2.4, 0.0), (-0.95, 2.85, 0.1), (0.27, 0.26), (0.21, 0.21), sides=6)
-    fr("rider.forearm.R", "jacket", (-0.95, 2.85, 0.1), (-0.85, 3.2, 0.2), (0.22, 0.22), (0.2, 0.2), sides=6)
-    fr("rider.forearm.R", "boot", (-0.85, 3.12, 0.2), (-0.85, 3.42, 0.2), (0.2, 0.2), (0.16, 0.16), sides=6)
-    fr("rider.arm.L", "jacket", (0.55, 2.4, 0.0), (0.72, 1.95, 0.22), (0.27, 0.26), (0.21, 0.21), sides=6)
-    fr("rider.forearm.L", "jacket", (0.72, 1.95, 0.22), (0.52, 1.62, 0.5), (0.22, 0.22), (0.2, 0.2), sides=6)
-    fr("rider.forearm.L", "boot", (0.52, 1.64, 0.5), (0.45, 1.5, 0.62), (0.18, 0.18), (0.15, 0.15), sides=6)
+    fr("rider.arm.R", "jacket", SH_R, EL_R, (0.27, 0.26), (0.21, 0.21), sides=6)
+    fr("rider.forearm.R", "jacket", EL_R, lerp(EL_R, WR_R, 0.7), (0.22, 0.22), (0.2, 0.2), sides=6)
+    fr("rider.forearm.R", "boot", lerp(EL_R, WR_R, 0.6), lerp(EL_R, WR_R, 1.25), (0.2, 0.2), (0.17, 0.17), sides=6)
+    fr("rider.arm.L", "jacket", SH_L, EL_L, (0.27, 0.26), (0.21, 0.21), sides=6)
+    fr("rider.forearm.L", "jacket", EL_L, lerp(EL_L, WR_L, 0.75), (0.22, 0.22), (0.2, 0.2), sides=6)
+    fr("rider.forearm.L", "boot", lerp(EL_L, WR_L, 0.7), WR_L, (0.18, 0.18), (0.15, 0.15), sides=6)
 
 
-def fork():
-    x, z = -0.85, 0.2
-    fr("rider.forearm.R", "steel", (x, 2.95, z), (x, 3.95, z), (0.1, 0.1), (0.11, 0.11), sides=6)
-    fr("rider.forearm.R", "gold", (x, 3.5, z), (x, 3.74, z), (0.2, 0.2), (0.2, 0.2), sides=6)
-    fr("rider.forearm.R", "gold", (x, 3.9, z), (x, 4.02, z), (0.4, 0.14), (0.4, 0.14), sides=4)
-    for s in (-1, 1):       # pontas 1,5x em ciano vivo, gordas (a 20 pixels de jogo uma ponta fina some); o topo do garfo não subiu
-        fr("rider.forearm.R", "steel", (x + s * 0.14, 4.0, z), (x + s * 0.3, 4.2, z), (0.11, 0.11), (0.1, 0.1), sides=6)
-        chain("rider.forearm.R", "cyan", [(x + s * 0.3, 4.16, z), (x + s * 0.34, 4.34, z), (x + s * 0.36, 4.7, z)],
-              [(0.1, 0.1), (0.18, 0.18), (0.03, 0.03)])
-    chain("rider.forearm.R", "cyan", [(x, 4.02, z), (x, 4.16, z), (x, 4.34, z)], [(0.06, 0.06), (0.13, 0.13), (0.02, 0.02)])   # centelha entre as pontas
+def hammer():
+    """Martelo de tempestade (Charged Hammer / Blunt Force Trauma): cabo curto, cabeça de marreta exagerada (é ela que
+    voa: tem de ler a 20 pixels), faces ciano carregadas, cintas douradas."""
+    x, y, z = WR_R
+    top = y + HEAD_Y
+    fr(HAMMER, "strap", (x, y - 0.3, z), (x, top - 0.2, z), (0.1, 0.1), (0.1, 0.1), sides=6)          # cabo
+    fr(HAMMER, "gold", (x, y - 0.38, z), (x, y - 0.26, z), (0.13, 0.13), (0.13, 0.13), sides=6)           # pomo
+    fr(HAMMER, "steel", (x, top, z - 0.5), (x, top, z + 0.5), (0.36, 0.36), (0.36, 0.36), sides=4)          # cabeça: bloco ao longo do tiro
+    for s in (-1, 1):
+        fr(HAMMER, "gold", (x, top, z + s * 0.24), (x, top, z + s * 0.36), (0.4, 0.4), (0.4, 0.4), sides=4)      # cintas
+        fr(HAMMER, "cyan", (x, top, z + s * 0.48), (x, top, z + s * 0.62), (0.32, 0.32), (0.22, 0.22), sides=4)     # faces carregadas
+    fr(HAMMER, "cyan", (x, top + 0.32, z), (x, top + 0.56, z), (0.12, 0.12), (0.02, 0.02), sides=4)          # centelha no topo
 
 
 def make():
@@ -181,7 +192,7 @@ def make():
     rider_body()
     rider_legs()
     arms()
-    fork()
+    hammer()
 
 
 def joints():
@@ -189,8 +200,8 @@ def joints():
          "neck.1": ((0, 1.05, 0.6), (0, 1.4, 0.85)), "neck.2": ((0, 1.4, 0.85), (0, 1.74, 0.98)),
          "head": ((0, 1.74, 0.98), (0, 1.74, 1.6))}
     r = {"rider.spine": ((0, 1.25, 0.0), (0, 2.5, 0.0)), "rider.head": ((0, 2.5, 0.0), (0, 3.2, 0.0)),
-         "rider.arm.R": ((-0.55, 2.4, 0.0), (-0.55, 1.9, 0.0)), "rider.forearm.R": ((-0.95, 2.85, 0.1), (-0.95, 2.35, 0.1)),
-         "rider.arm.L": ((0.55, 2.4, 0.0), (0.55, 1.9, 0.0)), "rider.forearm.L": ((0.72, 1.95, 0.22), (0.72, 1.45, 0.22))}
+         "rider.arm.R": (SH_R, EL_R), "rider.forearm.R": (EL_R, WR_R),
+         "rider.arm.L": (SH_L, EL_L), "rider.forearm.L": (EL_L, WR_L)}
     for i in range(3):
         m[f"tail.{i + 1}"] = (TAIL[i], TAIL[i + 1])
     for s, n in ((1, 1), (-1, 2)):
@@ -201,4 +212,7 @@ def joints():
     return out
 
 
-H.build("h016", "mounted_flyer", PALETTE, make, joints())
+# o martelo é arremessado: osso próprio no punho direito, some no contato e volta no fim do clipe (hand_unit._thrown)
+GRIP = (T(WR_R, RIDER), T((WR_R[0], WR_R[1] + 0.5, WR_R[2]), RIDER))
+THROW = [(HAMMER, "rider.forearm.R", *GRIP)]
+H.build("h016", "mounted_flyer", PALETTE, make, joints(), extras=THROW, thrown=HAMMER, hand=f"R:0.00,0.00,{HEAD_Y * R:.2f};L:still")

@@ -91,6 +91,8 @@ class Motions(unittest.TestCase):
     def test_new_motions_start_and_end_at_rest_and_hit_inside(self):
         for fam, motions in M.MOTIONS.items():
             for name, motion in motions.items():
+                if motion["kind"] == "death":       # a death has no hit and ends where the body fell
+                    continue
                 self.assertIn(motion["impact"], range(2, M.FRAMES), (fam, name))
                 poses = M.motion(fam, f"keyed_{name}")["poses"]
                 for frame in (1, M.FRAMES):
@@ -153,7 +155,7 @@ class Motions(unittest.TestCase):
 
     def test_hand_keyed_clips_end_exactly_at_rest(self):
         for fam, motions in M.MOTIONS.items():
-            for name in motions:
+            for name in (n for n, m in motions.items() if m["kind"] != "death"):     # a death ends where the body fell
                 clip = M.motion(fam, f"keyed_{name}")["clip"]
                 self.assertEqual(set(clip[0]), set(clip[-1]), (fam, name))   # the last key names every bone
                 for bone, value in clip[-1].items():

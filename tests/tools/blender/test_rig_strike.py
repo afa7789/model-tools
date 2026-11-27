@@ -167,6 +167,23 @@ class Strikes(unittest.TestCase):
                 clip = M.motion(family, "death")["clip"]
                 self.assertGreater(abs(clip[-1]["rider.spine"][0] - clip[0]["rider.spine"][0]), 45.0, "the rider sits upright on a dead mount")
 
+    def test_a_flying_mount_shot_down_ends_on_its_side_with_the_rider_out_of_the_saddle(self):
+        m = M.motion("mounted_flyer", "keyed_crash")
+        first, last = m["clip"][0], m["clip"][-1]
+        self.assertEqual(m["kind"], "death")
+        up = [row[1] for row in P.frames("mounted_flyer", last)["root"]]        # the root's own up, in armature axes
+        self.assertLess(abs(up[2]), 0.2, "the mount ends upright: it reads as a landing")
+        self.assertGreater(last["rider.spine"][3] - first["rider.spine"][3], 0.3, "the rider is still sat in the saddle")
+        spine = P.joints("mounted_flyer", last)["rider.spine"]
+        self.assertLess(abs(spine[1][2] - spine[0][2]), 0.4 * math.dist(*spine), "the rider ends sat upright")
+
+    def test_a_flying_mount_drives_in_under_a_thrown_weapon(self):
+        still = M.motion("mounted_flyer", "cast")["clip"]
+        m = M.motion("mounted_flyer", "throw", 24, (("L", None), ("R", (0.0, -1.5, 0.0))))
+        travel = max(abs(pose["root"][3] - m["clip"][0]["root"][3]) for pose in m["clip"])
+        self.assertGreater(travel, 0.2, "the mount only hovers under the throw")
+        self.assertLess(max(abs(pose["root"][3]) for pose in still), travel)
+
     def test_the_contact_is_held_and_registered(self):
         m = M.motion("biped", "chop", 24, SPEAR_UP)
         hit = m["hit"]

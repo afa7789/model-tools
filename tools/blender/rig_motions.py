@@ -763,9 +763,42 @@ SLED["rear"] = {"kind": "spell", "impact": 5, "note": "rears: the front lifts an
                 "keys": {1: REST, 5: {"spine.4": (25, 0, 0), "spine.3": (10, 0, 0), "head": (-15, 0, 0)},
                          8: {"spine.4": (25, 0, 0), "spine.3": (10, 0, 0), "head": (-15, 0, 0)}, 10: REST}}
 
+# A flying mount shot out of the air (the reference's death lays the animal on its belly under drooping wings with the
+# rider sat upright: it read as a landing). Read from the match camera, where a drop does not show: the mount is knocked
+# back and rears, rolls over onto its side as it comes down and slides to a stop with the wings folded under and over it
+# and the neck and legs limp; the rider is thrown out of the saddle (slid along his own spine) and ends laid out past the
+# mount's back, arms flung.
+def _crash(roll, yaw, slide, out, limp):
+    """One drawing of the crash: the root rolled, turned on the ground (a pitch under the roll) and slid along it; the
+    rider slid `out` metres out of the saddle along his spine; neck, legs and tail limp (0..1)."""
+    legs = {f"leg{n}.{part}": (turn * limp, 0, 0) for n in (1, 2, 3, 4) for part, turn in (("upper", 35), ("lower", -50))}
+    return {"root": (yaw, roll, 0, slide, 0), "neck.1": (-30 * limp, 0, 0), "neck.2": (-25 * limp, 0, 0),
+            "head": (-30 * limp, 20 * limp, 0), "jaw": (-25 * limp, 0, 0), "tail.1": (-25 * limp, 0, 0), "tail.2": (-20 * limp, 0, 0),
+            "rider.spine": (0, 0, 0, out), **legs}
+
+
+# where the wings and the rider lie once the mount is on its side, back toward +x (armature axes: x, y back, z up): the
+# under wing flat on the ground swept back, the upper one fallen open over the back, the rider laid out on the ground
+# from the saddle, ahead of the wings, arms flung
+_CRASHED = {"wing1.upper": (0.55, 0.80, 0.05), "wing1.lower": (0.30, 0.95, 0.0),
+            "wing2.upper": (0.80, 0.58, 0.14), "wing2.lower": (0.92, 0.30, -0.25),
+            "rider.spine": (0.80, -0.55, 0.12), "rider.head": (0.70, -0.70, 0.0),
+            "rider.arm.L": (0.20, -0.95, 0.10), "rider.forearm.L": (0.60, -0.80, 0.0),
+            "rider.arm.R": (0.90, 0.40, 0.10), "rider.forearm.R": (0.95, 0.10, 0.0)}
+_CRASH_HIT = {"root": (-22, 0, 0, -0.25, 0.12), "neck.1": (20, 0, 0), "head": (25, 0, 0), "jaw": (-30, 0, 0),
+              "rider.spine": (-35, 0, 0), "rider.head": (-20, 0, 0), "rider.arm.L": (-150, 30, 0), "rider.arm.R": (-150, -30, 0)}
+MOUNTED_FLYER = {"crash": {
+    "kind": "death", "impact": None,
+    "note": "shot down: knocked back and rearing, rolls onto its side as it comes down and slides to a stop, wings crumpled, "
+            "neck and legs limp; the rider is thrown out of the saddle and laid out beside the mount",
+    "aims": {6: _CRASHED, 7: _CRASHED, 8: _CRASHED, 10: _CRASHED},
+    "keys": {1: REST, 2: _CRASH_HIT, 4: _crash(50, 8, -0.10, 0.10, 0.5),
+             6: _crash(92, 22, 0.15, 0.40, 1.0), 7: _crash(86, 24, 0.22, 0.45, 1.0),
+             8: _crash(92, 25, 0.25, 0.45, 1.0), 10: _crash(92, 25, 0.25, 0.45, 1.0)}}}
+
 MOTIONS = {"biped": BIPED, "quadruped": QUADRUPED, "spider": SPIDER, "spider_high": SPIDER, "vehicle": VEHICLE, "tracked": TRACKED,
            "aircraft": AIRCRAFT, "crew": CREW, "pod": POD, "crawler": CRAWLER, "sled": SLED, "hydra": HYDRA,
-           "wyrm": WYRM, "ray": RAY, "walker": WALKER, "shard": SHARD, "wraith": WRAITH}
+           "wyrm": WYRM, "ray": RAY, "walker": WALKER, "shard": SHARD, "wraith": WRAITH, "mounted_flyer": MOUNTED_FLYER}
 
 # ---------------------------------------------------------------- from reference animations
 # (model, clip, map, kind, note): retargeted by rig_retarget from artifacts/anim-ref/<model>
@@ -1397,7 +1430,8 @@ _MOUNT_RECOIL = {"root": (0.10, -0.60, -0.10), "sweep": 4, "wings": FLYER_WINGS,
                  "turns": {"root": (-4, 10, 0), **_NECK_OUT, "head": (0, 30)}}
 MOUNT_LUNGES = {
     "mounted": {"chop": _MOUNT_GORE, "slice": _MOUNT_SWIPE, "lance": _MOUNT_CHARGE},
-    "mounted_flyer": {"shoot": _MOUNT_RECOIL, "mount_cast": LUNGES["drake"]["breath"]},
+    # under a throw the mount drives in with the arm (a hover under a thrown hammer: only the rider's arm moved, a few pixels)
+    "mounted_flyer": {"shoot": _MOUNT_RECOIL, "mount_cast": LUNGES["drake"]["breath"], "throw": LUNGES["drake"]["breath"]},
     "bird_rider": {"shoot": LUNGES["bird"]["bite"]},
 }
 FITTED = {"quadruped": 1.25, "spider": 0.95, "spider_high": 0.95, "hydra": 1.0, "drake": 1.2, "wyrm": 0.9, "ray": 1.2,
