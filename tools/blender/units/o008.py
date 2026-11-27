@@ -9,7 +9,10 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from mathutils import Vector  # noqa: E402
+import math  # noqa: E402
+
+import bpy  # noqa: E402
+from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 
 import hand_unit as H  # noqa: E402
 
@@ -182,11 +185,12 @@ def axe_arm():
     p, q = at(0.1), at(0.32)
     H.frustum("rider.forearm.R", "plate_dk", (p[0] + 0.14, p[1] + 0.12, p[2]), (q[0] + 0.14, q[1] + 0.12, q[2]), (0.06, 0.06), (0.045, 0.045), sides=4)
     H.frustum("rider.forearm.R", "wood", at(-0.14), MACE_B, (0.13, 0.13), (0.11, 0.11), sides=6)
-    # cabeça de ferro escuro com quatro cravos de osso (creme e redonda, era um terceiro disco igual às peles dos tambores)
-    H.frustum("rider.forearm.R", "band", at(0.86), at(0.94), (0.2, 0.2), (0.24, 0.24), sides=8)
-    H.frustum("rider.forearm.R", "iron", at(0.94), at(1.04), (0.24, 0.24), (0.34, 0.34), sides=6)
-    H.frustum("rider.forearm.R", "iron", at(1.04), at(1.24), (0.34, 0.34), (0.34, 0.34), sides=6)
-    H.frustum("rider.forearm.R", "iron", at(1.24), at(1.34), (0.34, 0.34), (0.16, 0.16), sides=6)
+    # baqueta do tambor de guerra: cabeça laranja-latão sobre um aro de ferro, quatro cravos de osso (creme e
+    # redonda era um terceiro disco igual às peles; de ferro escuro sumia contra a sela e a cabeça do kodo)
+    H.frustum("rider.forearm.R", "iron", at(0.86), at(0.96), (0.2, 0.2), (0.3, 0.3), sides=8)
+    H.frustum("rider.forearm.R", "band", at(0.96), at(1.06), (0.3, 0.3), (0.36, 0.36), sides=6)
+    H.frustum("rider.forearm.R", "band", at(1.06), at(1.24), (0.36, 0.36), (0.36, 0.36), sides=6)
+    H.frustum("rider.forearm.R", "band", at(1.24), at(1.34), (0.36, 0.36), (0.18, 0.18), sides=6)
     axis = Vector(d).normalized()
     u = axis.cross(Vector((0, 1, 0))).normalized()
     v = axis.cross(u)
@@ -236,8 +240,95 @@ def joints():
 
 # playtest alpha-19 ("humanoide muito pequeno" na montaria): o cavaleiro cresce 1.12x em volta do assento, a montaria não
 RIDER_K = 1.12
+DRUM_R = (-0.864 * K, 1.26 * K, -0.5 * K)        # centro da pele do tambor do lado da baqueta (bags, s = -1)
+DRUM_UP = (-0.4, 1.0, 0.0)                       # a pele olha para cima e para fora
+# batida: quanto do caminho do repouso até a pele, por quadro a contar do golpe (negativo = a baqueta sobe antes)
+BEAT = ((-6, 0.0), (-3, -0.3), (0, 1.0), (2, 0.7), (4, 0.5), (6, 0.0))
+# o kodo golpeia com o chifre: (quadro a contar do golpe, focinho para baixo, cabeça para a esquerda), em graus, por
+# cima do que a família já faz (ele baixa a cabeça, e no golpe a joga para cima e atravessa)
+TOSS = ((-7, 0.0, 0.0), (-3, 18.0, -20.0), (0, -24.0, 16.0), (3, -10.0, 8.0), (9, 0.0, 0.0))
+TRUNK = 0.45        # quanto do tombo do tronco da referência fica (dobrava 90 graus na cintura num quadro)
+
+
+def _track(track, f):
+    if f <= track[0][0]:
+        return track[0][1:]
+    for a, b in zip(track, track[1:]):
+        if f <= b[0]:
+            t = (f - a[0]) / (b[0] - a[0])
+            t = t * t * (3 - 2 * t)
+            return tuple(x + (y - x) * t for x, y in zip(a[1:], b[1:]))
+    return track[-1][1:]
+
+
+def _about(pivot, q):
+    return Matrix.Translation(pivot) @ q.to_matrix().to_4x4() @ Matrix.Translation(-pivot)
+
+
+def _skin_point(shoulder, reach, centre, up):
+    """O ponto acima da pele do tambor (0,6 m: o raio da cabeça da baqueta e os cravos) que fica à distância `reach` do ombro, ou o
+    mais perto disso: o braço gira rígido em torno do ombro."""
+    side = up.cross(Vector((0, 1, 0))).normalized()
+    back = up.cross(side)
+    spots = [centre + up * 0.6 + (side * math.cos(a) + back * math.sin(a)) * r
+             for r in (0.0, 0.15, 0.3, 0.42) for a in (i * math.pi / 6 for i in range(12))]
+    return min(spots, key=lambda p: abs((p - shoulder).length - reach))
+
+
+def _beat(arm, act, hits, head0, toss):
+    """A baqueta desce na pele do tambor em cada quadro de `hits`; `toss`: o kodo dá a chifrada no mesmo quadro."""
+    upper, fore, drum, trunk, head = (arm.pose.bones[n] for n in ("rider.arm.R", "rider.forearm.R", "spine.1", "rider.spine", "head"))
+    for cb in (cb for layer in act.layers for strip in layer.strips for cb in strip.channelbags):
+        for curve in [f for f in cb.fcurves if f.data_path.startswith(tuple(f'pose.bones["{b.name}"]' for b in (upper, fore)))]:
+            cb.fcurves.remove(curve)
+    arm.animation_data.action = act
+    first, last = (int(round(f)) for f in act.frame_range)
+    for frame in range(first, last + 1):
+        bpy.context.scene.frame_set(frame)
+        upper.rotation_quaternion = fore.rotation_quaternion = (1, 0, 0, 0)
+        since = min((frame - h for h in hits), key=abs)
+        if toss:
+            trunk.rotation_quaternion = Quaternion((1, 0, 0, 0)).slerp(trunk.rotation_quaternion, TRUNK)
+            trunk.keyframe_insert("rotation_quaternion", frame=frame)
+            down, left = _track(TOSS, since)
+            bpy.context.view_layer.update()
+            turn = Quaternion((0, 0, 1), math.radians(left)) @ Quaternion((1, 0, 0), math.radians(down))
+            head.matrix = _about(head.matrix.translation.copy(), turn) @ head.matrix
+            head.keyframe_insert("rotation_quaternion", frame=frame)
+        bpy.context.view_layer.update()
+        shoulder = upper.matrix.translation.copy()
+        mace = upper.matrix @ upper.bone.matrix_local.inverted() @ head0
+        on_drum = drum.matrix @ drum.bone.matrix_local.inverted()
+        centre = on_drum @ H.to_blender(DRUM_R)
+        up = (on_drum.to_3x3() @ H.to_blender(DRUM_UP)).normalized()
+        target = _skin_point(shoulder, (mace - shoulder).length, centre, up)
+        swing = (mace - shoulder).rotation_difference(target - shoulder)
+        axis, angle = swing.to_axis_angle()
+        upper.matrix = _about(shoulder, Quaternion(axis, angle * _track(BEAT, since)[0])) @ upper.matrix
+        for bone in (upper, fore):
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+    arm.animation_data.action = None
+
+
+def war_drum(arm):
+    """O golpe é a identidade da unidade (aura de tambores): o cavaleiro bate no tambor de guerra do flanco e o KODO
+    ataca, jogando o chifre para cima e de través no quadro do golpe. A baqueta nunca alcançava além do focinho: o
+    golpe de cima acabava sobre a cabeça do próprio kodo. Magia (só o fidget da espera): duas batidas no tambor."""
+    body = next(o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm)
+    group = body.vertex_groups["rider.forearm.R"].index
+    elbow = arm.data.bones["rider.forearm.R"].head_local
+    far = [v.co for v in body.data.vertices if any(g.group == group and g.weight > 0.5 for g in v.groups)]
+    reach = max((p - elbow).length for p in far)
+    tip = [p for p in far if (p - elbow).length > reach - 0.75]         # a cabeça da baqueta
+    head0 = sum(tip, Vector()) / len(tip)
+    attack, spell = bpy.data.actions["attack"], bpy.data.actions["spell"]
+    _beat(arm, attack, [int(attack["contact"])], head0, True)
+    first = int(round(spell.frame_range[0]))
+    _beat(arm, spell, [first + 4, first + 16], head0, False)
+
+
 # a medida da arma (vértice mais longe do punho) pegava um canto da cabeça da maça, fora da linha do cabo: na morte o
 # braço caía "com a arma deitada" e a maça ficava em pé; a linha é dita aqui (punho -> topo da cabeça)
 # morte: a maça deita para trás, além da cabeça do cavaleiro caído de costas, nivelada à altura do dorso (~1,8 m):
 # mais baixa, atravessava o próprio tambor do flanco
-H.build("o008", "mounted", PALETTE, make, joints(), rider=RIDER_K, hand="R:-0.08,0.97,0.59", dropped=(0.7, 0.0, 1.0))
+H.build("o008", "mounted", PALETTE, make, joints(), rider=RIDER_K, hand="R:-0.08,0.97,0.59", dropped=(0.7, 0.0, 1.0), keyed=war_drum)
