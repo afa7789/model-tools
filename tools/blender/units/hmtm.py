@@ -17,9 +17,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import math  # noqa: E402
 
 import bpy  # noqa: E402
-from mathutils import Matrix, Quaternion, Vector  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import hand_unit as H  # noqa: E402
+from unit_keys import basis, ease, key, local, pad  # noqa: E402
 
 PALETTE = {
     "iron": 0x73777D, "iron_dk": 0x565A60, "barrel": 0x959BA2, "barrel_dk": 0x6C7077, "gold": 0xB9954F,
@@ -300,21 +301,6 @@ SIDES = (("L", 1), ("R", -1))
 STAND = {"ld.hips": (0, -55, 0), "gn.hips": (0, 0, 0)}      # a espera: o municiador meio virado para o tubo
 
 
-def ease(track, f):
-    if f <= track[0][0]:
-        return track[0][1]
-    for (a, va), (b, vb) in zip(track, track[1:]):
-        if f <= b:
-            t = (f - a) / (b - a)
-            t = t * t * (3 - 2 * t)
-            return tuple(x + (y - x) * t for x, y in zip(va, vb))
-    return track[-1][1]
-
-
-def pad(v):
-    return (*v, *(0.0,) * (6 - len(v)))
-
-
 def tracks(table, f):
     return {name: ease([(k, pad(v) if "." in name or name in ("head", "hull", "root") else v) for k, v in tr], f)
             for name, tr in table.items()}
@@ -479,20 +465,6 @@ def spell(f, first, last):
 # clipe -> (a pose do quadro, os ossos da família que ele toma, o último quadro quando o clipe é todo daqui)
 CLIPS = {"idle": (idle, (), None), "spell": (spell, (), None), "walk": (walk, ("wheel1", "wheel2", "wheel3", "wheel4"), None),
          "attack": (attack, None, ATTACK_END), "death": (death, None, DEATH_END)}
-BX, BY, BZ = Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0))      # os eixos da família no Blender
-
-
-def turn(p, y, r):
-    return Quaternion(BY, math.radians(y)) @ Quaternion(BX, math.radians(p)) @ Quaternion(BZ, math.radians(r))
-
-
-def basis(rest, values):
-    """A matriz de pose do osso para os valores dados nos eixos da família."""
-    p, y, r, *move = pad(values)
-    q = rest.to_quaternion()
-    out = (q.inverted() @ turn(p, y, r) @ q).to_matrix().to_4x4()
-    out.translation = q.inverted() @ H.to_blender(move)
-    return out
 
 
 def shell_goal(ctl):
@@ -501,12 +473,6 @@ def shell_goal(ctl):
         return H.to_blender(GROUND[0]), H.to_blender(GROUND[1]).normalized()
     d = OVER + (DEEP - OVER) * ctl.get("slide", 0.0)
     return H.to_blender(Vector(MUZZLE) + AXIS * d), H.to_blender(AXIS)
-
-
-def local(arm, rest, name, world):
-    """A matriz de pose que põe o osso em `world` (espaço do esqueleto) sob o pai como ele está."""
-    parent = arm.pose.bones[name].parent
-    return (parent.matrix @ rest[parent.name].inverted() @ rest[name]).inverted() @ world
 
 
 def bake(arm, act, rest, mine, cons):
@@ -549,24 +515,6 @@ def bake(arm, act, rest, mine, cons):
     return out, miss
 
 
-def key(arm, act, frames):
-    """Grava as poses assadas como chaves do clipe, um quadro por chave, o quatérnio sempre do lado do anterior."""
-    arm.animation_data.action = act
-    before = {}
-    for f, frame in frames.items():
-        for name, m in frame.items():
-            pb = arm.pose.bones[name]
-            pb.matrix_basis = m
-            q = pb.rotation_quaternion.copy()
-            if name in before and before[name].dot(q) < 0:
-                q.negate()
-            before[name] = pb.rotation_quaternion = q
-            for path in ("rotation_quaternion", "location", "scale"):
-                pb.keyframe_insert(path, frame=f)
-    if act.name == "attack":
-        act["contact"] = CONTACT
-
-
 def animate(arm):
     """Chaveia a equipe (e, no tiro e na morte, o morteiro todo) sobre os clipes da família."""
     rest = {pb.name: pb.bone.matrix_local.copy() for pb in arm.pose.bones}
@@ -582,7 +530,7 @@ def animate(arm):
         arm.pose.bones[f"ld.wrist.{side}"].constraints.remove(c)
     for act in acts:
         frames, miss = baked[act.name]
-        key(arm, act, frames)
+        key(arm, act, frames, CONTACT if act.name == "attack" else None)
         print(f"HMTM {act.name}: frames={tuple(int(v) for v in act.frame_range)} hand_miss={miss:.3f}", flush=True)
     for pb in arm.pose.bones:
         pb.matrix_basis = Matrix.Identity(4)

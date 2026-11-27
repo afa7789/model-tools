@@ -4,27 +4,49 @@
 
 A squat armoured machine on two bent legs, a yellow-visored head block on its front, two long
 cannons rising from the rear shoulders, brass tanks on the flanks and a missile rack on the back.
+
+In the game it has two weapons (GeneratedCatalog: 225 Hero at range 0.5 on the ground, no projectile; 412.5 Siege at
+range 7 on flyers, a projectile): on the ground it blasts point-blank, one cannon a blow. The clips of its own are keyed
+here (animate, through hand_unit.build(keyed=)): attack / attack2 (the left / the right cannon chops down level at the
+target, fires with a flash at its muzzle, slides back in its mount as the hull is kicked back, and rises again), the
+death (a knee gives, the machine topples onto its side, one cannon breaks off and lands ahead) and, over the family's
+idle and walk, the visor scanning and the cannons swaying in their mounts.
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import bpy  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
+
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 # câmera de partida (docs/MODEL-IMPROVE-METHOD.md): visor amarelo alto de duas barras que dá a volta na cabeça,
 # faixas de alerta no topo do casco (peça de topo da lendária), rack de mísseis aparente atrás, canos engrossados
 # (a direção e os ossos dos canos não mudam) e ferro mais claro no lugar do quase preto.
 PALETTE = {
     "iron": 0x5C606C, "iron_dk": 0x3E414A, "iron_lt": 0x7A7F8C, "brass": 0x9A7630, "brass_dk": 0x6E5324,
-    "yellow": 0xFFDC14, "char": 0x35363C, "tip": 0xE6DAB4,
+    "yellow": 0xFFDC14, "char": 0x35363C, "tip": 0xE6DAB4, "flash": 0xFFB030, "smoke": 0xB4B4B0,
 }
 
 LEG_X, HIP_Y, KNEE_Y, ANK_Y, LEG_Z = 0.45, 0.95, 0.58, 0.12, 0.05
 BASE, TIP = (0.45, 1.7, -0.25), (0.85, 2.88, 0.74)     # cannon root and muzzle (left side)
 
 
-def lerp(a, b, t):
-    return tuple(x + (y - x) * t for x, y in zip(a, b))
+RACK = ((0, 1.5, -0.46), (0, 2.16, -0.7))               # the rack's box, foot to top: the warheads leave along it
+WARHEAD = ((2.12, -0.69), (2.4, -0.79))
+FX_AT = 0.9                                             # where along the tube the flash and smoke hide
+
+
+def muzzle(s, t):
+    """A point of the cannon's own line on side s: 0 = the root, 1 = the mouth."""
+    return tuple((s if i == 0 else 1) * (BASE[i] + (TIP[i] - BASE[i]) * t) for i in range(3))
+
+
+def rack_at(t):
+    return tuple(a + (b - a) * t for a, b in zip(*RACK))
 
 
 def body():
@@ -42,9 +64,12 @@ def body():
 
 def rack():
     """Rack de mísseis nas costas: caixa inclinada para trás com três ogivas claras saindo por cima."""
-    H.frustum("pelvis", "iron_dk", (0, 1.5, -0.46), (0, 2.16, -0.7), (0.46, 0.17), (0.44, 0.19), sides=4)
-    for x in (-0.3, 0.0, 0.3):
-        H.frustum("pelvis", "tip", (x, 2.12, -0.69), (x, 2.4, -0.79), (0.12, 0.12), (0.04, 0.04), sides=6)
+    H.frustum("rack", "iron_dk", *RACK, (0.46, 0.17), (0.44, 0.19), sides=4)
+    for x in (-0.3, 0.0, 0.3):       # a do meio tem osso próprio: é a que sai no tiro antiaéreo
+        H.frustum("rack" if x else "missile", "tip", (x, *WARHEAD[0]), (x, *WARHEAD[1]), (0.12, 0.12), (0.04, 0.04), sides=6)
+    a, b = rack_at(0.86), rack_at(0.93)
+    H.frustum("fx.flash.M", "flash", a, b, (0.07, 0.07), (0.012, 0.012), sides=6)
+    H.frustum("fx.flash.M", "yellow", rack_at(0.9), b, (0.035, 0.035), (0.008, 0.008), sides=4)
 
 
 def stripes():
@@ -70,6 +95,12 @@ def cannon(s, side):
         H.frustum(f"barrel.{side}", tone, pts[i], pts[i + 1], (stops[i][1],) * 2, (stops[i + 1][1],) * 2, sides=8)
     a = (s * BASE[0], BASE[1] - 0.02, BASE[2])
     H.frustum(f"barrel.{side}", "iron", a, (s * 0.5, 1.82, -0.08), (0.2, 0.2), (0.16, 0.16), sides=8)   # shoulder housing
+    # o clarão e a fumaça do tiro: miúdos e escondidos dentro da boca maciça; o tiro os amplia para fora dela
+    m, n = muzzle(s, FX_AT), muzzle(s, FX_AT + 0.05)
+    H.frustum(f"fx.flash.{side}", "flash", m, n, (0.012, 0.012), (0.075, 0.075), sides=6)
+    H.frustum(f"fx.flash.{side}", "yellow", m, muzzle(s, FX_AT + 0.07), (0.008, 0.008), (0.035, 0.035), sides=4)
+    H.frustum(f"fx.smoke.{side}", "smoke", m, muzzle(s, FX_AT + 0.025), (0.03, 0.03), (0.07, 0.07), sides=8)
+    H.frustum(f"fx.smoke.{side}", "smoke", muzzle(s, FX_AT + 0.025), n, (0.07, 0.07), (0.03, 0.03), sides=8)
 
 
 def leg(s, side):
@@ -95,7 +126,7 @@ def make():
 def joints():
     out = {"pelvis": ((0, 0.9, 0), (0, 1.2, 0)), "head": ((0, 1.9, 0.2), (0, 1.95, 0.7))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"barrel.{side}"] = ((s * 0.45, 1.75, -0.2), (s * 0.52, 1.96, 0.29))
+        out[f"barrel.{side}"] = (muzzle(s, 0.0), muzzle(s, 0.4))        # along the tube: it slides back along its bone
         x = s * LEG_X
         out[f"thigh.{side}"] = ((x, HIP_Y, LEG_Z), (x, KNEE_Y, LEG_Z))
         out[f"shin.{side}"] = ((x, KNEE_Y, LEG_Z), (x, ANK_Y, LEG_Z))
@@ -103,4 +134,209 @@ def joints():
     return out
 
 
-H.build("n02J", "walker", PALETTE, make, joints())
+EXTRAS = [("rack", "pelvis", *RACK), ("missile", "rack", (0, *WARHEAD[0]), (0, *WARHEAD[1])),
+          ("fx.flash.M", "rack", rack_at(0.93), rack_at(0.6)),
+          *((f"fx.{kind}.{side}", f"barrel.{side}", muzzle(s, FX_AT), muzzle(s, 1.0))
+            for s, side in ((1, "L"), (-1, "R")) for kind in ("flash", "smoke"))]
+
+
+# ---------------------------------------------------------------- os clipes daqui (animate; poses e trilhas: unit_keys)
+SIDES = (("L", 1), ("R", -1))
+TUBE = Vector(TIP) - Vector(BASE)
+LEVEL = math.degrees(math.atan2(TUBE.y, TUBE.z))                    # arfagem que deita o tubo
+TOE = math.degrees(math.atan2(TUBE.x, math.hypot(TUBE.y, TUBE.z))) + 7      # guinada que o traz do lado para o alvo
+CONTACT, ATTACK_END, DEATH_END = 8, 22, 40
+AIR_CONTACT, AIR_END = 9, 24
+GROUND_Y = 0.2      # altura do eixo de um canhão deitado no chão
+
+
+def gun(s, level, slide=0.0, lift=0.0):
+    """O canhão do lado s: `level` 0 = erguido como no repouso, 1 = deitado e virado para o alvo; `slide` metros
+    recuado no próprio eixo; `lift` graus a boca sobe (o coice)."""
+    p, y = LEVEL * level - lift, -s * TOE * level
+    d = K.turn(p, y, 0) @ K.to_blender((s * TUBE.x, TUBE.y, TUBE.z)).normalized() * -slide
+    return (p, y, 0, d.x, d.z, -d.y)
+
+
+def rock(pose):
+    """As coxas desfazem a arfagem do casco: ele balança sobre as pernas plantadas."""
+    lean = pose.get("pelvis", (0,))[0]
+    for side, _ in SIDES:
+        pose.setdefault(f"thigh.{side}", (-lean, 0, 0))
+    return pose
+
+
+# o tiro (contato no quadro 8): o canhão desce ao alvo em 4 quadros, mira 2, dispara: recua no berço, a boca sobe, o
+# casco é jogado para trás e torce para o lado do tiro, a máquina desliza; depois o canhão volta a subir
+SHOT = {
+    "pelvis": [(1, (0, 0, 0)), (5, (8, 0, 0)), (7, (9, 0, 0)), (8, (-11, 8, 0)), (10, (-6, 4, 0)), (13, (4, 0, 0)), (17, (0, 0, 0))],
+    "root": [(7, (0, 0, 0)), (8, (0, 0, 0, 0, 0.04, -0.2)), (10, (0, 0, 0, 0, 0, -0.17)), (17, (0, 0, 0))],
+    "head": [(1, (0, 0, 0)), (5, (6, 0, 0)), (7, (6, 0, 0)), (8, (-10, 0, 0)), (12, (0, 0, 0))],
+    "level": [(1, (0.0,)), (5, (1.0,)), (12, (1.0,)), (20, (0.0,))],
+    "slide": [(7, (0.0,)), (8, (0.38,)), (10, (0.26,)), (15, (0.0,))],
+    "lift": [(7, (0.0,)), (8, (9.0,)), (11, (0.0,))],
+    "other": [(7, (0.0,)), (8, (5.0,)), (12, (0.0,))],        # o outro canhão sacode no berço
+    "flash": [(7, (1.0,)), (8, (8.0,)), (9, (6.0,)), (10, (0.5,)), (11, (1.0,))],
+    "smoke": [(8, (1.0,)), (9, (3.5,)), (12, (5.0,)), (15, (3.5,)), (18, (0.4,)), (19, (1.0,))],
+    "drift": [(8, (0.0,)), (9, (0.3,)), (17, (0.7,)), (18, (0.7,)), (19, (0.0,))],
+}
+
+
+def shot(fired):
+    def pose_at(f, _first, _last):
+        v = {k: K.ease(t, f) for k, t in SHOT.items()}
+        s = 1 if fired == "L" else -1
+        p, y, r = v["pelvis"]
+        other = "R" if fired == "L" else "L"
+        pose = rock({"pelvis": (p, s * y, r), "root": v["root"], "head": v["head"],
+                     f"barrel.{fired}": gun(s, v["level"][0], v["slide"][0], v["lift"][0]),
+                     f"barrel.{other}": gun(-s, 0.0, 0.0, v["other"][0]),
+                     f"fx.smoke.{fired}": (0, 0, 0, 0, 0.6 * v["drift"][0], 0)})
+        return pose, {"sizes": {f"fx.flash.{fired}": v["flash"][0], f"fx.smoke.{fired}": v["smoke"][0]},
+                      "out": {f"fx.flash.{fired}": 0.03 * (v["flash"][0] - 1), f"fx.smoke.{fired}": v["drift"][0]}}
+    return pose_at
+
+
+# o tiro antiaéreo (contato no quadro 9): o casco se inclina para trás e o visor olha para cima, o rack sobe do encaixe e
+# tomba para a frente por cima do casco, a ogiva do meio sai com um clarão na base (some: o jogo desenha o míssil), o
+# rack leva o tranco e volta; outra ogiva sobe de dentro dele
+AXIS = (Vector(RACK[1]) - Vector(RACK[0])).normalized()
+AIR = {
+    "pelvis": [(1, (0, 0, 0)), (5, (-7, 0, 0)), (8, (-7, 0, 0)), (9, (4, 0, 0)), (12, (-4, 0, 0)), (20, (0, 0, 0))],
+    "head": [(1, (0, 0, 0)), (5, (-16, 0, 0)), (14, (-16, 0, 0)), (20, (0, 0, 0))],
+    "rise": [(1, (0.0,)), (4, (0.32,)), (14, (0.32,)), (21, (0.0,))],
+    "tip": [(1, (0.0,)), (2, (0.0,)), (6, (44.0,)), (8, (44.0,)), (9, (34.0,)), (12, (44.0,)), (15, (44.0,)), (21, (0.0,))],
+    "lift": [(8, (0.0,)), (9, (5.0,)), (12, (0.0,))],
+    "fly": [(8, (0.0,)), (9, (0.45,)), (10, (1.3,)), (18, (-0.3,)), (22, (0.0,))],
+    "size": [(9, (1.0,)), (10, (H.GONE,)), (18, (H.GONE,)), (19, (1.0,))],
+    "flash": [(8, (1.0,)), (9, (10.0,)), (10, (7.0,)), (11, (0.5,)), (12, (1.0,))],
+}
+
+
+def air(f, _first, _last):
+    v = {k: K.ease(t, f) for k, t in AIR.items()}
+    rise = AXIS * v["rise"][0]
+    pose = rock({"pelvis": v["pelvis"], "head": v["head"], "rack": (v["tip"][0], 0, 0, *rise),
+                 **{f"barrel.{side}": gun(s, 0.0, 0.0, v["lift"][0]) for side, s in SIDES}})
+    return pose, {"sizes": {"missile": v["size"][0], "fx.flash.M": v["flash"][0]},
+                  "out": {"missile": v["fly"][0], "fx.flash.M": -0.02 * (v["flash"][0] - 1)}}
+
+
+# a morte: o tiro joga o casco para trás, o joelho direito cede, a máquina tomba para a direita e bate de lado no
+# chão (quadro 14), quica e assenta; o canhão de cima se solta na batida e cai à frente, o de baixo dobra sob o casco
+DEATH = {
+    "root": [(1, (0, 0, 0)), (4, (-6, 0, 4, 0, 0, -0.1)), (8, (4, 6, 30, 0, 0, -0.05)), (14, (10, 18, 90, 0, 0, 0.1)),
+             (16, (10, 19, 82, 0, 0, 0.12)), (19, (10, 20, 90, 0, 0, 0.12))],
+    "pelvis": [(1, (0, 0, 0)), (4, (-12, 0, 0)), (9, (6, 0, 0)), (14, (10, 0, 0))],
+    "head": [(1, (0, 0, 0)), (4, (-14, 0, 0)), (14, (20, -12, 0)), (16, (12, -12, 0)), (19, (20, -12, 0))],
+    "thigh.R": [(1, (0, 0, 0)), (4, (12, 0, 0)), (9, (-40, 0, 0)), (14, (-55, 0, 0))],
+    "shin.R": [(4, (0, 0, 0)), (9, (60, 0, 0)), (14, (95, 0, 0))],
+    "thigh.L": [(1, (0, 0, 0)), (4, (12, 0, 0)), (9, (10, 0, 0)), (14, (40, 0, -45)), (16, (40, 0, -38)), (19, (45, 0, -65))],
+    "shin.L": [(9, (0, 0, 0)), (14, (30, 0, 0)), (19, (50, 0, 0))],
+    "foot.L": [(9, (0, 0, 0)), (16, (-25, 0, 0))],
+    "barrel.R": [(1, (0, 0, 0)), (4, (-8, 0, 0)), (9, (5, 10, 0)), (14, (10, 28, 0))],
+    "barrel.L": [(1, (0, 0, 0)), (4, (-8, 0, 0)), (9, (6, 0, 0)), (13, (14, -8, 0))],
+    "rack": [(1, (0, 0, 0)), (13, (0, 0, 0)), (14, (-14, 0, 0)), (17, (-9, 0, 0))],
+    "loose": [(13, (0.0,)), (19, (1.0,))],
+}
+LOOSE = ((-1.9, GROUND_Y, 1.5), (-0.55, 0.0, 0.83))       # onde o canhão solto fica: a raiz e para onde aponta a boca
+
+
+def death(f, _first, _last):
+    pose = {k: K.ease(t, f) for k, t in DEATH.items()}
+    return pose, {"loose": pose.pop("loose")[0], "ground": True}
+
+
+def idle(f, first, last):
+    """A espera: o visor varre os lados, os canhões oscilam nos berços, um de cada vez."""
+    a = 2 * math.pi * (f - first) / (last - first + 1)
+    return {"head": (2 * math.sin(2 * a), 16 * math.sin(a), 0), "barrel.L": gun(1, 0.0, 0.0, 3.5 * math.sin(a + 0.8)),
+            "barrel.R": gun(-1, 0.0, 0.0, 3.5 * math.sin(a + 2.6)), "rack": (2 * math.sin(a + 1.5), 0, 0)}, {}
+
+
+def walk(f, first, last):
+    """O andar: os canhões e o rack balançam atrasados a cada passo."""
+    a = 2 * math.pi * (f - first) / (last - first + 1)
+    return {"barrel.L": gun(1, 0.0, 0.0, 5 * math.sin(2 * a - 0.9)), "barrel.R": gun(-1, 0.0, 0.0, 5 * math.sin(2 * a - 1.5)),
+            "rack": (3 * math.sin(2 * a - 1.2), 0, 0)}, {}
+
+
+# clipe -> (a pose do quadro, os ossos da família que ele toma (None = todos), o último quadro quando o clipe é todo daqui)
+GUNS = ("barrel.L", "barrel.R")
+CLIPS = {"idle": (idle, ("head", *GUNS), None), "walk": (walk, GUNS, None), "attack": (shot("L"), None, ATTACK_END),
+         "attack2": (shot("R"), None, ATTACK_END), "attack_air": (air, None, AIR_END), "death": (death, None, DEATH_END)}
+
+
+def depth(pb):
+    return len(pb.parent_recursive)
+
+
+def loose(arm, rest, w):
+    """O canhão esquerdo solto: do berço (w = 0) ao chão (w = 1), girando, com um arco no ar."""
+    name = "barrel.L"
+    carried = arm.pose.bones[name].matrix.copy()
+    q0, r = carried.to_quaternion(), rest[name].to_quaternion()
+    q1 = (r @ Vector((0, 1, 0))).rotation_difference(K.to_blender(LOOSE[1]).normalized()) @ r
+    world = q0.slerp(q1, w).to_matrix().to_4x4()
+    world.translation = carried.translation.lerp(K.to_blender(LOOSE[0]), w) + Vector((0, 0, 0.5 * math.sin(math.pi * w)))
+    arm.pose.bones[name].matrix_basis = K.local(arm, rest, name, world)
+
+
+def bake(arm, act, rest, meshes, floor):
+    """As poses do clipe quadro a quadro: {quadro: {osso: matriz de pose}}."""
+    pose_at, taken, end = CLIPS[act.name]
+    first, last = (1, end) if end else (int(round(v)) for v in act.frame_range)
+    own = set(EXTRA_BONES) | (set(rest) if taken is None else set(taken))
+    H._drop_keys(act, own)
+    arm.animation_data.action = act
+    bones, out = arm.pose.bones, {}
+    order = sorted(own, key=lambda name: depth(bones[name]))
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        pose, ctl = pose_at(f, first, last)
+        for name in order:
+            bones[name].matrix_basis = K.basis(rest[name], pose.get(name, ()))
+            size = ctl.get("sizes", {}).get(name, 1.0)
+            bones[name].scale = (size, size, size)
+        for name, d in ctl.get("out", {}).items():      # o clarão e a fumaça saem pela boca, ao longo do osso
+            bones[name].location = bones[name].location + Vector((0, d, 0))
+        bpy.context.view_layer.update()
+        if "head" in own:        # os canhões são filhos da cabeça na família: aqui ficam no casco, a cabeça vira só
+            for name in GUNS:
+                world = bones["pelvis"].matrix @ rest["pelvis"].inverted() @ rest[name] @ K.basis(rest[name], pose.get(name, ()))
+                bones[name].matrix_basis = K.local(arm, rest, name, world)
+            bpy.context.view_layer.update()
+        if ctl.get("ground"):       # o que estiver mais baixo encosta no chão: a máquina cai apoiada, não afunda nem paira
+            bones["root"].location = bones["root"].location + rest["root"].to_quaternion().inverted() @ Vector((0, 0, floor - H.AR._lowest(meshes)))
+            bpy.context.view_layer.update()
+        if ctl.get("loose", 0.0) > 0.0:
+            loose(arm, rest, ctl["loose"])
+            bpy.context.view_layer.update()
+        out[f] = {name: bones[name].matrix_basis.copy() for name in own}
+    return out
+
+
+EXTRA_BONES = tuple(e[0] for e in EXTRAS)
+
+
+def animate(arm):
+    """Chaveia os clipes daqui sobre os da família."""
+    rest = {pb.name: pb.bone.matrix_local.copy() for pb in arm.pose.bones}
+    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    for pb in arm.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
+    arm.animation_data.action = None
+    bpy.context.view_layer.update()
+    floor = H.AR._lowest(meshes)
+    bpy.data.actions.new("attack_air")       # o clipe da segunda arma (o jogo o toca no lugar do combo contra voadores)
+    acts = [act for act in bpy.data.actions if act.name in CLIPS]
+    baked = {act.name: bake(arm, act, rest, meshes, floor) for act in acts}
+    for act in acts:
+        K.key(arm, act, baked[act.name], {"attack": CONTACT, "attack2": CONTACT, "attack_air": AIR_CONTACT}.get(act.name))
+        print(f"N02J {act.name}: frames={tuple(int(v) for v in act.frame_range)}", flush=True)
+    for pb in arm.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
+    arm.animation_data.action = None
+
+
+H.build("n02J", "walker", PALETTE, make, joints(), extras=EXTRAS, keyed=animate)
