@@ -100,3 +100,26 @@ class LevelBones(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+MORTAR = ROOT / "tools/blender/units/hmtm.py"     # a crew on `extras` bones, keyed by the unit itself (build(keyed=))
+
+
+@unittest.skipUnless(os.environ.get("SLOW") and shutil.which("blender"), "SLOW=1: Blender, ~10 s")
+class KeyedByTheUnit(unittest.TestCase):
+    def test_the_units_own_keying_reaches_the_export(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "hmtm.glb"
+            run = subprocess.run(["blender", "-b", "--factory-startup", "-P", str(MORTAR), "--", str(out)],
+                                 capture_output=True, text=True, check=False)
+            doc = read_glb(out)
+        clips = {a["name"]: a for a in doc["animations"]}
+        moved = {name: {doc["nodes"][c["target"]["node"]]["name"] for c in a["channels"]} for name, a in clips.items()}
+        with self.subTest("the crew's legs and the wheels are keyed in the walk"):
+            self.assertLessEqual({"ld.femur.L", "ld.calf.R", "gn.femur.R", "wheel1", "wheel4"}, moved["walk"])
+        with self.subTest("the attack carries the unit's own contact frame"):
+            self.assertEqual(clips["attack"]["extras"]["contact"], 25)
+        with self.subTest("the hands reach the shell while they hold it (IK baked to keys)"):
+            miss = [float(line.split("hand_miss=")[1]) for line in run.stdout.splitlines() if line.startswith("HMTM ")]
+            self.assertEqual(len(miss), 5)
+            self.assertLess(max(miss), 0.15)

@@ -659,7 +659,7 @@ def _root_scaled(arm, k):
 
 
 def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=False, hand=None, decimate=None, thrown=None,
-          rider=None, root=None, again=None):
+          rider=None, root=None, again=None, keyed=None):
     """Build the unit and export <out.glb> (default: the path after `--`). `extras` adds the unit's own prop
     bones to the family, [(name, parent, head, tail)]: a claw the pinch clip closes, a second head. `fit`: the
     strikes travel in proportion to the unit's own length (anim_refresh.fit) instead of the family's, for a
@@ -670,7 +670,9 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     of the clip (_thrown), or over `again` (gone until, whole at: shares of the clip after the hit; NEXT_ARROW for a
     bow); give its blade with `hand`, the grip measure only reads pieces on the forearms.
     `root`: the root's travel in every clip scaled by this (_root_scaled), for a figure much shorter than its family.
-    `rider`: a mounted unit's rider scaled by this about its seat (_rider_grown), with the pieces made inside riding()."""
+    `rider`: a mounted unit's rider scaled by this about its seat (_rider_grown), with the pieces made inside riding().
+    `keyed`: the unit's own keying, keyed(arm), run on the finished actions just before the export: a crew on `extras`
+    bones no family clip moves (hmtm), or a clip of the family the unit plays its own way."""
     out = pathlib.Path(out or sys.argv[sys.argv.index("--") + 1])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     PIECES.clear()
@@ -688,6 +690,8 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     if root:
         _root_scaled(arm, root)
     _own_wings(arm, extras)
+    if keyed:
+        keyed(arm)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", export_yup=True, export_animations=True,
                               export_animation_mode="ACTIONS", export_apply=False, export_skins=True,
