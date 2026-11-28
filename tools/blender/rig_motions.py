@@ -235,11 +235,11 @@ BIPED = {
         "keys": {
             1: REST,
             2: _with(crouch(0.8), {"spine": (-18, 0, 0), "head": (-40, 0, 0), "root": (0, 0, 0, -0.25),
-                                   "arm.L": (-25, 0, 0), "arm.R": (-25, 0, 0)}),
+                                   "arm.L": (-8, 12, 0), "arm.R": (-8, -12, 0)}),
             4: _with(crouch(0.3), {"spine": (-40, 0, 0), "head": (-10, 0, 0), "root": (0, 0, 0, 0.50),
-                                   "arm.L": (-35, 0, 0), "arm.R": (-35, 0, 0)}),
+                                   "arm.L": (-10, 15, 0), "arm.R": (-10, -15, 0)}),
             5: _with(crouch(0.3), {"spine": (-37, 0, 0), "head": (-8, 0, 0), "root": (0, 0, 0, 0.50),
-                                   "arm.L": (-35, 0, 0), "arm.R": (-35, 0, 0)}),
+                                   "arm.L": (-10, 15, 0), "arm.R": (-10, -15, 0)}),
             8: REST,
             10: REST,
         },
@@ -2104,10 +2104,12 @@ PROC_ARMS = {"biped": "kaykit_biped", "naga": "kaykit_upper", "centaur": "kaykit
 PROC_FAMILIES = (*PROC_ARMS, "quadruped")
 _OUT = ((0.90, 0.10, 0.05), (0.95, 0.30, 0.0))               # hand at full reach to the side, the weapon along the arm
 _WHIRL = [(-4, *_OUT), (-2, *_OUT), (0, *_OUT), (3, *_OUT)]
-_BEHIND = ((0.85, -0.55, 0.05), (0.80, -0.65, 0.0))          # arm out and far back: the wind-up of a wider arc than _SIDE
-_MIDWAY = ((0.75, 0.45, 0.02), (0.80, 0.55, 0.0))
-_FAR = ((-0.45, 0.75, 0.0), (-0.85, 0.50, -0.05))            # the arm across, the blade past the target
-_WIDE = [(-3, *_BEHIND), (-2, (0.85, -0.50, 0.05), (0.80, -0.60, 0.0)), (-1, *_MIDWAY), (0, *_FAR), (2, *_FAR)]
+# standing wide arc: wound up out and AHEAD (reaching back behind the hips under a -40 deg trunk twist threw arms
+# horizontally straight behind the body on brutes/mechs), sweeps wide across the front; solved on the unit's own arm
+_WIDE_OUT = ((0.72, 0.26, 0.14), (0.76, 0.30, 0.20))
+_MIDWAY = ((0.55, 0.72, 0.06), (0.48, 0.88, 0.02))
+_FAR = ((-0.32, 0.80, 0.0), (-0.68, 0.72, -0.05))
+_WIDE = [(-3, *_WIDE_OUT), (-2, (0.74, 0.20, 0.16), (0.78, 0.22, 0.20)), (-1, *_MIDWAY), (0, *_FAR), (2, *_FAR)]
 # a rider's wide arc: level, from out and ahead on the weapon's side round to across the front, over the mount's head (wound
 # up low behind, as it was, the blade lay a body length behind the rider and came forward down the mount's flank; keyed
 # straight out to the side, the hand of a unit whose arm is modelled raised still ended behind its shoulder)
@@ -2121,7 +2123,7 @@ _RIDER_WIDE = [(-3, *_RIDER_OUT), (-2, (0.64, 0.46, 0.40), (0.66, 0.56, 0.50)), 
 # banner pole) turns with his trunk: at the full 85 degrees it whipped round like a second weapon, with a pop on the cut
 RIDER_TWIST = 0.3
 PROC_STRIKES = {"whirl": {"hands": "dual", "keys": _WHIRL, "lead": 5, "tail": 6},
-                "wide_swing": {"hands": "one", "keys": _WIDE, "rider": _RIDER_WIDE, "lead": 4, "tail": 5}}
+                "wide_swing": {"hands": "one", "keys": _WIDE, "rider": _RIDER_WIDE, "lead": 4, "tail": 5, "own": True}}
 _TWIST = {"whirl": {}, "wide_swing": {0: 0.0, 2: -40.0, 5: 40.0, 8: 45.0, 11: 0.0}}      # torso yaw by sample (degrees)
 _FORELEGS = {"whirl": {0: {}, 3: {"up": (60, 35, 0)}, 11: {"up": (60, 35, 0)}, 14: {}},
              "wide_swing": {0: {}, 2: {"up": (75, 70, 0), "spin": -45}, 5: {"up": (75, -70, 0), "spin": 45},
@@ -2166,6 +2168,9 @@ def _proc(family, name, grip, soft, carry=None):
         layer = RT.MAPS[PROC_ARMS[family]]
         torso = next(b for b, pair in layer["bones"].items() if pair == ("spine", "head"))
         spec = {**PROC_STRIKES[name], "contacts": (hit,)}
+        role = role_of(carry or "")
+        if not torso.startswith("rider.") and role and _has_role(family, role[1]) and ROLES[role[1]]["hold"] == "both" and spec["hands"] == "one":
+            spec = {**spec, "free": "stance"}       # same as _struck: keep a brute/fwd off-arm in guard instead of flinging it out
         flip = (-1.0 if RS.left_handed(spec, grip) else 1.0) * (RIDER_TWIST if torso.startswith("rider.") else 1.0)
         poses = [{**idle, torso: (*P.pad(idle.get(torso, ()))[:1], flip * _turn(_TWIST[name], i), *P.pad(idle.get(torso, ()))[2:]),
                   "root": _yawed(idle, yaw[i])} for i in range(count)]

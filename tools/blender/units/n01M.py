@@ -20,12 +20,12 @@ PALETTE = {     # capa e quepe em ferrugem (eram marrons), ombreiras de aço cla
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X, FOOT_X = 1.25, 0.76, 0.2, 0.28, 0.4, 0.5
 WAIST, NECK, TOP = 1.45, 2.14, 2.72
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.56, 2.0, 0.72, 1.55, 1.1
-LAN_X = 0.78
-# pose do papel (idle_shoulder / walk_shoulder): a mão direita segura a espada à frente do ombro, a lâmina deita no ombro e
-# aponta para trás e para cima; o braço esquerdo pende vazio e balança (a lanterna vai no cinto)
-ELBOW_R, HAND_R = (-0.8, 1.6, 0.0), (-0.72, 2.06, 0.25)
-AIM = (0.22, 0.7, -0.68)       # cruza para o meio das costas: a ponta sobe atrás do quepe e lê dos dois lados
+SH_X, SH_Y = 0.56, 2.0
+EL_L, HAND_L = (0.76, 1.56, 0.08), (0.82, 1.46, 0.44)
+# pose do papel (idle_shoulder / walk_shoulder): a mão direita segura a espada à frente do ombro, a lâmina deita por
+# fora do ombro direito (livre do quepe/cabeça) apontando para trás e para cima; mão esquerda segura a lanterna verde
+ELBOW_R, HAND_R = (-0.8, 1.6, 0.0), (-0.74, 2.04, 0.25)
+AIM = (-0.14, 0.72, -0.68)       # aberta para fora do ombro: livre da cabeça/quepe e lê dos dois lados
 
 
 def at(d):
@@ -95,9 +95,8 @@ def arm(s, side, hand, bracer, elbow):
             [(0.11, 0.11), (0.1, 0.1), (0.1, 0.1)])
     if side == "R":        # punho fechado no cabo da espada, polegar ao longo dele
         P.fist("forearm.R", "bone", hand, AIM, 0.16, knuckles=(-0.3, 0.2, 1))
-    else:                  # mão livre aberta: palma, dedos e polegar à frente
-        P.mitten("forearm.L", "bone", tuple(elbow[i] + (hand[i] - elbow[i]) * 0.85 for i in range(3)),
-                 tuple(elbow[i] + (hand[i] - elbow[i]) * 1.3 for i in range(3)), 0.15, thumb=(0, 0, 1))
+    else:                  # punho fechado na alça da lanterna verde
+        P.fist("forearm.L", "bone", hand, (0, 0, 1), 0.14, knuckles=(1, 0, 0))
 
 
 def sword():
@@ -111,11 +110,15 @@ def sword():
 
 
 def lantern():
-    """Lanterna verde presa ao cinto, no quadril esquerdo à frente: não balança com o braço livre."""
-    x, y, z = 0.46, 1.2, 0.3
-    H.box("pelvis", "glow", (x, y, z), (0.18, 0.22, 0.18))        # pequena: o bloco verde grande lia como peça solta
-    H.box("pelvis", "black", (x, y + 0.13, z), (0.22, 0.05, 0.22))
-    H.box("pelvis", "black", (x, y - 0.13, z), (0.22, 0.05, 0.22))
+    """Lanterna verde na mão esquerda (forearm.L): grande e brilhante, pendurada na alça sob o punho (sobe no cast)."""
+    x, y, z = HAND_L[0], HAND_L[1] - 0.34, HAND_L[2] + 0.04
+    H.frustum("forearm.L", "black", (x, HAND_L[1] - 0.02, z), (x, y + 0.18, z), (0.04, 0.04), (0.05, 0.05), sides=6)  # alça
+    H.frustum("forearm.L", "black", (x, y + 0.15, z), (x, y + 0.25, z), (0.21, 0.21), (0.09, 0.09), sides=6)           # chapéu
+    H.box("forearm.L", "glow", (x, y, z), (0.26, 0.32, 0.26))                                                          # cristal verde
+    H.box("forearm.L", "black", (x, y - 0.18, z), (0.3, 0.06, 0.3))                                                    # base
+    for dx in (-0.13, 0.13):
+        for dz in (-0.13, 0.13):
+            H.frustum("forearm.L", "black", (x + dx, y - 0.16, z + dz), (x + dx, y + 0.16, z + dz), (0.025, 0.025), (0.025, 0.025), sides=4)
 
 
 def make():
@@ -124,7 +127,7 @@ def make():
     cape()
     for s, side in ((1, "L"), (-1, "R")):
         leg(s, side)
-    arm(1, "L", (LAN_X, 1.16, 0.12), (0.17, 0.17), (EL_X, EL_Y, 0.06))
+    arm(1, "L", HAND_L, (0.17, 0.17), EL_L)
     arm(-1, "R", HAND_R, (0.17, 0.17), ELBOW_R)
     sword()
     lantern()
@@ -134,14 +137,16 @@ def joints():
     out = {"pelvis": ((0, HIP, 0), (0, WAIST, 0)), "spine": ((0, WAIST, 0), (0, NECK, 0)),
            "head": ((0, NECK, 0), (0, TOP, 0))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, SH_Y, 0), (s * EL_X, EL_Y, 0))
-        out[f"forearm.{side}"] = ((s * EL_X, EL_Y, 0), (s * EL_X, WR_Y, 0))
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * KNEE_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * KNEE_X, KNEE, 0), (s * FOOT_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * FOOT_X, ANKLE, 0), (s * FOOT_X, 0.06, 0.5))
+    out["arm.L"] = ((SH_X, SH_Y, 0), EL_L)
+    out["forearm.L"] = (EL_L, HAND_L)
     out["arm.R"] = ((-SH_X, SH_Y, 0), ELBOW_R)
     out["forearm.R"] = (ELBOW_R, HAND_R)
     return out
 
 
-H.build("n01M", "biped", PALETTE, make, joints())
+H.build("n01M", "biped", PALETTE, make, joints(),
+        hand=f"L:-;R:{-AIM[0] * 2.05:.2f},{AIM[2] * 2.05:.2f},{AIM[1] * 2.05:.2f}",
+        own_arm=True, faced=True, dropped="ground")

@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     "brown": 0x9A5A3A, "brown_dk": 0x6E3E2A, "tan": 0xC49A6C, "tan_dk": 0x9A7650, "black": 0x3A3230,
@@ -24,8 +25,8 @@ PALETTE = {
 
 LEG_X = 0.46
 SHOULDER = (0.8, 1.85, 0.0)
-# as duas serras erguidas a frente do peito, quase deitadas: vistas de cima e de perfil sao dois discos lado a lado
-HUBS = {1: (1.1, 1.55, 1.0), -1: (1.1, 1.55, 1.0)}
+# as duas serras erguidas a frente do peito, quase deitadas e abertas (livres das coxas no idle_brute)
+HUBS = {1: (1.18, 1.70, 0.96), -1: (1.18, 1.70, 0.96)}
 SAW_R = 0.75
 SAW_TILT = math.radians(65)      # o eixo da serra sobe 40 graus: o disco deita para fora e aparece de cima
 
@@ -105,8 +106,8 @@ def saw(bone, s):
         H.frustum(bone, "tooth", p0, p1, (0.11, 0.11), (0.03, 0.03), sides=4)
 
 
-ELBOWS = {1: (0.96, 1.56, 0.34), -1: (0.96, 1.56, 0.34)}
-WRISTS = {1: (1.05, 1.52, 0.68), -1: (1.05, 1.52, 0.68)}
+ELBOWS = {1: (1.00, 1.66, 0.34), -1: (1.00, 1.66, 0.34)}
+WRISTS = {1: (1.10, 1.66, 0.66), -1: (1.10, 1.66, 0.66)}
 
 
 def gauge():
@@ -151,4 +152,22 @@ def joints():
     return out
 
 
-H.build("n01T", "biped", PALETTE, make, joints())
+def shredder_clips(arm):
+    """Warcry opens both saw arms wide and up (clear of the cabin/face, unlike raw forearm bend);
+    swing calms spine yaw so the boxy cabin stays aimed at the target instead of turning sideways."""
+    def spell_pose(f, first, last, _contact):
+        t = (f - first) / max(last - first, 1)
+        arm_l = K.ease([(0.0, (0, 0, 0)), (0.22, (14, -8, 6)), (0.50, (-38, 28, -22)), (0.76, (-38, 28, -22)), (1.0, (0, 0, 0))], t)
+        arm_r = (arm_l[0], -arm_l[1], -arm_l[2])
+        return {"arm.L": arm_l, "arm.R": arm_r, "forearm.L": (0, 0, 0), "forearm.R": (0, 0, 0)}, {}
+
+    def swing_spine(f, first, last, _contact):
+        t = (f - first) / max(last - first, 1)
+        sp = K.ease([(0.0, (16, 0, 0)), (0.20, (14, -14, 0)), (0.48, (18, 16, 0)), (0.72, (18, 18, 0)), (1.0, (16, 0, 0))], t)
+        return {"spine": sp}, {}
+
+    K.overlay(arm, {"spell": (spell_pose, ("arm.L", "arm.R", "forearm.L", "forearm.R")),
+                    "swing": (swing_spine, ("spine",))})
+
+
+H.build("n01T", "biped", PALETTE, make, joints(), keyed=shredder_clips)

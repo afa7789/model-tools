@@ -20,16 +20,17 @@ PALETTE = {     # casaco cinza-campanha azulado (era marrom), capacete de aço c
 HIP, KNEE, ANKLE, LEG_X, KNEE_X, FOOT_X = 1.1, 0.5, 0.17, 0.28, 0.36, 0.4
 WAIST, NECK, TOP = 1.42, 2.16, 2.72
 SH_X, SH_Y = 0.58, 2.12
-# pose do papel (idle_fwd / walk_fwd): fuzil longo (2,85 m, 1,5x) nivelado à frente nas duas mãos, coronha atrás do quadril
-BUTT, TIP = (0.32, 1.52, -1.0), (0.02, 1.42, 1.85)
-ELBOW = {"L": (0.72, 1.58, -0.3), "R": (-0.62, 1.56, 0.36)}
+# pose do papel (idle_fwd / walk_fwd): fuzil nivelado na altura do peito FORA do flanco esquerdo do casaco (sem
+# atravessar o tronco nem sobrar coronha atrás das costas sob a mochila), duas mãos no fuzil
+BUTT, TIP = (0.68, 1.66, -0.18), (0.24, 1.62, 1.98)
+ELBOW = {"L": (0.82, 1.64, -0.02), "R": (-0.62, 1.62, 0.42)}
 
 
 def on_gun(t):
     return tuple(BUTT[i] + (TIP[i] - BUTT[i]) * t for i in range(3))
 
 
-HAND_L, HAND_R = on_gun(0.33), on_gun(0.56)
+HAND_L, HAND_R = on_gun(0.24), on_gun(0.50)
 
 
 def hem(p):
@@ -130,4 +131,6 @@ def joints():
     return out
 
 
-H.build("n01L", "biped", PALETTE, make, joints())
+_G = tuple(TIP[i] - HAND_L[i] for i in range(3))
+H.build("n01L", "biped", PALETTE, make, joints(), hand=f"L:{_G[0]:.2f},{_G[2]:.2f},{_G[1]:.2f}",
+        dropped=(0.25, -0.15, -0.95))

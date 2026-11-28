@@ -23,10 +23,11 @@ HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.26, 0.74, 0.2, 0.17, 0.19
 WAIST, NECK, TOP = 1.65, 2.14, 2.72
 SH_X, SH_Y = 0.4, 2.08
 LEAN, HEAD_Z = 0.04, 0.06       # debruçado: peito e cabeça um pouco à frente da cintura
-# pose do papel stealth: cotovelos dobrados, punhos a frente do peito, as duas adagas cruzadas a frente (sem agachar)
-ELBOW = {"L": (0.54, 1.66, -0.12), "R": (-0.54, 1.66, -0.12)}       # cotovelo recolhido atras: a estocada tem curso
-WRIST = {"L": (0.3, 1.62, 0.36), "R": (-0.3, 1.5, 0.36)}
-TIP = {"L": (-0.2, 1.74, 1.12), "R": (0.2, 1.56, 1.12)}
+# pose do papel stealth: cotovelos dobrados, punhos separados um de cada lado, as duas adagas paralelas à frente e
+# levemente abertas (sem cruzar na frente do peito, onde fundiam numa placa branca única)
+ELBOW = {"L": (0.58, 1.64, -0.08), "R": (-0.58, 1.64, -0.08)}       # cotovelo recolhido atrás: a estocada tem curso
+WRIST = {"L": (0.48, 1.48, 0.34), "R": (-0.48, 1.48, 0.34)}
+TIP = {"L": (0.56, 1.50, 1.12), "R": (-0.56, 1.50, 1.12)}
 
 
 def head():
@@ -97,11 +98,11 @@ def legs():
 
 def dagger(side):
     bone, wrist = f"forearm.{side}", Vector(WRIST[side])
-    tip = wrist.lerp(Vector(TIP[side]), 1.3)        # lâmina 1,3x mais longa e mais larga: sai da capa na partida
+    tip = wrist.lerp(Vector(TIP[side]), 1.12)        # adagas esguias e pontudas, separadas dos dois lados
     back = wrist.lerp(tip, -0.22)
-    H.frustum(bone, "grip", back, wrist.lerp(tip, 0.1), (0.06, 0.06), (0.06, 0.06), sides=6)
-    H.frustum(bone, "silver", wrist.lerp(tip, 0.08), wrist.lerp(tip, 0.16), (0.16, 0.16), (0.16, 0.16), sides=4)     # guarda
-    H.chain(bone, "blade", [wrist.lerp(tip, 0.14), wrist.lerp(tip, 0.6), tip], [(0.17, 0.13), (0.16, 0.11), (0.03, 0.03)], sides=4)
+    H.frustum(bone, "grip", back, wrist.lerp(tip, 0.1), (0.05, 0.05), (0.05, 0.05), sides=6)
+    H.frustum(bone, "silver", wrist.lerp(tip, 0.08), wrist.lerp(tip, 0.15), (0.13, 0.09), (0.13, 0.09), sides=4)     # guarda
+    H.chain(bone, "blade", [wrist.lerp(tip, 0.14), wrist.lerp(tip, 0.58), tip], [(0.11, 0.06), (0.085, 0.045), (0.02, 0.02)], sides=4)
 
 
 def arms():
@@ -135,5 +136,5 @@ def joints():
     return out
 
 
-# grip dito "à frente e para baixo" (como no e00B): o antebraço estende na estocada; parado e andando não mudam
-H.build("n020", "biped", PALETTE, make, joints(), hand="L:0,0.6,-0.8;R:0,0.6,-0.8")
+# pegada medida direto nas lâminas apontando à frente (sem forçar ponta para baixo, que cravava as adagas no chão)
+H.build("n020", "biped", PALETTE, make, joints(), own_arm=True, faced=True)

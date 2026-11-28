@@ -861,6 +861,32 @@ class Gate(unittest.TestCase):
         self.assertLess(ddir[1], -0.55, f"slice_diagonal contact not forward: {ddir}")
         self.assertGreater(ddir[2], -0.65, f"slice_diagonal contact too low into knees: {ddir}")
 
+    def test_dual_chop_spin_2h_and_standing_wide_swing_stay_ahead_of_the_body(self):
+        """dual_chop uses own-arm compact overhead raise ahead of shoulders (not flung back), spin_2h finishes
+        across in front after the 360 turn (not pointing straight behind), and standing wide_swing winds up
+        out-ahead while keeping a brute/fwd off-arm in stance."""
+        b = (0.0, 1.0, 0.0)
+        dual_grip = (("L", b), ("R", b))
+        dc = M.motion("biped", "dual_chop", 24, dual_grip, 1.0)
+        self.assertTrue(RS.STRIKES["dual_chop"].get("own"))
+        for side in ("L", "R"):
+            wu = P.joints("biped", dc["clip"][dc["hit"] - 2])
+            self.assertGreater(wu[f"arm.{side}"][0][1] - wu[f"forearm.{side}"][1][1], 0.0, f"dual_chop {side} behind shoulder")
+        # spin_2h: after the 360 root turn (+7/+9) the blade finishes IN FRONT (-y), never pointing behind (+y)
+        sp = M.motion("biped", "spin_2h", 24, (("L", None), ("R", b)), 1.0)
+        for off in (7, 9):
+            idx = min(sp["hit"] + off, len(sp["clip"]) - 1)
+            sdir = P.unit([t - w for t, w in zip(tip("biped", sp["clip"][idx], "R", b), P.joints("biped", sp["clip"][idx])["forearm.R"][1])])
+            self.assertLess(sdir[1], -0.4, f"spin_2h +{off} finishes pointing behind: {sdir}")
+        # standing wide_swing: wind-up ahead of shoulder, and brute role holds the non-striking arm at stance
+        ws = M.motion("biped", "wide_swing", 24, (("L", None), ("R", b)), 1.0, carry="idle_brute")
+        self.assertTrue(M.PROC_STRIKES["wide_swing"].get("own"))
+        w_wu = P.joints("biped", ws["clip"][ws["hit"] - 2])
+        self.assertGreater(w_wu["arm.R"][0][1] - w_wu["forearm.R"][1][1], -0.05, "wide_swing wind-up behind shoulder")
+        idle_l = P.pad(ws["clip"][0].get("arm.L", ()))
+        for pose in ws["clip"]:
+            self.assertLess(math.dist(P.pad(pose.get("arm.L", ())), idle_l), 1e-6, "brute off-arm left stance in wide_swing")
+
 
 if __name__ == "__main__":
     unittest.main()

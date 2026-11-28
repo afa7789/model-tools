@@ -26,8 +26,8 @@ HIP, KNEE, ANKLE, TOE = (0.3, 0.95, -0.45), (0.8, 0.68, 0.1), (0.55, 0.15, -0.35
 SH, EL_L, WR_L = (0.62, 1.62, -0.05), (0.8, 1.05, 0.1), (0.4, 0.45, 0.35)
 # pose do papel shoulder (idle_shoulder / walk_shoulder): cotovelo direito dobrado, punho à frente do ombro, a marreta
 # deita no ombro e aponta para trás e para cima (a cabeça de pedra fica alta atrás da cabeça, ao lado dos espinhos)
-EL_R, HAND_R = (0.95, 1.25, 0.2), (-0.85, 1.7, 0.5)
-AIM = Vector((0.0, 0.6, -1.0)).normalized()      # r2: marreta mais alta e reta para trás, solta do corpo
+EL_R, HAND_R = (0.98, 1.26, 0.22), (-0.92, 1.72, 0.48)
+AIM = Vector((-0.14, 0.62, -0.96)).normalized()      # r3: marreta um pouco mais aberta para fora, livre da barbatana da cabeça
 
 
 def mx(s, p):
@@ -140,4 +140,6 @@ def joints():
 
 
 # a marreta mudou de pegada (era em pé na mão): do punho para trás e para cima, sobre o ombro direito
-H.build("n00J", "biped", PALETTE, make, joints(), hand="R:0,-1.76,1.06")
+_G = AIM * 1.86
+H.build("n00J", "biped", PALETTE, make, joints(), hand=f"R:{-_G.x:.2f},{_G.z:.2f},{_G.y:.2f}",
+        own_arm=True, flat=True, dropped="ground")

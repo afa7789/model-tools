@@ -146,4 +146,5 @@ def joints():
 
 
 # a espada mudou de pegada (era ponta para baixo): a lâmina vai da mão para trás e para cima, sobre o ombro direito
-H.build("n00Y", "biped", PALETTE, make, joints(), hand="R:0.17,-1.8,1.05")
+H.build("n00Y", "biped", PALETTE, make, joints(), hand="R:0.17,-1.8,1.05",
+        own_arm=True, faced=True, dropped=(0.85, -0.25, 0.35))

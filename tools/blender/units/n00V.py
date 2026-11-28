@@ -21,10 +21,10 @@ HIP, KNEE, ANKLE = 1.2, 0.66, 0.2
 HIP_X, KNEE_X, FOOT_X, KNEE_Z = 0.19, 0.23, 0.27, 0.07
 WAIST, NECK, TOP = 1.52, 2.1, 2.75
 SH_X, SH_Y, SH_Z = 0.5, 2.0, 0.08
-# pose do papel (fwd: os dois braços parados no idle e no walk): machado esquerdo nivelado à frente, passando do corpo;
-# machado direito erguido acima do ombro, engatilhado para o arremesso, com a lâmina à frente
-ELBOW = {"L": (0.62, 1.62, 0.3), "R": (-0.82, 2.13, 0.12)}
-WRIST = {"L": (0.4, 1.56, 0.7), "R": (-0.66, 2.52, 0.28)}
+# pose do papel (caster: mão direita erguida para o arremesso fica pronta, esquerda relaxada ao lado do quadril balança):
+# cutelo esquerdo baixo ao lado da coxa, livre do arco do arremesso; cutelo direito erguido acima do ombro para arremessar
+ELBOW = {"L": (0.64, 1.50, -0.02), "R": (-0.86, 2.13, 0.12)}
+WRIST = {"L": (0.58, 1.12, 0.22), "R": (-0.72, 2.52, 0.28)}
 SKIRT_MID = 1.15
 
 
@@ -106,18 +106,18 @@ def arm(s, side):
 
 
 def cleavers():
-    # esquerdo: nivelado à frente, lâmina deitada (um trapézio claro visto de cima); mão grande fechada no cabo
-    H.frustum("forearm.L", "wood", (0.42, 1.56, 0.45), (0.36, 1.58, 1.02), (0.1, 0.1), (0.1, 0.1), sides=4)
-    H.frustum("forearm.L", "skin", (0.41, 1.565, 0.64), (0.385, 1.575, 0.9), (0.17, 0.155), (0.15, 0.14), sides=6)     # punho
-    H.frustum("forearm.L", "skin_dk", (0.3, 1.69, 0.68), (0.33, 1.68, 0.9), (0.06, 0.05), (0.045, 0.04), sides=4)     # polegar por cima
-    H.frustum("forearm.L", "block", (0.36, 1.58, 0.9), (0.36, 1.58, 1.1), (0.2, 0.15), (0.22, 0.15), sides=4)
-    H.frustum("forearm.L", "steel", (0.36, 1.58, 1.06), (0.32, 1.56, 1.5), (0.24, 0.13), (0.4, 0.1), sides=4)
-    # direito: erguido acima do ombro, lâmina larga apontando para a frente
-    H.frustum("cleaver", "wood", (-0.66, 2.3, 0.2), (-0.62, 2.96, 0.36), (0.1, 0.1), (0.1, 0.1), sides=4)
-    H.frustum("forearm.R", "skin", (-0.655, 2.44, 0.235), (-0.64, 2.7, 0.3), (0.16, 0.17), (0.14, 0.15), sides=6)      # punho
-    H.frustum("forearm.R", "skin_dk", (-0.52, 2.5, 0.3), (-0.52, 2.7, 0.36), (0.05, 0.06), (0.04, 0.045), sides=4)    # polegar
-    H.frustum("cleaver", "block", (-0.62, 2.84, 0.2), (-0.62, 2.84, 0.5), (0.17, 0.17), (0.17, 0.2), sides=4)
-    H.frustum("cleaver", "steel", (-0.62, 2.84, 0.46), (-0.6, 2.8, 0.98), (0.16, 0.2), (0.2, 0.36), sides=4)
+    # esquerdo: baixo ao lado da coxa (relaxado e fora da linha do arremesso direito), lâmina apontando para baixo e para frente
+    H.frustum("forearm.L", "wood", (0.58, 1.24, 0.04), (0.58, 0.94, 0.50), (0.09, 0.09), (0.09, 0.09), sides=4)
+    H.frustum("forearm.L", "skin", (0.58, 1.16, 0.16), (0.58, 1.04, 0.36), (0.16, 0.15), (0.145, 0.135), sides=6)     # punho
+    H.frustum("forearm.L", "skin_dk", (0.47, 1.18, 0.22), (0.50, 1.10, 0.38), (0.055, 0.05), (0.045, 0.04), sides=4)  # polegar
+    H.frustum("forearm.L", "block", (0.58, 0.98, 0.42), (0.58, 0.88, 0.58), (0.17, 0.14), (0.19, 0.14), sides=4)
+    H.frustum("forearm.L", "steel", (0.58, 0.92, 0.54), (0.58, 0.72, 0.92), (0.18, 0.12), (0.28, 0.10), sides=4)
+    # direito: erguido acima do ombro (um pouco mais aberto para fora, livre do moicano), lâmina larga apontando para a frente
+    H.frustum("cleaver", "wood", (-0.72, 2.3, 0.2), (-0.68, 2.96, 0.36), (0.1, 0.1), (0.1, 0.1), sides=4)
+    H.frustum("forearm.R", "skin", (-0.715, 2.44, 0.235), (-0.70, 2.7, 0.3), (0.16, 0.17), (0.14, 0.15), sides=6)      # punho
+    H.frustum("forearm.R", "skin_dk", (-0.58, 2.5, 0.3), (-0.58, 2.7, 0.36), (0.05, 0.06), (0.04, 0.045), sides=4)    # polegar
+    H.frustum("cleaver", "block", (-0.68, 2.84, 0.2), (-0.68, 2.84, 0.5), (0.17, 0.17), (0.17, 0.2), sides=4)
+    H.frustum("cleaver", "steel", (-0.68, 2.84, 0.46), (-0.66, 2.8, 0.98), (0.16, 0.2), (0.2, 0.36), sides=4)
 
 
 def make():
@@ -143,5 +143,5 @@ def joints():
 
 
 # o cutelo erguido (direito) é o arremessado: osso próprio na mão, some depois do golpe e volta no fim do clipe
-THROWN = [("cleaver", "forearm.R", WRIST["R"], (-0.62, 2.9, 0.5))]
-H.build("n00V", "biped", PALETTE, make, joints(), extras=THROWN, thrown="cleaver", hand="R:-0.06,0.70,0.28")
+THROWN = [("cleaver", "forearm.R", WRIST["R"], (-0.68, 2.9, 0.5))]
+H.build("n00V", "biped", PALETTE, make, joints(), extras=THROWN, thrown="cleaver", hand="L:-;R:-0.06,0.70,0.28")

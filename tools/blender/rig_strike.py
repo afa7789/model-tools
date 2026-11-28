@@ -38,6 +38,12 @@ STILL = (0.0, 0.0, 0.0)     # a grip's blade for an arm that must not move
 _HIGH = ((0.25, -0.05, 0.75), (0.10, -0.60, 0.80))          # hand over the shoulder, blade up and back
 _DOWN = ((0.05, 0.82, -0.22), (0.0, 0.78, -0.62))            # arm out ahead and low, blade forward and down
 _CHOP = [(-3, *_HIGH), (-2, (0.25, -0.10, 0.80), (0.10, -0.70, 0.70)), (0, *_DOWN), (2, *_DOWN)]
+# two-handed dual overhead slam (dual_chop, "own"): both arms raise compactly above and AHEAD of the shoulders
+# (never laid back behind the shoulders, which on forward-bent brute/mech arms flung saws and claws straight behind
+# or stretched them overhead) and slam down ahead of the body
+_DUAL_UP = ((0.36, 0.22, 0.68), (0.14, 0.42, 0.90))
+_DUAL_DOWN = ((0.22, 0.86, -0.16), (0.06, 0.84, -0.54))
+_DUAL_CHOP = [(-3, *_DUAL_UP), (-2, (0.38, 0.18, 0.72), (0.14, 0.36, 0.92)), (0, *_DUAL_DOWN), (2, *_DUAL_DOWN)]
 _SIDE = ((0.80, -0.15, -0.12), (0.80, -0.60, -0.05))        # arm out to the side below the shoulder, blade out and back
 _ACROSS = ((-0.30, 0.70, 0.0), (-0.75, 0.65, -0.05))        # arm across the chest, blade past the target
 _SLICE = [(-3, *_SIDE), (-2, (0.80, -0.25, -0.12), (0.70, -0.70, -0.05)),
@@ -251,8 +257,14 @@ _SWEEP = [(0, _HIP, (0.32, 1.0, 0.0)), (2, _HIP_BACK, (-0.32, 1.0, 0.04)), (4, _
 _SHOVE = ((-0.05, 0.72, -0.66), (-0.10, 0.30, -0.95))       # hand low: at -0.30 a tall shield rose across the head
 _BASH = [(-3, (0.20, -0.10, -0.50), (0.0, 0.0, -1.0)), (-2, (0.20, -0.20, -0.50), (0.0, -0.10, -1.0)),
          (0, *_SHOVE), (2, *_SHOVE)]
-# a spin: the weapon sweeps across and back, level, at arm's length
-_SPIN = _SLICE[:4] + [(3, *_ACROSS), (5, (0.50, 0.65, 0.02), (0.55, 0.85, 0.0)), (7, *_SIDE), (9, *_SIDE)]
+# a spin: wound up out-ahead (never straight behind), sweeps level across through the 360-degree root turn, and
+# finishes across IN FRONT of the body (holding _SIDE at +7/+9 parked the blade horizontally straight behind for two
+# frames after the body finished spinning back to face the target)
+_SPIN_OUT = ((0.76, 0.22, 0.04), (0.88, 0.28, 0.0))
+_SPIN_END = ((-0.26, 0.74, 0.04), (-0.62, 0.78, -0.04))
+_SPIN = [(-3, *_SPIN_OUT), (-2, (0.78, 0.16, 0.04), (0.90, 0.20, 0.0)),
+         (-1, (0.50, 0.70, 0.04), (0.48, 0.88, 0.0)), (0, *_ACROSS), (3, *_ACROSS),
+         (5, (0.45, 0.72, 0.04), (0.42, 0.90, 0.0)), (7, *_SPIN_END), (9, *_SPIN_END)]
 
 
 # a cast, read from the match camera (high, three-quarter): the open hand rises UP and OUT to its own side and holds
@@ -358,7 +370,7 @@ STRIKES = {
     "stab_2h": {"hands": "two", "keys": _STAB, "upright": _OVERHAND, "rider": _LANCE},
     "spin_2h": {"hands": "two", "keys": _SPIN, "tail": 13, "lead": 5},
     "hipfire_sweep": {"hands": "two", "keys": _SWEEP, "contacts": (1,), "lead": 1, "tail": 16},
-    "dual_chop": {"hands": "dual", "keys": _CHOP},
+    "dual_chop": {"hands": "dual", "keys": _DUAL_CHOP, "own": True, "faced": True},
     "dual_slice": {"hands": "dual", "keys": _DIAGONAL, "lead": 5},
     "dual_stab": {"hands": "dual", "keys": _STAB},
     "shield_bash": {"hands": "off", "keys": _BASH, "root": 0.22},      # the body goes in behind the shield
