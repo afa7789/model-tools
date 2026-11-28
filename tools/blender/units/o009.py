@@ -148,23 +148,22 @@ def rider_legs():
 
 
 def arms():
-    fr("rider.arm.R", "skin", (-0.5, 2.15, 0.0), (-0.6, 2.2, 0.35), (0.27, 0.25), (0.21, 0.21), sides=6)
-    fr("rider.forearm.R", "skin", (-0.6, 2.2, 0.35), (-0.45, 2.75, 0.6), (0.22, 0.22), (0.2, 0.2), sides=6)
-    fr("rider.forearm.R", "skin_dk", (-0.45, 2.7, 0.58), (-0.45, 2.95, 0.7), (0.19, 0.19), (0.16, 0.16), sides=6)
+    fr("rider.arm.R", "skin", (-0.5, 2.15, 0.0), (-0.76, 2.24, 0.32), (0.27, 0.25), (0.21, 0.21), sides=6)
+    fr("rider.forearm.R", "skin", (-0.76, 2.24, 0.32), (-0.82, 2.86, 0.64), (0.22, 0.22), (0.2, 0.2), sides=6)
+    fr("rider.forearm.R", "skin_dk", (-0.82, 2.82, 0.62), (-0.82, 3.04, 0.72), (0.19, 0.19), (0.16, 0.16), sides=6)
     fr("rider.arm.L", "skin", (0.5, 2.15, 0.0), (0.55, 1.85, 0.45), (0.27, 0.25), (0.21, 0.21), sides=6)
     fr("rider.forearm.L", "skin", (0.55, 1.85, 0.45), (0.32, 1.76, 0.9), (0.17, 0.17), (0.15, 0.15), sides=6)     # mão esquerda na juba
     fr("rider.forearm.L", "skin_dk", (0.34, 1.77, 0.86), (0.28, 1.75, 1.0), (0.19, 0.19), (0.16, 0.16), sides=6)
 
 
 def spear():
-    """Lança de arremesso no lugar do fuzil (ícone Poisoned Spears): haste grossa nivelada à frente, por cima da cabeça
-    do leão, com a ponta larga em lima envenenada (o acento). No osso próprio `spear` (no punho direito): é arremessada
-    (hand_unit._thrown: some no golpe e volta no fim do clipe; antes o projétil do jogo saía com ela ainda na mão)."""
-    x = -0.45
-    fr("spear", "skull", (x, 2.9, -1.1), (x, 3.04, 2.4), (0.2, 0.2), (0.2, 0.2), sides=6)      # haste clara e grossa: a 14 px a escura sumia
-    fr("spear", "metal", (x, 3.03, 2.3), (x, 3.04, 2.5), (0.27, 0.27), (0.27, 0.27), sides=6)
-    fr("spear", "venom", (x, 3.04, 2.45), (x, 3.08, 3.75), (0.48, 0.22), (0.04, 0.04), sides=4)
-    fr("spear", "feather", (x, 2.9, -1.1), (x, 2.88, -1.45), (0.2, 0.06), (0.1, 0.03), sides=4)      # penas do contrapeso
+    """Lança de arremesso no lugar do fuzil (ícone Poisoned Spears): haste nivelada à frente por fora do elmo-crânio
+    e acima da cabeça do leão, com a ponta larga envenenada (o acento). No osso próprio `spear` (no punho direito)."""
+    x = -0.82
+    fr("spear", "skull", (x, 3.02, -1.1), (x, 3.16, 2.4), (0.18, 0.18), (0.18, 0.18), sides=6)      # haste clara por fora do crânio
+    fr("spear", "metal", (x, 3.15, 2.3), (x, 3.16, 2.5), (0.25, 0.25), (0.25, 0.25), sides=6)
+    fr("spear", "venom", (x, 3.16, 2.45), (x, 3.20, 3.75), (0.46, 0.20), (0.04, 0.04), sides=4)
+    fr("spear", "feather", (x, 3.02, -1.1), (x, 3.00, -1.45), (0.19, 0.06), (0.1, 0.03), sides=4)      # penas do contrapeso
 
 
 def make():
@@ -188,7 +187,7 @@ def joints():
          "head": ((0, 1.7, 0.98), (0, 1.7, 1.6))}
     r = {"rider.spine": ((0, 1.25, 0.0), (0, 2.3, 0.0)), "rider.head": ((0, 2.3, 0.0), (0, 2.95, 0.0)),
          # papel rider: os ossos dos braços seguem o cotovelo e o punho modelados (ficam parados no descanso)
-         "rider.arm.R": ((-0.5, 2.15, 0.0), (-0.6, 2.2, 0.35)), "rider.forearm.R": ((-0.6, 2.2, 0.35), (-0.45, 2.9, 0.68)),
+         "rider.arm.R": ((-0.5, 2.15, 0.0), (-0.76, 2.24, 0.32)), "rider.forearm.R": ((-0.76, 2.24, 0.32), (-0.82, 2.98, 0.68)),
          "rider.arm.L": ((0.5, 2.15, 0.0), (0.55, 1.85, 0.45)), "rider.forearm.L": ((0.55, 1.85, 0.45), (0.3, 1.75, 0.98))}
     for i in range(3):
         m[f"tail.{i + 1}"] = (TAIL[i], TAIL[i + 1])
@@ -202,7 +201,7 @@ def joints():
 
 # a lança no osso próprio não entra na medida do punho (anim_refresh.grips só lê o antebraço): a lâmina vai dita, como
 # ela fica no descanso (do punho à ponta, nivelada à frente), e a mão esquerda segura a juba parada
-SPEAR = [("spear", "rider.forearm.R", T((-0.45, 2.95, 0.68), RIDER), T((-0.45, 2.97, 1.3), RIDER))]
+SPEAR = [("spear", "rider.forearm.R", T((-0.82, 3.05, 0.68), RIDER), T((-0.82, 3.07, 1.3), RIDER))]
 
 
 def _ground_no_spear(arm, act, floor):
@@ -278,5 +277,5 @@ def drop_spear(arm):
     _release_spear(arm, act)
 
 
-H.build("o009", "mounted_flyer", PALETTE, make, joints(), extras=SPEAR, thrown="spear", again=(0.45, 0.80),
+H.build("o009", "mounted_flyer", PALETTE, make, joints(), extras=SPEAR, thrown="spear", again=(0.74, 0.94),
         hand=f"R:0.00,{3.07 * R:.2f},{0.17 * R:.2f};L:still", keyed=drop_spear)

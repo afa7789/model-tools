@@ -54,15 +54,16 @@ def headdress():
 
 
 def tail_fan():
-    """Leque de cauda dourado aberto, erguido atras do dorso: um pouco mais compacto para nao cobrir bracos e garras de cima."""
+    """Leque de cauda/dorso dourado aberto, preso à `spine` para acompanhar torção, inclinação e ataque do tronco."""
+    H.frustum("spine", "maroon_dk", (0, 1.44, -0.14), (0, 1.62, -0.22), (0.28, 0.10), (0.24, 0.09), sides=6)
     for x in (-1.05, -0.54, 0.0, 0.54, 1.05):
-        root = (x * 0.2, 1.3, -0.22)
+        root = (x * 0.2, 1.48, -0.20)
         tip = (x, 2.75 - abs(x) * 0.45, -1.05 + abs(x) * 0.18)
         m = mid(root, tip, 0.6)
-        H.frustum("pelvis", "gold_dk", root, m, (0.09, 0.06), (0.18, 0.07), sides=4)
-        H.frustum("pelvis", "gold", m, tip, (0.18, 0.07), (0.22, 0.07), sides=4)
+        H.frustum("spine", "gold_dk", root, m, (0.09, 0.06), (0.18, 0.07), sides=4)
+        H.frustum("spine", "gold", m, tip, (0.18, 0.07), (0.22, 0.07), sides=4)
         e0, e1 = mid(m, tip, 0.3), mid(m, tip, 0.9)
-        H.frustum("pelvis", "gem", e0, e1, (0.12, 0.1), (0.15, 0.1), sides=4)
+        H.frustum("spine", "gem", e0, e1, (0.12, 0.1), (0.15, 0.1), sides=4)
 
 
 def mane():
@@ -115,6 +116,12 @@ def arms(s, side):
         H.frustum("forearm.R", "gem", (hd[0] - 0.08, hd[1] - 0.12, hd[2] + 0.14), (hd[0] - 0.08, hd[1] - 0.12, hd[2] + 0.42), (0.11, 0.11), (0.05, 0.05), sides=6)
 
 
+def _wing_blend(p, up, low, wy):
+    """Mistura suave na junta do punho da asa (`wy`) para evitar rasgo entre a parte superior e inferior."""
+    w = min(max((wy + 0.20 - p[1]) / 0.40, 0.0), 1.0)
+    return {low: w, up: 1.0 - w}
+
+
 def wing(s, n):
     up, low = f"wing{n}.upper", f"wing{n}.lower"
     r, w, t = mx(ROOT, s), mx(WRIST, s), mx(TIP, s)
@@ -122,12 +129,13 @@ def wing(s, n):
     m = mid(w, t, 0.45)
     H.frustum(up, "maroon_dk", r, w, (0.12, 0.1), (0.09, 0.08), sides=6)
     H.frustum(low, "maroon_dk", w, t, (0.09, 0.08), (0.03, 0.03), sides=6)
-    H.panel(up, "red", [r, w, along(w, w1, 1.0), along(mid(r, w), w1, 1.12), along(r, w1, 0.9)], 0.05)
-    H.panel(up, "red_dk", [along(r, w1, 1.05), along(w, w1, 0.95), along(mid(r, w), w1, 1.5)], 0.04)      # borda de fuga em ponta
-    H.panel(low, "red", [w, m, along(m, w2, 0.95), along(w, w2, 1.25)], 0.055)
+    blend = lambda p, up=up, low=low, wy=WRIST[1]: _wing_blend(p, up, low, wy)  # noqa: E731
+    H.soft(H.panel(up, "red", [r, w, along(w, w1, 1.0), along(mid(r, w), w1, 1.12), along(r, w1, 0.9)], 0.05), blend)
+    H.soft(H.panel(up, "red_dk", [along(r, w1, 1.05), along(w, w1, 0.95), along(mid(r, w), w1, 1.5)], 0.04), blend)
+    H.soft(H.panel(low, "red", [w, m, along(m, w2, 0.95), along(w, w2, 1.25)], 0.055), blend)
     H.panel(low, "red_dk", [m, t, along(t, w2, 0.9), along(m, w2, 1.2)], 0.055)
-    H.panel(low, "maroon_dk", [along(w, w1, 0.5), along(m, w2, 1.2), along(t, w2, 0.9), along(t, w2, 0.5)], 0.035)
-    H.panel(low, "red", [along(w, w2, 1.2), along(m, w2, 1.2), along(mid(w, m), w2, 1.6)], 0.04)       # ponta em cunha (o retangulo lia como pedestal)
+    H.soft(H.panel(low, "maroon_dk", [along(w, w1, 0.5), along(m, w2, 1.2), along(t, w2, 0.9), along(t, w2, 0.5)], 0.035), blend)
+    H.soft(H.panel(low, "red", [along(w, w2, 1.2), along(m, w2, 1.2), along(mid(w, m), w2, 1.6)], 0.04), blend)
 
 
 def make():
@@ -151,6 +159,10 @@ def joints():
         out[f"thigh.{side}"] = ((s * LX * 0.85, HIPY, -0.02), (s * LX, KNEE[0], KNEE[1]))
         out[f"shin.{side}"] = ((s * LX, KNEE[0], KNEE[1]), (s * LX, ANK[0], ANK[1]))
         out[f"foot.{side}"] = ((s * LX, ANK[0], ANK[1]), (s * LX, 0.06, 0.3))
+    for s, n in ((1, 1), (-1, 2)):      # pivôs no ombro e no punho reais da asa, mantendo a direção de repouso da família
+        r, w = mx(ROOT, s), mx(WRIST, s)
+        out[f"wing{n}.upper"] = (r, (r[0] + s * 0.55, r[1] + 0.25, r[2] - 0.10))
+        out[f"wing{n}.lower"] = (w, (w[0] + s * 0.54, w[1] - 0.15, w[2] - 0.25))
     return out
 
 

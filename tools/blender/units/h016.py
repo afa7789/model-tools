@@ -6,6 +6,7 @@ Montaria na escala da prancha (x1.5); piloto ~36 % da altura (assento -> capacet
 direito, à frente do piloto e longe das asas
 (asas abertas para os lados e varridas para tras, cada uma uma superficie continua presa ao ombro).
 """
+import math
 import pathlib
 import sys
 
@@ -14,7 +15,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "tan": 0xC99A5B, "tan_dk": 0x9A6E3C, "cream": 0xF2E6D0, "ivory": 0xF4E7BE, "ivory_dk": 0xE3CB8C, "beak": 0xE0A920, "eye": 0xFFD020,
-    "red": 0x84321E, "dark": 0x2E2C38, "jacket": 0x30303C, "pants": 0x6A7690, "boot": 0x2A2526,
+    "red": 0x84321E, "russet": 0xA84B2A, "umber": 0x56261E, "dark": 0x2E2C38, "jacket": 0x30303C, "pants": 0x6A7690, "boot": 0x2A2526,
     "helmet": 0x6B4430, "gold": 0xD9A82E, "steel": 0x8795AD, "copper": 0xB8703F, "skin": 0xD9A890, "strap": 0x7A4B2D,
     "cyan": 0x2FE3F2,        # faces carregadas do martelo: o acento saturado no alto
 }
@@ -91,10 +92,13 @@ def tail():
     fr("tail.3", "beak", (0, 0.9, -1.9), (0, 0.9, -2.35), (0.12, 0.05), (0.01, 0.01), sides=4)
 
 
-# asa (lado +x): borda de ataque SH -> WR -> TIP, borda de fuga ROOT -> TM -> TT
+# asa (lado +x): borda de ataque arqueada SH -> WR -> TIP, penas em camadas esculpidas de águia
 SH, WR, TIP = (0.5, 1.5, 0.1), (1.3, 2.6, -0.1), (2.5, 3.3, -0.9)
-BACK = [(0.45, 1.2, -0.75), (1.4, 1.55, -1.3), (2.2, 2.0, -1.9)]
-BANDS = ((0.0, 0.55, "red"), (0.55, 0.68, "cream"), (0.68, 0.8, "dark"), (0.8, 0.9, "cream"), (0.9, 1.0, "dark"))
+LEAD_ARC = [
+    (0.48, 1.48, 0.08), (0.86, 2.10, 0.06), (1.30, 2.64, -0.05),
+    (1.74, 3.02, -0.28), (2.18, 3.24, -0.58), (2.56, 3.26, -0.94),
+]
+LEAD_RAD = [(0.18, 0.16), (0.15, 0.14), (0.13, 0.11), (0.10, 0.09), (0.07, 0.06), (0.03, 0.025)]
 
 
 def lerp(a, b, t):
@@ -105,26 +109,133 @@ def flip(p, s):
     return (p[0] * s, p[1], p[2])
 
 
-def weigh(p):
-    low = min(max((abs(p[0]) / S - 0.55) / 0.75, 0.0), 1.0)
-    return {"low": low, "up": 1.0 - low}
+def _sample_poly(pts, t):
+    u = min(max(t, 0.0), 1.0) * (len(pts) - 1)
+    i = min(int(u), len(pts) - 2)
+    return lerp(pts[i], pts[i + 1], u - i)
+
+
+def _wing_weight(p, up, low):
+    w = min(max((abs(p[0]) / S - 0.92) / 0.42, 0.0), 1.0)
+    return {low: w, up: 1.0 - w}
+
+
+def _feather_blade(up, low, tone, pts, widths, thicks, s):
+    """Pena esculpida em seção losangular/aerofólio (nervura central marcada, bordas afiadas) orientada no plano da asa."""
+    import bmesh
+    from mathutils import Vector
+
+    bpts = [H.to_blender(T(flip(p, s))) for p in pts]
+    wing_up = H.to_blender(flip((-0.38, 0.84, 0.38), s)).normalized()
+    bm = bmesh.new()
+    rings = []
+    for i, c in enumerate(bpts):
+        d = (bpts[min(i + 1, len(bpts) - 1)] - bpts[max(i - 1, 0)]).normalized()
+        side = d.cross(wing_up)
+        side = side.normalized() if side.length > 1e-4 else Vector((0, 1, 0))
+        norm = side.cross(d).normalized()
+        w, th = widths[i] * XF["k"], thicks[i] * XF["k"]
+        rings.append([bm.verts.new(c + side * w), bm.verts.new(c + norm * th),
+                      bm.verts.new(c - side * w), bm.verts.new(c - norm * th * 0.65)])
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(4):
+            nk = (k + 1) % 4
+            bm.faces.new((r0[k], r0[nk], r1[nk], r1[k]))
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    obj = H._piece(bm, up, tone)
+    H.soft(obj, lambda p, up=up, low=low: _wing_weight(p, up, low))
+    return obj
+
+
+def _wing_coverts(s, up, low):
+    """Camadas de penas coberteiras (ombro, médias e faixa creme) acompanhando o arco da borda de ataque."""
+    # núcleo fino interno para vedar a base entre as raízes das penas
+    core = [flip(p, s) for p in ((0.50, 1.48, 0.02), (1.30, 2.58, -0.10), (2.25, 3.16, -0.68),
+                                 (1.90, 2.52, -1.20), (1.15, 2.02, -0.78), (0.48, 1.32, -0.48))]
+    H.soft(panel(up, "umber", core, 0.045), lambda p, up=up, low=low: _wing_weight(p, up, low))
+    # 9 coberteiras de ombro (russet/red) bem cheias ao longo da borda de ataque
+    for i in range(9):
+        t = 0.03 + 0.68 * i / 8
+        r = _sample_poly(LEAD_ARC, t)
+        chord = 0.34 + 0.22 * math.sin(math.pi * (t / 0.72))
+        sweep = (-0.06 + 0.14 * t, -0.20 - 0.10 * t, -chord)
+        m = (r[0] + sweep[0] * 0.55, r[1] + sweep[1] * 0.5 + 0.07, r[2] + sweep[2] * 0.5)
+        e = (r[0] + sweep[0], r[1] + sweep[1] + 0.02, r[2] + sweep[2])
+        _feather_blade(up, low, "russet" if i % 2 == 0 else "red", [r, m, e],
+                       (0.11, 0.13, 0.05), (0.045, 0.036, 0.012), s)
+    # 11 coberteiras médias (red/umber) sobrepostas
+    for i in range(11):
+        t = 0.05 + 0.78 * i / 10
+        r = _sample_poly(LEAD_ARC, t)
+        chord = 0.52 + 0.34 * math.sin(math.pi * (t / 0.86))
+        sweep = (-0.02 + 0.22 * t, -0.34 - 0.14 * t, -chord)
+        b = (r[0] + sweep[0] * 0.18, r[1] + sweep[1] * 0.15 + 0.02, r[2] + sweep[2] * 0.18)
+        m = (r[0] + sweep[0] * 0.62, r[1] + sweep[1] * 0.58 + 0.06, r[2] + sweep[2] * 0.62)
+        e = (r[0] + sweep[0], r[1] + sweep[1], r[2] + sweep[2])
+        _feather_blade(up, low, "red" if i % 2 == 0 else "umber", [b, m, e],
+                       (0.11, 0.125, 0.045), (0.038, 0.030, 0.010), s)
+    # 11 grandes coberteiras em faixa creme arqueada (assinatura visual do grifo)
+    for i in range(11):
+        t = 0.06 + 0.80 * i / 10
+        r = _sample_poly(LEAD_ARC, t)
+        chord = 0.68 + 0.42 * math.sin(math.pi * (t / 0.88))
+        sweep = (0.02 + 0.28 * t, -0.44 - 0.18 * t, -chord)
+        b = (r[0] + sweep[0] * 0.34, r[1] + sweep[1] * 0.32 + 0.02, r[2] + sweep[2] * 0.34)
+        m = (r[0] + sweep[0] * 0.72, r[1] + sweep[1] * 0.68 + 0.04, r[2] + sweep[2] * 0.72)
+        e = (r[0] + sweep[0], r[1] + sweep[1], r[2] + sweep[2])
+        _feather_blade(up, low, "cream" if i % 2 == 0 else "ivory", [b, m, e],
+                       (0.10, 0.115, 0.04), (0.030, 0.024, 0.009), s)
+
+
+def _wing_flight_feathers(s, up, low):
+    """Rêmiges secundárias (asa interna) e primárias longas abertas em leque (pontas de águia)."""
+    # 9 rêmiges secundárias (asa interna: bem sobrepostas e cheias, borda de fuga recortada em arco)
+    for i in range(9):
+        u = i / 8
+        t = 0.04 + 0.44 * u
+        r = _sample_poly(LEAD_ARC, t)
+        length = 0.92 + 0.44 * math.sin(math.pi * (0.25 + 0.75 * u))
+        dx, dy, dz = -0.06 + 0.22 * u, -0.52 - 0.30 * u, -length
+        b = (r[0] + dx * 0.22, r[1] + dy * 0.20 - 0.015, r[2] + dz * 0.22)
+        m = (r[0] + dx * 0.66, r[1] + dy * 0.62 + 0.02, r[2] + dz * 0.66)
+        e = (r[0] + dx, r[1] + dy, r[2] + dz)
+        _feather_blade(up, low, "dark" if i % 2 == 0 else "umber", [b, m, e],
+                       (0.145, 0.155, 0.075), (0.032, 0.026, 0.008), s)
+    # 9 rêmiges primárias longas: internas fechadas e sobrepostas, 5 pontas externas abertas em dedos de águia
+    for i in range(9):
+        u = i / 8
+        t = 0.48 + 0.52 * u
+        r = _sample_poly(LEAD_ARC, t)
+        length = 1.48 - 0.22 * (u ** 1.4) + 0.16 * math.sin(math.pi * u)
+        ang = 0.18 + 0.90 * (u ** 1.15)
+        dx = length * math.sin(ang) * 0.78
+        dz = -length * math.cos(ang) * 0.96
+        dy = (-0.82 * (1.0 - u) + 0.22 * u) * (length / 1.35)
+        b = (r[0] + dx * 0.12, r[1] + dy * 0.10 - 0.01, r[2] + dz * 0.12)
+        m = (r[0] + dx * 0.58, r[1] + dy * 0.52 + 0.04, r[2] + dz * 0.58)
+        e = (r[0] + dx, r[1] + dy + 0.10 * u, r[2] + dz)
+        w_base = 0.145 - 0.035 * u
+        w_mid = 0.145 - 0.055 * u
+        w_tip = 0.055 if u < 0.42 else 0.018
+        _feather_blade(up, low, "dark" if i >= 2 else "umber", [b, m, e],
+                       (w_base, w_mid, w_tip), (0.030, 0.022, 0.008), s)
 
 
 def wing(s, n):
     up, low = f"wing{n}.upper", f"wing{n}.lower"
-    lead = [flip(p, s) for p in (SH, WR, TIP)]
-    back = [flip(p, s) for p in BACK]
-    fr(up, "dark", lead[0], lead[1], (0.17, 0.15), (0.12, 0.11), sides=6)
-    fr(low, "dark", lead[1], lead[2], (0.11, 0.1), (0.03, 0.03), sides=6)
-    for i in range(2):
-        for s0, s1, tone in BANDS:
-            quad = [lerp(lead[i], back[i], s0), lerp(lead[i + 1], back[i + 1], s0),
-                    lerp(lead[i + 1], back[i + 1], s1), lerp(lead[i], back[i], s1)]
-            obj = panel(up, tone, quad, 0.05)
-            H.soft(obj, lambda p, up=up, low=low: {low: weigh(p)["low"], up: weigh(p)["up"]})
-    for k in range(4):     # dedos de penas na ponta
-        a = lerp(lead[1], lead[2], 0.35 + 0.2 * k)
-        fr(low, "dark", a, lerp(a, lerp(back[1], back[2], 0.35 + 0.2 * k), 1.0), (0.04, 0.03), (0.015, 0.015), sides=4)
+    arc = [flip(p, s) for p in LEAD_ARC]
+    for i in range(len(arc) - 1):
+        bone = up if i < 2 else low
+        fr(bone, "umber" if i < 3 else "dark", arc[i], arc[i + 1], LEAD_RAD[i], LEAD_RAD[i + 1], sides=8)
+    # álula (pena do polegar na curva do punho)
+    wr = LEAD_ARC[2]
+    _feather_blade(up, low, "dark", [wr, (wr[0] + 0.18, wr[1] + 0.16, wr[2] + 0.06),
+                                     (wr[0] + 0.36, wr[1] + 0.20, wr[2] - 0.16)],
+                   (0.06, 0.07, 0.02), (0.025, 0.02, 0.008), s)
+    _wing_coverts(s, up, low)
+    _wing_flight_feathers(s, up, low)
 
 
 def rider_body():

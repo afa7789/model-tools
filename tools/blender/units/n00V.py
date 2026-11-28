@@ -14,7 +14,7 @@ import hand_unit as H  # noqa: E402
 PALETTE = {     # troll roxo, ombros um tom acima, moicano carmim vivo no alto (o acento), lâminas de aço claro; nada de preto chapado
     "skin": 0x84568A, "skin_lt": 0xB994CC, "skin_dk": 0x5E3C66, "gaunt": 0x4A4048, "strap": 0x7A7440,
     "sash": 0x8B3A32, "loin": 0xB8862E, "wrap": 0xB8A06C, "mohawk": 0xE0243A, "steel": 0xC2C6CE,
-    "block": 0x4A4650, "tusk": 0xF0E8C8, "eye": 0x3A2A3A, "wood": 0x6E4A30,
+    "edge": 0xE4E8F0, "block": 0x4A4650, "tusk": 0xF0E8C8, "eye": 0x3A2A3A, "wood": 0x6E4A30,
 }
 
 HIP, KNEE, ANKLE = 1.2, 0.66, 0.2
@@ -61,8 +61,9 @@ def torso():
         for s in (-1, 1):
             H.frustum("spine", "strap", (s * 0.3, 2.1, z0), (-s * 0.22, 1.6, z1), (0.07, 0.04), (0.07, 0.04), sides=4)
     # machado de reserva atravessado nas costas (enfeite das costas)
-    H.frustum("spine", "wood", (0.32, 1.5, -0.33), (-0.22, 2.12, -0.35), (0.055, 0.055), (0.055, 0.055), sides=4)
-    H.frustum("spine", "steel", (-0.16, 2.0, -0.38), (-0.46, 1.84, -0.4), (0.13, 0.04), (0.2, 0.035), sides=4)
+    H.frustum("spine", "wood", (0.32, 1.5, -0.33), (-0.22, 2.12, -0.35), (0.048, 0.048), (0.048, 0.048), sides=4)
+    H.frustum("spine", "steel", (-0.16, 2.0, -0.38), (-0.38, 1.88, -0.395), (0.12, 0.026), (0.18, 0.016), sides=4)
+    H.frustum("spine", "edge", (-0.38, 1.88, -0.395), (-0.46, 1.84, -0.4), (0.18, 0.016), (0.20, 0.008), sides=4)
 
 
 def hips():
@@ -106,18 +107,20 @@ def arm(s, side):
 
 
 def cleavers():
-    # esquerdo: baixo ao lado da coxa (relaxado e fora da linha do arremesso direito), lâmina apontando para baixo e para frente
-    H.frustum("forearm.L", "wood", (0.58, 1.24, 0.04), (0.58, 0.94, 0.50), (0.09, 0.09), (0.09, 0.09), sides=4)
+    # esquerdo: baixo ao lado da coxa (relaxado e fora da linha do arremesso direito), lâmina fina e afiada à frente
+    H.frustum("forearm.L", "wood", (0.58, 1.24, 0.04), (0.58, 0.94, 0.50), (0.068, 0.068), (0.065, 0.065), sides=4)
     H.frustum("forearm.L", "skin", (0.58, 1.16, 0.16), (0.58, 1.04, 0.36), (0.16, 0.15), (0.145, 0.135), sides=6)     # punho
     H.frustum("forearm.L", "skin_dk", (0.47, 1.18, 0.22), (0.50, 1.10, 0.38), (0.055, 0.05), (0.045, 0.04), sides=4)  # polegar
-    H.frustum("forearm.L", "block", (0.58, 0.98, 0.42), (0.58, 0.88, 0.58), (0.17, 0.14), (0.19, 0.14), sides=4)
-    H.frustum("forearm.L", "steel", (0.58, 0.92, 0.54), (0.58, 0.72, 0.92), (0.18, 0.12), (0.28, 0.10), sides=4)
-    # direito: erguido acima do ombro (um pouco mais aberto para fora, livre do moicano), lâmina larga apontando para a frente
-    H.frustum("cleaver", "wood", (-0.72, 2.3, 0.2), (-0.68, 2.96, 0.36), (0.1, 0.1), (0.1, 0.1), sides=4)
+    H.frustum("forearm.L", "block", (0.58, 0.98, 0.42), (0.58, 0.88, 0.58), (0.13, 0.065), (0.15, 0.055), sides=4)
+    H.frustum("forearm.L", "steel", (0.58, 0.91, 0.54), (0.58, 0.77, 0.82), (0.16, 0.042), (0.24, 0.024), sides=4)
+    H.frustum("forearm.L", "edge", (0.58, 0.77, 0.82), (0.58, 0.72, 0.93), (0.24, 0.024), (0.28, 0.008), sides=4)
+    # direito: erguido acima do ombro (livre do moicano), machadinha afinada com gume chanfrado apontando à frente
+    H.frustum("cleaver", "wood", (-0.72, 2.3, 0.2), (-0.68, 2.96, 0.36), (0.068, 0.068), (0.065, 0.065), sides=4)
     H.frustum("forearm.R", "skin", (-0.715, 2.44, 0.235), (-0.70, 2.7, 0.3), (0.16, 0.17), (0.14, 0.15), sides=6)      # punho
     H.frustum("forearm.R", "skin_dk", (-0.58, 2.5, 0.3), (-0.58, 2.7, 0.36), (0.05, 0.06), (0.04, 0.045), sides=4)    # polegar
-    H.frustum("cleaver", "block", (-0.68, 2.84, 0.2), (-0.68, 2.84, 0.5), (0.17, 0.17), (0.17, 0.2), sides=4)
-    H.frustum("cleaver", "steel", (-0.68, 2.84, 0.46), (-0.66, 2.8, 0.98), (0.16, 0.2), (0.2, 0.36), sides=4)
+    H.frustum("cleaver", "block", (-0.68, 2.84, 0.24), (-0.68, 2.84, 0.50), (0.085, 0.15), (0.068, 0.19), sides=4)
+    H.frustum("cleaver", "steel", (-0.68, 2.84, 0.47), (-0.665, 2.81, 0.86), (0.055, 0.19), (0.026, 0.31), sides=4)
+    H.frustum("cleaver", "edge", (-0.665, 2.81, 0.86), (-0.66, 2.80, 0.99), (0.026, 0.31), (0.008, 0.36), sides=4)
 
 
 def make():
