@@ -162,6 +162,40 @@ def hover_walk(f, first, last, hit):
     }, {}
 
 
+def _dual_chop_pose(f, first, last, _hit):
+    """Golpe duplo descendente (attack2, 1..24, contact=9): ergue as duas crescentes acima e a frente dos ombros
+    (nunca atras do corpo), desce num talho estendido bem a frente do tronco e da cauda (f3-4) e recolhe suave."""
+    tracks = {
+        "root": [(1, (0, 0, 0, 0, 0, 0)), (24, (0, 0, 0, 0, 0, 0))],
+        "base": [(1, (0, 0, 0, 0, 0, 0)), (4, (-3, 0, 0, 0, 0.05, -0.02)), (7, (-4, 0, 0, 0, 0.09, -0.03)),
+                 (8, (-4, 0, 0, 0, 0.09, -0.03)), (9, (20, 0, 0, 0, 0.01, 0.34)), (11, (22, 0, 0, 0, -0.01, 0.36)),
+                 (14, (24, 0, 0, 0, -0.04, 0.36)), (17, (12, 0, 0, 0, -0.01, 0.18)), (21, (4, 0, 0, 0, 0.0, 0.05)),
+                 (24, (0, 0, 0, 0, 0, 0))],
+        "spine": [(1, (0, 0, 0)), (4, (-3, 0, 0)), (7, (-4, 0, 0)), (8, (-4, 0, 0)),
+                  (9, (14, 0, 0)), (11, (16, 0, 0)), (14, (18, 0, 0)),
+                  (17, (8, 0, 0)), (21, (2, 0, 0)), (24, (0, 0, 0))],
+        "head": [(1, (0, 0, 0)), (4, (4, 0, 0)), (7, (6, 0, 0)), (8, (6, 0, 0)),
+                 (9, (-24, 0, 0)), (11, (-26, 0, 0)), (14, (-28, 0, 0)),
+                 (17, (-12, 0, 0)), (21, (-4, 0, 0)), (24, (0, 0, 0))],
+        "arm.L": [(1, (0, 0, 0)), (4, (-54, -8, 16)), (7, (-94, -10, 22)), (8, (-98, -10, 22)),
+                  (9, (-86, -14, 8)), (11, (-82, -14, 8)), (14, (-72, -14, 10)),
+                  (17, (-42, -8, 12)), (21, (-14, -3, 5)), (24, (0, 0, 0))],
+        "arm.R": [(1, (0, 0, 0)), (4, (-54, 8, -16)), (7, (-94, 10, -22)), (8, (-98, 10, -22)),
+                  (9, (-86, 14, -8)), (11, (-82, 14, -8)), (14, (-72, 14, -10)),
+                  (17, (-42, 8, -12)), (21, (-14, 3, -5)), (24, (0, 0, 0))],
+        "forearm.L": [(1, (0, 0, 0)), (4, (-10, -2, 4)), (7, (-14, -4, 4)), (8, (-16, -4, 4)),
+                      (9, (18, -6, 0)), (11, (20, -6, 0)), (14, (24, -6, 2)),
+                      (17, (10, -2, 2)), (21, (2, 0, 0)), (24, (0, 0, 0))],
+        "forearm.R": [(1, (0, 0, 0)), (4, (-10, 2, -4)), (7, (-14, 4, -4)), (8, (-16, 4, -4)),
+                      (9, (18, 6, 0)), (11, (20, 6, 0)), (14, (24, 6, -2)),
+                      (17, (10, 2, -2)), (21, (2, 0, 0)), (24, (0, 0, 0))],
+        "tail": [(1, (0, 0, 0)), (4, (6, 0, 0)), (7, (8, 0, 0)), (8, (8, 0, 0)),
+                 (9, (-18, 0, 0)), (11, (-20, 0, 0)), (14, (-22, 0, 0)),
+                 (17, (-10, 0, 0)), (21, (-3, 0, 0)), (24, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, f) for b, tr in tracks.items()}, {}
+
+
 def _dual_stab_pose(f, first, last, hit):
     """Estocada dupla simetrica (attack3, 1..21, contact=9): tronco alinhado reto a frente (zero torcao),
     prepara as duas crescentes paralelas a frente dos ombros (f1-2), crava ambas retas a frente no alvo (f3-4)
@@ -270,7 +304,11 @@ def _best_blade_roll(arm, meshes):
 
 
 def blades_flat(arm):
-    K.overlay(arm, {"walk": (hover_walk, _W_BONES), "spell": (_spectral_cast, _W_BONES)})
+    K.overlay(arm, {
+        "walk": (hover_walk, _W_BONES),
+        "attack2": (_dual_chop_pose, ("root",) + _W_BONES),
+        "spell": (_spectral_cast, _W_BONES),
+    })
     _build_attack3(arm)
     act = bpy.data.actions["death"]
     motion = H.BU.sibling("rig_motions").MOTIONS["wraith"][H.BU.ANIM["death"][len("keyed_"):]]
