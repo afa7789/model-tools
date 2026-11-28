@@ -18,16 +18,17 @@ PALETTE = {
 HIP, KNEE, ANKLE, LEG_X = 1.3, 0.74, 0.16, 0.2
 WAIST, NECK, TOP = 1.55, 2.12, 2.74
 SH_X, SH_Y = 0.4, 2.06
-# pose do papel (idle_fwd / walk_fwd): fuzil nivelado à frente nas duas mãos, coronha atrás do quadril esquerdo
-BUTT, MUZZLE = (0.26, 1.58, -0.62), (0.0, 1.42, 1.66)
-ELBOW = {"L": (0.54, 1.62, -0.26), "R": (-0.48, 1.6, 0.3)}
+# pose do papel (idle_fwd / walk_fwd): fuzil nivelado na altura do peito FORA da caixa torácica esquerda (sem atravessar
+# os quadris nem sobrar coronha atrás das costas), duas mãos no fuzil
+BUTT, MUZZLE = (0.40, 1.72, -0.22), (0.16, 1.70, 1.78)
+ELBOW = {"L": (0.58, 1.66, -0.06), "R": (-0.46, 1.64, 0.34)}
 
 
 def on_rifle(t):
     return tuple(BUTT[i] + (MUZZLE[i] - BUTT[i]) * t for i in range(3))
 
 
-HAND_L, HAND_R = on_rifle(0.3), on_rifle(0.56)
+HAND_L, HAND_R = on_rifle(0.24), on_rifle(0.52)
 
 
 def head():
@@ -120,4 +121,5 @@ def joints():
     return out
 
 
-H.build("n00D", "biped", PALETTE, make, joints())
+_G = tuple(MUZZLE[i] - HAND_L[i] for i in range(3))
+H.build("n00D", "biped", PALETTE, make, joints(), hand=f"L:{_G[0]:.2f},{_G[2]:.2f},{_G[1]:.2f}")

@@ -19,9 +19,10 @@ HIP, KNEE, ANKLE, LEG_X, KNEE_X, FOOT_X = 1.1, 0.5, 0.17, 0.28, 0.43, 0.5
 WAIST, NECK, TOP = 1.42, 2.16, 2.72
 SH_X, SH_Y = 0.54, 2.12         # ossos como na rodada anterior: o curso do stab_2h depende deles
 SLOUCH, HEAD_Z = 0.07, 0.12     # morto-vivo curvado: peito, ombros e cabeça à frente da cintura, corcova atrás
-# pose do papel (idle_fwd / walk_fwd): alabarda nivelada à frente nas duas mãos, cabo atrás do quadril esquerdo
-BUTT, TIP = (0.3, 1.5, -0.8), (0.02, 1.4, 1.72)
-ELBOW = {"L": (0.7, 1.58, -0.28), "R": (-0.6, 1.56, 0.34)}
+# pose do papel (idle_fwd / walk_fwd): lâmina de duas mãos nivelada FORA do lado esquerdo do casaco (sem atravessar a
+# cintura nem sobrar cabo atrás das costas), duas mãos firmes na empunhadura
+BUTT, TIP = (0.48, 1.52, -0.24), (0.28, 1.50, 2.04)
+ELBOW = {"L": (0.70, 1.62, -0.10), "R": (-0.54, 1.58, 0.38)}
 SKIRT_MID = 0.95
 HAFT = tuple(TIP[i] - BUTT[i] for i in range(3))
 
@@ -37,7 +38,7 @@ def on_haft(t):
     return tuple(BUTT[i] + (TIP[i] - BUTT[i]) * t for i in range(3))
 
 
-HAND_L, HAND_R = on_haft(0.3), on_haft(0.56)
+HAND_L, HAND_R = on_haft(0.18), on_haft(0.42)
 
 
 def head():
@@ -105,16 +106,21 @@ def arm(s, side, hand):
 
 
 def axe():
-    """Gládio de haste nivelado: cabo grosso e lâmina larga em folha, clara, em pé e simétrica em volta do cabo, com a
-    ponta no eixo (lê como lâmina de perfil dos dois lados e de cima)."""
+    """Lâmina longa de duas mãos (montante/gládio de haste): empunhadura escura curta com pomo e guarda larga de aço,
+    lâmina longa, afilada e clara com fio central (lê como espada/gládio, nunca como pá)."""
     f = "forearm.L"
-    H.frustum(f, "haft", BUTT, on_haft(0.75), (0.1, 0.1), (0.1, 0.1), sides=6)
-    H.frustum(f, "black", on_haft(-0.03), on_haft(0.05), (0.14, 0.14), (0.13, 0.13), sides=6)
-    H.frustum(f, "blade", on_haft(0.7), on_haft(0.78), (0.2, 0.2), (0.16, 0.16), sides=6)        # guarda
-    x, y = on_haft(0.85)[0], on_haft(0.85)[1]
-    H.panel(f, "blade", [(x, y - 0.14, 1.0), (x, y - 0.32, 1.16), (x, y - 0.26, 1.56), (x, y, TIP[2] + 0.12),
-                         (x, y + 0.26, 1.56), (x, y + 0.32, 1.16), (x, y + 0.14, 1.0)], thickness=0.2)
-    H.panel(f, "blade_lt", [(x, y - 0.1, 1.08), (x, y - 0.14, 1.5), (x, y, TIP[2] + 0.06), (x, y + 0.14, 1.5), (x, y + 0.1, 1.08)], thickness=0.26)
+    H.frustum(f, "haft", BUTT, on_haft(0.48), (0.075, 0.075), (0.08, 0.08), sides=6)
+    H.frustum(f, "collar", on_haft(-0.04), on_haft(0.05), (0.12, 0.12), (0.10, 0.10), sides=6)     # pomo metálico
+    g = on_haft(0.48)
+    H.box(f, "collar", g, (0.14, 0.44, 0.10))                                                     # guarda cruzada
+    b0, b1, b2, b3 = on_haft(0.50), on_haft(0.68), on_haft(0.90), on_haft(1.04)
+    H.panel(f, "blade", [(b0[0], b0[1] - 0.15, b0[2]), (b1[0], b1[1] - 0.18, b1[2]),
+                         (b2[0], b2[1] - 0.12, b2[2]), (b3[0], b3[1], b3[2]),
+                         (b2[0], b2[1] + 0.12, b2[2]), (b1[0], b1[1] + 0.18, b1[2]),
+                         (b0[0], b0[1] + 0.15, b0[2])], thickness=0.09)
+    H.panel(f, "blade_lt", [(b0[0], b0[1] - 0.07, b0[2] + 0.04), (b2[0], b2[1] - 0.06, b2[2]),
+                            (b3[0], b3[1], b3[2] - 0.04), (b2[0], b2[1] + 0.06, b2[2]),
+                            (b0[0], b0[1] + 0.07, b0[2] + 0.04)], thickness=0.13)
 
 
 def make():
@@ -139,5 +145,6 @@ def joints():
     return out
 
 
-_GRIP = tuple(TIP[i] - HAND_L[i] for i in range(3))     # a linha do cabo até a ponta (a medida pegava a folha larga: stab_2h 0,47 H)
-H.build("n00C", "biped", PALETTE, make, joints(), hand=f"L:{_GRIP[0]:.2f},{_GRIP[2]:.2f},{_GRIP[1]:.2f}")
+_GRIP = tuple(TIP[i] - HAND_L[i] for i in range(3))     # a linha do cabo até a ponta
+H.build("n00C", "biped", PALETTE, make, joints(), hand=f"L:{_GRIP[0]:.2f},{_GRIP[2]:.2f},{_GRIP[1]:.2f}",
+        dropped=(0.25, -0.15, -0.95))

@@ -121,7 +121,7 @@ def gun():
     H.wheel(f, "steel_dk", (0.44, 1.2, 0.5), 0.3, 0.26, sides=8)                                       # tambor
     H.wheel(f, "steel_lt", (0.59, 1.2, 0.5), 0.2, 0.05, sides=8)
     H.frustum(f, "gold", (0.44, 1.46, 0.56), (0.24, 1.66, 0.62), (0.1, 0.04), (0.1, 0.04), sides=4)   # a fita entra na caixa
-    H.frustum(f, "steel_lt", (-0.96, BAR_Y, BAR_Z), (0.96, BAR_Y, BAR_Z), (0.07, 0.07), (0.07, 0.07), sides=6)
+    H.frustum(f, "steel_lt", (-0.80, BAR_Y, BAR_Z), (0.80, BAR_Y, BAR_Z), (0.065, 0.065), (0.065, 0.065), sides=6)
     H.frustum(f, "wood", (0, 1.3, 0.05), (0, 0.9, -0.5), (0.14, 0.2), (0.18, 0.28), sides=4)
     H.frustum(f, "steel", (0, 1.22, BAR_Z), (0, BAR_Y, BAR_Z), (0.1, 0.1), (0.13, 0.13), sides=6)
 
@@ -149,4 +149,4 @@ def joints():
     return out
 
 
-H.build("h0A2", "biped", PALETTE, make, joints())
+H.build("h0A2", "biped", PALETTE, make, joints(), dropped=(0.25, -0.15, -0.95))

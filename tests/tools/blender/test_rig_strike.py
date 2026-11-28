@@ -835,6 +835,32 @@ class Gate(unittest.TestCase):
         whip = P.joints("harpy", side["clip"][side["hit"] - 1])
         self.assertGreater(whip["arm.R"][0][1] - whip["forearm.R"][1][1], 0.25, "throw_side does not whip ahead")
 
+    def test_shoot_2h_dart_and_slice_diagonal_stay_forward_and_controlled(self):
+        """shoot_2h uses own-arm solve with controlled recoil (not 45 deg overhead snap), dart cocks out ahead of
+        the shoulder and pushes forward before release, and slice_diagonal finishes ahead at mid height."""
+        b = (0.0, 1.0, 0.0)
+        grip = (("L", None), ("R", b))
+        s2 = M.motion("biped", "shoot_2h", 24, grip, 1.0, 1.0, "idle_fwd")
+        self.assertTrue(RS.STRIKES["shoot_2h"].get("own"))
+        # recoil stays controlled: barrel z component at contact < 0.35 (well below a 45 deg snap)
+        hit = s2["hit"]
+        sdir = P.unit([t - w for t, w in zip(tip("biped", s2["clip"][hit], "R", b), P.joints("biped", s2["clip"][hit])["forearm.R"][1])])
+        self.assertLess(sdir[2], 0.35, f"shoot_2h recoil climbs too high: {sdir}")
+        self.assertLess(sdir[1], -0.85, f"shoot_2h recoil not aimed forward: {sdir}")
+        # dart: wind-up stays ahead of shoulder, whip (-1) pushes well ahead before release
+        dart = M.motion("biped", "dart", 24, grip, 1.0)
+        dh = dart["hit"]
+        for off in (-3, -2, -1):
+            js = P.joints("biped", dart["clip"][dh + off])
+            self.assertGreater(js["arm.R"][0][1] - js["forearm.R"][1][1], 0.0, f"dart key {off} behind shoulder")
+        whip_d = P.joints("biped", dart["clip"][dh - 1])
+        self.assertGreater(whip_d["arm.R"][0][1] - whip_d["forearm.R"][1][1], 0.30, "dart does not push ahead before release")
+        # slice_diagonal: finishes forward and clear of the knees (hand well ahead, blade not straight down)
+        diag = M.motion("biped", "slice_diagonal", 24, grip, 1.0)
+        ddir = P.unit([t - w for t, w in zip(tip("biped", diag["clip"][diag["hit"]], "R", b), P.joints("biped", diag["clip"][diag["hit"]])["forearm.R"][1])])
+        self.assertLess(ddir[1], -0.55, f"slice_diagonal contact not forward: {ddir}")
+        self.assertGreater(ddir[2], -0.65, f"slice_diagonal contact too low into knees: {ddir}")
+
 
 if __name__ == "__main__":
     unittest.main()

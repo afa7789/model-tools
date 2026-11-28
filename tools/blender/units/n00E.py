@@ -8,11 +8,12 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
-PALETTE = {     # escuro com dourado; sem preto chapado (carvão-vinho), sem azul nas canelas
+PALETTE = {     # escuro com dourado; sem preto chapado (carvão-vinho), sem azul nas canelas; gancho aço claro bem destacado
     "skin": 0xD48F7C, "skin_dk": 0xA06272, "face": 0x5A3F45, "armor": 0x6A5763, "gold": 0xE0A83A,
     "gauntlet": 0x8A8D92, "gauntlet_dk": 0x5F6166, "greave": 0x4A3E46, "cloth": 0x38313A, "foot": 0x5E5459,
-    "horn": 0xD2D0CC, "helm": 0x6E5C69, "eye": 0xFF2A2A, "tooth": 0xEEE2C4, "hook": 0x9A9DA2, "blood": 0x7A1E22,
+    "horn": 0xD2D0CC, "helm": 0x6E5C69, "eye": 0xFF2A2A, "tooth": 0xEEE2C4, "hook": 0xD4D8E0, "blood": 0xC8242C,
 }
 
 LEG_X, KNEE_X, FOOT_X, HIP, KNEE, ANKLE = 0.3, 0.34, 0.38, 1.08, 0.6, 0.2
@@ -114,12 +115,15 @@ def fist(s, side):
 
 
 def hook(s, side):
+    """Grande gancho de açougueiro em C aberto: haste clara saindo do punho, curva larga com vão interno bem legível na
+    câmera de partida e ponta curva ensanguentada."""
     b, wr, fi = f"forearm.{side}", mir(WRIST, s), mir(FIST, s)
-    H.frustum(b, "cloth", wr, lerp(wr, fi, 0.6), (0.28, 0.28), (0.22, 0.22), sides=6)
+    H.frustum(b, "cloth", wr, lerp(wr, fi, 0.55), (0.28, 0.28), (0.22, 0.22), sides=6)
+    H.frustum(b, "gauntlet_dk", lerp(wr, fi, 0.45), lerp(wr, fi, 0.72), (0.23, 0.23), (0.17, 0.17), sides=6)  # colar do gancho
     x = wr[0]
-    pts = [lerp(wr, fi, 0.5), (x, 0.52, 0.72), (x, 0.3, 0.86), (x, 0.26, 1.08), (x, 0.5, 1.2)]
-    H.chain(b, "hook", pts[:4], [(0.2, 0.2), (0.19, 0.19), (0.18, 0.18), (0.16, 0.16)])   # gancho grosso e claro: o fino piscava
-    H.frustum(b, "blood", pts[3], pts[4], (0.16, 0.16), (0.05, 0.05), sides=6)            # ponta ensanguentada
+    pts = [lerp(wr, fi, 0.65), (x, 0.60, 0.80), (x, 0.26, 0.98), (x, 0.20, 1.38), (x, 0.50, 1.62), (x, 0.88, 1.44)]
+    H.chain(b, "hook", pts[:5], [(0.13, 0.13), (0.12, 0.12), (0.115, 0.115), (0.11, 0.11), (0.10, 0.10)], sides=6)
+    H.frustum(b, "blood", pts[4], pts[5], (0.105, 0.105), (0.025, 0.025), sides=6)                             # ponta curva ensanguentada
 
 
 def make():
@@ -144,4 +148,20 @@ def joints():
     return out
 
 
-H.build("n00E", "biped", PALETTE, make, joints())
+def gauntlet_punch(arm):
+    """No attack2 (soco da manopla direita): o tronco gira para trás carregando o ombro direito e dispara um soco pesado
+    à frente ao longo do alvo, mantendo o gancho esquerdo fora do caminho."""
+    spine_t = [(0.0, (0, 0, 0)), (0.22, (-8, -26, 0)), (0.34, (-10, -30, 0)), (0.45, (14, 24, 0)), (0.60, (12, 20, 0)), (1.0, (0, 0, 0))]
+    arm_r = [(0.0, (0, 0, 0)), (0.22, (36, 12, -16)), (0.34, (44, 15, -20)), (0.45, (-72, -10, 8)), (0.60, (-66, -8, 6)), (1.0, (0, 0, 0))]
+    fore_r = [(0.0, (0, 0, 0)), (0.22, (-26, 0, 0)), (0.34, (-30, 0, 0)), (0.45, (18, 0, 0)), (0.60, (14, 0, 0)), (1.0, (0, 0, 0))]
+    arm_l = [(0.0, (0, 0, 0)), (0.22, (-12, 0, 12)), (0.45, (28, 0, 16)), (0.60, (24, 0, 14)), (1.0, (0, 0, 0))]
+
+    def pose_at(f, first, last, _hit):
+        t = (f - first) / max(last - first, 1)
+        return {"spine": K.ease(spine_t, t), "arm.R": K.ease(arm_r, t), "forearm.R": K.ease(fore_r, t),
+                "arm.L": K.ease(arm_l, t), "forearm.L": (0, 0, 0)}, {}
+
+    K.overlay(arm, {"attack2": (pose_at, ("spine", "arm.R", "forearm.R", "arm.L", "forearm.L"))})
+
+
+H.build("n00E", "biped", PALETTE, make, joints(), hand="L:0,0.90,-0.45", keyed=gauntlet_punch)

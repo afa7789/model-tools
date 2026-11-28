@@ -23,8 +23,8 @@ SH_X, SH_Y = 0.52, 1.95
 BUTT, TIP = Vector((0.34, 1.22, -0.9)), Vector((0.04, 1.98, 1.5))
 ELBOW = {"L": (0.68, 1.5, -0.3), "R": (-0.6, 1.45, 0.1)}
 WRIST = {"L": tuple(BUTT.lerp(TIP, 0.3) + Vector((0.03, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.56) + Vector((-0.06, 0.03, 0)))}
-# playtest alpha-19: o dardo na metade do tamanho (1,27 m), encolhido em volta das duas mãos (elas seguem no cabo)
-JAV_BUTT, JAV_TIP = BUTT.lerp(TIP, 0.43 - 0.215), BUTT.lerp(TIP, 0.43 + 0.285)
+# dardo curto mas legível à frente da máscara na câmera de partida (~1,52 m): as duas mãos seguem no cabo
+JAV_BUTT, JAV_TIP = BUTT.lerp(TIP, 0.43 - 0.215), BUTT.lerp(TIP, 0.43 + 0.40)
 
 
 def head():
@@ -72,11 +72,11 @@ def arms_javelin():
         PP.limb(f"arm.{side}", "fur", (s * SH_X, SH_Y - 0.02, 0), tuple(elbow), (0.16, 0.17), (0.12, 0.13))
         PP.limb(f"forearm.{side}", "fur", tuple(elbow), tuple(elbow.lerp(wrist, 0.9)), (0.13, 0.14), (0.1, 0.105), swell=1.18, at=0.3)
         PP.fist(f"forearm.{side}", "fur_dk", tuple(wrist), tuple(TIP - BUTT), 0.13, knuckles=(-s, 0, 0))
-    neck, barb = JAV_BUTT.lerp(JAV_TIP, 0.72), JAV_BUTT.lerp(JAV_TIP, 0.84)
-    H.frustum("dart", "shaft", JAV_BUTT, neck, (0.06, 0.06), (0.06, 0.06), sides=6)
-    H.frustum("dart", "scarf", JAV_BUTT.lerp(JAV_TIP, 0.64), neck, (0.09, 0.09), (0.09, 0.09), sides=6)    # amarra laranja
-    H.frustum("dart", "steel", neck, barb, (0.06, 0.05), (0.15, 0.05), sides=4)                              # folha clara
-    H.frustum("dart", "steel", barb, JAV_TIP, (0.15, 0.05), (0.02, 0.02), sides=4)
+    neck, barb = JAV_BUTT.lerp(JAV_TIP, 0.66), JAV_BUTT.lerp(JAV_TIP, 0.80)
+    H.frustum("dart", "shaft", JAV_BUTT, neck, (0.065, 0.065), (0.065, 0.065), sides=6)
+    H.frustum("dart", "scarf", JAV_BUTT.lerp(JAV_TIP, 0.56), neck, (0.10, 0.10), (0.10, 0.10), sides=6)      # amarra laranja
+    H.frustum("dart", "steel", neck, barb, (0.07, 0.055), (0.17, 0.06), sides=4)                              # folha clara
+    H.frustum("dart", "steel", barb, JAV_TIP, (0.17, 0.06), (0.02, 0.02), sides=4)
 
 
 def make():

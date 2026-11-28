@@ -13,6 +13,7 @@ from mathutils import Vector
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
     "green": 0x11A75C, "green_dk": 0x0C8A4A, "olive": 0xA9A31A, "lime": 0x8DBF1E, "pale": 0xD7E57F,
@@ -23,10 +24,10 @@ PALETTE = {     # cores lidas da prancha
 # juntas (família biped): quadril baixo e atrás, joelhos abertos à frente
 HIP, KNEE, ANKLE, TOE = (0.3, 0.95, -0.45), (0.8, 0.68, 0.1), (0.55, 0.15, -0.35), (1.0, 0.07, 0.35)
 SH, EL_L, WR_L = (0.62, 1.62, -0.05), (0.8, 1.05, 0.1), (0.4, 0.45, 0.35)
-# pose do papel shoulder (idle_shoulder / walk_shoulder): cotovelo direito dobrado, punho à frente do ombro, o malho deita
-# no ombro e aponta para trás, para cima e para o meio (a cabeça de pedra fica atrás do crânio: lê dos dois lados)
-EL_R, HAND_R = (0.95, 1.25, 0.2), (-0.85, 1.7, 0.5)
-AIM = Vector((0.4, 0.5, -1.0)).normalized()
+# pose do papel shoulder (idle_shoulder / walk_shoulder): cotovelo direito dobrado, punho fora do ombro, o malho deita
+# sobre o ombro direito fora da barbatana da bochecha (cabeça de pedra atrás do ombro, longe do crânio)
+EL_R, HAND_R = (0.98, 1.25, 0.2), (-0.96, 1.72, 0.5)
+AIM = Vector((-0.04, 0.54, -1.0)).normalized()
 
 
 def mx(s, p):
@@ -126,5 +127,28 @@ def joints():
     return out
 
 
-# o malho mudou de pegada (era em pé na mão): do punho para trás e para cima, sobre o ombro direito
-H.build("n00I", "biped", PALETTE, make, joints(), hand="R:-0.67,-1.68,0.84")
+def mallet_chop(arm):
+    """Golpe de malho aberto pelo lado direito: ergue alto fora da cabeça, desce forte à frente fora do focinho e volta
+    pelo mesmo arco externo (sem nunca cruzar o crânio grande do murloc)."""
+    arm_t = [(0.0, (0, 0, 0)), (0.20, (-22, -16, -24)), (0.34, (-28, -18, -28)),
+             (0.47, (38, -14, -16)), (0.58, (34, -14, -16)), (0.76, (-14, -18, -24)), (1.0, (0, 0, 0))]
+    fore_t = [(0.0, (0, 0, 0)), (0.20, (24, 0, -10)), (0.34, (32, 0, -12)),
+              (0.47, (108, 0, -6)), (0.58, (104, 0, -6)), (0.76, (28, 0, -10)), (1.0, (0, 0, 0))]
+
+    def pose_at(f, first, last, hit):
+        t = (f - first) / max(last - first, 1)
+        if hit:
+            # alinha o pico do golpe (0.47) exatamente no frame de contato do clipe
+            if f <= hit:
+                t = 0.47 * (f - first) / max(hit - first, 1)
+            else:
+                t = 0.47 + 0.53 * (f - hit) / max(last - hit, 1)
+        return {"arm.R": K.ease(arm_t, t), "forearm.R": K.ease(fore_t, t)}, {}
+
+    K.overlay(arm, {"attack": (pose_at, ("arm.R", "forearm.R"))})
+
+
+# o malho sobre o ombro direito: arco externo sem cruzar o crânio; flat deita o cadáver no chão
+_M = AIM * 1.7
+H.build("n00I", "biped", PALETTE, make, joints(), hand=f"R:{-_M.x:.2f},{_M.z:.2f},{_M.y:.2f}",
+        own_arm=True, faced=True, flat=True, keyed=mallet_chop)

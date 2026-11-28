@@ -16,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import e00F as E  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {**E.PALETTE, "bark": 0x7A5230, "bark_dk": 0x4E3422,
            # copa mais clara que o musgo dos ombros (0x5C9A2C) e mais fria que o lima da cabeça
@@ -71,7 +72,19 @@ def joints():
     return out
 
 
+def warcry_tree(arm):
+    """No warcry (Taunt), o braço direito ergue a árvore alto e aberta para o lado direito (longe da cabeça e do quadril)."""
+    arm_track = [(0.0, (0, 0, 0)), (0.28, (8, -6, 18)), (0.55, (14, -14, 38)), (0.78, (14, -14, 38)), (1.0, (0, 0, 0))]
+    fore_track = [(0.0, (0, 0, 0)), (0.28, (12, -4, 10)), (0.55, (28, -10, 20)), (0.78, (28, -10, 20)), (1.0, (0, 0, 0))]
+
+    def pose_at(f, first, last, _hit):
+        t = (f - first) / max(last - first, 1)
+        return {"arm.R": K.ease(arm_track, t), "forearm.R": K.ease(fore_track, t)}, {}
+
+    K.overlay(arm, {"spell": (pose_at, ("arm.R", "forearm.R"))})
+
+
 if __name__ == "__main__":
     # grip: a palavra não é a corda real do tronco (a real, "-0.47,-2.34,1.45", dava 0,42 H no slice_diagonal): dito mais
     # em pé, o antebraço estende e os dois golpes passam o attack_gate; parado e andando não mudam
-    H.build("e00F_tree", "biped", PALETTE, make, joints(), hand="R:0,-1.2,1.2")
+    H.build("e00F_tree", "biped", PALETTE, make, joints(), hand="R:0,-1.2,1.2", own_arm=True, keyed=warcry_tree)

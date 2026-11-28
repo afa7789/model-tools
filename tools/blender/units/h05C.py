@@ -22,13 +22,12 @@ PALETTE = {
 HIP, KNEE, ANKLE, LEG_X, FOOT_X, KNEE_Z = 1.0, 0.58, 0.17, 0.23, 0.27, 0.05       # pernas longas: atirador esguio
 WAIST, NECK, TOP = 1.36, 1.90, 2.52
 SH_X, SH_Y = 0.5, 1.82
-# pose do papel (idle_fwd / walk_fwd): o fuzil mais longo da raça (1,5x o antigo: 4,26 m) NIVELADO à frente, mão
-# direita atrás no punho, esquerda à frente; coronha recuada para trás do corpo
-# (2026-11-19: encurtado para 3,06 m e equilibrado em volta do corpo: cabe em 0,8 x profundidade <= altura e fica no disco)
-BUTT, TIP = Vector((-0.30, 1.42, -1.08)), Vector((0.0, 1.38, 1.98))
+# pose do papel (idle_fwd / walk_fwd): fuzil de ferrolho com luneta (~2,25 m) nivelado FORA do lado direito do peito,
+# coronha encostada junto ao ombro direito (sem atravessar a cintura nem sobrar atrás das costas), duas mãos no cabo
+BUTT, TIP = Vector((-0.52, 1.58, -0.34)), Vector((-0.26, 1.56, 1.90))
 AXIS = (TIP - BUTT).normalized()
-ELBOW = {"R": (-0.6, 1.4, -0.32), "L": (0.5, 1.38, 0.36)}
-WRIST = {"R": tuple(BUTT.lerp(TIP, 0.35) + Vector((-0.05, 0.02, 0))), "L": tuple(BUTT.lerp(TIP, 0.58) + Vector((0.07, 0.0, 0)))}
+ELBOW = {"R": (-0.66, 1.44, -0.16), "L": (0.48, 1.46, 0.34)}
+WRIST = {"R": tuple(BUTT.lerp(TIP, 0.28) + Vector((-0.03, -0.02, 0))), "L": tuple(BUTT.lerp(TIP, 0.56) + Vector((0.06, -0.02, 0)))}
 
 
 def hem(p):
@@ -74,9 +73,9 @@ def torso():
 
 
 def lantern():
-    c = (-0.54, 0.96, 0.03)
+    c = (0.50, 1.02, 0.08)
     H.frustum("pelvis", "brass", (c[0], c[1] - 0.17, c[2]), (c[0], c[1] + 0.17, c[2]), (0.17, 0.17), (0.14, 0.14), sides=4)
-    H.frustum("pelvis", "glass", (c[0], c[1] - 0.12, c[2]), (c[0], c[1] + 0.12, c[2]), (0.16, 0.12), (0.13, 0.1), sides=4)
+    H.frustum("pelvis", "glass", (c[0], c[1] - 0.12, c[2]), (c[0], c[1] + 0.12, c[2]), (0.18, 0.14), (0.15, 0.12), sides=4)
     H.frustum("pelvis", "brass", (c[0], c[1] + 0.17, c[2]), (c[0], c[1] + 0.3, c[2]), (0.05, 0.05), (0.03, 0.03), sides=6)
 
 
@@ -115,34 +114,34 @@ def arms():
 
 
 def scope(f):
-    """Luneta âmbar fina, 0,5 m ACIMA do cano (folga de 0,25 m à vista), ocular e objetiva em latão, dois suportes."""
-    up = Vector((0, 0.56, 0))
-    a, b = BUTT.lerp(TIP, 0.5) + up, BUTT.lerp(TIP, 0.77) + up
-    H.frustum(f, "brass", a, a + AXIS * 0.12, (0.13, 0.13), (0.13, 0.13), sides=8)             # ocular
-    H.frustum(f, "amber", a + AXIS * 0.12, b - AXIS * 0.2, (0.105, 0.105), (0.105, 0.105), sides=8)
-    H.frustum(f, "amber", b - AXIS * 0.2, b - AXIS * 0.1, (0.105, 0.105), (0.16, 0.16), sides=8)   # sino da objetiva
-    H.frustum(f, "brass", b - AXIS * 0.1, b, (0.165, 0.165), (0.165, 0.165), sides=8)
-    for t in (0.56, 0.69):      # suportes da luneta
-        m = BUTT.lerp(TIP, t) + Vector((0, 0.12, 0))
-        H.frustum(f, "steel_dk", m, m + up * 0.62, (0.05, 0.06), (0.04, 0.05), sides=4)
+    """Luneta fina montada logo acima da culatra: tubo escuro com anéis de latão e lente âmbar (sem parecer bazuca)."""
+    up = Vector((0, 0.22, 0))
+    a, b = BUTT.lerp(TIP, 0.34) + up, BUTT.lerp(TIP, 0.64) + up
+    H.frustum(f, "brass", a, a + AXIS * 0.08, (0.075, 0.075), (0.075, 0.075), sides=8)             # ocular
+    H.frustum(f, "steel_dk", a + AXIS * 0.08, b - AXIS * 0.14, (0.06, 0.06), (0.06, 0.06), sides=8)
+    H.frustum(f, "brass", b - AXIS * 0.14, b - AXIS * 0.05, (0.06, 0.06), (0.095, 0.095), sides=8)   # sino da objetiva
+    H.frustum(f, "amber", b - AXIS * 0.05, b, (0.095, 0.095), (0.09, 0.09), sides=8)               # lente âmbar
+    for t in (0.40, 0.56):      # suportes da luneta
+        m = BUTT.lerp(TIP, t) + Vector((0, 0.08, 0))
+        H.frustum(f, "steel_dk", m, m + up * 0.65, (0.035, 0.04), (0.03, 0.035), sides=4)
 
 
 def rifle():
-    """Fuzil de ferrolho com luneta, nivelado, no antebraço direito: coronha de madeira em cunha atrás do ombro
-    direito, culatra escura com ferrolho, telha de madeira curta e cano LONGO e fino em aço claro, mira e boca escuras."""
+    """Fuzil de ferrolho com luneta, proporcional (~2,25 m): coronha de madeira junto ao ombro direito, culatra escura
+    com ferrolho, telha de madeira e cano fino de aço claro com mira e boca escuras."""
     f = "forearm.R"
 
     def at(t, up=0.0):
         return BUTT.lerp(TIP, t) + Vector((0, up, 0))
-    H.frustum(f, "wood", at(0, -0.1), at(0.24), (0.14, 0.26), (0.12, 0.14), sides=4)                 # coronha em cunha
-    H.frustum(f, "steel_dk", at(-0.012, -0.1), at(0.008, -0.1), (0.15, 0.27), (0.15, 0.27), sides=4)   # soleira
-    H.frustum(f, "wood", at(0.24), at(0.43), (0.12, 0.14), (0.14, 0.14), sides=6)                    # punho
-    H.frustum(f, "wood", at(0.43, -0.02), at(0.66, -0.02), (0.15, 0.13), (0.14, 0.11), sides=6)      # telha
-    H.frustum(f, "steel_dk", at(0.3, 0.11), at(0.46, 0.11), (0.13, 0.09), (0.125, 0.085), sides=6)          # culatra
-    H.frustum(f, "steel_dk", at(0.38, 0.12) + Vector((-0.04, 0, 0)), at(0.4, 0.02) + Vector((-0.26, 0, 0)), (0.04, 0.04), (0.065, 0.065), sides=5)
-    H.frustum(f, "barrel", at(0.46, 0.08), TIP + Vector((0, 0.04, 0)) - AXIS * 0.14, (0.16, 0.11), (0.15, 0.1), sides=6)          # cano largo (0,3 m): 3 px na câmera de partida
-    H.frustum(f, "steel_dk", TIP + Vector((0, 0.04, 0)) - AXIS * 0.14, TIP + Vector((0, 0.04, 0)), (0.17, 0.12), (0.16, 0.11), sides=6)   # boca
-    H.frustum(f, "steel_dk", TIP + Vector((0, 0.1, 0)) - AXIS * 0.12, TIP + Vector((0, 0.22, 0)) - AXIS * 0.02, (0.035, 0.05), (0.025, 0.03), sides=4)   # massa de mira
+    H.frustum(f, "wood", at(0, -0.07), at(0.24), (0.085, 0.16), (0.08, 0.10), sides=4)                 # coronha em cunha
+    H.frustum(f, "steel_dk", at(-0.015, -0.07), at(0.008, -0.07), (0.09, 0.17), (0.09, 0.17), sides=4)   # soleira
+    H.frustum(f, "wood", at(0.24), at(0.42), (0.08, 0.10), (0.09, 0.095), sides=6)                    # punho
+    H.frustum(f, "wood", at(0.42, -0.015), at(0.66, -0.015), (0.095, 0.09), (0.085, 0.075), sides=6)  # telha
+    H.frustum(f, "steel_dk", at(0.30, 0.07), at(0.48, 0.07), (0.085, 0.065), (0.08, 0.06), sides=6)   # culatra
+    H.frustum(f, "steel_dk", at(0.38, 0.08) + Vector((-0.03, 0, 0)), at(0.40, 0.01) + Vector((-0.20, 0, 0)), (0.03, 0.03), (0.05, 0.05), sides=5)
+    H.frustum(f, "barrel", at(0.48, 0.05), TIP + Vector((0, 0.03, 0)) - AXIS * 0.12, (0.08, 0.075), (0.072, 0.068), sides=6)          # cano fino legível
+    H.frustum(f, "steel_dk", TIP + Vector((0, 0.03, 0)) - AXIS * 0.12, TIP + Vector((0, 0.03, 0)), (0.09, 0.082), (0.085, 0.078), sides=6)   # boca
+    H.frustum(f, "steel_dk", TIP + Vector((0, 0.07, 0)) - AXIS * 0.10, TIP + Vector((0, 0.16, 0)) - AXIS * 0.02, (0.025, 0.04), (0.02, 0.025), sides=4)   # massa de mira
     scope(f)
 
 

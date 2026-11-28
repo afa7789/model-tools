@@ -102,4 +102,4 @@ def joints():
     return out
 
 
-H.build("e00E", "biped", PALETTE, make, joints())
+H.build("e00E", "biped", PALETTE, make, joints(), hand="L:still;R:-")

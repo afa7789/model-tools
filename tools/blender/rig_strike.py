@@ -47,6 +47,12 @@ _SLICE = [(-3, *_SIDE), (-2, (0.80, -0.25, -0.12), (0.70, -0.70, -0.05)),
 _LOW = ((-0.45, 0.55, -0.30), (-0.65, 0.35, -0.70))          # arm across and low, blade down past the target
 _DIAGONAL = [(-3, (0.70, -0.10, 0.50), (0.80, -0.35, 0.50)), (-2, (0.70, -0.20, 0.55), (0.75, -0.45, 0.50)),
              (-1, (0.30, 0.70, 0.15), (0.35, 0.90, 0.10)), (0, *_LOW), (2, *_LOW)]
+# a heavy diagonal club/blade sweep (slice_diagonal): wound up high and wide AHEAD of the shoulder (never laid back
+# behind the torso) and brought diagonally across OUT AHEAD at mid height so a big club reaches the target instead of
+# burying its crown in the striker's own knees/shins
+_DIAG_OUT = ((-0.18, 0.88, -0.08), (-0.54, 0.64, -0.55))
+_DIAGONAL_CUT = [(-3, (0.64, 0.18, 0.56), (0.58, 0.12, 0.80)), (-2, (0.68, 0.14, 0.60), (0.62, 0.08, 0.78)),
+                 (-1, (0.30, 0.78, 0.18), (0.28, 0.94, 0.12)), (0, *_DIAG_OUT), (2, *_DIAG_OUT)]
 _BACK = ((0.15, -0.40, -0.25), (0.0, 1.0, 0.05))            # hand drawn back at the hip, blade at the target
 _OUT = ((0.0, 0.97, 0.0), (0.0, 1.0, -0.05))                # arm straight at the target, blade along it
 _STAB = [(-3, *_BACK), (-2, (0.15, -0.45, -0.25), (0.0, 1.0, 0.08)), (0, *_OUT), (2, *_OUT)]
@@ -85,6 +91,14 @@ _RIDER_SWEEP = [(-3, (0.72, 0.12, 0.45), (0.80, 0.12, 0.60)), (-2, (0.74, 0.08, 
 _LEVEL = ((0.10, 0.58, -0.12), (0.0, 1.0, 0.0))
 _SHOT = [(-2, *_LEVEL), (-1, *_LEVEL), (0, (0.10, 0.28, -0.06), (0.0, 0.95, 0.30)), (1, (0.10, 0.32, -0.08), (0.0, 0.97, 0.24)),
          (4, *_LEVEL), (12, *_LEVEL)]
+# a two-handed rifle shot (shoot_2h): solved on the unit's own arm ("own") so rifles carried levelled ahead stay at
+# chest/shoulder height instead of dropping to the hip (n00D/n01L) or snapping 45 deg overhead on recoil (hrif). The
+# kick drives the rifle straight back into the shoulder with a controlled ~8 deg muzzle climb (plus _held's torso rock)
+# and settles smoothly over two samples rather than popping in one frame
+_AIM_2H = ((0.08, 0.44, -0.06), (0.0, 1.0, 0.02))
+_SHOT_2H = [(-2, *_AIM_2H), (-1, *_AIM_2H), (0, (0.08, 0.24, -0.02), (0.0, 0.99, 0.14)),
+            (1, (0.08, 0.29, -0.04), (0.0, 0.99, 0.10)), (2, (0.08, 0.38, -0.05), (0.0, 1.0, 0.05)),
+            (4, *_AIM_2H), (10, *_AIM_2H)]
 # a bow, read from the game's camera (56 degrees above the ground): the bow arm points at the target and the stave
 # stands upright across it (leaning out it points at the camera from one side, leaning far ahead it lies down like a staff); the string hand pulls back along the ground
 # and on the release snaps open while the bow holds its aim (a small kick: KICK_MAX). Everything is over four samples after the shot.
@@ -168,10 +182,12 @@ _THROW = [(-3, (0.28, 0.06, 0.74), (0.08, 0.16, 0.98)), (-2, (0.28, 0.0, 0.80), 
 # are _THROW's)
 _JAVELIN = [(-3, (0.30, -0.40, 0.40), (0.02, 0.88, 0.47)), (-2, (0.30, -0.48, 0.38), (0.02, 0.90, 0.43)),
             (-1, (0.22, 0.30, 0.60), (0.0, 0.93, 0.36)), *_THROW[3:]]
-# a dart or a light javelin: cocked beside the head, point at the target, and pushed straight out at shoulder height
-# (the overarm _THROW swings the arm through a quarter circle from behind the head: right for an axe or a heavy spear)
-_DARTED = ((0.0, 0.96, 0.12), (0.0, 1.0, -0.04))
-_DART = [(-2, (0.22, -0.12, 0.22), (0.0, 1.0, 0.10)), (-1, (0.22, -0.20, 0.24), (0.0, 1.0, 0.08)), (0, *_DARTED), (2, *_DARTED)]
+# a dart or a light javelin: cocked OUT beside the cheek (never behind the head, where it skewered a wide skull mask),
+# point at the target, pushed straight out ahead (-1: dart still in hand advancing toward the target) and released at
+# full stretch at shoulder height
+_DARTED = ((0.06, 0.98, 0.12), (0.0, 1.0, -0.04))
+_DART = [(-3, (0.46, 0.18, 0.18), (0.0, 0.99, 0.12)), (-2, (0.48, 0.12, 0.20), (0.0, 0.99, 0.10)),
+         (-1, (0.24, 0.68, 0.16), (0.0, 1.0, 0.02)), (0, *_DARTED), (2, (0.06, 0.92, 0.06), (0.0, 1.0, -0.08))]
 # a flat blade flung sidearm (a crescent, a glaive, a disc): the arm opens level out to its own side, never behind the
 # shoulder (the overarm _THROW lays the weapon back over the head: a long blade sat behind the thrower, and from the
 # match camera only travel along the ground reads), whips round ahead and lets go at the target; the empty hand
@@ -310,17 +326,17 @@ STRIKES = {
     # lead 5: a cut with a key between the wind-up and the contact (-1: the blade passing the front) has four keys before
     # the contact; with LEAD they were each pushed a sample late (track) and the contact the game times its hit on
     # (rig_motions.WINDUP) was that passing key, a frame before the blade arrives
-    "slice_diagonal": _one(_DIAGONAL, rider=_RIDER_SWEEP, lead=5), "claw_rake": _one(_DIAGONAL, lead=5),
+    "slice_diagonal": _one(_DIAGONAL_CUT, rider=_RIDER_SWEEP, own=True, lead=5), "claw_rake": _one(_DIAGONAL, lead=5),
     "slice_horizontal": _one(_SLICE, lead=5), "big_arm_swipe": _one(_SLICE, lead=5),
     "stab": _one(_STAB, upright=_OVERHAND, rider=_LANCE), "punch": _one(_PUNCH, free="stance"),
-    "throw": _one(_THROW, free="stance", own=True, faced=True, lead=5), "dart": _one(_DART, free="stance"),
+    "throw": _one(_THROW, free="stance", own=True, faced=True, lead=5), "dart": _one(_DART, free="stance", own=True, faced=True, lead=5),
     "throw_side": _one(_SIDEARM, free="stance", own=True, faced=True, lead=5), "javelin": _one(_JAVELIN, free="stance", own=True, faced=True, lead=5),
     # a grenade (or a flask) lobbed overarm by the hand that holds nothing while the other keeps its weapon in its hold
     # (z003's spell: the flamethrower stays at the hip, the front hand leaves the barrel and throws); the thrown thing
     # is the unit's own prop bone (its script keys it)
     "lob": {"hands": "cast", "keys": _THROW, "own": True, "lead": 5},
     "shoot_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15), "burst_1h": _one(_SHOT, contacts=(3,), lead=3, tail=14, root=0.15),
-    "shoot_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
+    "shoot_2h": {"hands": "two", "keys": _SHOT_2H, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15, "own": True, "faced": True},
     "burst_2h": {"hands": "two", "keys": _SHOT, "contacts": (3,), "lead": 3, "tail": 14, "root": 0.15},
     # a crossbow the role holds levelled in both hands (idle_fwd): neither arm is keyed, both wait as the role holds
     # them. A weapon gripped ACROSS its forearm (a crossbow's stock in the rear hand) is rolled about its own line by
@@ -754,7 +770,7 @@ def arms(family, poses, spec, grip, idle, limbs, soft=1.0):
     # cast, whose hand keys landed a forearm short of where they were keyed on an arm modelled bent to carry a staff)
     arm = {k[-1]: v for k, v in (grip or {}).items() if k.startswith("limb.") and spec.get("own")}
     arm.update({k[-1]: v for k, v in (grip or {}).items() if k.startswith("own.")})
-    arm = arm if spec["hands"] not in ("two", "pair") else {}
+    arm = arm if spec["hands"] not in ("two", "pair") or spec.get("own") else {}
     # "face.L"/"face.R": that side's weapon has a face and keeps its roll (reach `face`; hand_unit.build(faced=True))
     faced = {k[-1] for k in (grip or {}) if k.startswith("face.")}
     grip = {k: v for k, v in (grip or {}).items() if not k.startswith(("axis.", "own.", "face.", "limb."))}
