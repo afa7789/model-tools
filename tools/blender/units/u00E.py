@@ -15,6 +15,7 @@ from mathutils import Quaternion, Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
     "bone": 0xD6C29E, "bone_dk": 0xB59D78, "fur": 0x7A4A2A, "fur_dk": 0x5A3520, "fur_lt": 0x8E5A34,
@@ -162,5 +163,42 @@ def knuckle_walk(arm):
     arm.animation_data.action = None
 
 
+def _dual_slam(f, first, last, hit):
+    """Corte duplo simetrico (attack2): ergue AMBOS os bracos de garra compactos para cima e A FRENTE dos ombros
+    (sem abrir para tras na projecao da camera de partida) e crava ambos para a frente-baixo."""
+    hit = hit or first + 9
+    t = f - hit
+    tracks = {
+        "spine": [(-9, (0, 0, 0)), (-5, (-16, 0, 0)), (-2, (-20, 0, 0)), (0, (24, 0, 0)), (3, (22, 0, 0)), (10, (0, 0, 0))],
+        "head": [(-9, (0, 0, 0)), (-5, (-10, 0, 0)), (-2, (-12, 0, 0)), (0, (14, 0, 0)), (3, (12, 0, 0)), (10, (0, 0, 0))],
+        "arm.L": [(-9, (0, 0, 0)), (-5, (-106, -12, 12)), (-2, (-118, -14, 14)), (0, (-48, -6, 6)), (3, (-42, -4, 4)), (10, (0, 0, 0))],
+        "forearm.L": [(-9, (0, 0, 0)), (-5, (-26, 0, 4)), (-2, (-30, 0, 4)), (0, (-12, 0, 0)), (3, (-10, 0, 0)), (10, (0, 0, 0))],
+        "arm.R": [(-9, (0, 0, 0)), (-5, (-106, 12, -12)), (-2, (-118, 14, -14)), (0, (-48, 6, -6)), (3, (-42, 4, -4)), (10, (0, 0, 0))],
+        "forearm.R": [(-9, (0, 0, 0)), (-5, (-26, 0, -4)), (-2, (-30, 0, -4)), (0, (-12, 0, 0)), (3, (-10, 0, 0)), (10, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
+
+
+def _ghoul_cast(f, first, last, _hit):
+    """Feitico de invocacao (spell): ergue AMBOS os bracos de garra simetricos bem altos e A FRENTE dos ombros
+    (compactos em X para que o braco direito nunca pareca recuado atras do quadril na camera de partida)."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine": sc(-22, 0, 0), "head": sc(-16, 0, 0),
+        "arm.L": sc(-118, -16, 14), "forearm.L": sc(-22, 0, 4),
+        "arm.R": sc(-118, 16, -14), "forearm.R": sc(-22, 0, -4),
+    }, {}
+
+
+def animate(arm):
+    knuckle_walk(arm)
+    K.overlay(arm, {
+        "attack2": (_dual_slam, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R")),
+        "spell": (_ghoul_cast, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R")),
+    })
+
+
 # garras: mãos nuas que golpeiam ao longo do antebraço (a medida as lia como lâminas a 47 graus e o dual_stab virava arco curto)
-H.build("u00E", "biped", PALETTE, make, joints(), hand="L:-;R:-", own_arm=True, flat=True, keyed=knuckle_walk)
+H.build("u00E", "biped", PALETTE, make, joints(), hand="L:-;R:-", own_arm=True, flat=True, keyed=animate)

@@ -10,6 +10,7 @@ from mathutils import Vector
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # verde-mar (não o oliva, que some na grama); topo = elmo de aço claro + crista laranja
     "scale": 0x2A6E68, "scale_lt": 0x3C8A80, "belly": 0x8FD2C0, "belly_dk": 0x6FB5A4, "olive": 0x4FB89C,
@@ -164,5 +165,41 @@ def joints():
     return out
 
 
+def _trident_chop(f, first, last, hit):
+    """Corte vertical do tridente (attack2): ergue o tridente para cima e para a frente por fora do ombro direito
+    (nunca descendo atras do quadril/cauda) e desce firme a frente sobre o alvo."""
+    hit = hit or first + 9
+    t = f - hit
+    tracks = {
+        "spine": [(-9, (0, 0, 0)), (-5, (-8, -16, 0)), (-2, (-10, -18, 0)), (0, (14, 18, 0)), (3, (12, 14, 0)), (10, (0, 0, 0))],
+        "head": [(-9, (0, 0, 0)), (-5, (4, 12, 0)), (0, (-8, -14, 0)), (3, (-6, -10, 0)), (10, (0, 0, 0))],
+        "arm.R": [(-9, (0, 0, 0)), (-5, (-105, -14, -22)), (-2, (-128, -16, -24)), (0, (-48, 12, -10)),
+                  (3, (-42, 10, -10)), (10, (0, 0, 0))],
+        "forearm.R": [(-9, (0, 0, 0)), (-5, (-34, 0, -8)), (-2, (-38, 0, -10)), (0, (-12, 6, 0)),
+                      (3, (-10, 4, 0)), (10, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
+
+
+def _sea_cast(f, first, last, _hit):
+    """Feitico de guarda naga: ergue o tridente alto para a frente-cima enquanto firma o escudo a frente."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine": sc(-10, -10, 0), "head": sc(-12, 8, 0),
+        "arm.R": sc(-118, -12, -26), "forearm.R": sc(-28, 0, -10),
+        "arm.L": sc(-36, -12, 16), "forearm.L": sc(-24, -10, 0),
+    }, {}
+
+
+def animate(arm):
+    K.overlay(arm, {
+        "attack2": (_trident_chop, ("spine", "head", "arm.R", "forearm.R")),
+        "spell": (_sea_cast, ("spine", "head", "arm.R", "forearm.R", "arm.L", "forearm.L")),
+    })
+
+
 # o garfo é a ponta que golpeia (a medida lia o contrapeso, mais alto que o punho no descanso)
-H.build("n002", "naga", PALETTE, make, joints(), hand="R:-0.18,1.10,-0.56", dropped="ground")
+H.build("n002", "naga", PALETTE, make, joints(), hand="R:-0.18,1.10,-0.56", dropped="ground",
+        own_arm=True, faced=True, keyed=animate)

@@ -133,4 +133,4 @@ def joints():
 
 _G = tuple(TIP[i] - HAND_L[i] for i in range(3))
 H.build("n01L", "biped", PALETTE, make, joints(), hand=f"L:{_G[0]:.2f},{_G[2]:.2f},{_G[1]:.2f}",
-        dropped=(0.25, -0.15, -0.95))
+        dropped=(0.68, -0.12, -0.72), flat=True)

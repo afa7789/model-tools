@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # ameixa-escuro no lugar do marrom-terra; juba e bico creme; ferro claro; violeta fora do azul de time
     "brown": 0x6A3440, "dark": 0x4E2832, "cream": 0xEFE4C4, "purple": 0x8A44B0, "beak": 0xEADFC0, "armor": 0x8E8A8C,
@@ -102,8 +103,6 @@ def make_arms():
     for k in (-1, 0, 1):
         cx = WR_R[0] + k * 0.14
         H.frustum(f, "claw", (cx, WR_R[1], 0.8), (cx, WR_R[1] + 0.12, 1.12), (0.08, 0.08), (0.02, 0.02), sides=4)
-    wx, wy, wz = lerp(EL_R, WR_R, 0.7)
-    H.frustum(f, "chain", (wx - 0.1, wy - 0.2, wz), (wx - 0.1, wy - 0.85, wz + 0.04), (0.09, 0.08), (0.09, 0.08), sides=4)
     ox, oy, oz = ORB
     H.chain("orb", "orb", [(ox, oy - 0.32, oz), (ox, oy - 0.15, oz), (ox, oy + 0.07, oz)], [(0.1, 0.1), (0.33, 0.33), (0.33, 0.33)], sides=8)
     H.chain("orb", "orb_lt", [(ox, oy + 0.07, oz), (ox, oy + 0.25, oz), (ox, oy + 0.35, oz)], [(0.33, 0.33), (0.22, 0.22), (0.06, 0.06)], sides=8)
@@ -139,6 +138,42 @@ def joints():
     return out
 
 
+def _hurl_orb(f, first, last, hit):
+    """Arremesso da esfera de areia laranja: ergue acima do ombro e estende o braco direito claramente para a frente
+    na soltura (seguindo o alvo sem cair junto ao tronco)."""
+    hit = hit or first + 11
+    t = f - hit
+    tracks = {
+        "spine": [(-11, (0, 0, 0)), (-6, (-10, -22, 0)), (-3, (-12, -24, 0)), (0, (14, 24, 0)), (4, (12, 20, 0)), (11, (0, 0, 0))],
+        "head": [(-11, (0, 0, 0)), (-6, (4, 16, 0)), (0, (-8, -18, 0)), (4, (-6, -14, 0)), (11, (0, 0, 0))],
+        "arm.R": [(-11, (0, 0, 0)), (-6, (-110, -16, -24)), (-3, (-120, -18, -26)), (-1, (-104, 6, -16)),
+                  (0, (-72, 20, -14)), (3, (-64, 20, -14)), (6, (-50, 14, -10)), (12, (0, 0, 0))],
+        "forearm.R": [(-11, (0, 0, 0)), (-6, (-34, 0, -10)), (-3, (-38, 0, -12)), (-1, (-14, 0, -6)),
+                      (0, (24, -6, 0)), (3, (22, -6, 0)), (6, (12, -4, 0)), (12, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
+
+
+def _sandshield_cast(f, first, last, _hit):
+    """Feitico de Sandshield: os dois bracos dobrados erguem-se para a frente-cima com a esfera laranja bem alta acima
+    da cabeca (sem braco esquerdo travado reto de lado como uma haste)."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine": sc(-12, 0, 0), "head": sc(-10, 0, 0),
+        "arm.R": sc(-116, -10, -24), "forearm.R": sc(-22, 0, -8),
+        "arm.L": sc(-82, -16, 32), "forearm.L": sc(-48, 0, 14),
+    }, {}
+
+
+def animate(arm):
+    K.overlay(arm, {
+        "attack": (_hurl_orb, ("spine", "head", "arm.R", "forearm.R")),
+        "spell": (_sandshield_cast, ("spine", "head", "arm.R", "forearm.R", "arm.L", "forearm.L")),
+    })
+
+
 ORB_BONE = [("orb", "forearm.R", ORB, (ORB[0], ORB[1] + 0.35, ORB[2]))]
 H.build("n035", "biped", PALETTE, make, joints(), extras=ORB_BONE, thrown="orb",
-        hand="R:0,0.4,0.6;L:-", own_arm=True, faced=True, flat=True)
+        hand="R:0.25,0.85,-0.15;L:-", own_arm=True, faced=True, flat=True, keyed=animate)

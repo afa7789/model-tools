@@ -937,6 +937,20 @@ class Gate(unittest.TestCase):
             span = max(max(v[c] for v in mid) - min(v[c] for v in mid) for c in range(3))
             self.assertGreater(span, 20.0, f"{name} wings froze mid-clip: {span}")
 
+    def test_spike_gore_pitches_forward_with_arms_ahead_and_dart_holds_follow_through(self):
+        """keyed_spike_gore pitches spine+head boldly forward to aim the dorsal spike at the target while
+        both arms stay braced ahead of hips; dart holds its extended follow-through through +4."""
+        gore = M.BIPED["spike_gore"]["keys"]
+        self.assertLessEqual(gore[4]["spine"][0], -55, "spike_gore spine barely pitches forward")
+        self.assertLessEqual(gore[4]["head"][0], -20, "spike_gore head stays aimed upward")
+        for f in (2, 4, 5):
+            for arm in ("arm.L", "arm.R"):
+                self.assertGreater(gore[f][arm][0], 0, f"spike_gore frame {f} {arm} sweeps behind hips")
+        b = (0.0, 1.0, 0.0)
+        dart = M.motion("biped", "dart", 24, (("L", None), ("R", b)), 1.0)
+        follow = P.joints("biped", dart["clip"][dart["hit"] + 4])
+        self.assertGreater(follow["arm.R"][0][1] - follow["forearm.R"][1][1], 0.35, "dart drops arm right after release")
+
 
 if __name__ == "__main__":
     unittest.main()

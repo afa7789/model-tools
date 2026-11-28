@@ -19,12 +19,11 @@ PALETTE = {     # câmera de partida: pelo carvão-ameixa (saiu o preto), másca
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 0.98, 0.52, 0.14, 0.26, 0.33
 WAIST, NECK, TOP = 1.32, 1.98, 2.56
 SH_X, SH_Y = 0.52, 1.95
-# pose do papel (idle_fwd / walk_fwd): dardo grosso nas duas mãos, inclinado ~18 graus à frente, cabo passando atrás do quadril
-BUTT, TIP = Vector((0.34, 1.22, -0.9)), Vector((0.04, 1.98, 1.5))
-ELBOW = {"L": (0.68, 1.5, -0.3), "R": (-0.6, 1.45, 0.1)}
-WRIST = {"L": tuple(BUTT.lerp(TIP, 0.3) + Vector((0.03, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.56) + Vector((-0.06, 0.03, 0)))}
-# dardo curto mas legível à frente da máscara na câmera de partida (~1,52 m): as duas mãos seguem no cabo
-JAV_BUTT, JAV_TIP = BUTT.lerp(TIP, 0.43 - 0.215), BUTT.lerp(TIP, 0.43 + 0.40)
+# pose do papel (idle_caster / walk_caster): dardo carregado FORA do flanco esquerdo (cabo inteiro e ponta legiveis sem
+# atravessar o peito); mao direita livre ao lado do flanco direito
+JAV_BUTT, JAV_TIP = Vector((0.86, 1.16, -0.18)), Vector((0.76, 1.62, 1.38))
+ELBOW = {"L": (0.76, 1.48, -0.06), "R": (-0.68, 1.44, 0.02)}
+WRIST = {"L": tuple(JAV_BUTT.lerp(JAV_TIP, 0.46)), "R": (-0.64, 1.02, 0.24)}
 
 
 def head():
@@ -71,7 +70,8 @@ def arms_javelin():
         H.frustum(f"arm.{side}", "fur_dk", (s * (SH_X - 0.06), SH_Y + 0.1, 0), (s * (SH_X + 0.08), SH_Y - 0.12, 0), (0.2, 0.21), (0.15, 0.16), sides=6)
         PP.limb(f"arm.{side}", "fur", (s * SH_X, SH_Y - 0.02, 0), tuple(elbow), (0.16, 0.17), (0.12, 0.13))
         PP.limb(f"forearm.{side}", "fur", tuple(elbow), tuple(elbow.lerp(wrist, 0.9)), (0.13, 0.14), (0.1, 0.105), swell=1.18, at=0.3)
-        PP.fist(f"forearm.{side}", "fur_dk", tuple(wrist), tuple(TIP - BUTT), 0.13, knuckles=(-s, 0, 0))
+        fist_dir = tuple(JAV_TIP - JAV_BUTT) if side == "L" else (0.0, -0.5, 0.85)
+        PP.fist(f"forearm.{side}", "fur_dk", tuple(wrist), fist_dir, 0.13, knuckles=(-s, 0, 0))
     neck, barb = JAV_BUTT.lerp(JAV_TIP, 0.66), JAV_BUTT.lerp(JAV_TIP, 0.80)
     H.frustum("dart", "shaft", JAV_BUTT, neck, (0.065, 0.065), (0.065, 0.065), sides=6)
     H.frustum("dart", "scarf", JAV_BUTT.lerp(JAV_TIP, 0.56), neck, (0.10, 0.10), (0.10, 0.10), sides=6)      # amarra laranja

@@ -12,6 +12,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     "coat": 0x56634C, "coat_dk": 0x424C3B, "pants": 0x454D3F, "boot": 0x2F2F36, "glove": 0x3A3A42, "sole": 0x25252B,
@@ -173,6 +174,33 @@ def joints():
     return out
 
 
+def _snipe(f, first, last, hit):
+    """Tiro apoiado no ombro: as duas maos permanecem no fuzil nivelado com a coronha firme no ombro; o tronco
+    inclina para mirar e o disparo empurra tronco, raiz e fuzil retos para tras com leve subida de boca."""
+    hit = hit or first + 6
+    t = f - hit
+    tracks = {
+        "root": [(-6, (0, 0, 0, 0, 0, 0)), (-2, (0, 0, 0, 0, 0, 0.06)), (-1, (0, 0, 0, 0, 0, 0.06)),
+                 (0, (0, 0, 0, 0, 0, -0.22)), (2, (0, 0, 0, 0, 0, -0.16)), (6, (0, 0, 0, 0, 0, 0.02)), (12, (0, 0, 0, 0, 0, 0))],
+        "spine": [(-6, (0, 0, 0)), (-2, (6, 4, 0)), (-1, (6, 4, 0)),
+                  (0, (-12, 6, 0)), (2, (-8, 5, 0)), (6, (4, 3, 0)), (12, (0, 0, 0))],
+        "head": [(-6, (0, 0, 0)), (-2, (-4, -4, 0)), (-1, (-4, -4, 0)),
+                 (0, (8, -6, 0)), (2, (5, -4, 0)), (6, (-2, -2, 0)), (12, (0, 0, 0))],
+        "arm.L": [(-6, (0, 0, 0)), (-2, (2, 0, 0)), (-1, (2, 0, 0)),
+                  (0, (-7, 0, 2)), (2, (-4, 0, 1)), (6, (1, 0, 0)), (12, (0, 0, 0))],
+        "forearm.L": [(-6, (0, 0, 0)), (0, (-2, 0, 0)), (6, (0, 0, 0))],
+        "arm.R": [(-6, (0, 0, 0)), (-2, (2, 0, 0)), (-1, (2, 0, 0)),
+                  (0, (-6, 0, -2)), (2, (-4, 0, -1)), (6, (1, 0, 0)), (12, (0, 0, 0))],
+        "forearm.R": [(-6, (0, 0, 0)), (0, (-2, 0, 0)), (6, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"attack": (_snipe, ("root", "spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R"))})
+
+
 # o fuzil mudou de carregamento (era 50 graus para cima, linha antiga de data/hand_grip.tsv): do pulso esquerdo à boca
 _W = Vector(WRIST["L"])
-H.build("hrif", "biped", PALETTE, make, joints(), hand=f"L:{TIP.x - _W.x:.2f},{TIP.z - _W.z:.2f},{TIP.y - _W.y:.2f}")
+H.build("hrif", "biped", PALETTE, make, joints(), hand=f"L:{TIP.x - _W.x:.2f},{TIP.z - _W.z:.2f},{TIP.y - _W.y:.2f}",
+        keyed=animate)

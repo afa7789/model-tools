@@ -9,6 +9,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     "coat": 0x485241, "coat_dk": 0x2B3127, "hood": 0x8C946E, "belt": 0x6A4630, "steel": 0x8D919B,
@@ -149,4 +150,19 @@ def joints():
     return out
 
 
-H.build("h0A2", "biped", PALETTE, make, joints(), dropped=(0.25, -0.15, -0.95))
+def _salute(f, first, last, _hit):
+    """Fidget/spell: ergue o braco direito dobrado para cima-frente sem esticar de lado em T-pose."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine": sc(-8, 10, 0), "head": sc(-8, -8, 0),
+        "arm.R": sc(-105, 8, -22), "forearm.R": sc(-22, 0, -10),
+    }, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"spell": (_salute, ("spine", "head", "arm.R", "forearm.R"))})
+
+
+H.build("h0A2", "biped", PALETTE, make, joints(), dropped=(0.88, -0.48, 0.02), flat=True, keyed=animate)

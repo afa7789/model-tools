@@ -15,6 +15,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha; preto chapado virou carvão
     "fur": 0x7A3F28, "fur_lt": 0x96553A, "fur_dk": 0x3E2420, "white": 0xF2EEEA, "white_dk": 0xD8D2CC,
@@ -199,4 +200,22 @@ def hose_keys(arm):
     arm.animation_data.action = None
 
 
-H.build("n03O", "biped", PALETTE, make, joints(), extras=HOSE_BONE, keyed=hose_keys, own_arm=True, faced=True)
+def _brew_cast(f, first, last, _hit):
+    """Feitico de cerveja (spell): ergue bem alto o galao verde a frente-cima (inclinando o bico para despejar) e
+    levanta o braco esquerdo dobrado para cima-fora, lendo claramente como conjuracao da camera de partida."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine": sc(-16, -10, 0), "head": sc(-10, 8, 0),
+        "arm.R": sc(-108, -14, -22), "forearm.R": sc(-30, 12, -10),
+        "arm.L": sc(-92, 16, 36), "forearm.L": sc(-36, 0, 14),
+    }, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"spell": (_brew_cast, ("spine", "head", "arm.R", "forearm.R", "arm.L", "forearm.L"))})
+    hose_keys(arm)
+
+
+H.build("n03O", "biped", PALETTE, make, joints(), extras=HOSE_BONE, keyed=animate, own_arm=True, faced=True)

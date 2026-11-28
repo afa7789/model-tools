@@ -193,7 +193,8 @@ _JAVELIN = [(-3, (0.30, -0.40, 0.40), (0.02, 0.88, 0.47)), (-2, (0.30, -0.48, 0.
 # full stretch at shoulder height
 _DARTED = ((0.06, 0.98, 0.12), (0.0, 1.0, -0.04))
 _DART = [(-3, (0.46, 0.18, 0.18), (0.0, 0.99, 0.12)), (-2, (0.48, 0.12, 0.20), (0.0, 0.99, 0.10)),
-         (-1, (0.24, 0.68, 0.16), (0.0, 1.0, 0.02)), (0, *_DARTED), (2, (0.06, 0.92, 0.06), (0.0, 1.0, -0.08))]
+         (-1, (0.24, 0.68, 0.16), (0.0, 1.0, 0.02)), (0, *_DARTED), (2, (0.06, 0.95, 0.08), (0.0, 1.0, -0.06)),
+         (4, (0.04, 0.90, 0.02), (0.0, 1.0, -0.10))]
 # a flat blade flung sidearm (a crescent, a glaive, a disc): the arm opens level out to its own side, never behind the
 # shoulder (the overarm _THROW lays the weapon back over the head: a long blade sat behind the thrower, and from the
 # match camera only travel along the ground reads), whips round ahead and lets go at the target; the empty hand

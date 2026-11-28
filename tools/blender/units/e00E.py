@@ -11,6 +11,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # terno PRETO, como antes (pedido do usuário: os Twins são pretos); livro-razão creme; nimbo âmbar = acento da lendária
     "suit": 0x1F1B1D, "suit_dk": 0x151214, "suit_lt": 0x2C2629, "mask": 0xEDE3CF, "red": 0xB5202C, "brow": 0x2A2020,
@@ -102,4 +103,22 @@ def joints():
     return out
 
 
-H.build("e00E", "biped", PALETTE, make, joints(), hand="L:still;R:-")
+def _zap(f, first, last, hit):
+    """Feitico de raio com a mao direita livre (o livro-razao segue abracado na esquerda): recolhe a mao direita a
+    frente e um pouco para fora do peito (nunca atras do ombro/costas) e dispara num empurrao franco para a frente-fora."""
+    hit = hit or first + round((last - first) * 0.42)
+    t = f - hit
+    tracks = {
+        "spine": [(-10, (0, 0, 0)), (-5, (-8, -14, 0)), (-2, (-10, -16, 0)), (0, (12, 18, 0)), (4, (10, 14, 0)), (10, (0, 0, 0))],
+        "head": [(-10, (0, 0, 0)), (-5, (4, 12, 0)), (-2, (6, 14, 0)), (0, (-6, -14, 0)), (4, (-4, -10, 0)), (10, (0, 0, 0))],
+        "arm.R": [(-10, (0, 0, 0)), (-5, (-26, -16, -24)), (-2, (-30, -18, -28)), (0, (-88, 12, -26)), (4, (-84, 10, -24)), (10, (0, 0, 0))],
+        "forearm.R": [(-10, (0, 0, 0)), (-5, (-44, 10, -12)), (-2, (-48, 12, -14)), (0, (24, -10, -8)), (4, (20, -8, -6)), (10, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"attack": (_zap, ("spine", "head", "arm.R", "forearm.R"))})
+
+
+H.build("e00E", "biped", PALETTE, make, joints(), hand="L:still;R:-", keyed=animate)
