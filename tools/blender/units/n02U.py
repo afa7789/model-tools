@@ -13,6 +13,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # laranja-ferrugem no lugar do areia; nada de preto chapado
     "skin": 0xC8642A, "skin_dk": 0xA04C1E, "belly": 0xEED2A4, "mane": 0x7A1424, "quill": 0xE2DCCC, "quill_dk": 0x8E6A58, "hoof": 0x3A2A26,
@@ -120,4 +121,24 @@ def joints():
     return out
 
 
-H.build("n02U", "biped", PALETTE, make, joints(), hand="R:0.6,-0.82,1.43", own_arm=True, faced=True)
+def _warcry_spell(f, first, last, _hit):
+    """Grito de guerra (spell): dobra o cotovelo esquerdo erguendo o punho bem alto para o ceu acima do ombro
+    (nunca em meio T-pose rigido para o lado) enquanto ergue o focinho e levanta a clava no ombro direito."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine": sc(-14.0, -10.0, 0.0),
+        "head": sc(-18.0, 6.0, 0.0),
+        "arm.L": sc(-146.0, -12.0, 22.0),
+        "forearm.L": sc(-20.0, -10.0, -8.0),
+        "arm.R": sc(12.0, 8.0, -14.0),
+        "forearm.R": sc(10.0, 0.0, 0.0),
+    }, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"spell": (_warcry_spell, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R"))})
+
+
+H.build("n02U", "biped", PALETTE, make, joints(), hand="R:0.6,-0.82,1.43", own_arm=True, faced=True, keyed=animate)

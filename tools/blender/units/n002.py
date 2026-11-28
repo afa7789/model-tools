@@ -2,6 +2,7 @@
 
     blender -b --factory-startup -P tools/blender/units/n002.py -- <out.glb>
 """
+import math
 import pathlib
 import sys
 
@@ -193,10 +194,43 @@ def _sea_cast(f, first, last, _hit):
     }, {}
 
 
+def _slither_walk(f, first, last, _hit):
+    """Andar serpenteante continuo (f0 == f_last, zero salto): corpo inclina leve a frente com balanco em S,
+    cauda ondula ao longo do chao, escudo fica em guarda baixa a frente e tridente avanca nivelado."""
+    a = 2.0 * math.pi * (f - first) / max(last - first, 1)
+    s, c2 = math.sin(a), math.cos(2.0 * a)
+    pose = {
+        "root": (4.0 + 2.0 * c2, 10.0 * s, 5.0 * s, 0.14 * s, 0.0, 0.04 * c2),
+        "spine": (4.0 + 2.0 * c2, -8.0 * s, -4.0 * s),
+        "head": (-6.0, -3.0 * s, 0.0),
+        "arm.L": (-24.0 + 5.0 * s, -10.0 + 4.0 * s, 10.0),
+        "forearm.L": (-22.0 + 4.0 * math.sin(a - 0.5), -14.0, 0.0),
+        "arm.R": (-26.0 - 6.0 * s, 4.0 - 4.0 * s, -8.0),
+        "forearm.R": (-10.0 - 4.0 * math.sin(a - 0.4), 0.0, 0.0),
+    }
+    for i in range(1, 7):
+        pose[f"tail.{i}"] = (0.0, (12.0 + 4.0 * i) * math.sin(a - 0.72 * i), 0.0)
+    return pose, {}
+
+
+def _swing_shield(f, first, last, _hit):
+    """Mantem o escudo firme na guarda lateral-frontal durante o giro do tridente (sem recuar atras da crista)."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.25, (1.0,)), (0.75, (1.0,)), (1.0, (0.0,))], t)[0]
+    return {
+        "arm.L": (-24.0 * w, -12.0 * w, 14.0 * w),
+        "forearm.L": (-20.0 * w, -12.0 * w, 0.0),
+    }, {}
+
+
 def animate(arm):
+    walk_bones = ("root", "spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R",
+                  *(f"tail.{i}" for i in range(1, 7)))
     K.overlay(arm, {
+        "walk": (_slither_walk, walk_bones),
         "attack2": (_trident_chop, ("spine", "head", "arm.R", "forearm.R")),
         "spell": (_sea_cast, ("spine", "head", "arm.R", "forearm.R", "arm.L", "forearm.L")),
+        "swing": (_swing_shield, ("arm.L", "forearm.L")),
     })
 
 

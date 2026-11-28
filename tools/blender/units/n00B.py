@@ -9,6 +9,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # pele verde-acinzentada com faixas creme, túnica ferrugem (a cor do Zombie na raça); pá clara arrastada atrás
     "skin": 0x93A58C, "skin_lt": 0xB4C2A6, "skin_dk": 0x6F8070, "tunic": 0x9C5630, "tunic_dk": 0x7A4126, "strap": 0x5A3C2C,
@@ -141,4 +142,30 @@ def joints():
     return out
 
 
-H.build("n00B", "biped", PALETTE, make, joints(), own_arm=True, faced=True, dropped=(0.90, -0.15, 0.38), flat=True)
+def _shovel_chop(f, first, last, hit):
+    """Golpe vertical da pa (attack): ergue a pa limpa por fora e a frente do ombro direito (nunca chicoteando atras
+    das costas ou cruzando o ombro), desce com peso reto a frente e recolhe suavemente para o repouso."""
+    hit = hit or first + 9
+    t = f - hit
+    tracks = {
+        "root": [(-9, (0, 0, 0, 0, 0, 0)), (-4, (0, 0, 0, 0, 0.02, -0.08)), (0, (0, 0, 0, 0, -0.06, 0.18)),
+                 (3, (0, 0, 0, 0, -0.05, 0.14)), (10, (0, 0, 0, 0, 0, 0))],
+        "spine": [(-9, (0, 0, 0)), (-5, (-10, -14, 0)), (-2, (-12, -16, 0)),
+                  (0, (24, 18, 0)), (3, (20, 14, 0)), (7, (6, 4, 0)), (11, (0, 0, 0))],
+        "head": [(-9, (0, 0, 0)), (-5, (6, 10, 0)), (0, (-14, -12, 0)), (3, (-12, -10, 0)), (11, (0, 0, 0))],
+        "arm.R": [(-9, (0, 0, 0)), (-5, (-84, -8, -22)), (-2, (-98, -10, -24)),
+                  (0, (-76, 12, -10)), (3, (-72, 10, -10)), (7, (-36, 4, -12)), (11, (0, 0, 0))],
+        "forearm.R": [(-9, (0, 0, 0)), (-5, (-28, 0, -6)), (-2, (-36, 0, -8)),
+                      (0, (-4, 0, 0)), (3, (-4, 0, 0)), (7, (-2, 0, 0)), (11, (0, 0, 0))],
+        "arm.L": [(-9, (0, 0, 0)), (-4, (-14, 10, 12)), (0, (-22, -14, 16)), (3, (-18, -10, 14)), (11, (0, 0, 0))],
+        "forearm.L": [(-9, (0, 0, 0)), (-4, (-10, 0, 0)), (0, (-14, 0, 0)), (11, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"attack": (_shovel_chop, ("root", "spine", "head", "arm.R", "forearm.R", "arm.L", "forearm.L"))})
+
+
+H.build("n00B", "biped", PALETTE, make, joints(), own_arm=True, faced=True, dropped=(0.90, -0.15, 0.38), flat=True,
+        keyed=animate)

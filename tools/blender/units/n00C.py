@@ -147,23 +147,44 @@ def joints():
 
 
 def _sweep_2h(f, first, last, hit):
-    """Corte horizontal de duas mãos (substitui o recuo atrás do elmo de slice_2h): arma a lâmina aberta para fora e
-    à frente pelo lado esquerdo e varre largo à frente para a direita, mantendo o cabo sempre fora do capacete."""
+    """Corte horizontal largo de duas maos: arma a lamina aberta a esquerda e varre num arco horizontal externo bem a
+    frente do peito (largo e legivel tanto na camera de partida quanto no perfil, zero corte no casaco)."""
     hit = hit or first + 9
     t = f - hit
     tracks = {
-        "spine": [(-9, (0, 0, 0)), (-5, (6, 26, 0)), (-3, (6, 28, 0)), (0, (10, -26, 0)), (4, (8, -22, 0)), (11, (0, 0, 0))],
-        "head": [(-9, (0, 0, 0)), (-5, (-4, -18, 0)), (0, (-6, 18, 0)), (4, (-4, 14, 0)), (11, (0, 0, 0))],
-        "arm.L": [(-9, (0, 0, 0)), (-5, (-12, 26, 28)), (-3, (-14, 28, 30)), (0, (-18, -32, -8)), (4, (-16, -28, -6)), (11, (0, 0, 0))],
-        "forearm.L": [(-9, (0, 0, 0)), (-5, (0, 26, 8)), (-3, (0, 28, 8)), (0, (0, -34, -8)), (4, (0, -30, -6)), (11, (0, 0, 0))],
-        "arm.R": [(-9, (0, 0, 0)), (-5, (-22, 22, -16)), (-3, (-24, 24, -18)), (0, (-14, -26, -12)), (4, (-12, -22, -10)), (11, (0, 0, 0))],
-        "forearm.R": [(-9, (0, 0, 0)), (-5, (-10, 22, 0)), (-3, (-12, 24, 0)), (0, (-8, -24, 0)), (4, (-6, -20, 0)), (11, (0, 0, 0))],
+        "spine": [(-9, (0, 0, 0)), (-5, (6, 28, 0)), (-3, (6, 30, 0)), (0, (12, -28, 0)), (4, (10, -24, 0)), (11, (0, 0, 0))],
+        "head": [(-9, (0, 0, 0)), (-5, (-4, -18, 0)), (0, (-8, 20, 0)), (4, (-6, 16, 0)), (11, (0, 0, 0))],
+        "arm.L": [(-9, (0, 0, 0)), (-5, (-26, 34, 22)), (-3, (-28, 36, 24)), (0, (-34, 10, 12)), (4, (-30, 12, 12)), (11, (0, 0, 0))],
+        "forearm.L": [(-9, (0, 0, 0)), (-5, (0, 22, 6)), (-3, (0, 24, 6)), (0, (-4, -10, 0)), (4, (-4, -8, 0)), (11, (0, 0, 0))],
+        "arm.R": [(-9, (0, 0, 0)), (-5, (-30, 24, -14)), (-3, (-32, 26, -14)), (0, (-32, -18, -10)), (4, (-28, -14, -10)), (11, (0, 0, 0))],
+        "forearm.R": [(-9, (0, 0, 0)), (-5, (-12, 18, 0)), (-3, (-14, 20, 0)), (0, (-10, -12, 0)), (4, (-8, -10, 0)), (11, (0, 0, 0))],
     }
     return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
 
 
+def _spin_2h(f, first, last, _hit):
+    """Giro de 360 graus (attack3): mantem a lamina estendida limpa para fora do corpo durante toda a volta
+    continua da raiz (zero lamina atras das costas, zero salto no meio do giro)."""
+    t = (f - first) / max(last - first, 1)
+    yaw = K.ease([(0.0, (0.0,)), (0.14, (22.0,)), (0.86, (-368.0,)), (1.0, (-360.0,))], t)[0]
+    w = K.ease([(0.0, (0.0,)), (0.16, (1.0,)), (0.82, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "root": (0.0, yaw, 0.0, 0.0, 0.0, 0.14 * w),
+        "spine": sc(10.0, -14.0, 0.0),
+        "head": sc(-6.0, 10.0, 0.0),
+        "arm.L": sc(-36.0, 26.0, 20.0),
+        "forearm.L": sc(-6.0, 12.0, 4.0),
+        "arm.R": sc(-36.0, 16.0, -12.0),
+        "forearm.R": sc(-12.0, 14.0, 0.0),
+    }, {}
+
+
 def animate(arm):
-    K.overlay(arm, {"attack2": (_sweep_2h, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R"))})
+    K.overlay(arm, {
+        "attack2": (_sweep_2h, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R")),
+        "attack3": (_spin_2h, ("root", "spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R")),
+    })
 
 
 _GRIP = tuple(TIP[i] - HAND_L[i] for i in range(3))     # a linha do cabo até a ponta

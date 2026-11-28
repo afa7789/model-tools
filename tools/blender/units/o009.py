@@ -205,10 +205,43 @@ def joints():
 SPEAR = [("spear", "rider.forearm.R", T((-0.45, 2.95, 0.68), RIDER), T((-0.45, 2.97, 1.3), RIDER))]
 
 
+def _ground_no_spear(arm, act, floor):
+    """Assenta o leao alado e o piloto em y=0 na queda (ignorando a lanca solta): MOUNTED_FLYER['crash'] nao tinha
+    'floor', deixando a montaria flutuando ~2 m no ar acima da lanca caida."""
+    import bpy
+    from mathutils import Vector
+
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
+    moved = arm.pose.bones["root"]
+    skip = H._on_bone(meshes, "spear")
+    to_bone = (arm.matrix_world.to_3x3() @ moved.bone.matrix_local.to_3x3()).inverted()
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)
+    arm.animation_data.action = None
+    bpy.context.view_layer.update()
+    rest, middle = H._low_middle(meshes, skip)
+    ground = min(rest, 0.0)
+    arm.animation_data.action = act
+    first, last = (round(v) for v in act.frame_range)
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        want = ground + (rest - ground) * H._fall_share(floor, 1 + (f - first) * 9 / max(last - first, 1))
+        low, x = H._low_middle(meshes, skip)
+        moved.location = moved.location + to_bone @ Vector((middle - x, 0, want - low))
+        moved.keyframe_insert("location", frame=f)
+    arm.animation_data.action = None
+
+
 def drop_spear(arm):
-    """Na queda (keyed_crash) o piloto solta a lança, que cai deitada no chão à direita, a ponta para a frente: presa à
-    mão ela atravessava em pé o leão caído."""
-    K.let_go(arm, "spear", where=(-1.5, 0.12, 0.2), along=(0.08, 0.0, 1.0))
+    """Na queda (keyed_crash) assenta as asas planas e derruba a montaria ate y=0 antes de soltar a lanca ao lado."""
+    import bpy
+
+    act = bpy.data.actions["death"]
+    motion = H.BU.sibling("rig_motions").MOTIONS["mounted_flyer"]["crash"]
+    H._aimed_death(arm, act, motion)
+    H._flat_wings(arm, act)
+    _ground_no_spear(arm, act, {1: 1.0, 2: 0.90, 3: 0.45, 4: 0.0, 5: 0.0})
+    K.let_go(arm, "spear", where=(-1.5, 0.14, 0.35), along=(0.08, 0.0, 1.0))
 
 
 H.build("o009", "mounted_flyer", PALETTE, make, joints(), extras=SPEAR, thrown="spear", again=(0.45, 0.80),

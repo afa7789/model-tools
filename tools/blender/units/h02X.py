@@ -120,10 +120,27 @@ _SPILL_SCALE = {
 }
 
 
+def _wave_cast(f, first, last, _hit):
+    """Feitico de onda simetrico e escultural: a onda estufa mantendo a base na poca enquanto OS DOIS jorros de espuma
+    sobem bem altos e arqueados para cima-frente acima da crista (nunca haste reta de um lado so)."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.26, (1.0,)), (0.70, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "base": (0.0, 0.0, 0.0),
+        "spine": sc(-12.0, 0.0, 0.0),
+        "head": sc(-14.0, 0.0, 0.0),
+        "arm.L": sc(-86.0, -10.0, 24.0),
+        "arm.R": sc(-86.0, 10.0, -24.0),
+        "forearm.L": sc(-12.0, -8.0, 10.0),
+        "forearm.R": sc(-12.0, 8.0, -10.0),
+    }, {}
+
+
 def spill_flat(arm):
-    """Cola a base na poca no idle/walk e derrete a onda inteira numa poca plana e larga na morte."""
+    """Cola a base na poca no idle/walk, ergue os dois jorros no spell e derrete a onda inteira na morte."""
     w_bones = ("base", "spine", "head", "arm.L", "arm.R", "forearm.L", "forearm.R")
-    K.overlay(arm, {"idle": (_wave_idle, w_bones), "walk": (_wave_walk, w_bones)})
+    K.overlay(arm, {"idle": (_wave_idle, w_bones), "walk": (_wave_walk, w_bones), "spell": (_wave_cast, w_bones)})
     act = bpy.data.actions["death"]
     first, last = (int(round(v)) for v in act.frame_range)
     _clear_bones(act, set(w_bones) | {"root"})

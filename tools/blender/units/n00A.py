@@ -10,6 +10,7 @@ from mathutils import Vector
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # câmera de partida: pelo carvão-ameixa (saiu o preto), máscara e chifres em osso-creme, lenço laranja no alto
     "fur": 0x4A3D44, "fur_dk": 0x372C33, "mask": 0xE6D6A8, "glass": 0x26343C, "horn": 0xE6D6A8, "hoof": 0x8C7A62,
@@ -98,8 +99,28 @@ def joints():
     return out
 
 
+def _satyr_cast(f, first, last, _hit):
+    """Feitico do satiro (spell): arqueia o peito para tras e ergue o braco direito vazio bem alto para cima-frente
+    acima da mascara de chifres (enquanto a esquerda mantem o dardo firme fora do flanco esquerdo)."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine": sc(-16.0, -14.0, 0.0),
+        "head": sc(-12.0, 10.0, 0.0),
+        "arm.R": sc(-136.0, -16.0, -32.0),
+        "forearm.R": sc(-14.0, 0.0, -10.0),
+        "arm.L": sc(-14.0, 8.0, 10.0),
+        "forearm.L": sc(-8.0, 0.0, 0.0),
+    }, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"spell": (_satyr_cast, ("spine", "head", "arm.R", "forearm.R", "arm.L", "forearm.L"))})
+
+
 # o dardo é arremessado: osso próprio na mão esquerda, some depois do golpe e volta no fim do clipe (hand_unit._thrown)
 BLADE = JAV_TIP - Vector(WRIST["L"])
 DART = [("dart", "forearm.L", WRIST["L"], tuple(Vector(WRIST["L"]) + (JAV_TIP - JAV_BUTT).normalized() * 0.5))]
 H.build("n00A", "biped", PALETTE, make, joints(), extras=DART, thrown="dart",
-        hand=f"L:{BLADE.x:.2f},{BLADE.z:.2f},{BLADE.y:.2f}")
+        hand=f"L:{BLADE.x:.2f},{BLADE.z:.2f},{BLADE.y:.2f}", keyed=animate)

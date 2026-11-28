@@ -15,6 +15,7 @@ import bpy  # noqa: E402
 from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 
 import hand_unit as H  # noqa: E402
+import unit_keys as UK  # noqa: E402
 
 PALETTE = {     # kodo areia de manta verde; dois tambores de pele creme nos flancos (a peça de identidade); placa de ombro em couro (o aço é do o00B)
     "hide": 0xA8905E, "hide_dk": 0x8A7448, "blanket": 0x72804A, "belly": 0x4E3A2A, "plate": 0x7A5238, "plate_dk": 0x5A3A28,
@@ -310,6 +311,52 @@ def _beat(arm, act, hits, head0, toss):
     arm.animation_data.action = None
 
 
+def _spell_drum(arm, act, head0):
+    """Duas batidas compactas e precisas direto sobre a pele do tambor do flanco (spell): dobra o cotovelo para a
+    cabeca da baqueta cair no CENTRO da pele em ambos os toques com preparos curtos diretamente acima do tambor
+    (zero recuo atras do tronco, zero toque fora da borda)."""
+    upper, fore, drum, trunk, rhead = (arm.pose.bones[n] for n in (
+        "rider.arm.R", "rider.forearm.R", "spine.1", "rider.spine", "rider.head"))
+    arm_l, fore_l = arm.pose.bones["rider.arm.L"], arm.pose.bones["rider.forearm.L"]
+    clear = {b.name for b in (upper, fore, trunk, rhead, arm_l, fore_l)}
+    for cb in (cb for layer in act.layers for strip in layer.strips for cb in strip.channelbags):
+        for curve in [f for f in cb.fcurves if f.data_path.startswith("pose.bones") and f.data_path.split('"')[1] in clear]:
+            cb.fcurves.remove(curve)
+    rest = {pb.name: pb.bone.matrix_local.copy() for pb in arm.pose.bones}
+    arm.animation_data.action = act
+    first, last = (int(round(f)) for f in act.frame_range)
+    # t in [0..1]: (weight over drum, height above drumskin in metres, torso beat lean)
+    # duas batidas bem marcadas em t~0.28 (f2) e t~0.70 (f5), preparos altos direto sobre o tambor
+    beat_track = [
+        (0.00, (0.0, 0.95, 0.0)), (0.14, (1.0, 0.95, -0.3)), (0.28, (1.0, 0.30, 1.0)), (0.34, (1.0, 0.36, 0.8)),
+        (0.52, (1.0, 0.98, -0.3)), (0.68, (1.0, 0.30, 1.0)), (0.75, (1.0, 0.36, 0.8)),
+        (0.88, (0.6, 0.85, 0.0)), (1.00, (0.0, 0.95, 0.0)),
+    ]
+    bend_q = UK.basis(rest["rider.forearm.R"], (48.0, 32.0, -18.0)).to_quaternion()
+    for frame in range(first, last + 1):
+        bpy.context.scene.frame_set(frame)
+        t = (frame - first) / max(last - first, 1)
+        w, lift, lean = UK.ease(beat_track, t)
+        trunk.matrix_basis = UK.basis(rest["rider.spine"], (6.0 * lean, -10.0 * w, 0.0))
+        rhead.matrix_basis = UK.basis(rest["rider.head"], (5.0 * lean, -8.0 * w, 0.0))
+        arm_l.rotation_quaternion = fore_l.rotation_quaternion = (1, 0, 0, 0)
+        upper.rotation_quaternion = (1, 0, 0, 0)
+        fore.rotation_quaternion = Quaternion((1, 0, 0, 0)).slerp(bend_q, w)
+        bpy.context.view_layer.update()
+        shoulder = upper.matrix.translation.copy()
+        mace = fore.matrix @ rest["rider.forearm.R"].inverted() @ head0
+        on_drum = drum.matrix @ rest["spine.1"].inverted()
+        centre = on_drum @ H.to_blender(DRUM_R)
+        up = (on_drum.to_3x3() @ H.to_blender(DRUM_UP)).normalized()
+        target = centre + up * lift
+        swing = (mace - shoulder).rotation_difference(target - shoulder)
+        axis, angle = swing.to_axis_angle()
+        upper.matrix = _about(shoulder, Quaternion(axis, angle * w)) @ upper.matrix
+        for bone in (trunk, rhead, arm_l, fore_l, upper, fore):
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+    arm.animation_data.action = None
+
+
 def war_drum(arm):
     """O golpe é a identidade da unidade (aura de tambores): o cavaleiro bate no tambor de guerra do flanco e o KODO
     ataca, jogando o chifre para cima e de través no quadro do golpe. A baqueta nunca alcançava além do focinho: o
@@ -323,8 +370,7 @@ def war_drum(arm):
     head0 = sum(tip, Vector()) / len(tip)
     attack, spell = bpy.data.actions["attack"], bpy.data.actions["spell"]
     _beat(arm, attack, [int(attack["contact"])], head0, True)
-    first = int(round(spell.frame_range[0]))
-    _beat(arm, spell, [first + 4, first + 16], head0, False)
+    _spell_drum(arm, spell, head0)
 
 
 # a medida da arma (vértice mais longe do punho) pegava um canto da cabeça da maça, fora da linha do cabo: na morte o

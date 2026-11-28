@@ -5,7 +5,6 @@
 Agrimensor esguio: casaco longo acinturado, oculos de latao na testa, cajado de agrimensor com tripe na mao esquerda,
 prancheta na direita, tubo de plantas nas costas. Golpeia com a ponta de baixo do cajado (o tripe).
 """
-import math
 import pathlib
 import sys
 
@@ -133,26 +132,44 @@ def joints():
 
 
 def _survey_work(f, first, last, _hit):
-    """Trabalho de agrimensor (substitui tool_hammer que atravessava o tronco): mantém o cajado com tripé SEMPRE em pé
-    por fora do flanco esquerdo, fincando/ajustando a luneta à frente em dois compassos enquanto a direita anota."""
+    """Trabalho de agrimensor: ergue o cajado com tripe ~0.45 m acima do chao por fora do flanco esquerdo, inclina a
+    frente e finca o tripe firme no chao duas vezes por ciclo enquanto a direita confere a prancheta."""
     t = (f - first) / max(last - first, 1)
-    # dois toques firmes de medição começando e terminando exatamente no repouso em pé (t=0 e t=1 -> 0)
-    tap = math.sin(2.0 * math.pi * t) ** 2
-    lift = math.sin(4.0 * math.pi * t)
-    arm_p = -22.0 * tap - 8.0 * max(0.0, lift)
-    # contragiro no antebraço mantém o cajado vertical (~90 deg) sem cruzar tronco nem capuz
+    tracks = {
+        "root": [(0.0, (0, 0, 0, 0, 0, 0)), (0.14, (0, 0, 0, 0, 0.02, -0.04)), (0.30, (0, 0, 0, 0, -0.08, 0.14)),
+                 (0.48, (0, 0, 0, 0, 0, 0)), (0.64, (0, 0, 0, 0, 0.02, -0.04)), (0.80, (0, 0, 0, 0, -0.08, 0.14)),
+                 (1.0, (0, 0, 0, 0, 0, 0))],
+        "spine": [(0.0, (0, 0, 0)), (0.14, (-8, 10, 0)), (0.30, (24, -14, 0)), (0.48, (4, 0, 0)),
+                  (0.64, (-8, 10, 0)), (0.80, (24, -14, 0)), (1.0, (0, 0, 0))],
+        "head": [(0.0, (0, 0, 0)), (0.14, (6, -8, 0)), (0.30, (-14, 12, 0)), (0.48, (-2, 0, 0)),
+                 (0.64, (6, -8, 0)), (0.80, (-14, 12, 0)), (1.0, (0, 0, 0))],
+        "arm.L": [(0.0, (0, 0, 0)), (0.14, (-68, 6, 20)), (0.30, (-22, 0, 10)), (0.48, (-12, 0, 6)),
+                  (0.64, (-68, 6, 20)), (0.80, (-22, 0, 10)), (1.0, (0, 0, 0))],
+        "forearm.L": [(0.0, (0, 0, 0)), (0.14, (54, -4, -12)), (0.30, (20, 0, -6)), (0.48, (10, 0, -4)),
+                      (0.64, (54, -4, -12)), (0.80, (20, 0, -6)), (1.0, (0, 0, 0))],
+        "arm.R": [(0.0, (0, 0, 0)), (0.14, (-18, 0, -8)), (0.30, (-34, 0, -10)), (0.48, (-10, 0, -4)),
+                  (0.64, (-18, 0, -8)), (0.80, (-34, 0, -10)), (1.0, (0, 0, 0))],
+        "forearm.R": [(0.0, (0, 0, 0)), (0.14, (-22, 12, 0)), (0.30, (-44, 22, 0)), (0.48, (-12, 6, 0)),
+                      (0.64, (-22, 12, 0)), (0.80, (-44, 22, 0)), (1.0, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
+
+
+def _clipboard_spell(f, first, last, _hit):
+    """Mantem a prancheta direita erguida a frente durante cast_staff em vez de girar de lado para tras e saltar em f6."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
     return {
-        "spine": (10.0 * tap, -8.0 * tap, 0.0),
-        "head": (-6.0 * tap, 8.0 * tap, 0.0),
-        "arm.L": (arm_p, 0.0, 10.0 * tap),
-        "forearm.L": (-0.92 * arm_p, 0.0, -6.0 * tap),
-        "arm.R": (-16.0 * tap, 0.0, -8.0 * tap),
-        "forearm.R": (-28.0 * tap - 6.0 * lift, 10.0 * tap, 0.0),
+        "arm.R": (-34.0 * w, 0.0, -12.0 * w),
+        "forearm.R": (-38.0 * w, 16.0 * w, 0.0),
     }, {}
 
 
 def animate(arm):
-    K.overlay(arm, {"attack": (_survey_work, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R"))})
+    K.overlay(arm, {
+        "attack": (_survey_work, ("root", "spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R")),
+        "spell": (_clipboard_spell, ("arm.R", "forearm.R")),
+    })
 
 
 # o cajado fica sempre com a luneta para CIMA (e o tripe embaixo), igual no repouso, idle, walk, spell e attack

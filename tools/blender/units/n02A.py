@@ -5,6 +5,7 @@
 Corpo grosso esmeralda, garganta e ventre creme-dourado, bico marrom em gancho com baba ácida lima (gota gorda),
 peitoral de couraca, escamas marrons no dorso e na cauda, asas altas abertas para fora com membrana verde-menta (braco no osso upper, dedos e membrana no osso lower).
 """
+import math
 import pathlib
 import sys
 
@@ -169,8 +170,67 @@ def breath_attack(f, first, last, hit):
     return {b: K.ease(tr, f) for b, tr in tracks.items()}, {}
 
 
+_LEGS = tuple(f"leg{n}.{p}" for n in (1, 2, 3, 4) for p in ("upper", "lower"))
+_FLY_BONES = ("root", "spine.1", "spine.2", "neck.1", "neck.2", "head", "jaw",
+              "tail.1", "tail.2", "tail.3", "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower", *_LEGS)
+_ROAR_BONES = ("root", "neck.1", "neck.2", "head", "jaw", "tail.1",
+               "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower", "leg1.upper", "leg2.upper")
+
+
+def soar_walk(f, first, last, _hit):
+    """Voo de cruzeiro do Dragao Esmeralda: desdobra as asas verticais do repouso em envergadura horizontal larga
+    com batida profunda, patas recolhidas, pescoco esticado a frente e cauda ondulando."""
+    a = 2.0 * math.pi * (f - first) / max(last - first, 1)
+    s, c = math.sin(a), math.cos(a)
+    up_roll = -36.0 + 34.0 * s
+    up_yaw = 18.0 + 14.0 * math.sin(a - 0.35)
+    lo_roll = -8.0 + 26.0 * math.sin(a - 0.65)
+    pose = {
+        "root": (14.0 + 5.0 * c, 0.0, 0.0, 0.0, 0.14 * (1.0 - s), 0.08 * c),
+        "spine.1": (-3.0 * s, 0.0, 0.0), "spine.2": (3.0 * s, 0.0, 0.0),
+        "neck.1": (18.0, 0.0, 0.0), "neck.2": (12.0, 0.0, 0.0), "head": (-26.0, 0.0, 0.0), "jaw": (0.0, 0.0, 0.0),
+        "wing1.upper": (6.0 * s, up_yaw, up_roll), "wing2.upper": (6.0 * s, -up_yaw, -up_roll),
+        "wing1.lower": (4.0 * math.sin(a - 0.65), 8.0 * math.sin(a - 0.65), lo_roll),
+        "wing2.lower": (4.0 * math.sin(a - 0.65), -8.0 * math.sin(a - 0.65), -lo_roll),
+        "tail.1": (8.0 * math.sin(a - 0.4), 8.0 * s, 0.0),
+        "tail.2": (10.0 * math.sin(a - 0.9), 10.0 * math.sin(a - 0.5), 0.0),
+        "tail.3": (10.0 * math.sin(a - 1.4), 12.0 * math.sin(a - 1.0), 0.0),
+    }
+    for n in (1, 2):
+        pose[f"leg{n}.upper"] = (44.0 + 4.0 * math.sin(a - 0.4), 0.0, 0.0)
+        pose[f"leg{n}.lower"] = (26.0 + 4.0 * math.sin(a - 0.6), 0.0, 0.0)
+    for n in (3, 4):
+        pose[f"leg{n}.upper"] = (38.0 + 4.0 * math.sin(a - 0.5), 0.0, 0.0)
+        pose[f"leg{n}.lower"] = (22.0 + 4.0 * math.sin(a - 0.7), 0.0, 0.0)
+    return pose, {}
+
+
+def roar_spell(f, first, last, _hit):
+    """Rugido acido para o ceu (spell): empina o corpo com asas abertas largas em manto suave (sem torcao nem
+    dobra brusca), pescoco erguido, mandibula escancarada e gota acida bem acima do peito."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.16, (-0.14,)), (0.38, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    fl = math.sin(2.0 * math.pi * t) * max(0.0, w)
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "root": (-20.0 * w, 0.0, 0.0, 0.0, 0.16 * max(0.0, w), -0.10 * w),
+        "neck.1": sc(-22.0, 0.0, 0.0), "neck.2": sc(-16.0, 0.0, 0.0),
+        "head": sc(-18.0, 0.0, 0.0), "jaw": (46.0 * max(0.0, w), 0.0, 0.0),
+        "wing1.upper": (-6.0 * w, -18.0 * w, (-22.0 + 8.0 * fl) * max(0.0, w)),
+        "wing2.upper": (-6.0 * w, 18.0 * w, (22.0 - 8.0 * fl) * max(0.0, w)),
+        "wing1.lower": (0.0, -8.0 * w, (-10.0 + 6.0 * fl) * max(0.0, w)),
+        "wing2.lower": (0.0, 8.0 * w, (10.0 - 6.0 * fl) * max(0.0, w)),
+        "leg1.upper": sc(-34.0, 14.0, 0.0), "leg2.upper": sc(-34.0, -14.0, 0.0),
+        "tail.1": sc(18.0, 0.0, 0.0),
+    }, {}
+
+
 def animate(arm):
-    K.overlay(arm, {"attack": (breath_attack, _BREATH_BONES)})
+    K.overlay(arm, {
+        "walk": (soar_walk, _FLY_BONES),
+        "attack": (breath_attack, _BREATH_BONES),
+        "spell": (roar_spell, _ROAR_BONES),
+    })
 
 
 H.build("n02A", "drake", PALETTE, make, joints(), keyed=animate)

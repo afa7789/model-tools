@@ -183,19 +183,79 @@ def dual_stab_fwd(f, first, last, hit):
     return {b: K.ease(tr, f) for b, tr in tracks.items()}, {}
 
 
+def _spectral_cast(f, first, last, _hit):
+    """Feitico espectral aberto: flutua para cima e abre os dois bracos e laminas em crescente largos para cima-fora,
+    emoldurando o elmo sem nunca cruzar as laminas sobre o peito ou a cabeca."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "base": (-10.0 * w, 0.0, 0.0, 0.0, 0.24 * w, -0.06 * w),
+        "spine": sc(-14.0, 0.0, 0.0),
+        "head": sc(-10.0, 0.0, 0.0),
+        "arm.L": sc(-112.0, -26.0, 56.0),
+        "arm.R": sc(-112.0, 26.0, -56.0),
+        "forearm.L": sc(-18.0, -22.0, 16.0),
+        "forearm.R": sc(-18.0, 22.0, -16.0),
+        "tail": sc(-18.0, 0.0, 0.0),
+    }, {}
+
+
+def _best_blade_roll(arm, meshes):
+    """Encontra o giro simetrico (graus) nos antebracos que deita as duas crescentes horizontais na altura do tronco
+    (sem pontas pendendo abaixo do corpo que fariam _grounded flutuar a espirito no ar)."""
+    graph_fn = bpy.context.evaluated_depsgraph_get
+    fore_groups = ("forearm.L", "forearm.R")
+    body_groups = ("base", "spine", "head", "tail")
+    q_l0 = arm.pose.bones["forearm.L"].rotation_quaternion.copy()
+    q_r0 = arm.pose.bones["forearm.R"].rotation_quaternion.copy()
+    best = (float("inf"), 0.0)
+    for deg in range(-180, 180, 10):
+        arm.pose.bones["forearm.L"].rotation_quaternion = q_l0 @ Quaternion((0, 1, 0), math.radians(deg))
+        arm.pose.bones["forearm.R"].rotation_quaternion = q_r0 @ Quaternion((0, 1, 0), math.radians(-deg))
+        bpy.context.view_layer.update()
+        f_lo, f_hi, b_lo = float("inf"), float("-inf"), float("inf")
+        graph = graph_fn()
+        for o in meshes:
+            fg = {o.vertex_groups[n].index for n in fore_groups if n in o.vertex_groups}
+            bg = {o.vertex_groups[n].index for n in body_groups if n in o.vertex_groups}
+            ev = o.evaluated_get(graph)
+            mesh = ev.to_mesh()
+            for v in mesh.vertices:
+                z = (ev.matrix_world @ v.co).z
+                top_g = max(v.groups, key=lambda g: g.weight).group
+                if top_g in fg:
+                    f_lo, f_hi = min(f_lo, z), max(f_hi, z)
+                elif top_g in bg:
+                    b_lo = min(b_lo, z)
+            ev.to_mesh_clear()
+        under = max(0.0, b_lo - f_lo)
+        cost = under * 12.0 + (f_hi - f_lo)
+        if cost < best[0]:
+            best = (cost, float(deg))
+    arm.pose.bones["forearm.L"].rotation_quaternion = q_l0
+    arm.pose.bones["forearm.R"].rotation_quaternion = q_r0
+    return best[1]
+
+
 def blades_flat(arm):
-    K.overlay(arm, {"walk": (hover_walk, _W_BONES), "attack3": (dual_stab_fwd, _W_BONES)})
+    K.overlay(arm, {"walk": (hover_walk, _W_BONES), "attack3": (dual_stab_fwd, _W_BONES),
+                    "spell": (_spectral_cast, _W_BONES)})
     act = bpy.data.actions["death"]
     motion = H.BU.sibling("rig_motions").MOTIONS["wraith"][H.BU.ANIM["death"][len("keyed_"):]]
     H._aimed_death(arm, act, {"keys": motion["keys"], "aims": {d: {"tail": (0.0, 1.0, -0.05)} for d in (5, 6, 7, 10)}})
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
     arm.animation_data.action = act
     first, last = (round(v) for v in act.frame_range)
+    bpy.context.scene.frame_set(last)
+    roll = _best_blade_roll(arm, meshes)
     for f in range(first, last + 1):
         bpy.context.scene.frame_set(f)
         t = min(max((1 + (f - first) * 9 / max(last - first, 1) - ROLLED[0]) / (ROLLED[1] - ROLLED[0]), 0.0), 1.0)
+        w = t * t * (3 - 2 * t)
         for side, s in (("L", 1), ("R", -1)):
             pb = arm.pose.bones[f"forearm.{side}"]
-            pb.rotation_quaternion = pb.rotation_quaternion @ Quaternion((0, 1, 0), math.radians(s * ROLL * t * t * (3 - 2 * t)))
+            pb.rotation_quaternion = pb.rotation_quaternion @ Quaternion((0, 1, 0), math.radians(s * roll * w))
             pb.keyframe_insert("rotation_quaternion", frame=f)
     arm.animation_data.action = None
     H._grounded(arm, act, motion["floor"], motion.get("grounds", "root"))

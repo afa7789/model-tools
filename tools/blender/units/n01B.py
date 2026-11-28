@@ -205,10 +205,33 @@ def breath_attack(f, first, last, hit):
     return {b: K.ease(tr, f) for b, tr in tracks.items()}, {}
 
 
+def roar_spell(f, first, last, _hit):
+    """Rugido sombrio (spell): empina o corpo expondo a garganta verde acesa e mantem as duas asas abertas em manto
+    suave durante todo o rugido e retorno ao repouso (elimina a torcao/dobra brusca em f5 do keyed_roar da familia)."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.16, (-0.14,)), (0.38, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    fl = math.sin(2.0 * math.pi * t) * max(0.0, w)
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "root": (-22.0 * w, 0.0, 0.0, 0.0, 0.16 * max(0.0, w), -0.12 * w),
+        "neck.1": sc(-22.0, 0.0, 0.0), "neck.2": sc(-16.0, 0.0, 0.0),
+        "head": sc(-18.0, 0.0, 0.0), "jaw": (48.0 * max(0.0, w), 0.0, 0.0),
+        "wing1.upper": (-8.0 * w, -16.0 * w, (24.0 + 8.0 * fl) * max(0.0, w)),
+        "wing2.upper": (-8.0 * w, 16.0 * w, (-24.0 - 8.0 * fl) * max(0.0, w)),
+        "wing1.lower": (0.0, -8.0 * w, (12.0 + 6.0 * fl) * max(0.0, w)),
+        "wing2.lower": (0.0, 8.0 * w, (-12.0 - 6.0 * fl) * max(0.0, w)),
+        "leg1.upper": sc(-36.0, 14.0, 0.0), "leg2.upper": sc(-36.0, -14.0, 0.0),
+        "tail.1": sc(18.0, 0.0, 0.0),
+    }, {}
+
+
 def legs_folded(arm):
+    roar_bones = ("root", "neck.1", "neck.2", "head", "jaw", "tail.1",
+                  "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower", "leg1.upper", "leg2.upper")
     K.overlay(arm, {"walk": (flight_walk, _FLY_BONES),
                     "attack": (breath_attack, ("root", "neck.1", "neck.2", "head", "jaw",
-                                               "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower", "tail.1"))})
+                                               "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower", "tail.1")),
+                    "spell": (roar_spell, roar_bones)})
     act = bpy.data.actions["death"]
     motion = H.BU.sibling("rig_motions").MOTIONS["drake"][H.BU.ANIM["death"][len("keyed_"):]]
     arm.animation_data.action = act

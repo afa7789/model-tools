@@ -154,22 +154,37 @@ def slither(f, first, last, _hit):
     }, {}
 
 
-def _death_pose(f, first, last, _hit):
-    """Queda da hidra (substitui today_death rigido que deixava dois pescocos no ar): ergue-se num espasmo e desaba
-    para a frente/lado com a coluna e TODOS os tres pescocos esparramados no chao."""
+def _hydra_roar(f, first, last, _hit):
+    """Rugido das tres cabecas (spell): ergue a coluna e TODOS os tres pescocos bem altos e abertos em leque para
+    fora (nunca deixando os dois laterais caidos contra a espiral)."""
     t = (f - first) / max(last - first, 1)
-    k = K.ease([(0.0, (0.0,)), (0.14, (-0.22,)), (0.58, (1.0,)), (0.74, (0.94,)), (1.0, (1.0,))], t)[0]
+    w = K.ease([(0.0, (0.0,)), (0.14, (-0.16,)), (0.36, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine.3": sc(-12.0, 0.0, 0.0),
+        "spine.4": sc(-14.0, 0.0, 0.0),
+        "neck1.1": sc(-34.0, 28.0, 16.0), "neck1.2": sc(-16.0, 10.0, 8.0), "neck1.3": sc(14.0, 0.0, 0.0),
+        "neck2.1": sc(-38.0, 0.0, 0.0), "neck2.2": sc(-18.0, 0.0, 0.0), "neck2.3": sc(16.0, 0.0, 0.0),
+        "neck3.1": sc(-34.0, -28.0, -16.0), "neck3.2": sc(-16.0, -10.0, -8.0), "neck3.3": sc(14.0, 0.0, 0.0),
+    }, {}
+
+
+def _death_pose(f, first, last, _hit):
+    """Queda suave da hidra: mantem a base espiralada PLANA em y=0 (inclinacao <= 8 deg, sem empinar 55 deg nem
+    saltar em f3->f4) enquanto a coluna e TODOS os tres pescocos desabam espalhados no chao."""
+    t = (f - first) / max(last - first, 1)
+    k = K.ease([(0.0, (0.0,)), (0.12, (-0.12,)), (0.44, (0.62,)), (0.76, (1.0,)), (1.0, (1.0,))], t)[0]
     w = max(0.0, k)
     sc = lambda a, b, c: (a * k, b * k, c * k)       # noqa: E731
     return {
-        "root": (62 * w - 10 * max(0.0, -k), 14 * w, 18 * w, 0.0, 0.0, 0.28 * w),
-        "spine.1": (14 * w, 0.0, 0.0),
-        "spine.2": (16 * w, -6 * w, 0.0),
-        "spine.3": (18 * w, 0.0, 0.0),
-        "spine.4": (14 * w, 0.0, 0.0),
-        "neck1.1": sc(16, 26, -18), "neck1.2": sc(18, 12, -10), "neck1.3": sc(10, 6, 0),
-        "neck2.1": sc(26, -8, 0), "neck2.2": sc(22, -6, 0), "neck2.3": sc(12, 0, 0),
-        "neck3.1": sc(10, -26, 18), "neck3.2": sc(16, -12, 10), "neck3.3": sc(10, -6, 0),
+        "root": (6.0 * w, 8.0 * w, 5.0 * w, 0.0, 0.0, 0.14 * w),
+        "spine.1": (4.0 * w, 0.0, 0.0),
+        "spine.2": (18.0 * w, -4.0 * w, 0.0),
+        "spine.3": (28.0 * w, 0.0, 0.0),
+        "spine.4": (30.0 * w, 0.0, 0.0),
+        "neck1.1": sc(38.0, 28.0, -22.0), "neck1.2": sc(28.0, 12.0, -10.0), "neck1.3": sc(14.0, 6.0, 0.0),
+        "neck2.1": sc(46.0, -6.0, 0.0), "neck2.2": sc(32.0, -4.0, 0.0), "neck2.3": sc(18.0, 0.0, 0.0),
+        "neck3.1": sc(34.0, -28.0, 22.0), "neck3.2": sc(26.0, -12.0, 10.0), "neck3.3": sc(14.0, -6.0, 0.0),
     }, {}
 
 
@@ -198,11 +213,13 @@ def _ground_death(arm):
 
 
 def animate(arm):
+    necks = tuple(f"neck{n}.{i}" for n in (1, 2, 3) for i in (1, 2, 3))
     walk_bones = ("root", "spine.1", "spine.2", "spine.3", "spine.4", "neck1.1", "neck2.1", "neck3.1")
-    death_bones = ("root", "spine.1", "spine.2", "spine.3", "spine.4",
-                   *(f"neck{n}.{i}" for n in (1, 2, 3) for i in (1, 2, 3)))
+    spell_bones = ("spine.3", "spine.4", *necks)
+    death_bones = ("root", "spine.1", "spine.2", "spine.3", "spine.4", *necks)
     K.overlay(arm, {
         "walk": (slither, walk_bones, True),
+        "spell": (_hydra_roar, spell_bones),
         "death": (_death_pose, death_bones),
     })
     _ground_death(arm)

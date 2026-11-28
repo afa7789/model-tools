@@ -26,12 +26,11 @@ KNEE_Z = 0.05
 WAIST, NECK, TOP = 1.58, 2.18, 2.72
 SH_X, SH_Y = 0.36, 2.02                                              # tronco estreito
 SH_Z = {"L": -0.04, "R": 0.06}
-# pose do papel (idle_fwd / walk_fwd): fuzil longo (2,6 m) NIVELADO na altura do peito, abaixo da barra da capa curta:
-# o comprimento todo lê de perfil. Coronha debaixo do braço esquerdo, tão para trás quanto o cano vai para a frente
-# permite (o jogo centra a caixa no disco); mão esquerda no punho, direita na telha, antebraços apontando para a frente
-BUTT, TIP = Vector((0.5, 1.72, -0.8)), Vector((0.1, 1.72, 1.74))
-GRIP_T = {"L": 0.3, "R": 0.56}
-ELBOW = {"L": (0.62, 1.6, -0.5), "R": (-0.3, 1.56, 0.36)}
+# pose do papel (idle_fwd / walk_fwd): fuzil longo nivelado na altura do peito, coronha apoiada NA FRENTE do ombro
+# esquerdo (z >= 0, nunca atravessando capa nem mochila atras das costas); mao esquerda no punho, direita na telha
+BUTT, TIP = Vector((0.46, 1.76, 0.04)), Vector((0.12, 1.76, 2.22))
+GRIP_T = {"L": 0.16, "R": 0.36}
+ELBOW = {"L": (0.54, 1.56, 0.08), "R": (-0.20, 1.56, 0.44)}
 WRIST = {side: tuple(BUTT.lerp(TIP, t)) for side, t in GRIP_T.items()}
 SKIRT_MID = 1.2
 UP = Vector((0, 1, 0))
@@ -123,17 +122,17 @@ def arm(s, side):
 
 
 def rifle():
-    """Fuzil de precisão longo e fino (mas com 3 pixels de jogo no cano): coronha em cunha com soleira, punho, caixa do
-    ferrolho escura, telha clara, cano de aço claro comprido que afina, freio de boca curto, bipé aberto pendurado."""
+    """Fuzil de precisão longo e fino (mas com 3 pixels de jogo no cano): coronha curta firme à frente do ombro,
+    punho, caixa do ferrolho escura, telha clara, cano de aço claro comprido que afina, freio de boca e bipé."""
     axis = (TIP - BUTT).normalized()
-    H.frustum("forearm.L", "wood", BUTT - UP * 0.1, at(0.16), (0.1, 0.25), (0.1, 0.14), sides=4)
-    H.frustum("forearm.L", "glove", BUTT - UP * 0.1 - axis * 0.04, BUTT - UP * 0.1 + axis * 0.04, (0.11, 0.26), (0.11, 0.26), sides=4)   # soleira
-    H.frustum("forearm.L", "wood", at(0.16), at(0.32), (0.1, 0.13), (0.12, 0.12), sides=6)              # punho
-    H.frustum("forearm.L", "bipod", at(0.32), at(0.44), (0.14, 0.14), (0.14, 0.13), sides=6)            # caixa do ferrolho
-    H.frustum("forearm.L", "wood_lt", at(0.44), at(0.7), (0.145, 0.13), (0.125, 0.115), sides=6)        # telha
-    H.frustum("forearm.L", "steel", at(0.7), TIP - axis * 0.14, (0.11, 0.105), (0.1, 0.095), sides=6)   # cano comprido
+    H.frustum("forearm.L", "wood", BUTT - UP * 0.08, at(0.14), (0.09, 0.22), (0.1, 0.13), sides=4)
+    H.frustum("forearm.L", "glove", BUTT - UP * 0.08 - axis * 0.03, BUTT - UP * 0.08 + axis * 0.03, (0.1, 0.23), (0.1, 0.23), sides=4)   # soleira
+    H.frustum("forearm.L", "wood", at(0.14), at(0.28), (0.1, 0.13), (0.12, 0.12), sides=6)              # punho
+    H.frustum("forearm.L", "bipod", at(0.28), at(0.42), (0.14, 0.14), (0.14, 0.13), sides=6)            # caixa do ferrolho
+    H.frustum("forearm.L", "wood_lt", at(0.42), at(0.66), (0.145, 0.13), (0.125, 0.115), sides=6)       # telha
+    H.frustum("forearm.L", "steel", at(0.66), TIP - axis * 0.14, (0.11, 0.105), (0.1, 0.095), sides=6)  # cano comprido
     H.frustum("forearm.L", "glove", TIP - axis * 0.15, TIP, (0.155, 0.14), (0.145, 0.135), sides=6)     # freio de boca
-    hinge = at(0.84) - UP * 0.09
+    hinge = at(0.82) - UP * 0.09
     for s in (-1, 1):
         H.frustum("forearm.L", "bipod", hinge, hinge + Vector((s * 0.24, -0.4, -0.12)), (0.06, 0.06), (0.045, 0.045), sides=4)
 
@@ -141,12 +140,12 @@ def rifle():
 def scope():
     """Luneta sobre a caixa e a telha, à frente da capa: tubo escuro, sinos, lente azul à frente."""
     axis = (TIP - BUTT).normalized()
-    low, high = at(0.38) + UP * 0.26, at(0.62) + UP * 0.26
+    low, high = at(0.30) + UP * 0.25, at(0.56) + UP * 0.25
     H.frustum("forearm.L", "lantern_fr", low, high, (0.09, 0.09), (0.09, 0.09), sides=6)
     H.frustum("forearm.L", "lantern_fr", low - axis * 0.02, low + axis * 0.12, (0.12, 0.12), (0.09, 0.09), sides=6)
     H.frustum("forearm.L", "lantern_fr", high - axis * 0.14, high, (0.09, 0.09), (0.135, 0.135), sides=6)
     H.frustum("forearm.L", "lantern", high, high + axis * 0.05, (0.12, 0.12), (0.1, 0.1), sides=6)
-    for t in (0.42, 0.58):
+    for t in (0.34, 0.52):
         H.frustum("forearm.L", "bipod", at(t) + UP * 0.1, at(t) + UP * 0.19, (0.05, 0.05), (0.05, 0.05), sides=4)
 
 
