@@ -232,6 +232,40 @@ def _ground_no_spear(arm, act, floor):
     arm.animation_data.action = None
 
 
+def _release_spear(arm, act, where=(-1.85, 0.14, 0.45), along=(0.08, 0.0, 1.0), share=0.45):
+    """Solta a lanca diretamente da pose horizontal de f0 (antes do braco direito de _CRASH_HIT girar -150 graus)
+    num arco lateral suave ate o chao ao lado do flanco direito: nunca vira para cima nem atravessa a montaria."""
+    import math
+    import bpy
+    from mathutils import Matrix, Vector
+
+    first, last = (int(round(v)) for v in act.frame_range)
+    rest = {pb.name: pb.bone.matrix_local.copy() for pb in arm.pose.bones}
+    pb = arm.pose.bones["spear"]
+    line = rest["spear"].to_3x3().col[1].normalized()
+    laid_q = line.rotation_difference(K.to_blender(along).normalized()) @ rest["spear"].to_quaternion()
+    laid_pos = K.to_blender(where)
+    arm.animation_data.action = act
+    bpy.context.scene.frame_set(first)
+    start = pb.parent.matrix @ rest[pb.parent.name].inverted() @ rest["spear"]
+    start_q, start_pos = start.to_quaternion(), start.translation.copy()
+    if start_q.dot(laid_q) < 0:
+        laid_q.negate()
+    frames = {}
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        t = min(1.0, max(0.0, (f - first) / max(last - first, 1) / share))
+        w = t * t * (3 - 2 * t)
+        world = start_q.slerp(laid_q, w).to_matrix().to_4x4()
+        xy = start_pos.lerp(laid_pos, w)
+        world.translation = Vector((xy.x - 1.15 * math.sin(math.pi * w), xy.y,
+                                    start_pos.z * (1.0 - t * t) + laid_pos.z * (t * t)))
+        frames[f] = {"spear": K.local(arm, rest, "spear", world)}
+    K.key(arm, act, frames)
+    pb.matrix_basis = Matrix.Identity(4)
+    arm.animation_data.action = None
+
+
 def drop_spear(arm):
     """Na queda (keyed_crash) assenta as asas planas e derruba a montaria ate y=0 antes de soltar a lanca ao lado."""
     import bpy
@@ -241,7 +275,7 @@ def drop_spear(arm):
     H._aimed_death(arm, act, motion)
     H._flat_wings(arm, act)
     _ground_no_spear(arm, act, {1: 1.0, 2: 0.90, 3: 0.45, 4: 0.0, 5: 0.0})
-    K.let_go(arm, "spear", where=(-1.5, 0.14, 0.35), along=(0.08, 0.0, 1.0))
+    _release_spear(arm, act)
 
 
 H.build("o009", "mounted_flyer", PALETTE, make, joints(), extras=SPEAR, thrown="spear", again=(0.45, 0.80),

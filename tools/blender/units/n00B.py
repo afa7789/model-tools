@@ -143,28 +143,50 @@ def joints():
 
 
 def _shovel_chop(f, first, last, hit):
-    """Golpe vertical da pa (attack): ergue a pa limpa por fora e a frente do ombro direito (nunca chicoteando atras
-    das costas ou cruzando o ombro), desce com peso reto a frente e recolhe suavemente para o repouso."""
+    """Golpe vertical da pa (attack): ergue a pa limpa por fora e acima do ombro direito, gira o punho para frente
+    no impacto estendendo a lamina de ferro BEM A FRENTE da mao contra o alvo (nunca encolhida sob o braco nem
+    afundada no chao), e recolhe suavemente pelo flanco direito."""
     hit = hit or first + 9
     t = f - hit
     tracks = {
-        "root": [(-9, (0, 0, 0, 0, 0, 0)), (-4, (0, 0, 0, 0, 0.02, -0.08)), (0, (0, 0, 0, 0, -0.06, 0.18)),
-                 (3, (0, 0, 0, 0, -0.05, 0.14)), (10, (0, 0, 0, 0, 0, 0))],
-        "spine": [(-9, (0, 0, 0)), (-5, (-10, -14, 0)), (-2, (-12, -16, 0)),
-                  (0, (24, 18, 0)), (3, (20, 14, 0)), (7, (6, 4, 0)), (11, (0, 0, 0))],
-        "head": [(-9, (0, 0, 0)), (-5, (6, 10, 0)), (0, (-14, -12, 0)), (3, (-12, -10, 0)), (11, (0, 0, 0))],
-        "arm.R": [(-9, (0, 0, 0)), (-5, (-84, -8, -22)), (-2, (-98, -10, -24)),
-                  (0, (-76, 12, -10)), (3, (-72, 10, -10)), (7, (-36, 4, -12)), (11, (0, 0, 0))],
-        "forearm.R": [(-9, (0, 0, 0)), (-5, (-28, 0, -6)), (-2, (-36, 0, -8)),
-                      (0, (-4, 0, 0)), (3, (-4, 0, 0)), (7, (-2, 0, 0)), (11, (0, 0, 0))],
+        "root": [(-9, (0, 0, 0, 0, 0, 0)), (-4, (0, 0, 0, 0, 0.0, -0.06)), (0, (0, 0, 0, 0, 0.0, 0.16)),
+                 (3, (0, 0, 0, 0, 0.0, 0.12)), (10, (0, 0, 0, 0, 0, 0))],
+        "spine": [(-9, (0, 0, 0)), (-5, (-10, -12, 0)), (-2, (-12, -14, 0)),
+                  (0, (22, 14, 0)), (3, (20, 12, 0)), (7, (8, 4, 0)), (11, (0, 0, 0))],
+        "head": [(-9, (0, 0, 0)), (-5, (6, 8, 0)), (0, (-14, -10, 0)), (3, (-12, -8, 0)), (11, (0, 0, 0))],
+        "arm.R": [(-9, (0, 0, 0)), (-5, (-108, -10, -24)), (-2, (-122, -12, -26)),
+                  (0, (-62, 14, -12)), (3, (-58, 12, -12)), (7, (-34, 4, -22)), (11, (0, 0, 0))],
+        "forearm.R": [(-9, (0, 0, 0)), (-5, (-18, 0, -6)), (-2, (-22, 0, -8)),
+                      (0, (-56, 6, -6)), (3, (-52, 6, -6)), (7, (-24, 2, -6)), (11, (0, 0, 0))],
         "arm.L": [(-9, (0, 0, 0)), (-4, (-14, 10, 12)), (0, (-22, -14, 16)), (3, (-18, -10, 14)), (11, (0, 0, 0))],
         "forearm.L": [(-9, (0, 0, 0)), (-4, (-10, 0, 0)), (0, (-14, 0, 0)), (11, (0, 0, 0))],
     }
     return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
 
 
+def _ground_death(arm):
+    """Re-assenta a raiz do zumbi em z=0 em cada quadro da morte (death_a salta ~0.65 m no ar nos quadros 2-3):
+    pes e corpo nunca flutuam durante a queda para tras."""
+    import bpy
+
+    act = bpy.data.actions["death"]
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
+    moved = arm.pose.bones["root"]
+    to_bone = (arm.matrix_world.to_3x3() @ moved.bone.matrix_local.to_3x3()).inverted()
+    arm.animation_data.action = act
+    first, last = (int(round(v)) for v in act.frame_range)
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        low, _ = H._low_middle(meshes, {})
+        moved.location = moved.location + to_bone @ Vector((0.0, 0.0, -low))
+        moved.keyframe_insert("location", frame=f)
+    moved.location = (0.0, 0.0, 0.0)
+    arm.animation_data.action = None
+
+
 def animate(arm):
     K.overlay(arm, {"attack": (_shovel_chop, ("root", "spine", "head", "arm.R", "forearm.R", "arm.L", "forearm.L"))})
+    _ground_death(arm)
 
 
 H.build("n00B", "biped", PALETTE, make, joints(), own_arm=True, faced=True, dropped=(0.90, -0.15, 0.38), flat=True,

@@ -162,29 +162,111 @@ def _sweep_2h(f, first, last, hit):
     return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
 
 
+def _idle_breath(f, first, last, _hit):
+    """Respiracao e peso suaves no repouso: mantem a lamina nivelada e as duas maos firmes na empunhadura."""
+    import math
+
+    a = 2.0 * math.pi * (f - first) / max(last - first, 1)
+    s, c = math.sin(a), 0.5 * (1.0 - math.cos(a))
+    return {
+        "spine": (3.2 * c, 3.0 * s, 1.5 * s),
+        "head": (-2.4 * c, -2.5 * s, -1.0 * s),
+        "arm.L": (-2.5 * c, 2.0 * s, 1.5 * c),
+        "forearm.L": (0.8 * c, 0.0, 0.0),
+    }, {}
+
+
 def _spin_2h(f, first, last, _hit):
-    """Giro de 360 graus (attack3): mantem a lamina estendida limpa para fora do corpo durante toda a volta
-    continua da raiz (zero lamina atras das costas, zero salto no meio do giro)."""
+    """Giro horizontal de 360 graus (attack3): mantem a lamina nivelada na altura do peito/cintura e estendida para
+    fora do corpo durante toda a volta continua da raiz (zero lamina erguida para o alto, zero mao solta)."""
     t = (f - first) / max(last - first, 1)
-    yaw = K.ease([(0.0, (0.0,)), (0.14, (22.0,)), (0.86, (-368.0,)), (1.0, (-360.0,))], t)[0]
+    yaw = K.ease([(0.0, (0.0,)), (0.14, (20.0,)), (0.86, (-368.0,)), (1.0, (-360.0,))], t)[0]
     w = K.ease([(0.0, (0.0,)), (0.16, (1.0,)), (0.82, (1.0,)), (1.0, (0.0,))], t)[0]
     sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
     return {
-        "root": (0.0, yaw, 0.0, 0.0, 0.0, 0.14 * w),
-        "spine": sc(10.0, -14.0, 0.0),
-        "head": sc(-6.0, 10.0, 0.0),
-        "arm.L": sc(-36.0, 26.0, 20.0),
-        "forearm.L": sc(-6.0, 12.0, 4.0),
-        "arm.R": sc(-36.0, 16.0, -12.0),
-        "forearm.R": sc(-12.0, 14.0, 0.0),
+        "root": (0.0, yaw, 0.0, 0.0, 0.0, 0.12 * w),
+        "pelvis": (0.0, 0.0, 0.0),
+        "spine": sc(6.0, -14.0, 0.0),
+        "head": sc(-4.0, 10.0, 0.0),
+        "arm.L": sc(-6.0, 22.0, 12.0),
+        "forearm.L": sc(0.0, 8.0, 0.0),
     }, {}
+
+
+def _lock_right_hand(arm, act_name):
+    """Resolve IK analitico de 2 ossos para arm.R/forearm.R em cada quadro de `act_name`, travando a mao direita
+    exatamente sobre HAND_R no cabo da espada (distancia 0.00 m em toda a animacao)."""
+    import math
+    import bpy
+    from mathutils import Matrix
+
+    act = bpy.data.actions.get(act_name)
+    if act is None:
+        return
+    rest = {pb.name: pb.bone.matrix_local.copy() for pb in arm.pose.bones}
+    for cb in (cb for layer in act.layers for st in layer.strips for cb in st.channelbags):
+        for fc in [c for c in cb.fcurves if c.data_path.startswith("pose.bones")
+                   and c.data_path.split('"')[1] in ("arm.R", "forearm.R")]:
+            cb.fcurves.remove(fc)
+    first, last = (int(round(v)) for v in act.frame_range)
+    tgt_local = rest["forearm.L"].inverted() @ K.to_blender(HAND_R)
+    sh_r = rest["arm.R"].translation
+    el_r = rest["forearm.R"].translation
+    wr_r = K.to_blender(HAND_R)
+    l1 = (el_r - sh_r).length
+    l2 = (wr_r - el_r).length
+    pole_local = rest["spine"].inverted() @ (el_r - 0.5 * (sh_r + wr_r))
+    d_arm0 = (el_r - sh_r).normalized()
+    d_fore0 = (wr_r - el_r).normalized()
+    arm.animation_data.action = act
+    frames = {}
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        pb_arm = arm.pose.bones["arm.R"]
+        pb_fore = arm.pose.bones["forearm.R"]
+        pb_arm.matrix_basis = Matrix.Identity(4)
+        pb_fore.matrix_basis = Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        sh = pb_arm.head.copy()
+        tgt = arm.pose.bones["forearm.L"].matrix @ tgt_local
+        vec = tgt - sh
+        dist = max(1e-4, min(vec.length, l1 + l2 - 1e-4))
+        u = vec.normalized()
+        pole = (arm.pose.bones["spine"].matrix.to_3x3() @ pole_local)
+        perp = pole - u * pole.dot(u)
+        if perp.length < 1e-5:
+            perp = u.orthogonal()
+        perp.normalize()
+        cos_a = max(-1.0, min(1.0, (l1 * l1 + dist * dist - l2 * l2) / (2.0 * l1 * dist)))
+        sin_a = math.sqrt(max(0.0, 1.0 - cos_a * cos_a))
+        elbow = sh + u * (l1 * cos_a) + perp * (l1 * sin_a)
+        d1 = (elbow - sh).normalized()
+        d2 = (tgt - elbow).normalized()
+        q1 = d_arm0.rotation_difference(d1) @ rest["arm.R"].to_quaternion()
+        m1 = q1.to_matrix().to_4x4()
+        m1.translation = sh
+        b1 = K.local(arm, rest, "arm.R", m1)
+        pb_arm.matrix_basis = b1
+        bpy.context.view_layer.update()
+        q2 = d_fore0.rotation_difference(d2) @ rest["forearm.R"].to_quaternion()
+        m2 = q2.to_matrix().to_4x4()
+        m2.translation = elbow
+        b2 = K.local(arm, rest, "forearm.R", m2)
+        frames[f] = {"arm.R": b1, "forearm.R": b2}
+    K.key(arm, act, frames)
+    for name in ("arm.R", "forearm.R"):
+        arm.pose.bones[name].matrix_basis = Matrix.Identity(4)
+    arm.animation_data.action = None
 
 
 def animate(arm):
     K.overlay(arm, {
+        "idle": (_idle_breath, ("spine", "head", "arm.L", "forearm.L")),
         "attack2": (_sweep_2h, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R")),
-        "attack3": (_spin_2h, ("root", "spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R")),
+        "attack3": (_spin_2h, ("root", "pelvis", "spine", "head", "arm.L", "forearm.L")),
     })
+    _lock_right_hand(arm, "idle")
+    _lock_right_hand(arm, "attack3")
 
 
 _GRIP = tuple(TIP[i] - HAND_L[i] for i in range(3))     # a linha do cabo até a ponta

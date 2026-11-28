@@ -162,25 +162,56 @@ def hover_walk(f, first, last, hit):
     }, {}
 
 
-def dual_stab_fwd(f, first, last, hit):
-    """Estocada dupla (attack3): prepara as duas laminas ABERTAS E A FRENTE dos ombros (nunca atras do corpo ou
-    nas chamas das costas), avanca o tronco e crava as duas crescentes a frente."""
-    c = hit or (first + 9)
+def _dual_stab_pose(f, first, last, hit):
+    """Estocada dupla simetrica (attack3, 1..21, contact=9): tronco alinhado reto a frente (zero torcao),
+    prepara as duas crescentes paralelas a frente dos ombros (f1-2), crava ambas retas a frente no alvo (f3-4)
+    e recolhe de forma continua e fluida ate o ultimo quadro (zero congelamento)."""
     tracks = {
-        "base": [(first, (0, 0, 0, 0, 0, 0)), (c - 4, (-8, 0, 0, 0, 0.02, -0.14)), (c - 2, (-6, 0, 0, 0, 0.02, -0.12)),
-                 (c, (20, 0, 0, 0, 0.04, 0.34)), (c + 3, (18, 0, 0, 0, 0.04, 0.30)),
-                 (c + 8, (4, 0, 0, 0, 0.0, 0.06)), (last, (0, 0, 0, 0, 0, 0))],
-        "spine": [(first, (0, 0, 0)), (c - 4, (-6, 0, 0)), (c, (12, 0, 0)), (c + 3, (10, 0, 0)), (last, (0, 0, 0))],
-        "head": [(first, (0, 0, 0)), (c - 4, (8, 0, 0)), (c, (-18, 0, 0)), (c + 3, (-16, 0, 0)), (last, (0, 0, 0))],
-        "arm.L": [(first, (0, 0, 0)), (c - 4, (-34, -18, 44)), (c - 2, (-38, -16, 42)),
-                  (c, (-78, 16, 18)), (c + 3, (-72, 14, 18)), (c + 8, (-20, 0, 10)), (last, (0, 0, 0))],
-        "arm.R": [(first, (0, 0, 0)), (c - 4, (-34, 18, -44)), (c - 2, (-38, 16, -42)),
-                  (c, (-78, -16, -18)), (c + 3, (-72, -14, -18)), (c + 8, (-20, 0, -10)), (last, (0, 0, 0))],
-        "forearm.L": [(first, (0, 0, 0)), (c - 4, (-18, 18, 0)), (c, (-14, -8, 0)), (c + 3, (-12, -6, 0)), (last, (0, 0, 0))],
-        "forearm.R": [(first, (0, 0, 0)), (c - 4, (-18, -18, 0)), (c, (-14, 8, 0)), (c + 3, (-12, 6, 0)), (last, (0, 0, 0))],
-        "tail": [(first, (0, 0, 0)), (c - 4, (12, 0, 0)), (c, (-20, 0, 0)), (c + 3, (-16, 0, 0)), (last, (0, 0, 0))],
+        "root": [(1, (0, 0, 0, 0, 0, 0)), (21, (0, 0, 0, 0, 0, 0))],
+        "base": [(1, (0, 0, 0, 0, 0, 0)), (4, (-8, 0, 0, 0, 0.03, -0.14)), (6, (-10, 0, 0, 0, 0.04, -0.16)),
+                 (9, (18, 0, 0, 0, 0.04, 0.36)), (12, (16, 0, 0, 0, 0.04, 0.32)),
+                 (16, (6, 0, 0, 0, 0.02, 0.12)), (19, (2, 0, 0, 0, 0.01, 0.03)), (21, (0, 0, 0, 0, 0, 0))],
+        "spine": [(1, (0, 0, 0)), (5, (-6, 0, 0)), (9, (12, 0, 0)), (12, (10, 0, 0)),
+                  (16, (4, 0, 0)), (21, (0, 0, 0))],
+        "head": [(1, (0, 0, 0)), (5, (8, 0, 0)), (9, (-20, 0, 0)), (12, (-18, 0, 0)),
+                 (16, (-6, 0, 0)), (21, (0, 0, 0))],
+        "arm.L": [(1, (0, 0, 0)), (4, (-26, -6, 22)), (6, (-32, -8, 20)),
+                  (9, (-86, -12, 4)), (12, (-82, -12, 4)),
+                  (16, (-38, -6, 8)), (19, (-12, -2, 4)), (21, (0, 0, 0))],
+        "arm.R": [(1, (0, 0, 0)), (4, (-26, 6, -22)), (6, (-32, 8, -20)),
+                  (9, (-86, 12, -4)), (12, (-82, 12, -4)),
+                  (16, (-38, 6, -8)), (19, (-12, 2, -4)), (21, (0, 0, 0))],
+        "forearm.L": [(1, (0, 0, 0)), (4, (-16, 4, 0)), (6, (-20, 2, 0)),
+                      (9, (-12, -4, 0)), (12, (-10, -4, 0)),
+                      (16, (-8, 0, 0)), (21, (0, 0, 0))],
+        "forearm.R": [(1, (0, 0, 0)), (4, (-16, -4, 0)), (6, (-20, -2, 0)),
+                      (9, (-12, 4, 0)), (12, (-10, 4, 0)),
+                      (16, (-8, 0, 0)), (21, (0, 0, 0))],
+        "tail": [(1, (0, 0, 0)), (5, (12, 0, 0)), (9, (-18, 0, 0)), (12, (-16, 0, 0)),
+                 (16, (-6, 0, 0)), (21, (0, 0, 0))],
     }
-    return {b: K.ease(tr, f) for b, tr in tracks.items()}, {}
+    return {b: K.ease(tr, f) for b, tr in tracks.items()}
+
+
+def _build_attack3(arm):
+    """Substitui attack3 (dual_stab, originalmente 1..37 congelado na metade final) por uma estocada dupla
+    simetrica e continua em 1..21 mantendo contact=9."""
+    from mathutils import Matrix
+
+    act = bpy.data.actions.get("attack3")
+    if act is None:
+        return
+    rest = {pb.name: pb.bone.matrix_local.copy() for pb in arm.pose.bones}
+    for cb in (cb for layer in act.layers for st in layer.strips for cb in st.channelbags):
+        for fc in list(cb.fcurves):
+            cb.fcurves.remove(fc)
+    bones = ("root",) + _W_BONES
+    frames = {f: {b: K.basis(rest[b], pose.get(b, ())) for b in bones}
+              for f, pose in ((f, _dual_stab_pose(f, 1, 21, 9)) for f in range(1, 22))}
+    K.key(arm, act, frames, contact=9)
+    for pb in arm.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
+    arm.animation_data.action = None
 
 
 def _spectral_cast(f, first, last, _hit):
@@ -239,8 +270,8 @@ def _best_blade_roll(arm, meshes):
 
 
 def blades_flat(arm):
-    K.overlay(arm, {"walk": (hover_walk, _W_BONES), "attack3": (dual_stab_fwd, _W_BONES),
-                    "spell": (_spectral_cast, _W_BONES)})
+    K.overlay(arm, {"walk": (hover_walk, _W_BONES), "spell": (_spectral_cast, _W_BONES)})
+    _build_attack3(arm)
     act = bpy.data.actions["death"]
     motion = H.BU.sibling("rig_motions").MOTIONS["wraith"][H.BU.ANIM["death"][len("keyed_"):]]
     H._aimed_death(arm, act, {"keys": motion["keys"], "aims": {d: {"tail": (0.0, 1.0, -0.05)} for d in (5, 6, 7, 10)}})
