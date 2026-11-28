@@ -16,6 +16,7 @@ from mathutils import Quaternion  # noqa: E402
 
 import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
     # cor de topo: corpo espectral ciano-palido (com croma: nao e o branco/prata das irmas), elmo o mais claro
@@ -140,7 +141,50 @@ EXTRAS = [("tail", "base", (0, 1.05, -0.1), (0, 0.42, -1.35))]
 ROLL, ROLLED = 90.0, (3.0, 5.0)
 
 
+_W_BONES = ("base", "spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R", "tail")
+
+
+def hover_walk(f, first, last, hit):
+    """Voo predatorio legivel da camera de partida: inclinacao a frente, flutuacao vertical, zig-zag lateral,
+    laminas abertas nos flancos balancando alternadas e rastro espectral ondulando atras."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    s, s2 = math.sin(a), math.sin(2 * a)
+    bob = 0.20 * (1 - math.cos(2 * a)) / 2
+    return {
+        "base": (18 + 5 * s2, 14 * s, 12 * s, 0.16 * s, bob, 0.10 * s2),
+        "spine": (4 * math.sin(2 * a - 0.5), -12 * math.sin(a - 0.4), -10 * math.sin(a - 0.5)),
+        "head": (-14 - 4 * math.sin(2 * a - 0.5), 4 * s, -2 * s),
+        "arm.L": (-4 + 16 * s, -8 + 8 * s, 18 + 8 * s),
+        "arm.R": (-4 - 16 * s, 8 + 8 * s, -18 + 8 * s),
+        "forearm.L": (-8 + 14 * math.sin(a - 0.7), 0.0, 6 * math.sin(a - 0.7)),
+        "forearm.R": (-8 - 14 * math.sin(a - 0.7), 0.0, 6 * math.sin(a - 0.7)),
+        "tail": (12 * math.sin(2 * a - 0.6), 28 * math.sin(a - 0.7), 10 * math.sin(a - 0.7)),
+    }, {}
+
+
+def dual_stab_fwd(f, first, last, hit):
+    """Estocada dupla (attack3): prepara as duas laminas ABERTAS E A FRENTE dos ombros (nunca atras do corpo ou
+    nas chamas das costas), avanca o tronco e crava as duas crescentes a frente."""
+    c = hit or (first + 9)
+    tracks = {
+        "base": [(first, (0, 0, 0, 0, 0, 0)), (c - 4, (-8, 0, 0, 0, 0.02, -0.14)), (c - 2, (-6, 0, 0, 0, 0.02, -0.12)),
+                 (c, (20, 0, 0, 0, 0.04, 0.34)), (c + 3, (18, 0, 0, 0, 0.04, 0.30)),
+                 (c + 8, (4, 0, 0, 0, 0.0, 0.06)), (last, (0, 0, 0, 0, 0, 0))],
+        "spine": [(first, (0, 0, 0)), (c - 4, (-6, 0, 0)), (c, (12, 0, 0)), (c + 3, (10, 0, 0)), (last, (0, 0, 0))],
+        "head": [(first, (0, 0, 0)), (c - 4, (8, 0, 0)), (c, (-18, 0, 0)), (c + 3, (-16, 0, 0)), (last, (0, 0, 0))],
+        "arm.L": [(first, (0, 0, 0)), (c - 4, (-34, -18, 44)), (c - 2, (-38, -16, 42)),
+                  (c, (-78, 16, 18)), (c + 3, (-72, 14, 18)), (c + 8, (-20, 0, 10)), (last, (0, 0, 0))],
+        "arm.R": [(first, (0, 0, 0)), (c - 4, (-34, 18, -44)), (c - 2, (-38, 16, -42)),
+                  (c, (-78, -16, -18)), (c + 3, (-72, -14, -18)), (c + 8, (-20, 0, -10)), (last, (0, 0, 0))],
+        "forearm.L": [(first, (0, 0, 0)), (c - 4, (-18, 18, 0)), (c, (-14, -8, 0)), (c + 3, (-12, -6, 0)), (last, (0, 0, 0))],
+        "forearm.R": [(first, (0, 0, 0)), (c - 4, (-18, -18, 0)), (c, (-14, 8, 0)), (c + 3, (-12, 6, 0)), (last, (0, 0, 0))],
+        "tail": [(first, (0, 0, 0)), (c - 4, (12, 0, 0)), (c, (-20, 0, 0)), (c + 3, (-16, 0, 0)), (last, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, f) for b, tr in tracks.items()}, {}
+
+
 def blades_flat(arm):
+    K.overlay(arm, {"walk": (hover_walk, _W_BONES), "attack3": (dual_stab_fwd, _W_BONES)})
     act = bpy.data.actions["death"]
     motion = H.BU.sibling("rig_motions").MOTIONS["wraith"][H.BU.ANIM["death"][len("keyed_"):]]
     H._aimed_death(arm, act, {"keys": motion["keys"], "aims": {d: {"tail": (0.0, 1.0, -0.05)} for d in (5, 6, 7, 10)}})

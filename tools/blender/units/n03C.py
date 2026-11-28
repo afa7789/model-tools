@@ -11,6 +11,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # creme-osso pálido (nem o teal da Banshee nem branco puro), dobras cinza-pedra, rosto oco carvão-ameixa
     "shroud": 0xD6CCB0, "shroud_lt": 0xE6DEC6, "fold": 0xA69C86, "rag": 0x7C766C, "tail": 0x5E5C62, "void": 0x3A3440,
@@ -84,4 +85,25 @@ def joints():
     return out
 
 
-H.build("n03C", "wraith", PALETTE, make, joints(), hand="L:-")      # mãos vazias: os farrapos da manga mediam como lâmina
+def hover_walk(f, first, last, hit):
+    """Voo espectral legivel na camera de partida: inclinacao a frente, flutuacao vertical, zig-zag lateral do corpo
+    e mortalha, e mangas compridas balancando alternadas para tras."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    s, s2 = math.sin(a), math.sin(2 * a)
+    bob = 0.22 * (1 - math.cos(2 * a)) / 2
+    return {
+        "base": (18 + 6 * s2, 14 * s, 12 * s, 0.16 * s, bob, 0.10 * s2),
+        "spine": (6 * math.sin(2 * a - 0.5), -10 * math.sin(a - 0.5), -10 * math.sin(a - 0.6)),
+        "head": (-14 - 4 * math.sin(2 * a - 0.5), -4 * s, -4 * s),
+        "arm.L": (14 + 22 * s, 10 * s, 14 + 10 * s),
+        "arm.R": (14 - 22 * s, 10 * s, -14 + 10 * s),
+        "forearm.L": (12 + 16 * math.sin(a - 0.7), 0.0, 6 * math.sin(a - 0.7)),
+        "forearm.R": (12 - 16 * math.sin(a - 0.7), 0.0, 6 * math.sin(a - 0.7)),
+    }, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"walk": (hover_walk, ("base", "spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R"))})
+
+
+H.build("n03C", "wraith", PALETTE, make, joints(), hand="L:-", keyed=animate)      # mãos vazias: os farrapos da manga mediam como lâmina

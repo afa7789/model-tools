@@ -130,9 +130,29 @@ def scurry(f, first, last, hit):
     return pose, {}
 
 
+def tail_fire(f, first, last, hit):
+    """Chicote alto da cauda de escorpiao: tail.1 sobe acima das espinhas dorsais enquanto tail.2 aponta a lanterna
+    laranja para a frente sem encostar no dorso, seguido de recuo do corpo."""
+    c = hit or (first + 9)
+    tracks = {
+        "root": [(first, (0, 0, 0, 0, 0, 0)), (c - 4, (5, 0, 0, 0, 0, 0.12)), (c, (4, 0, 0, 0, 0, 0.14)),
+                 (c + 3, (-10, 0, 0, 0, 0, -0.28)), (c + 6, (-7, 0, 0, 0, 0, -0.20)),
+                 (c + 11, (0, 0, 0, 0, 0, 0.04)), (last, (0, 0, 0, 0, 0, 0))],
+        "spine.1": [(first, (0, 0, 0)), (c - 4, (4, 0, 0)), (c, (6, 0, 0)), (c + 3, (-4, 0, 0)), (last, (0, 0, 0))],
+        "spine.2": [(first, (0, 0, 0)), (c - 4, (4, 0, 0)), (c, (6, 0, 0)), (c + 3, (-4, 0, 0)), (last, (0, 0, 0))],
+        "head": [(first, (0, 0, 0)), (c - 4, (8, 0, 0)), (c, (10, 0, 0)), (c + 3, (-10, 0, 0)), (last, (0, 0, 0))],
+        "tail.1": [(first, (0, 0, 0)), (c - 4, (-28, 0, 0)), (c, (38, 0, 0)), (c + 2, (34, 0, 0)),
+                   (c + 4, (16, 0, 0)), (c + 7, (20, 0, 0)), (c + 12, (6, 0, 0)), (last, (0, 0, 0))],
+        "tail.2": [(first, (0, 0, 0)), (c - 4, (-16, 0, 0)), (c, (-28, 0, 0)), (c + 2, (-24, 0, 0)),
+                   (c + 4, (-10, 0, 0)), (c + 7, (-12, 0, 0)), (c + 12, (-3, 0, 0)), (last, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, f) for b, tr in tracks.items()}, {}
+
+
 def animate(arm):
     K.overlay(arm, {"walk": (scurry, ("spine.1", "spine.2", "head", "tail.1", "tail.2",
-                                      "leg1.upper", "leg2.upper", "leg3.upper", "leg4.upper"), True)})
+                                      "leg1.upper", "leg2.upper", "leg3.upper", "leg4.upper"), True),
+                    "attack": (tail_fire, ("root", "spine.1", "spine.2", "head", "tail.1", "tail.2"))})
 
 
 H.build("n02Z", "quadruped", PALETTE, make, joints(), keyed=animate)

@@ -5,11 +5,14 @@
 Dragao esqueleto: costelas, pescoco e cauda em aneis alternados osso/preto, crista de espinhos pretos em volta
 do cranio, boca e olhos de gelo, asas de membrana roxa pendendo dos bracos de osso (upper / lower).
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import bpy  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     # câmera de partida: contraste forte contra o chão cinza — osso quente, espinhos índigo escuro,
@@ -151,4 +154,71 @@ def joints():
     return out
 
 
-H.build("u000", "drake", PALETTE, make, joints())
+_LEGS = tuple(f"leg{n}.{p}" for n in (1, 2, 3, 4) for p in ("upper", "lower"))
+_FLY_BONES = ("root", "spine.1", "spine.2", "neck.1", "neck.2", "head",
+              "tail.1", "tail.2", "tail.3", "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower", *_LEGS)
+
+
+def soar_walk(f, first, last, hit):
+    """Voo planado/batido da Serpe de Gelo: desdobra as asas verticais do repouso em envergadura horizontal larga
+    com batida forte e ritmada, patas esqueleticas recolhidas, pescoco esticado e cauda ondulando."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    s, c = math.sin(a), math.cos(a)
+    up_roll = -34 + 30 * s
+    up_yaw = 16 + 14 * math.sin(a - 0.35)
+    lo_roll = 48 + 26 * math.sin(a - 0.65)
+    pose = {
+        "root": (14 + 5 * c, 0.0, 0.0, 0.0, 0.14 * (1 - s), 0.08 * c),
+        "spine.1": (-3 * s, 0.0, 0.0), "spine.2": (3 * s, 0.0, 0.0),
+        "neck.1": (18, 0.0, 0.0), "neck.2": (14, 0.0, 0.0), "head": (-34, 0.0, 0.0),
+        "wing1.upper": (6 * s, up_yaw, up_roll), "wing2.upper": (6 * s, -up_yaw, -up_roll),
+        "wing1.lower": (4 * math.sin(a - 0.65), 8 * math.sin(a - 0.65), lo_roll),
+        "wing2.lower": (4 * math.sin(a - 0.65), -8 * math.sin(a - 0.65), -lo_roll),
+        "tail.1": (8 * math.sin(a - 0.4), 8 * s, 0.0),
+        "tail.2": (10 * math.sin(a - 0.9), 10 * math.sin(a - 0.5), 0.0),
+        "tail.3": (10 * math.sin(a - 1.4), 12 * math.sin(a - 1.0), 0.0),
+    }
+    for n in (1, 2):
+        pose[f"leg{n}.upper"] = (46 + 4 * math.sin(a - 0.4), 0.0, 0.0)
+        pose[f"leg{n}.lower"] = (26 + 4 * math.sin(a - 0.6), 0.0, 0.0)
+    for n in (3, 4):
+        pose[f"leg{n}.upper"] = (40 + 4 * math.sin(a - 0.5), 0.0, 0.0)
+        pose[f"leg{n}.lower"] = (22 + 4 * math.sin(a - 0.7), 0.0, 0.0)
+    return pose, {}
+
+
+# morte suavizada: evita o salto brusco do mergulho vertical (f2) para o corpo ja plano em f3 espalhando a rolagem
+# e a abertura das asas ao longo dos desenhos 2..6 antes de assentar plano no chao.
+_CRASH_BONES = ("root", "neck.1", "neck.2", "head", "jaw", "tail.1", "tail.2", *_LEGS)
+_CRASH_TRACKS = {
+    "root": [(1.0, (0, 0, 0, 0, 0, 0)), (2.0, (-18, 0, 6, 0, 0.10, -0.20)),
+             (3.2, (8, 8, 34, 0, 0.04, -0.04)), (4.5, (18, 16, 66, 0, 0.0, 0.12)),
+             (5.8, (24, 22, 92, 0, 0.0, 0.22)), (7.0, (25, 22, 86, 0, 0.0, 0.24)),
+             (8.2, (25, 22, 92, 0, 0.0, 0.25)), (10.0, (25, 22, 92, 0, 0.0, 0.25))],
+    "neck.1": [(1.0, (0, 0, 0)), (2.0, (-18, 0, 0)), (4.5, (20, 0, 0)), (5.8, (30, 0, 0)), (10.0, (30, 0, 0))],
+    "neck.2": [(1.0, (0, 0, 0)), (4.5, (18, 0, 0)), (5.8, (25, 0, 0)), (10.0, (25, 0, 0))],
+    "head": [(1.0, (0, 0, 0)), (2.0, (-22, 0, 0)), (4.5, (20, 14, 0)), (5.8, (30, 20, 0)), (10.0, (30, 20, 0))],
+    "jaw": [(1.0, (0, 0, 0)), (2.0, (26, 0, 0)), (5.8, (25, 0, 0)), (10.0, (25, 0, 0))],
+    "tail.1": [(1.0, (0, 0, 0)), (5.8, (25, 0, 0)), (10.0, (25, 0, 0))],
+    "tail.2": [(1.0, (0, 0, 0)), (5.8, (20, 0, 0)), (10.0, (20, 0, 0))],
+    **{f"leg{n}.upper": [(1.0, (0, 0, 0)), (4.5, (24, 0, 0)), (5.8, (35, 0, 0)), (10.0, (35, 0, 0))] for n in (1, 2, 3, 4)},
+    **{f"leg{n}.lower": [(1.0, (0, 0, 0)), (4.5, (-34, 0, 0)), (5.8, (-50, 0, 0)), (10.0, (-50, 0, 0))] for n in (1, 2, 3, 4)},
+}
+
+
+def smooth_crash(f, first, last, hit):
+    d = 1.0 + (f - first) * 9.0 / max(last - first, 1)
+    return {b: K.ease(tr, d) for b, tr in _CRASH_TRACKS.items()}, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"walk": (soar_walk, _FLY_BONES), "death": (smooth_crash, _CRASH_BONES)})
+    act = bpy.data.actions["death"]
+    rm = H.BU.sibling("rig_motions")
+    aims = {d: rm._SPRAWLED for d in (4, 5, 6, 7, 10)}
+    H._aimed_death(arm, act, {"keys": {1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {}, 7: {}, 10: {}}, "aims": aims})
+    H._flat_wings(arm, act)
+    H._grounded(arm, act, {1: 1.0, 2: 0.92, 3: 0.62, 4: 0.30, 5: 0.08, 6: 0.0}, "root")
+
+
+H.build("u000", "drake", PALETTE, make, joints(), keyed=animate)

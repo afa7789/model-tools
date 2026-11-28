@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     # esmeralda claro no dorso (longe do oliva da grama e do azul do disco), garganta e ventre creme-dourado,
@@ -142,4 +143,34 @@ def joints():
     return out
 
 
-H.build("n02A", "drake", PALETTE, make, joints())
+_BREATH_BONES = ("root", "neck.1", "neck.2", "head", "jaw",
+                 "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower", "tail.1", "tail.2")
+
+
+def breath_attack(f, first, last, hit):
+    """Baforada acida (attack): inspira recolhendo o corpo e abrindo as asas altas, depois estica o pescoco vertical
+    horizontalmente a frente com o bico nivelado reto no alvo, mandibula aberta e asas varridas para tras."""
+    c = hit or (first + 7)
+    tracks = {
+        "root": [(first, (0, 0, 0, 0, 0, 0)), (c - 3, (-16, 0, 0, 0, 0.16, -0.34)),
+                 (c, (18, 0, 0, 0, -0.06, 0.58)), (c + 8, (15, 0, 0, 0, -0.05, 0.52)),
+                 (c + 12, (-5, 0, 0, 0, 0.02, -0.08)), (last, (0, 0, 0, 0, 0, 0))],
+        "neck.1": [(first, (0, 0, 0)), (c - 3, (-26, 0, 0)), (c, (56, 0, 0)), (c + 8, (50, 0, 0)), (last, (0, 0, 0))],
+        "neck.2": [(first, (0, 0, 0)), (c - 3, (-20, 0, 0)), (c, (22, 0, 0)), (c + 8, (20, 0, 0)), (last, (0, 0, 0))],
+        "head": [(first, (0, 0, 0)), (c - 3, (-16, 0, 0)), (c, (-102, 0, 0)), (c + 8, (-94, 0, 0)), (last, (0, 0, 0))],
+        "jaw": [(first, (0, 0, 0)), (c - 3, (14, 0, 0)), (c, (42, 0, 0)), (c + 8, (38, 0, 0)), (last, (0, 0, 0))],
+        "wing1.upper": [(first, (0, 0, 0)), (c - 3, (0, -10, 26)), (c, (0, 44, -22)), (c + 8, (0, 40, -18)), (last, (0, 0, 0))],
+        "wing2.upper": [(first, (0, 0, 0)), (c - 3, (0, 10, -26)), (c, (0, -44, 22)), (c + 8, (0, -40, 18)), (last, (0, 0, 0))],
+        "wing1.lower": [(first, (0, 0, 0)), (c - 3, (0, 0, 14)), (c, (0, 16, -12)), (c + 8, (0, 14, -10)), (last, (0, 0, 0))],
+        "wing2.lower": [(first, (0, 0, 0)), (c - 3, (0, 0, -14)), (c, (0, -16, 12)), (c + 8, (0, -14, 10)), (last, (0, 0, 0))],
+        "tail.1": [(first, (0, 0, 0)), (c - 3, (12, 0, 0)), (c, (-18, 0, 0)), (c + 8, (-16, 0, 0)), (last, (0, 0, 0))],
+        "tail.2": [(first, (0, 0, 0)), (c - 3, (8, 0, 0)), (c, (-10, 0, 0)), (c + 8, (-8, 0, 0)), (last, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, f) for b, tr in tracks.items()}, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"attack": (breath_attack, _BREATH_BONES)})
+
+
+H.build("n02A", "drake", PALETTE, make, joints(), keyed=animate)

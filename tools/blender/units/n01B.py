@@ -5,6 +5,7 @@
 Roxo escuro, garganta verde brilhante, chifres e espinhos magenta, asas oliva muito abertas, cauda terminando em garra
 de duas pontas. Asa: braco e dedos como frustos, placas de membrana no osso lower, placa interna macia entre os dois.
 """
+import math
 import pathlib
 import sys
 
@@ -13,6 +14,7 @@ import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     # partida (par com n01D): corpo mais escuro, chifres creme 1,5x, espinhos rosa 1,5x em fileira unica da nuca a
@@ -150,7 +152,63 @@ FOLD, BACK = 0.75, Vector((0.0, 1.0, -0.25))
 LEGS = [f"leg{n}.{part}" for n in (1, 2, 3, 4) for part in ("upper", "lower")]
 
 
+_FLY_BONES = ("root", "spine.1", "spine.2", "neck.1", "neck.2", "head", "jaw",
+              "tail.1", "tail.2", "tail.3", "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower", *LEGS)
+
+
+def flight_walk(f, first, last, hit):
+    """Voo de cruzeiro (walk): patas recolhidas calmamente (sem galope no ar), asas batendo fundo com propulsao,
+    corpo inclinado a frente, pescoco esticado e cauda ondulando."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    s, c = math.sin(a), math.cos(a)
+    up_roll = -10 + 36 * s
+    up_yaw = 16 + 18 * math.sin(a - 0.35)
+    lo_roll = 26 * math.sin(a - 0.65)
+    pose = {
+        "root": (15 + 5 * c, 0.0, 0.0, 0.0, 0.14 * (1 - s), 0.08 * c),
+        "spine.1": (-3 * s, 0.0, 0.0), "spine.2": (3 * s, 0.0, 0.0),
+        "neck.1": (16, 0.0, 0.0), "neck.2": (10, 0.0, 0.0), "head": (-32, 0.0, 0.0), "jaw": (0.0, 0.0, 0.0),
+        "wing1.upper": (8 * s, up_yaw, up_roll), "wing2.upper": (8 * s, -up_yaw, -up_roll),
+        "wing1.lower": (6 * math.sin(a - 0.65), 10 * math.sin(a - 0.65), lo_roll),
+        "wing2.lower": (6 * math.sin(a - 0.65), -10 * math.sin(a - 0.65), -lo_roll),
+        "tail.1": (8 * math.sin(a - 0.4), 6 * s, 0.0),
+        "tail.2": (10 * math.sin(a - 0.9), 8 * math.sin(a - 0.5), 0.0),
+        "tail.3": (10 * math.sin(a - 1.4), 10 * math.sin(a - 1.0), 0.0),
+    }
+    for n in (1, 2):
+        pose[f"leg{n}.upper"] = (44 + 4 * math.sin(a - 0.4), 0.0, 0.0)
+        pose[f"leg{n}.lower"] = (28 + 4 * math.sin(a - 0.6), 0.0, 0.0)
+    for n in (3, 4):
+        pose[f"leg{n}.upper"] = (38 + 4 * math.sin(a - 0.5), 0.0, 0.0)
+        pose[f"leg{n}.lower"] = (24 + 4 * math.sin(a - 0.7), 0.0, 0.0)
+    return pose, {}
+
+
+def breath_attack(f, first, last, hit):
+    """Baforada legivel da camera de partida: recolhe erguendo as asas, depois avanca com pescoco esticado,
+    mandibula escancarada (garganta verde brilhante) e asas varridas para tras."""
+    c = hit or (first + 7)
+    tracks = {
+        "root": [(first, (0, 0, 0, 0, 0, 0)), (c - 3, (-14, 0, 0, 0, 0.12, -0.24)),
+                 (c, (14, 0, 0, 0, -0.04, 0.48)), (c + 8, (12, 0, 0, 0, -0.04, 0.44)),
+                 (c + 12, (-4, 0, 0, 0, 0.02, -0.06)), (last, (0, 0, 0, 0, 0, 0))],
+        "neck.1": [(first, (0, 0, 0)), (c - 3, (-24, 0, 0)), (c, (38, 0, 0)), (c + 8, (34, 0, 0)), (last, (0, 0, 0))],
+        "neck.2": [(first, (0, 0, 0)), (c - 3, (-18, 0, 0)), (c, (24, 0, 0)), (c + 8, (22, 0, 0)), (last, (0, 0, 0))],
+        "head": [(first, (0, 0, 0)), (c - 3, (-14, 0, 0)), (c, (-66, 0, 0)), (c + 8, (-60, 0, 0)), (last, (0, 0, 0))],
+        "jaw": [(first, (0, 0, 0)), (c - 3, (14, 0, 0)), (c, (46, 0, 0)), (c + 8, (42, 0, 0)), (last, (0, 0, 0))],
+        "wing1.upper": [(first, (0, 0, 0)), (c - 3, (0, -8, 30)), (c, (0, 38, -16)), (c + 8, (0, 34, -12)), (last, (0, 0, 0))],
+        "wing2.upper": [(first, (0, 0, 0)), (c - 3, (0, 8, -30)), (c, (0, -38, 16)), (c + 8, (0, -34, 12)), (last, (0, 0, 0))],
+        "wing1.lower": [(first, (0, 0, 0)), (c - 3, (0, 0, 14)), (c, (0, 14, -10)), (c + 8, (0, 12, -8)), (last, (0, 0, 0))],
+        "wing2.lower": [(first, (0, 0, 0)), (c - 3, (0, 0, -14)), (c, (0, -14, 10)), (c + 8, (0, -12, 8)), (last, (0, 0, 0))],
+        "tail.1": [(first, (0, 0, 0)), (c - 3, (12, 0, 0)), (c, (-14, 0, 0)), (c + 8, (-12, 0, 0)), (last, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, f) for b, tr in tracks.items()}, {}
+
+
 def legs_folded(arm):
+    K.overlay(arm, {"walk": (flight_walk, _FLY_BONES),
+                    "attack": (breath_attack, ("root", "neck.1", "neck.2", "head", "jaw",
+                                               "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower", "tail.1"))})
     act = bpy.data.actions["death"]
     motion = H.BU.sibling("rig_motions").MOTIONS["drake"][H.BU.ANIM["death"][len("keyed_"):]]
     arm.animation_data.action = act

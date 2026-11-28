@@ -7,25 +7,27 @@ sombreada redonda). Uma arrebentacao: parede de onda mais alta e bem mais larga 
 comprida de espuma por cima; bracos em jorro claros a frente. Um tom mais fundo que o
 h02W (o h02Y e o vagalhao: mais alto, mais escuro, com cauda de onda e coroa).
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import bpy  # noqa: E402
-from mathutils import Vector  # noqa: E402
+from mathutils import Matrix  # noqa: E402
 
 import hand_parts_water as W  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # agua-marinha um tom mais funda que a do h02W; poca ciano, espuma quase branca so nas cristas
     "deep": 0x0E4450, "body_dk": 0x146274, "body": 0x1A8498, "lt": 0x58C8D2, "foam": 0xEAF8F4, "pool": 0x2A98AE,
 }
-K, HEIGHT = 0.99, 2.7
-W.setup(K, HEIGHT)
+K_SCALE, HEIGHT = 0.99, 2.7
+W.setup(K_SCALE, HEIGHT)
 
 # (y, z) do centro de cada anel e (meia largura, meia espessura): base larga que afina na cintura e abre numa onda
-# arqueada com crista afunilada (sem parecer barril reto visto de frente ou de costas)
-BODY = [((0.04, -0.22), (1.06, 0.92)), ((0.32, -0.24), (0.90, 0.84)), ((0.72, -0.24), (0.72, 0.72)),
+# arqueada com crista afunilada (base em y=0.0 fundida na poca, sem fresta no perfil)
+BODY = [((0.0, -0.20), (1.06, 0.92)), ((0.32, -0.24), (0.90, 0.84)), ((0.72, -0.24), (0.72, 0.72)),
         ((1.15, -0.16), (0.64, 0.62)), ((1.6, -0.02), (0.70, 0.56)), ((1.96, 0.16), (0.74, 0.48)),
         ((2.28, 0.38), (0.68, 0.38)), ((2.52, 0.68), (0.58, 0.28)), ((2.64, 1.02), (0.48, 0.22))]
 HOOK = [((2.64, 1.02), (0.48, 0.22)), ((2.54, 1.32), (0.42, 0.17)), ((2.32, 1.46), (0.34, 0.13)), ((2.12, 1.4), (0.22, 0.08))]
@@ -53,23 +55,92 @@ def joints():
     return out
 
 
+def _clear_bones(act, bones):
+    for cb in (cb for layer in act.layers for st in layer.strips for cb in st.channelbags):
+        for fc in [fc for fc in cb.fcurves if fc.data_path.startswith("pose.bones") and fc.data_path.split('"')[1] in bones]:
+            cb.fcurves.remove(fc)
+
+
+def _wave_idle(f, first, last, hit):
+    """Base plantada na poca (sem fresta no perfil); a onda respira e ondula pela coluna, crista e jorros."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    b = (1 - math.cos(2 * a)) / 2
+    return {
+        "base": (0.0, 4.0 * math.sin(a), 0.0),
+        "spine": (5.0 * b + 3.0 * math.sin(a), 4.0 * math.sin(a - 0.5), 4.0 * math.sin(a)),
+        "head": (8.0 * b, 0.0, 3.0 * math.sin(a - 0.6)),
+        "arm.L": (-6.0 * b + 8.0 * math.sin(a), 0.0, 6.0 * b),
+        "arm.R": (-6.0 * b - 8.0 * math.sin(a), 0.0, -6.0 * b),
+        "forearm.L": (-8.0 * math.sin(2 * a - 0.6), 0.0, 0.0),
+        "forearm.R": (-8.0 * math.sin(2 * a - 0.3), 0.0, 0.0),
+    }, {}
+
+
+def _wave_walk(f, first, last, hit):
+    """Base escorregando rente a poca (sem fresta no perfil) enquanto a onda inclina a frente e os jorros varrem."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    s2 = math.sin(2 * a)
+    return {
+        "base": (0.0, 10.0 * math.sin(a), 0.0, 0.12 * math.sin(a), 0.0, 0.08 * s2),
+        "spine": (14.0 + 6.0 * s2, -6.0 * math.sin(a - 0.4), 8.0 * math.sin(a)),
+        "head": (8.0 + 6.0 * s2, 0.0, -4.0 * math.sin(a)),
+        "arm.L": (12.0 + 18.0 * math.sin(a), 8.0 * math.sin(a), 10.0 + 8.0 * math.sin(a)),
+        "arm.R": (12.0 - 18.0 * math.sin(a), 8.0 * math.sin(a), -10.0 + 8.0 * math.sin(a)),
+        "forearm.L": (10.0 + 12.0 * math.sin(a - 0.7), 0.0, 0.0),
+        "forearm.R": (10.0 - 12.0 * math.sin(a - 0.7), 0.0, 0.0),
+    }, {}
+
+
+# morte: a onda ergue um instante e desaba verticalmente sobre a propria poca (base fica PLANA, nunca vira disco em pe
+# nem mergulha abaixo do chao), achatando e esparramando o corpo, a crista de espuma e os jorros numa poca larga e rasa.
+_SPILL_TRACKS = {
+    "base": [(1.0, (0, 0, 0, 0, 0, 0)), (2.0, (0, 0, 0, 0, 0, -0.04)), (3.3, (0, 0, 0, 0, 0, 0.14)),
+             (4.8, (0, 0, 0, 0, 0, 0.34)), (6.0, (0, 0, 0, 0, 0, 0.40)), (10.0, (0, 0, 0, 0, 0, 0.38))],
+    "spine": [(1.0, (0, 0, 0)), (2.0, (-14, 0, 0)), (3.3, (18, 0, 0)), (4.8, (24, 0, 0)),
+              (6.0, (26, 0, 0)), (10.0, (24, 0, 0))],
+    "head": [(1.0, (0, 0, 0)), (2.0, (-12, 0, 0)), (3.3, (-14, 0, 0)), (4.8, (-26, 0, 0)),
+             (6.0, (-30, 0, 0)), (10.0, (-28, 0, 0))],
+    "arm.L": [(1.0, (0, 0, 0)), (2.0, (-24, -12, 18)), (3.3, (-8, -20, 38)), (4.8, (-4, -26, 52)),
+              (10.0, (-4, -26, 52))],
+    "arm.R": [(1.0, (0, 0, 0)), (2.0, (-24, 12, -18)), (3.3, (-8, 20, -38)), (4.8, (-4, 26, -52)),
+              (10.0, (-4, 26, -52))],
+    "forearm.L": [(1.0, (0, 0, 0)), (2.0, (-14, 0, 10)), (3.3, (-22, -10, 16)), (4.8, (-30, -14, 20)),
+                  (10.0, (-30, -14, 20))],
+    "forearm.R": [(1.0, (0, 0, 0)), (2.0, (-14, 0, -10)), (3.3, (-22, 10, -16)), (4.8, (-30, 14, -20)),
+                  (10.0, (-30, 14, -20))],
+}
+_SPILL_SCALE = {
+    "base": [(1.0, (1.0, 1.0, 1.0)), (2.0, (1.04, 1.03, 1.04)), (3.3, (1.28, 0.52, 1.32)),
+             (4.8, (1.56, 0.15, 1.64)), (6.0, (1.60, 0.14, 1.68)), (10.0, (1.58, 0.145, 1.66))],
+    "spine": [(1.0, (1.0, 1.0, 1.0)), (2.0, (1.02, 1.04, 1.02)), (3.3, (1.16, 0.66, 1.18)),
+              (4.8, (1.24, 0.36, 1.28)), (6.0, (1.28, 0.34, 1.32)), (10.0, (1.26, 0.35, 1.30))],
+    "head": [(1.0, (1.0, 1.0, 1.0)), (3.3, (1.12, 0.72, 1.12)), (4.8, (1.22, 0.42, 1.24)), (10.0, (1.22, 0.42, 1.24))],
+    "arm.L": [(1.0, (1.0, 1.0, 1.0)), (3.3, (1.08, 0.90, 0.80)), (4.8, (1.18, 0.82, 0.42)), (10.0, (1.18, 0.82, 0.42))],
+    "arm.R": [(1.0, (1.0, 1.0, 1.0)), (3.3, (1.08, 0.90, 0.80)), (4.8, (1.18, 0.82, 0.42)), (10.0, (1.18, 0.82, 0.42))],
+}
+
+
 def spill_flat(arm):
-    """Ao derramar na morte (keyed_spill), a coluna de agua achata e espalha no chao em vez de ficar rigida como barril."""
+    """Cola a base na poca no idle/walk e derrete a onda inteira numa poca plana e larga na morte."""
+    w_bones = ("base", "spine", "head", "arm.L", "arm.R", "forearm.L", "forearm.R")
+    K.overlay(arm, {"idle": (_wave_idle, w_bones), "walk": (_wave_walk, w_bones)})
     act = bpy.data.actions["death"]
-    motion = H.BU.sibling("rig_motions").MOTIONS["wraith"]["spill"]
-    arm.animation_data.action = act
-    first, last = (round(v) for v in act.frame_range)
+    first, last = (int(round(v)) for v in act.frame_range)
+    _clear_bones(act, set(w_bones) | {"root"})
+    rest = {pb.name: pb.bone.matrix_local.copy() for pb in arm.pose.bones}
+    frames = {}
     for f in range(first, last + 1):
-        bpy.context.scene.frame_set(f)
-        d = 1 + (f - first) * 9 / max(last - first, 1)
-        t = min(max((d - 3.0) / 2.2, 0.0), 1.0)
-        w = t * t * (3 - 2 * t)
-        for name, sx, sy, sz in (("base", 1.25, 1.0, 0.62), ("spine", 1.30, 1.0, 0.58), ("head", 1.25, 1.0, 0.58)):
-            pb = arm.pose.bones[name]
-            pb.scale = Vector((1 + (sx - 1) * w, 1 + (sy - 1) * w, 1 + (sz - 1) * w))
-            pb.keyframe_insert("scale", frame=f)
+        d = 1.0 + (f - first) * 9.0 / max(last - first, 1)
+        frames[f] = {}
+        for name in w_bones:
+            m = K.basis(rest[name], K.ease(_SPILL_TRACKS[name], d))
+            sx, sy, sz = K.ease(_SPILL_SCALE[name], d) if name in _SPILL_SCALE else (1.0, 1.0, 1.0)
+            frames[f][name] = m @ Matrix.Diagonal((sx, sy, sz, 1.0))
+    K.key(arm, act, frames)
+    for pb in arm.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
     arm.animation_data.action = None
-    H._grounded(arm, act, motion["floor"], motion.get("grounds", "root"))
+    H._grounded(arm, act, {1: 1.0, 2: 1.0, 3: 0.35, 4: 0.0, 5: 0.0}, "base")
 
 
 H.build("h02X", "wraith", PALETTE, make, joints(), hand="L:-;R:-", keyed=spill_flat)

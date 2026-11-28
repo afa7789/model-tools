@@ -9,6 +9,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import bpy  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
 
@@ -105,9 +106,39 @@ def scuttle(f, first, last, hit):
     return pose, {}
 
 
+# morte: o pod tomba de costas/lado (nao fica em pe sobre os pes nem enfia o bulbo na concha), deixando o olho virado
+# pro ceu, as tres pernas soltas/dobradas para cima e a haste com o bulbo verde jogada para tras rente ao chao.
+_DEATH_BONES = ("root", "body", "stalk.1", "stalk.2",
+                *(f"tendril{n}.{p}" for n in TENDRILS for p in (1, 2)))
+_DEATH_TRACKS = {
+    "root": [(1.0, (0, 0, 0, 0, 0, 0)), (2.0, (-20, 0, 4, 0, 0.08, -0.06)),
+             (3.2, (-64, 0, 14, 0, 0.04, -0.10)), (4.8, (-110, 0, 22, 0, 0.0, -0.16)),
+             (6.0, (-100, 0, 18, 0, 0.0, -0.18)), (7.2, (-108, 0, 22, 0, 0.0, -0.18)),
+             (10.0, (-108, 0, 22, 0, 0.0, -0.18))],
+    "body": [(1.0, (0, 0, 0)), (10.0, (0, 0, 0))],
+    "stalk.1": [(1.0, (0, 0, 0)), (2.0, (-22, 0, 4)), (3.2, (-12, 0, 10)), (4.8, (10, 0, 16)),
+                (6.0, (4, 0, 14)), (7.2, (12, 0, 16)), (10.0, (12, 0, 16))],
+    "stalk.2": [(1.0, (0, 0, 0)), (2.0, (-18, 0, 4)), (3.2, (-4, 0, 8)), (4.8, (14, 0, 12)),
+                (6.0, (8, 0, 10)), (7.2, (16, 0, 12)), (10.0, (16, 0, 12))],
+    "tendril1.1": [(1.0, (0, 0, 0)), (2.0, (-18, 0, 18)), (4.8, (32, -16, -24)), (6.0, (22, -12, -16)), (10.0, (30, -16, -24))],
+    "tendril1.2": [(1.0, (0, 0, 0)), (4.8, (28, 0, -20)), (10.0, (28, 0, -20))],
+    "tendril2.1": [(1.0, (0, 0, 0)), (2.0, (18, 0, 18)), (4.8, (-28, 18, -22)), (6.0, (-20, 14, -14)), (10.0, (-28, 18, -22))],
+    "tendril2.2": [(1.0, (0, 0, 0)), (4.8, (-24, 0, -18)), (10.0, (-24, 0, -18))],
+    "tendril3.1": [(1.0, (0, 0, 0)), (2.0, (0, 0, -22)), (4.8, (12, 16, 36)), (6.0, (8, 12, 26)), (10.0, (12, 16, 36))],
+    "tendril3.2": [(1.0, (0, 0, 0)), (4.8, (10, 0, 28)), (10.0, (10, 0, 28))],
+}
+
+
+def topple_death(f, first, last, hit):
+    d = 1.0 + (f - first) * 9.0 / max(last - first, 1)
+    return {b: K.ease(tr, d) for b, tr in _DEATH_TRACKS.items()}, {}
+
+
 def animate(arm):
     K.overlay(arm, {"idle": (idle_pulse, ("body", "stalk.1", "stalk.2"), True),
-                    "walk": (scuttle, ("body", "stalk.1", *(f"tendril{n}.1" for n in TENDRILS)), True)})
+                    "walk": (scuttle, ("body", "stalk.1", *(f"tendril{n}.1" for n in TENDRILS)), True),
+                    "death": (topple_death, _DEATH_BONES)})
+    H._grounded(arm, bpy.data.actions["death"], {1: 1.0, 2: 1.0, 3: 0.50, 4: 0.10, 5: 0.0}, "root")
 
 
 H.build("n019", "pod", PALETTE, make, joints(), keyed=animate)
