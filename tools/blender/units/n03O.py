@@ -9,6 +9,10 @@ import math
 import pathlib
 import sys
 
+import bmesh
+import bpy
+from mathutils import Vector
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 
@@ -64,6 +68,42 @@ def kegs():
         H.frustum("pelvis", "tan_dk", (x, 0.92, z), (x, 0.96, z), (0.1, 0.1), (0.1, 0.1), sides=6)
 
 
+HOSE_A = (-0.2, 2.56, KEG_Z + 0.1)
+HOSE_MID = (-0.78, 2.52, -0.04)
+HOSE_B = (CAN[0], CAN[1] + 0.36, CAN[2] + 0.04)
+
+
+def hose():
+    """Mangueira continua em malha unica (curva de Bezier quadratica): peso suave de spine -> hose.mid -> forearm.R,
+    para nunca quebrar em varetas soltas nos golpes."""
+    p0, p1, p2 = (H.to_blender(p) for p in (HOSE_A, HOSE_MID, HOSE_B))
+    n, sides, rad = 11, 6, 0.065
+    bm = bmesh.new()
+    rings, ring_t = [], []
+    for i in range(n):
+        t = i / (n - 1)
+        c = p0 * (1 - t) ** 2 + p1 * 2 * t * (1 - t) + p2 * t ** 2
+        d = (p1 - p0) * (2 * (1 - t)) + (p2 - p1) * (2 * t)
+        d = d.normalized()
+        u = (Vector((1, 0, 0)) - d * d.x)
+        u = u.normalized() if u.length > 1e-4 else Vector((0, 0, 1))
+        v = d.cross(u)
+        rings.append([bm.verts.new(p) for p in H._ring(c, u, v, (rad, rad), sides)])
+        ring_t.append(t)
+    for r0, r1 in zip(rings, rings[1:]):
+        for i in range(sides):
+            j = (i + 1) % sides
+            bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    obj = H._piece(bm, "spine", "hose")
+    H.WEIGHTS[obj.name] = {
+        i * sides + j: {"spine": (1 - t) ** 2, "hose.mid": 2 * t * (1 - t), "forearm.R": t ** 2}
+        for i, t in enumerate(ring_t) for j in range(sides)
+    }
+
+
 def backpack():
     """Barril das costas 1,4x: aros claros grossos, tampa âmbar acesa (o acento da lendária, atrás do chapéu)."""
     z = KEG_Z
@@ -74,10 +114,7 @@ def backpack():
     H.frustum("spine", "amber_dk", (0, 2.5, z), (0, 2.56, z), (0.37, 0.34), (0.34, 0.31), sides=8)
     H.frustum("spine", "amber", (0, 2.56, z), (0, 2.66, z), (0.3, 0.28), (0.2, 0.18), sides=8)
     H.frustum("spine", "hose", (0, 1.7, z + 0.42), (0, 1.9, -0.45), (0.4, 0.06), (0.4, 0.06), sides=4)     # correias
-    # mangueira grossa: da tampa do barril, por cima do ombro direito, até o galão
-    H.chain(["spine", "spine", "arm.R", "forearm.R", "forearm.R"], "hose",
-            [(-0.2, 2.56, z + 0.1), (-0.5, 2.86, z + 0.3), (-0.8, 2.7, 0.3), (-0.72, 1.9, 0.86), (-0.6, 1.4, 1.02),
-             (CAN[0], CAN[1] + 0.42, CAN[2] + 0.1)], [(0.07, 0.07)] * 6, sides=6)      # p3c: fina e escura, em laço alto sobre o ombro e solta à frente do peito (colada ao braço lia como braço fino)
+    hose()
 
 
 def legs(s, side):
@@ -130,4 +167,36 @@ def joints():
     return out
 
 
-H.build("n03O", "biped", PALETTE, make, joints())
+HOSE_BONE = [("hose.mid", "spine", HOSE_MID, (HOSE_MID[0], HOSE_MID[1] + 0.2, HOSE_MID[2]))]
+
+
+def hose_keys(arm):
+    """Mantem o ponto medio da mangueira arqueado sobre o ombro direito entre o barril e o galao em todo quadro."""
+    sp, fr, hm = arm.pose.bones["spine"], arm.pose.bones["forearm.R"], arm.pose.bones["hose.mid"]
+    sp_rest, fr_rest, hm_rest = sp.bone.matrix_local, fr.bone.matrix_local, hm.bone.matrix_local
+    a_loc = sp_rest.inverted() @ H.to_blender(HOSE_A)
+    b_loc = fr_rest.inverted() @ H.to_blender(HOSE_B)
+    m_in_sp = sp_rest.inverted() @ hm_rest.translation
+    sp_r_inv = sp_rest.to_3x3().inverted()
+    rel_r = sp_r_inv @ hm_rest.to_3x3()
+    for act in bpy.data.actions:
+        first, last = (int(round(f)) for f in act.frame_range)
+        arm.animation_data.action = act
+        H._drop_keys(act, {"hose.mid"})
+        locs = []
+        for f in range(first, last + 1):
+            bpy.context.scene.frame_set(f)
+            a, b = sp.matrix @ a_loc, fr.matrix @ b_loc
+            sp_m = sp.matrix.to_3x3() @ sp_r_inv
+            want = (a + b) * 0.5 + (sp_m @ Vector((0, 0, 1))) * 0.46 + (sp_m @ Vector((-1, 0, 0))) * 0.36
+            cur = sp.matrix @ m_in_sp
+            hm_m = sp.matrix.to_3x3() @ rel_r
+            locs.append(hm_m.inverted() @ (want - cur))
+        for f, loc in zip(range(first, last + 1), locs):
+            hm.location = loc
+            hm.keyframe_insert("location", frame=f)
+    hm.location = (0, 0, 0)
+    arm.animation_data.action = None
+
+
+H.build("n03O", "biped", PALETTE, make, joints(), extras=HOSE_BONE, keyed=hose_keys, own_arm=True, faced=True)

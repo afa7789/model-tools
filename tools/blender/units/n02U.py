@@ -120,4 +120,4 @@ def joints():
     return out
 
 
-H.build("n02U", "biped", PALETTE, make, joints(), hand="R:0.6,-0.82,1.43")
+H.build("n02U", "biped", PALETTE, make, joints(), hand="R:0.6,-0.82,1.43", own_arm=True, faced=True)

@@ -36,8 +36,8 @@ def hem(p):
 # deitado à frente, entre um golpe e outro o machado ia para trás; aqui o direito só avança ~40 graus); o punho direito ergue o cabo a ~50 graus para a
 # frente, o fio virado para a frente; o esquerdo é punho fechado vazio. Machado de uma mão: cabeça a 0,8 da de duas
 # mãos e cabo mais curto (a caixa fica em cima do disco)
-ELBOW = {"L": (0.94, 1.45, 0.06), "R": (-0.98, 1.45, 0.02)}
-WRIST = {"L": (0.9, 0.98, 0.24), "R": (-0.94, 1.08, 0.38)}
+ELBOW = {"L": (0.76, 1.44, 0.02), "R": (-0.98, 1.45, 0.02)}
+WRIST = {"L": (0.72, 0.96, 0.10), "R": (-0.94, 1.08, 0.38)}
 AIM = Vector((0.08, 0.8, 0.6)).normalized()             # o cabo, do punho para a cabeça do machado
 GRIP = Vector(WRIST["R"]) + (Vector(WRIST["R"]) - Vector(ELBOW["R"])).normalized() * 0.1     # o punho, abaixo do pulso
 BUTT, TIP = GRIP - AIM * 0.35, GRIP + AIM * 1.1
@@ -102,9 +102,11 @@ def arm(s, side):
     """Braço de orc, forte mas mais estreito que o tronco: ombro em cunha (deltoide que desce do pescoço e abre),
     cotovelo marcado, antebraço que afina até o punho fechado (no cabo, na direita; vazio ao lado da coxa, na esquerda)."""
     elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
-    H.chain(f"arm.{side}", "skin", [(s * 0.44, 2.04, 0.0), (s * 0.8, 1.8, 0.01), (s * 0.94, 1.64, 0.02)],
+    out_x = 0.76 if side == "L" else 0.94
+    mid_x = 0.68 if side == "L" else 0.80
+    H.chain(f"arm.{side}", "skin", [(s * 0.44, 2.04, 0.0), (s * mid_x, 1.8, 0.01), (s * out_x, 1.64, 0.02)],
             [(0.09, 0.18), (0.15, 0.23), (0.2, 0.22)], sides=6)
-    H.frustum(f"arm.{side}", "skin_dk", (s * 0.94, 1.64, 0.02), elbow, (0.2, 0.22), (0.17, 0.18), sides=6)
+    H.frustum(f"arm.{side}", "skin_dk", (s * out_x, 1.64, 0.02), elbow, (0.2, 0.22), (0.17, 0.18), sides=6)
     H.frustum(f"forearm.{side}", "skin", elbow, elbow.lerp(wrist, 0.55), (0.21, 0.21), (0.18, 0.18), sides=6)
     H.frustum(f"forearm.{side}", "belt", elbow.lerp(wrist, 0.5), elbow.lerp(wrist, 0.78), (0.19, 0.19), (0.16, 0.16), sides=6)      # braçadeira
     H.frustum(f"forearm.{side}", "skin", elbow.lerp(wrist, 0.76), wrist, (0.15, 0.15), (0.13, 0.13), sides=6)                       # punho
@@ -166,4 +168,4 @@ def joints():
     return out
 
 
-H.build("o002", "biped", PALETTE, make, joints(), hand="R")      # só a direita segura arma; a esquerda é punho vazio
+H.build("o002", "biped", PALETTE, make, joints(), hand="R", own_arm=True, faced=True)      # só a direita segura arma; a esquerda é punho vazio

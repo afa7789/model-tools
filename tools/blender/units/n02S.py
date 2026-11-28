@@ -132,4 +132,4 @@ RELOADED = (0.45, 0.55)     # o virote novo aparece quando a mao da frente acaba
 # a besta vai no antebraço esquerdo (mão de trás, na coronha): do pulso esquerdo à ponta do virote
 _W = Vector(WRIST["L"])
 H.build("n02S", "biped", PALETTE, make, joints(), extras=[BOLT], thrown="bolt", again=RELOADED,
-        hand=f"L:{TIP.x - _W.x:.2f},{TIP.z - _W.z:.2f},{TIP.y - _W.y:.2f}")
+        hand=f"L:{TIP.x - _W.x:.2f},{TIP.z - _W.z:.2f},{TIP.y - _W.y:.2f}", flat=True)

@@ -887,6 +887,26 @@ class Gate(unittest.TestCase):
         for pose in ws["clip"]:
             self.assertLess(math.dist(P.pad(pose.get("arm.L", ())), idle_l), 1e-6, "brute off-arm left stance in wide_swing")
 
+    def test_hipfire_sweep_stays_level_at_hip_and_pans_across_front(self):
+        """hipfire_sweep solves on the unit's own arm, stays low at hip height (never shoved up to shoulder level),
+        and pans smoothly across both sides of the target line."""
+        self.assertTrue(RS.STRIKES["hipfire_sweep"].get("own"))
+        self.assertTrue(RS.STRIKES["hipfire_sweep"].get("faced"))
+        b = (0.0, 0.0, -1.0)
+        grip = (("L", None), ("R", b))
+        clip = M.motion("biped", "hipfire_sweep", 24, grip, 1.0, carry="idle_fwd")["clip"]
+        xs, zs = [], []
+        for pose in clip[1:16]:
+            js = P.joints("biped", pose)
+            sh_z, wr_z = js["arm.R"][0][2], js["forearm.R"][1][2]
+            self.assertLess(wr_z, sh_z - 0.10, f"hipfire_sweep wrist lifted to shoulder height: {wr_z} vs {sh_z}")
+            d = P.unit([t - w for t, w in zip(tip("biped", pose, "R", b), js["forearm.R"][1])])
+            xs.append(d[0])
+            zs.append(d[2])
+        self.assertLess(min(xs), -0.25, f"hipfire_sweep never pans to right side: {xs}")
+        self.assertGreater(max(xs), 0.25, f"hipfire_sweep never pans to left side: {xs}")
+        self.assertGreater(min(zs), -0.25, f"hipfire_sweep nozzle tips down: {zs}")
+
 
 if __name__ == "__main__":
     unittest.main()

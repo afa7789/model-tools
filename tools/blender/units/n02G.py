@@ -20,10 +20,10 @@ PALETTE = {
     "belt": 0x7A4A2A, "shaft": 0xD0AE78, "arm": 0x82B898, "arm_dk": 0x669C80, "kilt": 0x8A3A22, "dark": 0x33282A,
 }
 SH_X, SH_Y = 0.5, 2.0
-# pose do papel (idle_fwd / walk_fwd): lança nivelada à frente, cabo passando atrás do quadril (equilibra o disco)
-BUTT, TIP = Vector((0.36, 1.46, -0.95)), Vector((0.02, 1.2, 1.6))
-ELBOW = {"L": (0.64, 1.5, -0.24), "R": (-0.56, 1.5, 0.36)}
-WRIST = {"L": tuple(BUTT.lerp(TIP, 0.3) + Vector((0.03, 0.03, 0))), "R": tuple(BUTT.lerp(TIP, 0.56) + Vector((-0.06, 0.03, 0)))}
+# pose do papel (idle_caster / walk_caster): lança nivelada à frente na mão esquerda, por fora do flanco; mão direita livre
+BUTT, TIP = Vector((0.68, 1.46, -0.90)), Vector((0.64, 1.68, 1.65))
+ELBOW = {"L": (0.66, 1.52, -0.22), "R": (-0.60, 1.48, 0.06)}
+WRIST = {"L": tuple(BUTT.lerp(TIP, 0.36)), "R": (-0.58, 1.04, 0.24)}
 
 
 def head():
@@ -119,4 +119,5 @@ def joints():
 BLADE = TIP - Vector(WRIST["L"])
 SPEAR = [("spear", "forearm.L", WRIST["L"], tuple(Vector(WRIST["L"]) + (TIP - BUTT).normalized() * 0.6))]
 H.build("n02G", "biped", PALETTE, make, joints(), extras=SPEAR, thrown="spear",
-        hand=f"L:{BLADE.x:.2f},{BLADE.z:.2f},{BLADE.y:.2f}")
+        hand=f"L:{BLADE.x:.2f},{BLADE.z:.2f},{BLADE.y:.2f};R:-", own_arm=True, faced=True,
+        dropped=(0.25, -0.15, -0.95))

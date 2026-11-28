@@ -1432,7 +1432,7 @@ _LOOSE = {-7: 0.0, -4: 0.7, -1: 1.0, 0: -0.8, 2: -0.3, 5: 0.0}
 # follow-through (rig_strike.FOLLOW) and squares up as the bow comes down; the head stays on the target
 _SIDE_ON = {-7: 0.0, -5: 0.55, -3: 1.0, RS.FOLLOW: 1.0, 8: 0.0}
 SIDE_ON = 58.0      # degrees: all the way (90) the string arm crosses behind the head from the match camera
-_PAN = {0: 0.0, 1: 1.0, 3: -1.0, 5: 1.0, 7: -1.0, 9: 1.0, 11: -1.0, 13: 0.3, 17: 0.0}    # a sweep from the hip (rig_strike._SWEEP's beats)
+_PAN = {0: 0.0, 1: -0.7, 4: -1.0, 7: 0.0, 10: 1.0, 12: 0.8, 14: -0.3, 17: 0.0}    # a sweep from the hip (rig_strike._SWEEP's beats)
 
 
 def _share(table, i):
@@ -1468,7 +1468,7 @@ def _swayed(family, poses, torso, name, armed, bow=None):
         hit = RS.STRIKES[name]["contacts"][0]
         table, axis, gain = {hit + at: share for at, share in _LOOSE.items()}, 0, 9.0 * _probe(family, torso, 0)
     elif name == "hipfire_sweep":           # in the hands: the shoulders follow the barrel the arms pan
-        table, axis, gain = _PAN, 1, 7.0 if armed else 30.0
+        table, axis, gain = _PAN, 1, 14.0 if armed else 30.0
     else:
         return poses
     out = []

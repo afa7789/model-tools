@@ -116,4 +116,4 @@ def joints():
     return out
 
 
-H.build("n01K", "biped", PALETTE, make, joints(), hand="L:%.2f,%.2f,%.2f" % (BLADE.x, BLADE.z, BLADE.y))
+H.build("n01K", "biped", PALETTE, make, joints(), hand="L:%.2f,%.2f,%.2f" % (BLADE.x, BLADE.z, BLADE.y), flat=True)

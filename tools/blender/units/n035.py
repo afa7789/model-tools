@@ -48,8 +48,8 @@ def make_fan():
         def pt(dist, half):
             u, w = d[0] * dist + p[0] * half, d[1] * dist + p[1] * half
             return (bx + u, by + w * math.cos(TILT), bz - w * math.sin(TILT))
-        H.panel("spine", "fan", [pt(0.2, -0.07), pt(0.2, 0.07), pt(0.62, 0.18), pt(0.62, -0.18)], 0.1)
-        H.panel("spine", "cream", [pt(0.62, -0.18), pt(0.62, 0.18), pt(1.07, 0.29), pt(1.07, -0.29)], 0.1)
+        H.panel("spine", "fan", [pt(0.2, -0.07), pt(0.2, 0.07), pt(0.54, 0.16), pt(0.54, -0.16)], 0.1)
+        H.panel("spine", "cream", [pt(0.54, -0.16), pt(0.54, 0.16), pt(0.84, 0.24), pt(0.84, -0.24)], 0.1)
 
 
 def make_head():
@@ -105,8 +105,8 @@ def make_arms():
     wx, wy, wz = lerp(EL_R, WR_R, 0.7)
     H.frustum(f, "chain", (wx - 0.1, wy - 0.2, wz), (wx - 0.1, wy - 0.85, wz + 0.04), (0.09, 0.08), (0.09, 0.08), sides=4)
     ox, oy, oz = ORB
-    H.chain(f, "orb", [(ox, oy - 0.32, oz), (ox, oy - 0.15, oz), (ox, oy + 0.07, oz)], [(0.1, 0.1), (0.33, 0.33), (0.33, 0.33)], sides=8)
-    H.chain(f, "orb_lt", [(ox, oy + 0.07, oz), (ox, oy + 0.25, oz), (ox, oy + 0.35, oz)], [(0.33, 0.33), (0.22, 0.22), (0.06, 0.06)], sides=8)
+    H.chain("orb", "orb", [(ox, oy - 0.32, oz), (ox, oy - 0.15, oz), (ox, oy + 0.07, oz)], [(0.1, 0.1), (0.33, 0.33), (0.33, 0.33)], sides=8)
+    H.chain("orb", "orb_lt", [(ox, oy + 0.07, oz), (ox, oy + 0.25, oz), (ox, oy + 0.35, oz)], [(0.33, 0.33), (0.22, 0.22), (0.06, 0.06)], sides=8)
 
 
 def make_legs():
@@ -139,4 +139,6 @@ def joints():
     return out
 
 
-H.build("n035", "biped", PALETTE, make, joints())
+ORB_BONE = [("orb", "forearm.R", ORB, (ORB[0], ORB[1] + 0.35, ORB[2]))]
+H.build("n035", "biped", PALETTE, make, joints(), extras=ORB_BONE, thrown="orb",
+        hand="R:0,0.4,0.6;L:-", own_arm=True, faced=True, flat=True)

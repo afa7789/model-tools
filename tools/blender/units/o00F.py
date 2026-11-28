@@ -118,8 +118,9 @@ def staff_arm():
     H.frustum("forearm.R", "skin_dk", lerp(lerp(BUTT, HEAD, 0.46), (0, 1.6, 0.3), 0.22), lerp(lerp(BUTT, HEAD, 0.56), (0, 1.75, 0.45), 0.22),
               (0.06, 0.06), (0.045, 0.045), sides=4)
     H.frustum("forearm.R", "wood", BUTT, lerp(BUTT, HEAD, 0.8), (0.11, 0.11), (0.09, 0.09), sides=6)
-    H.frustum("forearm.R", "funnel", lerp(BUTT, HEAD, 0.76), lerp(BUTT, HEAD, 1.0), (0.11, 0.11), (0.34, 0.34), sides=8)
-    H.frustum("forearm.R", "orange", lerp(BUTT, HEAD, 0.97), lerp(BUTT, HEAD, 1.14), (0.24, 0.24), (0.04, 0.04), sides=6)
+    H.frustum("forearm.R", "funnel", lerp(BUTT, HEAD, 0.76), lerp(BUTT, HEAD, 1.0), (0.11, 0.11), (0.36, 0.36), sides=8)
+    H.frustum("forearm.R", "gold", lerp(BUTT, HEAD, 0.96), lerp(BUTT, HEAD, 1.04), (0.37, 0.37), (0.35, 0.35), sides=8)
+    H.frustum("forearm.R", "orange", lerp(BUTT, HEAD, 1.0), lerp(BUTT, HEAD, 1.24), (0.29, 0.29), (0.06, 0.06), sides=6)
 
 
 def make():
@@ -147,4 +148,4 @@ def joints():
     return out
 
 
-H.build("o00F", "biped", PALETTE, make, joints())
+H.build("o00F", "biped", PALETTE, make, joints(), dropped="ground", flat=True)

@@ -6,8 +6,12 @@ Esqueleto curvado que anda de nocas: manto de pele nas costas, antebracos de pel
 longas (1,3x, grossas), orbe verde no peito. Papel brute (idle_brute / walk_brute). Peça de identidade: o reservatório
 de vidro verde vivo entre as omoplatas, de pé por cima do manto castanho (o orbe do peito não aparece de cima). Perfil: z = (510 - px) * 0.0072, y = (445 - py) * 0.0072 na prancha.
 """
+import math
 import pathlib
 import sys
+
+import bpy
+from mathutils import Quaternion, Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
@@ -120,4 +124,43 @@ def joints():
     return out
 
 
-H.build("u00E", "biped", PALETTE, make, joints(), hand="L:-;R:-")       # garras: mãos nuas que golpeiam ao longo do antebraço (a medida as lia como lâminas a 47 graus e o dual_stab virava arco curto)
+def knuckle_walk(arm):
+    """Caminhada de nocas legivel da camera: os dois bracos longos de garra alternam passo amplo (erguem e alcancam a
+    frente fora de fase) acompanhados de um leve balanco lateral do tronco."""
+    walk = bpy.data.actions.get("walk")
+    if not walk:
+        return
+    first, last = (int(round(f)) for f in walk.frame_range)
+    span = max(last - first + 1, 1)
+    arm.animation_data.action = walk
+    sp = arm.pose.bones["spine"]
+    sp_rest = sp.bone.matrix_local.to_3x3()
+    rests = {b: arm.pose.bones[b].bone.matrix_local.to_3x3() for b in ("arm.L", "arm.R", "forearm.L", "forearm.R")}
+    base_sp = []
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        base_sp.append(sp.rotation_quaternion.copy())
+    H._drop_keys(walk, {"arm.L", "arm.R", "forearm.L", "forearm.R"})
+    for idx, f in enumerate(range(first, last + 1)):
+        a = 2.0 * math.pi * idx / span
+        for side, ph in (("L", 0.0), ("R", math.pi)):
+            swing = 28.0 * math.sin(a + ph)
+            lift = 24.0 * max(0.0, math.cos(a + ph))
+            for name, deg in ((f"arm.{side}", -swing), (f"forearm.{side}", -lift)):
+                r = rests[name]
+                q = (r.inverted() @ Quaternion(Vector((1, 0, 0)), math.radians(deg)).to_matrix() @ r).to_quaternion()
+                pb = arm.pose.bones[name]
+                pb.rotation_quaternion = q
+                pb.keyframe_insert("rotation_quaternion", frame=f)
+        roll = Quaternion(Vector((0, -1, 0)), math.radians(5.0 * math.sin(a)))
+        yaw = Quaternion(Vector((0, 0, 1)), math.radians(7.0 * math.sin(a)))
+        q_sp = (sp_rest.inverted() @ (yaw @ roll).to_matrix() @ sp_rest).to_quaternion()
+        sp.rotation_quaternion = base_sp[idx] @ q_sp
+        sp.keyframe_insert("rotation_quaternion", frame=f)
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion = (1, 0, 0, 0)
+    arm.animation_data.action = None
+
+
+# garras: mãos nuas que golpeiam ao longo do antebraço (a medida as lia como lâminas a 47 graus e o dual_stab virava arco curto)
+H.build("u00E", "biped", PALETTE, make, joints(), hand="L:-;R:-", own_arm=True, flat=True, keyed=knuckle_walk)

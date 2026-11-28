@@ -111,4 +111,4 @@ def joints():
     return out
 
 
-H.build("u004", "biped", PALETTE, make, joints())
+H.build("u004", "biped", PALETTE, make, joints(), flat=True)

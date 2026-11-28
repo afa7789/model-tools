@@ -165,4 +165,4 @@ def joints():
 
 
 # o garfo é a ponta que golpeia (a medida lia o contrapeso, mais alto que o punho no descanso)
-H.build("n002", "naga", PALETTE, make, joints(), hand="R:-0.18,1.10,-0.56")
+H.build("n002", "naga", PALETTE, make, joints(), hand="R:-0.18,1.10,-0.56", dropped="ground")

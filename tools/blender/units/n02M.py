@@ -7,10 +7,12 @@ unidade), luvas enormes. Pose do papel fwd (idle_fwd / walk_fwd): o tubo de fogu
 nivelado a frente (preso na coluna, bone spine), com a ogiva laranja-vermelha saindo da boca; a mao direita segura o
 punho debaixo do tubo, a esquerda cruza o peito e apoia a frente dele.
 """
+import math
 import pathlib
 import sys
 
-from mathutils import Vector
+import bpy
+from mathutils import Quaternion, Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
@@ -56,19 +58,19 @@ def torso():
 
 
 def tube():
-    """Tubo de foguete no ombro direito, nivelado a frente: escape em funil atras, cintas escuras, ogiva na boca."""
+    """Tubo de foguete no ombro direito, nivelado a frente (osso proprio sob spine): recua no tiro e cai deitado na morte."""
     def at(z):
         return (TUBE_X, TUBE_Y, z)
     r = (TUBE_R, TUBE_R)
-    H.frustum("spine", "gold", at(-1.05), at(-0.8), (0.33, 0.33), (0.2, 0.2), sides=8)           # funil do escape
-    H.frustum("spine", "tube", at(-0.8), at(1.0), r, r, sides=8)
+    H.frustum("tube", "gold", at(-1.05), at(-0.8), (0.33, 0.33), (0.2, 0.2), sides=8)           # funil do escape
+    H.frustum("tube", "tube", at(-0.8), at(1.0), r, r, sides=8)
     for z in (-0.62, 0.52):
-        H.frustum("spine", "tube_dk", at(z), at(z + 0.16), (0.28, 0.28), (0.28, 0.28), sides=8)  # cintas
-    H.frustum("spine", "gold", at(0.96), at(1.1), (0.27, 0.27), (0.32, 0.32), sides=8)               # boca em sino
-    H.frustum("spine", "warhead", at(1.1), at(1.22), (0.22, 0.22), (0.24, 0.24), sides=8)        # ogiva saindo da boca
-    H.frustum("spine", "warhead", at(1.22), at(1.5), (0.24, 0.24), (0.03, 0.03), sides=8)
-    H.frustum("spine", "warhead_lt", at(1.4), at(1.52), (0.09, 0.09), (0.02, 0.02), sides=4)
-    H.box("spine", "tube_dk", (TUBE_X, TUBE_Y - 0.3, 0.42), (0.14, 0.2, 0.16))                   # punho debaixo do tubo
+        H.frustum("tube", "tube_dk", at(z), at(z + 0.16), (0.28, 0.28), (0.28, 0.28), sides=8)  # cintas
+    H.frustum("tube", "gold", at(0.96), at(1.1), (0.27, 0.27), (0.32, 0.32), sides=8)               # boca em sino
+    H.frustum("warhead", "warhead", at(1.1), at(1.22), (0.22, 0.22), (0.24, 0.24), sides=8)      # ogiva saindo da boca
+    H.frustum("warhead", "warhead", at(1.22), at(1.5), (0.24, 0.24), (0.03, 0.03), sides=8)
+    H.frustum("warhead", "warhead_lt", at(1.4), at(1.52), (0.09, 0.09), (0.02, 0.02), sides=4)
+    H.box("tube", "tube_dk", (TUBE_X, TUBE_Y - 0.3, 0.42), (0.14, 0.2, 0.16))                   # punho debaixo do tubo
     H.frustum("spine", "strap", (-0.3, 1.46, 0.0), (-0.72, 1.4, 0.0), (0.12, 0.2), (0.12, 0.2), sides=4)      # berco no ombro
 
 
@@ -118,4 +120,85 @@ def joints():
     return out
 
 
-H.build("n02M", "biped", PALETTE, make, joints())
+EXTRAS = [
+    ("tube", "spine", (TUBE_X, TUBE_Y - 0.14, 0.0), (TUBE_X, TUBE_Y - 0.14, 0.8)),
+    ("warhead", "tube", (TUBE_X, TUBE_Y, 1.1), (TUBE_X, TUBE_Y, 1.5)),
+]
+
+
+def _rocket_attack(arm, tb, wh, local_turn):
+    for act in (a for a in bpy.data.actions if a.name.startswith("attack")):
+        first, last = (int(round(f)) for f in act.frame_range)
+        hit = int(act.get("contact", 0)) or first + 6
+        back = min(last - 3, hit + 10)
+        arm.animation_data.action = act
+        H._drop_keys(act, {"tube", "warhead"})
+        for f, kick, pitch in ((first, 0.0, 0.0), (hit - 1, 0.0, 0.0), (hit, 1.0, 12.0), (hit + 1, 0.85, 10.0),
+                               (hit + 3, 0.35, 4.0), (hit + 6, 0.0, 0.0), (last, 0.0, 0.0)):
+            if first <= f <= last:
+                tb.location = (0.0, -0.32 * kick, 0.0)
+                tb.rotation_quaternion = local_turn(Quaternion(Vector((1, 0, 0)), math.radians(-pitch)))
+                tb.keyframe_insert("location", frame=f)
+                tb.keyframe_insert("rotation_quaternion", frame=f)
+        for f, sc, slide in ((first, 1.0, 0.0), (hit - 1, 1.0, 0.0), (hit, H.GONE, 0.0), (back, H.GONE, -0.3),
+                             (back + 1, 1.0, -0.3), (last - 1, 1.0, 0.0), (last, 1.0, 0.0)):
+            if first <= f <= last:
+                wh.scale = (sc, sc, sc)
+                wh.location = (0.0, slide, 0.0)
+                wh.keyframe_insert("scale", frame=f)
+                wh.keyframe_insert("location", frame=f)
+
+
+def _rocket_death(arm, tb, tb_rest):
+    death = bpy.data.actions.get("death")
+    if not death:
+        return
+    first, last = (int(round(f)) for f in death.frame_range)
+    by = first + max(2, round((last - first) * 0.38))
+    arm.animation_data.action = death
+    H._drop_keys(death, {"tube"})
+    bpy.context.scene.frame_set(last)
+    # eixo do tubo no ultimo quadro (apontava para cima) -> deitado horizontalmente no chao ao lado do corpo
+    cur = (tb.matrix.to_3x3() @ Vector((0, 1, 0))).normalized()
+    want = Vector((-0.38, 0.92, -0.02)).normalized()
+    parent_m = tb.parent.matrix.to_3x3()
+    rest_rel = tb.parent.bone.matrix_local.to_3x3().inverted() @ tb_rest
+    turn_arm = cur.rotation_difference(want).to_matrix()
+    down = (rest_rel.inverted() @ parent_m.inverted() @ turn_arm @ parent_m @ rest_rel).to_quaternion()
+    # desliza o tubo um pouco para fora/lado do ombro para apoiar no chao sem atravessar o peito
+    shift = (parent_m @ rest_rel).inverted() @ Vector((-0.24, 0.08, -0.18))
+    for f in range(first, last + 1):
+        t = min(max((f - first) / max(by - first, 1), 0.0), 1.0)
+        s = t * t * (3 - 2 * t)
+        tb.rotation_quaternion = Quaternion((1, 0, 0, 0)).slerp(down, s)
+        tb.location = shift * s
+        tb.keyframe_insert("rotation_quaternion", frame=f)
+        tb.keyframe_insert("location", frame=f)
+    # re-assenta o corpo no chao agora que o tubo nao finca em pe sob o tronco
+    root = arm.pose.bones["root"]
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
+    to_root = (arm.matrix_world.to_3x3() @ root.bone.matrix_local.to_3x3()).inverted()
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        low, _ = H._low_middle(meshes, {})
+        if abs(low) > 1e-4:
+            root.location = root.location + to_root @ Vector((0.0, 0.0, -low))
+            root.keyframe_insert("location", frame=f)
+
+
+def rocket_keys(arm):
+    """Recuo do tubo + disparo/recarga da ogiva no attack; na morte o tubo cai deitado no chao ao lado do corpo."""
+    tb, wh = arm.pose.bones["tube"], arm.pose.bones["warhead"]
+    tb_rest = tb.bone.matrix_local.to_3x3()
+
+    def local_turn(q_arm):
+        return (tb_rest.inverted() @ q_arm.to_matrix() @ tb_rest).to_quaternion()
+
+    _rocket_attack(arm, tb, wh, local_turn)
+    _rocket_death(arm, tb, tb_rest)
+    for pb in (tb, wh):
+        pb.location, pb.rotation_quaternion, pb.scale = (0, 0, 0), (1, 0, 0, 0), (1, 1, 1)
+    arm.animation_data.action = None
+
+
+H.build("n02M", "biped", PALETTE, make, joints(), extras=EXTRAS, keyed=rocket_keys, flat=True)

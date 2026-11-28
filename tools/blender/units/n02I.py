@@ -24,17 +24,12 @@ PALETTE = {     # câmera de partida: casaco vinho-ameixa (o matiz da lendária;
 HIP, KNEE, ANKLE, LEG_X = 0.85, 0.45, 0.17, 0.37
 WAIST, NECK, TOP = 1.1, 2.0, 2.45
 SH_X, SH_Y = 0.78, 2.0
-# pose do papel (idle_fwd / walk_fwd): lança de cristal grossa nas duas mãos, nivelada à frente (~10 graus para cima),
-# cabo dourado passando atrás do quadril esquerdo, lâmina no centro à frente da barriga
-# p3b: a lança atravessava a barriga; agora passa POR FORA do quadril esquerdo (mão esquerda atrás) e a mão direita
-# cruza à frente da barriga até a haste; a lâmina continua perto do centro, à frente
-# p3b-2 (usuário: mesma lança por dentro do corpo): a haste corria por dentro da manga esquerda. Agora fica BAIXA, na
-# altura do quadril e fora dele, sob o braço esquerdo (cotovelo e antebraço ACIMA da haste, a mão desce até ela), e
-# sobe 22 graus para a frente; a mão direita pega à frente das presas
-BUTT, TIP = Vector((1.4, 0.85, -1.1)), Vector((0.1, 2.07, 1.9))
-GRIP = {"L": 0.33, "R": 0.68}
-ELBOW = {"L": (1.15, 1.6, -0.6), "R": (-0.5, 1.6, 0.9)}
-WRIST = {"L": tuple(BUTT.lerp(TIP, GRIP["L"]) + Vector((0.0, 0.15, 0))), "R": tuple(BUTT.lerp(TIP, GRIP["R"]) + Vector((-0.06, 0.03, 0)))}
+# pose do papel (idle_caster / walk_caster): lança de cristal na mão esquerda POR FORA do flanco do casaco
+# (x >= 0.98 de ponta a ponta, livre do tronco, barriga e aljava em todas as vistas); mão direita livre ao lado do corpo
+BUTT, TIP = Vector((1.08, 1.46, -0.95)), Vector((0.98, 1.84, 1.92))
+GRIP_L = 0.36
+ELBOW = {"L": (1.02, 1.56, -0.25), "R": (-0.94, 1.52, 0.08)}
+WRIST = {"L": tuple(BUTT.lerp(TIP, GRIP_L)), "R": (-0.86, 1.08, 0.32)}
 
 
 def head():
@@ -70,9 +65,9 @@ def torso():
 
 
 def arms_spear():
-    """As duas mãos na lança: esquerda atrás junto ao quadril, direita à frente; a lança vai no osso da mão esquerda."""
+    """Lança de cristal na mão esquerda por fora do flanco (javelin); mão direita livre ao lado do corpo."""
     aim = TIP - BUTT
-    for s, side, t in ((1, "L", GRIP["L"]), (-1, "R", GRIP["R"])):
+    for s, side in ((1, "L"), (-1, "R")):
         elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
         H.frustum("spine", "gold", (s * 0.5, 2.2, 0), (s * 1.02, 1.92, 0), (0.24, 0.42), (0.16, 0.36), sides=6)        # ombreira em cunha
         H.frustum("spine", "gold_dk", (s * 0.62, 1.96, 0), (s * 1.04, 1.8, 0), (0.2, 0.4), (0.14, 0.36), sides=6)
@@ -80,7 +75,10 @@ def arms_spear():
         P.cap(f"forearm.{side}", "coat_dk", elbow, 0.21, front=(s * 0.6, 0, -0.8))                                     # cotovelo
         P.limb(f"forearm.{side}", "coat", elbow, elbow.lerp(wrist, 0.74), (0.23, 0.22), (0.21, 0.2), sides=8, swell=1.18, at=0.3)
         H.frustum(f"forearm.{side}", "fur", elbow.lerp(wrist, 0.66), elbow.lerp(wrist, 0.86), (0.23, 0.22), (0.25, 0.24), sides=8)   # punho de pelo
-        P.fist(f"forearm.{side}", "skin", BUTT.lerp(TIP, t), aim, 0.21, knuckles=(s, 0, 0))                            # as duas mãos fechadas na lança
+        if side == "L":
+            P.fist("forearm.L", "skin", BUTT.lerp(TIP, GRIP_L), aim, 0.21, knuckles=(1, 0, 0))
+        else:
+            P.mitten("forearm.R", "skin", tuple(wrist), (wrist.x, wrist.y - 0.18, wrist.z + 0.14), 0.19, thumb=(1, 0, 0.3), curl=0.06)
     neck, barb = BUTT.lerp(TIP, 0.74), BUTT.lerp(TIP, 0.84)
     H.frustum("spear", "gold_dk", BUTT, neck, (0.11, 0.11), (0.11, 0.11), sides=6)
     H.frustum("spear", "gold", BUTT.lerp(TIP, -0.02), BUTT.lerp(TIP, 0.06), (0.17, 0.17), (0.15, 0.15), sides=6)     # pomo
@@ -122,4 +120,5 @@ def joints():
 BLADE = TIP - Vector(WRIST["L"])
 SPEAR = [("spear", "forearm.L", WRIST["L"], tuple(Vector(WRIST["L"]) + (TIP - BUTT).normalized() * 0.6))]
 H.build("n02I", "biped", PALETTE, make, joints(), extras=SPEAR, thrown="spear",
-        hand=f"L:{BLADE.x:.2f},{BLADE.z:.2f},{BLADE.y:.2f}")
+        hand=f"L:{BLADE.x:.2f},{BLADE.z:.2f},{BLADE.y:.2f};R:-", own_arm=True, faced=True,
+        dropped=(0.25, -0.15, -0.95))

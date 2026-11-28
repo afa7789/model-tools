@@ -102,8 +102,8 @@ def make_arms():
         cx = WR_R[0] + 0.06 + k * 0.14
         H.frustum("forearm.R", "claw", (cx, WR_R[1], 0.8), (cx, WR_R[1] + 0.1, 1.1), (0.08, 0.08), (0.02, 0.02), sides=4)
     ox, oy, oz = ORB
-    H.chain("forearm.R", "orb", [(ox, oy - 0.3, oz), (ox, oy - 0.14, oz), (ox, oy + 0.06, oz)], [(0.1, 0.1), (0.3, 0.3), (0.3, 0.3)], sides=8)
-    H.chain("forearm.R", "orb_lt", [(ox, oy + 0.06, oz), (ox, oy + 0.22, oz), (ox, oy + 0.32, oz)], [(0.3, 0.3), (0.2, 0.2), (0.06, 0.06)], sides=8)
+    H.chain("orb", "orb", [(ox, oy - 0.3, oz), (ox, oy - 0.14, oz), (ox, oy + 0.06, oz)], [(0.1, 0.1), (0.3, 0.3), (0.3, 0.3)], sides=8)
+    H.chain("orb", "orb_lt", [(ox, oy + 0.06, oz), (ox, oy + 0.22, oz), (ox, oy + 0.32, oz)], [(0.3, 0.3), (0.2, 0.2), (0.06, 0.06)], sides=8)
 
 
 def make_legs():
@@ -136,4 +136,6 @@ def joints():
     return out
 
 
-H.build("n030", "biped", PALETTE, make, joints())
+ORB_BONE = [("orb", "forearm.R", ORB, (ORB[0], ORB[1] + 0.32, ORB[2]))]
+H.build("n030", "biped", PALETTE, make, joints(), extras=ORB_BONE, thrown="orb",
+        hand="R:0,0.4,0.6;L:-", own_arm=True, faced=True)

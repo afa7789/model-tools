@@ -124,4 +124,4 @@ def joints():
 
 
 # o gaff mudou de pegada (era em pé, gancho no alto: linha de data/hand_grip.tsv): agora aponta à frente e para cima
-H.build("n00K", "biped", PALETTE, make, joints(), hand="R:-0.14,1.36,0.61")
+H.build("n00K", "biped", PALETTE, make, joints(), hand="R:-0.14,1.36,0.61", flat=True)

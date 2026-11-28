@@ -114,4 +114,4 @@ def joints():
     return out
 
 
-H.build("n012", "biped", PALETTE, make, joints(), hand="L:-;R:-")       # punhos nus (como n00L)
+H.build("n012", "biped", PALETTE, make, joints(), hand="L:-;R:-", flat=True)       # punhos nus (como n00L)

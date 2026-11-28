@@ -2,7 +2,6 @@ unit_id	hand	note
 # Hand-built models (tools/blender/hand_unit.py): the hand that strikes, in the words of anim_refresh.held
 # ("R", "L", "R:-" bare, "R:out,forward,up" = where the weapon points at rest, metres, armature axes), for units whose pieces anim_refresh.grips misreads.
 n012	R:-	ape arms, no weapon: the wide forearms measure as two blades
-n030	R:-	owlbear arms, empty clawed hands
 n026	R:-	bare clawed hands
 n028	R:-	bare clawed hands
 builder_nature	L:-;R:still	branch arm (L) swats, no tool; the bucket arm (R) waits at the side (before: sides were swapped and the bucket swung into the cap)
@@ -23,7 +22,6 @@ n02U	R:0,0.28,-0.71	club hanging head-down ahead of the right hand
 n02X	R:0,0.05,1.45	valve-wheel wrench carried upright, wheel at the top
 n01I	L:-0.08,0.63,-0.55	the big left arm's claws point down and ahead of its wrist
 n00S	R:0,0.3,1.7	siren: coral staff upright in the right hand, orb at the top (the row said bare hands from before the staff was modelled: the staff rode the forearm and jabbed butt-first)
-n035	R:-	bare clawed arms (the wide forearms measure as two blades): the right hand casts
 h00W	L:-0.1,0.46,-0.09;R:-0.2,0.92,-0.18	both forearms are drawn folded level ahead of their hanging bones: the visible forearm's line is the blade; the right is given the longer one so the left, the free hand of a cast, thrusts the armillary it carries at the target
 n03I	L	the fan is the weapon (left); the right hand, measured as armed too, is the free one that casts
 h03A	L:still;R:0.26,0.57,-0.62	trench knife pointing ahead, down and out of the right fist (the measure took the cross-guard); the shield arm waits in the stance under the stab (swung as the free arm, the tower shield turns edge-on behind the shoulder)
