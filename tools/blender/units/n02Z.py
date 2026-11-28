@@ -4,11 +4,13 @@
 
 Scale read off the profile: 400 px per metre, nose at z=+1.0, ground at y=0, back 0.72 m, lamp top 1.28 m.
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     # verde-oliva pastel acastanhado (salvia; pedido do usuario: nada do petroleo/verde-mar dos naga), faixa dorsal clara,
@@ -117,4 +119,20 @@ def joints():
     return out
 
 
-H.build("n02Z", "quadruped", PALETTE, make, joints())
+def scurry(f, first, last, hit):
+    """Ondulacao de lagarto no andar: corpo coleia de lado, cauda balanca contra e patas abrem passo mais largo."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    s = math.sin(a)
+    pose = {"spine.1": (0, 8 * s, 4 * s), "spine.2": (0, -10 * s, -4 * s), "head": (0, 8 * s, 0),
+            "tail.1": (0, -14 * s, 0), "tail.2": (0, -12 * math.sin(a - 0.8), 0),
+            "leg1.upper": (22 * s, 0, 0), "leg2.upper": (-22 * s, 0, 0),
+            "leg3.upper": (-22 * s, 0, 0), "leg4.upper": (22 * s, 0, 0)}
+    return pose, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"walk": (scurry, ("spine.1", "spine.2", "head", "tail.1", "tail.2",
+                                      "leg1.upper", "leg2.upper", "leg3.upper", "leg4.upper"), True)})
+
+
+H.build("n02Z", "quadruped", PALETTE, make, joints(), keyed=animate)

@@ -659,4 +659,24 @@ class CreatureStrikes(unittest.TestCase):
             pitches = [P.pad(p.get("leg1.upper", ()))[0] for p in poses]
             return max(pitches) - min(pitches)
         walk = dict(next(p for s, p, *_ in M.clips("drake") if s == "walk"))
+        idle = dict(next(p for s, p, *_ in M.clips("drake") if s == "idle"))
         self.assertGreater(swing(walk.values()), 2.0 * swing(M.motion("drake", "glide")["clip"]))
+        # glide leans forward clearly vs hover idle
+        w_root = sum(P.pad(p.get("root", ()))[0] for p in walk.values()) / len(walk)
+        i_root = sum(P.pad(p.get("root", ()))[0] for p in idle.values()) / len(idle)
+        self.assertGreater(abs(w_root - i_root), 12.0)
+
+    def test_a_drake_roar_rears_distinct_from_breath_and_claw_wings_stay_above_ground(self):
+        roar = M.motion("drake", "keyed_roar")
+        stance, peak = (P.joints("drake", roar["poses"][f])["head"][1] for f in (1, roar["impact"]))
+        self.assertGreater(peak[2], stance[2] + 0.3)      # reared high skyward
+        claw = M.motion("drake", "claw")["clip"]
+        tip_z = P.joints("drake", claw[M._LUNGE_HIT])["wing1.lower"][1][2]
+        self.assertGreater(tip_z, 0.3)                    # mantled above ground, never stabbing floor
+
+    def test_a_wyrm_loop_wings_never_sweep_ahead_of_the_head(self):
+        for slot in ("idle", "walk"):
+            clip = dict(next(p for s, p, *_ in M.clips("wyrm") if s == slot))
+            for pose in clip.values():
+                js = P.joints("wyrm", pose)
+                self.assertGreater(js["wing1.lower"][1][1], js["head"][1][1], slot)

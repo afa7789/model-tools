@@ -84,20 +84,30 @@ def joints():
 # O andar da familia pod abria e fechava os tres tentaculos quase nada e a cupula deslizava. Aqui cada tentaculo da um
 # passo na sua vez (terco do laco): sobe e vai a frente, desce e varre para tras; a cupula sobe a cada passo, se inclina
 # para a frente e balanca para o lado do tentaculo que pisa.
+def idle_pulse(f, first, last, hit):
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    pose = {"body": (3 * math.sin(a), 4 * math.sin(a), 3 * math.cos(a), 0, 0.05 * (1 - math.cos(2 * a)) / 2, 0),
+            "stalk.1": (7 * math.sin(a - 0.5), 0, 8 * math.cos(a - 0.5)),
+            "stalk.2": (8 * math.sin(a - 1.0), 0, 9 * math.cos(a - 1.0))}
+    return pose, {}
+
+
 def scuttle(f, first, last, hit):
     a = 2 * math.pi * (f - first) / max(last - first, 1)
-    pose = {"body": (6 + 3 * math.sin(3 * a), 5 * math.sin(a), 6 * math.sin(a + 0.6), 0, 0.06 * (1 - math.cos(3 * a)) / 2, 0)}
+    pose = {"body": (8 + 4 * math.sin(3 * a), 7 * math.sin(a), 8 * math.sin(a + 0.6), 0, 0.10 * (1 - math.cos(3 * a)) / 2, 0),
+            "stalk.1": (-6 + 5 * math.sin(3 * a - 0.5), 0, 7 * math.sin(a - 0.5))}
     for n, (x, z) in TENDRILS.items():
         d = math.hypot(x, z)
         dx, dz = x / d, z / d
         p = a - 2 * math.pi * (n - 1) / 3
-        lift = 24 * max(0.0, math.sin(p))
-        pose[f"tendril{n}.1"] = (-lift * dz, 20 * math.cos(p) * (1 if x >= 0 else -1), lift * dx)
+        lift = 28 * max(0.0, math.sin(p))
+        pose[f"tendril{n}.1"] = (-lift * dz, 24 * math.cos(p) * (1 if x >= 0 else -1), lift * dx)
     return pose, {}
 
 
 def animate(arm):
-    K.overlay(arm, {"walk": (scuttle, ("body", *(f"tendril{n}.1" for n in TENDRILS)), True)})
+    K.overlay(arm, {"idle": (idle_pulse, ("body", "stalk.1", "stalk.2"), True),
+                    "walk": (scuttle, ("body", "stalk.1", *(f"tendril{n}.1" for n in TENDRILS)), True)})
 
 
 H.build("n019", "pod", PALETTE, make, joints(), keyed=animate)

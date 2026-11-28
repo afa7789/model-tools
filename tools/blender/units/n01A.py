@@ -5,11 +5,15 @@
 Escala da prancha: 0.0021 m por pixel (broto de ~2.4 m, tentaculos tocam o chao); frente = esquerda no perfil.
 As petalas sao cortadas por osso: a base no corpo, o meio na haste.1, a ponta na haste.2, entao o broto ondula.
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import bpy  # noqa: E402
+
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # cores lidas da prancha
     # partida: petalas puxadas do indigo para o violeta (fora do azul de time), miolo vinho-carvao no lugar do preto,
@@ -20,10 +24,10 @@ PALETTE = {     # cores lidas da prancha
 
 SEG = ["body", "stalk.1", "stalk.2"]            # um pedaco por osso da cadeia
 YS = [1.02, 1.5, 1.95, 2.4]
-# (x, z) do topo de cada tentaculo e seu gemeo, no mesmo osso
-ROOTS = {1: [(-0.3, 0.12), (-0.1, -0.22)], 2: [(0.3, -0.12)], 3: [(0.1, 0.2)]}
+# (x, z) do topo de cada tentaculo: os 3 da familia mais o 4o em ossos proprios (extras) para nao soltar na morte
+ROOTS = {1: (-0.3, 0.12), 2: (0.3, -0.12), 3: (0.1, 0.2), 4: (-0.1, -0.22)}
 # fitas largas (0,22 m) no lugar das hastes finas: duas largas de frente, duas largas de perfil
-WIDE = {(1, 0): (0.11, 0.045), (1, 1): (0.045, 0.11), (2, 0): (0.11, 0.045), (3, 0): (0.045, 0.11)}
+WIDE = {1: (0.11, 0.045), 2: (0.11, 0.045), 3: (0.045, 0.11), 4: (0.045, 0.11)}
 
 
 def petals():
@@ -54,18 +58,17 @@ def bulb():
             [(0.08, 0.06), (0.22, 0.2), (0.08, 0.06)], sides=8)
 
 
-def root_points(n, k):
-    x, z = ROOTS[n][k]
+def root_points(n):
+    x, z = ROOTS[n]
     return [(x, 1.1, z), (x * 1.3, 0.55, z * 1.3), (x * 1.6, 0.02, z * 1.6)]         # abrem para fora: quatro fitas
 
 
 def tendrils():
-    for n, twins in ROOTS.items():
-        for k in range(len(twins)):
-            a, b, c = root_points(n, k)
-            w = WIDE[n, k]
-            H.frustum(f"tendril{n}.1", "root", a, b, w, w, sides=4)
-            H.frustum(f"tendril{n}.2", "root_dk", b, c, w, tuple(r * 0.7 for r in w), sides=4)     # pes escuros
+    for n in ROOTS:
+        a, b, c = root_points(n)
+        w = WIDE[n]
+        H.frustum(f"tendril{n}.1", "root", a, b, w, w, sides=4)
+        H.frustum(f"tendril{n}.2", "root_dk", b, c, w, tuple(r * 0.7 for r in w), sides=4)     # pes escuros
 
 
 def make():
@@ -78,10 +81,56 @@ def make():
 def joints():
     out = {"body": ((0, 0.95, 0), (0, 1.5, 0)), "stalk.1": ((0, 1.5, 0), (0, 1.95, 0)),
            "stalk.2": ((0, 1.95, 0), (0, 2.4, 0))}
-    for n in ROOTS:
-        a, b, c = root_points(n, 0)
+    for n in (1, 2, 3):
+        a, b, c = root_points(n)
         out[f"tendril{n}.1"], out[f"tendril{n}.2"] = (a, b), (b, c)
     return out
 
 
-H.build("n01A", "pod", PALETTE, make, joints())
+def extra_bones():
+    a, b, c = root_points(4)
+    return [("tendril4.1", "body", a, b), ("tendril4.2", "tendril4.1", b, c)]
+
+
+def idle_sway(f, first, last, hit):
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    pose = {"body": (3 * math.sin(a), 0, 4 * math.cos(a), 0, 0.05 * (1 - math.cos(2 * a)) / 2, 0),
+            "stalk.1": (5 * math.sin(a - 0.6), 0, 5 * math.cos(a - 0.6)),
+            "stalk.2": (6 * math.sin(a - 1.1), 0, 6 * math.cos(a - 1.1))}
+    for n in ROOTS:
+        p = a - 0.8 * n
+        pose[f"tendril{n}.1"] = (6 * math.sin(p), 0, 6 * math.cos(p))
+        pose[f"tendril{n}.2"] = (8 * math.sin(p - 0.7), 0, 8 * math.cos(p - 0.7))
+    return pose, {}
+
+
+def drift_walk(f, first, last, hit):
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    pose = {"body": (10 + 4 * math.sin(2 * a), 0, 5 * math.sin(a), 0, 0.07 * (1 - math.cos(2 * a)) / 2, 0),
+            "stalk.1": (-6 + 4 * math.sin(2 * a - 0.5), 0, 4 * math.sin(a - 0.5)),
+            "stalk.2": (-4 + 5 * math.sin(2 * a - 1.0), 0, 5 * math.sin(a - 1.0))}
+    for n in ROOTS:
+        p = a - 0.9 * n
+        pose[f"tendril{n}.1"] = (16 + 10 * math.sin(p), 0, 8 * math.cos(p))
+        pose[f"tendril{n}.2"] = (14 + 12 * math.sin(p - 0.8), 0, 10 * math.cos(p - 0.8))
+    return pose, {}
+
+
+def tendril4_aim(share):
+    x, z = ROOTS[4]
+    d = math.hypot(x, z)
+    ox, oy = x / d, -z / d
+    return {"tendril4.1": (ox, oy, -1.0 + 0.8 * share), "tendril4.2": (ox, oy, -1.0 + 1.0 * share)}
+
+
+def animate(arm):
+    all_bones = ("body", "stalk.1", "stalk.2", *(f"tendril{n}.{p}" for n in ROOTS for p in (1, 2)))
+    K.overlay(arm, {"idle": (idle_sway, all_bones, False), "walk": (drift_walk, all_bones, False)})
+    act = bpy.data.actions["death"]
+    motion = H.BU.sibling("rig_motions").MOTIONS["pod"]["wilt"]
+    aims = {4: tendril4_aim(0.6), **{d: tendril4_aim(1.0) for d in (5, 6, 7, 10)}}
+    H._aimed_death(arm, act, {"keys": motion["keys"], "aims": aims})
+    H._grounded(arm, act, motion["floor"], motion.get("grounds", "root"))
+
+
+H.build("n01A", "pod", PALETTE, make, joints(), extras=extra_bones(), keyed=animate)

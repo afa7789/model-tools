@@ -1268,6 +1268,68 @@ def _aimed_death(arm, act, motion):
     arm.animation_data.action = None
 
 
+def _wing_z_span(meshes, bone_names):
+    """Vertical Z span (max - min) of vertices skinned to any bone in `bone_names` in the current pose."""
+    graph = bpy.context.evaluated_depsgraph_get()
+    lo, hi = float("inf"), float("-inf")
+    for o in meshes:
+        groups = {o.vertex_groups[b].index for b in bone_names if b in o.vertex_groups}
+        idxs = [v.index for v in o.data.vertices if any(g.group in groups and g.weight > 0.3 for g in v.groups)] if groups else []
+        if not idxs:
+            continue
+        ev = o.evaluated_get(graph)
+        mesh = ev.to_mesh()
+        zs = [(ev.matrix_world @ mesh.vertices[i].co).z for i in idxs]
+        lo, hi = min(lo, min(zs)), max(hi, max(zs))
+        ev.to_mesh_clear()
+    return (hi - lo) if hi >= lo else 0.0
+
+
+def _best_wing_roll(arm, meshes, bone, group_names):
+    """Roll in degrees (-180..180) around `bone`'s local Y axis that lays its wing membrane flattest on the ground."""
+    pb = arm.pose.bones[bone]
+    base = pb.rotation_quaternion.copy()
+    best = (float("inf"), 0.0, 0.0)
+    for k in range(24):
+        deg = k * 15.0
+        way = deg if deg <= 180.0 else deg - 360.0
+        pb.rotation_quaternion = base @ Quaternion((0, 1, 0), math.radians(way))
+        bpy.context.view_layer.update()
+        span = _wing_z_span(meshes, group_names)
+        best = min(best, (round(span, 4), abs(way), way), key=lambda c: (c[0], c[1]))
+    pb.rotation_quaternion = base
+    return best[2]
+
+
+def _flat_wings(arm, act):
+    """Roll aimed death wings about their leading-edge bones so wing membranes lie horizontal on the ground instead of
+    hanging vertically underneath a floating drake/wyrm corpse."""
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
+    first, last = (round(v) for v in act.frame_range)
+    arm.animation_data.action = act
+    bpy.context.scene.frame_set(last)
+    rolls = {}
+    for n in (1, 2):
+        up, lo = f"wing{n}.upper", f"wing{n}.lower"
+        if up in arm.pose.bones and lo in arm.pose.bones:
+            r_up = _best_wing_roll(arm, meshes, up, (up, lo))
+            arm.pose.bones[up].rotation_quaternion = arm.pose.bones[up].rotation_quaternion @ Quaternion((0, 1, 0), math.radians(r_up))
+            bpy.context.view_layer.update()
+            rolls[up], rolls[lo] = r_up, _best_wing_roll(arm, meshes, lo, (lo,))
+    before = {}
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        t = min(max(((1 + (f - first) * 9 / max(last - first, 1)) - 3.0) / 2.0, 0.0), 1.0)
+        w = t * t * (3 - 2 * t)
+        for name, deg in rolls.items():
+            pb = arm.pose.bones[name]
+            q = pb.rotation_quaternion @ Quaternion((0, 1, 0), math.radians(deg * w))
+            q.make_compatible(before.get(name, q))
+            before[name] = pb.rotation_quaternion = q
+            pb.keyframe_insert("rotation_quaternion", frame=f)
+    arm.animation_data.action = None
+
+
 def _death_motion():
     """The death the unit plays, when it is a keyed one that falls onto the ground (rig_motions "floor")."""
     name = (BU.ANIM or {}).get("death", "")
@@ -1335,6 +1397,8 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     fall = _death_motion()
     if fall:
         _aimed_death(arm, bpy.data.actions["death"], fall)
+        if fall.get("flat_wings"):
+            _flat_wings(arm, bpy.data.actions["death"])
         _grounded(arm, bpy.data.actions["death"], fall["floor"], fall.get("grounds", "root"))
     if keyed:
         keyed(arm)

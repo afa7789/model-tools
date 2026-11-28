@@ -41,8 +41,8 @@ def legs():
         H.chain("base", "boot", [(s * 0.13, 1.0, 0.02), (s * 0.16, 0.62, 0.0), (s * 0.12, 0.3, -0.08)],
                 [(0.16, 0.16), (0.11, 0.12), (0.05, 0.06)], sides=6)
         H.frustum("base", "wisp", (s * 0.12, 0.32, -0.08), (s * 0.06, 0.0, -0.2), (0.05, 0.06), (0.008, 0.008), sides=6)
-    # rastro espectral para tras: diz para onde ela vai e equilibra as laminas sobre o disco
-    H.chain("base", "wisp", [(0, 1.05, -0.1), (0, 0.7, -0.5), (0, 0.5, -0.95), (0, 0.42, -1.35)],
+    # rastro espectral para tras em osso proprio (tail): deita no chao na morte em vez de apontar para o ceu
+    H.chain("tail", "wisp", [(0, 1.05, -0.1), (0, 0.7, -0.5), (0, 0.5, -0.95), (0, 0.42, -1.35)],
             [(0.2, 0.14), (0.17, 0.12), (0.11, 0.09), (0.01, 0.01)], sides=6)
 
 
@@ -88,29 +88,29 @@ def pauldron(s, arm):
 
 
 def arms():
-    """Bracos finos mas cheios no biceps, braçadeira escura, punho fechado no cabo da lamina."""
+    """Bracos abertos ao lado dos quadris, bracadeira escura, punho fechado no cabo da lamina."""
     for s, side in ((1, "L"), (-1, "R")):
         arm, fore = f"arm.{side}", f"forearm.{side}"
         pauldron(s, arm)
-        P.limb(arm, "skin", (s * 0.2, 1.84, 0.0), (s * 0.32, 1.42, 0.0), (0.11, 0.115), (0.085, 0.09), swell=1.2)
-        P.cap(fore, "cuff", (s * 0.32, 1.43, 0.0), 0.09, front=(0, 0, -1))
-        P.limb(fore, "cuff", (s * 0.32, 1.44, 0.02), (s * 0.4, 1.26, 0.08), (0.09, 0.095), (0.075, 0.08), swell=1.3, at=0.35)
-        H.frustum(fore, "trim", (s * 0.37, 1.34, 0.05), (s * 0.4, 1.27, 0.08), (0.095, 0.1), (0.085, 0.09), sides=6)      # bracelete claro
-        P.fist(fore, "skin", (s * 0.41, 1.2, 0.12), (0, 1, 0.12), 0.085, knuckles=(0, 0, 1))
+        P.limb(arm, "skin", (s * 0.24, 1.84, 0.0), (s * 0.42, 1.42, 0.02), (0.11, 0.115), (0.085, 0.09), swell=1.2)
+        P.cap(fore, "cuff", (s * 0.42, 1.43, 0.02), 0.09, front=(0, 0, -1))
+        P.limb(fore, "cuff", (s * 0.42, 1.42, 0.02), (s * 0.50, 1.18, 0.12), (0.09, 0.095), (0.075, 0.08), swell=1.3, at=0.35)
+        H.frustum(fore, "trim", (s * 0.47, 1.28, 0.08), (s * 0.50, 1.20, 0.12), (0.095, 0.1), (0.085, 0.09), sides=6)
+        P.fist(fore, "skin", (s * 0.52, 1.14, 0.14), (0, 1, 0.12), 0.085, knuckles=(0, 0, 1))
 
 
-LIFT = 0.42     # as laminas sobem a altura do peito sem remodelar os bracos (sem papel): a curva sobe a partir da mao
+LIFT = 0.06     # laminas na altura dos quadris, separadas do tronco (uma por mao, fora do peito)
 
 
 def crescent(bone, s, x, scale=1.0):
-    """Lamina em crescente no plano y-z: sai da mao, desce e sobe de novo; s = +1 pra frente, -1 pra tras."""
-    cz, cy, az, by = 0.5 * scale, 1.28 + LIFT, 0.4 * scale, 0.46 * scale
+    """Lamina em crescente no plano y-z ao lado do quadril: sai da mao, desce e curva para a frente."""
+    cz, cy, az, by = 0.50 * scale, 1.12 + LIFT, 0.36 * scale, 0.40 * scale
     angles = [math.pi + i * math.pi / 7 for i in range(8)]
     pts = [(x, cy + by * math.sin(t), s * (cz + az * math.cos(t))) for t in angles]
-    pts[0], pts[-1] = (x, 1.2, s * 0.1), (x, 1.36 + LIFT, s * 0.95 * scale)
-    widths = [0.03, 0.09, 0.13, 0.15, 0.15, 0.13, 0.08, 0.02]
-    H.chain(bone, "blade", pts, [(0.09, w) for w in widths], sides=4)
-    H.frustum(bone, "armor", (x, 1.28, s * 0.14), (x, 1.12, s * 0.12), (0.04, 0.04), (0.04, 0.04), sides=6)
+    pts[0], pts[-1] = (x, 1.14, s * 0.14), (x, 1.24 + LIFT, s * 0.88 * scale)
+    widths = [0.03, 0.085, 0.12, 0.14, 0.14, 0.12, 0.075, 0.02]
+    H.chain(bone, "blade", pts, [(0.085, w) for w in widths], sides=4)
+    H.frustum(bone, "armor", (x, 1.22, s * 0.14), (x, 1.06, s * 0.14), (0.04, 0.04), (0.04, 0.04), sides=6)
 
 
 def make():
@@ -121,29 +121,29 @@ def make():
     hair()
     head()
     arms()
-    crescent("forearm.L", 1, 0.41, 1.3)
-    crescent("forearm.R", 1, -0.41, 1.3)       # as duas curvam para a frente: a frente da unidade nao engana
+    crescent("forearm.L", 1, 0.54, 1.05)
+    crescent("forearm.R", 1, -0.54, 1.05)       # as duas separadas nos quadris, curvando para a frente
 
 
 def joints():
     out = {}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * 0.2, 1.86, 0.0), (s * 0.2, 1.44, 0.0))
-        out[f"forearm.{side}"] = ((s * 0.32, 1.44, 0.02), (s * 0.32, 1.0, 0.02))
+        out[f"arm.{side}"] = ((s * 0.24, 1.84, 0.0), (s * 0.42, 1.42, 0.02))
+        out[f"forearm.{side}"] = ((s * 0.42, 1.42, 0.02), (s * 0.52, 1.14, 0.14))
     return out
 
 
-# morte (keyed_topple): a família deita os antebraços à frente no chão, mas o crescente fica no plano do braço e, com o
-# braço deitado, ficava de pé sob o corpo (o corpo deitava em cima da lâmina, à altura do peito). Cada antebraço gira
-# ROLL graus em torno de si entre os desenhos ROLLED: a lâmina deita no chão; e o corpo é assentado de novo (o ponto mais
-# baixo no chão como a queda manda). Deitadas, as duas lâminas se cruzam à frente da cabeça (braços mais abertos não
-# separam: as curvas se encontram).
-ROLL, ROLLED = -90.0, (3.0, 5.0)       # medido: 0 deixava o corpo a 0,96 m do chão sobre a lâmina, -90 a 0,11 m
+EXTRAS = [("tail", "base", (0, 1.05, -0.1), (0, 0.42, -1.35))]
+
+# morte (keyed_topple): cada antebraco gira ROLL graus PARA FORA (s * +90) para as duas laminas deitarem abertas
+# sem se cruzar a frente da cabeca, e o rastro espectral (tail) dobra para tras rente ao chao em vez de apontar pro ceu.
+ROLL, ROLLED = 90.0, (3.0, 5.0)
 
 
 def blades_flat(arm):
     act = bpy.data.actions["death"]
     motion = H.BU.sibling("rig_motions").MOTIONS["wraith"][H.BU.ANIM["death"][len("keyed_"):]]
+    H._aimed_death(arm, act, {"keys": motion["keys"], "aims": {d: {"tail": (0.0, 1.0, -0.05)} for d in (5, 6, 7, 10)}})
     arm.animation_data.action = act
     first, last = (round(v) for v in act.frame_range)
     for f in range(first, last + 1):
@@ -157,7 +157,4 @@ def blades_flat(arm):
     H._grounded(arm, act, motion["floor"], motion.get("grounds", "root"))
 
 
-# grip: a palavra NÃO é a corda real da lâmina (a real, "0,1.13,0.7", media 0,47 H no dual_stab; "0,1,0" media 0,48):
-# com a lâmina dita nivelada o antebraço fica travado na estocada. Dita "à frente e para baixo", o antebraço estende e
-# os três golpes passam o attack_gate. Parado e andando não mudam (só os clipes de golpe usam o grip).
-H.build("e00B", "wraith", PALETTE, make, joints(), hand="L:0,0.6,-0.8;R:0,0.6,-0.8", keyed=blades_flat)
+H.build("e00B", "wraith", PALETTE, make, joints(), extras=EXTRAS, own_arm=True, faced=True, keyed=blades_flat)

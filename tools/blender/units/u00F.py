@@ -41,12 +41,12 @@ def tail():
 def chest():
     H.frustum("spine", "lava", (0, 1.2, 0), (0, 1.55, 0), (0.22, 0.2), (0.52, 0.34), sides=8)
     H.frustum("spine", "lava", (0, 1.5, 0), (0, 1.95, 0), (0.52, 0.34), (0.58, 0.32), sides=8)
-    # leva seq: tres degraus de valor (rocha escura, laranja, miolo claro): esterno e miolo 2x, placas de rocha no peito
-    H.frustum("spine", "glow", (0, 1.22, 0.2), (0, 1.86, 0.3), (0.14, 0.05), (0.34, 0.07), sides=6)    # esterno
-    H.frustum("spine", "core", (0, 1.38, 0.27), (0, 1.76, 0.36), (0.08, 0.04), (0.2, 0.05), sides=6)   # miolo quase branco
-    for s in (-1, 1):       # placas de rocha do peitoral, por fora do miolo: o laranja aparece entre elas (rachaduras)
-        H.frustum("spine", "rock", (s * 0.44, 1.5, 0.22), (s * 0.5, 1.94, 0.24), (0.14, 0.1), (0.18, 0.1), sides=5)
-        H.frustum("spine", "rock", (s * 0.34, 1.26, 0.16), (s * 0.4, 1.46, 0.2), (0.12, 0.08), (0.14, 0.09), sides=5)
+    # leva seq: tres degraus de valor (rocha escura, laranja, miolo claro): esterno e miolo mais largos para brilhar na camera de partida
+    H.frustum("spine", "glow", (0, 1.2, 0.2), (0, 1.9, 0.32), (0.22, 0.06), (0.42, 0.08), sides=6)     # esterno vivo
+    H.frustum("spine", "core", (0, 1.34, 0.28), (0, 1.82, 0.38), (0.14, 0.05), (0.28, 0.06), sides=6)  # miolo quase branco
+    for s in (-1, 1):       # placas de rocha do peitoral, abertas para fora: deixam o miolo amarelo brilhar no meio
+        H.frustum("spine", "rock", (s * 0.48, 1.5, 0.22), (s * 0.54, 1.94, 0.24), (0.12, 0.09), (0.15, 0.09), sides=5)
+        H.frustum("spine", "rock", (s * 0.38, 1.26, 0.16), (s * 0.44, 1.46, 0.2), (0.1, 0.08), (0.12, 0.08), sides=5)
     for s in (-1, 1):       # rachaduras de magma nas ombreiras
         H.frustum("spine", "glow", (s * 0.6, 1.82, 0.26), (s * 0.7, 2.02, 0.16), (0.03, 0.02), (0.02, 0.02), sides=4)
     for s in (-1, 1):
@@ -115,8 +115,8 @@ def make():
 def joints():
     out = {}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * SH_X, 1.72, ARM_Z), (s * SH_X, 1.1, ARM_Z))
-        out[f"forearm.{side}"] = ((s * SH_X, 1.1, ARM_Z), (s * SH_X, 0.6, ARM_Z))
+        out[f"arm.{side}"] = ((s * SH_X, 1.72, ARM_Z), (s * 0.82, 1.12, 0.1))
+        out[f"forearm.{side}"] = ((s * 0.82, 1.12, 0.1), (s * 0.76, 0.52, 0.34))
     return out
 
 

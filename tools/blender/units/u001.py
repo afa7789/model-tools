@@ -16,8 +16,8 @@ PALETTE = {     # cores lidas da prancha
     "teal_lt": 0x9AD6CA, "teal_dk": 0x427E80, "teal_dp": 0x2E5562,      # topo claro (chapéu), barra que escurece até a gota
 }
 
-# braços abertos para os lados (revisão final): ombro, cotovelo, pulso e ponta da garra do lado esquerdo (+x)
-SHOULDER, ELBOW, WRIST, CLAW = (0.36, 2.0, 0.0), (0.76, 1.86, 0.06), (1.12, 1.74, 0.2), (1.36, 1.64, 0.34)
+# braços pousados à frente-fora em pose espectral (não em T rígido): ombro, cotovelo, pulso e garra (+x)
+SHOULDER, ELBOW, WRIST, CLAW = (0.34, 1.98, 0.0), (0.62, 1.70, 0.16), (0.82, 1.54, 0.38), (0.98, 1.46, 0.54)
 
 
 def mir(p, s):
@@ -54,8 +54,8 @@ def head():
     H.frustum("head", "hair", (0, 2.35, -0.12), (0, 1.9, -0.2), (0.22, 0.07), (0.2, 0.06), sides=6)
     H.frustum("head", "hair", (0, 1.9, -0.2), (0, 1.4, -0.24), (0.2, 0.06), (0.03, 0.04), sides=6)
     for s in (-1, 1):
-        H.frustum("head", "eye", (s * 0.1, 2.27, 0.15), (s * 0.12, 2.3, 0.17), (0.07, 0.02), (0.05, 0.015), sides=4)
-    H.frustum("head", "teal_lt", (0, 2.4, 0.08), (0, 2.46, 0.08), (0.4, 0.52), (0.34, 0.44), sides=8)      # aba clara: o topo
+        H.frustum("head", "eye", (s * 0.11, 2.24, 0.17), (s * 0.14, 2.31, 0.21), (0.09, 0.03), (0.07, 0.025), sides=4)
+    H.frustum("head", "teal_lt", (0, 2.42, 0.02), (0, 2.48, 0.02), (0.34, 0.40), (0.29, 0.34), sides=8)      # aba menor e recuada: rosto e olhos aparecem de cima
     H.frustum("head", "teal_lt", (0, 2.44, 0.05), (0, 2.5, 0.05), (0.3, 0.34), (0.22, 0.22), sides=8)
     H.frustum("head", "purple", (0, 2.48, 0.0), (0, 2.56, 0.0), (0.23, 0.23), (0.22, 0.22), sides=8)   # fita roxa: o acento no alto
     H.frustum("head", "teal_lt", (0, 2.54, 0.0), (0, 2.64, 0.0), (0.21, 0.21), (0.16, 0.16), sides=8)
