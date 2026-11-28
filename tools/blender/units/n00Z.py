@@ -10,6 +10,7 @@ from mathutils import Vector
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # par com n009: aqui PETRÓLEO nas ombreiras, elmo e costas, chifres creme, fio verde; nada de preto chapado
     "petrol": 0x1F5F6C, "petrol_dk": 0x1A4650, "petrol_lt": 0x2F7E8E, "skin": 0xD8702C, "skin_dk": 0xB4561F,
@@ -136,4 +137,21 @@ def joints():
     return out
 
 
-H.build("n00Z", "biped", PALETTE, make, joints(), faced=True)
+def _warcry(f, first, last, _hit):
+    """Grito de guerra (CastRoar): ergue a montante verde inclinada à frente e para fora (lâmina larga bem legível de
+    cima, sem encurtar num ponto vertical) enquanto o braço esquerdo dobra forte em punho cerrado sem esticar."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine": sc(-10, 18, 0), "head": sc(-16, -10, 0),
+        "arm.R": sc(-95, -22, -38), "forearm.R": sc(162, 18, -16),
+        "arm.L": sc(-28, 14, 38), "forearm.L": sc(-72, 0, 14),
+    }, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"spell": (_warcry, ("spine", "head", "arm.R", "forearm.R", "arm.L", "forearm.L"))})
+
+
+H.build("n00Z", "biped", PALETTE, make, joints(), own_arm=True, faced=True, keyed=animate)

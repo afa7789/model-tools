@@ -5,12 +5,14 @@
 Agrimensor esguio: casaco longo acinturado, oculos de latao na testa, cajado de agrimensor com tripe na mao esquerda,
 prancheta na direita, tubo de plantas nas costas. Golpeia com a ponta de baixo do cajado (o tripe).
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     # cor de topo: casaco azul-petroleo da raca (puxado para o verde, fora do azul de time), marrom so nas correias
@@ -21,8 +23,8 @@ PALETTE = {
 
 HIP, KNEE, ANKLE, LEG_X = 1.12, 0.62, 0.14, 0.16
 WAIST, NECK, TOP = 1.66, 2.26, 2.72
-SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.36, 2.14, 0.47, 1.62, 1.25
-STAFF_X, STAFF_Z = 0.6, 0.3
+SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.36, 2.14, 0.50, 1.62, 1.25
+STAFF_X, STAFF_Z = 0.72, 0.32
 
 
 def hem(p):
@@ -95,7 +97,7 @@ def staff():
     H.frustum("forearm.L", "lamp", (x, 2.58, z + 0.4), (x, 2.58, z + 0.45), (0.1, 0.1), (0.1, 0.1), sides=6)
     H.frustum("forearm.L", "lamp", (x, 2.4, z), (x, 2.5, z), (0.14, 0.14), (0.14, 0.14), sides=6)                # anel ambar
     H.frustum("forearm.L", "brass", (x, 0.5, z), (x, 0.62, z), (0.11, 0.11), (0.1, 0.1), sides=6)                # cubo do tripe
-    for dx, dz in ((0, 0.34), (0.3, -0.22), (-0.3, -0.22)):       # tripé
+    for dx, dz in ((0, 0.26), (0.24, -0.18), (-0.22, -0.18)):       # tripé compacto fora da saia
         H.frustum("forearm.L", "wood", (x, 0.58, z), (x + dx, 0.0, z + dz), (0.075, 0.075), (0.065, 0.065), sides=4)
 
 
@@ -130,6 +132,29 @@ def joints():
     return out
 
 
-# o cajado fica sempre com a luneta para CIMA (e o tripe embaixo), igual no repouso, idle, walk, spell e attack:
-# antes hand apontava para baixo (-1.25) e virava o cajado 180 graus de ponta-cabeca ao entrar no golpe.
-H.build("builder_elf", "biped", PALETTE, make, joints(), hand="L:0,0,1.45;R:still", dropped="ground", flat=True, faced=True)       # the plans stay at the side while the staff works
+def _survey_work(f, first, last, _hit):
+    """Trabalho de agrimensor (substitui tool_hammer que atravessava o tronco): mantém o cajado com tripé SEMPRE em pé
+    por fora do flanco esquerdo, fincando/ajustando a luneta à frente em dois compassos enquanto a direita anota."""
+    t = (f - first) / max(last - first, 1)
+    # dois toques firmes de medição começando e terminando exatamente no repouso em pé (t=0 e t=1 -> 0)
+    tap = math.sin(2.0 * math.pi * t) ** 2
+    lift = math.sin(4.0 * math.pi * t)
+    arm_p = -22.0 * tap - 8.0 * max(0.0, lift)
+    # contragiro no antebraço mantém o cajado vertical (~90 deg) sem cruzar tronco nem capuz
+    return {
+        "spine": (10.0 * tap, -8.0 * tap, 0.0),
+        "head": (-6.0 * tap, 8.0 * tap, 0.0),
+        "arm.L": (arm_p, 0.0, 10.0 * tap),
+        "forearm.L": (-0.92 * arm_p, 0.0, -6.0 * tap),
+        "arm.R": (-16.0 * tap, 0.0, -8.0 * tap),
+        "forearm.R": (-28.0 * tap - 6.0 * lift, 10.0 * tap, 0.0),
+    }, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"attack": (_survey_work, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R"))})
+
+
+# o cajado fica sempre com a luneta para CIMA (e o tripe embaixo), igual no repouso, idle, walk, spell e attack
+H.build("builder_elf", "biped", PALETTE, make, joints(), hand="L:0,0,1.45;R:still", dropped="ground", flat=True,
+        faced=True, keyed=animate)

@@ -907,6 +907,36 @@ class Gate(unittest.TestCase):
         self.assertGreater(max(xs), 0.25, f"hipfire_sweep never pans to left side: {xs}")
         self.assertGreater(min(zs), -0.25, f"hipfire_sweep nozzle tips down: {zs}")
 
+    def test_harpy_loop_sweeps_wings_behind_and_hovers(self):
+        """Harpy idle/walk replace Dragon_Flying's forward fold with out-and-back wingbeats + hover bob:
+        wings always stay behind the shoulders and above the floor, with walk beating wider than idle."""
+        clips = {slot: poses for slot, poses, *_ in M.clips("harpy")}
+        for slot in ("idle", "walk"):
+            w1 = [P.pad(p.get("wing1.upper", ())) for p in clips[slot].values()]
+            w2 = [P.pad(p.get("wing2.upper", ())) for p in clips[slot].values()]
+            self.assertGreater(min(v[2] for v in w1), 5.0, f"harpy {slot} wing1 folded forward")
+            self.assertLess(max(v[2] for v in w2), -5.0, f"harpy {slot} wing2 folded forward")
+            self.assertGreater(min(v[0] for v in w1), -12.0, f"harpy {slot} wing1 dipped below floor")
+            bobs = [P.pad(p.get("root", ()))[4] for p in clips[slot].values()]
+            self.assertGreater(max(bobs) - min(bobs), 0.08, f"harpy {slot} missing hover bob")
+        idle_span = max(P.pad(p.get("wing1.upper", ()))[0] for p in clips["idle"].values()) - min(
+            P.pad(p.get("wing1.upper", ()))[0] for p in clips["idle"].values())
+        walk_span = max(P.pad(p.get("wing1.upper", ()))[0] for p in clips["walk"].values()) - min(
+            P.pad(p.get("wing1.upper", ()))[0] for p in clips["walk"].values())
+        self.assertGreater(walk_span, idle_span * 1.5, (idle_span, walk_span))
+
+    def test_mounted_flyer_javelin_keeps_wingbeat_through_recovery(self):
+        """mounted_flyer javelin/mount_cast keep wings beating smoothly through recovery without freezing
+        in _WINGS_BACK, while throw (h016) keeps its breath lunge untouched."""
+        self.assertIs(M.MOUNT_LUNGES["mounted_flyer"]["throw"], M.LUNGES["drake"]["breath"])
+        for name in ("javelin", "mount_cast"):
+            spec = M.MOUNT_LUNGES["mounted_flyer"][name]
+            self.assertNotIn("aims", spec)
+            clip = M.motion("mounted_flyer", name, 24)["clip"]
+            mid = [P.pad(p.get("wing1.upper", ())) for p in clip[5:-2]]
+            span = max(max(v[c] for v in mid) - min(v[c] for v in mid) for c in range(3))
+            self.assertGreater(span, 20.0, f"{name} wings froze mid-clip: {span}")
+
 
 if __name__ == "__main__":
     unittest.main()

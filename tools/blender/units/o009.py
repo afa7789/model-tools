@@ -211,5 +211,5 @@ def drop_spear(arm):
     K.let_go(arm, "spear", where=(-1.5, 0.12, 0.2), along=(0.08, 0.0, 1.0))
 
 
-H.build("o009", "mounted_flyer", PALETTE, make, joints(), extras=SPEAR, thrown="spear",
+H.build("o009", "mounted_flyer", PALETTE, make, joints(), extras=SPEAR, thrown="spear", again=(0.45, 0.80),
         hand=f"R:0.00,{3.07 * R:.2f},{0.17 * R:.2f};L:still", keyed=drop_spear)

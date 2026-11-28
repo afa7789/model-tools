@@ -6,11 +6,13 @@ Corpo bordo, mascara cinza de ave com bico, cocar de penas e juba laranja, braco
 largas vermelhas e douradas penduradas dos ombros. Os ossos ficam na direcao de repouso da familia; as asas
 e os bracos sao angulados nas PECAS (nao com `joints`). Bracos e asas grandes para o ataque aparecer.
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     # asas framboesa (fora do vermelho de time), ouro vivo; acento da lendaria = magenta (joia do cocar, olhos da cauda)
@@ -152,4 +154,55 @@ def joints():
     return out
 
 
-H.build("n034", "harpy", PALETTE, make, joints(), hand="R:-;L:-", own_arm=True, flat=True)
+def _walk_arms(f, first, last, _hit):
+    """Em voo os braços abertos acompanham o balanço sem o swing de bípede que cruzava as placas das asas."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    sw = 6.0 * math.sin(a)
+    return {"arm.L": (10 + sw, 0, 14), "forearm.L": (-8, 0, 0),
+            "arm.R": (10 - sw, 0, -14), "forearm.R": (-8, 0, 0)}, {}
+
+
+def _hex_cast(f, first, last, hit):
+    """Ataque de maldição com a garra DIREITA (foco magenta): recolhe o tronco e a garra direita, depois lança o
+    tronco e a garra direita retos para a frente (-Y) com abertura de asas, voltando suave ao repouso."""
+    hit = hit or first + round((last - first) * 0.42)
+    t = f - hit
+    tracks = {
+        "spine": [(-9, (0, 0, 0)), (-4, (10, -26, 0)), (-2, (12, -28, 0)), (0, (14, 28, 0)), (4, (12, 24, 0)), (10, (0, 0, 0))],
+        "head": [(-9, (0, 0, 0)), (-4, (-6, 20, 0)), (-2, (-8, 22, 0)), (0, (-10, -24, 0)), (4, (-8, -20, 0)), (10, (0, 0, 0))],
+        "arm.R": [(-9, (0, 0, 0)), (-4, (32, -22, -26)), (-2, (36, -24, -28)), (0, (-56, 22, -24)), (4, (-52, 20, -22)), (10, (0, 0, 0))],
+        "forearm.R": [(-9, (0, 0, 0)), (-4, (-26, 0, -14)), (-2, (-28, 0, -16)), (0, (-6, 8, -10)), (4, (-6, 8, -10)), (10, (0, 0, 0))],
+        "arm.L": [(-9, (0, 0, 0)), (-4, (-10, 10, 10)), (-2, (-12, 12, 10)), (0, (42, -26, 14)), (4, (38, -24, 12)), (10, (0, 0, 0))],
+        "forearm.L": [(-9, (0, 0, 0)), (-4, (-8, 0, 0)), (0, (22, -12, 6)), (4, (18, -10, 6)), (10, (0, 0, 0))],
+        "wing1.upper": [(-9, (12, 0, 14)), (-3, (26, 0, 24)), (0, (44, 0, 12)), (4, (36, 0, 18)), (10, (12, 0, 14))],
+        "wing1.lower": [(-9, (8, 0, 8)), (-3, (18, 0, 16)), (0, (30, 0, 8)), (4, (24, 0, 12)), (10, (8, 0, 8))],
+        "wing2.upper": [(-9, (12, 0, -14)), (-3, (26, 0, -24)), (0, (44, 0, -12)), (4, (36, 0, -18)), (10, (12, 0, -14))],
+        "wing2.lower": [(-9, (8, 0, -8)), (-3, (18, 0, -16)), (0, (30, 0, -8)), (4, (24, 0, -12)), (10, (8, 0, -8))],
+    }
+    return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
+
+
+def _swarm_call(f, first, last, _hit):
+    """Feitiço de invocação: ergue AMBAS as garras bem abertas por fora do cocar enquanto as asas abrem em leque."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine": sc(-14, 0, 0), "head": sc(12, 0, 0),
+        "arm.L": sc(-44, 12, 54), "forearm.L": sc(-18, 0, 14),
+        "arm.R": sc(-44, -12, -54), "forearm.R": sc(-18, 0, -14),
+        "wing1.upper": sc(46, 0, 14), "wing1.lower": sc(30, 0, 8),
+        "wing2.upper": sc(46, 0, -14), "wing2.lower": sc(30, 0, -8),
+    }, {}
+
+
+def animate(arm):
+    wings = ("wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower")
+    K.overlay(arm, {
+        "walk": (_walk_arms, ("arm.L", "forearm.L", "arm.R", "forearm.R")),
+        "attack": (_hex_cast, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R", *wings)),
+        "spell": (_swarm_call, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R", *wings)),
+    })
+
+
+H.build("n034", "harpy", PALETTE, make, joints(), hand="R:-;L:-", own_arm=True, flat=True, keyed=animate)

@@ -19,9 +19,9 @@ HIP, KNEE, ANKLE, LEG_X = 1.3, 0.74, 0.16, 0.2
 WAIST, NECK, TOP = 1.55, 2.12, 2.74
 SH_X, SH_Y = 0.4, 2.06
 # pose do papel (idle_fwd / walk_fwd): fuzil nivelado na altura do peito FORA da caixa torácica esquerda (sem atravessar
-# os quadris nem sobrar coronha atrás das costas), duas mãos no fuzil
-BUTT, MUZZLE = (0.40, 1.72, -0.22), (0.16, 1.70, 1.78)
-ELBOW = {"L": (0.58, 1.66, -0.06), "R": (-0.46, 1.64, 0.34)}
+# os quadris nem encostar na costela atrás), duas mãos no fuzil
+BUTT, MUZZLE = (0.46, 1.72, -0.14), (0.20, 1.70, 1.82)
+ELBOW = {"L": (0.60, 1.66, -0.04), "R": (-0.46, 1.64, 0.34)}
 
 
 def on_rifle(t):
@@ -122,4 +122,7 @@ def joints():
 
 
 _G = tuple(MUZZLE[i] - HAND_L[i] for i in range(3))
-H.build("n00D", "biped", PALETTE, make, joints(), hand=f"L:{_G[0]:.2f},{_G[2]:.2f},{_G[1]:.2f}")
+# flat=True + dropped=(0.15, -0.15, -0.98): deita o esqueleto plano e pousa o fuzil junto ao flanco/perna esquerda no
+# chão com o braço esquerdo visivelmente ligado à coronha (antes _limp afastava o fuzil meio corpo para fora no ar)
+H.build("n00D", "biped", PALETTE, make, joints(), hand=f"L:{_G[0]:.2f},{_G[2]:.2f},{_G[1]:.2f}",
+        dropped=(0.15, -0.15, -0.98), flat=True)

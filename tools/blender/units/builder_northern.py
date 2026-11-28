@@ -78,9 +78,9 @@ def leg(s, side):
     H.frustum(f"foot.{side}", "boot_lt", (x, 0.17, 0.3), (x, 0.12, 0.47), (0.19, 0.07), (0.14, 0.04), sides=4)     # biqueira
 
 
-# p3b-2: o cabo cruzava o pescoço e o capuz (do ombro direito ao esquerdo). Agora deita SOBRE o ombro direito, por fora
-# do capuz, e a cabeça curva da picareta fica atrás do ombro direito
-PICK_BUTT, PICK_END = (-0.9, 1.62, 0.83), (-0.55, 2.42, -0.68)
+# picareta erguida em guarda limpa POR FORA do ombro direito e do capuz (antes deitava em x=-0.55 atravessando ombro
+# e aro de pelo): cabo quase vertical inclinado à frente, cabeça curva de aço bem visível de cima e de perfil
+PICK_BUTT, PICK_END = (-1.02, 1.18, 0.34), (-1.02, 2.58, 0.68)
 
 
 def lerp(a, b, t):
@@ -98,18 +98,18 @@ def left_arm():
 
 def right_arm():
     H.frustum("spine", "coat_lt", (-0.34, 1.96, 0), (-0.62, 1.78, 0), (0.14, 0.22), (0.17, 0.23), sides=6)
-    P.limb("arm.R", "coat", (-SH_X - 0.02, SH_Y + 0.05, 0), (-0.8, 1.22, 0.06), (0.21, 0.22), (0.19, 0.19))
-    P.cap("forearm.R", "coat_lt", (-0.8, 1.2, 0.06), 0.17, front=(0, -0.5, -0.8))
-    P.limb("forearm.R", "coat", (-0.8, 1.2, 0.1), (-0.79, 1.58, 0.4), (0.19, 0.19), (0.18, 0.18), swell=1.15, at=0.3)
-    H.frustum("forearm.R", "fur", (-0.79, 1.5, 0.34), (-0.8, 1.66, 0.46), (0.2, 0.2), (0.22, 0.22), sides=6)
-    grip = lerp(PICK_BUTT, PICK_END, 0.2)
+    P.limb("arm.R", "coat", (-SH_X - 0.02, SH_Y + 0.05, 0), (-0.84, 1.28, 0.06), (0.21, 0.22), (0.19, 0.19))
+    P.cap("forearm.R", "coat_lt", (-0.84, 1.26, 0.06), 0.17, front=(0, -0.5, -0.8))
+    P.limb("forearm.R", "coat", (-0.84, 1.26, 0.08), (-0.98, 1.54, 0.42), (0.19, 0.19), (0.18, 0.18), swell=1.15, at=0.3)
+    H.frustum("forearm.R", "fur", (-0.94, 1.46, 0.34), (-1.00, 1.60, 0.44), (0.2, 0.2), (0.22, 0.22), sides=6)
+    grip = lerp(PICK_BUTT, PICK_END, 0.28)
     aim = tuple(e - b for b, e in zip(PICK_BUTT, PICK_END))
     P.fist("forearm.R", "glove", grip, aim, 0.17, knuckles=(0, -0.3, 1))                                           # fechada no cabo
-    # pickaxe: handle from the front over the right shoulder, curved head behind the right shoulder
+    # pickaxe: handle upright-forward outside right shoulder, curved steel head running fore-aft clearly visible
     H.frustum("forearm.R", "iron", PICK_BUTT, PICK_END, (0.11, 0.11), (0.11, 0.11), sides=6)
-    H.frustum("forearm.R", "steel", lerp(PICK_BUTT, PICK_END, -0.08), lerp(PICK_BUTT, PICK_END, 0.04), (0.11, 0.11), (0.16, 0.16), sides=6)   # pomo
-    H.chain("forearm.R", "steel", [(-0.29, 2.6, -0.51), (-0.51, 2.49, -0.66), (-0.65, 2.12, -0.75), (-0.73, 1.73, -0.85)],
-            [(0.1, 0.11), (0.17, 0.17), (0.15, 0.15), (0.05, 0.05)], sides=6)
+    H.frustum("forearm.R", "steel", lerp(PICK_BUTT, PICK_END, -0.06), lerp(PICK_BUTT, PICK_END, 0.04), (0.11, 0.11), (0.16, 0.16), sides=6)   # pomo
+    H.chain("forearm.R", "steel", [(-1.02, 2.38, 1.22), (-1.02, 2.58, 0.84), (-1.02, 2.58, 0.56), (-1.02, 2.36, 0.18)],
+            [(0.06, 0.06), (0.16, 0.16), (0.15, 0.15), (0.09, 0.11)], sides=6)
     H.frustum("forearm.R", "steel", lerp(PICK_BUTT, PICK_END, 0.9), lerp(PICK_BUTT, PICK_END, 1.06), (0.17, 0.17), (0.13, 0.13), sides=6)    # olho da picareta
 
 
@@ -131,9 +131,10 @@ def joints():
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * 0.28, KNEE, 0))
         out[f"shin.{side}"] = ((s * 0.28, KNEE, 0), (s * 0.28, ANKLE, 0))
         out[f"foot.{side}"] = ((s * 0.28, ANKLE, 0), (s * 0.28, 0.06, 0.5))
-    out["arm.R"] = ((-SH_X, SH_Y, 0), (-0.8, 1.22, 0.06))
-    out["forearm.R"] = ((-0.8, 1.22, 0.06), (-0.79, 1.66, 0.46))
+    out["arm.R"] = ((-SH_X, SH_Y, 0), (-0.84, 1.28, 0.06))
+    out["forearm.R"] = ((-0.84, 1.28, 0.06), (-1.00, 1.60, 0.44))
     return out
 
 
-H.build("builder_northern", "biped", PALETTE, make, joints(), faced=True)
+H.build("builder_northern", "biped", PALETTE, make, joints(), hand="R:0.00,0.34,1.40", own_arm=True, faced=True,
+        dropped="ground", flat=True)

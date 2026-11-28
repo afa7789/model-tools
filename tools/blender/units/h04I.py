@@ -14,6 +14,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     "skin": 0x7A52A0, "skin_dk": 0x573A7A, "skin_lt": 0x9068B4, "mask": 0xB09848, "mask_dk": 0x7A682E,
@@ -159,8 +160,26 @@ def calm_throw(arm):
     arm.animation_data.action = None
 
 
+def _spell_seduction(f, first, last, _hit):
+    """Abre os dois braços em leque assimétrico na sedução (cast_staff levantava ambos simétricos à frente, empilhando
+    as crescentes de perfil e alinhando a direita de topo sobre o tronco na câmera de partida)."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.24, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine": sc(-12, 10, 0), "head": sc(10, -10, 0),
+        "arm.L": sc(-48, 12, 48), "forearm.L": sc(-34, 10, 18),
+        "arm.R": sc(-10, -28, -82), "forearm.R": sc(-14, -22, -26),
+    }, {}
+
+
+def animate(arm):
+    calm_throw(arm)
+    K.overlay(arm, {"spell": (_spell_seduction, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R"))})
+
+
 # ataca à distância (5,2) arremessando a crescente da mão direita: osso próprio, some depois do golpe e volta no fim
-# do clipe (hand_unit._thrown); a esquerda fica na mão (throw_side usa free=stance, cast_staff levanta as duas)
+# do clipe (hand_unit._thrown); a esquerda fica na mão (throw_side usa free=stance, spell abre ambas as lâminas)
 THROW = [(THROWN, "forearm.R", mx(HAND, -1), tuple(c + d for c, d in zip(mx(HAND, -1), (0.0, -0.3, 0.52))))]
 H.build("h04I", "harpy", PALETTE, make, joints(), extras=THROW, thrown=THROWN,
-        hand="R:0.00,1.08,-0.55;L:0.00,0.95,-0.48", keyed=calm_throw)
+        hand="R:0.00,1.08,-0.55;L:0.00,0.95,-0.48", keyed=animate)

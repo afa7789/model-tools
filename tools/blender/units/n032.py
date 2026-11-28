@@ -11,6 +11,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     # forro violeta na face de CIMA das asas (coberteira escura, pontas lilas); crista e gola no violeta da orbe
@@ -181,4 +182,26 @@ def joints():
     return out
 
 
-H.build("n032", "harpy", PALETTE, make, joints(), dropped="ground", flat=True)
+def _spell_blind(f, first, last, _hit):
+    """Feitiço (cast_staff): abre as asas em leque atrás dos ombros, inclina o tronco e ergue o cajado para fora e
+    à frente enquanto a garra direita abre para o lado, para ler distinto do idle na câmera de partida."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.25, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+    return {
+        "spine": sc(-14, -14, 0), "head": sc(10, 12, 0),
+        "arm.L": sc(-52, 12, 34), "forearm.L": sc(64, 0, -12),
+        "arm.R": sc(-28, -14, -56), "forearm.R": sc(-24, -10, -22),
+        "wing1.upper": sc(48, 0, 14), "wing1.lower": sc(32, 0, 10),
+        "wing2.upper": sc(48, 0, -14), "wing2.lower": sc(32, 0, -10),
+    }, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"spell": (_spell_blind, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R",
+                                             "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower"))})
+
+
+# dropped=(0.65, -0.15, 0.75): deita o cajado esquerdo fora do flanco esquerdo com a orbe rosa acima/fora da cabeça
+# (antes dropped="ground" ou -0.92 cruzava a haste sobre o pescoço e a crista roxa)
+H.build("n032", "harpy", PALETTE, make, joints(), dropped=(0.65, -0.15, 0.75), flat=True, keyed=animate)

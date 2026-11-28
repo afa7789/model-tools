@@ -136,21 +136,76 @@ def joints():
     return out
 
 
-# ---------------------------------------------------------------- andar (unit_keys.overlay, por cima do da familia)
-# O andar da familia (o treno de referencia) so balanca os pescocos: a espiral deslizava parada. Aqui spine.1 e a
-# espiral e spine.2-4 a coluna em pe (uma onda em fila, como a da naga, dobraria a coluna): a espiral gira para um lado
-# e para o outro sob a coluna (a raiz, no centro dela), a coluna devolve o giro e balanca para fora, e a espiral sobe e
-# desce na frente duas vezes por laco.
-def slither(f, first, last, hit):
+# ---------------------------------------------------------------- andar e morte (unit_keys)
+# O andar da familia so balancava os pescocos de leve: aqui a espiral e a coluna serpenteiam com amplitude legivel na
+# camera de partida (giro/rolo/avanco da base, contragiro na coluna e balanco defasado dos tres pescocos).
+def slither(f, first, last, _hit):
     a = 2 * math.pi * (f - first) / max(last - first, 1)
-    return {"root": (3 * math.sin(2 * a), 14 * math.sin(a), 5 * math.sin(a + 0.5), 0, 0.04 * (1 - math.cos(2 * a)) / 2, 0),
-            "spine.1": (4 * math.sin(2 * a + 1.0), 0, 0),
-            "spine.2": (0, -10 * math.sin(a + 0.3), -6 * math.sin(a + 0.9)),
-            "spine.3": (0, -3 * math.sin(a + 0.6), -4 * math.sin(a + 1.5))}, {}
+    s, c2 = math.sin(a), math.cos(2 * a)
+    return {
+        "root": (5 * math.sin(2 * a), 22 * s, 10 * math.sin(a + 0.4), 0.14 * s, 0.09 * (1 - c2) / 2, 0.10 * c2),
+        "spine.1": (8 * math.sin(2 * a + 0.8), -12 * math.sin(a + 0.4), 0),
+        "spine.2": (0, -16 * math.sin(a + 0.3), -10 * math.sin(a + 0.8)),
+        "spine.3": (0, -8 * math.sin(a + 0.7), -8 * math.sin(a + 1.2)),
+        "spine.4": (8 * math.sin(2 * a + 1.2), 6 * math.sin(a + 1.2), 0),
+        "neck1.1": (10 * math.sin(a), 16 * math.sin(a + 0.6), 0),
+        "neck2.1": (12 * math.sin(a + 2.1), 16 * math.sin(a + 2.6), 0),
+        "neck3.1": (10 * math.sin(a + 4.2), 16 * math.sin(a + 4.8), 0),
+    }, {}
+
+
+def _death_pose(f, first, last, _hit):
+    """Queda da hidra (substitui today_death rigido que deixava dois pescocos no ar): ergue-se num espasmo e desaba
+    para a frente/lado com a coluna e TODOS os tres pescocos esparramados no chao."""
+    t = (f - first) / max(last - first, 1)
+    k = K.ease([(0.0, (0.0,)), (0.14, (-0.22,)), (0.58, (1.0,)), (0.74, (0.94,)), (1.0, (1.0,))], t)[0]
+    w = max(0.0, k)
+    sc = lambda a, b, c: (a * k, b * k, c * k)       # noqa: E731
+    return {
+        "root": (62 * w - 10 * max(0.0, -k), 14 * w, 18 * w, 0.0, 0.0, 0.28 * w),
+        "spine.1": (14 * w, 0.0, 0.0),
+        "spine.2": (16 * w, -6 * w, 0.0),
+        "spine.3": (18 * w, 0.0, 0.0),
+        "spine.4": (14 * w, 0.0, 0.0),
+        "neck1.1": sc(16, 26, -18), "neck1.2": sc(18, 12, -10), "neck1.3": sc(10, 6, 0),
+        "neck2.1": sc(26, -8, 0), "neck2.2": sc(22, -6, 0), "neck2.3": sc(12, 0, 0),
+        "neck3.1": sc(10, -26, 18), "neck3.2": sc(16, -12, 10), "neck3.3": sc(10, -6, 0),
+    }, {}
+
+
+def _ground_death(arm):
+    """Assenta o vertice mais baixo da malha em z=0 em cada quadro da morte para a hidra nem flutuar nem afundar."""
+    import bpy
+    act = bpy.data.actions.get("death")
+    if not act:
+        return
+    body = next(o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm)
+    first, last = (int(round(v)) for v in act.frame_range)
+    arm.animation_data.action = act
+    pb = arm.pose.bones["root"]
+    lifts = {}
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        ev = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        low = min((ev.matrix_world @ v.co).z for v in ev.data.vertices)
+        lifts[f] = pb.location.copy()
+        lifts[f].y -= low          # root aponta ao longo de +Z do Blender (eixo Y local da bone)
+    for f, loc in lifts.items():
+        pb.location = loc
+        pb.keyframe_insert("location", frame=f)
+    pb.location = (0.0, 0.0, 0.0)
+    arm.animation_data.action = None
 
 
 def animate(arm):
-    K.overlay(arm, {"walk": (slither, ("root", "spine.1", "spine.2", "spine.3"), True)})
+    walk_bones = ("root", "spine.1", "spine.2", "spine.3", "spine.4", "neck1.1", "neck2.1", "neck3.1")
+    death_bones = ("root", "spine.1", "spine.2", "spine.3", "spine.4",
+                   *(f"neck{n}.{i}" for n in (1, 2, 3) for i in (1, 2, 3)))
+    K.overlay(arm, {
+        "walk": (slither, walk_bones, True),
+        "death": (_death_pose, death_bones),
+    })
+    _ground_death(arm)
 
 
 H.build("n01Q", "hydra", PALETTE, make, joints(), keyed=animate)

@@ -2,6 +2,7 @@
 
     blender -b --factory-startup -P tools/blender/units/builder_human.py -- <out.glb>
 """
+import math
 import pathlib
 import sys
 
@@ -9,6 +10,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     "coat": 0x5E6A44, "coat_dk": 0x485338, "puttee": 0x7D7656, "puttee_dk": 0x5F5A40, "boot": 0x3A3634,
@@ -31,7 +33,7 @@ ELBOW_R = (-0.76, 1.38, 0.2)
 
 
 def hem(p):
-    if p[1] > 0.95:
+    if p[1] > 1.0:
         return {"pelvis": 1.0}
     return {"pelvis": 0.45, "thigh.L" if p[0] > 0 else "thigh.R": 0.55}
 
@@ -69,11 +71,11 @@ def coat():
     """Cinto, casaco comprido em panos (fenda na frente e atrás, barra macia que acompanha as coxas), calça."""
     H.frustum("pelvis", "belt", (0, WAIST - 0.1, 0), (0, WAIST + 0.06, 0), (0.5, 0.37), (0.48, 0.35), sides=8)
     H.frustum("pelvis", "steel_dk", (0, WAIST - 0.1, 0.375), (0, WAIST + 0.05, 0.36), (0.11, 0.03), (0.09, 0.03), sides=4)
-    H.soft(H.frustum("pelvis", "coat", (0, 0.56, 0), (0, WAIST - 0.08, 0), (0.62, 0.44), (0.48, 0.35), sides=8), hem)
-    for s in (-1, 1):       # panos da frente um tom acima, abertos sobre as coxas
-        H.soft(H.frustum("pelvis", "coat_lt", (s * 0.34, 0.52, 0.31), (s * 0.22, WAIST - 0.1, 0.27), (0.26, 0.16), (0.2, 0.1), sides=4), hem)
-    H.soft(H.frustum("pelvis", "coat_dk", (0, 0.54, -0.33), (0, WAIST - 0.1, -0.27), (0.2, 0.13), (0.07, 0.09), sides=4), hem)
-    H.frustum("pelvis", "coat_dk", (0, 0.7, 0), (0, 1.0, 0), (0.44, 0.34), (0.46, 0.36), sides=8)
+    H.soft(H.frustum("pelvis", "coat", (0, 0.72, 0), (0, WAIST - 0.08, 0), (0.60, 0.42), (0.48, 0.35), sides=8), hem)
+    for s in (-1, 1):       # panos da frente abertos sobre as coxas: deixam as botas e perneiras aparecerem no passo
+        H.soft(H.frustum("pelvis", "coat_lt", (s * 0.36, 0.68, 0.30), (s * 0.22, WAIST - 0.1, 0.27), (0.23, 0.15), (0.2, 0.1), sides=4), hem)
+    H.soft(H.frustum("pelvis", "coat_dk", (0, 0.70, -0.33), (0, WAIST - 0.1, -0.27), (0.2, 0.13), (0.07, 0.09), sides=4), hem)
+    H.frustum("pelvis", "coat_dk", (0, 0.76, 0), (0, 1.0, 0), (0.44, 0.34), (0.46, 0.36), sides=8)
 
 
 def gear():
@@ -165,4 +167,26 @@ def joints():
     return out
 
 
-H.build("builder_human", "biped", PALETTE, make, joints())
+def _walk_stride(f, first, last, _hit):
+    """Passo franco nas pernas curtas (sobrava pouco deslocamento sob o casaco): ampla abertura das coxas, joelho
+    dobrando no recuo, quique vertical duplo e contrabalanço do braço esquerdo."""
+    a = 2.0 * math.pi * (f - first) / max(last - first, 1)
+    s, bob = math.sin(a), abs(math.sin(a))
+    return {
+        "root": (4.0, 6.0 * s, 4.0 * s, 0.0, 0.08 * bob, 0.0),
+        "spine": (2.0, -9.0 * s, -3.0 * s),
+        "thigh.L": (-38.0 * s - 4.0, 0.0, 0.0),
+        "shin.L": (42.0 * max(0.0, math.sin(a + 0.55)), 0.0, 0.0),
+        "thigh.R": (38.0 * s - 4.0, 0.0, 0.0),
+        "shin.R": (42.0 * max(0.0, -math.sin(a + 0.55)), 0.0, 0.0),
+        "arm.L": (28.0 * s, 0.0, 6.0),
+        "forearm.L": (-18.0 - 12.0 * max(0.0, -s), 0.0, 0.0),
+    }, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"walk": (_walk_stride, ("root", "spine", "thigh.L", "shin.L", "thigh.R", "shin.R",
+                                            "arm.L", "forearm.L"))})
+
+
+H.build("builder_human", "biped", PALETTE, make, joints(), keyed=animate)

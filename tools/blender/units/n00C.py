@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {     # casaco cinza-chumbo de oficial (era marrom), gorjal de aço claro, faixa verde no quepe; carvão no lugar do preto
     "coat": 0x4F525B, "coat_dk": 0x3C3F47, "coat_lt": 0x6C707C, "collar": 0xB9BEC8, "bone": 0xD8CDAE, "bone_dk": 0xB5A885,
@@ -145,6 +146,26 @@ def joints():
     return out
 
 
+def _sweep_2h(f, first, last, hit):
+    """Corte horizontal de duas mãos (substitui o recuo atrás do elmo de slice_2h): arma a lâmina aberta para fora e
+    à frente pelo lado esquerdo e varre largo à frente para a direita, mantendo o cabo sempre fora do capacete."""
+    hit = hit or first + 9
+    t = f - hit
+    tracks = {
+        "spine": [(-9, (0, 0, 0)), (-5, (6, 26, 0)), (-3, (6, 28, 0)), (0, (10, -26, 0)), (4, (8, -22, 0)), (11, (0, 0, 0))],
+        "head": [(-9, (0, 0, 0)), (-5, (-4, -18, 0)), (0, (-6, 18, 0)), (4, (-4, 14, 0)), (11, (0, 0, 0))],
+        "arm.L": [(-9, (0, 0, 0)), (-5, (-12, 26, 28)), (-3, (-14, 28, 30)), (0, (-18, -32, -8)), (4, (-16, -28, -6)), (11, (0, 0, 0))],
+        "forearm.L": [(-9, (0, 0, 0)), (-5, (0, 26, 8)), (-3, (0, 28, 8)), (0, (0, -34, -8)), (4, (0, -30, -6)), (11, (0, 0, 0))],
+        "arm.R": [(-9, (0, 0, 0)), (-5, (-22, 22, -16)), (-3, (-24, 24, -18)), (0, (-14, -26, -12)), (4, (-12, -22, -10)), (11, (0, 0, 0))],
+        "forearm.R": [(-9, (0, 0, 0)), (-5, (-10, 22, 0)), (-3, (-12, 24, 0)), (0, (-8, -24, 0)), (4, (-6, -20, 0)), (11, (0, 0, 0))],
+    }
+    return {b: K.ease(tr, t) for b, tr in tracks.items()}, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"attack2": (_sweep_2h, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R"))})
+
+
 _GRIP = tuple(TIP[i] - HAND_L[i] for i in range(3))     # a linha do cabo até a ponta
 H.build("n00C", "biped", PALETTE, make, joints(), hand=f"L:{_GRIP[0]:.2f},{_GRIP[2]:.2f},{_GRIP[1]:.2f}",
-        dropped=(0.25, -0.15, -0.95))
+        own_arm=True, faced=True, dropped=(0.25, -0.15, -0.95), keyed=animate)

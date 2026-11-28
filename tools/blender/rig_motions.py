@@ -1795,11 +1795,16 @@ _MOUNT_CHARGE = {"root": (-0.14, 0.50, 0.45), "stay": _FOUR, "turns": {"spine.2"
 # and held reads as a hover from above: the rifle is a few pixels), most of the way home four samples later
 _MOUNT_RECOIL = {"root": (0.10, -0.60, -0.10), "sweep": 4, "wings": FLYER_WINGS, "aims": _WINGS_BACK,
                  "turns": {"root": (-4, 10, 0), **_NECK_OUT, "head": (0, 30)}}
+# a flying mount under a rider's javelin or mount_cast (o009): drives forward with neck/head snap while its wings keep
+# beating smoothly through wind-up, strike and recovery (sweeping wings back with _WINGS_BACK and holding to last-3
+# snapped the wings between tucked and swept-back and froze them mid-air for half the clip)
+_MOUNT_FLYER_DRIVE = {"root": (-0.10, 0.34, 0.14), "sweep": 2, "hold": 4, "wings": 0.9,
+                      "turns": {**_NECK_OUT, "head": (-6, 40), "jaw": (-6, -40)}}
 MOUNT_LUNGES = {
     "mounted": {"chop": _MOUNT_GORE, "slice": _MOUNT_SWIPE, "lance": _MOUNT_CHARGE},
     # under a throw the mount drives in with the arm (a hover under a thrown hammer: only the rider's arm moved, a few pixels)
-    "mounted_flyer": {"shoot": _MOUNT_RECOIL, "mount_cast": LUNGES["drake"]["breath"], "throw": LUNGES["drake"]["breath"],
-                      "javelin": LUNGES["drake"]["breath"]},
+    "mounted_flyer": {"shoot": _MOUNT_RECOIL, "mount_cast": _MOUNT_FLYER_DRIVE, "throw": LUNGES["drake"]["breath"],
+                      "javelin": _MOUNT_FLYER_DRIVE},
     "bird_rider": {"shoot": LUNGES["bird"]["bite"]},
 }
 FITTED = {"quadruped": 1.25, "spider": 0.95, "spider_high": 0.95, "hydra": 1.0, "drake": 1.2, "wyrm": 0.9, "ray": 1.2,
@@ -2008,7 +2013,8 @@ def _mount_strike(family, poses, name, hit, soft, stride):
     if spec is None or last < 12:
         return poses
     at = min(max(_LUNGE_HIT if hit is None else hit, 3), last - 8)
-    after = sorted({min(at + spec.get("sweep", 8), last - 3), min(at + 8, last - 3)})
+    hold = spec.get("hold", 8)
+    after = sorted({min(at + spec.get("sweep", hold), last - 3), min(at + hold, last - 3)})
     beats = {"stance": (0, last), "wound": (at - 2,), "struck": (at,), "after": tuple(after)}
     return _lunge(family, poses, {**spec, "beats": beats}, soft, stride)
 
@@ -2477,6 +2483,45 @@ def _wyrm_loop(family, m, glide=False):
             "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip}
 
 
+# Upright harpies (n008, n02W, n032, n034, h04I): Dragon_Flying folds wings ~154 deg forward across chests/faces or
+# into the floor, while heavy damping pinned them stiffly straight down (reading frozen/sliding). Replace the wing
+# layer on idle/walk with clean out-and-back wingbeats behind the shoulders + hover bob (and breath on idle, forward
+# flight lean on walk), keeping wings spread back and above the floor on every frame.
+def _harpy_loop(family, m, walk=False):
+    """Idle (2 s hover breath + calm beat) or walk (1 s forward hover-glide + bold out-back wingbeat) for harpies."""
+    names = RF.bones(family)
+    loop = m["clip"] if walk else m["clip"][:-1] + m["clip"]
+    last = len(loop) - 1
+    bob, lean = (0.075, -8.0) if walk else (0.055, 0.0)
+    up_base, up_amp, sw_base, sw_amp = (22.0, 28.0, 22.0, 12.0) if walk else (12.0, 12.0, 14.0, 5.0)
+    lo_base, lo_amp, lsw_base, lsw_amp = (14.0, 24.0, 12.0, 8.0) if walk else (8.0, 10.0, 8.0, 4.0)
+    sp_sign, hd_sign = _probe(family, "spine", 0), _probe(family, "head", 0)
+    clip = []
+    for i, pose in enumerate(loop):
+        a = 2.0 * math.pi * i / last
+        w = a if walk else 2.0 * a
+        beat, lag = math.sin(w), math.sin(w - 0.65)
+        breath = (1.0 - math.cos(a)) / 2.0
+        out = {**pose}
+        rx, ry, rz, lift, up = P.pad(out.get("root", ()))
+        out["root"] = (rx, ry, rz, lift, up + bob * RF.top(family) * (1.0 - math.cos(2.0 * a)) / 2.0)
+        pitch = (lean - 2.0 * math.sin(2.0 * a) if walk else -4.5 * breath) * sp_sign
+        yaw = 0.0 if walk else 4.5 * math.sin(a)
+        out["spine"] = _turned_by(out, "spine", pitch, yaw)
+        if "head" in names:
+            out["head"] = _turned_by(out, "head", -0.65 * pitch * sp_sign * hd_sign, -0.6 * yaw)
+        for n, s in ((1, 1), (2, -1)):
+            if f"wing{n}.upper" in names:
+                out[f"wing{n}.upper"] = (up_base + up_amp * beat, 0.0, s * (sw_base - sw_amp * beat), 0.0)
+            if f"wing{n}.lower" in names:
+                out[f"wing{n}.lower"] = (lo_base + lo_amp * lag, 0.0, s * (lsw_base - lsw_amp * lag), 0.0)
+        clip.append(out)
+    clip = _complete(clip)
+    note = m["note"] + ("; hover-glide with out-back wingbeat" if walk else "; hover breath with calm out-back wingbeat")
+    return {**m, "note": note, "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)),
+            "clip": clip, "frames": m["frames"] if walk else 2 * m["frames"]}
+
+
 # A naga's walk was the reference snake's tail tip wagging under a trunk that stood still: from the match camera the
 # figure slid. One wave per loop runs down the tail from the body to the tip, growing, and the body weaves against
 # it (the root turns and leans into the bend; the trunk takes most of the turn back so the head and what the hands
@@ -2662,8 +2707,8 @@ def _looped(family, slot, name, m):
         return _slither(family, m)
     if slot == "walk" and family == "mounted" and (name == "walk" or role_of(name)):
         return _trot(family, m, GAITS.get(ROLES[role_of(name)[1]].get("gait"), TROT) if role_of(name) else TROT)
-    if family == "harpy" and slot in HARPY_WINGS:
-        return {**m, "clip": _glided(m["clip"], HARPY_WINGS[slot])}
+    if family == "harpy" and slot in ("idle", "walk"):
+        return _harpy_loop(family, m, slot == "walk")
     if family == "wyrm" and slot == "spell":
         return _wyrm_loop(family, m, glide=False)
     return m
