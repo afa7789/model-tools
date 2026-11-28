@@ -131,7 +131,9 @@ def joints():
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * 0.28, KNEE, 0))
         out[f"shin.{side}"] = ((s * 0.28, KNEE, 0), (s * 0.28, ANKLE, 0))
         out[f"foot.{side}"] = ((s * 0.28, ANKLE, 0), (s * 0.28, 0.06, 0.5))
+    out["arm.R"] = ((-SH_X, SH_Y, 0), (-0.8, 1.22, 0.06))
+    out["forearm.R"] = ((-0.8, 1.22, 0.06), (-0.79, 1.66, 0.46))
     return out
 
 
-H.build("builder_northern", "biped", PALETTE, make, joints())
+H.build("builder_northern", "biped", PALETTE, make, joints(), faced=True)

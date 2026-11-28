@@ -31,8 +31,8 @@ BACK = (-0.2, -0.75, -0.75)   # sentido em que as penas descem da borda de ataqu
 # sem papel, o walk da familia balanca o braco e o cajado virava outra pose a cada passo (reprovado no R2); no tronco
 # ele fica igual parado e andando. Com o papel `caster` (braco do cajado parado) basta trocar para "forearm.L".
 STAFF_BONE = "forearm.L"       # leva seq: papel caster na tabela (braco do cajado parado): a mao nao sai mais do cajado na espera
-STAFF = ((0.74, 0.02, 0.3), (0.74, 0.9, 0.3), (0.74, 1.6, 0.3), (0.74, 2.2, 0.3), (0.74, 2.52, 0.3))       # em pe ao lado do corpo, plantado no chao
-STAFF_R = ((0.15, 0.15), (0.18, 0.18), (0.19, 0.19), (0.19, 0.19), (0.2, 0.2))      # leva seq: cabo 1,7x (lia com 1 a 2 px)
+STAFF = ((0.82, 0.34, 0.42), (0.82, 0.95, 0.42), (0.82, 1.58, 0.42), (0.82, 2.08, 0.42), (0.82, 2.38, 0.42))       # ao lado do corpo, afastado do bico e do peito
+STAFF_R = ((0.095, 0.095), (0.105, 0.105), (0.11, 0.11), (0.11, 0.11), (0.12, 0.12))
 
 
 def mx(p, s):
@@ -93,7 +93,7 @@ def legs(s, side):
 
 def hand_at(s):
     """Pulso: o esquerdo em cima do cabo do cajado, o direito a frente (a garra que golpeia)."""
-    return (0.74, 1.62, 0.3) if s > 0 else mx(HAND, s)
+    return (0.82, 1.56, 0.42) if s > 0 else mx(HAND, s)
 
 
 def arms(s, side):
@@ -181,4 +181,4 @@ def joints():
     return out
 
 
-H.build("n032", "harpy", PALETTE, make, joints())
+H.build("n032", "harpy", PALETTE, make, joints(), dropped="ground", flat=True)

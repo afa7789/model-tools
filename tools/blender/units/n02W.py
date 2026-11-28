@@ -79,16 +79,20 @@ def legs(s, side):
     H.frustum(f"foot.{side}", "yellow", (x, 0.12, 0.0), (x, 0.06, -0.2), (0.04, 0.04), (0.012, 0.012), sides=4)   # esporao de tras
 
 
+THROWN = "dart"
+
+
 def arms(s, side):
     sh, el, hd = mx(SH, s), mx(EL, s), mx(HAND, s)
     H.frustum(f"arm.{side}", "brown", (sh[0] - 0.02 * s, sh[1] + 0.1, 0.0), el, (0.15, 0.15), (0.11, 0.11), sides=6)
     H.frustum(f"forearm.{side}", "brown", (el[0], el[1] + 0.03, el[2]), (hd[0], hd[1] + 0.02, hd[2]), (0.11, 0.11), (0.09, 0.09), sides=6)
     H.frustum(f"forearm.{side}", "brown_dk", (hd[0], hd[1] + 0.04, hd[2]), (hd[0] + 0.04 * s, hd[1] - 0.1, hd[2] + 0.06), (0.12, 0.11), (0.1, 0.09), sides=6)  # mao fechada na base dos dardos
-    # leva seq: UMA pena-dardo grossa e clara por mao (o leque de tres finas de ponta escura nao lia na partida)
-    q = (hd[0] + 0.1 * s, hd[1] - 0.1, hd[2] + 0.95)
-    H.chain(f"forearm.{side}", "dart", [(hd[0], hd[1] - 0.02, hd[2] - 0.1), (hd[0] + 0.05 * s, hd[1] - 0.06, hd[2] + 0.5), q],
-            [(0.1, 0.09), (0.2, 0.12), (0.07, 0.06)], sides=4)
-    H.frustum(f"forearm.{side}", "crest", (hd[0] + 0.05 * s, hd[1] - 0.06, hd[2] + 0.5), (hd[0] + 0.08 * s, hd[1] - 0.08, hd[2] + 0.74), (0.07, 0.125), (0.04, 0.09), sides=4)   # raque mostarda
+    # pena-dardo grossa e clara por mao; a da direita e arremessada (osso proprio, some no contato)
+    bone = THROWN if side == "R" else f"forearm.{side}"
+    q = (hd[0] + 0.1 * s, hd[1] - 0.08, hd[2] + 1.05)
+    H.chain(bone, "dart", [(hd[0], hd[1] - 0.02, hd[2] - 0.1), (hd[0] + 0.05 * s, hd[1] - 0.06, hd[2] + 0.55), q],
+            [(0.11, 0.1), (0.22, 0.13), (0.07, 0.06)], sides=4)
+    H.frustum(bone, "crest", (hd[0] + 0.05 * s, hd[1] - 0.06, hd[2] + 0.52), (hd[0] + 0.08 * s, hd[1] - 0.08, hd[2] + 0.84), (0.08, 0.135), (0.04, 0.095), sides=4)   # raque mostarda
 
 
 NF = 10          # penas por asa, da raiz do ombro (u=0) ate a ponta (u=1)
@@ -161,4 +165,5 @@ def joints():
     return out
 
 
-H.build("n02W", "harpy", PALETTE, make, joints())
+DART = [(THROWN, "forearm.R", mx(HAND, -1), (mx(HAND, -1)[0], mx(HAND, -1)[1] - 0.08, mx(HAND, -1)[2] + 0.6))]
+H.build("n02W", "harpy", PALETTE, make, joints(), extras=DART, thrown=THROWN, hand="R:0,1.0,0", flat=True)

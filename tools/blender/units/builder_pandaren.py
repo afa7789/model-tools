@@ -38,8 +38,8 @@ def head():
     for s in (-1, 1):
         H.box("head", "nose", (s * 0.16, 2.0, 0.33), (0.15, 0.17, 0.06))
         H.frustum("head", "nose", (s * 0.3, 2.2, -0.05), (s * 0.34, 2.34, -0.05), (0.09, 0.07), (0.06, 0.05), sides=6)
-    H.frustum("head", "hat_dk", (0, 2.22, 0.02), (0, 2.3, 0.02), (0.7, 0.7), (0.6, 0.6), sides=8)
-    H.frustum("head", "hat", (0, 2.3, 0.02), (0, 2.66, 0.02), (0.6, 0.6), (0.03, 0.03), sides=8)
+    H.frustum("head", "hat_dk", (0, 2.22, 0.02), (0, 2.3, 0.02), (0.56, 0.56), (0.48, 0.48), sides=8)
+    H.frustum("head", "hat", (0, 2.3, 0.02), (0, 2.64, 0.02), (0.48, 0.48), (0.03, 0.03), sides=8)
 
 
 def torso():
@@ -72,29 +72,32 @@ def leg(s, side):
     H.frustum(f"foot.{side}", "tan", (x, 0.1, 0.06), (x, 0.07, 0.44), (0.23, 0.17), (0.16, 0.06), sides=4)
 
 
+ELBOW_R, GRIP = (-0.92, 1.24, 0.10), (-1.04, 1.20, 0.42)
+
+
 def arm(s, side, ex):
-    PP.limb(f"arm.{side}", "sleeve", (s * (SH_X - 0.02), SH_Y + 0.04, 0.02), (s * ex, 1.17, 0.06), (0.23, 0.25), (0.2, 0.2))
     if side == "L":         # braço livre: manga até o pulso e a pata aberta com polegar
+        PP.limb("arm.L", "sleeve", (SH_X - 0.02, SH_Y + 0.04, 0.02), (ex, 1.17, 0.06), (0.23, 0.25), (0.2, 0.2))
         H.frustum("forearm.L", "sleeve", (ex, 1.2, 0.06), (ex + 0.06, 0.92, 0.1), (0.21, 0.21), (0.18, 0.18), sides=6)
         PP.mitten("forearm.L", "tan", (ex + 0.06, 0.94, 0.1), (ex + 0.08, 0.62, 0.14), 0.17, thumb=(0, 0, 1), curl=0.05)
-    else:                   # a direita fecha no cabo do malho, acima da cabeça do malho
-        H.frustum("forearm.R", "sleeve", (-ex, 1.2, 0.06), (-0.97, 0.98, 0.1), (0.21, 0.21), (0.18, 0.18), sides=6)
-        PP.fist("forearm.R", "tan", GRIP, (0.04, 0.4, 0), 0.18, knuckles=(0, 0, 1))
-
-
-GRIP = (-0.98, 0.88, 0.12)
+    else:                   # a direita ergue um malho comprido bem para fora do chapeu de palha (lê na partida)
+        PP.limb("arm.R", "sleeve", (-(SH_X - 0.02), SH_Y + 0.04, 0.02), ELBOW_R, (0.23, 0.25), (0.2, 0.2))
+        H.frustum("forearm.R", "sleeve", ELBOW_R, (-1.02, 1.21, 0.34), (0.21, 0.21), (0.18, 0.18), sides=6)
+        PP.fist("forearm.R", "tan", GRIP, (-0.04, 0.85, 0.28), 0.18, knuckles=(0, 0, 1))
 
 
 def mallet():
-    H.frustum("forearm.R", "wood", (-1.0, 0.6, 0.12), (-0.96, 1.14, 0.12), (0.09, 0.09), (0.09, 0.09), sides=6)     # cabo grosso: o malho fica preso ao punho
-    H.box("forearm.R", "pole", (-1.02, 0.5, 0.12), (0.4, 0.4, 0.62))                # cabeca de madeira clara, deitada (barril de malho)
-    for dz in (-0.22, 0.22):
-        H.box("forearm.R", "iron", (-1.02, 0.5, 0.12 + dz), (0.44, 0.44, 0.1))      # cintas de ferro
+    """Malho comprido de carpinteiro na pata direita, claro fora da aba do chapeu."""
+    H.frustum("forearm.R", "wood", (-1.02, 0.92, 0.32), (-1.08, 2.08, 0.68), (0.09, 0.09), (0.09, 0.09), sides=6)
+    H.frustum("forearm.R", "bucket", (-1.08, 2.04, 0.38), (-1.08, 2.16, 1.00), (0.24, 0.24), (0.24, 0.24), sides=6)
+    for dz in (-0.20, 0.20):
+        H.frustum("forearm.R", "iron", (-1.08, 2.08 + dz * 0.18, 0.68 + dz - 0.05),
+                  (-1.08, 2.11 + dz * 0.18, 0.68 + dz + 0.05), (0.26, 0.26), (0.26, 0.26), sides=6)
 
 
 def yoke():
-    """Vara atravessada nos ombros, atrás do pescoço, com um balde pendurado em cada ponta (simétrica: lê dos dois lados)."""
-    y, z, x = 1.9, -0.16, 1.36
+    """Vara atravessada nos ombros, atras do pescoco e da aba do chapeu, com um balde pendurado em cada ponta."""
+    y, z, x = 1.80, -0.40, 1.32
     H.frustum("spine", "pole", (-x - 0.14, y, z), (x + 0.14, y, z), (0.15, 0.15), (0.15, 0.15), sides=6)
     for s in (-1, 1):
         H.frustum("spine", "hoop", (s * x, y - 0.42, z), (s * x, y + 0.02, z), (0.09, 0.09), (0.09, 0.09), sides=4)     # corda
@@ -123,7 +126,9 @@ def joints():
         out[f"thigh.{side}"] = ((s * LEG_X, HIP, 0), (s * LEG_X, KNEE, 0))
         out[f"shin.{side}"] = ((s * LEG_X, KNEE, 0), (s * LEG_X, ANKLE, 0))
         out[f"foot.{side}"] = ((s * LEG_X, ANKLE, 0), (s * LEG_X, 0.06, 0.45))
+    out["arm.R"] = ((-SH_X, SH_Y, 0), ELBOW_R)
+    out["forearm.R"] = (ELBOW_R, GRIP)
     return out
 
 
-H.build("builder_pandaren", "biped", PALETTE, make, joints())
+H.build("builder_pandaren", "biped", PALETTE, make, joints(), hand="R:0.04,0.28,0.90", own_arm=True, faced=True)

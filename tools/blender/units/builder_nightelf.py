@@ -120,4 +120,4 @@ def joints():
     return out
 
 
-H.build("builder_nightelf", "biped", PALETTE, make, joints())
+H.build("builder_nightelf", "biped", PALETTE, make, joints(), dropped="ground", flat=True, faced=True)

@@ -130,8 +130,6 @@ def joints():
     return out
 
 
-# o cajado golpeia com a ponta de BAIXO (o tripe), abaixo da mao esquerda: fora, frente, cima, em metros. A medida da
-# malha tomava o topo (a luneta) e o tripe ia para tras: o portao mede a ponta mais longe do cotovelo, que e o tripe.
-# E o eixo do proprio cajado (reto para baixo): medido quadro a quadro, e a palavra que deixa a parte de cima do cajado
-# longe da cabeca nos quadros de contato dos dois golpes (com +-0,05 para fora ela encosta na cabeca num deles).
-H.build("builder_elf", "biped", PALETTE, make, joints(), hand="L:0,0,-1.25;R:still")       # the plans stay at the side while the staff works
+# o cajado fica sempre com a luneta para CIMA (e o tripe embaixo), igual no repouso, idle, walk, spell e attack:
+# antes hand apontava para baixo (-1.25) e virava o cajado 180 graus de ponta-cabeca ao entrar no golpe.
+H.build("builder_elf", "biped", PALETTE, make, joints(), hand="L:0,0,1.45;R:still", dropped="ground", flat=True, faced=True)       # the plans stay at the side while the staff works

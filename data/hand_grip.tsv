@@ -5,7 +5,7 @@ n012	R:-	ape arms, no weapon: the wide forearms measure as two blades
 n030	R:-	owlbear arms, empty clawed hands
 n026	R:-	bare clawed hands
 n028	R:-	bare clawed hands
-builder_nature	R:-;L:still	branch arm swats, no tool; the bucket arm waits at the side (swung with the reference it hangs back behind the shoulder)
+builder_nature	L:-;R:still	branch arm (L) swats, no tool; the bucket arm (R) waits at the side (before: sides were swapped and the bucket swung into the cap)
 builder_ultimate	R;L:still	lantern staff in the right hand; the free arm waits at the side while the staff points (it still casts)
 builder_corrupted	L;R:still	root hoe in the left hand; the other arm waits at the side
 e001	L:0.87,-0.56,-0.61	recurve bow carried across a forearm drawn bent 50 degrees ahead of its bone: the stave squared to that visible forearm, so the drawn arm (not the bone) points at the target

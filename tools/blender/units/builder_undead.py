@@ -14,7 +14,7 @@ PALETTE = {     # cores lidas da prancha
     "cream": 0xD8CCAA, "cream_dk": 0xB8AB88, "patch": 0xC9BB96, "strap": 0x5E3F2A, "wood": 0x6B4A30, "wood_dk": 0x4E3422,
     "wrap": 0x5A4C36, "boot": 0x4A4440, "sole": 0x1F1D1F, "steel": 0x6E6E74, "skin": 0xD6C4A8, "mask": 0x5A3A2A,
     "green": 0x2FA060, "void": 0x2E2A2C, "sleeve": 0xA08F6E,
-    "hood": 0x4C4E56, "hood_lt": 0x5F626C, "hood_dk": 0x3A3B42, "cloth": 0x34353C, "iron": 0x7C7F88, "iron_lt": 0xA4A7B0,      # capuz cinza-escuro erguido e pano sobre a boca (ícone)
+    "hood": 0x4C4E56, "hood_lt": 0x5F626C, "hood_dk": 0x3A3B42, "cloth": 0x34353C, "iron": 0x7C7F88, "iron_lt": 0xBCC2CC,      # capuz cinza-escuro erguido e ferro claro no gancho
 }
 
 HIP, KNEE, ANKLE, LEG_X = 1.05, 0.52, 0.2, 0.3
@@ -97,12 +97,13 @@ def arm(s, side, ex):
 
 
 def crowbar():
-    """Gancho de ferro na mão direita (1,5x mais grosso): cabo inclinado de fora para baixo, ponta curva para fora e à frente."""
-    pts = [(-0.34, 1.5, 0.1), (-0.46, 1.2, 0.14), (-0.6, 0.85, 0.18), (-0.76, 0.5, 0.22), (-0.9, 0.28, 0.26),
-           (-1.02, 0.2, 0.34), (-1.08, 0.36, 0.44)]
-    radii = [(0.09, 0.09), (0.105, 0.105)] + [(0.115, 0.115)] * 3 + [(0.1, 0.1), (0.04, 0.04)]
-    H.chain("forearm.R", "iron", pts, radii, sides=4)
-    H.frustum("forearm.R", "iron_lt", (-0.3, 1.54, 0.1), (-0.42, 1.3, 0.1), (0.14, 0.08), (0.1, 0.08), sides=4)
+    """Pe-de-cabra / gancho de barco longo de ferro na mao direita: haste comprida à frente e gancho em J bem aberto e claro."""
+    shaft = [(-0.46, 1.16, -0.08), (-0.56, 0.88, 0.16), (-0.70, 0.62, 0.56), (-0.82, 0.40, 0.96), (-0.88, 0.30, 1.24)]
+    H.chain("forearm.R", "iron", shaft, [(0.075, 0.075), (0.085, 0.085), (0.085, 0.085), (0.09, 0.09), (0.09, 0.09)], sides=4)
+    # gancho em J bem destacado em ferro claro (lê na camera de partida e de lado)
+    hook = [(-0.88, 0.30, 1.24), (-0.88, 0.44, 1.46), (-0.88, 0.68, 1.42), (-0.88, 0.72, 1.16), (-0.88, 0.56, 1.04)]
+    H.chain("forearm.R", "iron_lt", hook, [(0.09, 0.09), (0.095, 0.095), (0.09, 0.09), (0.075, 0.075), (0.04, 0.04)], sides=4)
+    H.frustum("forearm.R", "iron_lt", (-0.42, 1.24, -0.14), (-0.50, 1.08, -0.02), (0.10, 0.05), (0.075, 0.075), sides=4)   # ponta chata atrás
 
 
 def make():
@@ -128,4 +129,4 @@ def joints():
     return out
 
 
-H.build("builder_undead", "biped", PALETTE, make, joints())
+H.build("builder_undead", "biped", PALETTE, make, joints(), hand="R:0.32,1.15,-0.52", faced=True)

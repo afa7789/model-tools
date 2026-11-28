@@ -21,11 +21,10 @@ PALETTE = {
 HIP, KNEE, ANKLE, LEG_X, KNEE_Z = 0.85, 0.46, 0.15, 0.3, 0.05
 WAIST, NECK, TOP = 1.2, 1.95, 2.5
 SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.6, 1.85, 0.72, 1.3, 0.95
-# pá no ombro direito, em diagonal por trás da nuca (não atravessa mais o pescoço): cabo à frente e embaixo, lâmina
-# atrás e acima da cabeça
-BUTT, BLADE_TIP = Vector((-0.95, 1.55, 0.72)), Vector((1.0, 2.42, -1.15))
+# pá no ombro direito, por fora do capacete (não sobre a cabeça como placa): cabo à frente e embaixo, lâmina atrás do ombro direito
+BUTT, BLADE_TIP = Vector((-0.92, 1.52, 0.78)), Vector((-0.48, 2.38, -1.02))
 AXIS = (BLADE_TIP - BUTT).normalized()
-HAND = BUTT.lerp(BLADE_TIP, 0.2)            # mão direita, ombro alto, fechada no cabo
+HAND = BUTT.lerp(BLADE_TIP, 0.25)            # mão direita, ombro alto, fechada no cabo
 
 
 ELBOW_R = (-0.76, 1.38, 0.2)

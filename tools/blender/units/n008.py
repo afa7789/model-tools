@@ -21,11 +21,11 @@ PALETTE = {     # corpo magenta-ameixa (fora do vermelho de time), capuz ameixa 
 HIP, KNEE, ANKLE, LEG_X = 1.2, 0.7, 0.26, 0.13
 WAIST, NECK, TOP = 1.55, 2.2, 2.75
 SH = (0.4, 2.05, 0.0)
-EL_L, HAND_L = (0.5, 1.72, 0.02), (0.6, 1.62, 0.22)       # esquerda: punhal erguido
-EL_R, HAND_R = (-0.5, 1.58, 0.04), (-0.5, 1.45, 0.4)      # direita: livro adiante
-ROOT, ELB, TIP = (0.16, 2.05, -0.16), (0.5, 2.78, -0.6), (0.9, 3.4, -1.3)     # varridas para trás: o perfil da partida vê a asa
+EL_L, HAND_L = (0.54, 1.72, 0.06), (0.66, 1.62, 0.34)       # esquerda: punhal erguido e mais à frente
+EL_R, HAND_R = (-0.52, 1.58, 0.08), (-0.52, 1.50, 0.48)      # direita: coração violeta adiante, claro fora das asas
+ROOT, ELB, TIP = (0.18, 2.02, -0.18), (0.76, 2.52, -0.58), (1.32, 2.98, -1.02)     # abertas para fora e para trás: enquadram cabeça e mãos sem cobri-las
 UP_DIR, LOW_DIR = (0.55, 0.25, -0.10), (0.55, -0.15, -0.25)   # direcao de repouso dos ossos de asa da familia
-WIDTH = (-0.3, -0.5, -0.3)                                 # sentido da largura da membrana
+WIDTH = (-0.22, -0.42, -0.24)                                 # sentido da largura da membrana
 
 
 def fr(bone, tone, a, b, ra, rb, sides=8):
@@ -103,9 +103,12 @@ def heart():
 
 
 def wand():
-    """Punhal na mao esquerda, erguido; a lamina aponta para baixo."""
-    H.chain("forearm.L", "wand", [(0.62, 1.6, 0.2), (0.62, 1.82, 0.2), (0.62, 2.0, 0.2)], [(0.07, 0.07), (0.06, 0.06), (0.1, 0.1)], sides=6)
-    H.frustum("forearm.L", "blade", (0.62, 1.6, 0.2), (0.62, 1.22, 0.2), (0.13, 0.09), (0.015, 0.015), sides=4)
+    """Punhal/varinha na mao esquerda, erguido à frente e legivel na camera de partida."""
+    hx, hy, hz = HAND_L
+    H.chain("forearm.L", "wand", [(hx, hy - 0.06, hz), (hx + 0.04, hy + 0.16, hz + 0.06), (hx + 0.06, hy + 0.34, hz + 0.12)],
+            [(0.08, 0.08), (0.075, 0.075), (0.12, 0.12)], sides=6)
+    H.frustum("forearm.L", "gold", (hx + 0.06, hy + 0.30, hz + 0.10), (hx + 0.08, hy + 0.42, hz + 0.14), (0.13, 0.13), (0.08, 0.08), sides=6)
+    H.frustum("forearm.L", "blade", (hx + 0.02, hy + 0.14, hz + 0.08), (hx + 0.12, hy + 0.26, hz + 0.66), (0.14, 0.10), (0.02, 0.02), sides=4)
 
 
 def wing(s, n):
@@ -148,4 +151,4 @@ def joints():
     return out
 
 
-H.build("n008", "harpy", PALETTE, make, joints(), hand="R:-")      # a mão direita é nua (o coração paira): a medida lia o coração como lâmina e o soco reprovava
+H.build("n008", "harpy", PALETTE, make, joints(), hand="R:-", own_arm=True, flat=True)      # a mão direita é nua (o coração paira): a medida lia o coração como lâmina e o soco reprovava

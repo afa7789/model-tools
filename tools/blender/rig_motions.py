@@ -1295,12 +1295,13 @@ REF_MOTIONS.update({
                    "wyvern_fly": _entry("loop", "fly, rider sits", _WYVERN["fly"], kk("idle", "kaykit_rider")),
                    "wyvern_sting": _entry("attack", "the mount stings", ("o009", "Sting", "wyvern"),
                                           kk("idle", "kaykit_rider"))},
-    "harpy": {name: _entry(_KK[name][2], _KK[name][3], kk(name, _biped_map(name)),
-                           ("h009", _DR + "Flying", "dragon_wings"))
-              for name in _NEW_ACTS + ("idle", "walk", "chop", "slice_diagonal", "slice_horizontal", "stab", "stab_2h", "chop_2h",
-                           "slice_2h", "spin_2h", "dual_chop", "dual_slice", "dual_stab", "punch", "kick", "bow",
-                           "bow_up", "shoot_1h", "shoot_2h", "throw", "cast_raise", "cast_shoot", "cast_long", "summon",
-                           "cheer", "death_a")},
+    "harpy": {**{name: _entry(_KK[name][2], _KK[name][3], kk(name, _biped_map(name)),
+                              ("h009", _DR + "Flying", "dragon_wings"))
+                 for name in _NEW_ACTS + ("idle", "walk", "chop", "slice_diagonal", "slice_horizontal", "stab", "stab_2h", "chop_2h",
+                              "slice_2h", "spin_2h", "dual_chop", "dual_slice", "dual_stab", "punch", "kick", "bow",
+                              "bow_up", "shoot_1h", "shoot_2h", "throw", "cast_raise", "cast_staff", "cast_shoot",
+                              "cast_long", "summon", "cheer")},
+              "death_a": _entry(_KK["death_a"][2], _KK["death_a"][3], kk("death_a", _biped_map("death_a")))},
     "ray": {"swim": _entry("loop", "glide", ("h009", _DR + "Flying", "dragon_ray")),
             "bite": _entry("attack", "strike", ("h009", _DR + "Attack", "dragon_ray")),
             "lash": _entry("attack", "tail lash", ("h009", _DR + "Attack2", "dragon_ray")),
@@ -1562,7 +1563,7 @@ def _struck(family, poses, name, map_name, grip, soft=1.0, carry=None):
     if name in _THRUSTS and torso:
         out = _thrust(family, out, torso, hit, _THRUSTS[name], not layer.get("still_root"))
     if (map_name == "kaykit_rider" and family in RF.HOVER) or family == "harpy":
-        out = _glided(out)
+        out = _glided(out, HARPY_WINGS["strike"] if family == "harpy" else RIDER_WINGS)
     return out, hit, len(poses) - len(out)
 
 
@@ -1588,6 +1589,7 @@ def _thrust(family, poses, torso, hit, table, step):
 
 
 RIDER_WINGS = 0.6       # share of its wing beat a flying mount keeps while its rider strikes
+HARPY_WINGS = {"idle": 0.22, "walk": 0.42, "strike": 0.25}  # Dragon_Flying folds ~154 deg; upright harpies need a calmer beat
 # share of its beat a flyer's wings keep through its own strike (bite, breath, spit, peck, a mount's recoil). Was 0.2,
 # and wings swept back by the strike's aims were HELD there: in the game a flyer is mostly attacking, so its wings
 # stood still (playtest alpha-19: "dragões e outros voadores não batem asa"). Now the beat also rides on the sweep
@@ -1595,12 +1597,12 @@ RIDER_WINGS = 0.6       # share of its wing beat a flying mount keeps while its 
 FLYER_WINGS = 0.6
 
 
-def _glided(poses):
+def _glided(poses, scale=RIDER_WINGS):
     """A flying mount under a striking rider holds its wings near the first pose: at full beat the
     wings are the motion and the rider's weapon, a few pixels long, is lost behind them. A harpy's
-    own strike too: its arms are thin under wings three times their size."""
+    own clips too: Dragon_Flying folds 154 deg, sweeping upright wings through the chest or floor."""
     first = poses[0]
-    return [{bone: RS._toward(P.pad(v), P.pad(first.get(bone, ())), RIDER_WINGS) if bone.startswith("wing") else v
+    return [{bone: RS._toward(P.pad(v), P.pad(first.get(bone, ())), scale) if bone.startswith("wing") else v
              for bone, v in pose.items()} for pose in poses]
 
 
@@ -2543,6 +2545,8 @@ def _looped(family, slot, name, m):
         return _slither(family, m)
     if slot == "walk" and family == "mounted" and (name == "walk" or role_of(name)):
         return _trot(family, m, GAITS.get(ROLES[role_of(name)[1]].get("gait"), TROT) if role_of(name) else TROT)
+    if family == "harpy" and slot in HARPY_WINGS:
+        return {**m, "clip": _glided(m["clip"], HARPY_WINGS[slot])}
     return m
 
 

@@ -176,9 +176,10 @@ _DART = [(-2, (0.22, -0.12, 0.22), (0.0, 1.0, 0.10)), (-1, (0.22, -0.20, 0.24), 
 # shoulder (the overarm _THROW lays the weapon back over the head: a long blade sat behind the thrower, and from the
 # match camera only travel along the ground reads), whips round ahead and lets go at the target; the empty hand
 # follows through across the chest
-_FLUNG = ((-0.25, 0.85, 0.0), (-0.45, 0.88, -0.05))
+_FLUNG = ((-0.16, 0.88, 0.04), (-0.32, 0.94, -0.05))
 _SIDEARM = [(-3, (0.85, 0.10, 0.05), (0.97, 0.12, 0.05)), (-2, (0.88, 0.04, 0.08), (0.99, 0.02, 0.08)),
-            (0, (0.0, 0.96, 0.05), (0.0, 1.0, -0.05)), (2, *_FLUNG)]
+            (-1, (0.48, 0.72, 0.10), (0.45, 0.88, 0.05)),
+            (0, (0.16, 0.98, 0.12), (0.12, 0.99, 0.02)), (2, *_FLUNG)]
 # a worker's blow, read from the match camera (above, three-quarter): the wind-up is ONE short beat with the hand
 # over the brow and the tool upright, tipped at the site (a strike's _HIGH lays the tool back over the shoulder: held
 # through the ease into the contact it sat behind the worker for most of the loop); the contact, out ahead, is the
@@ -263,25 +264,24 @@ _OPENED = [(0, *_OPEN), (4, *_OPEN)]
 # an axe swung from the side, down across the front: a builder's second tool must not repeat the hammer
 _FELL = [(-2, (0.70, -0.10, 0.45), (0.75, -0.45, 0.50)), (0, (-0.20, 0.70, -0.30), (-0.50, 0.70, -0.50)),
          (1, (-0.20, 0.70, -0.30), (-0.50, 0.70, -0.50))]
-# a pick raised over the brow, both hands, upright, and swung down to the ground ahead (drawn back behind the head
-# the arms and the pick read as reaching backward from the match camera)
-_PICK = [(-1, (0.10, 0.28, 0.80), (0.0, 0.35, 0.94)), (0, (0.0, 0.70, -0.45), (0.0, 0.55, -0.85)),
-         (1, (0.0, 0.70, -0.45), (0.0, 0.55, -0.85))]
+# a pick raised over the brow, both hands, upright, and swung forward-down ahead of the body (drawn back behind the head
+# the arms read as reaching backward; swung straight down at -0.85 it drove the pick between the worker's own feet)
+_PICK = [(-1, (0.12, 0.32, 0.80), (0.0, 0.38, 0.92)), (0, (0.04, 0.86, -0.14), (0.0, 0.88, -0.48)),
+         (1, (0.04, 0.86, -0.14), (0.0, 0.88, -0.48))]
 
 
-# a tool swung level from the side: it stops ahead (a long tool swung on across the body points at the camera or
-# hides its head against the worker)
-_AHEAD = ((-0.10, 0.85, 0.0), (-0.35, 0.93, -0.05))
-# the wind-up is out at the side but ahead of the shoulder, level, the tool already half turned to the site (a slice's
-# _SIDE draws the hand and the blade back: on a long tool the worker reaches behind itself before every blow)
-_OUT_SIDE = ((0.60, 0.35, -0.10), (0.85, 0.50, 0.0))
+# a tool swung from the side forward at the site: wind-up stays forward-out (swung 60 deg sideways it read from the
+# match camera as striking away from the facing) and stops ahead
+_AHEAD = ((-0.04, 0.90, -0.08), (-0.18, 0.95, -0.24))
+_OUT_SIDE = ((0.44, 0.52, 0.22), (0.48, 0.78, 0.40))
 _FLAT_CUT = [(-1, *_OUT_SIDE), (0, *_AHEAD), (1, *_AHEAD)]
 
 
-# between the blows of a work loop the tool waits ahead of the body, head up: every work clip starts and ends there
+# between the blows of a work loop the tool waits ahead of the body, angled forward-up (~43 deg: held straight up at
+# 60 deg it foreshortened into a dot on top of the head from the match camera); every work clip starts and ends there
 # (the game plays a builder's work clips back to back with no blend: a clip that starts and ends in the carry puts the
 # tool back over the shoulder, on the worker's back, every few blows)
-_READY = ((0.10, 0.50, -0.10), (0.0, 0.50, 0.87))
+_READY = ((0.18, 0.52, -0.06), (0.08, 0.72, 0.69))
 
 
 def _work(contacts, keys=_TOOL, hands="one"):
@@ -314,7 +314,7 @@ STRIKES = {
     "slice_horizontal": _one(_SLICE, lead=5), "big_arm_swipe": _one(_SLICE, lead=5),
     "stab": _one(_STAB, upright=_OVERHAND, rider=_LANCE), "punch": _one(_PUNCH, free="stance"),
     "throw": _one(_THROW, free="stance", own=True, faced=True, lead=5), "dart": _one(_DART, free="stance"),
-    "throw_side": _one(_SIDEARM, free="stance"), "javelin": _one(_JAVELIN, free="stance", own=True, faced=True, lead=5),
+    "throw_side": _one(_SIDEARM, free="stance", own=True, faced=True, lead=5), "javelin": _one(_JAVELIN, free="stance", own=True, faced=True, lead=5),
     # a grenade (or a flask) lobbed overarm by the hand that holds nothing while the other keeps its weapon in its hold
     # (z003's spell: the flamethrower stays at the hip, the front hand leaves the barrel and throws); the thrown thing
     # is the unit's own prop bone (its script keys it)

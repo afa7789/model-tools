@@ -16,14 +16,14 @@ PALETTE = {
     # asas framboesa (fora do vermelho de time), ouro vivo; acento da lendaria = magenta (joia do cocar, olhos da cauda)
     "maroon": 0x4A1A22, "maroon_dk": 0x38131A, "red": 0xB0245C, "red_dk": 0x8A1E4C, "gold": 0xFFD046,
     "gold_dk": 0xC08E1E, "mane": 0xE8501F, "face": 0xA8A39F, "beak": 0x8F8A84, "eye": 0xF2F0E0,
-    "gem": 0xF032B4, "claw": 0x3A2226, "talon": 0x8A6A22, "horn": 0xA89E94,
+    "gem": 0xF032B4, "claw": 0x3A2226, "talon": 0x8A6A22, "horn": 0xDCD3C6,
 }
 
 LX = 0.22
 HIPY, KNEE, HOCK, ANK = 1.3, (1.05, 0.2), (0.76, -0.28), (0.34, -0.1)
 ROOT, WRIST, TIP = (0.5, 2.25, -0.14), (1.0, 1.5, -0.3), (1.3, 0.25, -0.75)
 W1, W2 = (-0.28, -0.3, -0.55), (-0.2, -0.52, -0.36)      # as penas de baixo pendem (para tras eram uma prateleira: liam como pedestal)
-SH, EL, HAND = (0.55, 2.15, 0.02), (0.9, 1.75, 0.08), (1.15, 1.35, 0.14)
+SH, EL, HAND = (0.55, 2.15, 0.04), (0.88, 1.76, 0.14), (1.08, 1.52, 0.42)
 
 
 def mx(p, s):
@@ -52,16 +52,15 @@ def headdress():
 
 
 def tail_fan():
-    """Leque de cauda dourado aberto (1,4x), erguido atras do dorso como o de um pavao: aparece por cima das asas, dos
-    dois lados e de cima; olho magenta em cada pena. Fica abaixo do cocar (nao muda a altura)."""
-    for x in (-1.4, -0.72, 0.0, 0.72, 1.4):
-        root = (x * 0.2, 1.3, -0.2)
-        tip = (x, 3.05 - abs(x) * 0.5, -1.05 + abs(x) * 0.2)
+    """Leque de cauda dourado aberto, erguido atras do dorso: um pouco mais compacto para nao cobrir bracos e garras de cima."""
+    for x in (-1.05, -0.54, 0.0, 0.54, 1.05):
+        root = (x * 0.2, 1.3, -0.22)
+        tip = (x, 2.75 - abs(x) * 0.45, -1.05 + abs(x) * 0.18)
         m = mid(root, tip, 0.6)
-        H.frustum("pelvis", "gold_dk", root, m, (0.1, 0.07), (0.22, 0.08), sides=4)
-        H.frustum("pelvis", "gold", m, tip, (0.22, 0.08), (0.28, 0.08), sides=4)
+        H.frustum("pelvis", "gold_dk", root, m, (0.09, 0.06), (0.18, 0.07), sides=4)
+        H.frustum("pelvis", "gold", m, tip, (0.18, 0.07), (0.22, 0.07), sides=4)
         e0, e1 = mid(m, tip, 0.3), mid(m, tip, 0.9)
-        H.frustum("pelvis", "gem", e0, e1, (0.14, 0.12), (0.18, 0.12), sides=4)
+        H.frustum("pelvis", "gem", e0, e1, (0.12, 0.1), (0.15, 0.1), sides=4)
 
 
 def mane():
@@ -104,11 +103,14 @@ def arms(s, side):
     sh, el, hd = mx(SH, s), mx(EL, s), mx(HAND, s)
     H.frustum(f"arm.{side}", "maroon", (sh[0] - 0.05 * s, sh[1] + 0.12, 0.0), el, (0.17, 0.17), (0.13, 0.13), sides=6)
     H.frustum(f"forearm.{side}", "maroon", (el[0], el[1] + 0.04, el[2]), hd, (0.14, 0.14), (0.12, 0.12), sides=6)
-    H.frustum(f"forearm.{side}", "maroon_dk", hd, (hd[0] + 0.1 * s, hd[1] - 0.14, hd[2] + 0.1), (0.13, 0.12), (0.1, 0.09), sides=6)
-    for dx, dz in ((-0.07, 0.0), (0.0, 0.08), (0.07, 0.0)):    # garras grandes curvas
-        base = (hd[0] + 0.1 * s + dx, hd[1] - 0.12, hd[2] + 0.1 + dz)
-        H.chain(f"forearm.{side}", "horn", [base, (base[0] + 0.1 * s, base[1] - 0.2, base[2] + 0.12), (base[0] + 0.05 * s, base[1] - 0.34, base[2] + 0.3)],
-                [(0.045, 0.04), (0.03, 0.03), (0.006, 0.006)], sides=4)
+    H.frustum(f"forearm.{side}", "gold", (hd[0] - 0.05 * s, hd[1] + 0.06, hd[2] - 0.06), (hd[0] + 0.02 * s, hd[1] - 0.02, hd[2] + 0.02), (0.145, 0.145), (0.145, 0.145), sides=6)
+    H.frustum(f"forearm.{side}", "maroon_dk", hd, (hd[0] + 0.08 * s, hd[1] - 0.10, hd[2] + 0.12), (0.13, 0.12), (0.1, 0.09), sides=6)
+    for dx, dz in ((-0.08, 0.0), (0.0, 0.09), (0.08, 0.0)):    # garras grandes claras: leem na camera de partida
+        base = (hd[0] + 0.08 * s + dx, hd[1] - 0.08, hd[2] + 0.12 + dz)
+        H.chain(f"forearm.{side}", "horn", [base, (base[0] + 0.08 * s, base[1] - 0.18, base[2] + 0.18), (base[0] + 0.04 * s, base[1] - 0.30, base[2] + 0.40)],
+                [(0.055, 0.05), (0.04, 0.035), (0.01, 0.01)], sides=4)
+    if side == "R":        # foco magico magenta na palma direita (origem do hex)
+        H.frustum("forearm.R", "gem", (hd[0] - 0.08, hd[1] - 0.12, hd[2] + 0.14), (hd[0] - 0.08, hd[1] - 0.12, hd[2] + 0.42), (0.11, 0.11), (0.05, 0.05), sides=6)
 
 
 def wing(s, n):
@@ -142,12 +144,12 @@ def make():
 def joints():
     out = {"head": ((0, 2.16, 0), (0, 2.72, 0.02))}
     for s, side in ((1, "L"), (-1, "R")):
-        out[f"arm.{side}"] = ((s * 0.6, 2.1, 0), (s * 0.6, 1.5, 0))
-        out[f"forearm.{side}"] = ((s * 0.6, 1.5, 0), (s * 0.6, 1.0, 0))
+        out[f"arm.{side}"] = (mx(SH, s), mx(EL, s))
+        out[f"forearm.{side}"] = (mx(EL, s), mx(HAND, s))
         out[f"thigh.{side}"] = ((s * LX * 0.85, HIPY, -0.02), (s * LX, KNEE[0], KNEE[1]))
         out[f"shin.{side}"] = ((s * LX, KNEE[0], KNEE[1]), (s * LX, ANK[0], ANK[1]))
         out[f"foot.{side}"] = ((s * LX, ANK[0], ANK[1]), (s * LX, 0.06, 0.3))
     return out
 
 
-H.build("n034", "harpy", PALETTE, make, joints())
+H.build("n034", "harpy", PALETTE, make, joints(), hand="R:-;L:-", own_arm=True, flat=True)

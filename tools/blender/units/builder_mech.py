@@ -18,9 +18,9 @@ PALETTE = {
 HIP, KNEE, ANKLE, LEG_X = 0.78, 0.42, 0.15, 0.25
 WAIST, NECK, TOP = 1.0, 1.5, 2.3
 SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.52, 1.38, 0.66, 1.0, 0.7
-# braço direito dobrado à frente: o martelo fica atravessado diante do peito, cabeça no alto (lê dos dois lados)
-ELBOW_R, WRIST_R = (-0.66, 1.0, 0.1), (-0.58, 0.92, 0.44)
-HEAD_C = (-0.1, 1.5, 0.74)
+# braço direito dobrado à frente: o martelo fica ao lado do ombro direito (não atravessado sobre o peito/visor)
+ELBOW_R, WRIST_R = (-0.66, 1.0, 0.1), (-0.64, 1.02, 0.44)
+HEAD_C = (-0.50, 1.66, 0.68)
 
 
 def head():
@@ -70,13 +70,13 @@ def arm(s, side):
 def hammer_arm():
     sh = (-(SH_X + 0.03), SH_Y + 0.04, 0)
     PP.limb("arm.R", "body", sh, ELBOW_R, (0.18, 0.18), (0.14, 0.14))                                              # braço fino
-    PP.limb("forearm.R", "body_dk", ELBOW_R, (-0.6, 0.93, 0.3), (0.15, 0.15), (0.13, 0.13))
-    H.frustum("forearm.R", "glove", (-0.61, 0.94, 0.24), (-0.58, 0.92, 0.34), (0.16, 0.16), (0.19, 0.19), sides=6)   # punho da luva
-    PP.fist("forearm.R", "glove", (-0.54, 0.91, 0.44), (0.56, 0.76, 0.38), 0.19, knuckles=(0, 0, 1))                # luva fechada no cabo
-    H.frustum("forearm.R", "handle", (-0.66, 0.74, 0.36), HEAD_C, (0.08, 0.08), (0.08, 0.08), sides=6)             # cabo
+    PP.limb("forearm.R", "body_dk", ELBOW_R, (-0.64, 1.01, 0.3), (0.15, 0.15), (0.13, 0.13))
+    H.frustum("forearm.R", "glove", (-0.65, 1.01, 0.24), (-0.64, 1.02, 0.34), (0.16, 0.16), (0.19, 0.19), sides=6)   # punho da luva
+    PP.fist("forearm.R", "glove", (-0.62, 1.02, 0.44), (0.12, 0.64, 0.24), 0.18, knuckles=(0, 0, 1))                # luva fechada no cabo
+    H.frustum("forearm.R", "handle", (-0.66, 0.80, 0.36), HEAD_C, (0.08, 0.08), (0.08, 0.08), sides=6)             # cabo
     hx, hy, hz = HEAD_C
-    H.frustum("forearm.R", "gold", (hx + 0.3, hy - 0.22, hz), (hx - 0.3, hy + 0.22, hz), (0.24, 0.24), (0.24, 0.24), sides=4)
-    H.frustum("forearm.R", "gold_dk", (hx + 0.1, hy - 0.07, hz), (hx - 0.1, hy + 0.07, hz), (0.28, 0.28), (0.28, 0.28), sides=4)
+    H.frustum("forearm.R", "gold", (hx, hy - 0.08, hz - 0.28), (hx, hy + 0.08, hz + 0.28), (0.19, 0.19), (0.19, 0.19), sides=4)
+    H.frustum("forearm.R", "gold_dk", (hx, hy - 0.03, hz - 0.10), (hx, hy + 0.03, hz + 0.10), (0.22, 0.22), (0.22, 0.22), sides=4)
 
 
 def make():
@@ -102,5 +102,5 @@ def joints():
     return out
 
 
-# a marreta sobe da mão para dentro e para a frente: a medida da pegada lia o cabo abaixo do punho e o golpe saía de costas
-H.build("builder_mech", "biped", PALETTE, make, joints(), hand="R:-0.48,0.30,0.58")
+# a marreta sobe da mão ao lado do ombro direito: a medida da pegada lia o cabo abaixo do punho
+H.build("builder_mech", "biped", PALETTE, make, joints(), hand="R:-0.12,0.24,0.64", faced=True)

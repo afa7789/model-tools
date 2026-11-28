@@ -803,6 +803,38 @@ class Gate(unittest.TestCase):
         self.assertEqual(G.grade_ref("kk_melee", "Melee_1H_Attack_Chop", 0.5)["fails"], [])
         self.assertTrue(G.grade_ref("kk_melee", "Melee_1H_Attack_Chop")["fails"])
 
+    def test_harpy_death_stops_flapping_and_idle_calmer_than_walk(self):
+        """Harpy death_a must not layer Dragon_Flying (dead wings jabbed the floor and floated the corpse);
+        idle wing beat must be calmer than walk; cast_staff must exist on harpy."""
+        death = M.motion("harpy", "death_a", 24)["clip"]
+        for bone in ("wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower"):
+            span = max(abs(P.pad(p.get(bone, ()))[c]) for p in death for c in range(3))
+            self.assertLess(span, 1e-6, (bone, span))
+        clips = {slot: poses for slot, poses, *_ in M.clips("harpy")}
+        idle_z = max(abs(P.pad(p.get("wing1.upper", ()))[2]) for p in clips["idle"].values())
+        walk_z = max(abs(P.pad(p.get("wing1.upper", ()))[2]) for p in clips["walk"].values())
+        self.assertGreater(idle_z, 5.0)
+        self.assertLess(idle_z, walk_z * 0.7)
+        self.assertEqual(M.motion("harpy", "cast_staff")["kind"], "spell")
+
+    def test_work_tools_strike_forward_and_sidearm_whips_ahead(self):
+        """tool_pickaxe strikes forward-down ahead (not straight down into the feet), tool_chop wind-up stays
+        angled forward (not 60 deg sideways), and throw_side sweeps ahead before release."""
+        b = (0.0, 1.0, 0.0)
+        grip = (("L", None), ("R", b))
+        pick = M.motion("biped", "tool_pickaxe", 24, grip, 1.0)["clip"]
+        hit_p = RS.STRIKES["tool_pickaxe"]["contacts"][0]
+        pdir = P.unit([t - w for t, w in zip(tip("biped", pick[hit_p], "R", b), P.joints("biped", pick[hit_p])["forearm.R"][1])])
+        self.assertLess(pdir[1], -0.75, f"tool_pickaxe not forward: {pdir}")
+        self.assertGreater(pdir[2], -0.65, f"tool_pickaxe too steep down: {pdir}")
+        chop = M.motion("biped", "tool_chop", 24, grip, 1.0)["clip"]
+        wu = RS.STRIKES["tool_chop"]["contacts"][0] - 1
+        cdir = P.unit([t - w for t, w in zip(tip("biped", chop[wu], "R", b), P.joints("biped", chop[wu])["forearm.R"][1])])
+        self.assertLess(cdir[1], -0.6, f"tool_chop wind-up too sideways: {cdir}")
+        side = M.motion("harpy", "throw_side", 24, grip, 1.0)
+        whip = P.joints("harpy", side["clip"][side["hit"] - 1])
+        self.assertGreater(whip["arm.R"][0][1] - whip["forearm.R"][1][1], 0.25, "throw_side does not whip ahead")
+
 
 if __name__ == "__main__":
     unittest.main()

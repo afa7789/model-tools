@@ -56,6 +56,16 @@ def head():
     H.chain("head", "gem", ring, [(HALO_TUBE, HALO_TUBE)] * 17, sides=6)
 
 
+def cape_w(p):
+    """Capa macia: ombros na spine, barra na pelvis para nao virar uma tabua rigida quando o tronco inclina no arremesso."""
+    if p[1] >= 1.95:
+        return {"spine": 1.0}
+    if p[1] <= 1.45:
+        return {"pelvis": 1.0}
+    t = (p[1] - 1.45) / 0.5
+    return {"spine": t, "pelvis": 1.0 - t}
+
+
 def torso():
     H.frustum("pelvis", "skin_dk", (0, 0.98, 0.0), (0, 1.3, 0.0), (0.33, 0.23), (0.3, 0.22), sides=8)
     H.frustum("pelvis", "skin", (0, 1.3, 0.0), (0, 1.52, 0.0), (0.3, 0.22), (0.31, 0.22), sides=8)
@@ -65,11 +75,12 @@ def torso():
     H.frustum("spine", "fur", (0, 2.1, 0.0), (0, 2.34, 0.04), (0.38, 0.32), (0.22, 0.2), sides=8)       # gola de pele
     H.frustum("spine", "skin_lt", (0, 1.78, 0.2), (0, 1.9, 0.22), (0.3, 0.06), (0.36, 0.06), sides=4)    # peito
     H.box("spine", "gem", (0, 1.9, 0.27), (0.16, 0.2, 0.08))
-    cape = [(-0.4, 2.2, -0.2), (0.4, 2.2, -0.2), (0.52, 0.5, -0.46), (0.3, 0.46, -0.46), (0.0, 0.56, -0.46),
-            (-0.3, 0.46, -0.46), (-0.52, 0.5, -0.46)]
-    H.panel("spine", "cloak", [(x, y, -0.2 - (2.2 - y) * 0.153) for x, y, _ in cape], 0.05)
-    for s in (-1, 1):   # abas da capa dos dois lados da frente
-        H.panel("spine", "cloak", [(s * 0.34, 1.98, 0.0), (s * 0.48, 1.9, 0.0), (s * 0.5, 0.5, -0.46), (s * 0.4, 0.55, -0.3)], 0.04)
+    # capa segmentada em 3 faixas para dobrar com pelvis sem esticar como prancha no throw_side
+    rows = [(2.18, 0.38, -0.2), (1.65, 0.42, -0.26), (1.15, 0.46, -0.32), (0.72, 0.48, -0.36)]
+    for (y0, w0, z0), (y1, w1, z1) in zip(rows, rows[1:]):
+        H.soft(H.panel("spine", "cloak", [(-w0, y0, z0), (w0, y0, z0), (w1, y1, z1), (-w1, y1, z1)], 0.05), cape_w)
+    for s in (-1, 1):   # abas laterais curtas
+        H.soft(H.panel("spine", "cloak", [(s * 0.34, 1.98, 0.0), (s * 0.46, 1.9, 0.0), (s * 0.46, 0.82, -0.34), (s * 0.38, 0.88, -0.26)], 0.04), cape_w)
 
 
 def legs(s, side):
@@ -127,7 +138,29 @@ def joints():
     return out
 
 
+def calm_throw(arm):
+    """Acalma o mergulho de 20 graus da spine no throw_side (na camera de partida fazia o corpo alto parecer encolher)."""
+    import bpy
+    from mathutils import Quaternion
+    act = bpy.data.actions.get("attack")
+    if not act:
+        return
+    arm.animation_data.action = act
+    first, last = (int(round(v)) for v in act.frame_range)
+    pb = arm.pose.bones["spine"]
+    qs = {}
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        qs[f] = Quaternion((1, 0, 0, 0)).slerp(pb.rotation_quaternion.copy(), 0.45)
+    for f, q in qs.items():
+        pb.rotation_quaternion = q
+        pb.keyframe_insert("rotation_quaternion", frame=f)
+    pb.rotation_quaternion = (1, 0, 0, 0)
+    arm.animation_data.action = None
+
+
 # ataca à distância (5,2) arremessando a crescente da mão direita: osso próprio, some depois do golpe e volta no fim
-# do clipe (hand_unit._thrown); a esquerda fica na mão, parada
+# do clipe (hand_unit._thrown); a esquerda fica na mão (throw_side usa free=stance, cast_staff levanta as duas)
 THROW = [(THROWN, "forearm.R", mx(HAND, -1), tuple(c + d for c, d in zip(mx(HAND, -1), (0.0, -0.3, 0.52))))]
-H.build("h04I", "harpy", PALETTE, make, joints(), extras=THROW, thrown=THROWN, hand="R:0.00,1.08,-0.55;L:still")
+H.build("h04I", "harpy", PALETTE, make, joints(), extras=THROW, thrown=THROWN,
+        hand="R:0.00,1.08,-0.55;L:0.00,0.95,-0.48", keyed=calm_throw)
