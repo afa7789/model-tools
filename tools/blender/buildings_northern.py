@@ -617,45 +617,106 @@ def h03L_greater_frost_launcher():
     sump(p, (0.5, -1.45, 0.1), 0.25)
 
 
+def _h03Q_frame(p):
+    """A-frames de ferro com sapatas, blocos de gelo nas bases, escada lateral e peneira de poço."""
+    for s in (-1, 1):
+        for sx in (-1, 1):
+            box("leg_foot", p["rock_dk"], (sx * 1.15, s * 0.8, 0.1), (0.34, 0.32, 0.16), bevel=0.0)
+            beam("a_leg", p["iron"], (sx * 1.15, s * 0.8, 0.12), (sx * 0.12, s * 0.62, 3.5), thick=0.145)
+        beam("a_cross", p["iron_dk"], (-0.84, s * 0.75, 0.9), (0.84, s * 0.75, 0.9), thick=0.075)
+        beam("a_brace", p["iron_dk"], (-0.82, s * 0.74, 0.9), (0.0, s * 0.68, 2.2), thick=0.06)
+        beam("a_brace", p["iron_dk"], (0.82, s * 0.74, 0.9), (0.0, s * 0.68, 2.2), thick=0.06)
+        box("ice_foot", p["ice"], (-1.02, s * 0.96, 0.1), (0.30, 0.28, 0.34), bevel=0.0, taper=0.55, taper_y=0.6)
+    for z in (0.55, 1.55, 2.0):
+        beam("tie", p["iron_dk"], (0, -0.78, z), (0, 0.78, z), thick=0.08)
+    hollow_ring(p, (0.0, 0.0, 1.55), 0.72, tone="iron_dk", thick=0.06, n=8, bars=True)
+    for k in range(5):
+        box("ladder_rung", p["wood_dk"], (-0.98 + k * 0.075, 0.0, 0.35 + k * 0.36), (0.06, 0.42, 0.05), bevel=0.0)
+    for sy in (-0.21, 0.21):
+        beam("ladder_rail", p["iron_dk"], (-1.0, sy, 0.15), (-0.64, sy, 2.18), thick=0.05)
+
+
+def _h03Q_platform(p):
+    """Plataforma blindada rebitada com frestas, serpentina traseira, gelo pendurado e galhardete."""
+    box("platform_floor", p["iron_dk"], (0, 0, 2.14), (1.98, 1.98, 0.13), bevel=0.025)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            beam("deck_corbel", p["iron_dk"], (sx * 0.62, sy * 0.68, 1.78), (sx * 0.92, sy * 0.92, 2.16), thick=0.07)
+            box("plat_corner", p["iron_dk"], (sx * 0.74, sy * 0.74, 2.24), (0.12, 0.12, 0.88), bevel=0.0)
+    box("platform", p["iron"], (0, 0, 2.25), (1.52, 1.52, 0.86), bevel=0.04, taper=0.92, taper_y=0.92)
+    for s in (-1, 1):
+        box("slit", p["soot"], (0.78, s * 0.38, 2.52), (0.06, 0.42, 0.15), bevel=0.0)
+        box("slit_hood", p["iron_dk"], (0.81, s * 0.38, 2.67), (0.11, 0.48, 0.05), bevel=0.0)
+        box("side_slit", p["soot"], (0.0, s * 0.76, 2.58), (0.48, 0.05, 0.13), bevel=0.0)
+    rivets(p, -0.68, 0.68, 2.86, 0.75)
+    rivets(p, -0.68, 0.68, 2.86, -0.75)
+    coil(p, (-0.86, 0.0, 2.34), 0.14, 0.56, turns=2, tone="copper")
+    prism("roof_snow", p["snow"], (0, 0, 3.10), (1.66, 1.56, 0.36), ridge=0.15, bevel=0.02)
+    box("roof_ice", p["ice"], (-0.72, 0.0, 3.04), (0.28, 1.48, 0.14), bevel=0.0)
+    for x, y, h in ((0.76, -0.82, 0.34), (0.25, -0.92, 0.28), (-0.55, -0.92, 0.38), (0.76, 0.82, 0.30), (-0.55, 0.92, 0.34), (-0.92, 0.0, 0.36)):
+        cyl("icicle", p["ice_dk"], (x, y, 2.14 - h), 1e-3, h, sides=6, top_radius=0.06, bevel=0.0)
+    beam("flag_bar", p["iron_dk"], (0.48, -0.76, 2.94), (0.48, -1.16, 2.94), thick=0.05)
+    kit.begin_part("anim_flag")
+    box("pennant_top", p["tarp"], (0.48, -1.06, 2.56), (0.34, 0.05, 0.34), bevel=0.0)
+    box("pennant_tail", p["tarp_dk"], (0.48, -1.06, 2.30), (0.24, 0.045, 0.26), bevel=0.0, taper=0.55, taper_y=1.0)
+    kit.end_part()
+
+
+def _h03Q_drill(p):
+    """Coroa de broca invertida (anim_drill) com sulcos helicoidais, nervuras e lamparina de serviço."""
+    kit.begin_part("anim_drill")
+    cyl("crown_mast", p["iron_dk"], (0, 0, 3.4), 0.11, 0.4, sides=8, bevel=0.0)
+    cyl("drill_cone", p["rust"], (0, 0, 3.55), 0.05, 0.9, sides=12, top_radius=0.62, bevel=0.0)
+    for z in (3.76, 4.02, 4.28):
+        r = 0.05 + (z - 3.55) / 0.9 * 0.57
+        cyl("drill_flute", p["iron_dk"], (0, 0, z), r + 0.03, 0.055, sides=12, bevel=0.0)
+    for k in range(4):
+        a = k * math.pi / 2 + math.pi / 4
+        beam("drill_rib", p["iron"], (math.cos(a) * 0.08, math.sin(a) * 0.08, 3.60), (math.cos(a) * 0.62, math.sin(a) * 0.62, 4.44), thick=0.05)
+    cyl("crown_plate", p["iron_dk"], (0, 0, 4.42), 0.36, 0.05, sides=12, bevel=0.0)
+    lamp(p, (0.0, 0.0, 4.45))
+    kit.end_part()
+
+
+def _h03Q_ground(p):
+    """Primeiro andar: compressor com piloto aceso, tanque de ar, carretel giratório, tambor e poço de cru."""
+    box("compressor", p["rust"], (1.08, 0.1, 0.1), (0.56, 0.72, 0.52), bevel=0.03)
+    for dy in (-0.22, 0.0, 0.22):
+        box("comp_fin", p["iron_dk"], (1.08, 0.1 + dy, 0.18), (0.60, 0.05, 0.36), bevel=0.0)
+    box("pilot_bezel", p["soot"], (1.36, 0.1, 0.27), (0.05, 0.20, 0.19), bevel=0.0)
+    kit.begin_part("anim_glow", unique=True)
+    box("pilot_glow", p["lamp"], (1.39, 0.1, 0.30), (0.05, 0.13, 0.13), bevel=0.0)
+    kit.end_part()
+    cyl("air_tank", p["snow_dk"], (1.12, -0.58, 0.34), 0.20, 0.85, sides=10, bevel=0.0, rot=("X", math.radians(90)))
+    for dy in (-0.36, 0.04):
+        cyl("tank_band", p["iron_dk"], (1.12, -0.58 + dy, 0.34), 0.215, 0.06, sides=10, bevel=0.0, rot=("X", math.radians(90)))
+    for sy in (0.78, 1.12):
+        box("reel_stand", p["iron_dk"], (0.98, sy, 0.1), (0.12, 0.06, 0.44), bevel=0.0)
+    kit.begin_part("anim_wheel", unique=True)
+    rc = (0.98, 0.95, 0.46)
+    cyl("hose_reel", p["tarp_dk"], (rc[0], rc[1] + 0.11, rc[2]), 0.28, 0.22, sides=10, bevel=0.0, rot=("X", math.radians(90)))
+    for dy in (-0.11, 0.13):
+        cyl("reel_flange", p["iron"], (rc[0], rc[1] + dy, rc[2]), 0.33, 0.04, sides=10, bevel=0.0, rot=("X", math.radians(90)))
+    for k in range(3):
+        a = k * math.pi / 3
+        dx, dz = math.cos(a) * 0.30, math.sin(a) * 0.30
+        beam("reel_spoke", p["iron_dk"], (rc[0] - dx, rc[1] - 0.12, rc[2] - dz), (rc[0] + dx, rc[1] - 0.12, rc[2] + dz), thick=0.035)
+    kit.end_part()
+    beam("hose", p["soot"], (1.08, 0.5, 0.58), (0.3, -0.2, 2.12), thick=0.055)
+    drum(p, (-0.82, 1.12, 0.1))
+    sump(p, (-0.12, -1.08, 0.1), 0.32)
+    drift(p, (-1.15, -0.55, 0.1), (0.45, 0.95, 0.36), rot_z=math.radians(180))
+
+
 def h03Q_icy_tower():
     """Sonda convertida em torre de tiro: A-frame de ferro, plataforma de combate fechada e rebitada e o cone de
     broca voltado para baixo como coroa; compressor de querosene e carretel de mangueira no primeiro andar."""
     p = pal()
     box("pad", p["mud"], (0, 0, 0), (2.8, 2.8, 0.1), bevel=0.03)
-    # Dois A-frames (visão lateral em x), ligados por travessas.
-    for s in (-1, 1):
-        for sx in (-1, 1):
-            beam("a_leg", p["iron"], (sx * 1.15, s * 0.8, 0.1), (sx * 0.12, s * 0.62, 3.5), thick=0.14)
-        beam("a_cross", p["iron_dk"], (-0.8, s * 0.74, 0.9), (0.8, s * 0.74, 0.9), thick=0.07)
-        beam("a_brace", p["iron_dk"], (-0.8, s * 0.74, 0.9), (0.0, s * 0.68, 2.2), thick=0.06)
-        beam("a_brace", p["iron_dk"], (0.8, s * 0.74, 0.9), (0.0, s * 0.68, 2.2), thick=0.06)
-    for z in (0.5, 2.0):
-        beam("tie", p["iron_dk"], (0, -0.8, z), (0, 0.8, z), thick=0.08)
-    # Plataforma fechada: caixa rebitada com fresta de tiro e a neve ao sotavento no teto.
-    box("platform", p["iron"], (0, 0, 2.25), (1.5, 1.5, 0.85), bevel=0.04, taper=0.92, taper_y=0.92)
-    box("platform_floor", p["iron_dk"], (0, 0, 2.15), (1.95, 1.95, 0.12), bevel=0.02)
-    for s in (-1, 1):
-        box("slit", p["soot"], (0.8, s * 0.38, 2.5), (0.05, 0.4, 0.14), bevel=0.0)
-    rivets(p, -0.7, 0.7, 2.65, 0.87)
-    rivets(p, -0.7, 0.7, 2.65, -0.87)
-    prism("roof_snow", p["snow"], (0, 0, 3.1), (1.6, 1.5, 0.35), ridge=0.15, bevel=0.02)
-    # Coroa: cone de broca com a ponta para baixo, num mastro curto.
-    kit.begin_part("anim_drill")
-    cyl("crown_mast", p["iron_dk"], (0, 0, 3.4), 0.1, 0.4, sides=6, bevel=0.0)
-    cyl("drill_cone", p["rust"], (0, 0, 3.55), 0.05, 0.9, sides=8, top_radius=0.62, bevel=0.0)
-    for z in (3.8, 4.05, 4.3):
-        r = 0.05 + (z - 3.55) / 0.9 * 0.57
-        cyl("drill_flute", p["iron_dk"], (0, 0, z), r + 0.02, 0.06, sides=8, bevel=0.0)
-    lamp(p, (0.0, 0.0, 4.45))
-    kit.end_part()
-    # Primeiro andar: compressor de querosene e o carretel de mangueira.
-    box("compressor", p["rust"], (1.1, 0.1, 0.1), (0.55, 0.7, 0.5), bevel=0.03)
-    cyl("air_tank", p["snow_dk"], (1.15, -0.55, 0.32), 0.2, 0.85, sides=8, bevel=0.0, rot=("X", math.radians(90)))
-    cyl("hose_reel", p["tarp_dk"], (1.0, 0.95, 0.3), 0.34, 0.2, sides=10, bevel=0.0, rot=("X", math.radians(90)))
-    cyl("hose_hub", p["iron_dk"], (1.0, 0.95, 0.3), 0.12, 0.26, sides=6, bevel=0.0, rot=("X", math.radians(90)))
-    beam("hose", p["soot"], (1.1, 0.5, 0.55), (0.3, -0.2, 2.1), thick=0.05)
-    drum(p, (-0.8, 1.15, 0.1))
-    sump(p, (-0.1, -1.1, 0.1), 0.3)
+    _h03Q_frame(p)
+    _h03Q_platform(p)
+    _h03Q_drill(p)
+    _h03Q_ground(p)
 
 
 # ---------------------------------------------------------------------------------------------------------

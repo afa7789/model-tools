@@ -401,40 +401,95 @@ def h011_siege_factory():
 # ---------------------------------------------------------------------------------------------------------
 
 
+def _h073_footing(p):
+    """Base de concreto rachado, culatra rebitada de sal de prata e roda de válvula animada."""
+    box("footing_low", p["concrete_dk"], (0, 0, 0.1), (2.05, 2.05, 0.16), bevel=0.03, taper=0.94, taper_y=0.94)
+    box("footing", p["concrete"], (0, 0, 0.26), (1.82, 1.82, 0.18), bevel=0.03, taper=0.92, taper_y=0.92)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("foot_clamp", p["silver_dk"], (sx * 0.88, sy * 0.88, 0.1), (0.24, 0.24, 0.26), bevel=0.02)
+    box("breech", p["silver_dk"], (0.12, 0, 0.44), (0.96, 0.84, 0.64), bevel=0.04)
+    box("breech_top", p["silver"], (0.12, 0, 1.08), (0.88, 0.76, 0.09), bevel=0.02)
+    box("breech_hatch", p["concrete_lt"], (0.61, 0, 0.56), (0.07, 0.52, 0.34), bevel=0.01)
+    box("hatch_latch", p["brass"], (0.66, 0.16, 0.68), (0.05, 0.09, 0.09), bevel=0.0)
+    for sy in (-0.36, 0.36):
+        box("breech_rib", p["rust_dk"], (0.12, sy, 0.48), (0.98, 0.07, 0.56), bevel=0.0)
+    cyl("wheel_axle", p["rust_dk"], (0.12, -0.40, 0.76), 0.05, 0.14, sides=8, bevel=0.0, rot=("X", math.radians(90)))
+    kit.begin_part("anim_wheel", unique=True)
+    wc = (0.12, -0.56, 0.76)
+    arc("wheel", p["silver"], wc, 0.27, 18.0, 348.0, thick=0.055, az=90.0, n=12, taper=False)
+    for k in range(4):
+        t = math.radians(45 + k * 90)
+        tip = (wc[0] + 0.26 * math.cos(t), wc[1], wc[2] + 0.26 * math.sin(t))
+        beam("wheel_spoke", p["silver_dk"], wc, tip, thick=0.035)
+    cyl("wheel_hub", p["brass"], (wc[0], wc[1] + 0.04, wc[2]), 0.065, 0.08, sides=8, bevel=0.0, rot=("X", math.radians(90)))
+    kit.end_part()
+
+
+def _h073_mast_and_lantern(p):
+    """Mastro torto de sinal, crescente dominante de prata, lanterna morta em gaiola e rack de cartuchos."""
+    mast = (Vector((-0.1, 0.0, 0.9)), Vector((0.3, 0.0, 3.6)))
+    beam("mast", p["wood_dk"], mast[0], mast[1], thick=0.25)
+    for t in (0.2, 0.45, 0.7, 0.9):
+        c = mast[0].lerp(mast[1], t)
+        ring("mast_ring", p["silver_dk"], (c.x, c.y, c.z), 0.11, 0.08, thick=0.045, sides=10)
+    for k in range(5):
+        c = mast[0].lerp(mast[1], 0.18 + k * 0.15)
+        box("mast_rung", p["rust"], (c.x - 0.18, c.y, c.z), (0.14, 0.34, 0.045), bevel=0.0)
+    beam("feed_pipe", p["silver_dk"], (0.32, 0.28, 1.05), (0.38, 0.18, 2.85), thick=0.055)
+    crescent(p, (0.08, 0.0, 2.74), 0.86, thick=0.14, mid=270.0, span=205.0, az=90.0, tone="silver")
+    beam("lantern_arm", p["wood_dk"], (0.22, 0.0, 3.04), (0.64, 0.0, 3.04), thick=0.085)
+    beam("lantern_brace", p["wood_dk"], (0.16, 0.0, 2.62), (0.48, 0.0, 3.02), thick=0.055)
+    dead_lantern(p, (0.62, 0.0, 2.66), size=2.1)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("cage_bar", p["silver_dk"], (0.62 + sx * 0.14, sy * 0.14, 2.74), (0.035, 0.035, 0.34), bevel=0.0)
+    box("rack_bot", p["rust_dk"], (0.42, 0.0, 1.25), (0.30, 0.64, 0.06), bevel=0.0)
+    box("rack_top", p["brass"], (0.42, 0.0, 1.66), (0.24, 0.62, 0.05), bevel=0.0)
+    kit.begin_part("anim_glow", unique=True)
+    for y in (-0.21, 0.0, 0.21):
+        cyl("cartridge", p["glass"], (0.44, y, 1.31), 0.062, 0.35, sides=10, bevel=0.0)
+    kit.end_part()
+
+
+def _h073_dish(p):
+    """Prato parabólico prateado (anim_dish) com nervuras, lente fria e pinos coletores."""
+    kit.begin_part("anim_dish")
+    tilt = math.radians(38)
+    cyl("swivel_pin", p["silver_dk"], (0.3, 0.0, 3.55), 0.08, 0.35, sides=10, bevel=0.0)
+    cyl("swivel_collar", p["brass"], (0.3, 0.0, 3.68), 0.13, 0.09, sides=10, bevel=0.0)
+    cyl("dish_back", p["silver_dk"], (0.28, 0.0, 3.83), 0.14, 0.16, sides=14, top_radius=0.38, bevel=0.0, rot=("Y", tilt))
+    cyl("dish", p["silver"], (0.3, 0.0, 3.85), 0.13, 0.45, sides=16, top_radius=0.72, bevel=0.0, rot=("Y", tilt))
+    cyl("lens", p["glass"], (0.50, 0.0, 4.23), 0.06, 0.07, sides=12, top_radius=0.36, bevel=0.0, rot=("Y", tilt))
+    d_fwd = Vector((math.sin(tilt), 0.0, math.cos(tilt)))
+    d_side = Vector((0.0, 1.0, 0.0))
+    d_up = Vector((-math.cos(tilt), 0.0, math.sin(tilt)))
+    rim_c = Vector((0.3, 0.0, 3.85)) + d_fwd * 0.42
+    focus = Vector((0.8, 0.0, 4.30))
+    for k in range(3):
+        a = math.radians(30 + k * 120)
+        p_rim = rim_c + (d_side * math.cos(a) + d_up * math.sin(a)) * 0.62
+        beam("dish_prong", p["silver_dk"], tuple(p_rim), tuple(focus), thick=0.035)
+    kit.end_part()
+
+
 def h073_elunes_lantern():
     """Mastro de sinal ferroviário fora do prumo: lanterna de vidro morto, prato prateado côncavo no pino e
     a culatra de cartucho de sal de prata ao pé."""
     p = pal()
     pad(p, (2.8, 2.8))
-    fog(p, ((1.0, 1.0, 0.7, 0.4), (1.1, -0.9, 0.6, 0.4), (-1.0, -1.1, 0.6, 0.4)))
-    box("footing", p["concrete_dk"], (0, 0, 0.1), (1.9, 1.9, 0.3), bevel=0.04, taper=0.9, taper_y=0.9)
-    box("breech", p["silver_dk"], (0.15, 0, 0.4), (0.9, 0.8, 0.62), bevel=0.04)
-    box("breech_hatch", p["concrete_lt"], (0.62, 0, 0.55), (0.06, 0.5, 0.3), bevel=0.0)
-    mast = ((-0.1, 0.0, 0.9), (0.3, 0.0, 3.6))
-    beam("mast", p["wood_dk"], mast[0], mast[1], thick=0.24)
-    for t in (0.25, 0.55, 0.85):
-        c = Vector(mast[0]).lerp(Vector(mast[1]), t)
-        ring("mast_ring", p["silver_dk"], (c.x, c.y, c.z), 0.09, 0.07, thick=0.04, sides=6)
-    # Lanterna morta grande, no braço, e o prato côncavo prateado inclinado para a lane.
-    beam("lantern_arm", p["wood_dk"], (0.25, 0.0, 3.0), (0.55, 0.0, 3.0), thick=0.08)
-    dead_lantern(p, (0.6, 0.0, 2.7), size=2.2)
-    kit.begin_part("anim_dish")
-    cyl("swivel_pin", p["silver_dk"], (0.3, 0.0, 3.55), 0.07, 0.35, sides=6, bevel=0.0)
-    cyl("dish", p["silver"], (0.3, 0.0, 3.85), 0.12, 0.45, sides=12, top_radius=0.7, bevel=0.0, rot=("Y", math.radians(38)))
-    cyl("lens", p["glass"], (0.3 + 0.2, 0.0, 3.85 + 0.38), 0.05, 0.06, sides=8, top_radius=0.36, bevel=0.0, rot=("Y", math.radians(38)))
-    kit.end_part()
-    # Rack de três cartuchos carregados presos no mastro e a caixa de cartuchos gastos no pé.
-    box("rack_clip", p["rust_dk"], (0.4, 0.0, 1.25), (0.3, 0.6, 0.06), bevel=0.0)
-    for y in (-0.2, 0.0, 0.2):
-        cyl("cartridge", p["glass"], (0.42, y, 1.3), 0.055, 0.34, sides=6, bevel=0.0)
-    crate(p, (0.85, 0.8, 0.1), (0.6, 0.5, 0.34), rot_z=0.3)
-    casings(p, (0.75, -0.95, 0.1), count=6)
-    for dx in (0.0, 0.2):
-        box("salt_crust", p["fog"], (1.0 + dx, 0.3, 0.1), (0.18, 0.2, 0.05), bevel=0.0, rot_z=dx)
-    # Estais fora do prumo.
-    for ax, ay in ((1.05, 1.05), (1.05, -1.05), (-1.05, 0.2)):
-        beam("stay", p["soot"], (0.28, 0.0, 3.3), (ax, ay, 0.1), thick=0.03)
-        box("stay_stake", p["wood_dk"], (ax, ay, 0.1), (0.08, 0.08, 0.22), bevel=0.0)
+    fog(p, ((1.0, 1.0, 0.75, 0.45), (1.1, -0.9, 0.65, 0.45), (-1.0, -1.1, 0.65, 0.45), (-1.0, 1.0, 0.55, 0.35)))
+    _h073_footing(p)
+    _h073_mast_and_lantern(p)
+    _h073_dish(p)
+    crate(p, (0.85, 0.85, 0.1), (0.62, 0.52, 0.36), rot_z=0.3)
+    casings(p, (0.78, -0.95, 0.1), count=6)
+    for dx in (0.0, 0.22):
+        box("salt_crust", p["fog"], (1.02 + dx, 0.32, 0.1), (0.20, 0.22, 0.06), bevel=0.0, rot_z=dx)
+    for ax, ay in ((1.08, 1.08), (1.08, -1.08), (-1.08, 0.2)):
+        beam("stay", p["soot"], (0.28, 0.0, 3.3), (ax, ay, 0.1), thick=0.032)
+        cyl("turnbuckle", p["silver_dk"], ((0.28 + ax * 3) / 4, ay * 0.75, 0.85), 0.045, 0.18, sides=8, bevel=0.0)
+        box("stay_stake", p["wood_dk"], (ax, ay, 0.1), (0.09, 0.09, 0.24), bevel=0.0)
     plaques(p, (-0.95, 0.95), count=3, step=0.3, along="x")
 
 

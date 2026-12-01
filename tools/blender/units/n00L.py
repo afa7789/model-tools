@@ -26,7 +26,6 @@ HIP, KNEE_Y, ANKLE, WAIST, NECK, TOP = 1.1, 0.64, 0.17, 1.36, 2.0, 2.5
 # Leva seq, direcao escolhida pelo usuario (2026-11-19): "listras de musculo" e "nao deixe o braco tao forte".
 # Bracos magros e nervosos: ombro estreito, braco fino, antebraco LONGO ate garras; nada de braco de fisiculturista
 SHOULDER, ELBOW, WRIST, FIST = (0.66, 1.98, 0.05), (0.8, 1.46, 0.26), (0.8, 0.9, 0.74), (0.8, 0.6, 0.92)
-HUMP_Z = -0.62
 
 
 def mirror(p, s):
@@ -75,38 +74,49 @@ def shoulder(s):
 
 
 def torso():
-    H.frustum("spine", "recess", (0, WAIST - 0.04, 0), (0, 1.74, 0.02), (0.33, 0.26), (0.46, 0.32), sides=8)
-    for s in (-1, 1):                                                                                    # oblíquos
-        bulb("spine", "muscle", (s * 0.24, WAIST - 0.04, 0.06), (s * 0.42, 1.78, 0.08), (0.17, 0.3))
-        bulb("spine", "muscle_lt", (s * 0.14, WAIST, 0.26), (s * 0.18, 1.56, 0.32), (0.13, 0.1))       # reto do abdome
-    H.frustum("spine", "tendon", (0, WAIST, 0.2), (0, 1.56, 0.27), (0.06, 0.07), (0.07, 0.07), sides=4)   # linha alba
-    H.frustum("spine", "recess", (0, 1.66, 0.02), (0, 2.1, 0.1), (0.46, 0.34), (0.6, 0.42), sides=8)      # fundo escuro do peito: os feixes ficam por cima
-    H.frustum("spine", "recess", (0, 2.1, 0.1), (0, 2.3, 0.1), (0.6, 0.42), (0.36, 0.28), sides=8)
+    # V-taper atletico: cintura estreita e seca alargando para dorsais/ombros largos, sem barriga nem volume excessivo atras
+    H.frustum("spine", "recess", (0, WAIST - 0.04, 0), (0, 1.74, 0.02), (0.28, 0.21), (0.44, 0.27), sides=8)
+    for s in (-1, 1):                                                                                    # oblíquos enxutos
+        bulb("spine", "muscle", (s * 0.22, WAIST - 0.04, 0.06), (s * 0.42, 1.78, 0.08), (0.14, 0.22))
+        bulb("spine", "muscle_lt", (s * 0.13, WAIST, 0.22), (s * 0.18, 1.56, 0.28), (0.12, 0.09))       # reto do abdome
+    H.frustum("spine", "tendon", (0, WAIST, 0.18), (0, 1.56, 0.24), (0.055, 0.06), (0.065, 0.06), sides=4)   # linha alba
+    H.frustum("spine", "recess", (0, 1.66, 0.02), (0, 2.1, 0.06), (0.44, 0.27), (0.58, 0.31), sides=8)      # fundo escuro do peito
+    H.frustum("spine", "recess", (0, 2.1, 0.06), (0, 2.3, 0.04), (0.58, 0.31), (0.34, 0.23), sides=8)
     fangs()
     for s in (-1, 1):
-        # peitoral: um feixe carmim grosso de cada lado da cabeça, tendão claro na borda de fora
-        bulb("spine", "muscle_lt", (s * 0.08, 2.2, 0.36), (s * 0.62, 2.12, 0.3), (0.14, 0.14))       # peitoral: dois feixes em leque
-        bulb("spine", "muscle", (s * 0.08, 2.02, 0.4), (s * 0.58, 1.92, 0.32), (0.1, 0.12))
-        # trapézio: dois feixes do pescoço ao ombro, por cima (o que a câmera de partida vê)
-        # trapezio e dorsais em LEQUE a partir da espinha, larguras desiguais e pontas afinadas: e o que a camera de
-        # partida ve de cima, e onde a fibra tem de ler (nao listras iguais)
-        for z0, z1, tone, r in ((0.14, 0.2, "muscle_lt", 0.13), (-0.04, -0.02, "muscle", 0.1), (-0.2, -0.24, "muscle_lt", 0.15),
-                                (-0.4, -0.5, "muscle", 0.11)):
-            bulb("spine", tone, (s * 0.08, 2.42, z0), (s * 0.64, 2.24, z1), (r, r))
+        bulb("spine", "muscle_lt", (s * 0.08, 2.2, 0.34), (s * 0.62, 2.12, 0.28), (0.14, 0.13))       # peitoral superior
+        bulb("spine", "muscle", (s * 0.08, 2.02, 0.38), (s * 0.58, 1.92, 0.3), (0.1, 0.11))           # peitoral inferior
+        # trapezio enxuto em leque do pescoco ao ombro (rente ao tronco, sem projetar corcova atras)
+        for z0, z1, tone, r in ((0.14, 0.18, "muscle_lt", 0.12), (-0.02, -0.02, "muscle", 0.11), (-0.16, -0.18, "muscle_lt", 0.11)):
+            bulb("spine", tone, (s * 0.08, 2.36, z0), (s * 0.62, 2.20, z1), (r, r * 0.85))
         shoulder(s)
-    H.frustum("pelvis", "recess", (0, 0.9, 0), (0, WAIST, 0), (0.3, 0.24), (0.33, 0.26), sides=8)
-    H.frustum("pelvis", "wine", (0, 1.06, 0.18), (0, 1.3, 0.2), (0.12, 0.05), (0.2, 0.06), sides=4)
+    H.frustum("pelvis", "recess", (0, 0.9, 0), (0, WAIST, 0), (0.28, 0.22), (0.28, 0.21), sides=8)
+    H.frustum("pelvis", "wine", (0, 1.06, 0.16), (0, 1.3, 0.18), (0.11, 0.05), (0.18, 0.06), sides=4)
 
 
-def hump():
-    """Corcova de músculo nas costas (dois lobos estriados), a espinha em tendão claro e o coração exposto no topo."""
-    ys, rs = (1.56, 1.76, 2.02, 2.26), (0.14, 0.27, 0.31, 0.2)
+def back_muscles():
+    """Costas musculosas em V (dorsais largos afunilando para cintura seca, escapulas e trapezio inferior esculpidos,
+    sulco espinhal limpo com vertebras de tendao e coracao encaixado rente entre as omoplatas — sem corcova/lump)."""
+    # sulco escuro da espinha para destacar o relevo dos musculos laterais
+    H.frustum("spine", "recess", (0, WAIST - 0.02, -0.16), (0, 2.18, -0.24), (0.12, 0.08), (0.16, 0.10), sides=6)
     for s in (-1, 1):
-        H.chain("spine", "wine", [(s * 0.22, y, HUMP_Z) for y in ys[:3]], [(r, r * 1.2) for r in rs[:3]], sides=6)
-        H.chain("spine", "muscle", [(s * 0.22, y, HUMP_Z) for y in ys[2:]], [(r, r * 1.2) for r in rs[2:]], sides=6)
-    H.frustum("spine", "tendon", (0, 1.62, HUMP_Z - 0.3), (0, 2.2, HUMP_Z - 0.34), (0.08, 0.08), (0.08, 0.08), sides=4)
-    H.frustum("spine", "heart_dk", (0, 2.18, HUMP_Z + 0.06), (0, 2.34, HUMP_Z + 0.06), (0.2, 0.2), (0.27, 0.27), sides=8)
-    H.frustum("spine", "heart", (0, 2.34, HUMP_Z + 0.06), (0, 2.52, HUMP_Z + 0.06), (0.27, 0.27), (0.14, 0.14), sides=8)
+        # dorsais (latissimus dorsi) em V marcante da cintura estreita ate sob as axilas
+        bulb("spine", "muscle_lt", (s * 0.24, WAIST + 0.02, -0.14), (s * 0.58, 2.00, -0.12), (0.15, 0.11))
+        bulb("spine", "muscle", (s * 0.15, WAIST + 0.06, -0.20), (s * 0.44, 1.92, -0.22), (0.13, 0.10))
+        # escapulas / infraespinal e redondo maior: relevo atletico na parte superior das costas
+        bulb("spine", "muscle_lt", (s * 0.18, 2.04, -0.26), (s * 0.56, 2.14, -0.14), (0.12, 0.09))
+        bulb("spine", "wine", (s * 0.14, 1.88, -0.26), (s * 0.48, 2.02, -0.20), (0.11, 0.09))
+        # trapezio inferior fechando em V para o centro da espinha
+        bulb("spine", "muscle", (s * 0.34, 2.22, -0.22), (s * 0.09, 1.82, -0.27), (0.10, 0.08))
+        # eretores da espinha (duas colunas lombares ladeando o sulco central)
+        bulb("spine", "wine", (s * 0.12, WAIST - 0.06, -0.20), (s * 0.13, 1.78, -0.25), (0.095, 0.085))
+    # crista vertebral segmentada no sulco central (curva anatomica enxuta)
+    verts = ((1.38, -0.23, 0.045), (1.54, -0.26, 0.05), (1.70, -0.29, 0.055), (1.86, -0.31, 0.055), (2.02, -0.31, 0.05))
+    for y, z, r in verts:
+        H.frustum("spine", "tendon", (0, y - 0.04, z + 0.02), (0, y + 0.05, z - 0.03), (r, r * 0.8), (r * 0.5, r * 0.5), sides=4)
+    # coracao demoniaco encaixado rente entre as omoplatas (acento laranja sem formar caroço/lump)
+    H.frustum("spine", "heart_dk", (0, 2.12, -0.22), (0, 2.26, -0.22), (0.13, 0.11), (0.17, 0.13), sides=8)
+    H.frustum("spine", "heart", (0, 2.24, -0.22), (0, 2.38, -0.20), (0.17, 0.13), (0.09, 0.08), sides=8)
 
 
 def legs():
@@ -155,7 +165,7 @@ def arms():
 def make():
     head()
     torso()
-    hump()
+    back_muscles()
     legs()
     arms()
 

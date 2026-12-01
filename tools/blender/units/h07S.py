@@ -6,6 +6,8 @@ import math
 import pathlib
 import sys
 
+import bmesh
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
@@ -14,6 +16,7 @@ PALETTE = {
     "wood": 0x4F312C, "wood_lt": 0x6A453B, "copper": 0xC8693A, "copper_lt": 0xE0894F, "sail": 0xE08A30,
     "dark": 0x4A2A26, "batten": 0x4E2A22, "teal": 0x1E6B78, "deck": 0xC8A868, "bamboo": 0xCFB46C, "puff": 0xE2DED6,
     "smoke": 0x4A4644, "cargo": 0xB5502E, "black": 0x3A3230,
+    "cloud_hi": 0xF7FAFF, "cloud": 0xE4ECF6, "cloud_sh": 0xB8C7DA,
 }
 
 YC = 1.1                      # eixo do barril
@@ -31,8 +34,8 @@ def ring(bone, tone, z0, z1, r0, r1, y=YC, x=0.0, sides=8):
 def barrel():
     for (z0, r0), (z1, r1) in zip(BARREL, BARREL[1:]):
         H.frustum("hull", "wood", (0, YC, z0), (0, YC, z1), (r0, r0 * 0.82), (r1, r1 * 0.82), 10)
-    for z in (0.5, -0.62):
-        H.frustum("hull", "copper", (0, YC, z - 0.06), (0, YC, z + 0.06), (0.74, 0.62), (0.74, 0.62), 10)
+    for z in (0.90, -0.90):
+        H.frustum("hull", "copper", (0, YC, z - 0.06), (0, YC, z + 0.06), (0.70, 0.58), (0.70, 0.58), 10)
     H.frustum("hull", "copper", (0, YC, 1.3), (0, YC, 1.36), (0.43, 0.36), (0.43, 0.36), 10)      # aro da proa
     H.frustum("hull", "wood_lt", (0, YC, 1.34), (0, YC, 1.4), (0.3, 0.25), (0.3, 0.25), 10)        # tampa
     H.frustum("hull", "wood_lt", (0, YC, -1.3), (0, YC, -1.36), (0.44, 0.36), (0.4, 0.33), 10)
@@ -79,21 +82,76 @@ def rails():
     H.box("hull", "bamboo", (0, 1.84, -1.15), (1.0, 0.05, 0.05))
 
 
-GUN_Y, GUN_Z = 1.12, (0.42, -0.32)      # os dois canhões de cada bordo
-GUN_X0, GUN_X1 = 0.5, 1.2               # de dentro do barril até a boca
+GUN_Y, GUN_Z = 1.16, (0.58, 0.0, -0.58)  # tres canhoes de cada bordo (3 tiros)
+GUN_X0, GUN_X1 = 0.5, 1.24               # de dentro do barril ate a boca
 
 
 def cannons():
-    """Canhões de bordo (a nota: broadside cannons): dois de bambu claro com boca de cobre de cada lado, apontando
-    para fora; os da esquerda (+x) ficam no osso guns.L (o tiro sai da boca deles: data/unit_muzzle.tsv)."""
+    """Canhoes de bordo: tres de bambu claro ornamentados com anel de ferro e boca de cobre de cada lado (6 ao todo);
+    os da esquerda (+x) ficam no osso guns.L com 3 puffs de disparo escalonados."""
     for s, bone in ((1, "guns.L"), (-1, "guns.R")):
         for z in GUN_Z:
-            H.frustum(bone, "bamboo", (s * GUN_X0, GUN_Y, z), (s * GUN_X1, GUN_Y, z), (0.12, 0.12), (0.11, 0.11), 8)
-            H.frustum(bone, "dark", (s * 0.8, GUN_Y, z), (s * 0.86, GUN_Y, z), (0.135, 0.135), (0.135, 0.135), 8)    # amarra
-            H.frustum(bone, "copper_lt", (s * (GUN_X1 - 0.1), GUN_Y, z), (s * (GUN_X1 + 0.03), GUN_Y, z), (0.16, 0.16), (0.17, 0.17), 8)
-            H.frustum(bone, "black", (s * (GUN_X1 + 0.03), GUN_Y, z), (s * (GUN_X1 + 0.04), GUN_Y, z), (0.1, 0.1), (0.1, 0.1), 8)  # boca
-    for i, z in enumerate(GUN_Z, 1):    # fumaça do tiro: bolinha escondida no tubo (escala 1), sai e cresce no golpe
+            H.frustum(bone, "copper", (s * 0.56, GUN_Y, z), (s * 0.70, GUN_Y, z), (0.155, 0.155), (0.14, 0.14), 8)
+            H.frustum(bone, "bamboo", (s * GUN_X0, GUN_Y, z), (s * (GUN_X1 - 0.08), GUN_Y, z), (0.12, 0.12), (0.105, 0.105), 8)
+            H.frustum(bone, "dark", (s * 0.86, GUN_Y, z), (s * 0.92, GUN_Y, z), (0.135, 0.135), (0.135, 0.135), 8)
+            H.frustum(bone, "copper_lt", (s * (GUN_X1 - 0.10), GUN_Y, z), (s * (GUN_X1 + 0.03), GUN_Y, z), (0.15, 0.15), (0.165, 0.165), 8)
+            H.frustum(bone, "black", (s * (GUN_X1 + 0.03), GUN_Y, z), (s * (GUN_X1 + 0.045), GUN_Y, z), (0.095, 0.095), (0.095, 0.095), 8)
+    for i, z in enumerate(GUN_Z, 1):    # fumaca do tiro: bolinha escondida no tubo, sai e cresce no golpe (3 tiros)
         H.frustum(f"puff.{i}", "puff", (GUN_X1 - 0.1, GUN_Y - 0.06, z), (GUN_X1 - 0.1, GUN_Y + 0.06, z), (0.07, 0.07), (0.07, 0.07), 6)
+
+
+def cloud_lobe(bone, tone, centre, radii, subdiv=2):
+    """Smooth billowy cumulus cloud lobe (ellipsoidal icosphere, smooth shaded)."""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)
+    cx, cy, cz = centre
+    rx, ry, rz = radii
+    for v in bm.verts:
+        v.co = H.to_blender((cx + v.co.x * rx, cy + v.co.y * ry, cz + v.co.z * rz))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return H.rounded(H._piece(bm, bone, tone))
+
+
+# Berco de nuvens cumulus volumosas sob/em volta do casco + tufos menores flutuando na esteira (abaixo da linha dos canhoes)
+CLOUD_BANK = (
+    # grandes almofadas cumulus na proa, flancos e popa
+    ("cloud_sh", (0.0, 0.36, 0.92), (0.58, 0.22, 0.44), 2),
+    ("cloud", (0.0, 0.50, 1.12), (0.48, 0.26, 0.38), 2),
+    ("cloud_hi", (0.0, 0.62, 1.24), (0.34, 0.22, 0.30), 2),
+    ("cloud_sh", (0.0, 0.38, -1.28), (0.72, 0.26, 0.54), 2),
+    ("cloud", (0.0, 0.58, -1.48), (0.64, 0.34, 0.50), 2),
+    ("cloud_hi", (0.0, 0.74, -1.60), (0.46, 0.28, 0.40), 2),
+    ("cloud", (0.0, 0.56, -1.96), (0.44, 0.28, 0.38), 2),
+    # tufos pequenos de bruma/nuvem na proa e esteira (mantendo os detalhes leves)
+    ("cloud_hi", (0.28, 0.68, -2.28), (0.22, 0.16, 0.22), 1),
+    ("cloud", (-0.34, 0.54, -2.22), (0.20, 0.15, 0.20), 1),
+    ("cloud_hi", (0.0, 0.46, 1.54), (0.20, 0.14, 0.18), 1),
+)
+CLOUD_SIDE = (
+    # bancos cumulus grandes nos dois bordos, abracando o barril abaixo dos canhoes (y <= 0.90)
+    ("cloud_sh", (0.78, 0.38, 0.44), (0.42, 0.24, 0.42), 2),
+    ("cloud", (0.86, 0.56, 0.50), (0.42, 0.28, 0.40), 2),
+    ("cloud_hi", (0.74, 0.70, 0.66), (0.30, 0.22, 0.30), 2),
+    ("cloud_sh", (0.86, 0.36, -0.24), (0.46, 0.24, 0.48), 2),
+    ("cloud", (0.94, 0.56, -0.20), (0.46, 0.30, 0.46), 2),
+    ("cloud_hi", (0.88, 0.72, -0.10), (0.32, 0.22, 0.34), 2),
+    ("cloud_sh", (0.74, 0.42, -0.96), (0.48, 0.26, 0.46), 2),
+    ("cloud", (0.78, 0.64, -1.04), (0.46, 0.32, 0.44), 2),
+    ("cloud_hi", (0.66, 0.80, -1.12), (0.34, 0.24, 0.34), 2),
+    # pequenos tufos perifericos soltos na borda das nuvens maiores
+    ("cloud_hi", (1.28, 0.64, -0.58), (0.20, 0.16, 0.20), 1),
+    ("cloud", (1.22, 0.54, 0.34), (0.18, 0.14, 0.18), 1),
+    ("cloud_hi", (0.88, 0.68, -1.66), (0.24, 0.18, 0.24), 1),
+)
+
+
+def clouds():
+    """Nuvens cumulus grandes e fofas abracando o casco inferior e a popa, mais nuvenzinhas satelite."""
+    for tone, pos, rad, sub in CLOUD_BANK:
+        cloud_lobe("hull", tone, pos, rad, subdiv=sub)
+    for s in (-1, 1):
+        for tone, (x, y, z), rad, sub in CLOUD_SIDE:
+            cloud_lobe("hull", tone, (s * x, y, z), rad, subdiv=sub)
 
 
 def basket():
@@ -113,6 +171,7 @@ def make():
     rails()
     cannons()
     basket()
+    clouds()
 
 
 JOINTS = {"hull": ((0, YC, -0.4), (0, YC, 0.4)), "gondola": ((0, YC, -0.9), (0, YC, -0.1)),

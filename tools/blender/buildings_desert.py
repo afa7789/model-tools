@@ -666,36 +666,109 @@ def g_n038_salamander_hatchery():
 # ---------------------------------------------------------------------------------------------------------
 
 
-def g_h07e_ballista_tower():
-    """Torre de defesa: tripé enterrado de derrick e UM trilho alto de arpão; mangueira da canastra ao aríete."""
-    p = pal()
-    pad(p, (2.8, 2.8))
-    dust(p, (2.6, 2.6), h=0.35)
+def _h07e_base_and_frame(p):
+    """Duna enterrada, tripé de derrick com escada, boca gradeada, poço de piche e guincho (anim_wheel1)."""
+    dust(p, (2.62, 2.62), h=0.22, taper=0.90)
+    dust(p, (2.26, 2.26), h=0.38, taper=0.82)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("leg_shoe", p["iron_dk"], (sx * 1.0, sy * 1.0, 0.36), (0.28, 0.28, 0.14), bevel=0.0)
     kit.derrick(p["palm_dk"], p["iron_dk"], None, (0, 0, 0.4), base=2.0, top=0.9, height=2.3)
-    # Boca: caixa de piche entre as pernas da frente, com grade e cortina.
-    box("mouth", p["pitch"], (0.7, 0, 0.4), (0.4, 1.1, 1.1), bevel=0.0)
-    grate(p, 1.0, 0.55, 0.45, 1.5, bars=6)
-    curtain(p, 1.06, -0.25, 0.28, 1.5, 0.8, n=3)
-    box("deck", p["palm"], (0, 0, 2.72), (1.6, 1.6, 0.1), bevel=0.02)
-    cyl("canister", p["pitch"], (-0.35, 0.45, 2.82), 0.27, 0.6, sides=10, bevel=0.0)
-    ring("canister_band", p["iron_dk"], (-0.35, 0.45, 3.15), 0.27, 0.07, thick=0.03, sides=10)
-    cyl("ram", p["iron"], (-0.6, 0, 3.0), 0.13, 0.9, sides=8, bevel=0.0, rot=("Y", math.radians(90)))
+    for i in range(6):
+        box("ladder_rung", p["palm"], (-0.98 + i * 0.08, 0.0, 0.65 + i * 0.34), (0.06, 0.40, 0.05), bevel=0.0)
+    for sy in (-0.20, 0.20):
+        beam("ladder_rail", p["palm_dk"], (-1.02, sy, 0.42), (-0.52, sy, 2.74), thick=0.055)
+    box("mouth", p["pitch"], (0.7, 0, 0.4), (0.42, 1.12, 1.12), bevel=0.0)
+    grate(p, 1.0, 0.56, 0.45, 1.52, bars=8)
+    curtain(p, 1.07, -0.25, 0.30, 1.52, 0.82, n=4)
+    sump(p, (-0.98, -1.04, 0.30), r=0.30)
+    hose(p, [(-0.98, -1.04, 0.34), (-0.62, -0.58, 1.20), (-0.42, 0.25, 2.76)], thick=0.055)
+    # Guincho de ferro na face -y do derrick (anim_wheel1).
+    box("winch_mount", p["iron_dk"], (0.0, -0.74, 1.88), (0.16, 0.20, 0.14), bevel=0.0)
+    beam("winch_cable", p["pitch"], (0.0, -0.86, 1.92), (0.0, -0.72, 2.74), thick=0.035)
+    kit.begin_part("anim_wheel", unique=True)
+    wc = (0.0, -0.86, 1.92)
+    for i in range(10):
+        a0, a1 = i * math.tau / 10, (i + 1) * math.tau / 10
+        p0 = (wc[0] + 0.28 * math.cos(a0), wc[1], wc[2] + 0.28 * math.sin(a0))
+        p1 = (wc[0] + 0.28 * math.cos(a1), wc[1], wc[2] + 0.28 * math.sin(a1))
+        beam("winch_rim", p["iron"], p0, p1, thick=0.055)
+    for k in range(3):
+        a = k * math.pi / 3
+        dx, dz = math.cos(a) * 0.26, math.sin(a) * 0.26
+        beam("winch_spoke", p["iron_dk"], (wc[0] - dx, wc[1], wc[2] - dz), (wc[0] + dx, wc[1], wc[2] + dz), thick=0.038)
+    cyl("winch_hub", p["iron_dk"], (wc[0], wc[1] + 0.05, wc[2]), 0.075, 0.10, sides=8, bevel=0.0, rot=("X", math.radians(90)))
+    kit.end_part()
+
+
+def _h07e_deck(p):
+    """Plataforma superior com mísulas, canastra de piche, aríete, lâmpada de chama e estandarte de lona."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            beam("deck_corbel", p["palm_dk"], (sx * 0.48, sy * 0.48, 2.38), (sx * 0.78, sy * 0.78, 2.74), thick=0.07)
+    box("deck", p["palm"], (0, 0, 2.72), (1.66, 1.66, 0.11), bevel=0.02)
+    for dy in (-0.42, 0.0, 0.42):
+        box("deck_seam", p["palm_dk"], (0, dy, 2.82), (1.62, 0.035, 0.018), bevel=0.0)
+    for sy in (-0.78, 0.78):
+        box("deck_curb", p["palm_dk"], (-0.12, sy, 2.83), (1.36, 0.08, 0.14), bevel=0.0)
+    box("rear_rail", p["palm_dk"], (-0.78, 0, 2.83), (0.08, 1.62, 0.26), bevel=0.0)
+    cyl("canister", p["pitch"], (-0.36, 0.46, 2.82), 0.27, 0.62, sides=14, bevel=0.0)
+    for dz in (0.18, 0.44):
+        ring("canister_band", p["iron_dk"], (-0.36, 0.46, 2.82 + dz), 0.27, 0.06, thick=0.03, sides=14)
+    cyl("canister_cap", p["iron"], (-0.36, 0.46, 3.44), 0.14, 0.06, sides=10, bevel=0.0)
+    cyl("ram", p["iron"], (-0.60, 0, 3.00), 0.135, 0.90, sides=12, bevel=0.0, rot=("Y", math.radians(90)))
+    for dx in (-0.48, -0.05):
+        cyl("ram_collar", p["iron_dk"], (dx, 0, 3.00), 0.165, 0.06, sides=12, bevel=0.0, rot=("Y", math.radians(90)))
+    hose(p, [(-0.36, 0.46, 3.38), (-0.50, 0.25, 3.22), (-0.55, 0.05, 3.06)])
+    flame_lamp(p, (-0.62, -0.62, 2.82), size=0.22, post=0.7)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("brazier_prong", p["iron_dk"], (-0.62 + sx * 0.09, -0.62 + sy * 0.09, 3.55), (0.03, 0.03, 0.16), bevel=0.0)
+    jar(p, (-0.22, -0.52, 2.82), r=0.13, h=0.27)
+    beam("banner_bar", p["palm_dk"], (0.50, -0.78, 2.76), (0.50, -1.14, 2.76), thick=0.05)
+    kit.begin_part("anim_banner", unique=True)
+    box("banner_top", p["canvas"], (0.50, -1.04, 2.34), (0.36, 0.045, 0.40), bevel=0.0)
+    box("banner_band", p["pitch"], (0.50, -1.04, 2.52), (0.37, 0.052, 0.07), bevel=0.0)
+    box("banner_tail", p["canvas_dk"], (0.50, -1.04, 2.04), (0.26, 0.04, 0.30), bevel=0.0, taper=0.45, taper_y=1.0)
+    kit.end_part()
+
+
+def _h07e_ballista(p):
+    """Trilho giratório de arpão (anim_ballista) com arco laminado, corda armada e virote farpado."""
 
     def rz(x):
         return 3.2 + 0.78 * (x + 0.5)
 
     kit.begin_part("anim_ballista")
+    cyl("swivel_post", p["iron_dk"], (0.0, 0.0, 2.83), 0.16, 0.54, sides=12, bevel=0.0)
     for s in (-1, 1):
-        beam("rail", p["iron_dk"], (-0.6, s * 0.17, rz(-0.6)), (1.2, s * 0.17, rz(1.2)), thick=0.12)
-        beam("rail_strut", p["palm_dk"], (0.5, s * 0.55, 2.82), (0.5, s * 0.15, rz(0.5) - 0.04), thick=0.07)
-    for x in (0.0, 0.5, 0.95):
-        box("rail_tie", p["palm"], (x, 0, rz(x) - 0.03), (0.08, 0.4, 0.06), bevel=0.0)
-    beam("harpoon", p["palm"], (-0.2, 0, rz(-0.2) + 0.1), (1.2, 0, rz(1.2) + 0.1), thick=0.12)
-    beam("harpoon_head", p["iron"], (1.15, 0, rz(1.15) + 0.1), (1.55, 0, rz(1.55) + 0.1), thick=0.2)
+        beam("rail", p["iron_dk"], (-0.62, s * 0.17, rz(-0.62)), (1.22, s * 0.17, rz(1.22)), thick=0.115)
+        beam("rail_strut", p["palm_dk"], (0.48, s * 0.52, 2.84), (0.48, s * 0.16, rz(0.48) - 0.04), thick=0.075)
+        # Braços do arco laminado e corda esticada até o gatilho.
+        p_root = (0.86, s * 0.18, rz(0.86))
+        p_mid = (0.82, s * 0.50, rz(0.86) + 0.04)
+        p_tip = (0.56, s * 0.78, rz(0.86) - 0.02)
+        beam("bow_inner", p["palm"], p_root, p_mid, thick=0.11)
+        beam("bow_outer", p["iron"], p_mid, p_tip, thick=0.085)
+        beam("bow_string", p["pitch"], p_tip, (-0.12, s * 0.04, rz(-0.12) + 0.08), thick=0.032)
+    for x in (-0.35, 0.05, 0.50, 0.92):
+        box("rail_tie", p["palm"], (x, 0, rz(x) - 0.03), (0.09, 0.42, 0.065), bevel=0.0)
+    box("trigger_box", p["iron"], (-0.42, 0, rz(-0.42) - 0.02), (0.28, 0.34, 0.20), bevel=0.02)
+    beam("harpoon", p["palm"], (-0.22, 0, rz(-0.22) + 0.10), (1.20, 0, rz(1.20) + 0.10), thick=0.115)
+    beam("harpoon_head", p["iron"], (1.14, 0, rz(1.14) + 0.10), (1.56, 0, rz(1.56) + 0.10), thick=0.19)
+    for s in (-1, 1):
+        beam("harpoon_barb", p["iron_dk"], (1.36, 0, rz(1.36) + 0.10), (1.08, s * 0.18, rz(1.08) + 0.08), thick=0.06)
+        beam("harpoon_fin", p["iron_dk"], (-0.12, 0, rz(-0.12) + 0.10), (-0.28, s * 0.16, rz(-0.28) + 0.10), thick=0.045)
     kit.end_part()
-    hose(p, [(-0.35, 0.45, 3.35), (-0.5, 0.25, 3.2), (-0.55, 0.05, 3.05)])
-    flame_lamp(p, (-0.62, -0.62, 2.82), size=0.22, post=0.7)
-    jar(p, (-0.2, -0.5, 2.82), r=0.12, h=0.25)
+
+
+def g_h07e_ballista_tower():
+    """Torre de defesa: tripé enterrado de derrick e UM trilho alto de arpão; mangueira da canastra ao aríete."""
+    p = pal()
+    pad(p, (2.8, 2.8))
+    _h07e_base_and_frame(p)
+    _h07e_deck(p)
+    _h07e_ballista(p)
 
 
 def g_h079_beacon_of_the_oasis():

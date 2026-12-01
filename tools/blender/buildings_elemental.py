@@ -398,33 +398,108 @@ def h06E_meteor_shower():
 # ---------------------------------------------------------------------------------------------------------
 
 
+def _taper_rod(name, material, a, b, r0, r1, sides=10):
+    """Tronco de cone fechado de a até b, com seção regular de `sides` lados."""
+    import bmesh
+
+    va, vb = Vector(a), Vector(b)
+    d = vb - va
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=sides, radius1=max(r0, 1e-3), radius2=max(r1, 1e-3), depth=d.length)
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, d.length / 2))
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=d.to_track_quat("Z", "Y").to_matrix())
+    bmesh.ops.translate(bm, verts=bm.verts, vec=va)
+    return kit._finish(bm, name, material)
+
+
+def _h076_pedestal(p):
+    """Pedestal de estratos esmagados com contrafortes de basalto, grampos de ferrugem e fendas de âmbar."""
+    for i, (w, h) in enumerate(((2.55, 0.28), (2.15, 0.26), (1.72, 0.24), (1.34, 0.22))):
+        tone = "char" if i % 2 == 0 else "basalt_dk"
+        box("pedestal", p[tone], (-0.18, 0.05, 0.1 + 0.24 * i), (w, w * 0.95, h), bevel=0.04, rot_z=0.12 * i)
+    for k in range(4):
+        a = math.radians(45 + k * 90)
+        cx, cy = -0.18 + math.cos(a) * 1.05, 0.05 + math.sin(a) * 1.0
+        box("ped_buttress", p["basalt"], (cx, cy, 0.1), (0.36, 0.32, 0.64), bevel=0.03, taper=0.58, taper_y=0.72, rot_z=a)
+        box("ped_strap", p["rust"], (cx, cy, 0.40), (0.40, 0.11, 0.08), bevel=0.0, rot_z=a)
+    for dx, dy, z, rz in ((-0.75, 0.55, 0.38, 0.4), (0.35, 0.62, 0.60, -0.5), (-0.82, -0.45, 0.58, 0.9)):
+        seam(p, (dx, dy, z), (0.36, 0.06, 0.06), rot_z=rz)
+    seam(p, (0.28, -0.58, 0.68), (0.14, 0.36, 0.16), rot_z=0.3)
+
+
+def _h076_mast(p, base, axis, fork, tip):
+    """Haste inclinada de fulgurito com anéis isoladores de aço, escoras e colares rebitados."""
+    mid = base.lerp(fork, 0.5)
+    kit.sweep("rod_shaft", p["basalt"], [base, mid, fork, tip], [0.27, 0.24, 0.20, 0.14], sides=12)
+    for t in (0.18, 0.44, 0.70, 0.90):
+        r = 0.28 - 0.06 * t
+        _taper_rod("mast_collar", p["rust" if t < 0.5 else "steel"], base.lerp(fork, t - 0.03), base.lerp(fork, t + 0.03), r, r, sides=10)
+        _taper_rod("mast_insul", p["ash_dk"], base.lerp(fork, t + 0.04), base.lerp(fork, t + 0.08), r + 0.02, r + 0.02, sides=8)
+    for t in (0.35, 0.72):
+        _taper_rod("up_collar", p["steel"], fork.lerp(tip, t - 0.04), fork.lerp(tip, t + 0.04), 0.19, 0.19, sides=10)
+    anchor = base + axis * 1.05
+    for sx, sy in ((-0.88, -0.72), (0.58, -0.15), (-0.68, 0.58)):
+        beam("mast_strut", p["steel"], (sx, sy, 0.68), tuple(anchor), thick=0.085)
+        box("strut_shoe", p["rust"], (sx, sy, 0.64), (0.22, 0.22, 0.11), bevel=0.01)
+
+
+def _h076_crystal(p, fork, tip):
+    """Coroa de quartzo fraturado (peça anim_crystal): ponta principal, dois galhos e drusa central."""
+    kit.begin_part("anim_crystal")
+    _taper_rod("tip_collar", p["rust"], tuple(tip - Vector((0, 0, 0.06))), tuple(tip + Vector((0, 0, 0.04))), 0.17, 0.15, sides=10)
+    _taper_rod("tip_spire", p["glass"], tuple(tip), tuple(tip + Vector((0, 0, 0.45))), 0.13, 1e-3, sides=8)
+    for s in (-1, 1):
+        end = fork + Vector((0.55 * s, 0.35, 1.05))
+        _taper_rod("tine", p["basalt"], fork, end, 0.14, 0.09, sides=10)
+        _taper_rod("tine_band", p["rust"], fork.lerp(end, 0.48), fork.lerp(end, 0.58), 0.14, 0.14, sides=10)
+        _taper_rod("tine_spire", p["glass"], tuple(end), tuple(end + Vector((0.04 * s, 0.03, 0.35))), 0.10, 1e-3, sides=8)
+    core = fork + Vector((0.0, 0.2, 0.45))
+    gem(p, "glass", tuple(core), 0.3, 0.72, sides=8)
+    for sx, sy, dz in ((-0.2, -0.05, 0.08), (0.2, -0.05, 0.08), (0.0, -0.18, 0.14)):
+        gem(p, "smoke", (core.x + sx, core.y + sy, core.z + dz), 0.13, 0.36, sides=6)
+    kit.end_part()
+
+
+def _h076_ground_rig(p, base):
+    """Dínamo queimado elevado no degrau frontal com volante animado, poste de aterramento e corrente."""
+    dx0, dy0, dz0 = 0.82, -0.52, 0.38
+    dynamo(p, (dx0, dy0, dz0))
+    for dx in (-0.18, 0.0, 0.18):
+        box("dyn_fin", p["basalt_dk"], (dx0 + dx, dy0, dz0 + 0.04), (0.04, 0.48, 0.24), bevel=0.0)
+    box("dyn_axle", p["steel"], (dx0, dy0 - 0.24, dz0 + 0.20), (0.08, 0.14, 0.08), bevel=0.0)
+    kit.begin_part("anim_wheel1")
+    wc = (dx0, dy0 - 0.34, dz0 + 0.24)
+    loop(p, "rust", wc, 0.24, 0.05, n=12, plane="xz")
+    for k in range(4):
+        a = k * math.pi / 4
+        rx, rz = math.cos(a) * 0.23, math.sin(a) * 0.23
+        beam("fly_spoke", p["steel"], (wc[0] - rx, wc[1], wc[2] - rz), (wc[0] + rx, wc[1], wc[2] + rz), thick=0.034)
+    cyl("fly_hub", p["steel"], (wc[0], wc[1] + 0.04, wc[2]), 0.065, 0.08, sides=8, bevel=0.0, rot=("X", math.radians(90)))
+    kit.end_part()
+    chain(p, tuple(base + Vector((0.28, 0.12, 0.55))), (dx0, dy0 + 0.15, dz0 + 0.40), links=7)
+    beam("conduit", p["steel"], (0.35, dy0, dz0 + 0.18), (dx0 - 0.22, dy0, dz0 + 0.18), thick=0.08)
+    post(p, (1.02, 0.82, 0.38), height=0.82)
+    cyl("post_insul", p["ash"], (1.02, 0.82, 1.12), 0.11, 0.09, sides=10, bevel=0.0)
+    chain(p, (1.02, 0.82, 0.96), (dx0, dy0 + 0.15, dz0 + 0.35), links=6, thick=0.045)
+
+
 def h076_discharge_tower():
     """Haste de fulgurito rastelada a ~30 graus, bifurcada só no terço de cima, sobre um pedestal esmagado e largo."""
     p = pal()
     pad(p, (2.8, 2.8))
-    for i, (w, h) in enumerate(((2.5, 0.35), (2.1, 0.35), (1.6, 0.3))):
-        box("pedestal", p["char" if i % 2 == 0 else "basalt_dk"], (-0.1, 0, 0.1 + 0.35 * i), (w, w * 0.96, h), bevel=0.04, rot_z=0.2 * i)
+    _h076_pedestal(p)
     tilt = math.radians(30)
     lean = Vector((0.3, 0.95, 0.0)).normalized()
     axis = lean * math.sin(tilt) + Vector((0, 0, math.cos(tilt)))
     base = Vector((-0.2, -0.9, 1.0))
     fork = base + axis * 2.1
     tip = base + axis * 3.5
-    beam("rod_low", p["basalt"], base, fork, thick=0.42)
-    beam("rod_up", p["basalt"], fork, tip, thick=0.28)
-    kit.begin_part("anim_crystal")
-    kit.spike(p["glass"], tuple(tip), height=0.45, radius=0.12)
-    for s in (-1, 1):
-        end = fork + Vector((0.55 * s, 0.35, 1.05))
-        beam("tine", p["basalt"], fork, end, thick=0.2)
-        kit.spike(p["glass"], tuple(end), height=0.35, radius=0.09)
-    gem(p, "glass", tuple(fork + Vector((0.0, 0.2, 0.45))), 0.3, 0.7)
+    _h076_mast(p, base, axis, fork, tip)
+    _h076_crystal(p, fork, tip)
+    kit.begin_part("anim_glow", unique=True)
+    gem(p, "ember", (0.28, -0.58, 0.82), 0.19, 0.46, sides=8)
     kit.end_part()
-    seam(p, (-0.1, -0.6, 1.0), (0.1, 0.1, 0.8))
-    # Corrente de aterramento descendo da haste ao dínamo queimado.
-    chain(p, tuple(base + Vector((0.3, 0.1, 0.5))), (0.75, 0.0, 0.55), links=6)
-    dynamo(p, (0.75, -0.2, 0.1))
-    post(p, (1.0, 0.8, 0.1))
+    _h076_ground_rig(p, base)
 
 
 CALTROP_HUB = (0.0, 0.0, 1.9)
@@ -433,32 +508,74 @@ CALTROP_HUB = (0.0, 0.0, 1.9)
 CALTROP_TIPS = ((1.6, 0.0, 3.0), (-0.8, 1.39, 3.0), (-0.8, -1.39, 3.0), (0.0, 0.0, 4.6))
 
 
-def prong(p, hub, tip, radius=0.4):
-    """Ponta do estrepe: espigão grosso de aço do cubo até a ponta, com o terço final em âmbar aceso."""
+def prong(p, hub, tip, radius=0.38):
+    """Ponta do estrepe: espigão grosso de aço com anéis isoladores de ferrugem e ponta em âmbar aceso."""
     a, b = Vector(hub), Vector(tip)
     d = b - a
-    kit.spike(p["steel"], hub, height=d.z, radius=radius, lean=(d.x, d.y))
-    c = a + d * 0.62
-    kit.spike(p["ember"], tuple(c), height=d.z * 0.42, radius=radius * 0.62, lean=(d.x * 0.42, d.y * 0.42))
+    _taper_rod("prong_steel", p["steel"], hub, tuple(a + d * 0.66), radius, radius * 0.36, sides=8)
+    for t in (0.28, 0.50):
+        r = radius * (1.0 - t) + 0.05
+        _taper_rod("prong_collar", p["rust"], a + d * (t - 0.03), a + d * (t + 0.03), r, r, sides=8)
+    c = a + d * 0.60
+    _taper_rod("prong_ember", p["ember"], tuple(c), tip, radius * 0.42, 1e-3, sides=8)
+
+
+def _h061_socle(p):
+    """Soco hexagonal em degraus com contrafortes, fraturas de âmbar e peças de extração."""
+    cyl("socle_low", p["char_dk"], (0, 0, 0.1), 1.34, 0.24, sides=10, top_radius=1.24, bevel=0.03)
+    cyl("socle", p["char"], (0, 0, 0.34), 1.20, 0.38, sides=10, top_radius=1.02, bevel=0.03)
+    cyl("socle_band", p["rust"], (0, 0, 0.56), 1.12, 0.09, sides=10, bevel=0.0)
+    for i in range(6):
+        a = math.radians(30 + i * 60)
+        bx, by = math.cos(a) * 1.12, math.sin(a) * 1.12
+        box("socle_pier", p["basalt_dk"], (bx, by, 0.1), (0.36, 0.28, 0.66), bevel=0.025, taper=0.62, taper_y=0.75, rot_z=a)
+        box("pier_clamp", p["rust"], (bx, by, 0.42), (0.40, 0.10, 0.08), bevel=0.0, rot_z=a)
+    for a_deg in (25, 145, 265):
+        a = math.radians(a_deg)
+        seam(p, (math.cos(a) * 0.96, math.sin(a) * 0.96, 0.32), (0.07, 0.56, 0.07), rot_z=a)
+    post(p, (1.12, -0.82, 0.1), height=0.78)
+    chain(p, (1.12, -0.82, 0.62), (0.72, -0.52, 0.68), links=5, thick=0.045)
+    valve(p, (-1.05, -0.92, 0.1), s=0.65)
+
+
+def _h061_caltrop(p):
+    """Estrepe completo (anim_rod): núcleo facetado com colares rebitados, três patas e quatro pontas."""
+    kit.begin_part("anim_rod")
+    hub = CALTROP_HUB
+    cyl("hub_low", p["basalt_dk"], (0, 0, 1.38), 0.52, 0.24, sides=10, top_radius=0.64, bevel=0.02)
+    cyl("hub_core", p["basalt"], (0, 0, 1.62), 0.64, 0.62, sides=10, top_radius=0.50, bevel=0.02)
+    cyl("hub_cap", p["char"], (0, 0, 2.24), 0.50, 0.20, sides=10, top_radius=0.38, bevel=0.02)
+    for z, r in ((1.66, 0.69), (2.02, 0.63)):
+        cyl("collar", p["rust"], (0, 0, z), r, 0.11, sides=10, bevel=0.0)
+    for i in range(6):
+        a = i * math.tau / 6
+        box("hub_lug", p["steel"], (math.cos(a) * 0.66, math.sin(a) * 0.66, 1.78), (0.12, 0.12, 0.24), bevel=0.0, rot_z=a)
+    for i in range(3):
+        a = math.pi / 3 + i * math.tau / 3
+        foot = Vector((math.cos(a) * 1.24, math.sin(a) * 1.24, 0.54))
+        top = Vector((hub[0], hub[1], hub[2] - 0.12))
+        _taper_rod("leg", p["basalt_dk"], top, foot, 0.28, 0.19, sides=8)
+        _taper_rod("leg_band", p["rust"], top.lerp(foot, 0.45), top.lerp(foot, 0.55), 0.26, 0.26, sides=8)
+        box("leg_shoe", p["steel"], (foot.x, foot.y, foot.z - 0.04), (0.34, 0.34, 0.16), bevel=0.02, rot_z=a)
+    for tip in CALTROP_TIPS:
+        prong(p, hub, tip)
+    kit.end_part()
 
 
 def h061_guard_tower():
     """Para-raios em estrepe: um nó compacto de basalto com três patas cravadas no soco e quatro pontas grossas de aço abertas, de ponta de âmbar; cada tiro sai de uma ponta."""
     p = pal()
     pad(p, (2.8, 2.8))
-    cyl("socle", p["char"], (0, 0, 0.1), 1.3, 0.55, sides=6, top_radius=1.05, bevel=0.04, rot=("Z", 0.5))
-    seam(p, (0.95, 0.3, 0.3), (0.06, 0.7, 0.08), rot_z=0.5)
-    # O estrepe inteiro é a peça que carrega e atira.
-    kit.begin_part("anim_rod")
-    hub = CALTROP_HUB
-    rock(p, "basalt", (0, 0, 1.35), 0.62, 1.1, sides=6, top=0.8)
-    cyl("collar", p["rust"], (0, 0, 1.78), 0.7, 0.24, sides=6, bevel=0.0)
-    for i in range(3):
-        a = math.pi / 3 + i * math.tau / 3
-        foot = (math.cos(a) * 1.3, math.sin(a) * 1.3, 0.5)
-        kit.spike(p["basalt_dk"], (hub[0], hub[1], hub[2] - 0.1), height=foot[2] - hub[2] + 0.1, radius=0.36, lean=(foot[0], foot[1]))
-    for tip in CALTROP_TIPS:
-        prong(p, hub, tip)
+    _h061_socle(p)
+    _h061_caltrop(p)
+    kit.begin_part("anim_glow", unique=True)
+    gem(p, "ember", (0.0, 0.0, 0.76), 0.34, 0.62, sides=8)
+    kit.end_part()
+    kit.begin_part("anim_ring1")
+    loop(p, "steel", (0.0, 0.0, 2.95), 0.58, 0.065, n=10, plane="xy")
+    for i in range(6):
+        a = i * math.tau / 6
+        box("ring_lug", p["rust"], (math.cos(a) * 0.58, math.sin(a) * 0.58, 2.89), (0.14, 0.11, 0.12), bevel=0.0, rot_z=a)
     kit.end_part()
 
 

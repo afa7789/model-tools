@@ -921,43 +921,85 @@ def h04B_temple_of_necromancy():
     lamp(p, (1.55, 1.45, 0.1), post=0.5)
 
 
+def _h01O_furnace(p):
+    """Forno de tijolo com base de pedra, cintas rebitadas, coroa de ossos, braseiro ecto e turbina."""
+    box("foot_low", p["stone_dk"], (0, 0, 0.1), (2.44, 2.44, 0.16), bevel=0.03, taper=0.95, taper_y=0.95)
+    box("foot", p["stone"], (0, 0, 0.26), (2.22, 2.22, 0.18), bevel=0.03, taper=0.92, taper_y=0.92)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("foot_butt", p["stone_dk"], (sx * 1.06, sy * 1.06, 0.1), (0.34, 0.34, 0.46), bevel=0.02, taper=0.65, taper_y=0.65)
+    cyl("furnace", p["brick"], (0, 0, 0.4), 0.98, 2.5, sides=14, top_radius=0.78, bevel=0.0)
+    for z in (0.78, 1.38, 1.98, 2.52):
+        r = 0.98 - (z - 0.4) * 0.08
+        ring("furnace_band", p["iron_dk"], (0, 0, z), r, 0.095, sides=14)
+    for k in range(4):
+        a = math.radians(45 + k * 90)
+        beam("furn_rib", p["brick_dk"], (math.cos(a) * 0.96, math.sin(a) * 0.96, 0.42), (math.cos(a) * 0.78, math.sin(a) * 0.78, 2.88), thick=0.14)
+    cyl("hearth_rim", p["iron_dk"], (0, 0, 2.88), 0.84, 0.20, sides=14, top_radius=0.88, bevel=0.0)
+    for k in range(8):
+        a = k * math.tau / 8
+        cyl("crown_fang", p["bone"], (math.cos(a) * 0.80, math.sin(a) * 0.80, 3.04), 0.065, 0.24, sides=6, top_radius=1e-3, bevel=0.0)
+    kit.begin_part("anim_glow", unique=True)
+    cyl("hearth_glow", p["ecto"], (0, 0, 3.02), 0.62, 0.09, sides=12, top_radius=0.46, bevel=0.0)
+    cyl("hearth_core", p["ecto"], (0, 0, 3.11), 0.44, 0.10, sides=10, top_radius=0.18, bevel=0.0)
+    kit.end_part()
+    cyl("vent", p["brick_dk"], (-0.45, 0, 2.98), 0.27, 0.56, sides=12, top_radius=0.22, bevel=0.0)
+    ring("vent_collar", p["iron_dk"], (-0.45, 0, 3.46), 0.23, 0.08, sides=12)
+    kit.begin_part("anim_wheel", unique=True)
+    cyl("fan_hub", p["iron_dk"], (-0.45, 0, 3.55), 0.075, 0.10, sides=8, bevel=0.0)
+    for k in range(4):
+        a = k * math.pi / 2
+        box("fan_blade", p["iron"], (-0.45 + math.cos(a) * 0.17, math.sin(a) * 0.17, 3.57), (0.20, 0.07, 0.045), bevel=0.0, rot_z=a)
+    kit.end_part()
+    vapor(p, (-0.45, 0, 3.74), r=0.18, h=0.52)
+
+
+def _h01O_throat(p):
+    """Boca horizontal de arremesso (anim_throat) com cintas, mandíbulas de osso e escoras."""
+    kit.begin_part("anim_throat")
+    cyl("throat", p["iron_dk"], (0.38, 0, 2.2), 0.40, 1.24, sides=14, bevel=0.0, rot=("Y", HALF_PI))
+    for x in (0.76, 1.18):
+        cyl("throat_band", p["iron"], (x, 0, 2.2), 0.44, 0.08, sides=14, bevel=0.0, rot=("Y", HALF_PI))
+    cyl("throat_lip", p["iron"], (1.54, 0, 2.2), 0.50, 0.16, sides=14, bevel=0.0, rot=("Y", HALF_PI))
+    cyl("throat_glow", p["ecto"], (1.66, 0, 2.2), 0.31, 0.06, sides=12, bevel=0.0, rot=("Y", HALF_PI))
+    for s in (-1, 1):
+        beam("throat_jaw", p["bone"], (1.18, s * 0.44, 2.24), (1.68, s * 0.46, 2.22), thick=0.09)
+        beam("throat_strut", p["iron_dk"], (0.48, s * 0.32, 1.32), (1.34, s * 0.42, 2.02), thick=0.085)
+        box("strut_pad", p["iron"], (1.30, s * 0.42, 1.94), (0.16, 0.14, 0.14), bevel=0.0)
+    kit.end_part()
+
+
+def _h01O_stairs_and_yard(p):
+    """Escada espiral com corrimão contínuo, paiol emoldurado de osso, tambor de resina e lanterna."""
+    prev_rail = None
+    for i in range(15):
+        a = math.radians(200) + i * math.radians(28)
+        z = 0.44 + i * 0.145
+        box("stair_step", p["iron"], (math.cos(a) * 1.0, math.sin(a) * 1.0, z), (0.54, 0.34, 0.055), bevel=0.0, rot_z=a)
+        top = (math.cos(a) * 1.24, math.sin(a) * 1.24, z + 0.46)
+        if i % 2 == 0:
+            beam("stair_post", p["iron_dk"], (top[0], top[1], z), top, thick=0.045)
+        if prev_rail is not None:
+            beam("stair_rail", p["iron_dk"], prev_rail, top, thick=0.04)
+        prev_rail = top
+    box("magazine", p["tar"], (1.12, 0, 0.4), (0.07, 0.72, 0.56), bevel=0.0)
+    box("mag_lintel", p["bone"], (1.15, 0, 0.94), (0.12, 0.84, 0.09), bevel=0.0)
+    for s in (-1, 1):
+        box("mag_jamb", p["bone_dk"], (1.14, s * 0.38, 0.4), (0.10, 0.09, 0.56), bevel=0.0)
+    for dx, dy, dz in ((1.26, -0.22, 0.24), (1.26, 0.0, 0.24), (1.26, 0.22, 0.24), (1.26, -0.11, 0.41), (1.26, 0.11, 0.41)):
+        ball("shot", p["bone_lt"], (dx, dy, dz), 0.105, segs=8, rings=5)
+    barrel(p, (1.25, -1.2, 0.1))
+    hose(p, (1.2, -1.15, 0.4), (0.9, -0.5, 0.7), rise=0.3, n=7)
+    lamp(p, (1.3, 1.1, 0.1), post=0.45)
+
+
 def h01O_turret_of_souls():
     """Torre-forno: fornalha de tijolo com a escada de ferro em espiral por fora e a boca de arremesso horizontal."""
     p = pal()
     pad(p, (3.0, 3.0))
-    box("foot", p["stone_dk"], (0, 0, 0.1), (2.3, 2.3, 0.3), bevel=0.04, taper=0.94, taper_y=0.94)
-    cyl("furnace", p["brick"], (0, 0, 0.4), 0.98, 2.5, sides=8, top_radius=0.78, bevel=0.0)
-    for z in (0.9, 1.7, 2.45):
-        ring("furnace_band", p["iron_dk"], (0, 0, z), 0.9 - (z - 0.4) * 0.09, 0.1, sides=8)
-    cyl("hearth_rim", p["iron_dk"], (0, 0, 2.9), 0.84, 0.18, sides=8, top_radius=0.86, bevel=0.0)
-    cyl("hearth_glow", p["ecto"], (0, 0, 3.05), 0.6, 0.04, sides=8, bevel=0.0)
-    # A boca de arremesso: garganta grossa e horizontal, nunca uma agulha.
-    kit.begin_part("anim_throat")
-    cyl("throat", p["iron_dk"], (0.4, 0, 2.2), 0.4, 1.2, sides=8, bevel=0.0, rot=("Y", HALF_PI))
-    cyl("throat_lip", p["iron"], (1.52, 0, 2.2), 0.5, 0.14, sides=8, bevel=0.0, rot=("Y", HALF_PI))
-    cyl("throat_glow", p["ecto"], (1.62, 0, 2.2), 0.3, 0.04, sides=8, bevel=0.0, rot=("Y", HALF_PI))
-    for s in (-1, 1):
-        beam("throat_strut", p["iron_dk"], (0.5, s * 0.3, 1.2), (1.3, s * 0.4, 2.0), thick=0.08)
-    kit.end_part()
-    # Respiro curto e gordo atrás.
-    cyl("vent", p["brick_dk"], (-0.45, 0, 3.0), 0.26, 0.55, sides=8, top_radius=0.2, bevel=0.0)
-    vapor(p, (-0.45, 0, 3.55), r=0.18, h=0.5)
-    # Escada de ferro em espiral por fora.
-    n = 14
-    for i in range(n):
-        a = math.radians(200) + i * math.radians(30)
-        r = 1.0
-        z = 0.45 + i * 0.145
-        box("stair_step", p["iron"], (math.cos(a) * r, math.sin(a) * r, z), (0.55, 0.34, 0.05), bevel=0.0, rot_z=a)
-        if i % 3 == 0:
-            beam("stair_post", p["iron_dk"], (math.cos(a) * 1.24, math.sin(a) * 1.24, z), (math.cos(a) * 1.24, math.sin(a) * 1.24, z + 0.45), thick=0.045)
-    # Paiol embutido na base: nicho escuro com as bolas de resina empilhadas.
-    box("magazine", p["tar"], (1.14, 0, 0.4), (0.06, 0.7, 0.55), bevel=0.0)
-    for k in range(3):
-        ball("shot", p["bone_lt"], (1.25, -0.2 + k * 0.2, 0.28), 0.1, segs=6, rings=4)
-    barrel(p, (1.25, -1.2, 0.1))
-    hose(p, (1.2, -1.15, 0.4), (0.9, -0.5, 0.7), rise=0.3)
-    lamp(p, (1.3, 1.1, 0.1), post=0.4)
+    _h01O_furnace(p)
+    _h01O_throat(p)
+    _h01O_stairs_and_yard(p)
 
 
 BUILDINGS = {

@@ -663,92 +663,235 @@ def h07U_vessel_of_purity():
 # ---------------------------------------------------------------------------------------------------------
 
 
+def _caged_lantern_glow(p, pos):
+    """Lanterna de latão com gaiola estática e vidro aceso pulsante (anim_glow*)."""
+    x, y, z = pos
+    box("lantern_base", p["soot"], (x, y, z), (0.17, 0.17, 0.045), bevel=0.0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("lantern_bar", p["soot"], (x + sx * 0.068, y + sy * 0.068, z + 0.045), (0.025, 0.025, 0.145), bevel=0.0)
+    kit.begin_part("anim_glow", unique=True)
+    box("lantern_glass", p["flame"], (x, y, z + 0.045), (0.11, 0.11, 0.14), bevel=0.0)
+    kit.end_part()
+    box("lantern_cap", p["brass"], (x, y, z + 0.185), (0.20, 0.20, 0.055), bevel=0.0, taper=0.4, taper_y=0.4)
+
+
+def _h081_base(p):
+    """Base reforçada de concreto com sapatas de aço, sacos de areia, tambor, caixa e lousa."""
+    box("footing_low", p["concrete_dk"], (0, 0, 0.1), (2.05, 2.05, 0.16), bevel=0.03, taper=0.94, taper_y=0.94)
+    box("footing", p["concrete"], (0, 0, 0.26), (1.84, 1.84, 0.16), bevel=0.03, taper=0.92, taper_y=0.92)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("foot_plate", p["steel_dk"], (sx * 0.75, sy * 0.75, 0.38), (0.28, 0.28, 0.08), bevel=0.0)
+    bag_wall(p, (1.02, -0.58), (1.02, 0.58), z=0.1, rows=2)
+    drum(p, (0.98, -0.98, 0.1))
+    crate(p, (-0.86, -0.92, 0.1), size=(0.44, 0.34, 0.26), rot_z=0.2)
+    slate(p, (0.98, 0.78, 0.1), rot_z=-0.4, lines=2)
+
+
+def _h081_platform(p):
+    """Plataforma de pranchas com guarda-corpo, escudo frontal, cobertura oliva, braço e galhardete."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            beam("plat_corbel", p["steel_dk"], (sx * 0.52, sy * 0.52, 2.95), (sx * 0.76, sy * 0.76, 3.32), thick=0.06)
+    box("platform", p["plank"], (0, 0, 3.3), (1.64, 1.64, 0.11), bevel=0.02)
+    for s in (-1, 1):
+        box("rail_top", p["umber_dk"], (0, s * 0.78, 3.70), (1.64, 0.07, 0.07), bevel=0.0)
+        box("rail_mid", p["umber"], (0, s * 0.78, 3.52), (1.62, 0.05, 0.05), bevel=0.0)
+        box("rail_top", p["umber_dk"], (s * 0.78, 0, 3.70), (0.07, 1.64, 0.07), bevel=0.0)
+        box("rail_mid", p["umber"], (s * 0.78, 0, 3.52), (0.05, 1.62, 0.05), bevel=0.0)
+        for t in (-0.42, 0.0, 0.42):
+            box("baluster", p["umber_dk"], (t, s * 0.78, 3.40), (0.05, 0.05, 0.32), bevel=0.0)
+            box("baluster", p["umber_dk"], (s * 0.78, t, 3.40), (0.05, 0.05, 0.32), bevel=0.0)
+    box("front_shield", p["steel_dk"], (0.83, 0, 3.40), (0.05, 1.05, 0.34), bevel=0.0)
+    box("shield_mark", p["ecru"], (0.86, 0, 3.52), (0.03, 0.52, 0.07), bevel=0.0)
+    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        box("roof_post", p["steel_dk"], (sx * 0.72, sy * 0.72, 3.4), (0.075, 0.075, 0.96), bevel=0.0)
+        beam("roof_ridge", p["steel_dk"], (sx * 0.92, sy * 0.92, 4.35), (sx * 0.16, sy * 0.16, 4.66), thick=0.055)
+    box("roof_eave", p["steel_dk"], (0, 0, 4.30), (1.92, 1.92, 0.07), bevel=0.01)
+    box("roof", p["olive_dk"], (0, 0, 4.36), (1.84, 1.84, 0.32), bevel=0.02, taper=0.18, taper_y=0.18)
+    cyl("roof_finial", p["brass"], (0, 0, 4.66), 0.06, 0.22, sides=8, top_radius=0.015, bevel=0.0)
+    beam("jib", p["steel_dk"], (0.7, 0.7, 4.2), (1.3, 1.0, 4.35), thick=0.06)
+    beam("jib_brace", p["steel_dk"], (0.72, 0.72, 3.85), (1.06, 0.88, 4.28), thick=0.045)
+    beam("jib_chain", p["soot"], (1.3, 1.0, 4.35), (1.3, 1.0, 4.24), thick=0.03)
+    _caged_lantern_glow(p, (1.3, 1.0, 4.05))
+    beam("flag_bar", p["steel_dk"], (-0.15, -0.74, 4.24), (-0.15, -1.16, 4.24), thick=0.045)
+    kit.begin_part("anim_flag")
+    box("flag_body", p["olive"], (-0.15, -1.06, 3.86), (0.34, 0.045, 0.34), bevel=0.0)
+    box("flag_stripe", p["ecru"], (-0.15, -1.06, 3.98), (0.35, 0.052, 0.08), bevel=0.0)
+    box("flag_tail", p["olive_dk"], (-0.15, -1.06, 3.62), (0.24, 0.04, 0.24), bevel=0.0, taper=0.5, taper_y=1.0)
+    kit.end_part()
+
+
 def h081_tiny_watch_tower():
     """Posto de vigia de campanha: torre de treliça de aço (a única da raça) com plataforma de pranchas."""
     p = pal()
     box("pad", p["mud"], (0, 0, 0), (2.4, 2.4, 0.1), bevel=0.03)
-    box("footing", p["concrete_dk"], (0, 0, 0.1), (1.9, 1.9, 0.3), bevel=0.04, taper=0.9, taper_y=0.9)
+    _h081_base(p)
     kit.derrick(p["steel"], p["steel_dk"], None, (0, 0, 0.4), base=1.5, top=1.0, height=2.9)
-    box("platform", p["plank"], (0, 0, 3.3), (1.6, 1.6, 0.1), bevel=0.02)
-    for s in (-1, 1):
-        box("rail", p["umber_dk"], (0, s * 0.76, 3.4), (1.6, 0.06, 0.34), bevel=0.0)
-        box("rail", p["umber_dk"], (s * 0.76, 0, 3.4), (0.06, 1.6, 0.34), bevel=0.0)
-    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        box("roof_post", p["steel_dk"], (sx * 0.7, sy * 0.7, 3.4), (0.06, 0.06, 0.95), bevel=0.0)
-    box("roof", p["olive_dk"], (0, 0, 4.35), (1.8, 1.8, 0.3), bevel=0.0, taper=0.2, taper_y=0.2)
-    # Escada externa, lanterna no braço de içar e o sino de alarme.
+    _h081_platform(p)
     for i in range(9):
-        box("rung", p["umber"], (-0.8 + i * 0.012, 0, 0.5 + i * 0.32), (0.05, 0.4, 0.05), bevel=0.0)
+        box("rung", p["umber"], (-0.8 + i * 0.012, 0, 0.5 + i * 0.32), (0.055, 0.42, 0.05), bevel=0.0)
     for s in (-1, 1):
-        beam("ladder_rail", p["umber_dk"], (-0.86, s * 0.2, 0.4), (-0.7, s * 0.2, 3.35), thick=0.05)
-    beam("jib", p["steel_dk"], (0.7, 0.7, 4.2), (1.3, 1.0, 4.35), thick=0.06)
-    lantern(p, (1.3, 1.0, 4.05))
+        beam("ladder_rail", p["umber_dk"], (-0.86, s * 0.21, 0.4), (-0.7, s * 0.21, 3.35), thick=0.055)
     kit.begin_part("anim_bell")
-    cyl("alarm_bell", p["brass"], (0.5, -0.5, 3.75), 0.14, 0.2, sides=8, top_radius=0.06, bevel=0.0)
+    cyl("alarm_bell", p["brass"], (0.5, -0.5, 3.74), 0.16, 0.21, sides=14, top_radius=0.07, bevel=0.0)
+    cyl("bell_lip", p["brass"], (0.5, -0.5, 3.72), 0.18, 0.04, sides=14, bevel=0.0)
+    cyl("bell_yoke", p["soot"], (0.5, -0.5, 3.95), 0.055, 0.08, sides=8, bevel=0.0)
+    cyl("bell_clapper", p["soot"], (0.5, -0.5, 3.66), 0.045, 0.09, sides=8, bevel=0.0)
     kit.end_part()
-    drum(p, (0.8, -0.85, 0.1))
+
+
+def _h082_bunker(p):
+    """Torre de concreto com contrafortes, cintas de fôrma, mísulas, frestas blindadas e polia lateral."""
+    box("footing", p["concrete_dk"], (0, 0, 0.1), (2.05, 2.05, 0.32), bevel=0.04, taper=0.92, taper_y=0.92)
+    box("shaft", p["concrete"], (0, 0, 0.4), (1.52, 1.52, 2.4), bevel=0.04, taper=0.88, taper_y=0.88)
+    for z in (1.15, 2.05):
+        box("shaft_band", p["concrete_dk"], (0, 0, z), (1.52 - (z - 0.4) * 0.07, 1.52 - (z - 0.4) * 0.07, 0.09), bevel=0.0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("buttress", p["concrete_dk"], (sx * 0.78, sy * 0.78, 0.4), (0.34, 0.34, 1.45), bevel=0.02, taper=0.45, taper_y=0.45)
+            beam("brim_corbel", p["steel_dk"], (sx * 0.58, sy * 0.58, 2.48), (sx * 0.82, sy * 0.82, 2.82), thick=0.07)
+    box("brim", p["concrete_dk"], (0, 0, 2.8), (1.74, 1.74, 0.15), bevel=0.025)
+    box("deck", p["concrete_lt"], (0, 0, 2.95), (1.52, 1.52, 0.05), bevel=0.0)
+    box("slit", p["soot"], (0.72, 0, 1.58), (0.05, 0.54, 0.15), bevel=0.0)
+    box("slit_hood", p["steel_dk"], (0.75, 0, 1.73), (0.10, 0.60, 0.05), bevel=0.0)
+    for s in (-1, 1):
+        box("side_slit", p["soot"], (0.0, s * 0.72, 1.58), (0.46, 0.05, 0.13), bevel=0.0)
+    # Polia de içar munição na face -y (anim_wheel1).
+    box("hoist_bracket", p["steel_dk"], (0.34, -0.78, 2.24), (0.14, 0.18, 0.12), bevel=0.0)
+    beam("hoist_cable", p["soot"], (0.34, -0.88, 2.28), (0.34, -0.88, 0.42), thick=0.03)
+    kit.begin_part("anim_wheel", unique=True)
+    wc = (0.34, -0.88, 2.28)
+    cyl("pulley_rim", p["steel"], (wc[0], wc[1] + 0.045, wc[2]), 0.22, 0.09, sides=12, bevel=0.0, rot=("X", math.radians(90)))
+    cyl("pulley_hub", p["brass"], (wc[0], wc[1] + 0.06, wc[2]), 0.075, 0.12, sides=10, bevel=0.0, rot=("X", math.radians(90)))
+    for k in range(3):
+        a = k * math.pi / 3
+        dx, dz = math.cos(a) * 0.20, math.sin(a) * 0.20
+        beam("pulley_spoke", p["soot"], (wc[0] - dx, wc[1] - 0.05, wc[2] - dz), (wc[0] + dx, wc[1] - 0.05, wc[2] + dz), thick=0.032)
+    kit.end_part()
+
+
+def _h082_gun(p):
+    """Berço giratório e três canos refrigerados em leque (anim_gun) com tambor de munição de latão."""
+    kit.begin_part("anim_gun")
+    cyl("turret_ring", p["steel_dk"], (0.0, 0.0, 2.98), 0.46, 0.10, sides=14, bevel=0.0)
+    box("cradle", p["steel_dk"], (0.05, 0, 3.04), (0.64, 0.84, 0.36), bevel=0.03)
+    for s in (-1, 1):
+        box("cheek_shield", p["steel"], (0.28, s * 0.44, 3.12), (0.42, 0.05, 0.34), bevel=0.0)
+    for dy in (-0.42, 0.0, 0.42):
+        beam("barrel", p["soot"], (0.1, dy * 0.4, 3.3), (1.45, dy * 1.5, 4.08), thick=0.105)
+        beam("jacket", p["steel"], (0.1, dy * 0.4, 3.3), (0.78, dy * 0.95, 3.70), thick=0.17)
+        beam("barrel_band", p["brass"], (0.72, dy * 0.9, 3.66), (0.82, dy * 0.98, 3.72), thick=0.20)
+        beam("muzzle_col", p["steel_dk"], (1.32, dy * 1.39, 4.00), (1.45, dy * 1.5, 4.08), thick=0.145)
+    cyl("ammo_drum", p["brass"], (-0.3, 0.08, 3.38), 0.27, 0.18, sides=14, bevel=0.0, rot=("X", math.radians(90)))
+    cyl("drum_boss", p["soot"], (-0.3, 0.11, 3.38), 0.10, 0.24, sides=10, bevel=0.0, rot=("X", math.radians(90)))
+    box("feed_chute", p["steel_dk"], (-0.10, 0, 3.34), (0.26, 0.24, 0.12), bevel=0.0)
+    kit.end_part()
 
 
 def h082_tiny_multishot_tower():
     """Torre de metralhadora: cubo de concreto com três canos em leque num berço elevável a 30 graus."""
     p = pal()
     box("pad", p["mud"], (0, 0, 0), (2.4, 2.4, 0.1), bevel=0.03)
-    box("footing", p["concrete_dk"], (0, 0, 0.1), (2.0, 2.0, 0.3), bevel=0.04, taper=0.92, taper_y=0.92)
-    box("shaft", p["concrete"], (0, 0, 0.4), (1.5, 1.5, 2.4), bevel=0.05, taper=0.88, taper_y=0.88)
-    box("brim", p["concrete_dk"], (0, 0, 2.8), (1.7, 1.7, 0.14), bevel=0.02)
-    box("deck", p["concrete_lt"], (0, 0, 2.94), (1.5, 1.5, 0.05), bevel=0.0)
+    _h082_bunker(p)
     bag_wall(p, (0.72, -0.6), (0.72, 0.6), z=2.98, rows=2)
     for s in (-1, 1):
         bag_wall(p, (-0.5, s * 0.72), (0.6, s * 0.72), z=2.98, rows=1)
-    # Berço e os três canos em leque, apontando para cima e para a lane.
-    kit.begin_part("anim_gun")
-    box("cradle", p["steel_dk"], (0.05, 0, 2.98), (0.6, 0.8, 0.4), bevel=0.03)
-    for dy in (-0.42, 0.0, 0.42):
-        beam("barrel", p["soot"], (0.1, dy * 0.4, 3.3), (1.45, dy * 1.5, 4.08), thick=0.11)
-        beam("jacket", p["steel"], (0.1, dy * 0.4, 3.3), (0.75, dy * 0.93, 3.68), thick=0.17)
-    cyl("ammo_drum", p["brass"], (-0.3, 0, 3.38), 0.26, 0.16, sides=10, bevel=0.0, rot=("X", math.radians(90)))
-    kit.end_part()
-    # Teto de lona enrolado atrás, tambor preso ao lado, sacos e o tambor de munição na base.
-    cyl("furled_canvas", p["canvas"], (-0.65, -0.7, 3.2), 0.14, 1.4, sides=8, bevel=0.0, rot=("X", math.radians(-90)))
+    _h082_gun(p)
+    cyl("furled_canvas", p["canvas"], (-0.66, -0.72, 3.22), 0.145, 1.44, sides=12, bevel=0.0, rot=("X", math.radians(-90)))
+    for y in (-0.42, 0.0, 0.42):
+        cyl("canvas_strap", p["umber_dk"], (-0.66, y - 0.03, 3.22), 0.16, 0.06, sides=10, bevel=0.0, rot=("X", math.radians(-90)))
     for s in (-1, 1):
-        box("canvas_post", p["umber_dk"], (-0.65, s * 0.65, 2.98), (0.07, 0.07, 0.9), bevel=0.0)
-    box("slit", p["soot"], (0.72, 0, 1.6), (0.04, 0.5, 0.14), bevel=0.0)
-    drum(p, (0.0, -0.9, 0.4))
-    box("drum_strap", p["soot"], (0.0, -0.82, 0.6), (0.4, 0.05, 0.06), bevel=0.0)
+        box("canvas_post", p["umber_dk"], (-0.66, s * 0.66, 2.98), (0.075, 0.075, 0.90), bevel=0.0)
+    drum(p, (0.0, -0.92, 0.4))
+    box("drum_strap", p["soot"], (0.0, -0.82, 0.6), (0.42, 0.05, 0.06), bevel=0.0)
     bag_wall(p, (1.05, -0.7), (1.05, 0.7), z=0.1, rows=2)
-    lantern(p, (-0.6, 0.6, 2.98))
+    crate(p, (-0.92, 0.85, 0.1), size=(0.45, 0.36, 0.28), rot_z=-0.2)
+    _caged_lantern_glow(p, (-0.6, 0.6, 2.98))
+
+
+def _h006_caponier(p):
+    """Caponeira baixa de concreto com contrafortes de canto, frestas com viseira, escada e armário."""
+    box("capo_plinth", p["concrete_dk"], (0, 0, 0.1), (2.52, 2.52, 0.22), bevel=0.03, taper=0.96, taper_y=0.96)
+    box("caponier", p["concrete_dk"], (0, 0, 0.28), (2.38, 2.38, 0.94), bevel=0.05, taper=0.86, taper_y=0.86)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("capo_butt", p["concrete"], (sx * 1.12, sy * 1.12, 0.1), (0.36, 0.36, 1.05), bevel=0.02, taper=0.58, taper_y=0.58)
+    for s in (-1, 1):
+        box("capo_slit", p["soot"], (1.10, s * 0.50, 0.62), (0.06, 0.44, 0.14), bevel=0.0)
+        box("capo_hood", p["steel_dk"], (1.13, s * 0.50, 0.76), (0.11, 0.50, 0.05), bevel=0.0)
+        box("capo_slit", p["soot"], (s * 0.50, 1.10, 0.62), (0.44, 0.06, 0.14), bevel=0.0)
+        box("capo_slit", p["soot"], (s * 0.50, -1.10, 0.62), (0.44, 0.06, 0.14), bevel=0.0)
+        box("capo_hood", p["steel_dk"], (s * 0.50, -1.13, 0.76), (0.50, 0.11, 0.05), bevel=0.0)
+    for i in range(6):
+        box("rear_rung", p["steel_dk"], (-0.82, 0.0, 1.35 + i * 0.28), (0.07, 0.38, 0.045), bevel=0.0)
+    box("locker", p["steel_dk"], (1.12, 0.0, 0.1), (0.44, 0.48, 0.70), bevel=0.03)
+    box("locker_door", p["steel"], (1.34, 0.0, 0.18), (0.04, 0.36, 0.52), bevel=0.0)
+    box("locker_band", p["brass"], (1.37, 0.0, 0.46), (0.03, 0.18, 0.08), bevel=0.0)
+    drum(p, (0.0, -1.20, 0.1))
+
+
+def _h006_gallery(p):
+    """Fuste com pilastras, galeria em balanço sobre mísulas, ameias, marquise nervurada e galhardete."""
+    box("shaft", p["concrete"], (0, 0, 1.22), (1.56, 1.56, 1.80), bevel=0.04, taper=0.90, taper_y=0.90)
+    for z in (1.72, 2.32):
+        w = 1.56 - (z - 1.22) * 0.08
+        box("band", p["concrete_dk"], (0, 0, z), (w, w, 0.09), bevel=0.0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("pilaster", p["concrete_dk"], (sx * 0.74, sy * 0.74, 1.22), (0.18, 0.18, 1.78), bevel=0.0, taper=0.85, taper_y=0.85)
+            beam("gal_corbel", p["steel_dk"], (sx * 0.68, sy * 0.68, 2.62), (sx * 0.96, sy * 0.96, 3.02), thick=0.08)
+    box("gallery", p["concrete_dk"], (0, 0, 3.00), (2.04, 2.04, 0.17), bevel=0.03)
+    box("gallery_deck", p["concrete_lt"], (0, 0, 3.17), (1.84, 1.84, 0.04), bevel=0.0)
+    merlons(p["concrete"], -0.9, 0.9, 3.21, 3, (0.4, 0.17, 0.32, 0.9), True)
+    merlons(p["concrete"], -0.9, 0.9, 3.21, 3, (0.4, 0.17, 0.32, -0.9), True)
+    merlons(p["concrete"], -0.9, 0.9, 3.21, 3, (0.4, 0.17, 0.32, 0.9), False)
+    merlons(p["concrete"], -0.9, 0.9, 3.21, 3, (0.4, 0.17, 0.32, -0.9), False)
+    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        box("canopy_post", p["steel_dk"], (sx * 0.76, sy * 0.76, 3.21), (0.09, 0.09, 0.90), bevel=0.0)
+        beam("canopy_brace", p["steel_dk"], (sx * 0.76, sy * 0.76, 3.82), (sx * 0.98, sy * 0.98, 4.10), thick=0.05)
+    box("canopy", p["steel"], (0, 0, 4.10), (2.34, 2.34, 0.11), bevel=0.02)
+    for dy in (-0.82, -0.28, 0.28, 0.82):
+        box("canopy_rib", p["steel_dk"], (0, dy, 4.20), (2.28, 0.06, 0.04), bevel=0.0)
+    box("canopy_top", p["olive_dk"], (0, 0, 4.21), (2.00, 2.00, 0.24), bevel=0.02, taper=0.48, taper_y=0.48)
+    box("cross_a", p["ecru"], (0, 0, 4.45), (0.58, 0.14, 0.03), bevel=0.0)
+    box("cross_b", p["ecru"], (0, 0, 4.45), (0.14, 0.58, 0.03), bevel=0.0)
+    beam("flag_bar", p["steel_dk"], (-0.55, -0.96, 4.10), (-0.55, -1.32, 4.10), thick=0.05)
+    kit.begin_part("anim_flag")
+    box("flag_body", p["olive"], (-0.55, -1.24, 3.74), (0.36, 0.045, 0.36), bevel=0.0)
+    box("flag_stripe", p["ecru"], (-0.55, -1.24, 3.88), (0.37, 0.052, 0.08), bevel=0.0)
+    box("flag_tail", p["olive_dk"], (-0.55, -1.24, 3.50), (0.26, 0.04, 0.24), bevel=0.0, taper=0.5, taper_y=1.0)
+    kit.end_part()
+
+
+def _h006_gun_and_light(p):
+    """Canhão-fuzil sobre pivô blindado (anim_gun) e holofote de assalto pulsante (anim_glow1)."""
+    kit.begin_part("anim_gun")
+    cyl("pintle", p["steel_dk"], (0.05, 0, 3.21), 0.15, 0.34, sides=12, bevel=0.0)
+    box("receiver", p["steel"], (0.22, 0, 3.46), (0.46, 0.22, 0.22), bevel=0.02)
+    box("gun_shield", p["steel_dk"], (0.48, 0, 3.40), (0.06, 0.54, 0.38), bevel=0.0)
+    beam("recoil_cyl", p["brass"], (0.35, 0, 3.50), (0.95, 0, 3.58), thick=0.085)
+    beam("gun", p["soot"], (0.30, 0, 3.56), (1.50, 0, 3.70), thick=0.115)
+    beam("gun_collar", p["steel"], (0.78, 0, 3.62), (0.92, 0, 3.635), thick=0.155)
+    beam("muzzle", p["steel_dk"], (1.38, 0, 3.685), (1.52, 0, 3.702), thick=0.155)
+    kit.end_part()
+    # Holofote de assalto com refletor e lente acesa (anim_glow1).
+    box("light_yoke", p["steel_dk"], (0.80, 0.70, 3.21), (0.09, 0.09, 0.34), bevel=0.0)
+    cyl("reflector_body", p["steel_dk"], (0.72, 0.70, 3.62), 0.16, 0.18, sides=14, top_radius=0.22, bevel=0.0, rot=("Y", math.radians(90)))
+    cyl("reflector_rim", p["brass"], (0.89, 0.70, 3.62), 0.23, 0.06, sides=14, top_radius=0.26, bevel=0.0, rot=("Y", math.radians(90)))
+    kit.begin_part("anim_glow", unique=True)
+    cyl("searchlight_lens", p["flame"], (0.88, 0.70, 3.62), 0.19, 0.08, sides=12, bevel=0.0, rot=("Y", math.radians(90)))
+    kit.end_part()
 
 
 def h006_watch_tower():
     """Torre de defesa de concreto: caponeira embaixo, plataforma de tiro em cima sob marquise de chapa."""
     p = pal()
     box("pad", p["mud"], (0, 0, 0), (2.8, 2.8, 0.1), bevel=0.03)
-    box("caponier", p["concrete_dk"], (0, 0, 0.1), (2.4, 2.4, 1.1), bevel=0.06, taper=0.86, taper_y=0.86)
-    for s in (-1, 1):
-        box("capo_slit", p["soot"], (1.1, s * 0.5, 0.6), (0.06, 0.44, 0.14), bevel=0.0)
-        box("capo_slit", p["soot"], (s * 0.5, 1.1, 0.6), (0.44, 0.06, 0.14), bevel=0.0)
-        box("capo_slit", p["soot"], (s * 0.5, -1.1, 0.6), (0.44, 0.06, 0.14), bevel=0.0)
-    box("shaft", p["concrete"], (0, 0, 1.2), (1.55, 1.55, 1.8), bevel=0.05, taper=0.9, taper_y=0.9)
-    box("band", p["concrete_dk"], (0, 0, 2.0), (1.5, 1.5, 0.1), bevel=0.0)
-    box("gallery", p["concrete_dk"], (0, 0, 3.0), (2.0, 2.0, 0.16), bevel=0.03)
-    box("gallery_deck", p["concrete_lt"], (0, 0, 3.16), (1.8, 1.8, 0.04), bevel=0.0)
-    merlons(p["concrete"], -0.9, 0.9, 3.2, 3, (0.4, 0.16, 0.3, 0.9), True)
-    merlons(p["concrete"], -0.9, 0.9, 3.2, 3, (0.4, 0.16, 0.3, -0.9), True)
-    merlons(p["concrete"], -0.9, 0.9, 3.2, 3, (0.4, 0.16, 0.3, 0.9), False)
-    merlons(p["concrete"], -0.9, 0.9, 3.2, 3, (0.4, 0.16, 0.3, -0.9), False)
-    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        box("canopy_post", p["steel_dk"], (sx * 0.75, sy * 0.75, 3.2), (0.08, 0.08, 0.9), bevel=0.0)
-    box("canopy", p["steel"], (0, 0, 4.1), (2.3, 2.3, 0.1), bevel=0.02)
-    box("canopy_top", p["olive_dk"], (0, 0, 4.2), (2.0, 2.0, 0.22), bevel=0.0, taper=0.5, taper_y=0.5)
-    kit.begin_part("anim_gun")
-    beam("gun", p["soot"], (0.3, 0, 3.55), (1.5, 0, 3.7), thick=0.12)
-    kit.end_part()
-    # Lanterna de assalto com refletor, armário de munição de aço e o tambor na base.
-    cyl("reflector", p["ecru"], (0.9, 0.7, 3.62), 0.2, 0.08, sides=8, top_radius=0.26, bevel=0.0, rot=("Y", math.radians(90)))
-    lantern(p, (0.78, 0.7, 3.5))
-    box("locker", p["steel_dk"], (1.05, -0.95, 0.1), (0.5, 0.6, 0.7), bevel=0.03)
-    box("locker_band", p["brass"], (1.31, -0.95, 0.5), (0.02, 0.2, 0.08), bevel=0.0)
-    drum(p, (1.1, 0.95, 0.1))
+    _h006_caponier(p)
+    _h006_gallery(p)
+    _h006_gun_and_light(p)
 
 
 BUILDINGS = {

@@ -146,39 +146,85 @@ def target(p, c, r=0.3, outer="brass", ring_tone="pearl"):
 # ---------------------------------------------------------------------------------------------------------
 
 
+def _h014_base(p):
+    """Base de pedra com colunas de canto, cornija de pátina, escalas, porta, manômetro e frasco."""
+    box("base_plinth", p["pearl_dk"], (0, 0, DECK), (2.34, 2.34, 0.14), bevel=0.0, taper=0.96, taper_y=0.96)
+    box("base", p["stone"], (0, 0, DECK + 0.12), (2.18, 2.18, 0.85), bevel=0.04, taper=0.88, taper_y=0.88)
+    box("base_cap", p["patina"], (0, 0, 1.12), (2.06, 2.06, 0.09), bevel=0.02, taper=0.92, taper_y=0.92)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            column(p, (sx * 0.96, sy * 0.96, DECK), h=0.96, r=0.095, tone="pearl")
+    for z in (0.50, 0.84):
+        box("base_band", p["ink"], (0, 0, z), (2.12, 2.12, 0.065), bevel=0.0, taper=0.97, taper_y=0.97)
+    for i in range(5):
+        h = 0.40 if i % 2 == 0 else 0.24
+        box("scale_cut", p["ink_dk"], (1.02, -0.76 + i * 0.38, 0.42), (0.05, 0.06, h), bevel=0.0)
+        box("scale_side", p["ink_dk"], (-0.64 + i * 0.32, -1.02, 0.42), (0.06, 0.05, h), bevel=0.0)
+    box("door_frame", p["pearl_dk"], (1.00, -0.15, DECK), (0.07, 0.50, 0.58), bevel=0.0)
+    box("door", p["ink_dk"], (1.02, -0.15, DECK), (0.06, 0.38, 0.50), bevel=0.0)
+    box("door_lintel", p["brass"], (1.03, -0.15, DECK + 0.54), (0.09, 0.56, 0.07), bevel=0.0)
+    gauge(p, (1.02, 0.56, 0.64), r=0.17)
+    beam("gauge_pipe", p["brass_dk"], (1.00, 0.56, 0.82), (0.48, 0.32, 1.38), thick=0.045)
+    jar(p, (1.16, -0.96, DECK))
+
+
+def _h014_shaft(p):
+    """Fuste torneado de latão com nervuras verticais, colares de pátina, mísulas e orbe (anim_orb)."""
+    cyl("shaft_foot", p["brass_dk"], (0, 0, 1.19), 0.64, 0.14, sides=14, top_radius=0.54, bevel=0.0)
+    cyl("shaft", p["brass"], (0, 0, 1.31), 0.52, 1.42, sides=14, top_radius=0.35, bevel=0.0)
+    for z, r, tone in ((1.62, 0.49, "brass_dk"), (2.02, 0.43, "patina_dk"), (2.40, 0.39, "brass_dk")):
+        ring("shaft_band", p[tone], (0, 0, z), r, 0.09, sides=14)
+    for k in range(4):
+        a = math.radians(45 + k * 90)
+        beam("shaft_rib", p["brass_dk"], (math.cos(a) * 0.53, math.sin(a) * 0.53, 1.26), (math.cos(a) * 0.37, math.sin(a) * 0.37, 2.72), thick=0.07)
+        beam("collar_corbel", p["brass"], (math.cos(a) * 0.36, math.sin(a) * 0.36, 2.42), (math.cos(a) * 0.54, math.sin(a) * 0.54, 2.74), thick=0.06)
+    cyl("collar", p["brass_dk"], (0, 0, 2.68), 0.52, 0.12, sides=14, top_radius=0.56, bevel=0.0)
+    cyl("collar_lip", p["patina"], (0, 0, 2.78), 0.50, 0.05, sides=14, bevel=0.0)
+    kit.begin_part("anim_orb")
+    dome("orb", p["glass"], (0, 0, 2.80), 0.42, squash=0.85, sides=14)
+    kit.end_part()
+
+
+def _h014_rings(p):
+    """O único anel fechado graduado da raça, anel nônio interno giratório (anim_ring1) e prisma (anim_glow1)."""
+    beam("ring_post", p["brass_dk"], (0, 0, 3.06), (0, 0, 3.25), thick=0.10)
+    c = (0.0, 0.0, 3.95)
+    arc(p["brass"], c, 0.72, AY, AZ, 0, 360, n=18, thick=0.10)
+    for i in range(16):
+        a = i * math.tau / 16
+        pos = (0.0, math.cos(a) * 0.72, 3.95 + math.sin(a) * 0.72)
+        if i % 4 == 0:
+            box("ring_bezel", p["brass_dk"], (pos[0], pos[1], pos[2] - 0.09), (0.16, 0.18, 0.18), bevel=0.0)
+            box("ring_mark", p["turq"], (pos[0], pos[1], pos[2] - 0.065), (0.19, 0.13, 0.13), bevel=0.0)
+        else:
+            box("ring_tick", p["pearl"], (pos[0], pos[1], pos[2] - 0.04), (0.12, 0.075, 0.075), bevel=0.0)
+    for s in (-1, 1):
+        beam("ring_arm", p["brass_dk"], (0, s * 0.34, 2.76), (0, s * 0.69, 3.74), thick=0.075)
+        beam("ring_strut", p["patina_dk"], (0, s * 0.48, 2.76), (0, s * 0.72, 3.92), thick=0.045)
+    # Anel nônio interno giratório no plano YZ (eixo X).
+    kit.begin_part("anim_ring1")
+    arc(p["brass"], c, 0.46, AY, AZ, 0, 360, n=14, thick=0.055)
+    for k in range(4):
+        a = k * math.pi / 2
+        p_out = (0.0, math.cos(a) * 0.46, 3.95 + math.sin(a) * 0.46)
+        p_in = (0.0, math.cos(a) * 0.28, 3.95 + math.sin(a) * 0.28)
+        beam("caliper_ptr", p["turq"], p_out, p_in, thick=0.04)
+    kit.end_part()
+    # Prisma de aferição pulsante no centro do anel (anim_glow1).
+    kit.begin_part("anim_glow", unique=True)
+    cyl("reticle_lo", p["glass"], (0.0, 0.0, 3.81), 1e-3, 0.14, sides=8, top_radius=0.14, bevel=0.0)
+    cyl("reticle_hi", p["glass"], (0.0, 0.0, 3.95), 0.14, 0.14, sides=8, top_radius=1e-3, bevel=0.0)
+    kit.end_part()
+
+
 def h014_arcane_tower():
     """Torre de aferição: base de pedra com bandas de escala, fuste de latão torneado, domo turquesa e o ÚNICO
     anel fechado graduado da raça no topo (o furo da silhueta)."""
     p = pal()
     pad(p, (2.8, 2.8))
-    box("base", p["stone"], (0, 0, DECK), (2.2, 2.2, 0.95), bevel=0.04, taper=0.88, taper_y=0.88)
-    for z in (0.5, 0.82):
-        box("base_band", p["ink"], (0, 0, z), (2.12, 2.12, 0.07), bevel=0.0, taper=0.97, taper_y=0.97)
-    for i in range(5):
-        box("scale_cut", p["ink_dk"], (1.0, -0.9 + i * 0.4, 0.4), (0.05, 0.07, 0.4 if i % 2 == 0 else 0.24), bevel=0.0)
-    cyl("shaft", p["brass"], (0, 0, 1.13), 0.52, 1.62, sides=10, top_radius=0.34, bevel=0.0)
-    for z, r in ((1.55, 0.47), (2.05, 0.4)):
-        ring("shaft_band", p["brass_dk"], (0, 0, z), r, 0.1, sides=10)
-    cyl("collar", p["brass_dk"], (0, 0, 2.7), 0.5, 0.1, sides=10, bevel=0.0)
-    kit.begin_part("anim_orb")
-    dome("orb", p["glass"], (0, 0, 2.8), 0.42, squash=0.85, sides=10)
-    kit.end_part()
-    beam("ring_post", p["brass_dk"], (0, 0, 3.05), (0, 0, 3.25), thick=0.1)
-    # O anel fechado: 16 vigas, quatro marcas turquesa nos pontos cardeais, tiques nos demais.
-    c = (0, 0, 3.95)
-    arc(p["brass"], c, 0.72, AY, AZ, 0, 360, n=16, thick=0.1)
-    for i in range(16):
-        a = i * math.tau / 16
-        pos = (0.0, math.cos(a) * 0.72, 3.95 + math.sin(a) * 0.72)
-        if i % 4 == 0:
-            box("ring_mark", p["turq"], (pos[0] - 0.07, pos[1] - 0.07, pos[2] - 0.07), (0.14, 0.14, 0.14), bevel=0.0)
-        else:
-            box("ring_tick", p["pearl"], (pos[0] - 0.04, pos[1] - 0.04, pos[2] - 0.04), (0.08, 0.08, 0.08), bevel=0.0)
-    for s in (-1, 1):
-        beam("ring_arm", p["brass_dk"], (0, s * 0.3, 2.75), (0, s * 0.68, 3.75), thick=0.07)
-    box("door", p["ink_dk"], (1.0, -0.15, DECK), (0.05, 0.4, 0.5), bevel=0.0)
-    gauge(p, (1.0, 0.55, 0.62))
-    jar(p, (1.15, -0.95, DECK))
+    _h014_base(p)
+    _h014_shaft(p)
+    _h014_rings(p)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -507,6 +553,20 @@ def h03F_hall_of_the_eldest():
 # ---------------------------------------------------------------------------------------------------------
 
 
+def _siege_gantry(p):
+    """Pórtico de latão com talha e trilho de prova da oficina de cerco."""
+    for x in (-1.3, 0.3):
+        for y in (-1.3, 0.1):
+            box("gantry_leg", p["brass"], (x, y, DECK), (0.12, 0.12, 2.35), bevel=0.01)
+        box("gantry_cross", p["brass"], (x, -0.6, 2.5), (0.12, 1.55, 0.12), bevel=0.01)
+    for y in (-1.3, 0.1):
+        box("gantry_runway", p["brass"], (-0.5, y, 2.5), (2.0, 0.12, 0.12), bevel=0.01)
+        beam("gantry_brace", p["brass_dk"], (-1.3, y, 1.8), (-1.0, y, 2.5), thick=0.05)
+    disc("pulley", p["ink_dk"], (-0.5, -0.6, 2.3), 0.16, 0.1, sides=8, axis="y")
+    beam("hoist_rope", p["ink_dk"], (-0.5, -0.6, 2.14), (-0.5, -0.6, 1.5), thick=0.025)
+    box("hoist_hook", p["brass"], (-0.55, -0.65, 1.38), (0.1, 0.1, 0.12), bevel=0.0)
+
+
 def h070_siege_factory():
     """Oficina de prova de tiro: galpão aberto com pórtico de latão e polias, trilho de prova saindo pela
     porta com a balista no carro, régua pintada cruzando o pátio pela lama e placas de medida cravadas."""
@@ -523,18 +583,7 @@ def h070_siege_factory():
     tilt_roof(roof, -1.0, 0.18)
     for x in (-1.6, -0.45):
         box("roof_post", p["brass_dk"], (x, 1.55, DECK), (0.08, 0.08, 1.8), bevel=0.0)
-    # Pórtico de latão: quatro pernas, vigas ao longo de x que seguem para fora da porta.
-    for x in (-1.3, 0.3):
-        for y in (-1.3, 0.1):
-            box("gantry_leg", p["brass"], (x, y, DECK), (0.12, 0.12, 2.35), bevel=0.01)
-        box("gantry_cross", p["brass"], (x, -0.6, 2.5), (0.12, 1.55, 0.12), bevel=0.01)
-    for y in (-1.3, 0.1):
-        box("gantry_runway", p["brass"], (-0.5, y, 2.5), (2.0, 0.12, 0.12), bevel=0.01)
-        beam("gantry_brace", p["brass_dk"], (-1.3, y, 1.8), (-1.0, y, 2.5), thick=0.05)
-    # Polia e talha penduradas do pórtico sobre o carro.
-    disc("pulley", p["ink_dk"], (-0.5, -0.6, 2.3), 0.16, 0.1, sides=8, axis="y")
-    beam("hoist_rope", p["ink_dk"], (-0.5, -0.6, 2.14), (-0.5, -0.6, 1.5), thick=0.025)
-    box("hoist_hook", p["brass"], (-0.55, -0.65, 1.38), (0.1, 0.1, 0.12), bevel=0.0)
+    _siege_gantry(p)
     # Trilho de prova até o pátio e o carro com a balista.
     for y in (-0.82, -0.38):
         box("proof_rail", p["ink_dk"], (0.2, y, DECK), (3.1, 0.06, 0.05), bevel=0.0)

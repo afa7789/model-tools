@@ -6,6 +6,7 @@ Corpo de penas marrom, cabeca de abutre com crista e colar de osso, pernas de av
 4 placas (coberteiras marrons + penas roxas de borda recortada) penduradas atras dos bracos. Os ossos das asas
 mantem a direcao de repouso da familia; so as PLACAS pendem. Cajado grande com orbe roxo no antebraco esquerdo.
 """
+import math
 import pathlib
 import sys
 
@@ -182,24 +183,85 @@ def joints():
     return out
 
 
-def _spell_blind(f, first, last, _hit):
-    """Feitiço (cast_staff): abre as asas em leque atrás dos ombros, inclina o tronco e ergue o cajado para fora e
-    à frente enquanto a garra direita abre para o lado, para ler distinto do idle na câmera de partida."""
-    t = (f - first) / max(last - first, 1)
-    w = K.ease([(0.0, (0.0,)), (0.25, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
-    sc = lambda a, b, c: (a * w, b * w, c * w)       # noqa: E731
+def _wing_pose(a, up_mid, up_amp, lo_mid, lo_amp, yaw_amp=14.0):
+    """Symmetric full wingbeat in family axes: positive roll raises wing1 (+x), mirrored for wing2 (-x)."""
+    ur = up_mid + up_amp * math.sin(a)
+    lr = lo_mid + lo_amp * math.sin(a - 0.9)
+    uy = -yaw_amp * math.cos(a)
+    up = -16.0 + 12.0 * math.cos(a)
     return {
+        "wing1.upper": (up, uy, ur), "wing1.lower": (0, -6 * math.cos(a - 0.9), lr),
+        "wing2.upper": (up, -uy, -ur), "wing2.lower": (0, 6 * math.cos(a - 0.9), -lr),
+    }
+
+
+def _hover_idle(f, first, last, _hit):
+    """Low hover flight: rhythmic wingbeats, gentle hover bob, relaxed airborne talon motion."""
+    a = 4 * math.pi * (f - first) / max(last - first, 1)
+    bob = 0.36 + 0.13 * math.sin(a - 0.85)
+    pose = {"root": (0, 0, 0, 0, bob, 0), "pelvis": (6 + 4 * math.sin(a - 0.4), 0, 0),
+            "spine": (4 + 4 * math.sin(a), 0, 0),
+            "thigh.L": (-16 + 10 * math.sin(a * 0.5), 0, 4), "shin.L": (22 - 10 * math.cos(a * 0.5), 0, 0),
+            "foot.L": (14 + 10 * math.sin(a * 0.5 + 0.6), 0, 0),
+            "thigh.R": (-16 - 10 * math.sin(a * 0.5), 0, -4), "shin.R": (22 + 10 * math.cos(a * 0.5), 0, 0),
+            "foot.R": (14 - 10 * math.sin(a * 0.5 + 0.6), 0, 0)}
+    pose.update(_wing_pose(a, 58.0, 34.0, 22.0, 22.0, yaw_amp=14.0))
+    return pose, {}
+
+
+def _skim_walk(f, first, last, _hit):
+    """Agile low-skimming flight: full soaring wingbeats + lively alternating talon stride close to the ground."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    bob = 0.38 + 0.14 * math.sin(a - 0.85)
+    pose = {"root": (0, 0, 0, 0, bob, 0), "pelvis": (14 + 5 * math.sin(a - 0.4), 0, 3 * math.sin(a)),
+            "spine": (8 + 5 * math.sin(a), 0, -3 * math.sin(a)),
+            "thigh.L": (-14 + 34 * math.sin(a), 0, 3), "shin.L": (24 - 18 * math.cos(a), 0, 0),
+            "foot.L": (12 + 18 * math.sin(a + 0.5), 0, 0),
+            "thigh.R": (-14 - 34 * math.sin(a), 0, -3), "shin.R": (24 + 18 * math.cos(a), 0, 0),
+            "foot.R": (12 - 18 * math.sin(a + 0.5), 0, 0)}
+    pose.update(_wing_pose(a, 58.0, 40.0, 22.0, 24.0, yaw_amp=16.0))
+    return pose, {}
+
+
+def _hover_attack(f, first, last, _hit):
+    """Keep hovering wings and airborne talons alive during staff jab without disturbing staff-arm tracks."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    bob = 0.34 + 0.09 * math.sin(a - 0.8)
+    pose = {"root": (0, 0, 0, 0, bob, 0),
+            "thigh.L": (-14 + 8 * math.sin(a), 0, 4), "shin.L": (20, 0, 0), "foot.L": (14, 0, 0),
+            "thigh.R": (-14 - 8 * math.sin(a), 0, -4), "shin.R": (20, 0, 0), "foot.R": (14, 0, 0)}
+    pose.update(_wing_pose(a, 58.0, 26.0, 20.0, 18.0, yaw_amp=12.0))
+    return pose, {}
+
+
+def _spell_blind(f, first, last, _hit):
+    """Feitiço (cast_staff): voando baixo com asas abertas em batida ampla, ergue o cajado para fora e à frente
+    enquanto a garra direita abre para o lado."""
+    t = (f - first) / max(last - first, 1)
+    a = 2 * math.pi * t
+    w = K.ease([(0.0, (0.0,)), (0.25, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    bob = 0.36 + 0.10 * math.sin(a - 0.7)
+    sc = lambda x, y, z: (x * w, y * w, z * w)       # noqa: E731
+    pose = {
+        "root": (0, 0, 0, 0, bob, 0),
         "spine": sc(-14, -14, 0), "head": sc(10, 12, 0),
         "arm.L": sc(-52, 12, 34), "forearm.L": sc(64, 0, -12),
         "arm.R": sc(-28, -14, -56), "forearm.R": sc(-24, -10, -22),
-        "wing1.upper": sc(48, 0, 14), "wing1.lower": sc(32, 0, 10),
-        "wing2.upper": sc(48, 0, -14), "wing2.lower": sc(32, 0, -10),
-    }, {}
+        "thigh.L": (-16 + 8 * math.sin(a), 0, 4), "shin.L": (22, 0, 0), "foot.L": (14, 0, 0),
+        "thigh.R": (-16 - 8 * math.sin(a), 0, -4), "shin.R": (22, 0, 0), "foot.R": (14, 0, 0),
+    }
+    pose.update(_wing_pose(a, 66.0 + 14.0 * w, 24.0, 24.0, 16.0, yaw_amp=12.0))
+    return pose, {}
 
 
 def animate(arm):
-    K.overlay(arm, {"spell": (_spell_blind, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R",
-                                             "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower"))})
+    wings = ("wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower")
+    legs_b = ("thigh.L", "shin.L", "foot.L", "thigh.R", "shin.R", "foot.R")
+    full = ("root", "pelvis", "spine", *wings, *legs_b)
+    air = ("root", *wings, *legs_b)
+    spell_b = ("root", "spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R", *wings, *legs_b)
+    K.overlay(arm, {"idle": (_hover_idle, full), "walk": (_skim_walk, full),
+                    "attack": (_hover_attack, air), "spell": (_spell_blind, spell_b)})
 
 
 # dropped=(0.65, -0.15, 0.75): deita o cajado esquerdo fora do flanco esquerdo com a orbe rosa acima/fora da cabeça

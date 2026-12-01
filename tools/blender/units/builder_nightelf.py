@@ -10,6 +10,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     "cloak": 0x5A4F8C, "cloak_dk": 0x443A6C, "trim": 0xA2A4AE, "legs": 0x3A3356, "boot": 0x4F446C, "boot_dk": 0x3B3253,
@@ -120,4 +121,40 @@ def joints():
     return out
 
 
-H.build("builder_nightelf", "biped", PALETTE, make, joints(), dropped="ground", flat=True, faced=True)
+def _hammer_arm(f, first, last, _hit):
+    """Three builder staff-chops synced to tool_hammer's spine lean, keeping elbow.L bent naturally down/back."""
+    t = (f - first) / max(last - first, 1)
+    # (arm_pitch, arm_roll, fore_pitch, fore_roll): negative arm_pitch lifts upper arm forward-up;
+    # fore_pitch stays <= +60 so the ~103 deg rest elbow always keeps >= 43 deg anatomical forward flexion.
+    track = [
+        (0.00, (-8, 6, 8, 0)),
+        (0.03, (-52, 12, 18, -4)),      # wind-up 1: staff cocked high (-34 deg)
+        (0.09, (-12, 6, 56, 0)),        # strike 1: staff chops crisp forward (+44 deg)
+        (0.14, (-16, 6, 46, 0)),
+        (0.22, (-30, 10, 22, -2)),
+        (0.32, (-56, 12, 16, -4)),      # wind-up 2
+        (0.41, (-12, 6, 58, 0)),        # strike 2
+        (0.46, (-16, 6, 46, 0)),
+        (0.55, (-30, 10, 22, -2)),
+        (0.65, (-58, 12, 14, -4)),      # wind-up 3
+        (0.74, (-12, 6, 58, 0)),        # strike 3
+        (0.80, (-18, 8, 36, 0)),
+        (0.90, (-12, 6, 16, 0)),
+        (1.00, (-8, 6, 8, 0)),
+    ]
+    ap, ar, fp, fr = K.ease(track, t)
+    return {"arm.L": (ap, 0, ar), "forearm.L": (fp, 0, fr)}, {}
+
+
+def _cast_arm(f, first, last, _hit):
+    """Staff lift in cast_staff: staff raised upright high ahead with anatomical elbow bend."""
+    t = (f - first) / max(last - first, 1)
+    w = K.ease([(0.0, (0.0,)), (0.30, (1.0,)), (0.72, (1.0,)), (1.0, (0.0,))], t)[0]
+    return {"arm.L": (-62 * w, 0, 14 * w), "forearm.L": (56 * w, 0, -6 * w)}, {}
+
+
+def animate(arm):
+    K.overlay(arm, {"attack": (_hammer_arm, ("arm.L", "forearm.L")), "spell": (_cast_arm, ("arm.L", "forearm.L"))})
+
+
+H.build("builder_nightelf", "biped", PALETTE, make, joints(), dropped="ground", flat=True, faced=True, keyed=animate)

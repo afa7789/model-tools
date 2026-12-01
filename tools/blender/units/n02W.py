@@ -6,11 +6,13 @@ Corpo de pena marrom, cabeca de ave com crista, pernas de ave (joelho a frente, 
 escuros nas bordas das asas. Asas largas penduradas dos ombros e varridas para tras: braco em frusta nos ossos
 upper/lower, membrana em H.panel (coberteiras na upper, penas claras na lower).
 """
+import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 
 PALETTE = {
     # fora da areia: coberteiras castanho-ferrugem, crista/gola/borda e pontas das penas em mostarda viva
@@ -25,6 +27,7 @@ LX = 0.2
 HIPY, KNEE, HOCK, ANK = 1.3, (1.05, 0.2), (0.76, -0.28), (0.34, -0.1)
 SH, EL, HAND = (0.45, 2.1, 0.0), (0.8, 1.86, 0.1), (0.84, 1.72, 0.52)      # maos a frente: os dardos saem do vulto
 ROOT, WRIST, TIP = (0.4, 2.2, -0.02), (0.96, 1.5, -0.08), (1.12, 1.0, -0.1)
+UP_DIR, LOW_DIR = (0.55, 0.25, -0.10), (0.55, -0.15, -0.25)  # direcao de repouso dos ossos de asa da familia
 
 
 def mx(p, s):
@@ -162,8 +165,72 @@ def joints():
         out[f"thigh.{side}"] = ((s * LX * 0.85, HIPY, -0.02), (s * LX, KNEE[0], KNEE[1]))
         out[f"shin.{side}"] = ((s * LX, KNEE[0], KNEE[1]), (s * LX, ANK[0], ANK[1]))
         out[f"foot.{side}"] = ((s * LX, ANK[0], ANK[1]), (s * LX, 0.06, 0.3))
+    for s, n in ((1, 1), (-1, 2)):      # juntas das asas alinhadas aos ombros/pulsos do modelo
+        r, w = mx(ROOT, s), mx(WRIST, s)
+        out[f"wing{n}.upper"] = (r, along(r, mx(UP_DIR, s), 0.7))
+        out[f"wing{n}.lower"] = (w, along(w, mx(LOW_DIR, s), 0.7))
     return out
 
 
+def _wing_pose(a, up_mid, up_amp, lo_mid, lo_amp, yaw_amp=14.0):
+    """Symmetric full wingbeat in family axes: positive roll raises wing1 (+x), mirrored for wing2 (-x)."""
+    ur = up_mid + up_amp * math.sin(a)
+    lr = lo_mid + lo_amp * math.sin(a - 0.9)
+    uy = -yaw_amp * math.cos(a)
+    up = -16.0 + 12.0 * math.cos(a)
+    return {
+        "wing1.upper": (up, uy, ur), "wing1.lower": (0, -6 * math.cos(a - 0.9), lr),
+        "wing2.upper": (up, -uy, -ur), "wing2.lower": (0, 6 * math.cos(a - 0.9), -lr),
+    }
+
+
+def _hover_idle(f, first, last, _hit):
+    """Low hover flight: rhythmic wingbeats, gentle hover bob, relaxed airborne talon motion."""
+    a = 4 * math.pi * (f - first) / max(last - first, 1)      # 2 wingbeats over 50-frame idle
+    bob = 0.36 + 0.13 * math.sin(a - 0.85)
+    pose = {"root": (0, 0, 0, 0, bob, 0), "pelvis": (6 + 4 * math.sin(a - 0.4), 0, 0),
+            "spine": (4 + 4 * math.sin(a), 0, 0),
+            "thigh.L": (-16 + 10 * math.sin(a * 0.5), 0, 4), "shin.L": (22 - 10 * math.cos(a * 0.5), 0, 0),
+            "foot.L": (14 + 10 * math.sin(a * 0.5 + 0.6), 0, 0),
+            "thigh.R": (-16 - 10 * math.sin(a * 0.5), 0, -4), "shin.R": (22 + 10 * math.cos(a * 0.5), 0, 0),
+            "foot.R": (14 - 10 * math.sin(a * 0.5 + 0.6), 0, 0)}
+    pose.update(_wing_pose(a, 58.0, 34.0, 22.0, 22.0, yaw_amp=14.0))
+    return pose, {}
+
+
+def _skim_walk(f, first, last, _hit):
+    """Agile low-skimming flight: full soaring wingbeats + lively alternating talon stride close to the ground."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    bob = 0.38 + 0.14 * math.sin(a - 0.85)
+    pose = {"root": (0, 0, 0, 0, bob, 0), "pelvis": (14 + 5 * math.sin(a - 0.4), 0, 3 * math.sin(a)),
+            "spine": (8 + 5 * math.sin(a), 0, -3 * math.sin(a)),
+            "thigh.L": (-14 + 34 * math.sin(a), 0, 3), "shin.L": (24 - 18 * math.cos(a), 0, 0),
+            "foot.L": (12 + 18 * math.sin(a + 0.5), 0, 0),
+            "thigh.R": (-14 - 34 * math.sin(a), 0, -3), "shin.R": (24 + 18 * math.cos(a), 0, 0),
+            "foot.R": (12 - 18 * math.sin(a + 0.5), 0, 0)}
+    pose.update(_wing_pose(a, 60.0, 42.0, 24.0, 26.0, yaw_amp=18.0))
+    return pose, {}
+
+
+def _hover_action(f, first, last, _hit):
+    """Keep hovering wings and airborne talons alive during attack and spell without disturbing arm/dart tracks."""
+    a = 2 * math.pi * (f - first) / max(last - first, 1)
+    bob = 0.34 + 0.09 * math.sin(a - 0.8)
+    pose = {"root": (0, 0, 0, 0, bob, 0),
+            "thigh.L": (-14 + 8 * math.sin(a), 0, 4), "shin.L": (20, 0, 0), "foot.L": (14, 0, 0),
+            "thigh.R": (-14 - 8 * math.sin(a), 0, -4), "shin.R": (20, 0, 0), "foot.R": (14, 0, 0)}
+    pose.update(_wing_pose(a, 58.0, 26.0, 20.0, 18.0, yaw_amp=12.0))
+    return pose, {}
+
+
+def animate(arm):
+    wings = ("wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower")
+    legs_b = ("thigh.L", "shin.L", "foot.L", "thigh.R", "shin.R", "foot.R")
+    full = ("root", "pelvis", "spine", *wings, *legs_b)
+    air = ("root", *wings, *legs_b)
+    K.overlay(arm, {"idle": (_hover_idle, full), "walk": (_skim_walk, full),
+                    "attack": (_hover_action, air), "spell": (_hover_action, air)})
+
+
 DART = [(THROWN, "forearm.R", mx(HAND, -1), (mx(HAND, -1)[0], mx(HAND, -1)[1] - 0.08, mx(HAND, -1)[2] + 0.6))]
-H.build("n02W", "harpy", PALETTE, make, joints(), extras=DART, thrown=THROWN, hand="R:0,1.0,0", flat=True)
+H.build("n02W", "harpy", PALETTE, make, joints(), extras=DART, thrown=THROWN, hand="R:0,1.0,0", flat=True, keyed=animate)
