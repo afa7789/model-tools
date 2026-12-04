@@ -380,3 +380,17 @@ def belt(bone, tone, sec, t0, t1, lift=0.03, sides=12):
     edge = min(0.025, (t1 - t0) / 4)
     rows = ((t0, lift * 0.3), (t0 + edge, lift), (t1 - edge, lift), (t1, lift * 0.3))
     return loft(bone, tone, [sec(t, grow) for t, grow in rows], sides, **sec.frame)
+
+
+def membrane(bone, tone, hub, rim, thick=0.035):
+    """Wing or web membrane: a fan of triangles from the hub through the rim points, with thickness. The rim need
+    not be planar, so it can billow and fold on the fingers. Give it a value apart from body and bone."""
+    bm = bmesh.new()
+    h = bm.verts.new(K(hub))
+    vs = [bm.verts.new(K(q)) for q in rim]
+    for a, b in zip(vs, vs[1:]):
+        bm.faces.new((h, a, b))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=thick)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return H._piece(bm, bone, tone)

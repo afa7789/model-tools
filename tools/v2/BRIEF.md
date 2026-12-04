@@ -7,7 +7,7 @@ Read, in this order:
 1. docs/GEOMETRY-STANDARD-V2.md (the standard and what the pilot taught: READ ALL OF IT).
 2. docs/MODEL-IMPROVE-METHOD.md (what reads at match size, and the user's rules).
 3. tools/blender/hand_shapes.py (the shape kit: loft, lathe, limb, joint, hull, box, wedge, profile, cut, split,
-   tritone, body, band, belt, on) and tools/blender/hand_shapes_demo.py (every helper used once).
+   tritone, body, band, belt, on, membrane) and tools/blender/hand_shapes_demo.py (every helper used once).
 4. Your unit's current script tools/blender/units/<id>.py (and any hand_parts_*.py it imports) and its concept
    sheet artifacts/model-sheets/refs/<id>/sheet.jpg (if it exists).
 5. One approved example of the same kind, for the level expected: tools/pilot2/{n000,hfoo,n00I}_blender.py
@@ -28,6 +28,15 @@ Read, in this order:
 - Never edit: tools/blender/hand_unit.py, tools/blender/hand_shapes.py, tools/blender/units/*.py,
   tools/blender/eval_judge.py, tools/blender/eval_report.py, tools/pilot2/*, other units' files, anything in the
   game checkout. Never run hand_models_install.py. No git commit. No `make check`. No Forma.
+
+- Temporary files: only under artifacts/model-sheets/hand/<id>-v2/work/ (other agents share the scratchpad and
+  overwrite files there).
+- Batch 1 lesson: the one v2 that lost its blind review (n02I) lost on "many small parts turn to noise, less of the
+  identity colour". Merge small parts, keep the identity colour's share of the surface, and do not shrink the
+  unit's signature shapes. If yours only wins close up, simplify until it also wins in the true-size rows.
+- Other flaws reviewers named in batch 1: a saturated accent (halo, moss, lime patch) that dominates at true size;
+  an all-dark body that becomes a blob (give it a lighter top tone); a canopy or hat hiding the face from the
+  match camera; a membrane drifting away from the unit's identity hue.
 
 ## Loop
     OUT_ID=<id>-base tools/blender/hand_review.sh <id> <family>                                   # once: the original
