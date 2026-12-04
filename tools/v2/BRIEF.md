@@ -7,7 +7,7 @@ Read, in this order:
 1. docs/GEOMETRY-STANDARD-V2.md (the standard and what the pilot taught: READ ALL OF IT).
 2. docs/MODEL-IMPROVE-METHOD.md (what reads at match size, and the user's rules).
 3. tools/blender/hand_shapes.py (the shape kit: loft, lathe, limb, joint, hull, box, wedge, profile, cut, split,
-   tritone, body, band, belt, on, membrane) and tools/blender/hand_shapes_demo.py (every helper used once).
+   tritone, body, band, belt, on, membrane, sheet) and tools/blender/hand_shapes_demo.py (every helper used once).
 4. Your unit's current script tools/blender/units/<id>.py (and any hand_parts_*.py it imports) and its concept
    sheet artifacts/model-sheets/refs/<id>/sheet.jpg (if it exists).
 5. One approved example of the same kind, for the level expected: tools/pilot2/{n000,hfoo,n00I}_blender.py
@@ -37,6 +37,13 @@ Read, in this order:
 - Other flaws reviewers named in batch 1: a saturated accent (halo, moss, lime patch) that dominates at true size;
   an all-dark body that becomes a blob (give it a lighter top tone); a canopy or hat hiding the face from the
   match camera; a membrane drifting away from the unit's identity hue.
+
+- Kit notes from batch 2: `S.profile` with bevel pulls a pointed tip back (extend the outline if a grip depends on
+  it); `S.band` over a strongly curved belly comes out ridged (use `S.box` or a hull plate); `S.cut` on a hull and
+  `S.limb` with `bend` can leave degenerate faces (run `python3.14 tools/blender/mesh_lint.py <glb>` if it exists
+  and fix by building the part as a hull of ring points). A unit without its own sheet: prefix the loop commands
+  with SHEET_ID=<the id whose sheet the original uses>.
+- Do not git add or commit; another process commits. Ignore git status noise from other agents' files.
 
 ## Loop
     OUT_ID=<id>-base tools/blender/hand_review.sh <id> <family>                                   # once: the original

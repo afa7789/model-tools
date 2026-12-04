@@ -394,3 +394,18 @@ def membrane(bone, tone, hub, rim, thick=0.035):
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=thick)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     return H._piece(bm, bone, tone)
+
+
+def sheet(bone, tone, grid, thick=0.05):
+    """Cloth with thickness through a grid of points (rows of equal length): cape, sail, banner, skirt panel. It can
+    billow both ways; a zigzag last row is a torn hem."""
+    bm = bmesh.new()
+    rows = [[bm.verts.new(K(p)) for p in row] for row in grid]
+    for a, b in itertools.pairwise(rows):
+        for i in range(len(a) - 1):
+            bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=thick)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return H._piece(bm, bone, tone)
