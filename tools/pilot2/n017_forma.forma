@@ -1,0 +1,119 @@
+# Frost Wolf (n017), pilot 2, arm FORMA. Forma-Pipe, Z up, y = minus the front, +x = side L.
+# Part = <bone with _ for .>__<label> (n017_forma.py maps spine_2 -> spine.2); the tone is the mat() name.
+# Method: every mass is a loft through 8-point sections. Trunk, head, tail and paws are lofted ALONG THE BODY
+# (fr(): loft z = metres to the front, section = (x, up)); legs and ears are lofted UP (section = (x, -front))
+# with the section centre walking from joint to joint, so a limb bends without rotations. Fur = few large shards.
+def fr(m) = m | rot(90, 0, 0)
+# body section: ridge on top (tw), widest at sh of the height, tucked under (bl, bw)
+def S(cx, w, t, b, tw=0.4, sh=0.68, bl=0.25, bw=0.5) = [(cx+tw*w,t),(cx-tw*w,t),(cx-w,b+(t-b)*sh),(cx-0.92*w,b+(t-b)*bl),(cx-bw*w,b),(cx+bw*w,b),(cx+0.92*w,b+(t-b)*bl),(cx+w,b+(t-b)*sh)]
+# limb section at height: centre (cx, front f), half sizes rx (side) and ry (front-back), chamfer k
+def O(cx, f, rx, ry, k=0.5) = [(cx+rx,-f+ry*k),(cx+rx*k,-f+ry),(cx-rx*k,-f+ry),(cx-rx,-f+ry*k),(cx-rx,-f-ry*k),(cx-rx*k,-f-ry),(cx+rx*k,-f-ry),(cx+rx,-f-ry*k)]
+def D(cx, cy, rx, ry) = [(cx+rx,cy),(cx,cy+ry),(cx-rx,cy),(cx,cy-ry)]
+# fur shard along the body: tip (front tf, side tx, up tu) BEHIND base (bf, bx, bu); w, h = half sizes of its belly
+def shard(tf,tx,tu, bf,bx,bu, w, h) = fr(loft([(tf, D(tx,tu,0.012,0.012)), (tf+0.5*(bf-tf), D(0.5*(tx+bx),0.5*(tu+bu),w,h)), (bf, D(bx,bu,0.85*w,0.85*h))], segs=8))
+# shard hanging down (tip below base) and standing up (tip above base): rx side, ry front-back
+def shardD(tx,tf,tz, bx,bf,bz, rx, ry) = loft([(tz, D(tx,-tf,0.012,0.012)), (tz+0.5*(bz-tz), D(0.5*(tx+bx),-0.5*(tf+bf),rx,ry)), (bz, D(bx,-bf,0.85*rx,0.85*ry))], segs=8)
+def shardU(tx,tf,tz, bx,bf,bz, rx, ry) = loft([(bz, D(bx,-bf,rx,ry)), (bz+0.45*(tz-bz), D(bx+0.45*(tx-bx),-(bf+0.45*(tf-bf)),0.8*rx,0.8*ry)), (tz, D(tx,-tf,0.012,0.012))], segs=8)
+
+def fur(m) = m | mat("fur", color=(0.87,0.88,0.9))
+def fur_dk(m) = m | mat("fur_dk", color=(0.75,0.78,0.82))
+def fur_sh(m) = m | mat("fur_sh", color=(0.62,0.66,0.73))
+def grey(m) = m | mat("grey", color=(0.54,0.56,0.6))
+def black(m) = m | mat("black", color=(0.12,0.12,0.13))
+def paw(m) = m | mat("paw", color=(0.96,0.96,0.97))
+def gold(m) = m | mat("gold", color=(0.85,0.63,0.19))
+def gold_dk(m) = m | mat("gold_dk", color=(0.62,0.43,0.1))
+def eye(m) = m | mat("eye", color=(0.19,0.78,0.91))
+def teeth(m) = m | mat("teeth", color=(0.91,0.85,0.69))
+def rope(m) = m | mat("rope", color=(0.66,0.6,0.47))
+
+# --- trunk: deep chest, tucked waist, pelvis; the belly is the same loft below a plane, in grey ------------------
+def chest_l() = loft([(-0.1, S(0,0.215,1.0,0.57)), (0.1, S(0,0.27,1.05,0.47)), (0.3, S(0,0.25,1.04,0.49)), (0.46, S(0,0.2,0.99,0.57)), (0.54, S(0,0.11,0.93,0.66))], segs=8)
+def loin_l() = loft([(-0.68, S(0,0.1,0.93,0.74)), (-0.5, S(0,0.215,0.99,0.62)), (-0.26, S(0,0.175,0.97,0.66)), (0.0, S(0,0.23,1.01,0.54))], segs=8)
+spine_2__chest = fur(fr(chest_l() | bisect(normal=(0,-1,0), offset=-0.64)))
+spine_2__brisket = grey(fr(chest_l() | bisect(normal=(0,1,0), offset=0.64)))
+spine_1__loin = fur(fr(loin_l() | bisect(normal=(0,-1,0), offset=-0.72)))
+spine_1__belly = grey(fr(loin_l() | bisect(normal=(0,1,0), offset=0.72)))
+# neck: thick wedge rising to the skull
+spine_2__neck = fur(fr(loft([(0.2, S(0,0.21,1.06,0.62)), (0.42, S(0,0.2,1.16,0.7)), (0.62, S(0,0.15,1.19,0.84))], segs=8)))
+# ruff: mane ridge over the withers, two side shards a side, chest tuft; one tone down so the planes read
+spine_2__mane_a = fur_dk(shard(0.25,0,1.17, 0.62,0,1.14, 0.14,0.09))
+spine_2__mane_b = fur_dk(shard(-0.34,0,1.02, -0.04,0,1.0, 0.13,0.07))
+def ruff_hi(s) = fur_dk(shard(0.29,s*0.29,1.0, 0.6,s*0.12,1.04, 0.09,0.13))
+def ruff_lo(s) = fur_dk(shard(0.42,s*0.25,0.78, 0.64,s*0.1,0.9, 0.08,0.11))
+spine_2__ruff_hi_L = ruff_hi(1)
+spine_2__ruff_hi_R = ruff_hi(-1)
+spine_2__ruff_lo_L = ruff_lo(1)
+spine_2__ruff_lo_R = ruff_lo(-1)
+spine_2__bib = fur_dk(shardD(0,0.44,0.5, 0,0.46,0.86, 0.15,0.11))
+spine_1__croup = fur_dk(shard(-0.66,0,1.0, -0.36,0,0.97, 0.1,0.06))
+
+# --- broken sled harness: slanted collar, girth, two back straps, the torn end hanging at the chest -----------------
+spine_2__collar = gold(loft([(-0.04, O(0,0,0.24,0.28,0.6)), (0.04, O(0,0,0.24,0.28,0.6))], segs=8) | rot(61, 0, 0) | move(0, -0.34, 0.85))
+spine_2__girth = gold(fr(loft([(-0.035, S(0,0.26,1.05,0.5)), (0.045, S(0,0.275,1.065,0.48))], segs=8)))
+def strap(s) = gold(fr(loft([(0.0, D(s*0.16,0.985,0.05,0.03)), (0.26, D(s*0.17,0.985,0.05,0.03))], segs=8)))
+spine_2__strap_L = strap(1)
+spine_2__strap_R = strap(-1)
+spine_2__knot = gold_dk(loft([(0.56, O(0,0.52,0.05,0.045)), (0.63, O(0,0.53,0.07,0.06)), (0.69, O(0,0.51,0.05,0.045))], segs=8))
+spine_2__torn = gold(loft([(0.42, O(0.07,0.53,0.03,0.02)), (0.5, O(0.05,0.55,0.045,0.025)), (0.6, O(0.02,0.53,0.04,0.025))], segs=8))
+
+# --- head: wedge skull, stop, long muzzle, cheek ruff, tall ears ---------------------------------------------------
+head__skull = fur(fr(loft([(0.5, S(0,0.16,1.19,0.86)), (0.63, S(0,0.2,1.21,0.87)), (0.76, S(0,0.15,1.17,0.9,0.5)), (0.82, S(0,0.095,1.07,0.925,0.6)), (1.05, S(0,0.065,1.01,0.93,0.6))], segs=8)))
+head__nose = black(fr(loft([(1.02, S(0,0.055,1.02,0.94,0.6)), (1.07, S(0,0.05,1.015,0.95,0.6)), (1.1, S(0,0.025,0.99,0.955,0.6))], segs=8)))
+head__jaw = grey(fr(loft([(0.6, S(0,0.11,0.9,0.82)), (0.82, S(0,0.075,0.91,0.84)), (1.01, S(0,0.045,0.905,0.865))], segs=8)))
+def cheek(s) = fur_dk(shard(0.47,s*0.27,0.88, 0.74,s*0.1,0.98, 0.07,0.13))
+def eyeb(s) = eye(fr(loft([(0.74, D(s*0.115,1.1,0.03,0.03)), (0.8, D(s*0.108,1.095,0.04,0.033)), (0.85, D(s*0.075,1.07,0.012,0.012))], segs=8)))
+def ear(s) = fur(shardU(s*0.16,0.54,1.42, s*0.115,0.6,1.16, 0.075,0.045))
+def ear_in(s) = grey(shardU(s*0.155,0.555,1.36, s*0.115,0.625,1.17, 0.045,0.03))
+def fang(s) = teeth(shardD(s*0.05,0.97,0.875, s*0.05,0.96,0.94, 0.016,0.02))
+head__cheek_L = cheek(1)
+head__cheek_R = cheek(-1)
+head__eye_L = eyeb(1)
+head__eye_R = eyeb(-1)
+head__ear_L = ear(1)
+head__ear_R = ear(-1)
+head__ear_in_L = ear_in(1)
+head__ear_in_R = ear_in(-1)
+head__fang_L = fang(1)
+head__fang_R = fang(-1)
+
+# --- tail: bushy spindle, grey tip under three white locks ------------------------------------------------------
+tail_1__root = fur(fr(loft([(-0.88, S(0,0.125,0.99,0.71,0.5,0.55)), (-0.7, S(0,0.1,0.97,0.76,0.5,0.55)), (-0.5, S(0,0.06,0.93,0.8,0.5,0.55))], segs=8)))
+tail_2__brush = fur(fr(loft([(-1.03, S(0,0.105,0.99,0.77,0.5,0.55)), (-0.86, S(0,0.125,0.99,0.71,0.5,0.55))], segs=8)))
+tail_2__tip = grey(fr(loft([(-1.24, S(0,0.012,0.94,0.92)), (-1.12, S(0,0.07,0.97,0.83,0.5,0.55)), (-1.03, S(0,0.1,0.985,0.775,0.5,0.55))], segs=8)))
+tail_2__lock_t = fur(shard(-1.16,0,1.0, -0.95,0,0.95, 0.06,0.05))
+tail_2__lock_L = fur(shard(-1.13,0.09,0.86, -0.95,0.08,0.86, 0.04,0.06))
+tail_2__lock_R = fur(shard(-1.13,-0.09,0.86, -0.95,-0.08,0.86, 0.04,0.06))
+
+# --- fore leg: shoulder blade + arm with the elbow point, forearm, black sock with the wrist knob, paw --------------
+def shoulder(s) = fur(loft([(0.37, O(s*0.17,0.2,0.065,0.075)), (0.46, O(s*0.175,0.16,0.085,0.13)), (0.62, O(s*0.2,0.15,0.1,0.16)), (0.8, O(s*0.2,0.13,0.1,0.17)), (0.96, O(s*0.13,0.1,0.05,0.09))], segs=8))
+def elbow(s) = fur_dk(shardD(s*0.2,0.04,0.44, s*0.2,0.12,0.64, 0.07,0.08))
+def forearm(s) = fur(loft([(0.29, O(s*0.17,0.245,0.058,0.066)), (0.37, O(s*0.17,0.215,0.066,0.078)), (0.46, O(s*0.17,0.19,0.07,0.085))], segs=8))
+def sock_f(s) = black(loft([(0.07, O(s*0.17,0.29,0.06,0.065)), (0.19, O(s*0.17,0.275,0.072,0.082)), (0.29, O(s*0.17,0.245,0.058,0.066))], segs=8))
+def pawp(s, cx, f0, f1) = paw(fr(loft([(f0, S(s*cx,0.06,0.09,0.0,0.6,0.5,0.6,0.9)), (f0+0.4*(f1-f0), S(s*cx,0.085,0.115,0.0,0.6,0.5,0.6,0.9)), (f0+0.8*(f1-f0), S(s*cx,0.09,0.07,0.0,0.6,0.5,0.6,0.9)), (f1, S(s*cx,0.06,0.03,0.0,0.6,0.5,0.6,0.9))], segs=8)))
+leg1_upper__shoulder = shoulder(1)
+leg2_upper__shoulder = shoulder(-1)
+leg1_upper__elbow = elbow(1)
+leg2_upper__elbow = elbow(-1)
+leg1_lower__forearm = forearm(1)
+leg2_lower__forearm = forearm(-1)
+leg1_lower__sock = sock_f(1)
+leg2_lower__sock = sock_f(-1)
+leg1_lower__paw = pawp(1, 0.17, 0.21, 0.48)
+leg2_lower__paw = pawp(-1, 0.17, 0.21, 0.48)
+
+# --- hind leg: haunch, gaskin down to the hock point, black cannon, paw -------------------------------------------
+def haunch(s) = fur_dk(loft([(0.43, O(s*0.2,-0.3,0.07,0.085)), (0.55, O(s*0.21,-0.37,0.105,0.16)), (0.72, O(s*0.21,-0.45,0.115,0.21)), (0.88, O(s*0.16,-0.5,0.085,0.17)), (0.98, O(s*0.11,-0.5,0.04,0.08))], segs=8))
+def gaskin(s) = fur(loft([(0.27, O(s*0.18,-0.6,0.06,0.08)), (0.33, O(s*0.18,-0.59,0.07,0.115)), (0.42, O(s*0.19,-0.47,0.078,0.14)), (0.54, O(s*0.2,-0.34,0.08,0.12))], segs=8))
+def sock_h(s) = black(loft([(0.07, O(s*0.18,-0.53,0.06,0.066)), (0.18, O(s*0.18,-0.57,0.06,0.07)), (0.27, O(s*0.18,-0.6,0.06,0.08))], segs=8))
+leg3_upper__haunch = haunch(1)
+leg4_upper__haunch = haunch(-1)
+leg3_lower__gaskin = gaskin(1)
+leg4_lower__gaskin = gaskin(-1)
+leg3_lower__sock = sock_h(1)
+leg4_lower__sock = sock_h(-1)
+leg3_lower__paw = pawp(1, 0.18, -0.62, -0.38)
+leg4_lower__paw = pawp(-1, 0.18, -0.62, -0.38)
+# the cut tow rope still knotted on the left hind leg (the only asymmetry besides the torn strap)
+leg3_lower__rope = rope(loft([(0.2, O(0.18,-0.575,0.08,0.09)), (0.26, O(0.18,-0.595,0.08,0.1))], segs=8))
+leg3_lower__rope_end = rope(tube([(0.25,0.6,0.22), (0.3,0.68,0.06), (0.27,0.84,0.03), (0.34,0.98,0.03)], r=0.028))

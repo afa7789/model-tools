@@ -1,0 +1,154 @@
+# Guerreiro Saltalodo (n00I), pilot 2, arm FORMA: crouched mudskipper-folk warrior, huge open-mouthed head, bulging
+# cyan eyes, sail fin down the back, webbed hands and feet, stone mallet laid on the right shoulder.
+# Forma-Pipe, Z up, y = minus the front, +x = side L. Part = <bone>__<label>; the tone is the mat() name (PALETTE in
+# n00I_forma.py; the colour here only paints Forma's own preview). hand_unit (x, h, f) -> Forma (x, -f, h).
+def dg(a) = a * 180 / pi
+def len3(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def azim(ax,ay,bx,by) = dg(atan2(by-ay, bx-ax))
+def polar(ax,ay,az,bx,by,bz) = dg(atan2(sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)), bz-az))
+# swing: local +z goes to a->b by the shortest turn (the section keeps its front); aim: z along, x in the vertical plane
+def swing(m, ax,ay,az,bx,by,bz) = m | rot(0, 0, -azim(ax,ay,bx,by)) | rot(0, polar(ax,ay,az,bx,by,bz), 0) | rot(0, 0, azim(ax,ay,bx,by)) | move(ax, ay, az)
+def aim(m, ax,ay,az,bx,by,bz) = m | rot(0, polar(ax,ay,az,bx,by,bz), azim(ax,ay,bx,by)) | move(ax, ay, az)
+# sections: chamfered rectangle (8 points), counter-clockwise
+def r8(cx, cy, rx, ry, k=0.5) = [(cx+rx, cy+ry*k), (cx+rx*k, cy+ry), (cx-rx*k, cy+ry), (cx-rx, cy+ry*k), (cx-rx, cy-ry*k), (cx-rx*k, cy-ry), (cx+rx*k, cy-ry), (cx+rx, cy-ry*k)]
+def ball(r) = revolve([(0, -r), (0.72*r, -0.66*r), (r, 0), (0.72*r, 0.66*r), (0, r)], segs=8)
+def dome(r, h) = revolve([(0, -0.3*h), (r, -0.3*h), (0.86*r, 0.45*h), (0.45*r, 0.9*h), (0, h)], segs=8)
+# fwd: a loft written along the front (section = (x, height), station = metres to the front) laid on -y
+def fwd(m) = m | rot(90, 0, 0)
+# sail: an outline written as (y, z) becomes a plate of thickness t on the plane x = 0
+def sail(pts, t) = extrude2d(pts, -0.5*t, 0.5*t) | rot(90, 0, 0) | rot(0, 0, 90)
+
+def green(m) = m | mat("green", color=(0.07,0.65,0.36))
+def green_dk(m) = m | mat("green_dk", color=(0.05,0.54,0.29))
+def olive(m) = m | mat("olive", color=(0.66,0.64,0.1))
+def olive_dk(m) = m | mat("olive_dk", color=(0.49,0.46,0.07))
+def lime(m) = m | mat("lime", color=(0.55,0.75,0.12))
+def pale(m) = m | mat("pale", color=(0.84,0.9,0.5))
+def fin(m) = m | mat("fin", color=(0.77,0.9,0.23))
+def teal(m) = m | mat("teal", color=(0.07,0.57,0.48))
+def eye(m) = m | mat("eye", color=(0.25,0.9,0.94))
+def tooth(m) = m | mat("tooth", color=(0.95,0.87,0.63))
+def mouth(m) = m | mat("mouth", color=(0.48,0.07,0.16))
+def tongue(m) = m | mat("tongue", color=(0.85,0.29,0.35))
+def pink(m) = m | mat("pink", color=(0.75,0.25,0.6))
+def rope(m) = m | mat("rope", color=(0.85,0.66,0.34))
+def stone(m) = m | mat("stone", color=(0.49,0.49,0.51))
+def stone_lt(m) = m | mat("stone_lt", color=(0.64,0.64,0.67))
+def stone_dk(m) = m | mat("stone_dk", color=(0.33,0.34,0.36))
+def wood(m) = m | mat("wood", color=(0.42,0.27,0.16))
+
+# --- the pose (units/n00I.py, unchanged) -----------------------------------------------------------------------
+HPX = 0.3
+HPY = 0.45
+HPZ = 0.95
+KNX = 0.8
+KNY = -0.1
+KNZ = 0.68
+ANX = 0.55
+ANY = 0.35
+ANZ = 0.15
+SHX = 0.62
+SHY = 0.05
+SHZ = 1.62
+ELX = 0.8
+ELY = -0.1
+ELZ = 1.05
+WLX = 0.4
+WLY = -0.35
+WLZ = 0.45
+ERX = -0.98
+ERY = -0.2
+ERZ = 1.25
+HX = -0.96
+HY = -0.5
+HZ = 1.72
+AX = -0.0352
+AY = 0.8795
+AZ = 0.4749
+
+# --- head: wedge cranium over a dropped jaw, eye turrets on the brow, cheek fans ------------------------------------
+head__cranium = olive(fwd(loft([(-0.32, r8(0,1.95,0.3,0.2)), (-0.1, r8(0,2.0,0.56,0.36)), (0.25, r8(0,2.02,0.63,0.36)), (0.6, r8(0,2.0,0.53,0.22)), (0.9, r8(0,1.96,0.39,0.14)), (1.03, r8(0,1.93,0.27,0.09))], segs=8)))
+head__jaw = pale(fwd(loft([(-0.12, r8(0,1.52,0.4,0.16)), (0.15, r8(0,1.5,0.55,0.19)), (0.5, r8(0,1.46,0.56,0.17)), (0.9, r8(0,1.44,0.41,0.115)), (1.05, r8(0,1.44,0.27,0.07))], segs=8)))
+head__mouth = mouth(fwd(loft([(0.0, r8(0,1.72,0.5,0.14)), (0.5, r8(0,1.7,0.47,0.15)), (0.86, r8(0,1.69,0.33,0.15))], segs=8)))
+head__tongue = tongue(fwd(loft([(0.45, r8(0,1.6,0.2,0.07)), (0.8, r8(0,1.6,0.24,0.07)), (1.0, r8(0,1.58,0.14,0.05))], segs=8)))
+_fang = revolve([(0, 0), (0.075, 0), (0, 0.24)], segs=4)
+_fang_dn = _fang | rot(180, 0, 0)
+head__teeth_up = tooth(_fang_dn | move(0.1, -0.98, 1.86) | add(_fang_dn | move(0.28, -0.86, 1.85)) | add(_fang_dn | move(0.42, -0.6, 1.82)) | mirror(x))
+head__teeth_lo = tooth(_fang | move(0.19, -0.97, 1.5) | add(_fang | move(0.42, -0.66, 1.56)) | mirror(x))
+head__socket = olive_dk(dome(0.22, 0.2) | rot(-20, 28, 0) | move(0.4, -0.46, 2.16) | mirror(x))
+head__eyes = eye(ball(0.16) | scale(1, 1.15, 0.9) | move(0.5, -0.57, 2.2) | mirror(x))
+# brows: slanted plates over the eyes (angry, and they roof the turret seen from above)
+head__brow = olive_dk(box(0.3, 0.26, 0.08) | bevel(vertical, 0.05) | rot(0, 24, 0) | rot(0, 0, -24) | move(0.36, -0.5, 2.33) | mirror(x))
+head__nostril = olive_dk(box(0.09, 0.1, 0.06, at=(0.11, -0.99, 2.0)) | mirror(x))
+head__spot = pink(dome(0.2, 0.1) | scale(1, 1.3, 1) | move(0, -0.12, 2.36))
+head__cheek = fin(extrude2d([(0,-0.22),(0.42,-0.3),(0.3,-0.08),(0.5,0.02),(0.3,0.08),(0.26,0.27),(0,0.2)], -0.035, 0.035) | rot(90, 0, 0) | rot(0, 0, 20) | move(0.52, 0.0, 1.82) | mirror(x))
+head__gill = teal(ball(0.17) | scale(0.6, 1, 1.5) | move(0.56, 0.0, 1.88) | mirror(x))
+
+# --- body: hunched barrel leaning into the head, pale belly, sail on a ridge, rope belt with stone weights --------
+pelvis__hips = green(loft([(0.74, r8(0,0.5,0.46,0.36)), (0.95, r8(0,0.5,0.6,0.46)), (1.28, r8(0,0.42,0.63,0.47))], segs=8))
+pelvis__under = pale(loft([(0.72, r8(0,0.36,0.36,0.3)), (0.9, r8(0,0.3,0.44,0.33)), (1.2, r8(0,0.22,0.44,0.3))], segs=8))
+spine__back = green(loft([(1.2, r8(0,0.43,0.63,0.47)), (1.5, r8(0,0.3,0.71,0.5)), (1.75, r8(0,0.2,0.68,0.47)), (1.97, r8(0,0.08,0.42,0.32))], segs=8))
+spine__belly = pale(loft([(1.12, r8(0,0.2,0.45,0.3)), (1.45, r8(0,0.04,0.5,0.31)), (1.72, r8(0,-0.08,0.46,0.26))], segs=8))
+spine__ridge = teal(sail([(0.5,0.9),(1.02,0.92),(0.97,1.27),(0.86,1.5),(0.76,1.75),(0.5,2.0),(0.2,1.95),(0.4,1.5)], 0.2))
+spine__sail = fin(sail([(0.6,0.95),(0.9,0.9),(1.22,0.98),(1.0,1.17),(1.26,1.44),(0.9,1.54),(1.06,1.94),(0.68,1.84),(0.64,2.16),(0.25,1.9),(0.45,1.5)], 0.09))
+pelvis__belt = rope(loft([(0.99, r8(0,0.5,0.64,0.5)), (1.11, r8(0,0.49,0.65,0.51))], segs=8))
+def weight(px, py, tz) = box(0.24, 0.17, 0.27) | bevel(all, 0.04) | add(box(0.13, 0.11, 0.12, at=(0, 0, 0.17))) | rot(0, 0, tz) | move(px, py, 0.9)
+pelvis__weights = stone(weight(0.64, 0.74, 62) | add(weight(0.36, 0.98, 12)) | mirror(x))
+pelvis__tail = green_dk(swing(loft([(0, r8(0,0,0.2,0.16)), (0.25, r8(0,0,0.13,0.1)), (0.5, r8(0,0,0.03,0.03))], segs=8), 0,0.8,0.86, 0,1.22,0.62))
+
+# --- legs: fat frog thigh, knee cap, calf, flipper foot (three toe ridges over a web) -----------------------------
+def thigh(s) = green(swing(loft([(-0.12, r8(0,0,0.27,0.29)), (0.2, r8(0,0,0.35,0.37)), (0.55, r8(0,0,0.29,0.3)), (0.8, r8(0,0,0.2,0.21))], segs=8), s*HPX,HPY,HPZ, s*KNX,KNY,KNZ))
+def knee(s) = green_dk(ball(0.22) | move(s*KNX, KNY, KNZ))
+def shin(s) = lime(swing(loft([(0, r8(0,0,0.18,0.19)), (0.25, r8(0,0,0.21,0.23)), (0.6, r8(0,0,0.125,0.13)), (0.78, r8(0,0,0.1,0.1))], segs=8), s*KNX,KNY,KNZ, s*ANX,ANY,ANZ))
+# flipper frame: flat in xy, pointing +x from the origin (the ankle or the wrist)
+def toe(l, a, r0) = loft([(0, r8(0,0,r0,0.8*r0)), (0.6*l, r8(0,0,0.75*r0,0.55*r0)), (l, r8(0,0,0.3*r0,0.25*r0))], segs=8) | rot(0, 95, 0) | rot(0, 0, a)
+def toes(l, r0) = toe(l, 0, r0) | add(toe(0.92*l, 24, r0)) | add(toe(0.92*l, -24, r0))
+def web(l, t) = extrude2d([(0.05*l,-0.1*l),(0.4*l,-0.24*l),(0.84*l,-0.4*l),(0.76*l,-0.17*l),(0.97*l,0),(0.76*l,0.17*l),(0.84*l,0.4*l),(0.4*l,0.24*l),(0.05*l,0.1*l)], -0.5*t, 0.5*t)
+def fz(s) = dg(atan2(-0.7, s*0.45))
+def foot_toes(s) = lime(toes(1.08, 0.11) | rot(0, 0, fz(s)) | move(s*ANX, ANY, 0.14))
+def foot_web(s) = fin(web(1.02, 0.05) | rot(0, 0, fz(s)) | move(s*ANX, ANY, 0.035))
+def ankle(s) = green_dk(ball(0.15) | move(s*ANX, ANY, ANZ))
+thigh_L__leg = thigh(1)
+thigh_R__leg = thigh(-1)
+shin_L__knee = knee(1)
+shin_R__knee = knee(-1)
+shin_L__calf = shin(1)
+shin_R__calf = shin(-1)
+foot_L__ankle = ankle(1)
+foot_R__ankle = ankle(-1)
+foot_L__toes = foot_toes(1)
+foot_R__toes = foot_toes(-1)
+foot_L__web = foot_web(1)
+foot_R__web = foot_web(-1)
+
+# --- arms: shoulder ball, tapered upper arm, elbow knuckle with a fin, forearm that swells --------------------------
+def shoulder(s) = green_dk(ball(0.23) | move(s*SHX, SHY, SHZ))
+def upper(s, ex,ey,ez) = green(swing(loft([(0, r8(0,0,0.18,0.19)), (0.3*len3(s*SHX,SHY,SHZ,ex,ey,ez), r8(0,0,0.165,0.17)), (len3(s*SHX,SHY,SHZ,ex,ey,ez), r8(0,0,0.12,0.12))], segs=8), s*SHX,SHY,SHZ, ex,ey,ez))
+def elbow(ex,ey,ez) = green_dk(ball(0.15) | move(ex,ey,ez))
+def fore(ex,ey,ez,wx,wy,wz) = lime(swing(loft([(0, r8(0,0,0.12,0.12)), (0.3*len3(ex,ey,ez,wx,wy,wz), r8(0,0,0.15,0.145)), (len3(ex,ey,ez,wx,wy,wz), r8(0,0,0.095,0.09))], segs=8), ex,ey,ez, wx,wy,wz))
+arm_L__shoulder = shoulder(1)
+arm_R__shoulder = shoulder(-1)
+arm_L__upper = upper(1, ELX,ELY,ELZ)
+arm_R__upper = upper(-1, ERX,ERY,ERZ)
+forearm_L__elbow = elbow(ELX,ELY,ELZ)
+forearm_R__elbow = elbow(ERX,ERY,ERZ)
+forearm_L__fore = fore(ELX,ELY,ELZ, WLX,WLY,WLZ)
+forearm_R__fore = fore(ERX,ERY,ERZ, HX,HY,HZ)
+# elbow fins: a short swept blade behind each elbow, on the upper arm (they trail the elbow, clear of the mallet)
+arm_L__fin = fin(sail([(-0.08,1.0),(0.3,0.92),(0.14,1.12),(0.3,1.3),(-0.02,1.42)], 0.08) | rot(0, 0, -35) | move(0.78, 0, 0))
+arm_R__fin = fin(sail([(-0.14,1.2),(0.22,1.14),(0.08,1.32),(0.2,1.5),(0.0,1.56)], 0.08) | rot(0, 0, 35) | move(-0.9, 0, 0))
+# left hand: open webbed hand hanging from the wrist, palm to the front
+def hang(m) = m | rot(0, 90, 0) | rot(0, 0, 90) | rot(18, 0, 0) | move(WLX, WLY, WLZ + 0.04)
+forearm_L__palm = lime(ball(0.13) | scale(1.2, 0.8, 1) | move(WLX, WLY, WLZ))
+forearm_L__fingers = lime(hang(toes(0.5, 0.075)))
+forearm_L__web = teal(hang(web(0.46, 0.05)))
+
+# --- mallet, in its own frame (z = along the handle from the fist, x = the striking axis) ---------------------------
+def mal(m) = aim(m, HX,HY,HZ, HX+AX,HY+AY,HZ+AZ)
+forearm_R__fist = lime(mal(loft([(-0.17, r8(0.02,0,0.13,0.15)), (-0.08, r8(0.03,0,0.18,0.2)), (0.08, r8(0.03,0,0.18,0.2)), (0.17, r8(0.02,0,0.13,0.15))], segs=8)))
+forearm_R__thumb = green_dk(mal(box(0.14, 0.2, 0.24, at=(0.17, 0.04, 0)) | bevel(all, 0.04)))
+forearm_R__handle = wood(mal(loft([(-0.42, r8(0,0,0.085,0.085)), (-0.3, r8(0,0,0.07,0.07)), (0.6, r8(0,0,0.08,0.08)), (1.8, r8(0,0,0.095,0.095))], segs=8)))
+forearm_R__head = stone(mal(box(0.62, 0.52, 0.46, at=(0, 0, 1.48)) | bevel(all, 0.08)))
+forearm_R__faces = stone_lt(mal(box(0.07, 0.4, 0.34, at=(0.33, 0, 1.48)) | bevel(vertical, 0.05) | add(box(0.07, 0.4, 0.34, at=(-0.33, 0, 1.48)) | bevel(vertical, 0.05))))
+forearm_R__collar = stone_dk(mal(loft([(1.16, r8(0,0,0.12,0.12)), (1.27, r8(0,0,0.15,0.15))], segs=8)))
+forearm_R__lash = rope(mal(loft([(0.3, r8(0,0,0.1,0.1)), (0.42, r8(0,0,0.1,0.1))], segs=8)))

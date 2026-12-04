@@ -1,0 +1,177 @@
+# Red Dragon (n001), pilot 2 round 2. Forma-Pipe, Z up, y = minus the front, +x = side L.
+# Part = <bone with _ for .>__<label> (spine_1, leg3_upper, wing1_lower ...), tone = mat name.
+# Method: the centreline (hips, chest, neck, head, tail) is a chain of lofts through one 9-point body section
+# (dorsal ridge, flanks, flat belly) turned about x only, so the section's x stays lateral; limbs are round lofts
+# aimed with atan2; horns, claws and wing fingers are sweeps; the wing membranes are 3x3 sheets with a billowed
+# middle row and a scalloped trailing edge.
+def dg(a) = a * 180 / pi
+def L(a, b, t) = a + (b - a) * t
+def len2(ay,az,by,bz) = sqrt((by-ay)*(by-ay)+(bz-az)*(bz-az))
+def len3(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+# general aim (Forma coordinates), for round pieces
+def aim(m, ax,ay,az,bx,by,bz) = m | rot(0, dg(atan2(sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)), bz-az)), dg(atan2(by-ay, bx-ax))) | move(ax, ay, az)
+# sagittal aim, FAMILY coordinates (Y up, Z front): a loft along +z laid from (px, aY, aZ) towards (px, bY, bZ)
+def sg(m, aY,aZ,bY,bZ, px=0) = m | rot(dg(atan2(bZ-aZ, bY-aY)), 0, 0) | move(px, -aZ, aY)
+def ring(r, k=1) = [(r*cos(2*pi*i/8), k*r*sin(2*pi*i/8)) for i in range(8)]
+# body section: w = half width, d = dorsal height, v = ventral depth
+def sec(w, d, v) = [(0,d),(-0.62*w,0.62*d),(-w,0.05*d),(-0.8*w,-0.6*v),(-0.34*w,-v),(0.34*w,-v),(0.8*w,-0.6*v),(w,0.05*d),(0.62*w,0.62*d)]
+# belly scute: a band that stands proud of the ventral face only
+def keel(w, v, top) = [(-w,top),(-w,0.5*(top-v)),(-0.62*w,-v),(0,-v-0.02),(0.62*w,-v),(w,0.5*(top-v)),(w,top),(0,top)]
+# flat blade section (t = half thickness across, l = half length along the body)
+def blade(t, l) = [(0,l),(-0.7*t,0.45*l),(-t,0),(-0.7*t,-0.45*l),(0,-l),(0.7*t,-0.45*l),(t,0),(0.7*t,0.45*l)]
+def seg(ax,ay,az,bx,by,bz,r0,rm,r1,k=1) = aim(loft([(0, ring(r0,k)), (0.4*len3(ax,ay,az,bx,by,bz), ring(rm,k)), (len3(ax,ay,az,bx,by,bz), ring(r1,k))], segs=8), ax,ay,az,bx,by,bz)
+def knob(r, h) = loft([(-0.5*h, ring(0.55*r)), (-0.15*h, ring(r)), (0.15*h, ring(r)), (0.5*h, ring(0.55*r))], segs=8)
+def penta(r) = [(r*cos(2*pi*i/5), r*sin(2*pi*i/5)) for i in range(5)]
+def quad(r, k=1) = [(r,0),(0,k*r),(-r,0),(0,-k*r)]
+def red(m) = m | mat("red", color=(0.82,0.1,0.12))
+def red_dk(m) = m | mat("red_dk", color=(0.56,0.07,0.09))
+def orange(m) = m | mat("orange", color=(0.91,0.25,0.165))
+def warm(m) = m | mat("wing_arm", color=(0.91,0.25,0.165))
+def tan_(m) = m | mat("tan", color=(0.94,0.86,0.66))
+def horn(m) = m | mat("horn", color=(0.94,0.86,0.66))
+def memb(m) = m | mat("membrane", color=(0.42,0.08,0.14))
+def dark(m) = m | mat("black", color=(0.24,0.1,0.125))
+def grey(m) = m | mat("grey", color=(0.29,0.3,0.33))
+def grey_lt(m) = m | mat("grey_lt", color=(0.5,0.52,0.56))
+
+# --- trunk -----------------------------------------------------------------------------------------------------
+spine_1__hips = red(sg(loft([(0, sec(0.28,0.24,0.22)), (0.24, sec(0.41,0.33,0.32)), (0.67, sec(0.39,0.32,0.34))], segs=9), 0.80,-0.44, 1.34,-0.06))
+spine_1__belly = tan_(sg(loft([(0, keel(0.14,0.25,0)), (0.22, keel(0.22,0.36,0)), (0.5, keel(0.2,0.385,0))], segs=8), 0.86,-0.4, 1.28,-0.1))
+spine_2__chest = red(sg(loft([(0, sec(0.38,0.32,0.32)), (0.3, sec(0.5,0.4,0.42)), (0.57, sec(0.29,0.27,0.26))], segs=9), 1.24,-0.12, 1.77,0.09))
+spine_2__breast = tan_(sg(loft([(0, keel(0.2,0.37,0)), (0.26, keel(0.31,0.475,0)), (0.5, keel(0.17,0.31,0))], segs=8), 1.27,-0.1, 1.74,0.085))
+neck_1__neck = red(sg(loft([(0, sec(0.28,0.26,0.25)), (0.44, sec(0.2,0.2,0.19))], segs=9), 1.6,0.02, 1.96,0.28))
+neck_1__throat = tan_(sg(loft([(0, keel(0.15,0.29,0)), (0.36, keel(0.12,0.235,0))], segs=8), 1.66,0.07, 1.95,0.28))
+neck_2__neck = red(sg(loft([(0, sec(0.21,0.2,0.19)), (0.41, sec(0.17,0.18,0.15))], segs=9), 1.88,0.24, 2.28,0.31))
+neck_2__throat = tan_(sg(loft([(0, keel(0.12,0.225,0)), (0.3, keel(0.1,0.185,0))], segs=8), 1.96,0.26, 2.25,0.31))
+# iron collar with a shield lock and one hanging broken link (the identity gear of the sheet)
+neck_1__collar = grey(sg(loft([(0, ring(0.27)), (0.045, ring(0.32)), (0.17, ring(0.32)), (0.215, ring(0.27))], segs=8), 1.85,0.2, 2.05,0.25))
+neck_1__lock = grey_lt(sg(loft([(0, blade(0.13,0.15)), (0.06, blade(0.1,0.11))], segs=8) | rot(0,0,180), 1.94,0.5, 1.92,0.585))
+neck_1__link = grey_lt(sg(loft([(0, blade(0.07,0.06)), (0.2, blade(0.05,0.045)), (0.27, blade(0.015,0.015))], segs=8), 1.9,0.57, 1.64,0.6))
+# dorsal fins: four, large, raked back
+def fin(aY,aZ,bY,bZ, t, l) = sg(loft([(0, blade(t,l)), (0.35*len2(aY,aZ,bY,bZ), blade(0.8*t,0.7*l)), (len2(aY,aZ,bY,bZ), blade(0.012,0.02))], segs=8), aY,aZ,bY,bZ)
+neck_2__fin = horn(fin(2.08,0.16, 2.36,-0.14, 0.05,0.16))
+spine_2__fin = horn(fin(1.58,-0.22, 1.9,-0.66, 0.065,0.22))
+spine_1__fin = horn(fin(1.14,-0.4, 1.4,-0.86, 0.06,0.2))
+
+# --- head: one wedge (occiput, brow, stop, snout), jaw open on a burning mouth ----------------------------------
+head__skull = red(sg(loft([(0, sec(0.2,0.16,0.14)), (0.24, sec(0.31,0.24,0.14)), (0.46, sec(0.2,0.13,0.1)), (0.82, sec(0.12,0.075,0.055))], segs=9), 2.31,0.14, 2.41,0.955))
+head__nose = red_dk(sg(loft([(0, blade(0.075,0.1)), (0.1, blade(0.02,0.03))], segs=8), 2.44,0.84, 2.53,0.8))
+head__mouth = sg(loft([(0, ring(0.13,0.3)), (0.4, ring(0.075,0.3))], segs=8), 2.3,0.46, 2.29,0.87) | mat("mouth", color=(1,0.72,0.1))
+jaw__jaw = red_dk(sg(loft([(0, sec(0.19,0.05,0.1)), (0.2, sec(0.16,0.045,0.085)), (0.48, sec(0.085,0.03,0.04))], segs=9), 2.3,0.38, 2.19,0.86))
+def eye(s) = sweep(quad(0.1, 0.7), [(s*0.06,-0.5,2.38),(s*0.265,-0.53,2.5)], scale_end=0.75) | mat("eye", color=(1,0.82,0.125))
+def horn_big(s) = horn(sweep(ring(0.085), bezier([(s*0.15,-0.3,2.46),(s*0.3,-0.18,2.8),(s*0.46,0.12,2.96),(s*0.36,0.36,3.14)], segs=4), scale_end=0.1))
+def cheek(s) = horn(sweep(quad(0.1, 0.42), [(s*0.2,-0.3,2.32),(s*0.4,-0.14,2.24),(s*0.58,0.1,2.26)], scale_end=0.12))
+def fang(s) = sweep(quad(0.035), [(s*0.075,-0.9,2.37),(s*0.07,-0.92,2.25)], scale_end=0.15) | mat("white", color=(0.91,0.89,0.82))
+head__eye_L = eye(1)
+head__eye_R = eye(-1)
+head__horn_L = horn_big(1)
+head__horn_R = horn_big(-1)
+head__cheek_L = cheek(1)
+head__cheek_R = cheek(-1)
+head__fang_L = fang(1)
+head__fang_R = fang(-1)
+
+# --- tail: three tapering segments, each starts inside the one before ------------------------------------------
+def tl(aY,aZ,bY,bZ, w0,h0,w1,h1) = sg(loft([(-0.07, sec(w0,h0,h0)), (len2(aY,aZ,bY,bZ), sec(w1,h1,h1))], segs=9) | rot(0,0,180), aY,aZ,bY,bZ)
+def tk(aY,aZ,bY,bZ, w0,h0,w1,h1) = sg(loft([(0, keel(0.55*w0,h0+0.025,0)), (len2(aY,aZ,bY,bZ), keel(0.55*w1,h1+0.02,0))], segs=8) | rot(0,0,180), aY,aZ,bY,bZ)
+tail_1__tail = red(tl(0.9,-0.38, 0.68,-0.88, 0.22,0.25, 0.15,0.17))
+tail_1__under = tan_(tk(0.86,-0.47, 0.68,-0.88, 0.2,0.23, 0.15,0.17))
+tail_2__tail = red(tl(0.68,-0.88, 0.48,-1.36, 0.15,0.17, 0.095,0.11))
+tail_2__under = tan_(tk(0.68,-0.88, 0.48,-1.36, 0.15,0.17, 0.095,0.11))
+tail_3__tail = red(tl(0.48,-1.36, 0.31,-1.78, 0.095,0.11, 0.02,0.02))
+tail_1__fin = horn(fin(0.9,-0.72, 1.06,-1.06, 0.05,0.15))
+tail_2__fin = horn(fin(0.68,-1.16, 0.78,-1.44, 0.04,0.12))
+
+# --- hind legs: haunch, knee cap, shin, hock, paw with three claws ---------------------------------------------
+def thigh(s) = red(sg(loft([(0, sec(0.19,0.24,0.22)), (0.16, sec(0.24,0.31,0.26)), (0.56, sec(0.15,0.17,0.15))], segs=9), 1.05,-0.43, 0.64,-0.04, s*0.31))
+def haunch(s) = orange(sg(loft([(0, blade(0.1,0.14)), (0.14, blade(0.14,0.27)), (0.42, blade(0.1,0.12))], segs=8), 1.06,-0.44, 0.74,-0.14, s*0.455))
+def knee(s) = red_dk(sg(loft([(0, sec(0.12,0.1,0.1)), (0.13, sec(0.17,0.19,0.14)), (0.3, sec(0.11,0.1,0.1))], segs=9), 0.78,-0.14, 0.56,0.06, s*0.31))
+def shin(s) = red(sg(loft([(0, sec(0.14,0.15,0.14)), (0.55, sec(0.09,0.09,0.09))], segs=9), 0.68,-0.04, 0.38,-0.5, s*0.31))
+def hock(s) = red_dk(sg(loft([(0, blade(0.07,0.1)), (0.3, blade(0.012,0.02))], segs=8), 0.42,-0.44, 0.58,-0.7, s*0.3))
+def paw(s) = red_dk(sg(loft([(0, sec(0.09,0.09,0.09)), (0.3, sec(0.13,0.1,0.08)), (0.47, sec(0.2,0.09,0.06))], segs=9), 0.42,-0.5, 0.07,-0.19, s*0.3))
+def claw(s, dx) = dark(sweep(quad(0.05), [(s*0.3+dx,0.24,0.1),(s*0.3+1.3*dx,0.1,0.07),(s*0.3+1.45*dx,-0.02,0.0)], scale_end=0.12))
+leg3_upper__thigh = thigh(1)
+leg4_upper__thigh = thigh(-1)
+leg3_upper__haunch = haunch(1)
+leg4_upper__haunch = haunch(-1)
+leg3_lower__knee = knee(1)
+leg4_lower__knee = knee(-1)
+leg3_lower__shin = shin(1)
+leg4_lower__shin = shin(-1)
+leg3_lower__hock = hock(1)
+leg4_lower__hock = hock(-1)
+leg3_lower__paw = paw(1)
+leg4_lower__paw = paw(-1)
+leg3_lower__claw_a = claw(1, -0.12)
+leg3_lower__claw_b = claw(1, 0)
+leg3_lower__claw_c = claw(1, 0.12)
+leg4_lower__claw_a = claw(-1, -0.12)
+leg4_lower__claw_b = claw(-1, 0)
+leg4_lower__claw_c = claw(-1, 0.12)
+
+# --- fore legs: deltoid, elbow, forearm, hand with claws --------------------------------------------------------
+def delt(s) = orange(sg(loft([(0, sec(0.1,0.12,0.1)), (0.2, sec(0.19,0.27,0.2)), (0.6, sec(0.11,0.12,0.11))], segs=9) | rot(0,0,180), 1.78,0.0, 1.2,0.2, s*0.57))
+def elbow(s) = red_dk(sg(loft([(0, blade(0.07,0.12)), (0.3, blade(0.012,0.02))], segs=8), 1.25,0.14, 1.4,-0.12, s*0.62))
+def fore(s) = red(seg(s*0.62,-0.2,1.27, s*0.58,-0.3,0.95, 0.115,0.14,0.07))
+def hand(s) = red_dk(sg(loft([(0, sec(0.075,0.07,0.06)), (0.1, sec(0.12,0.08,0.06)), (0.2, sec(0.14,0.05,0.04))], segs=9), 1.0,0.27, 0.83,0.37, s*0.58))
+def talon(s, dx) = dark(sweep(quad(0.04), [(s*0.58+dx,-0.34,0.88),(s*0.58+1.25*dx,-0.44,0.78),(s*0.58+1.25*dx,-0.42,0.68)], scale_end=0.12))
+leg1_upper__delt = delt(1)
+leg2_upper__delt = delt(-1)
+leg1_lower__elbow = elbow(1)
+leg2_lower__elbow = elbow(-1)
+leg1_lower__fore = fore(1)
+leg2_lower__fore = fore(-1)
+leg1_lower__hand = hand(1)
+leg2_lower__hand = hand(-1)
+leg1_lower__talon_a = talon(1, -0.09)
+leg1_lower__talon_b = talon(1, 0)
+leg1_lower__talon_c = talon(1, 0.09)
+leg2_lower__talon_a = talon(-1, -0.09)
+leg2_lower__talon_b = talon(-1, 0)
+leg2_lower__talon_c = talon(-1, 0.09)
+
+# --- wings (Forma coordinates). Shoulder S, wrist W, rear root R, finger tips F0..F3 are the joints of the rig ---
+SX = 0.36
+SY = 0.0
+SZ = 1.68
+WX = 0.8
+WY = -0.1
+WZ = 2.8
+RX = 0.34
+RY = 0.5
+RZ = 1.32
+def wing_arm(s) = warm(seg(s*SX,SY,SZ, s*WX,WY,WZ, 0.15,0.105,0.075))
+def wing_root(s) = orange(seg(s*0.2,-0.02,1.66, s*0.44,-0.12,2.26, 0.15,0.175,0.1))
+def wrist(s) = warm(seg(s*0.738,-0.086,2.643, s*0.822,-0.105,2.856, 0.085,0.125,0.075))
+def thumb(s) = dark(sweep(penta(0.07), bezier([(s*WX,WY,WZ+0.06),(s*0.84,-0.22,3.06),(s*0.8,-0.44,3.12),(s*0.76,-0.6,3.02)], segs=4), scale_end=0.1))
+def finger(s, bx,by,bz, r=0.05) = red_dk(sweep(penta(r), [(s*WX,WY,WZ),(s*L(WX,bx,1.02),L(WY,by,1.02),L(WZ,bz,1.02))], scale_end=0.32))
+# the leading finger is the thick orange spar; the inner three are dark ribs so the membrane stays one mass at 20 px
+# membrane between two fingers: rows = finger a, the billowed middle, finger b; the last column is the trailing edge
+def spar(s, bx,by,bz, r=0.075) = warm(sweep(penta(r), [(s*WX,WY,WZ),(s*L(WX,bx,1.02),L(WY,by,1.02),L(WZ,bz,1.02))], scale_end=0.32))
+def pan(s, ax,ay,az, bx,by,bz, sc=0.2, bl=0.09) = memb(sheet([[(s*L(WX,ax,0.05),L(WY,ay,0.05),L(WZ,az,0.05)),(s*L(WX,ax,0.55),L(WY,ay,0.55),L(WZ,az,0.55)),(s*ax,ay,az)], [(s*L(WX,(ax+bx)/2,0.05),L(WY,(ay+by)/2,0.05),L(WZ,(az+bz)/2,0.05)),(s*L(WX,(ax+bx)/2,0.52),L(WY,(ay+by)/2,0.52)+bl,L(WZ,(az+bz)/2,0.52)+0.5*bl),(s*L(WX,(ax+bx)/2,1-sc),L(WY,(ay+by)/2,1-sc),L(WZ,(az+bz)/2,1-sc))], [(s*L(WX,bx,0.05),L(WY,by,0.05),L(WZ,bz,0.05)),(s*L(WX,bx,0.55),L(WY,by,0.55),L(WZ,bz,0.55)),(s*bx,by,bz)]], t=0.035))
+# inner membrane (soft between the two wing bones): rows = arm S->W, middle, trailing edge R->F3
+def inner(s, fx,fy,fz) = memb(sheet([[(s*SX,SY,SZ),(s*L(SX,WX,0.5),L(SY,WY,0.5),L(SZ,WZ,0.5)),(s*WX,WY,WZ)], [(s*L(SX,RX,0.5),L(SY,RY,0.5),L(SZ,RZ,0.5)),(s*0.5,0.36,1.86),(s*L(WX,fx,0.5),L(WY,fy,0.5),L(WZ,fz,0.5))], [(s*RX,RY,RZ),(s*L(RX,fx,0.5),L(RY,fy,0.5)-0.06,L(RZ,fz,0.5)+0.16),(s*fx,fy,fz)]], t=0.035))
+wing1_upper__arm = wing_arm(1)
+wing2_upper__arm = wing_arm(-1)
+wing1_upper__root = wing_root(1)
+wing2_upper__root = wing_root(-1)
+wing1_upper__wrist = wrist(1)
+wing2_upper__wrist = wrist(-1)
+wing1_lower__thumb = thumb(1)
+wing2_lower__thumb = thumb(-1)
+wing1_lower__f0 = spar(1, 1.85,0.95,1.0)
+wing1_lower__f1 = finger(1, 1.35,1.2,1.05)
+wing1_lower__f2 = finger(1, 0.85,1.1,1.15)
+wing1_lower__f3 = finger(1, 0.46,0.8,1.4)
+wing2_lower__f0 = spar(-1, 1.85,0.95,1.0)
+wing2_lower__f1 = finger(-1, 1.35,1.2,1.05)
+wing2_lower__f2 = finger(-1, 0.85,1.1,1.15)
+wing2_lower__f3 = finger(-1, 0.46,0.8,1.4)
+wing1_lower__pan0 = pan(1, 1.85,0.95,1.0, 1.35,1.2,1.05)
+wing1_lower__pan1 = pan(1, 1.35,1.2,1.05, 0.85,1.1,1.15)
+wing1_lower__pan2 = pan(1, 0.85,1.1,1.15, 0.46,0.8,1.4)
+wing2_lower__pan0 = pan(-1, 1.85,0.95,1.0, 1.35,1.2,1.05)
+wing2_lower__pan1 = pan(-1, 1.35,1.2,1.05, 0.85,1.1,1.15)
+wing2_lower__pan2 = pan(-1, 0.85,1.1,1.15, 0.46,0.8,1.4)
+wing1_upper__inner = inner(1, 0.46,0.8,1.4)
+wing2_upper__inner = inner(-1, 0.46,0.8,1.4)

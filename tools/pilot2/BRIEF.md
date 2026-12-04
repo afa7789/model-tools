@@ -58,3 +58,32 @@ tris: <n>  pieces: <n>  rounds: <n>
 what changed: <5 bullets max>
 what the tool made easy: <2 bullets>
 what the tool made hard: <2 bullets>
+
+## Round 2 units
+- h06T "Tanque Leve" (light tank), rig family and build arguments: exactly those of the H.build call in
+  tools/blender/units/h06T.py (same family, joints, extras and keyword arguments). Dieselpunk WW1-1930s light
+  tank of the Baronato faction: read the original script and the concept sheet
+  artifacts/model-sheets/refs/h06T/sheet.jpg for identity and palette. Locomotion must stay visible (tracks or
+  wheels, per the original). Wanted: a designed hull (sloped plates, chamfers, riveted or bolted panels big
+  enough to read), a proper turret with mantlet and a gun that reads long, track units that look built
+  (sprocket, idler, guards), exhaust, hatches. Avoid a box on a box.
+- n017 "Lobo do Gelo" (frost wolf), rig family and build arguments: exactly those of the H.build call in
+  tools/blender/units/n017.py. A big northern wolf: read the original script and
+  artifacts/model-sheets/refs/n017/sheet.jpg for identity and palette. Wanted: an animal built from shaped
+  masses (deep chest, tucked waist, haunches, neck ruff, wedge head with muzzle, ears, tail) with faceted fur
+  planes and legs whose shoulder, elbow, hock and paw read as anatomy, not stacked prisms.
+- Build command for these: `tools/blender/hand_review.sh <unit> <family of the original>`; the HAND_UNIT line
+  must list the same actions the original script's build lists (build the original once with
+  OUT_ID=<unit>-base to see them and to have its sheet to compare; that is allowed).
+- n001 "Dragão Vermelho" (Red Dragon), rig family and build arguments: exactly those of the H.build call in
+  tools/blender/units/n001.py. It MUST stay red (identity colour). Read the original script and
+  artifacts/model-sheets/refs/n001/sheet.jpg. Wanted: a dragon built from shaped masses (chest, neck that
+  tapers into a wedge head with horns and jaw, tail that tapers, haunches), wings with a readable arm, fingers
+  and membrane (they are the silhouette from the match camera), spine plates few and large. Flying unit:
+  locomotion (wings) must read.
+- n00I "Guerreiro Saltalodo" (mudskipper-folk warrior, the Arquipélago/naga faction's amphibian infantry),
+  rig family and build arguments: exactly those of the H.build call in tools/blender/units/n00I.py. Read the
+  original script and artifacts/model-sheets/refs/n00I/sheet.jpg for identity, palette and weapon. Wanted: an
+  amphibian body that reads as a creature (big head with bulging eyes and wide mouth, back fin, webbed hands
+  and feet) with a designed weapon and gear, joints constructed, not stacked prisms. If the unit holds a
+  weapon, keep the original grip pose constants so the grip numbers of the HAND_UNIT line stay as the original's.
