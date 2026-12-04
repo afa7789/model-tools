@@ -30,25 +30,25 @@ n001	drake	350	h009	Chaos	1	installed
 n00S	naga	350	h01Z	Naga	1	installed
 n01Y	bird_rider	310	h06Y	Elf	1	installed
 n02A	drake	310	h027	Nature	1	installed
-e00G	biped	300	h071	Nature	1	won 3/3; held: user picks v2 or v2b (more Mata)
+e00G	biped	300	h071	Nature	1	installed
 h03V	biped	300	h04E	Elemental	1	installed
 n005	biped	300	h00K	Human	1	installed
-n01F	vehicle	300	h04Q	Corrupted	1	won 3/3; fix barrel through gem in spell
+n01F	vehicle	300	h04Q	Corrupted	1	installed
 u001	wraith	290	h01L	Undead	1	installed
 e002	vehicle	285	h011	Nightelf	1	installed
 n007	quadruped	280	h01B	Naga	1	installed
 n010	drake	280	h03I	Northern	1	installed
 h00U	biped	275	h00V	Elf	1	installed
-n012	biped	275	h03T	Northern	1	todo
-n00L	biped	270	h025	Chaos	1	todo
-n01X	biped	270	h05V	Mech	1	todo
-h03B	mounted	265	h037	Human	1	todo
-h05H	biped	265	h054	Undead	1	todo
-e000	drake	260	h00B	Nightelf	1	todo
-h03C	mounted	260	h038	Human	1	todo
-n029	quadruped	260	h023	Nature	1	todo
-n02X	biped	260	n033	Desert	1	todo
-o007	quadruped	260	h02K	Orc	1	todo
+n012	biped	275	h03T	Northern	1	installed
+n00L	biped	270	h025	Chaos	1	installed
+n01X	biped	270	h05V	Mech	1	installed
+h03B	mounted	265	h037	Human	1	installed
+h05H	biped	265	h054	Undead	1	installed
+e000	drake	260	h00B	Nightelf	1	installed
+h03C	mounted	260	h038	Human	1	installed
+n029	quadruped	260	h023	Nature	1	installed
+n02X	biped	260	n033	Desert	1	installed
+o007	quadruped	260	h02K	Orc	1	installed
 h016	mounted_flyer	250	h015	Human	1	todo
 h034	biped	250	h040	Elemental	1	todo
 n002	naga	250	h00F	Naga	1	todo

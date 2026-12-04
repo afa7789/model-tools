@@ -1,103 +1,147 @@
-"""Wandigoo (n012): iéti-gorila branco, corcunda, braços compridos com garras, mochila de toras e lanterna.
+"""Wandigoo (n012), biped, geometry standard v2 (docs/GEOMETRY-STANDARD-V2.md).
 
-Papel brute (idle_brute / walk_brute): punhos pendendo à frente dos joelhos. Manto de pelo marrom sobre os ombros e o
-alto das costas (separa dos outros brancos da raça), antebraços no mesmo marrom, lanterna laranja em cima da mochila.
+    UNIT_SCRIPT=tools/v2/units/n012.py OUT_ID=n012-v2 tools/blender/hand_review.sh n012 biped
 
-    blender -b --factory-startup -P tools/blender/units/n012.py -- <out.glb>
-
-Medido em artifacts/model-sheets/refs/n012/sheet.jpg (~335 px por metro). A prancha não desenha arma:
-o golpe é de punho e garra (antebraço com punho roxo grande + 4 garras por mão).
+A white yeti-ape of shaped masses: the trunk is one skin (narrow waist, wide shoulders) under a brown fur mantle that
+is one skin too (shoulder cape, blunt hump, a drape down the back); the head is a white skull hull framing a purple
+face with an open mouth; an arm is a mantle cap on the shoulder pivot, a white upper arm, an elbow ball, a brown fur
+forearm, a big purple fist and three thick claws; the pack is two logs lashed once, a wrench drawn in outline and the
+orange lantern on top. Skeleton, joints, pose constants and build keywords are the original's
+(tools/blender/units/n012.py), unchanged.
 """
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import hand_parts_p3b as P  # noqa: E402
+from mathutils import Vector
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
+from hand_shapes import Y, Z  # noqa: E402
 
 PALETTE = {
     "white": 0xE6E4F0, "white_dk": 0xC4C0D6, "purple": 0x6A5A8A, "mantle": 0x8E4F22, "mantle_dk": 0x6B3A1A,
     "claw": 0xEADCB8, "orange": 0xF28A1E, "steel": 0x7A7A82, "wood": 0x8A7A66, "rope": 0x4A3A30, "mouth": 0x3A1020,
     "lamp": 0x3A2E2A,
+    "white_sh": 0xA9A4C0, "mantle_lt": 0xA9632C, "purple_lt": 0x8271A6, "purple_dk": 0x524470, "wood_dk": 0x6A5C4C,
+    "orange_dk": 0xC9690F, "steel_lt": 0x9A9AA4,
 }
+FUR = ("white", "white", "white_dk")
+SHADE = ("white", "white_dk", "white_sh")
+MANTLE = ("mantle_lt", "mantle", "mantle_dk")
+SKIN = ("purple_lt", "purple", "purple_dk")
+WOOD = ("wood", "wood", "wood_dk")
 
 HIP, KNEE, ANK = (0.3, 1.0, -0.1), (0.38, 0.5, 0.15), (0.4, 0.1, -0.1)
 # pose do papel brute: punhos pendendo à frente dos joelhos (o clipe inclina o tronco 16 graus e traz os punhos para
 # trás e para baixo: por isso ficam altos e bem à frente aqui)
 SH, EL, WR, FIST = (0.65, 1.58, 0.2), (0.86, 1.12, 0.42), (0.84, 0.78, 0.86), (0.84, 0.52, 1.0)
 
+HIPS = [(1, 0), (0.8, 0.75), (0.25, 1), (-0.25, 1), (-0.8, 0.75), (-1, 0), (-0.7, -0.85), (0, -1), (0.7, -0.85)]
+
+
+def sym(points):
+    """Both sides of points given on +x."""
+    return [(s * x, y, z) for x, y, z in points for s in ((1, -1) if x else (1,))]
+
 
 def head():
-    H.frustum("head", "white", (0, 1.88, 0.15), (0, 1.55, 0.6), (0.3, 0.28), (0.27, 0.25), sides=8)       # crânio
-    H.frustum("head", "purple", (0, 1.62, 0.5), (0, 1.46, 0.95), (0.2, 0.17), (0.17, 0.14), sides=8)      # focinho
-    H.frustum("head", "mouth", (0, 1.52, 0.78), (0, 1.36, 0.82), (0.14, 0.04), (0.14, 0.04), sides=4)     # boca aberta
-    H.frustum("head", "purple", (0, 1.4, 0.55), (0, 1.3, 0.85), (0.14, 0.12), (0.12, 0.1), sides=6)       # queixo
-    H.frustum("head", "white_dk", (-0.26, 1.8, 0.66), (0.26, 1.8, 0.66), (0.06, 0.08), (0.06, 0.08), sides=4)   # arcada da testa
+    # skull: one white hull from the crown down round the face, a blunt crest on top
+    skull = S.ring_points([((0, 1.9, 0.12), 0.22, 0.18), ((0, 1.79, 0.36), 0.33, 0.3), ((0, 1.64, 0.6), 0.3, 0.25)], sides=8)
+    S.hull("head", FUR, [*skull, (0, 1.99, 0.3), (0, 1.93, 0.5)])
+    # face: brow to upper lip, one purple wedge standing out of the fur
+    S.hull("head", SKIN, sym([(0.26, 1.8, 0.62), (0.24, 1.72, 0.8), (0.17, 1.62, 0.9), (0.2, 1.52, 0.88), (0.27, 1.52, 0.6),
+                              (0.3, 1.64, 0.56), (0, 1.7, 0.89)]))
+    S.hull("head", "mouth", sym([(0.18, 1.54, 0.84), (0.16, 1.34, 0.8), (0.22, 1.54, 0.58), (0.2, 1.34, 0.58)]))
+    S.hull("head", ("purple", "purple_dk", "purple_dk"),
+           sym([(0.23, 1.38, 0.5), (0.19, 1.37, 0.83), (0.15, 1.24, 0.78), (0.19, 1.26, 0.5), (0, 1.36, 0.9), (0, 1.22, 0.8)]))
+    S.hull("head", ("purple", "purple_dk", "purple_dk"),
+           sym([(0.3, 1.8, 0.6), (0.29, 1.86, 0.66), (0.27, 1.78, 0.84), (0, 1.9, 0.7), (0, 1.8, 0.9), (0, 1.76, 0.7)]))     # heavy brow
     for s in (-1, 1):
-        H.box("head", "orange", (s * 0.12, 1.72, 0.76), (0.09, 0.06, 0.06))
-        H.frustum("head", "claw", (s * 0.07, 1.5, 0.92), (s * 0.07, 1.36, 0.95), (0.04, 0.04), (0.01, 0.01), sides=4)
+        S.box("head", "orange", (s * 0.13, 1.69, 0.83), (0.12, 0.08, 0.09), bevel=0.015)
+        S.loft("head", "claw", [((s * 0.12, 1.53, 0.85), 0.055), ((s * 0.12, 1.39, 0.89), 0.0)], sides=4)     # upper fangs
+        S.loft("head", "claw", [((s * 0.13, 1.36, 0.8), 0.05), ((s * 0.13, 1.48, 0.85), 0.0)], sides=4)  # lower tusks
 
 
 def mantle():
-    """Manto de pelo marrom: cobre os ombros e o alto das costas (a maior superfície vista de cima), sem espinhos."""
-    H.frustum("spine", "mantle", (0, 1.74, -0.12), (0, 2.08, -0.16), (0.76, 0.42), (0.56, 0.34), sides=8)     # ombros
-    H.frustum("spine", "mantle_dk", (0, 2.06, -0.16), (0, 2.2, -0.18), (0.54, 0.32), (0.3, 0.2), sides=8)   # corcunda rombuda
-    H.frustum("spine", "mantle_dk", (0, 1.8, -0.3), (0, 1.36, -0.36), (0.6, 0.2), (0.46, 0.14), sides=6)   # caimento das costas
-    for s in (-1, 1):                                                                                      # pontas da barra
-        H.frustum("spine", "mantle", (s * 0.3, 1.42, -0.36), (s * 0.34, 1.16, -0.4), (0.18, 0.1), (0.04, 0.04), sides=4)
+    """Brown fur mantle, one skin: drape down the back, cape over the shoulders, blunt hump."""
+    rows = [((0, 1.32, -0.34), 0.38, 0.06, 0.1), ((0, 1.56, -0.3), 0.56, 0.14, 0.17), ((0, 1.7, -0.14), 0.74, 0.3, 0.35),
+            ((0, 1.86, -0.12), 0.77, 0.35, 0.38), ((0, 2.04, -0.16), 0.6, 0.31, 0.34), ((0, 2.16, -0.2), 0.38, 0.22, 0.24),
+            ((0, 2.21, -0.22), 0.16, 0.1, 0.1)]
+    S.loft("spine", MANTLE, rows, sides=10, axis=Y)
+    for s in (-1, 1):                                   # two torn tips of the hem
+        S.hull("spine", ("mantle", "mantle", "mantle_dk"), [(s * 0.1, 1.4, -0.3), (s * 0.4, 1.42, -0.3), (s * 0.12, 1.4, -0.44),
+                                                            (s * 0.36, 1.42, -0.44), (s * 0.3, 1.1, -0.42), (s * 0.24, 1.14, -0.34)])
 
 
 def pack():
-    """Mochila de toras com a chave inglesa; a lanterna laranja (o acento) fica em cima dela, no centro."""
-    H.frustum("spine", "wood", (-0.3, 1.75, -0.56), (0.3, 1.75, -0.56), (0.11, 0.14), (0.09, 0.12), sides=6)    # toras deitadas
-    H.frustum("spine", "wood", (0.32, 1.52, -0.59), (-0.24, 1.52, -0.59), (0.11, 0.13), (0.09, 0.11), sides=6)
-    H.frustum("spine", "rope", (-0.28, 1.65, -0.59), (0.28, 1.65, -0.59), (0.14, 0.15), (0.14, 0.15), sides=4)
-    H.frustum("spine", "steel", (-0.36, 2.0, -0.5), (0.3, 1.45, -0.7), (0.08, 0.07), (0.08, 0.07), sides=4)
-    H.frustum("spine", "lamp", (0, 1.88, -0.56), (0, 1.96, -0.56), (0.19, 0.19), (0.19, 0.19), sides=6)
-    H.frustum("spine", "orange", (0, 1.96, -0.56), (0, 2.27, -0.56), (0.17, 0.17), (0.21, 0.21), sides=6)
-    H.frustum("spine", "lamp", (0, 2.27, -0.56), (0, 2.34, -0.56), (0.12, 0.12), (0.05, 0.05), sides=6)
+    """Two logs lashed once, a wrench across them, the orange lantern (the accent) on top, in the middle."""
+    for seed, (a, b, ra, rb) in enumerate((((-0.36, 1.77, -0.58), (0.3, 1.72, -0.61), 0.17, 0.12),
+                                           ((0.38, 1.5, -0.61), (-0.26, 1.55, -0.58), 0.15, 0.11))):      # split logs, unequal ends
+        a, b = Vector(a), Vector(b)
+        S.hull("spine", WOOD, S.ring_points([(a, ra * 0.6), (a.lerp(b, 0.08), ra), (a.lerp(b, 0.55), ra * 0.95), (b, rb)], sides=5),
+               jitter=0.07, seed=seed + 4)
+    S.loft("spine", "rope", [((0.03, 1.33, -0.6), 0.06, 0.12), ((0.03, 1.4, -0.6), 0.06, 0.2), ((0.01, 1.64, -0.6), 0.055, 0.16),
+                             ((0.0, 1.86, -0.6), 0.06, 0.21), ((0.0, 1.93, -0.6), 0.06, 0.12)], shape="rect", axis=Y)     # one lashing
+    a, b = Vector((0.32, 1.42, -0.76)), Vector((-0.42, 2.06, -0.62))
+    u = (b - a).normalized()
+    v = u.cross(Z).normalized()
+    wrench = [(0, -0.055), (0.66, -0.055), (0.74, -0.14), (0.98, -0.14), (0.98, -0.055), (0.84, -0.055), (0.84, 0.055),
+              (0.98, 0.055), (0.98, 0.14), (0.74, 0.14), (0.66, 0.055), (0, 0.055)]
+    S.profile("spine", ("steel_lt", "steel", "steel"), wrench, 0.1, origin=a, u=u, v=v)
+    lo, hi = (0, 1.88, -0.57), (0, 2.34, -0.57)
+    S.lathe("spine", "lamp", lo, hi, [(0.12, 0), (0.2, 0.04), (0.2, 0.17)], sides=6)
+    S.lathe("spine", ("orange", "orange", "orange_dk"), lo, hi, [(0.17, 0.16), (0.2, 0.5), (0.225, 0.84), (0.15, 0.9)], sides=6)
+    S.lathe("spine", "lamp", lo, hi, [(0.11, 0.88), (0.1, 0.94), (0.04, 1.0)], sides=6)
 
 
 def torso():
-    H.frustum("pelvis", "white_dk", (0, 0.92, -0.1), (0, 1.38, 0.0), (0.4, 0.32), (0.34, 0.3), sides=8)
-    H.frustum("spine", "white", (0, 1.3, 0.0), (0, 1.76, 0.05), (0.36, 0.3), (0.66, 0.44), sides=8)     # tronco em V
-    H.frustum("spine", "white", (0, 1.9, 0.15), (0, 1.7, 0.4), (0.3, 0.22), (0.3, 0.22), sides=8)         # pescoço grosso
+    S.loft("pelvis", SHADE, [((0, 0.86, -0.1), 0.3, 0.24), ((0, 0.98, -0.1), 0.42, 0.33), ((0, 1.26, -0.04), 0.4, 0.32),
+                             ((0, 1.4, 0.0), 0.34, 0.28)], axis=Y, outline=HIPS)
+    S.loft("spine", FUR, [((0, 1.26, -0.02), 0.35, 0.3, 0.28), ((0, 1.5, 0.0), 0.46, 0.37, 0.32), ((0, 1.72, 0.04), 0.66, 0.45, 0.4),
+                          ((0, 1.86, 0.08), 0.58, 0.4, 0.4), ((0, 1.98, 0.1), 0.34, 0.28, 0.3)], sides=10, axis=Y)
+    S.joint("spine", FUR, (0, 1.78, 0.26), 0.3, 0.28, grow=1.0, n=12)                          # thick neck on the head's pivot
     mantle()
     pack()
 
 
 def arm(s, side):
     a, f = f"arm.{side}", f"forearm.{side}"
-    sh, el, wr, fi = ((s * p[0], p[1], p[2]) for p in (SH, EL, WR, FIST))
-    H.frustum(a, "mantle", (s * 0.5, 1.82, 0.04), (s * 0.72, 1.56, 0.1), (0.33, 0.3), (0.36, 0.32), sides=8)   # ombreira do manto
-    P.limb(a, "white", sh, el, (0.3, 0.28), (0.22, 0.21), sides=8)
-    P.cap(f, "white_dk", el, 0.2, front=(s * 0.5, 0, -0.85))                                                   # cotovelo
-    P.limb(f, "white", (el[0], el[1] + 0.05, el[2]), (s * 0.85, 0.98, 0.6), (0.22, 0.21), (0.24, 0.23), sides=8)
-    P.limb(f, "mantle", (s * 0.85, 1.02, 0.56), (wr[0], wr[1] - 0.04, wr[2]), (0.27, 0.26), (0.24, 0.23), swell=1.12)   # antebraço de pelo
-    H.chain(f, "purple", [wr, (wr[0], (wr[1] + fi[1]) / 2, (wr[2] + fi[2]) / 2 + 0.02), fi],
-            [(0.2, 0.19), (0.27, 0.24), (0.22, 0.17)], sides=6)                                             # punho: nós largos
-    H.frustum(f, "purple", (wr[0] - s * 0.22, wr[1] - 0.08, wr[2] + 0.04), (fi[0] - s * 0.26, fi[1] + 0.02, fi[2] + 0.12),
-              (0.09, 0.09), (0.05, 0.05), sides=4)                                                           # polegar
-    for dx in (-0.13, 0.0, 0.13):
-        H.frustum(f, "claw", (fi[0] + dx, fi[1] + 0.04, fi[2] + 0.1), (fi[0] + dx * 1.3, fi[1] - 0.2, fi[2] + 0.3),
-                  (0.07, 0.07), (0.02, 0.02), sides=4)
+    sh, el, wr, fi = (Vector(S.mirror(p, s)) for p in (SH, EL, WR, FIST))
+    S.hull(a, MANTLE, S.ball((s * 0.66, 1.72, 0.12), (0.37, 0.26, 0.37), n=14))               # mantle cap on the shoulder
+    S.limb(a, FUR, sh, el, (0.29, 0.28), (0.22, 0.22), swell=1.12)
+    S.joint(f, SHADE, el, 0.22, 0.23, grow=1.1, n=12)
+    S.limb(f, FUR, el, el.lerp(wr, 0.6), 0.22, 0.24)
+    # fur wrap: flares at its ragged top, thick over the forearm, closes on the wrist
+    wrap = S.ring_points([(el.lerp(wr, 0.5), 0.27), (el.lerp(wr, 0.74), 0.31), (wr.lerp(fi, 0.1), 0.24)], sides=8)
+    torn = [el.lerp(wr, 0.22) + Vector((s * 0.2, 0.02, -0.12)), el.lerp(wr, 0.3) + Vector((s * 0.05, 0.14, 0.2))]     # torn top edge
+    S.hull(f, MANTLE, [*wrap, *torn])
+    mid = wr.lerp(fi, 0.5) + Vector((0, 0, 0.02))
+    knuckles = S.ring_points([(wr, 0.2, 0.19), (mid, 0.28, 0.25), (fi, 0.23, 0.18)], sides=6)
+    S.hull(f, SKIN, [*knuckles, (wr[0] - s * 0.3, 0.64, 0.98), (wr[0] - s * 0.27, 0.72, 0.9)])       # fist, thumb inside
+    for dx in (-0.14, 0.0, 0.14):
+        root, tip = fi + Vector((dx, 0.04, 0.1)), fi + Vector((dx * 1.3, -0.2, 0.3))
+        S.loft(f, "claw", [(root, 0.08, 0.075), (root.lerp(tip, 0.5) + Vector((0, 0.03, 0.04)), 0.06, 0.055), (tip, 0.0)], sides=4)
 
 
 def leg(s, side):
-    h, k, an = (s * HIP[0], HIP[1], HIP[2]), (s * KNEE[0], KNEE[1], KNEE[2]), (s * ANK[0], ANK[1], ANK[2])
-    P.limb(f"thigh.{side}", "white_dk", (h[0], h[1] + 0.08, h[2]), k, (0.27, 0.25), (0.2, 0.19))
-    P.cap(f"shin.{side}", "white", (k[0], k[1], k[2] + 0.06), 0.18)                                           # joelho
-    P.limb(f"shin.{side}", "white_dk", (k[0], k[1] + 0.06, k[2]), (an[0], an[1] + 0.06, an[2]), (0.21, 0.2), (0.15, 0.14), swell=1.2, at=0.3)
-    H.chain(f"foot.{side}", "purple", [(an[0], 0.13, -0.24), (an[0], 0.14, 0.08), (an[0], 0.07, 0.42)],
-            [(0.16, 0.12), (0.21, 0.14), (0.18, 0.06)], sides=6)                                            # pé de macaco em cunha
+    hip, knee, an = (Vector(S.mirror(p, s)) for p in (HIP, KNEE, ANK))
+    t, sh, ft = f"thigh.{side}", f"shin.{side}", f"foot.{side}"
+    S.joint(t, SHADE, hip, 0.27, 0.25, grow=1.0, n=12)
+    S.limb(t, SHADE, hip, knee, (0.27, 0.26), (0.2, 0.2), swell=1.1)
+    S.joint(sh, FUR, knee + Vector((0, 0, 0.02)), 0.2, 0.2, grow=1.0, n=12)
+    S.limb(sh, SHADE, knee, an + Vector((0, 0.04, 0)), (0.2, 0.2), (0.15, 0.15), swell=1.2)
+    x = an[0]
+    S.hull(ft, SKIN, [(x + o * w, y, z) for o in (-1, 1) for w, y, z in
+                      ((0.14, 0.0, -0.3), (0.12, 0.2, -0.26), (0.21, 0.0, 0.1), (0.18, 0.25, 0.04), (0.19, 0.0, 0.42), (0.15, 0.11, 0.4))])
     for dx in (-0.1, 0.1):
-        H.frustum(f"foot.{side}", "claw", (an[0] + dx, 0.07, 0.38), (an[0] + dx * 1.2, 0.03, 0.52), (0.05, 0.04), (0.015, 0.015), sides=4)
+        S.loft(ft, "claw", [((x + dx, 0.06, 0.38), 0.06, 0.05), ((x + dx * 1.2, 0.02, 0.54), 0.0)], sides=4)
 
 
 def make():
     head()
     torso()
-    for s, side in ((1, "L"), (-1, "R")):
+    for s, side in S.SIDES:
         arm(s, side)
         leg(s, side)
 
