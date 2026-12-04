@@ -15,6 +15,10 @@ or Vectors. A shape (loft, lathe, limb, hull, joint, box, wedge, profile, band, 
 one rigid piece with H._piece and returns it. `tone` is one tone, or a (top, side, under) triple: the piece is then split
 by facet normal (tritone) and the list of parts returned. cut, split and tritone take a piece that exists and rewrite it:
 call them before H.soft, which keys weights by vertex index. ball, ring_points, body and on only return points.
+Added for the v2 rollout (end of the file): ring and plate are shapes as above; skin,
+sweep and mass return the list of their parts, one per tone, and skin / sweep take
+`weights` (they call H.soft themselves); pleated returns a section outline and ridge a
+point on a sweep.
 """
 import itertools
 import math
@@ -29,6 +33,7 @@ X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))      # side (L
 SIDES = ((1, "L"), (-1, "R"))
 TOP, UNDER = 0.5, -0.3      # tritone: a facet whose normal rises above TOP is "top", one that sinks below UNDER is "under"
 CORNERS = ((1, 1), (-1, 1), (-1, -1), (1, -1))
+ZERO = 2e-7                 # twice the area (m2) under which a triangle is degenerate
 
 
 def K(p):
@@ -92,9 +97,34 @@ def tritone(obj, tones, top=TOP, under=UNDER):
     return parts
 
 
+def _zero_faces(bm):
+    """True when a face of bm has a corner without area (three points in line): the
+    exporter would write it as a degenerate triangle."""
+
+    def area(c):
+        here, last = c.vert.co, c.link_loop_prev.vert.co
+        after = c.link_loop_next.vert.co
+        return (here - last).cross(after - here).length
+
+    return any(area(c) < ZERO for f in bm.faces for c in f.loops)
+
+
+def _merge_flat(bm):
+    """hull's own finish, again: edges without length and faces within 4 degrees of
+    each other dissolved, what is left with more than four corners triangulated."""
+    flat = math.radians(4)
+    bmesh.ops.dissolve_degenerate(bm, dist=1e-4, edges=bm.edges[:])
+    bmesh.ops.dissolve_limit(bm, angle_limit=flat, verts=bm.verts[:], edges=bm.edges[:])
+    big = [f for f in bm.faces if len(f.verts) > 4]
+    bmesh.ops.triangulate(bm, faces=big, ngon_method="EAR_CLIP")
+
+
 def cut(obj, point, normal):
     """Slice off what lies beyond the plane (the side `normal` points to) and cap it: a big chamfer, a sloped armour
-    face, a flat sole under a rounded mass. Returns obj."""
+    face, a flat sole under a rounded mass. Returns obj.
+    A plane that crosses the diagonals of a hull's flat facets leaves points in line
+    on the cap: only then are the piece's coplanar faces merged again (as hull does),
+    so no face without area is left."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     made = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=K(point),
@@ -104,6 +134,8 @@ def cut(obj, point, normal):
         bm.free()
         raise ValueError(f"cut: nothing of {obj.name} is left behind the plane at {tuple(point)}")
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], ngon_method="EAR_CLIP")
+    if _zero_faces(bm):
+        _merge_flat(bm)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bm.to_mesh(obj.data)
     bm.free()
@@ -218,13 +250,34 @@ def limb(bone, tone, a, b, ra, rb, bend=None, swell=1.0, sides=8, **frame):
     """A tapered segment from joint a to joint b: an upper arm, a shin, a tail link. ra / rb are a radius or (half
     width, half depth front[, back]) at each end. `swell` scales the section two fifths of the way (a muscle belly, a
     calf), `bend` moves that section off the line (a bowed leg, a curved horn). Its ends are plain: put a joint on each
-    pivot. `frame`: loft's side, front, shape, outline."""
+    pivot. `frame`: loft's side, front, shape, outline.
+    A bend so large against the limb's length that its rings come out mirrored or
+    rolled against each other folds facets through themselves: only then the three
+    rings stand flat across the line a -> b in one frame (not mitred). Limit: a bend
+    that carries the middle section past an end along a -> b turns the skin inside
+    out; that is not a limb, build it as a sweep."""
     a, b, ra, rb = Vector(a), Vector(b), _dims(ra), _dims(rb)
     sections = [(a, *ra), (b, *rb)]
     if bend or swell != 1.0:
         mid = [(p + (q - p) * 0.4) * swell for p, q in zip(ra, rb)]
         sections.insert(1, (a.lerp(b, 0.4) + Vector(bend or (0, 0, 0)), *mid))
-    return loft(bone, tone, sections, sides, **frame)
+    made = loft(bone, tone, sections, sides, **frame)
+    parts = made if isinstance(made, list) else [made]
+    if not bend or not any(_folded(part) for part in parts):
+        return made
+    for part in parts:
+        H.PIECES[:] = [p for p in H.PIECES if p[0] is not part]
+        bpy.data.objects.remove(part, do_unlink=True)
+    return loft(bone, tone, sections, sides, **{**frame, "axis": b - a})
+
+
+def _folded(obj):
+    """True when a facet of the piece is folded through itself: one of its two
+    triangles faces against the facet."""
+    mesh = obj.data
+    mesh.calc_loop_triangles()
+    return any(t.area > ZERO and t.normal.dot(mesh.polygons[t.polygon_index].normal) < 0
+               for t in mesh.loop_triangles)
 
 
 def _dims(r):
@@ -382,14 +435,37 @@ def belt(bone, tone, sec, t0, t1, lift=0.03, sides=12):
     return loft(bone, tone, [sec(t, grow) for t, grow in rows], sides, **sec.frame)
 
 
+def _fan(h, vs):
+    """The triangles of a fan from h through the verts vs. A pair in line with h spans
+    none: the nearer point is put on the spoke of the farther, splitting the triangle
+    before it (the rim walks back toward the hub) or after it (the rim walks out
+    along a spoke)."""
+    tris, inner = [], None
+    for a, b in itertools.pairwise(vs):
+        if (a.co - h.co).cross(b.co - h.co).length > ZERO:
+            tris += [(h, a, b)] if inner is None else [(h, inner, b), (inner, a, b)]
+            inner = None
+        elif (b.co - h.co).length > (a.co - h.co).length:
+            inner = a
+        else:
+            before = [i for i, t in enumerate(tris) if t[0] is h and t[2] is a]
+            for i in before:
+                tris[i:i + 1] = [(h, tris[i][1], b), (tris[i][1], a, b)]
+    return tris
+
+
 def membrane(bone, tone, hub, rim, thick=0.035):
     """Wing or web membrane: a fan of triangles from the hub through the rim points, with thickness. The rim need
-    not be planar, so it can billow and fold on the fingers. Give it a value apart from body and bone."""
+    not be planar, so it can billow and fold on the fingers. Give it a value apart from body and bone.
+    Two rim points in line with the hub span no triangle (it used to come out as a
+    spike): the nearer of the two then stands on the spoke of the other, as a corner
+    of the triangle beside it."""
     bm = bmesh.new()
     h = bm.verts.new(K(hub))
     vs = [bm.verts.new(K(q)) for q in rim]
-    for a, b in itertools.pairwise(vs):
-        bm.faces.new((h, a, b))
+    for face in _fan(h, vs):
+        bm.faces.new(face)
+    bmesh.ops.delete(bm, geom=[v for v in vs if not v.link_faces], context="VERTS")
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=thick)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
@@ -409,3 +485,226 @@ def sheet(bone, tone, grid, thick=0.05):
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=thick)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     return H._piece(bm, bone, tone)
+
+
+# --------------------------------------------------------------------------------------
+# shapes the v2 unit scripts each wrote for themselves: ring, skin, sweep, ridge, plate,
+# pleated, mass
+# --------------------------------------------------------------------------------------
+def _quads(bm, a, b):
+    """The band of quads between two rings of bmesh verts: quad i stands on the edge
+    from point i to point i + 1."""
+    after = [*range(1, len(a)), 0]
+    return [bm.faces.new((a[i], a[j], b[j], b[i])) for i, j in enumerate(after)]
+
+
+def ring(bone, tone, centre, axis, radius, tube, segments=12, sides=6, squash=1.0,
+         phase=0.0, outline=None):
+    """A closed ring with a hole, round `axis`: a halo, a hand wheel, a hoop, an open
+    tyre the spokes show through (lathe closes on its axis). The section is a polygon
+    of `sides` points and radius `tube`, flattened along the axis by `squash`, or your
+    own `outline` [(outward from `radius`, along the axis)] in metres (a tyre with
+    chamfered shoulders). `phase` turns the segments by that share of one segment
+    (0.5: a flat of the ring faces the side, not a corner)."""
+    c, d = Vector(centre), Vector(axis).normalized()
+    u, v = _frame(d, *_axes(d, None, None))
+    turns = [k * 2 * math.pi / sides for k in range(sides)]
+    section = [(tube * math.cos(t), tube * squash * math.sin(t)) for t in turns]
+    section = outline or section
+    bm = bmesh.new()
+    rings = []
+    for i in range(segments):
+        a = (i + phase) * 2 * math.pi / segments
+        out = u * math.cos(a) + v * math.sin(a)
+        at = c + out * radius
+        rings.append([bm.verts.new(K(at + out * r + d * h)) for r, h in section])
+    for a, b in zip(rings, rings[1:] + rings[:1]):
+        _quads(bm, a, b)
+    return _done(bm, bone, tone)
+
+
+def _parts(bm, bone, tones):
+    """One piece per tone from the faces of bm (tones: one per face, in order). Frees
+    bm."""
+    parts = []
+    for tone in dict.fromkeys(tones):
+        part = bm.copy()
+        part.faces.index_update()
+        dead = [f for f in part.faces if tones[f.index] != tone]
+        bmesh.ops.delete(part, geom=dead, context="FACES")
+        parts.append(H._piece(part, bone, tone))
+    bm.free()
+    return parts
+
+
+def _ring_weights(rings, weights):
+    """H.soft's weigh function: a vertex takes the weights of the ring it came from."""
+    keys = [(Vector(p), w) for ring, w in zip(rings, weights) for p in ring]
+
+    def weigh(q):
+        v = Vector(q)
+        return dict(min(keys, key=lambda k: (k[0] - v).length_squared)[1])
+
+    return weigh
+
+
+def skin(bone, tone, rings, paint=None, weights=None):
+    """ONE closed skin through rings of points (equal counts) that need not be planar:
+    a shroud with a torn hem, a veil that hangs to a point, a coat skirt, and what
+    sweep builds. A ring of equal points closes it in a point. `tone` is one tone, or
+    a (top, side, under) triple split by facet normal; `paint(k, i)` names the tone of
+    the facet under ring k on section edge i, or None to leave it to `tone`:
+        paint=lambda k, i: BAND[k]      a tone per band (a dark hem)
+        paint=lambda k, i: EDGE[i]      a tone per section edge (a pale belly)
+    `weights` is one {bone: weight} per ring: the skin is then soft, every vertex
+    following its ring's bones (a trunk from tail to skull, a hem on the thighs). The
+    two caps take `tone`. Returns the list of parts, one per tone, parts of the same
+    solid as tritone's are: cut or split would open them."""
+    bm = bmesh.new()
+    layer = bm.faces.layers.int.new("paint")
+    names = [None]
+    vs = [[bm.verts.new(K(p)) for p in ring] for ring in rings]
+    for k, (a, b) in enumerate(itertools.pairwise(vs)):
+        for i, face in enumerate(_quads(bm, a, b)):
+            name = paint(k, i) if paint else None
+            if name not in names:
+                names.append(name)
+            face[layer] = names.index(name)
+    bm.faces.new(vs[0][::-1])
+    bm.faces.new(vs[-1])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:], ngon_method="EAR_CLIP")
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.normal_update()
+    triple = (tone,) * 3 if isinstance(tone, str) else tone
+
+    def pick(face):
+        z = face.normal.z
+        return names[face[layer]] or triple[0 if z > TOP else 2 if z < UNDER else 1]
+
+    parts = _parts(bm, bone, [pick(f) for f in bm.faces])
+    if weights:
+        for part in parts:
+            H.soft(part, _ring_weights(rings, weights))
+    return parts
+
+
+def _path_frames(centres, side, fronts):
+    """(d, u, v) of every ring of a sweep: d along the path (mitred), u toward `side`
+    and v = d x u; or, with `fronts`, v toward that ring's own front and u = v x d."""
+    out = []
+    for i in range(len(centres)):
+        d = centres[min(i + 1, len(centres) - 1)] - centres[max(i - 1, 0)]
+        d.normalize()
+        if fronts is None:
+            u = (Vector(side) - d * d.dot(side)).normalized()
+            out.append((d, u, d.cross(u)))
+        else:
+            v = (Vector(fronts[i]) - d * d.dot(fronts[i])).normalized()
+            out.append((d, v.cross(d), v))
+    return out
+
+
+def _hinged(rings, centres):
+    """Rings that do not cross: a point that falls behind the same point of the ring
+    before it (the inside of a bend tighter than the body) is welded to that point,
+    so the facet there closes to a triangle and never folds through itself."""
+    out = [rings[0]]
+    for ring, a, b in zip(rings[1:], centres, centres[1:]):
+        d = b - a
+        out.append([p if (p - q).dot(d) >= 0 else q for p, q in zip(ring, out[-1])])
+    return out
+
+
+def sweep(bone, tone, sections, side=X, fronts=None, sides=8, outline=None, paint=None,
+          weights=None):
+    """One skin swept along a path that bends: a trunk from tail tip to skull, a
+    serpent's coil, a hose, a horn. Sections are loft's, (centre, half width[, reach
+    to the front[, to the back]]) on `sides` points or a unit `outline`, or (centre,
+    [(u, v)]) in metres; a zero width ends in a point. Where loft holds one frame for
+    the whole piece, every ring here stands across the path with its own:
+      - a path in one plane (a spine): u toward `side`, and the front is path x side,
+        the BACK of a body that runs toward +z with side = X; the path must never
+        run along `side`;
+      - a path that leaves the plane or coils past 180 degrees: `fronts`, one
+        direction per section (a coil on the ground: its belly, down and outward).
+    Inside a bend tighter than the body the rings would cross: there they hinge on a
+    shared point. `paint` and `weights` are skin's (a tone per section edge or per
+    band; one {bone: weight} per section for a soft body). Returns skin's parts."""
+    centres = [Vector(s[0]) for s in sections]
+    unit = outline or _outline(sides, "poly")
+    frames = _path_frames(centres, side, fronts)
+    rings = [_section(c, u, v, s[1:], unit)
+             for c, s, (_, u, v) in zip(centres, sections, frames)]
+    return skin(bone, tone, _hinged(rings, centres), paint, weights)
+
+
+def _reach(dims):
+    """How far a section reaches to the front: its front depth, or the largest v of
+    an outline drawn in metres."""
+    if isinstance(dims[0], (int, float)):
+        return _dims(dims)[1]
+    return max(v for _, v in dims[0])
+
+
+def ridge(sections, k, side=X, fronts=None):
+    """(point, tangent, outward) on the front line of a sweep at ring position k
+    (fractional: 2.5 is half way from section 2 to 3): where a dorsal plate, a fin or
+    a crest spike stands on it, and the two axes to build it on. The front line is
+    each section's reach to the front (with a unit `outline` of your own: where its
+    v is 1); pass sweep's own `side` / `fronts`. For the line on the other side,
+    pass the fronts reversed and the reach to the back as the front."""
+    centres = [Vector(s[0]) for s in sections]
+    frames = _path_frames(centres, side, fronts)
+    i = min(int(k), len(sections) - 2)
+    f = k - i
+    top = [centres[j] + frames[j][2] * _reach(sections[j][1:]) for j in (i, i + 1)]
+    d = frames[i][0].lerp(frames[i + 1][0], f).normalized()
+    v = frames[i][2].lerp(frames[i + 1][2], f).normalized()
+    return top[0].lerp(top[1], f), d, v
+
+
+def plate(bone, tone, sec, outline, face=1, lift=0.035, sink=0.06):
+    """A plate with a drawn outline [(x across, t along)] lying on a body's front
+    (face 1) or back (-1): a lapel, a bib, a stitched patch, a moss pad (band keeps
+    one width along a path). It is the hull of the outline's surface points, `lift`
+    proud and `sink` deep, and of the points half way between each two, so it follows
+    the curve and does not cut a chord through the chest. Convex: a notched outline
+    is filled, draw it as two plates. On the ellipse of sec's rows, as band."""
+    spots = [Vector(p) for p in outline]
+    spots += [(a + b) / 2 for a, b in itertools.combinations(spots, 2)]
+    pts = []
+    for x, t in spots:
+        p, n = on(sec, x, t, face)
+        pts += [p + n * lift, p - n * sink]
+    return hull(bone, tone, pts)
+
+
+def pleated(w, front, back=None, folds=7, deep=0.0, gap=0.0, apex=0.0):
+    """A section outline in metres for loft, sweep or skin, [(u, v)]: an oval of half
+    width w, reaching `front` and `back`, on 2 * folds points, every second one drawn
+    in by the share `deep` (a pleat): a skirt, a fluted robe. With `gap` (degrees each
+    side of the front) it is open at the front in a V whose bottom sits at apex *
+    front: an open coat, a collar open at the throat, with a lip on each side. One
+    row of sections with the same folds lofts into a bell; the centre is the
+    section's, so move that for a skirt that hangs to the back."""
+    back = front if back is None else back
+    n, lip = 2 * folds, math.radians(gap)
+    pts = []
+    for i in range(n + 1 if gap else n):
+        a = lip + (2 * math.pi - 2 * lip) * i / n
+        r = 1 - deep * (i % 2)
+        reach = front if math.cos(a) > 0 else back
+        pts.append((w * r * math.sin(a), reach * r * math.cos(a)))
+    return [*pts, (0.0, front * apex)] if gap else pts
+
+
+def mass(bone, tones, points, cuts=(), jitter=0.0, seed=0, top=TOP):
+    """A boulder, a slab of armour, a skull, a moss pad in one call: the hull of the
+    points (hull's `jitter` and `seed`), sliced by every plane in cuts = [(point,
+    normal)] as cut does, then split by facet normal into tones = (top, side, under)
+    with tritone's `top` threshold. Returns the parts."""
+    piece = hull(bone, tones[1], points, jitter, seed)
+    for point, normal in cuts:
+        cut(piece, point, normal)
+    return tritone(piece, tones, top=top)

@@ -63,6 +63,20 @@ Read, in this order:
 - Do not add props or concept elements the original script does not have (a prompt may describe the unit loosely;
   the original script and sheet are the truth).
 
+- Kit additions (each called once in `hand_shapes_demo.py`), use them instead of a local copy: `S.ring` for any
+  closed ring with a hole (halo, hand wheel, hoop; `outline=` for an open tyre with a drawn section); `S.skin` for
+  one closed skin through rings of points you computed yourself (torn hem, veil to a point), with
+  `paint=lambda k, i: ...` for a tone per band or per section edge and `weights=[{bone: w}, ...]` per ring for a
+  soft skin; `S.sweep` for a skin along a bending path (trunk from tail to skull, coil, hose, horn), with `fronts=`
+  when the path leaves a plane or coils past 180 degrees, same `paint`/`weights`; `S.ridge` for the point, tangent
+  and outward on a sweep's front line where a fin or dorsal plate stands; `S.plate` for a plate with a drawn
+  outline on a body surface (lapel, bib, patch; convex, two plates for a notch); `S.pleated` for a section outline
+  of a skirt or robe, with `gap=`/`apex=` for a coat or collar open in a V; `S.mass` for hull + cuts + tritone in
+  one call (boulder, armour slab, skull). `skin`, `sweep` and `mass` return a list of parts of one solid: do not
+  `cut` or `split` them. Still local (copy from the named file): serrated crest (n00S.py), gores with a crease
+  (h07B.py), banded feather fan (n01Y.py, h016.py), saw `crown()` (n01T.py), multi-tone butterfly membrane
+  (e000.py), shaggy fur collar `shag()` (n016.py).
+
 ## Loop
     OUT_ID=<id>-base tools/blender/hand_review.sh <id> <family>                                   # once: the original
     UNIT_SCRIPT=tools/v2/units/<id>.py OUT_ID=<id>-v2 tools/blender/hand_review.sh <id> <family>   # yours

@@ -6,6 +6,7 @@ skeleton, pose and palette of tools/pilot2/hfoo_blender.py, a plain soldier body
 make() ends with solid(): every single-tone piece must be a closed solid facing outward (each edge on two faces,
 positive volume), so a helper that leaves an open cap or inverted normals fails the build.
 """
+import math
 import pathlib
 import sys
 
@@ -134,6 +135,31 @@ def rifle():
     S.loft("forearm.L", "blade", blade, sides=4, shape="point", side=X, front=Y, axis=AXIS)
 
 
+SKIRT = ((1.3, 0.44, 0.34, 0.0), (1.08, 0.52, 0.42, 0.0), (0.86, 0.6, 0.5, 0.035))      # height, half width, depth, hem zigzag
+COIL = [math.radians(45 * i) for i in range(13)]                                       # a turn and a half
+
+
+def extras():
+    """The helpers added for the v2 rollout, once each: ring, plate, pleated + skin, sweep + ridge, mass."""
+    S.ring("spine", "gold", (0.44, 1.56, -0.52), X, 0.14, 0.04, segments=10, sides=4, phase=0.5)    # a hoop on the pack
+    S.plate("spine", "blue", CHEST, [(-0.14, 1.8), (0.14, 1.8), (0.2, 1.98), (0, 2.04), (-0.2, 1.98)], lift=0.06)
+    # a coat skirt open at the front in a V, pleated, the torn hem a tone down, soft on the thighs
+    rings = [[(u, y + (zig if i % 2 else -zig), v) for i, (u, v) in enumerate(S.pleated(w, d, folds=6, deep=0.12, gap=28, apex=0.35))]
+             for y, w, d, zig in SKIRT]
+    hem = {"pelvis": 0.5, "thigh.L": 0.25, "thigh.R": 0.25}
+    tri(S.skin("pelvis", TUNIC, rings, paint=lambda k, i: "tunic_dk" if k else None, weights=[{"pelvis": 1.0}, {"pelvis": 1.0}, hem]))
+    # a rope coiled a turn and a half at the left hip (its front turns with the coil), pale on its outer edges
+    out = [Vector((0, math.sin(a), math.cos(a))) for a in COIL]
+    rope = [(Vector((0.6 + 0.012 * i, 1.12, -0.05)) + o * 0.17, 0.0 if i == 12 else 0.055) for i, o in enumerate(out)]
+    tri(S.sweep("pelvis", "strap", rope, fronts=out, sides=6, paint=lambda k, i: "puttee" if i in (0, 1) else None,
+                weights=[{"pelvis": 1.0}] * len(rope)))
+    p, along, up = S.ridge(rope, 4.5, fronts=out)
+    S.box("pelvis", "gold", p, (0.07, 0.07, 0.07), bevel=0.015, axes=(along.cross(up), along, up))      # a toggle on the rope
+    # a canteen: a jittered hull, its back sliced flat, toned by facet, in one call
+    tri(S.mass("pelvis", CANVAS, S.ball((0.34, 1.12, -0.4), (0.17, 0.2, 0.13), n=14), cuts=[((0.34, 1.12, -0.5), (0, 0, -1))],
+               jitter=0.06, seed=5))
+
+
 def solid():
     """Every single-tone piece is a closed solid facing outward."""
     for obj, _ in H.PIECES:
@@ -156,6 +182,7 @@ def make():
         leg(s, side)
         arm(s, side)
     rifle()
+    extras()
     solid()
 
 
