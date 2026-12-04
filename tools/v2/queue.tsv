@@ -107,8 +107,8 @@ n01W	spider	190	h00R	Nature	1	todo
 n02U	biped	190	n037	Desert	1	todo
 n03G	biped	190	n03F	Pandaren Empire	1	todo
 o00G	biped	190	h07Q	Orc	1	todo
-h02Y	wraith	185	h03Z	Elemental	1	todo
-h02X	wraith	180	h03Y	Elemental	1	todo
+h02Y	wraith	185	h03Z	Elemental	1	todo: USER APPROVES IN PERSON before install (original is liked)
+h02X	wraith	180	h03Y	Elemental	1	todo: USER APPROVES IN PERSON before install (original is liked)
 h05C	biped	180	h0A1	Human	1	todo
 h06R	aircraft	180	h09L	Mech	1	todo
 h06T	vehicle	180	h05X	Mech	1	installed
@@ -140,7 +140,7 @@ h06U	biped	150	h09J	Mech	1	todo
 n01E	vehicle	150	h04P	Corrupted	1	todo
 o00A	biped	150	h03J	Northern	1	todo
 n03E	biped	145	n03D	Pandaren Empire	1	todo
-h02W	wraith	140	h03X	Elemental	1	todo
+h02W	wraith	140	h03X	Elemental	1	todo: USER APPROVES IN PERSON before install (original is liked)
 hrif	biped	140	h003	Human	1	todo
 n02M	biped	140	h077	Mech	1	todo
 z003	biped	140	h09P	Mech	1	todo
