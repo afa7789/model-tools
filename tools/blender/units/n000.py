@@ -2,8 +2,8 @@
 
     blender -b --factory-startup -P tools/blender/units/n000.py -- <out.glb>
 
-Escória do alto-forno que anda (pedido 2026-12-04, só cor): corpo de escória preta, fendas de fogo laranja e algumas
-verdes, como se o fogo falhasse de laranja para verde; ombros em bola com espigões de osso-creme 2x, punhos enormes à frente dos joelhos (papel brute).
+Rocha escura com lava verde nas fendas (pedido 2026-12-04, só cor; o laranja foi descartado no jogo): corpo preto
+esverdeado, todas as fendas e os olhos em verde neon; ombros em bola com espigões de osso-creme 2x, punhos enormes à frente dos joelhos (papel brute).
 """
 import pathlib
 import sys
@@ -14,10 +14,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as PP  # noqa: E402
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # escória preta com topo um tom acima (facetas legíveis, nunca 0x000000), fendas de fogo laranja e o
-    # "glitch" verde em algumas (ombro esquerdo, faixa do peito, pulso direito); espigões de escória esfriada
-    "stone": 0x2C2724, "stone_lt": 0x433B35, "stone_dk": 0x1C1918, "glow": 0xFF7A1A, "glitch": 0x8CFF2A,
-    "spike": 0x6E5E52, "eye": 0xFFC23A, "bone": 0x3A332E,
+PALETTE = {     # rocha preto-esverdeada com topo um tom acima (facetas legíveis, nunca 0x000000), toda fenda em lava
+    # verde neon ("glitch" = o mesmo verde), espigões em osso-creme como o original
+    "stone": 0x2A2E24, "stone_lt": 0x3F4535, "stone_dk": 0x1B1E17, "glow": 0x9BFF2A, "glitch": 0x9BFF2A,
+    "spike": 0xEADFC0, "eye": 0x66FF22, "bone": 0x4A4E3C,
 }
 
 LEG_X, HIP, KNEE, ANKLE = 0.36, 1.0, 0.52, 0.2
