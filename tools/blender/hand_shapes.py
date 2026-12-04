@@ -388,7 +388,7 @@ def membrane(bone, tone, hub, rim, thick=0.035):
     bm = bmesh.new()
     h = bm.verts.new(K(hub))
     vs = [bm.verts.new(K(q)) for q in rim]
-    for a, b in zip(vs, vs[1:]):
+    for a, b in itertools.pairwise(vs):
         bm.faces.new((h, a, b))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=thick)

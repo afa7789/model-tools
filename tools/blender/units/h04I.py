@@ -1,26 +1,38 @@
-"""Incubus (h04I, familia harpy): medido em artifacts/model-sheets/refs/h04I/sheet.jpg.
+"""Incubus (h04I, familia harpy), padrao de geometria v2.
 
-    blender -b --factory-startup -P tools/blender/units/h04I.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/h04I.py OUT_ID=h04I-v2 tools/blender/hand_review.sh h04I harpy
 
-Demonio violeta de mascara e chifres em lira (1,4x mais abertos, pontas creme, aro verde entre as pontas), orelhas
-pontudas longas, capa nas costas. Crescentes das maos 1,5x em creme. Sem olhos na mascara (menos de 2 px na partida). As laminas em crescente da prancha (que pendem ao lado do
-corpo e varrem para a frente) sao as armas: uma em cada mao, presa ao antebraco (cabo no punho, gancho para a
-frente): chapa fina creme com dorso escuro e guarda sob o punho, para ler como lamina e nao como cauda. A da
-direita e arremessada de lado (throw_side: o braco abre ao lado, nunca atras da cabeca, e solta a frente).
+Mesma identidade do original (tools/blender/units/h04I.py): demonio violeta de mascara dourada, chifres em lira de
+ponta creme, aro verde entre as pontas, orelhas longas, gola de pele, capa oliva e uma crescente creme em cada mao (a
+direita e arremessada). Juntas, pose, extras e argumentos do H.build sao os do original.
+
+Construcao: tronco em V numa pele unica (peito a frente, cintura recolhida) com tres tons por faceta; ombro, cotovelo,
+joelho e tornozelo com massa sobre o pivo; mascara, casco e punho em casco convexo de pontos desenhados; chifre numa
+pele curva cortada em dois tons; crescente desenhada em perfil (lamina creme chanfrada, dorso escuro mais grosso);
+capa numa pele curva que abraca os ombros, com manto claro no topo (o que a camera de partida ve) e barra em pontas.
 """
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from mathutils import Vector
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 
 PALETTE = {
     "skin": 0x7A52A0, "skin_dk": 0x573A7A, "skin_lt": 0x9068B4, "mask": 0xB09848, "mask_dk": 0x7A682E,
     "horn": 0x3C2C3E, "cloak": 0x5A5230, "fur": 0x3E3824, "blade": 0xECE0C2, "blade_dk": 0xB8A982,
     "gem": 0x44F03C, "cord": 0x40303A,
+    "mask_lt": 0xD2BA60, "cloak_lt": 0x8C8048, "cloak_dk": 0x453F26, "horn_lt": 0x58445A, "leg": 0x452E64,
 }
+FLESH = ("skin_lt", "skin", "skin_dk")
+LOWER = ("skin", "skin_dk", "leg")
+GOLD = ("mask_lt", "mask", "mask_dk")
+HORN = ("horn_lt", "horn", "horn")
 
 # metros do biped; 0,0034 m por pixel na frente e no perfil da prancha
 LEG_X, HIP, KNEE, ANKLE = 0.24, 1.18, 0.58, 0.14
@@ -33,22 +45,41 @@ HALO_Y, HALO_Z, HALO_R, HALO_TUBE = 3.1, -0.04, 0.39, 0.07   # playtest 2026-11-
 
 THROWN = "crescent"
 
+# tronco: (altura, meia largura, meia profundidade a frente, atras)
+CHEST = S.body([(1.36, 0.25, 0.19, 0.18), (1.5, 0.26, 0.2, 0.18), (1.72, 0.37, 0.27, 0.22), (1.92, 0.5, 0.32, 0.25),
+                (2.06, 0.52, 0.28, 0.26), (2.16, 0.36, 0.22, 0.22), (2.26, 0.15, 0.15, 0.15)])
+HIPS = S.body([(0.94, 0.2, 0.17, 0.17), (1.04, 0.33, 0.24, 0.24), (1.22, 0.34, 0.24, 0.24), (1.36, 0.27, 0.2, 0.19),
+               (1.46, 0.24, 0.18, 0.17)])
+# capa: (altura, meia largura, z das costas, quanto as bordas avancam em volta do corpo)
+CAPE = [(2.2, 0.4, -0.25, 0.2), (1.9, 0.52, -0.31, 0.22), (1.5, 0.56, -0.4, 0.16), (1.1, 0.64, -0.52, 0.14), (0.78, 0.72, -0.64, 0.12)]
+
 
 def mx(p, s):
     return (p[0] * s, p[1], p[2])
 
 
+def both(points):
+    """Os pontos e os seus espelhos (os do plano do meio uma vez so)."""
+    return [mx(p, s) for p in points for s in ((1, -1) if p[0] else (1,))]
+
+
 def head():
-    H.frustum("head", "skin", (0, 2.18, 0.0), (0, 2.5, 0.04), (0.2, 0.21), (0.21, 0.21), sides=8)
-    H.frustum("head", "skin", (0, 2.5, 0.04), (0, 2.68, 0.02), (0.21, 0.21), (0.16, 0.17), sides=8)
-    H.frustum("head", "mask", (0, 2.24, 0.2), (0, 2.5, 0.2), (0.07, 0.07), (0.19, 0.08), sides=6)   # queixo da mascara
-    H.frustum("head", "mask", (0, 2.5, 0.2), (0, 2.74, 0.12), (0.19, 0.08), (0.14, 0.07), sides=6)
-    H.frustum("head", "mask_dk", (0, 2.3, 0.26), (0, 2.5, 0.27), (0.03, 0.03), (0.04, 0.03), sides=4)  # nariz
+    S.loft("head", FLESH, [((0, y, 0.02), w, d) for y, w, d in ((2.12, 0.13, 0.14), (2.28, 0.2, 0.21), (2.5, 0.215, 0.22),
+                                                               (2.66, 0.18, 0.19), (2.74, 0.09, 0.1))], sides=8, axis=Y)
+    # mascara: placa em quilha, testa larga, queixo em ponta, aresta do nariz a frente
+    mask = [(0, 2.14, 0.25), (0.1, 2.26, 0.25), (0.21, 2.46, 0.2), (0.21, 2.66, 0.16), (0.11, 2.8, 0.1), (0, 2.84, 0.13),
+            (0, 2.56, 0.34), (0, 2.3, 0.33), (0.2, 2.46, 0.06), (0.18, 2.7, 0.02), (0, 2.22, 0.12), (0.12, 2.6, 0.27)]
+    S.hull("head", GOLD, both(mask))
     for s in (-1, 1):
-        H.frustum("head", "skin_lt", (s * 0.17, 2.48, 0.0), (s * 0.66, 2.66, -0.06), (0.1, 0.09), (0.015, 0.015), sides=4)   # orelha longa
-        horn = [(0.15, 2.66, 0.0), (0.58, 2.82, -0.06), (0.72, 3.06, -0.12)]
-        H.chain("head", "horn", [mx(p, s) for p in horn], [(0.13, 0.13), (0.12, 0.12), (0.1, 0.1)], sides=6)
-        H.frustum("head", "blade", mx((0.72, 3.06, -0.12), s), mx((0.6, 3.46, -0.18), s), (0.11, 0.11), (0.025, 0.025), sides=6)   # ponta creme
+        S.box("head", "horn", (s * 0.105, 2.5, 0.262), (0.11, 0.05, 0.05), bevel=0.012,
+              axes=(Vector((1, s * 0.35, -s * 0.5)), Y, Z))                                         # fenda do olho
+        ear = [((s * 0.15, 2.46, 0.0), 0.11, 0.05), ((s * 0.4, 2.57, -0.03), 0.09, 0.04), ((s * 0.7, 2.68, -0.07), 0.0, 0.0)]
+        S.loft("head", "skin_lt", ear, sides=4, shape="point", side=Y, front=Z)                    # orelha longa
+        horn = [((0.1, 2.6, 0.0), 0.15), ((0.36, 2.72, -0.03), 0.14), ((0.6, 2.84, -0.07), 0.125), ((0.73, 3.06, -0.12), 0.105),
+                ((0.69, 3.28, -0.15), 0.07), ((0.6, 3.48, -0.18), 0.0)]
+        piece = S.loft("head", "horn", [(mx(c, s), r) for c, r in horn], sides=5)
+        low, _ = S.split(piece, (0, 3.08, 0), (-s * 0.25, 1, 0), tone="blade")                      # ponta creme
+        S.tritone(low, HORN)
     # aro verde deitado entre os chifres, fino e redondo como o halo do Holy Warrior (h074: tubo de 0,14 m, o mais
     # fino que ainda lê no zoom de partida). Fica onde o jogo acende o aro de luz (ring: em assets/unit_juice.tsv):
     # na linha do pino head, a 28% do caminho do pino head ao top, com a borda de fora logo dentro do raio da luz
@@ -67,61 +98,89 @@ def cape_w(p):
     return {"spine": t, "pelvis": 1.0 - t}
 
 
+def cape_row(y, w, z, wrap, thick=0.07):
+    """Secao da capa em metros: um arco que abraca as costas, as duas bordas avancando `wrap`."""
+    back = [(-w, wrap), (-w * 0.62, 0.03), (0, -0.03), (w * 0.62, 0.03), (w, wrap)]
+    inner = [(a * 0.93, b + thick) for a, b in reversed(back)]
+    return ((0, y, z), back + inner)
+
+
+def cape():
+    rows = [cape_row(*r) for r in CAPE]
+    S.split(S.loft("spine", "cloak", rows, axis=Y, side=X, front=Z), (0, 1.78, 0), (0, 1, 0.3), tone="cloak_lt")
+    for piece in [p for p, _ in H.PIECES if p["tone"] in ("cloak", "cloak_lt")]:
+        H.soft(piece, cape_w)
+    y, w, z, _ = CAPE[-1]
+    for x, half, drop in ((-0.47, 0.24, 0.3), (0.0, 0.27, 0.42), (0.47, 0.24, 0.3)):                 # barra em tres pontas
+        S.profile("pelvis", "cloak_dk", [(-half, 0.12), (half, 0.12), (half * 0.2, -drop)], 0.08,
+                  origin=(x, y, z + 0.005 + abs(x) * 0.12), u=X, v=Vector((0, 1, 0.36)))
+    # gola de pele: pedra irregular em volta do pescoco, com duas pontas caindo sobre os ombros
+    S.hull("spine", "fur", S.ring_points([((0, 2.08, -0.02), 0.44, 0.3, 0.36), ((0, 2.2, -0.02), 0.5, 0.33, 0.4),
+                                          ((0, 2.36, 0.0), 0.24, 0.2, 0.24)], sides=9, axis=Y), jitter=0.07, seed=4)
+    for i in range(7):                                                                              # tufos largos, para tras e para os lados
+        a = math.radians(-90 + (i - 3) * 38)
+        out = Vector((math.cos(a), 0, math.sin(a) * 0.85))
+        root = Vector((0, 2.2, -0.03)) + out * 0.36
+        S.loft("spine", "fur", [(root, 0.13, 0.1), (root + out * (0.3 + 0.06 * (i % 2)) + Vector((0, -0.2, 0)), 0.0, 0.0)],
+               sides=4, side=out.cross(Y), front=Y)
+
+
 def torso():
-    H.frustum("pelvis", "skin_dk", (0, 0.98, 0.0), (0, 1.3, 0.0), (0.33, 0.23), (0.3, 0.22), sides=8)
-    H.frustum("pelvis", "skin", (0, 1.3, 0.0), (0, 1.52, 0.0), (0.3, 0.22), (0.31, 0.22), sides=8)
-    H.frustum("spine", "skin", (0, 1.5, 0.0), (0, 1.82, 0.02), (0.31, 0.22), (0.42, 0.26), sides=8)
-    H.frustum("spine", "skin", (0, 1.8, 0.02), (0, 2.1, 0.03), (0.42, 0.26), (0.5, 0.27), sides=8)
-    H.frustum("spine", "skin_lt", (0, 2.08, 0.03), (0, 2.24, 0.04), (0.5, 0.26), (0.2, 0.2), sides=8)    # trapezios
-    H.frustum("spine", "fur", (0, 2.1, 0.0), (0, 2.34, 0.04), (0.38, 0.32), (0.22, 0.2), sides=8)       # gola de pele
-    H.frustum("spine", "skin_lt", (0, 1.78, 0.2), (0, 1.9, 0.22), (0.3, 0.06), (0.36, 0.06), sides=4)    # peito
-    H.box("spine", "gem", (0, 1.9, 0.27), (0.16, 0.2, 0.08))
-    # capa segmentada em 3 faixas para dobrar com pelvis sem esticar como prancha no throw_side
-    rows = [(2.18, 0.38, -0.2), (1.65, 0.42, -0.26), (1.15, 0.46, -0.32), (0.72, 0.48, -0.36)]
-    for (y0, w0, z0), (y1, w1, z1) in zip(rows, rows[1:]):
-        H.soft(H.panel("spine", "cloak", [(-w0, y0, z0), (w0, y0, z0), (w1, y1, z1), (-w1, y1, z1)], 0.05), cape_w)
-    for s in (-1, 1):   # abas laterais curtas
-        H.soft(H.panel("spine", "cloak", [(s * 0.34, 1.98, 0.0), (s * 0.46, 1.9, 0.0), (s * 0.46, 0.82, -0.34), (s * 0.38, 0.88, -0.26)], 0.04), cape_w)
+    S.loft("spine", FLESH, [CHEST(y) for y in (1.36, 1.5, 1.72, 1.92, 2.06, 2.16, 2.26)], sides=10, **CHEST.frame)
+    S.loft("pelvis", ("skin", "skin", "skin_dk"), [HIPS(y) for y in (0.94, 1.04, 1.22, 1.36, 1.46)], sides=10, **HIPS.frame)
+    # peitoral: uma placa em escudo, larga em cima, em ponta no esterno
+    plate = [(0.4, 1.99, 0.2), (0.38, 1.8, 0.21), (0, 1.68, 0.27), (0, 2.02, 0.3), (0.2, 1.9, 0.345), (0, 1.84, 0.36),
+             (0.3, 1.9, 0.1), (0, 1.9, 0.1)]
+    S.hull("spine", "skin_lt", both(plate))
+    setting = S.box("spine", "cord", (0, 1.9, 0.34), (0.27, 0.31, 0.1), bevel=0.04)
+    S.box("spine", "gem", (0, 1.9, 0.38), (0.17, 0.21, 0.08), bevel=0.03, taper=0.6)
+    return setting
 
 
 def legs(s, side):
     x = s * LEG_X
-    H.frustum(f"thigh.{side}", "skin", (x, KNEE - 0.02, 0.02), (x * 0.92, HIP + 0.08, 0.0), (0.12, 0.13), (0.21, 0.21), sides=6)
-    H.frustum(f"shin.{side}", "skin_dk", (x, KNEE - 0.06, 0.03), (x, KNEE + 0.08, 0.04), (0.12, 0.13), (0.13, 0.14), sides=6)      # joelho
-    H.frustum(f"shin.{side}", "skin_dk", (x, 0.4, -0.02), (x, KNEE, 0.02), (0.14, 0.15), (0.12, 0.13), sides=6)                 # panturrilha
-    H.frustum(f"shin.{side}", "skin_dk", (x, ANKLE, 0.0), (x, 0.42, -0.02), (0.085, 0.09), (0.14, 0.15), sides=6)
-    H.frustum(f"foot.{side}", "horn", (x, 0.14, -0.1), (x, 0.05, 0.36), (0.13, 0.1), (0.1, 0.04), sides=4)                      # casco em cunha
-    H.frustum(f"foot.{side}", "horn", (x, 0.2, -0.06), (x, 0.02, -0.14), (0.1, 0.08), (0.08, 0.05), sides=4)                    # salto
+    hip, knee, ankle = Vector((x * 0.95, HIP + 0.04, 0)), Vector((x, KNEE, 0.02)), Vector((x, ANKLE + 0.04, 0))
+    S.joint(f"thigh.{side}", "skin_dk", hip, 0.2, 0.2, grow=1.05)
+    S.limb(f"thigh.{side}", ("skin", "skin", "skin_dk"), hip, knee, (0.19, 0.21), (0.125, 0.135), bend=(s * 0.02, 0, 0.035), swell=1.12)
+    S.joint(f"shin.{side}", "leg", knee + Vector((0, 0, 0.02)), 0.13, 0.135, grow=1.12)
+    S.limb(f"shin.{side}", "leg", knee, ankle, (0.125, 0.13, 0.15), (0.08, 0.09), bend=(0, 0, -0.045), swell=1.22)
+    S.joint(f"foot.{side}", "leg", ankle, 0.09, 0.09, grow=1.2)
+    hoof = [(-0.1, 0.0, -0.15), (0.1, 0.0, -0.15), (-0.085, 0.22, -0.1), (0.085, 0.22, -0.1), (-0.13, 0.0, 0.26), (0.13, 0.0, 0.26),
+            (-0.07, 0.0, 0.38), (0.07, 0.0, 0.38), (-0.1, 0.25, 0.06), (0.1, 0.25, 0.06), (-0.06, 0.1, 0.38), (0.06, 0.1, 0.38)]
+    S.hull(f"foot.{side}", HORN, [(x + a, b, c) for a, b, c in hoof])                                # casco em cunha
 
 
 def arms(s, side):
-    sh, el, hd = mx(SH, s), mx(EL, s), mx(HAND, s)
-    H.frustum(f"arm.{side}", "skin_lt", (sh[0] - s * 0.04, sh[1] + 0.12, 0.0), (sh[0] + s * 0.1, sh[1] - 0.1, 0.01), (0.15, 0.16), (0.13, 0.13), sides=6)    # ombro
-    H.frustum(f"arm.{side}", "skin", (sh[0] + s * 0.06, sh[1] - 0.04, 0.0), el, (0.125, 0.125), (0.09, 0.09), sides=6)
-    H.frustum(f"forearm.{side}", "skin", (el[0], el[1] + 0.04, el[2] - 0.02), hd, (0.1, 0.1), (0.075, 0.075), sides=6)
-    H.frustum(f"forearm.{side}", "cord", (hd[0], hd[1] + 0.12, hd[2] - 0.1), (hd[0], hd[1] + 0.02, hd[2] - 0.02), (0.1, 0.1), (0.09, 0.09), sides=6)        # bracelete
-    H.frustum(f"forearm.{side}", "skin_lt", (hd[0], hd[1] + 0.04, hd[2] - 0.03), (hd[0], hd[1] - 0.12, hd[2] + 0.1), (0.09, 0.09), (0.1, 0.07), sides=6)    # punho fechado no cabo
-    H.frustum(f"forearm.{side}", "skin_lt", (hd[0] - s * 0.07, hd[1] - 0.02, hd[2] + 0.06), (hd[0] - s * 0.1, hd[1] - 0.12, hd[2] + 0.14), (0.04, 0.04), (0.03, 0.03), sides=4)   # polegar
+    up, fore = f"arm.{side}", f"forearm.{side}"
+    sh, el, hd = Vector(mx(SH, s)), Vector(mx(EL, s)), Vector(mx(HAND, s))
+    S.joint(up, FLESH, sh + Vector((s * 0.02, 0.02, 0)), 0.17, 0.17, grow=1.15)                      # ombro
+    S.limb(up, "skin", sh, el, (0.15, 0.16), (0.1, 0.105), swell=1.12)
+    S.joint(fore, "skin_dk", el, 0.105, 0.11, grow=1.12)                                             # cotovelo
+    S.limb(fore, "skin", el, hd, 0.11, 0.085, swell=1.1)
+    S.joint(fore, "cord", hd.lerp(el, 0.2), 0.105, 0.105, grow=1.15, axis=hd - el, squash=0.6)       # bracelete
+    S.joint(fore, "skin_lt", hd + Vector((0, -0.04, 0.03)), 0.105, 0.105, grow=1.1, n=12)            # punho fechado no cabo
+
+
+# crescente em perfil, (a frente, para cima) a partir do punho: dorso convexo por fora, fio concavo por dentro
+EDGE_OUT = [(-0.07, -0.14), (-0.06, -0.42), (0.05, -0.7), (0.26, -0.9), (0.54, -0.96), (0.82, -0.87), (1.0, -0.68), (1.08, -0.42)]
+EDGE_IN = [(0.92, -0.56), (0.76, -0.62), (0.57, -0.61), (0.42, -0.53), (0.31, -0.41), (0.23, -0.27), (0.17, -0.14)]
+BACK_IN = [(0.98, -0.63), (0.81, -0.8), (0.55, -0.88), (0.29, -0.83), (0.11, -0.66), (0.01, -0.41), (0.0, -0.14)]
 
 
 def blade(s, side):
-    """Crescente na mao (1,5x, creme): o cabo atravessa o punho, a lamina desce, curva para a frente e sobe em gancho."""
+    """Crescente na mao (creme): o cabo atravessa o punho, a lamina desce, curva para a frente e sobe em gancho."""
     bone, hd = THROWN if side == "R" else f"forearm.{side}", mx(HAND, s)      # a da direita é a arremessada
-    x, y, z = hd[0], hd[1] - 0.05, hd[2] + 0.04
-    pts = [(x, y + 0.14, z - 0.08), (x, y - 0.26, z + 0.04), (x, y - 0.56, z + 0.16), (x, y - 0.78, z + 0.42), (x, y - 0.78, z + 0.76), (x, y - 0.5, z + 1.04)]
-    widths = [0.07, 0.11, 0.16, 0.18, 0.14, 0.02]
-    H.chain(bone, "blade", pts, [(0.04, w) for w in widths], sides=4)                  # chapa fina: lâmina, não cauda
-    out = [(0.0, -0.1), (-0.05, -0.12), (-0.13, -0.1), (-0.16, 0.02), (-0.1, 0.13)]     # dorso escuro por fora da curva
-    spine = [(x, py + dy, pz + dz) for (_, py, pz), (dy, dz) in zip(pts[1:], out)] + [pts[5]]
-    H.chain(bone, "horn", spine, [(0.055, 0.05)] * 5 + [(0.02, 0.02)], sides=4)
-    H.frustum(bone, "horn", (x, y - 0.14, z - 0.2), (x, y - 0.1, z + 0.2), (0.07, 0.05), (0.07, 0.05), sides=4)        # guarda sob o punho
-    H.frustum(bone, "cord", (x, y + 0.2, z - 0.1), (x, y - 0.1, z - 0.01), (0.07, 0.07), (0.065, 0.065), sides=6)      # cabo
-    H.frustum(bone, "blade_dk", (x, y - 0.5, z + 0.16), (x, y - 0.76, z + 0.22), (0.06, 0.08), (0.03, 0.03), sides=4)   # espora
+    origin = Vector((hd[0], hd[1] - 0.05, hd[2] + 0.04))
+    S.profile(bone, "blade", EDGE_OUT + EDGE_IN, 0.075, origin=origin, u=Z, v=Y, bevel=0.012)         # chapa fina: lâmina, não cauda
+    S.profile(bone, "horn", EDGE_OUT + BACK_IN, 0.1, origin=origin, u=Z, v=Y, bevel=0.025)       # dorso por fora da curva
+    S.lathe(bone, "cord", origin + Vector((0, 0.2, -0.12)), origin + Vector((0, -0.2, 0.02)),
+            [(0.0, 0.0), (0.07, 0.06), (0.06, 0.5), (0.085, 0.86), (0.1, 1.0), (0.0, 1.06)], sides=6)  # cabo e guarda
 
 
 def make():
     head()
     torso()
+    cape()
     for s, side in ((1, "L"), (-1, "R")):
         legs(s, side)
         arms(s, side)

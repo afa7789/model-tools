@@ -1,15 +1,15 @@
 unit	family	gold	building	race	sheet	state
-n01P	hydra	675	h05F	Naga	1	todo
-e00E	biped	550	h06O	Chaos	1	todo
-n02I	biped	550	h06L	Northern	1	todo
-h04I	harpy	520	h04U	Corrupted	1	todo
-n000	biped	500	h007	Chaos	1	pilot
-n024	biped	500	h097	Mech	1	todo
-n027	biped	500	h09Y	Corrupted	1	todo
-u000	drake	500	h01S	Undead	1	todo
-n02G	biped	450	h06D	Orc	1	todo
-n02Z	quadruped	450	n038	Desert	1	todo
-e00F	biped	440	h028	Nature	1	todo
+n01P	hydra	675	h05F	Naga	1	installed
+e00E	biped	550	h06O	Chaos	1	won, waits n02K
+n02I	biped	550	h06L	Northern	1	keep-v1 (blind 0/3)
+h04I	harpy	520	h04U	Corrupted	1	installed
+n000	biped	500	h007	Chaos	1	installed
+n024	biped	500	h097	Mech	1	installed
+n027	biped	500	h09Y	Corrupted	1	installed
+u000	drake	500	h01S	Undead	1	installed
+n02G	biped	450	h06D	Orc	1	installed
+n02Z	quadruped	450	n038	Desert	1	installed
+e00F	biped	440	h028	Nature	1	won, waits e00F_tree
 n02J	walker	425	h06Z	Mech	1	todo
 n03M	biped	420	n03L	Pandaren Empire	1	todo
 n034	harpy	415	n031	Desert	1	todo
@@ -26,7 +26,7 @@ h00W	biped	360	h00X	Elf	1	todo
 h07B	biped	360	h09X	Elf	1	todo
 o00H	vehicle	360	n03N	Pandaren Empire	1	todo
 e005	vehicle	350	h070	Elf	1	todo
-n001	drake	350	h009	Chaos	1	pilot
+n001	drake	350	h009	Chaos	1	todo
 n00S	naga	350	h01Z	Naga	1	todo
 n01Y	bird_rider	310	h06Y	Elf	1	todo
 n02A	drake	310	h027	Nature	1	todo
@@ -111,7 +111,7 @@ h02Y	wraith	185	h03Z	Elemental	1	todo
 h02X	wraith	180	h03Y	Elemental	1	todo
 h05C	biped	180	h0A1	Human	1	todo
 h06R	aircraft	180	h09L	Mech	1	todo
-h06T	vehicle	180	h05X	Mech	1	pilot
+h06T	vehicle	180	h05X	Mech	1	installed
 h0A2	biped	180	h05D	Human	1	todo
 n01N	spider_high	180	h00Q	Nature	1	todo
 n022	biped	180	h08X	Elf	1	todo
@@ -121,7 +121,7 @@ o00D	shard	180	h04C	Elemental	1	todo
 h03A	biped	175	h039	Human	1	todo
 n015	biped	175	h03K	Northern	1	todo
 n020	biped	175	h07L	Nightelf	1	todo
-n00I	biped	170	h020	Naga	1	pilot
+n00I	biped	170	h020	Naga	1	installed
 n00J	biped	170	h021	Naga	1	todo
 n00K	biped	170	h022	Naga	1	todo
 n03T	biped	170	n03S	Pandaren Empire	1	todo
@@ -151,10 +151,10 @@ n01H	biped	125	h04W	Corrupted	1	todo
 n01I	biped	125	h04V	Corrupted	1	todo
 n00A	biped	120	h01I	Chaos	1	todo
 n00B	biped	120	h01R	Undead	1	todo
-n017	quadruped	115	h049	Northern	1	pilot
+n017	quadruped	115	h049	Northern	1	installed
 o002	biped	110	h029	Orc	1	todo
 h098	vehicle	100	h09H	Mech	1	todo
-hfoo	biped	100	h000	Human	1	pilot
+hfoo	biped	100	h000	Human	1	installed
 n01K	biped	100	h04Z	Undead	1	todo
 o004	biped	100	h02U	Orc	1	todo
 o006	mounted	100	h036	Orc	1	todo

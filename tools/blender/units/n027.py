@@ -1,122 +1,156 @@
-"""Corrupted Annihilator (n027), lendária: medido em artifacts/model-sheets/refs/n027/sheet.jpg (~260 px por metro).
+"""Corrupted Annihilator (n027), lendária, geometry standard v2.
 
-    blender -b --factory-startup -P tools/blender/units/n027.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/n027.py OUT_ID=n027-v2 tools/blender/hand_review.sh n027 biped
 
-Arvore podre curvada: rosto de madeira em caveira clara com olhos verdes inclinados, copa roxa recuada para as costas
-(o rosto aparece de cima) com um rasgo verde vivo no topo (acento de lendaria), manto de folhas, bracos longos com
-garras grandes. Papel brute: garras a frente dos joelhos. Sem arma: o golpe e de garra.
+Arvore podre curvada, a mesma do original (tools/blender/units/n027.py): caveira de madeira clara com olhos verdes
+inclinados, copa roxa recuada em dois tufos sobre galhos bifurcados, rasgo verde no topo, manto de folhas, bracos
+longos com garras grandes (papel brute). O que muda e a construcao: tronco e bacia sao uma pele cada (peito a frente,
+cintura recolhida), cada membro e um loft com barriga e uma junta modelada no pivo, a caveira e um casco desenhado
+com sobrancelha e maxilar proprios, a copa sao blocos facetados de fundo cortado em tres tons, as folhas tem nervura.
+Esqueleto, juntas e constantes de pose sao os do original, sem mudanca.
 """
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import hand_parts_p3b as PP  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # tronco umbra escuro sob a copa roxa (as irmas: builder ardosia, n01I ferrugem, n01H osso)
+PALETTE = {     # a do original, mais um tom fundo de joia e de garra e a gola ferrugem do concept
     "wood": 0x7A5A3A, "wood_dk": 0x5C422E, "wood_lt": 0x9A7648, "purple": 0x9A4A8E, "purple_dk": 0x6A3466,
-    "purple_lt": 0xB866A8, "claw": 0x8A4E7C, "green": 0x5CF030, "skull": 0xDCC47C, "skull_dk": 0xB09654,
-    "mouth": 0x4A2430,
+    "purple_lt": 0xB866A8, "claw": 0x8A4E7C, "claw_dk": 0x63345A, "green": 0x5CF030, "green_dp": 0x38B81E,
+    "skull": 0xDCC47C, "skull_dk": 0xB09654, "mouth": 0x4A2430, "collar": 0x8E4A2C,
 }
+WOOD = ("wood_lt", "wood", "wood_dk")
+DARK = ("wood", "wood_dk", "wood_dk")
+PALE = ("wood_lt", "wood_lt", "wood")
+LEAF = ("purple_lt", "purple", "purple_dk")
+SHADE = ("purple", "purple", "purple_dk")
 SH, EL, WR = (0.62, 2.05, 0.0), (0.98, 1.5, 0.3), (1.04, 1.0, 0.8)
 HAT_Z = -0.5
 
 
 def head():
-    """p3c: rosto recuado 0,16 m para dentro do tronco (lia como bola ao lado da cabeca). Caveira de madeira clara, maior que a cabeca antiga, a frente da copa: testa partida e olhos verdes 1,5x."""
-    H.frustum("head", "skull_dk", (0, 2.1, 0.34), (0, 2.34, 0.36), (0.26, 0.24), (0.36, 0.32), sides=8)     # maxilar
-    H.frustum("head", "skull", (0, 2.34, 0.36), (0, 2.66, 0.3), (0.36, 0.32), (0.3, 0.28), sides=8)       # cranio
-    H.frustum("head", "skull", (0, 2.66, 0.3), (0, 2.76, 0.28), (0.3, 0.28), (0.16, 0.16), sides=8)
-    H.frustum("head", "green", (0, 2.5, 0.56), (0, 2.8, 0.34), (0.05, 0.05), (0.06, 0.06), sides=4)         # fenda da testa
-    H.frustum("head", "mouth", (0, 2.3, 0.64), (0, 2.14, 0.6), (0.2, 0.05), (0.15, 0.05), sides=6)
-    H.chain("head", "skull_dk", [(0, 2.16, 0.58), (0, 1.9, 0.64), (0, 1.66, 0.64)], [(0.18, 0.1), (0.13, 0.08), (0.04, 0.04)])   # barba
-    for s in (-1, 1):       # olhos inclinados: sobem para fora
-        H.frustum("head", "green", (s * 0.07, 2.42, 0.64), (s * 0.3, 2.56, 0.56), (0.07, 0.06), (0.05, 0.05), sides=4)
-    H.frustum("head", "purple_dk", (0, 2.1, 0.0), (0, 2.5, -0.02), (0.5, 0.3), (0.4, 0.3), sides=8)          # gola
+    """Caveira de madeira: cranio largo em cima, macas do rosto, maxilar estreito; sobrancelha pesada que desce para o
+    meio, olhos verdes inclinados embaixo dela, boca escura e barba em farpas."""
+    pts = [(0, 2.82, 0.3)]
+    for s in (-1, 1):
+        pts += [(s * 0.2, 2.78, 0.18), (s * 0.22, 2.74, 0.46), (s * 0.37, 2.6, 0.5), (s * 0.37, 2.58, 0.14),
+                (s * 0.15, 2.62, 0.62), (s * 0.34, 2.36, 0.56), (s * 0.33, 2.34, 0.16), (s * 0.2, 2.12, 0.6),
+                (s * 0.22, 2.1, 0.22), (s * 0.12, 2.36, 0.66)]
+    S.hull("head", ("skull", "skull", "skull_dk"), pts)
+    for s in (-1, 1):
+        S.hull("head", "skull_dk", [(s * 0.03, 2.5, 0.6), (s * 0.03, 2.6, 0.72), (s * 0.03, 2.66, 0.58), (s * 0.4, 2.64, 0.46),
+                                    (s * 0.42, 2.76, 0.6), (s * 0.4, 2.78, 0.42)])                          # sobrancelha
+        eye = [(s * 0.05, 2.42), (s * 0.33, 2.61), (s * 0.33, 2.49), (s * 0.1, 2.52)]                          # olho em fenda, sobe para fora
+        S.hull("head", "green", [(x, y, z) for x, y in eye for z in (0.5, 0.66 - abs(x) * 0.2)])
+    maw = [(-0.25, 2.35), (-0.12, 2.27), (0, 2.34), (0.12, 2.27), (0.25, 2.35), (0.2, 2.15), (-0.2, 2.15)]      # boca com presas
+    S.profile("head", "mouth", maw, 0.16, origin=(0, 0, 0.59), u=S.X, v=S.Y)
+    beard = [(-0.23, 2.19), (0.23, 2.19), (0.21, 2.0), (0.13, 2.07), (0.07, 1.9), (0, 2.03), (-0.07, 1.86), (-0.13, 2.07), (-0.21, 1.98)]
+    S.profile("head", "skull_dk", beard, 0.18, origin=(0, 0, 0.56), u=S.X, v=S.Y)
 
 
-def lump(c, r, h, sides=7):
-    """Um tufo facetado da copa: saia escura que abre, miolo, tampa clara que fecha."""
-    x, y, z = c
-    H.frustum("spine", "purple_dk", (x, y - h * 0.5, z), (x, y - h * 0.1, z), (r * 0.55, r * 0.5), (r, r * 0.9), sides=sides)
-    H.frustum("spine", "purple", (x, y - h * 0.1, z), (x, y + h * 0.3, z), (r, r * 0.9), (r * 0.82, r * 0.74), sides=sides)
-    H.frustum("spine", "purple_lt", (x, y + h * 0.3, z), (x, y + h * 0.5, z), (r * 0.82, r * 0.74), (r * 0.4, r * 0.36), sides=sides)
+def lump(c, radii, seed, n=20, tones=LEAF):
+    """Um bloco da copa: casco facetado irregular, fundo cortado reto, topo claro / lado / fundo escuro."""
+    obj = S.hull("spine", "purple", S.ball(c, radii, n), jitter=0.09, seed=seed)
+    S.cut(obj, (c[0], c[1] - radii[1] * 0.45, c[2]), (0, -1, 0))
+    return S.tritone(obj, tones)
 
 
 def crown():
-    """Copa roxa recuada em DOIS tufos sobre galhos bifurcados (o concept), unidos por um tufo baixo atras: a borda
-    da frente fica atras do rosto. Rasgo verde vivo no topo, entre os tufos (acento de lendaria). Cipos pendurados."""
+    """Copa roxa recuada em dois tufos sobre galhos bifurcados, unidos por um bloco baixo atras: a borda da frente
+    fica atras do rosto. Rasgo verde no topo, entre os tufos (acento de lendaria). Poucos cipos, grossos."""
     z = HAT_Z
     for s in (-1, 1):
-        H.chain("spine", "wood", [(s * 0.3, 2.0, -0.2), (s * 0.5, 2.55, z + 0.12), (s * 0.72, 2.95, z)], [(0.2, 0.18), (0.16, 0.15), (0.12, 0.12)], sides=6)
-        H.chain("spine", "wood_lt", [(s * 0.5, 2.5, z + 0.1), (s * 1.0, 2.75, z + 0.05), (s * 1.2, 2.95, z - 0.05)], [(0.11, 0.1), (0.09, 0.08), (0.06, 0.06)], sides=5)   # galho de fora
-        H.chain("spine", "wood_lt", [(s * 0.45, 2.5, z), (s * 0.3, 2.8, z - 0.3), (s * 0.3, 3.0, z - 0.4)], [(0.1, 0.1), (0.08, 0.08), (0.06, 0.06)], sides=5)            # galho de tras
-        lump((s * 0.78, 3.22, z + 0.02), 0.56, 0.72, sides=8)          # tufo principal
-        lump((s * 1.2, 3.02, z - 0.12), 0.34, 0.5)                     # tufo de fora, mais baixo
-        lump((s * 0.5, 3.1, z - 0.42), 0.4, 0.56)                      # tufo de tras
-        for x, dz, low in ((1.36, -0.1, 2.3), (0.98, 0.34, 2.42), (0.62, -0.62, 2.2)):      # cipos
-            H.frustum("spine", "purple_dk", (s * x, 2.95, z + dz), (s * x, low, z + dz), (0.09, 0.08), (0.035, 0.03), sides=4)
-    lump((0, 3.0, z - 0.2), 0.42, 0.44)                                # liga os dois tufos, baixo
-    H.frustum("spine", "green", (0, 3.24, z + 0.3), (0, 3.34, z - 0.5), (0.2, 0.07), (0.12, 0.06), sides=4)      # rasgo
+        S.loft("spine", WOOD, [((s * 0.26, 1.95, -0.16), 0.22), ((s * 0.4, 2.3, -0.2), 0.2), ((s * 0.56, 2.62, z + 0.14), 0.17),
+                               ((s * 0.74, 3.0, z), 0.14)], sides=6)                                     # galho mestre
+        S.loft("spine", PALE, [((s * 0.52, 2.5, z + 0.12), 0.13), ((s * 0.98, 2.72, z + 0.04), 0.11), ((s * 1.24, 2.98, z - 0.06), 0.09)],
+               sides=5)                                                                                    # galho de fora
+        lump((s * 0.8, 3.24, z), (0.64, 0.44, 0.62), 3 + s)
+        lump((s * 1.3, 3.06, z - 0.12), (0.42, 0.32, 0.44), 7 + s, n=16, tones=SHADE)
+        lump((s * 0.5, 3.12, z - 0.46), (0.48, 0.34, 0.46), 11 + s, n=16, tones=SHADE)
+        for x, dz, low in ((1.5, -0.12, 2.36), (0.95, 0.42, 2.5)):                                         # cipos
+            S.loft("spine", "purple_dk", [((s * x, 3.0, z + dz), 0.13), ((s * (x + 0.03), 2.7, z + dz + 0.03), 0.1),
+                                          ((s * x, low, z + dz), 0.0)], sides=4)
+    lump((0, 3.04, z - 0.2), (0.46, 0.28, 0.48), 5, n=16, tones=SHADE)
+    S.hull("spine", ("green", "green", "green_dp"), [(0, 3.2, z + 0.34), (0.2, 3.24, z + 0.1), (-0.2, 3.24, z + 0.1),
+                                                     (0.05, 3.5, z + 0.02), (-0.05, 3.44, z - 0.2), (0.14, 3.22, z - 0.5),
+                                                     (-0.14, 3.22, z - 0.5), (0, 3.34, z - 0.56)])       # rasgo: crista verde
     for s in (-1, 1):       # labios do rasgo, levantados
-        H.frustum("spine", "green", (s * 0.16, 3.26, z + 0.1), (s * 0.3, 3.5, z - 0.1), (0.07, 0.16), (0.03, 0.06), sides=4)
+        S.loft("spine", "green", [((s * 0.14, 3.24, z + 0.06), 0.1, 0.17), ((s * 0.3, 3.56, z - 0.1), 0.0)], sides=4)
 
 
 def leaf(bone, tone, top, tip, w):
-    """Folha do manto: losango fino que afina para a ponta."""
+    """Folha do manto com nervura: secao em losango (aresta para fora), larga a 45% e fechando em ponta."""
     mid = tuple(top[i] * 0.55 + tip[i] * 0.45 for i in range(3))
-    H.frustum(bone, tone, top, mid, (w * 0.5, 0.03), (w, 0.04), sides=4)
-    H.frustum(bone, tone, mid, tip, (w, 0.04), (0.02, 0.015), sides=4)
+    S.loft(bone, tone, [(top, w * 0.45, 0.05), (mid, w, 0.09), (tip, 0.0)], sides=4, shape="point")
 
 
 def cape():
-    """Manto de folhas em fileiras sobrepostas (o concept), no lugar das placas lisas."""
-    rows = (("spine", 2.2, 1.72, -0.34, -0.58, (-0.36, 0.0, 0.36), "purple", 0.2),
-            ("spine", 1.9, 1.36, -0.46, -0.72, (-0.5, -0.17, 0.17, 0.5), "purple_dk", 0.19),
-            ("pelvis", 1.56, 1.0, -0.56, -0.82, (-0.34, 0.0, 0.34), "purple", 0.19),
-            ("pelvis", 1.22, 0.66, -0.66, -0.88, (-0.18, 0.18), "purple_lt", 0.17))
+    """Manto de folhas grandes em fileiras sobrepostas, um tom por fileira."""
+    rows = (("spine", 2.26, 1.62, -0.3, -0.62, (-0.4, 0.0, 0.4), "purple", 0.25),
+            ("spine", 1.92, 1.22, -0.4, -0.76, (-0.56, -0.19, 0.19, 0.56), "purple_dk", 0.23),
+            ("pelvis", 1.54, 0.86, -0.5, -0.86, (-0.38, 0.0, 0.38), "purple", 0.24),
+            ("pelvis", 1.18, 0.56, -0.58, -0.9, (-0.2, 0.2), "purple_lt", 0.22))
     for bone, y0, y1, z0, z1, xs, tone, w in rows:
         for x in xs:
             leaf(bone, tone, (x, y0, z0), (x * 1.15, y1, z1), w)
 
 
 def torso():
-    H.frustum("spine", "wood", (0, 1.4, -0.05), (0, 1.95, 0.02), (0.36, 0.3), (0.52, 0.36), sides=8)
-    H.frustum("spine", "wood_lt", (0, 1.9, 0.02), (0, 2.25, 0.05), (0.56, 0.36), (0.38, 0.3), sides=8)
-    H.frustum("spine", "green", (0, 1.58, 0.32), (0, 2.0, 0.34), (0.08, 0.05), (0.2, 0.06), sides=6)       # joia
-    H.frustum("pelvis", "wood_dk", (0, 1.05, 0.0), (0, 1.5, 0.0), (0.4, 0.3), (0.36, 0.28), sides=8)
-    H.panel("pelvis", "purple_dk", [(0.2, 1.3, 0.3), (-0.2, 1.3, 0.3), (0, 0.85, 0.32)], thickness=0.04)
+    S.loft("spine", WOOD, [((0, 1.36, -0.04), 0.33, 0.27, 0.26), ((0, 1.62, 0.0), 0.4, 0.33, 0.28), ((0, 1.92, 0.04), 0.58, 0.4, 0.34),
+                           ((0, 2.12, 0.06), 0.57, 0.36, 0.36), ((0, 2.3, 0.04), 0.34, 0.26, 0.28)], sides=10, axis=S.Y)
+    S.loft("pelvis", DARK, [((0, 0.96, 0.0), 0.28, 0.25), ((0, 1.14, 0.0), 0.43, 0.32, 0.3), ((0, 1.46, -0.02), 0.36, 0.29, 0.27)],
+           sides=10, axis=S.Y)
+    gem = [(0, 1.93, 0.3), (0, 1.44, 0.24), (0, 1.8, 0.53), (0, 1.56, 0.43)]
+    for s in (-1, 1):
+        gem += [(s * 0.18, 1.8, 0.3), (s * 0.12, 1.56, 0.24)]
+    S.hull("spine", ("green", "green", "green_dp"), gem)                                                    # joia: cristal de aresta
+    collar = S.loft("spine", "collar", [((0, 2.14, 0.0), 0.5, 0.36, 0.34), ((0, 2.34, -0.02), 0.5, 0.36, 0.36),
+                                        ((0, 2.62, -0.06), 0.38, 0.3, 0.3)], sides=10, axis=S.Y)
+    S.cut(collar, (0, 2.4, 0.0), (0, 1, 0.7))                                                               # gola: alta atras, baixa na frente
+    S.loft("pelvis", "purple_dk", [((0, 1.34, 0.28), 0.22, 0.06), ((0, 1.1, 0.32), 0.17, 0.06), ((0, 0.8, 0.3), 0.0)], sides=4)
     cape()
 
 
 def arm(s, side):
     a, f = f"arm.{side}", f"forearm.{side}"
-    el, wr = (s * EL[0], EL[1], EL[2]), (s * WR[0], WR[1], WR[2])
-    H.frustum(a, "wood_lt", (s * 0.5, 2.0, 0.0), (s * 0.88, 2.3, 0.0), (0.22, 0.22), (0.13, 0.13), sides=6)    # ombro pontudo
-    H.frustum(a, "wood", (s * 0.58, 2.12, 0.0), el, (0.3, 0.3), (0.24, 0.24), sides=8)
-    # leva seq: o braco esticado lia solto do ombro (madeira escura sobre chao marrom, peca rigida). Bola de musgo
-    # roxo no eixo do ombro (gira no lugar, nunca abre vao) e manga de musgo ate meio braco: a copa continua no braco
-    PP.shoulder(a, "purple", (s * SH[0], SH[1], SH[2]), 0.4)
-    mid = tuple(sh * 0.45 + e * 0.55 for sh, e in zip((s * SH[0], SH[1], SH[2]), el))
-    H.frustum(a, "purple_dk", (s * SH[0], SH[1], SH[2]), mid, (0.36, 0.36), (0.3, 0.3), sides=8)
-    H.frustum(a, "wood_dk", (el[0], el[1] + 0.12, el[2] - 0.1), (el[0], el[1] - 0.1, el[2] + 0.06), (0.3, 0.3), (0.27, 0.27), sides=6)        # no do cotovelo
-    H.frustum(f, "wood_lt", el, wr, (0.24, 0.24), (0.3, 0.28), sides=8)                                # antebraco claro: sai do tronco
-    H.frustum(f, "claw", wr, (wr[0], wr[1] - 0.24, wr[2] + 0.12), (0.32, 0.26), (0.28, 0.18), sides=6)        # mao
-    for dx in (-0.25, 0.0, 0.25):
-        x = wr[0] + dx
-        H.chain(f, "claw", [(x, wr[1] - 0.18, wr[2] + 0.1), (x + dx * 0.2, 0.48, wr[2] + 0.3), (x + dx * 0.3, 0.2, wr[2] + 0.4)],
-                [(0.13, 0.13), (0.11, 0.11), (0.03, 0.03)], sides=4)
+    sh, el, wr = S.mirror(SH, s), S.mirror(EL, s), S.mirror(WR, s)
+    S.loft(a, WOOD, [((s * 0.56, 2.16, -0.02), 0.2), ((s * 0.8, 2.4, -0.04), 0.16), ((s * 0.98, 2.56, -0.06), 0.09)], sides=5)   # toco de galho no ombro
+    S.joint(a, LEAF, sh, 0.36, 0.3, grow=1.12)                                                              # musgo no eixo do ombro
+    S.limb(a, WOOD, sh, el, 0.27, 0.22, swell=1.12, bend=(s * 0.03, 0, -0.03))
+    mid = tuple(p * 0.45 + q * 0.55 for p, q in zip(sh, el))
+    S.limb(a, "purple_dk", sh, mid, 0.36, 0.3)                                                              # manga de musgo ate meio braco
+    S.joint(a, DARK, el, 0.24, 0.24, grow=1.2, n=12)                                                        # no do cotovelo
+    S.limb(f, PALE, el, wr, 0.22, (0.3, 0.27), swell=1.12, bend=(s * 0.04, 0, -0.02), sides=7)
+    x = wr[0]
+    palm = []
+    for o in (-1, 1):
+        palm += [(x + o * 0.28, 1.1, 0.68), (x + o * 0.29, 1.06, 0.98), (x + o * 0.37, 0.86, 0.76), (x + o * 0.379, 0.9, 1.004),
+                 (x + o * 0.3, 0.76, 0.82), (x + o * 0.28, 0.78, 1.0)]
+    S.hull(f, ("claw", "claw", "claw_dk"), palm)                                                            # mao
+    for dx in (-0.25, 0.0, 0.25):       # tres garras em gancho, abrindo; a ponta fica onde o original a pos (a pega e medida aqui)
+        tip = (x, 0.22, wr[2] + 0.52) if dx == 0 else (x + dx * 1.42, 0.212, wr[2] + 0.427)      # a do meio avanca mais
+        S.loft(f, ("claw", "claw_dk", "claw_dk"), [((x + dx, 0.82, 0.9), 0.13), ((x + dx * 1.2, 0.48, 1.1), 0.12),
+                                                   ((x + dx * 1.34, 0.33, 1.25), 0.075), (tip, 0.0)], sides=4)
 
 
 def legs():
-    for s, side in ((1, "L"), (-1, "R")):
-        H.frustum(f"thigh.{side}", "wood", (s * 0.3, 1.3, 0.0), (s * 0.45, 0.62, 0.0), (0.34, 0.32), (0.22, 0.22), sides=8)
-        H.frustum(f"thigh.{side}", "wood_lt", (s * 0.4, 0.95, 0.12), (s * 0.45, 0.6, 0.15), (0.12, 0.05), (0.14, 0.06), sides=6)
-        H.frustum(f"shin.{side}", "wood_dk", (s * 0.45, 0.66, 0.0), (s * 0.52, 0.35, 0.0), (0.24, 0.22), (0.19, 0.19), sides=8)
-        H.frustum(f"shin.{side}", "wood", (s * 0.52, 0.4, 0.0), (s * 0.56, 0.1, 0.0), (0.18, 0.18), (0.3, 0.26), sides=8)
-        H.frustum(f"foot.{side}", "wood_dk", (s * 0.56, 0.1, -0.2), (s * 0.58, 0.08, 0.42), (0.3, 0.15), (0.22, 0.1), sides=6)
-        for dx in (-0.2, 0.0, 0.2):
-            H.frustum(f"foot.{side}", "wood_dk", (s * (0.58 + dx * 0.5), 0.08, 0.3), (s * (0.58 + dx * 1.6), 0.04, 0.58), (0.07, 0.05), (0.01, 0.01), sides=4)
+    for s, side in S.SIDES:
+        hip, knee, ankle = (s * 0.3, 1.3, 0.0), (s * 0.45, 0.62, 0.0), (s * 0.56, 0.1, 0.0)
+        S.limb(f"thigh.{side}", WOOD, hip, knee, (0.33, 0.32), 0.23, swell=1.1, bend=(s * 0.03, 0, 0.04))
+        S.joint(f"shin.{side}", PALE, (knee[0], knee[1], 0.05), 0.23, 0.22, grow=1.15, n=12)                # no do joelho
+        S.loft(f"shin.{side}", DARK, [(knee, 0.22), ((s * 0.5, 0.38, -0.02), 0.19), ((s * 0.55, 0.2, 0.0), 0.23), (ankle, 0.32, 0.3, 0.26)],
+               sides=8)                                                                                     # canela que abre em raiz
+        x = s * 0.57
+        foot = []
+        for o in (-1, 1):
+            foot += [(x + o * 0.26, 0.0, -0.26), (x + o * 0.2, 0.22, -0.16), (x + o * 0.33, 0.0, 0.22), (x + o * 0.22, 0.26, 0.1),
+                     (x + o * 0.22, 0.0, 0.46), (x + o * 0.14, 0.14, 0.44)]
+        S.hull(f"foot.{side}", DARK, foot)
+        for dx in (-0.2, 0.0, 0.2):     # raizes
+            S.loft(f"foot.{side}", "wood_dk", [((x + dx * 0.6, 0.08, 0.3), 0.11, 0.09), ((x + dx * 1.3, 0.07, 0.52), 0.09, 0.07),
+                                               ((x + dx * 1.8, 0.02, 0.74), 0.0)], sides=4)
 
 
 def make():
@@ -124,7 +158,7 @@ def make():
     crown()
     torso()
     legs()
-    for s, side in ((1, "L"), (-1, "R")):
+    for s, side in S.SIDES:
         arm(s, side)
 
 

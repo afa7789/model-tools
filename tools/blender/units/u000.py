@@ -1,25 +1,36 @@
-"""Serpe de Gelo (u000, familia drake): medido em artifacts/model-sheets/refs/u000/sheet.jpg (0,0042 m por pixel).
+"""Dragao de Gelo (u000, familia drake), padrao de geometria v2 (docs/GEOMETRY-STANDARD-V2.md).
 
-    blender -b --factory-startup -P tools/blender/units/u000.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/u000.py OUT_ID=u000-v2 tools/blender/hand_review.sh u000 drake
 
-Dragao esqueleto: costelas, pescoco e cauda em aneis alternados osso/preto, crista de espinhos pretos em volta
-do cranio, boca e olhos de gelo, asas de membrana roxa pendendo dos bracos de osso (upper / lower).
+Esqueleto de dragao congelado. O miolo (ponta da cauda -> bacia -> peito -> pescoco) e UMA pele indigo, macia de
+anel em anel, e por cima dela vao as massas de osso: bacia, dois arcos de costela com quilha, vertebras com crista.
+O vao escuro entre os ossos e o que faz o esqueleto ler. Cranio em casco com coroa de espinhos indigo, gelo ciano
+na crista, nos olhos e na boca. Asas: braco e primeiro dedo grossos (borda de ataque), membranas recortadas mais
+escuras que o osso, estufadas para fora do plano da asa. Juntas, pose e clipes sao os do original, sem mudanca.
 """
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import bmesh  # noqa: E402
 import bpy  # noqa: E402
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 PALETTE = {
-    # câmera de partida: contraste forte contra o chão cinza — osso quente, espinhos índigo escuro,
-    # membranas azul-gelo vivo (longe do cinza do chão) e boca/olhos ciano brilhante
-    "bone": 0xF0E6C8, "bone_dk": 0x9C8E6E, "black": 0x262840, "ice": 0x4CF2FF, "purple": 0x2B7EC0,
-    "lav": 0x6EC6EA,
+    # osso quente, indigo, gelo ciano (os do original). As membranas saem do azul do original (sumia no disco do time
+    # azul e tinha o valor do osso) para o violeta da sheet, mais escuro que o osso; "frost" e o azul-gelo do original,
+    # agora so nas manchas de geada junto ao corpo.
+    "bone": 0xF0E6C8, "bone_dk": 0x9C8E6E, "black": 0x262840, "ice": 0x4CF2FF, "purple": 0x4B3FA8,
+    "lav": 0x6C78D4, "frost": 0x6EC6EA,
+    "bone_md": 0xD6CAA8, "black_lt": 0x3A3D60, "ice_dk": 0x2CBCDC, "purple_dk": 0x372E86,
 }
+BONE = ("bone", "bone_md", "bone_dk")
+SPIKE = ("black_lt", "black", "black")
+ICE = ("ice", "ice", "ice_dk")
 
 SPINE = [(0, 0.56, -0.76), (0, 0.7, -0.4), (0, 0.9, 0.05)]
 NECK = [(0, 0.9, 0.05), (0, 1.2, 0.18), (0, 1.48, 0.42)]
@@ -32,6 +43,15 @@ SH, EL, HAND = (0.2, 0.7, -0.1), (0.2, 0.42, 0.0), (0.17, 0.1, 0.05)
 SHOULDER, WRIST, ROOT = (0.22, 1.0, -0.1), (0.95, 2.1, -0.3), (0.22, 0.55, -0.7)
 FINGERS = [(2.1, 0.7, -0.6), (1.75, 0.1, -0.7), (1.2, 0.2, -0.7), (0.65, 0.75, -0.6)]
 
+T1, T2, T3, S1, S2, N1, N2 = "tail.1", "tail.2", "tail.3", "spine.1", "spine.2", "neck.1", "neck.2"
+AXIS = (Vector(SPINE[2]) - Vector(SPINE[0])).normalized()       # o tronco e quase reto: bacia -> base do pescoco
+DORSAL = Vector((1, 0, 0)).cross(AXIS) * -1
+if DORSAL.y < 0:
+    DORSAL = -DORSAL
+TORSO = S.body([(0.0, 0.14, 0.12, 0.11), (0.2, 0.18, 0.14, 0.13), (0.42, 0.15, 0.13, 0.12), (0.62, 0.29, 0.21, 0.25),
+                (0.78, 0.3, 0.22, 0.26), (0.88, 0.2, 0.16, 0.17)], origin=SPINE[0], along=AXIS, side=S.X, front=DORSAL)
+CREST = [(0, 1.75), (0.6, 0.55), (1, 0), (0.7, -0.8), (0, -1), (-0.7, -0.8), (-1, 0), (-0.6, 0.55)]   # vertebra: crista dorsal
+
 
 def lerp(a, b, t):
     return tuple(x + (y - x) * t for x, y in zip(a, b))
@@ -41,98 +61,193 @@ def flip(p, s):
     return (p[0] * s, p[1], p[2])
 
 
-def bands(bone, a, b, ra, rb, n, tones=("bone", "black")):
-    """n stacked frusta from a to b alternating tones: vertebrae / ribs."""
-    for i in range(n):
-        t0, t1 = i / n, (i + 1) / n + 0.02
-        lo, hi = lerp(a, b, t0), lerp(a, b, min(t1, 1.0))
-        r0, r1 = lerp(ra, rb, t0), lerp(ra, rb, min(t1, 1.0))
-        H.frustum(bone, tones[i % 2], lo, hi, r0, r1, sides=6)
+def both(pts):
+    return [flip(q, s) for q in pts for s in ((-1, 1) if q[0] else (1,))]
+
+
+def core():
+    """O miolo escuro: uma pele so da ponta da cauda ao cranio, macia de anel em anel (nenhuma junta abre)."""
+    rows = [((0, 0.45, -1.82), 0.012, 0.012, 0.012, {T3: 1}),
+            ((0, 0.46, -1.67), 0.045, 0.045, 0.04, {T3: 1}),
+            (TAIL[2], 0.065, 0.065, 0.055, {T3: 0.5, T2: 0.5}),
+            ((0, 0.495, -1.335), 0.08, 0.08, 0.07, {T2: 1}),
+            (TAIL[1], 0.095, 0.095, 0.08, {T2: 0.5, T1: 0.5}),
+            ((0, 0.54, -0.95), 0.11, 0.11, 0.095, {T1: 1})]
+    for t, w in ((0.0, {T1: 0.5, S1: 0.5}), (0.2, {S1: 1}), (0.4, {S1: 0.5, S2: 0.5}), (0.62, {S2: 1}), (0.78, {S2: 1}),
+                 (0.88, {S2: 0.5, N1: 0.5})):
+        rows.append((*TORSO(t), w))
+    rows += [((0, 1.05, 0.115), 0.125, 0.125, 0.115, {N1: 1}),
+             (NECK[1], 0.115, 0.115, 0.105, {N1: 0.5, N2: 0.5}),
+             ((0, 1.34, 0.3), 0.105, 0.105, 0.095, {N2: 1}),
+             ((0, 1.46, 0.4), 0.09, 0.09, 0.08, {N2: 1})]
+    sections = [r[:4] for r in rows]
+    pts = S.ring_points(sections, sides=10, side=S.X, front=S.Y)
+    keyed = [(Vector(p), rows[i // 10][4]) for i, p in enumerate(pts)]
+
+    def weigh(q):
+        v = Vector(q)
+        return dict(min(keyed, key=lambda k: (k[0] - v).length_squared)[1])
+
+    H.soft(S.loft(S1, "black", sections, sides=10, side=S.X, front=S.Y), weigh)
+
+
+def fin(bone, tone, base, run, up, half, height, width):
+    """Uma placa dorsal varrida para tras, de secao em losango, afundada na crista."""
+    base, run, up = Vector(base), Vector(run).normalized(), Vector(up).normalized()
+    base = base - up * 0.05
+    S.hull(bone, tone, [base + run * half, base - run * half * 1.1, base + S.X * width, base - S.X * width,
+                        base + up * height * 0.45 - run * half * 0.3 + S.X * width * 0.7,
+                        base + up * height * 0.45 - run * half * 0.3 - S.X * width * 0.7,
+                        base + up * height - run * half * 1.4])
+
+
+def vertebra(bone, a, b, t0, t1, r0, r1, front, tone=BONE):
+    """Uma vertebra: barril com crista dorsal, mais larga perto da cabeca; o miolo escuro aparece entre duas."""
+    p0, p1 = Vector(lerp(a, b, t0)), Vector(lerp(a, b, t1))
+    S.loft(bone, tone, [(p0, r0 * 0.6), (p0.lerp(p1, 0.22), r0), (p0.lerp(p1, 0.55), r1 * 0.8), (p0.lerp(p1, 0.85), r1), (p1, r1 * 0.6)],
+           outline=CREST, side=S.X, front=front)
+
+
+def torso():
+    pts = S.ring_points([TORSO(0.02, 0.035), TORSO(0.2, 0.06), TORSO(0.33, 0.035)], sides=8, **TORSO.frame)
+    S.hull(S1, BONE, pts)                                                                    # bacia
+    for t0, t1 in ((0.47, 0.6), (0.72, 0.87)):                                               # dois arcos de costela
+        S.belt(S2, BONE, TORSO, t0, t1, lift=0.06, sides=10)
+    keel = []
+    for t, drop, half in ((0.5, 0.05, 0.07), (0.7, 0.13, 0.09), (0.88, 0.06, 0.06)):         # esterno em quilha
+        c, _, _, belly = TORSO(t)
+        keel += [c - DORSAL * (belly + drop) + S.X * half, c - DORSAL * (belly + drop) - S.X * half, c - DORSAL * (belly - 0.06)]
+    S.hull(S2, ("bone", "bone_md", "bone_md"), keel)
+    for bone, t, half, height in ((S2, 0.8, 0.15, 0.36), (S2, 0.53, 0.15, 0.36), (S1, 0.2, 0.13, 0.3)):   # placas de gelo roxo no dorso
+        c, _, back, _ = TORSO(t)
+        fin(bone, ("lav", "purple", "purple_dk"), c + DORSAL * back, AXIS, DORSAL + AXIS * -0.3, half, height, 0.07)
+
+
+def neck_tail():
+    back = (0, 0.3, -1)
+    vertebra(N1, NECK[0], NECK[1], 0.05, 0.8, 0.2, 0.185, back)
+    vertebra(N2, NECK[1], NECK[2], 0.15, 0.78, 0.17, 0.165, back)
+    for i, (r0, r1) in enumerate(((0.19, 0.17), (0.15, 0.135), (0.105, 0.085))):
+        vertebra(f"tail.{i + 1}", TAIL[i + 1], TAIL[i], 0.2, 0.86, r1, r0, S.Y)
+    for bone, z, half, height in ((T3, -1.76, 0.1, 0.2), (T3, -1.56, 0.11, 0.24), (T2, -1.2, 0.1, 0.2)):   # farpas da cauda
+        fin(bone, SPIKE, (0, 0.52, z), (0, 0, 1), (0, 1, -0.5), half, height, 0.05)
 
 
 def head():
-    # crânio e focinho mais legíveis à frente da crista escura: gelo ciano vivo na testa, olhos e boca
-    H.frustum("head", "bone", (0, 1.5, 0.32), (0, 1.58, 0.72), (0.3, 0.25), (0.2, 0.17), sides=6)
-    H.frustum("head", "bone", (0, 1.58, 0.66), (0, 1.52, 0.94), (0.19, 0.15), (0.1, 0.085), sides=6)
-    H.frustum("head", "ice", (0, 1.76, 0.36), (0, 1.73, 0.82), (0.16, 0.05), (0.08, 0.035), sides=4)      # crista de gelo ciano: foco de cima
-    H.frustum("jaw", "bone_dk", (0, 1.4, 0.44), (0, 1.32, 0.84), (0.14, 0.06), (0.07, 0.04), sides=4)
-    H.frustum("head", "ice", (0, 1.45, 0.46), (0, 1.44, 0.9), (0.14, 0.055), (0.07, 0.035), sides=4)      # hálito gélido na boca
+    skull = [(0.19, 1.42, 0.3), (0.22, 1.66, 0.27), (0.13, 1.77, 0.36), (0, 1.8, 0.4), (0.28, 1.5, 0.5), (0.25, 1.69, 0.52),
+             (0.16, 1.67, 0.74), (0.18, 1.52, 0.72), (0.1, 1.63, 0.95), (0.11, 1.53, 0.97), (0, 1.67, 0.9), (0, 1.6, 0.99),
+             (0.17, 1.45, 0.5), (0.1, 1.5, 0.9)]
+    S.hull("head", BONE, both(skull))
+    for z, half, height, width in ((0.42, 0.15, 0.34, 0.17), (0.63, 0.13, 0.25, 0.14), (0.81, 0.09, 0.15, 0.09)):   # crista: tres cristais de gelo
+        y = 1.79 - (z - 0.4) * 0.3
+        fin("head", ICE, (0, y, z), (0, -0.25, 1), (0, 1, -0.45), half, height, width)
+    S.hull("head", ICE, both([(0.13, 1.5, 0.48), (0.075, 1.52, 0.92), (0.13, 1.4, 0.48), (0.065, 1.41, 0.9)]))   # halito gelado
+    S.hull("jaw", ("bone_md", "bone_dk", "bone_dk"),
+           both([(0.18, 1.43, 0.4), (0.17, 1.34, 0.43), (0.09, 1.41, 0.92), (0.08, 1.34, 0.9), (0, 1.27, 0.6), (0, 1.3, 0.92)]))
     for s in (-1, 1):
-        H.frustum("head", "ice", (s * 0.2, 1.67, 0.48), (s * 0.16, 1.68, 0.7), (0.07, 0.06), (0.05, 0.045), sides=4)
-    for x, y in ((0.68, 2.08), (0.54, 2.34), (0.3, 2.4), (0.0, 2.44)):
-        for s in ((-1, 1) if x else (1,)):
-            H.frustum("head", "black", (s * x * 0.2, 1.62, 0.28), (s * x, y, 0.04), (0.09, 0.075), (0.012, 0.012), sides=4)
+        S.hull("head", "black", [flip(q, s) for q in ((0.2, 1.56, 0.44), (0.275, 1.56, 0.46), (0.27, 1.7, 0.46), (0.19, 1.7, 0.44),
+                                                      (0.19, 1.6, 0.72), (0.235, 1.6, 0.7), (0.24, 1.7, 0.68))])       # orbita
+        S.hull("head", "ice", [flip(q, s) for q in ((0.24, 1.6, 0.5), (0.3, 1.61, 0.5), (0.29, 1.68, 0.52), (0.22, 1.62, 0.68),
+                                                    (0.265, 1.62, 0.66), (0.26, 1.69, 0.64))])                         # olho
+    crown = [((0, 1.7, 0.3), (0, 2.44, 0.02), 0.13), ((0.13, 1.68, 0.3), (0.38, 2.34, 0.03), 0.125),
+             ((0.2, 1.58, 0.3), (0.68, 2.06, 0.04), 0.12)]
+    for base, tip, r in crown:                                                                 # coroa: poucos espinhos, bases largas
+        for s in ((-1, 1) if base[0] else (1,)):
+            a, b = flip(base, s), flip(tip, s)
+            S.limb("head", SPIKE, a, b, (r, r * 0.7), 0.012, bend=(0, 0.03, -0.05), swell=0.85, sides=4, shape="point",
+                   side=S.X, front=S.Z)
 
 
-def neck_torso():
-    bands("neck.1", (0, 0.86, 0.03), (0, 1.22, 0.18), (0.24, 0.22), (0.18, 0.17), 3)
-    bands("neck.2", (0, 1.18, 0.18), (0, 1.5, 0.42), (0.18, 0.17), (0.16, 0.15), 3)
-    bands("spine.2", (0, 0.66, -0.4), (0, 0.9, 0.08), (0.36, 0.3), (0.4, 0.32), 6)
-    bands("spine.1", (0, 0.56, -0.8), (0, 0.7, -0.38), (0.26, 0.2), (0.32, 0.25), 4, ("bone_dk", "black"))
-    H.frustum("spine.2", "black", (0, 0.88, 0.06), (0, 0.55, 0.14), (0.06, 0.05), (0.025, 0.03), sides=4)  # esterno
-    for z in (-0.05, -0.28, -0.5):
-        bone = "spine.2" if z > -0.4 else "spine.1"
-        H.frustum(bone, "purple", (0, 0.95, z), (0, 1.25, z - 0.2), (0.1, 0.02), (0.01, 0.01), sides=4)
+def claws(bone, foot, n, reach, r):
+    for dx in ((-0.075, 0.075) if n == 2 else (-0.09, 0.0, 0.09)):
+        a = (foot[0] + dx, 0.07, foot[2] + 0.1)
+        S.limb(bone, "black", a, (foot[0] + dx * 1.5, 0.0, foot[2] + reach), (r, r * 1.2), 0.008, bend=(0, 0.05, 0), sides=4)
 
 
-def tail():
-    for i in range(3):
-        bands(f"tail.{i + 1}", TAIL[i], TAIL[i + 1], TAIL_R[i], TAIL_R[i + 1], 4 if i < 2 else 3)
-    end = TAIL[3]
-    for k in range(4):
-        z = end[2] + 0.5 - k * 0.14
-        H.frustum("tail.3", "black", (0, end[1] + 0.02, z), (0, end[1] + 0.2 - k * 0.02, z - 0.16), (0.04, 0.03), (0.005, 0.005), sides=4)
+def hind_leg(s, n):
+    up, low = f"leg{n}.upper", f"leg{n}.lower"
+    hip, knee, toe = flip(HIP, s), flip(KNEE, s), flip(TOE, s)
+    ank = (toe[0], 0.15, toe[2])
+    S.joint(up, BONE, (hip[0] + s * 0.03, hip[1] + 0.04, hip[2]), 0.15, 0.13)    # cabeca do femur / asa da bacia
+    S.limb(up, BONE, hip, knee, (0.13, 0.15), 0.1, swell=0.8, sides=6)
+    S.joint(low, BONE, knee, 0.11, 0.1)
+    S.limb(low, BONE, knee, ank, 0.095, 0.07, swell=0.8, sides=6)
+    S.hull(low, ("bone_md", "bone_dk", "bone_dk"),
+           [(ank[0] + a, y, ank[2] + z) for a, y, z in ((-0.08, 0.0, -0.1), (0.08, 0.0, -0.1), (-0.07, 0.2, -0.07), (0.07, 0.2, -0.07),
+                                                        (-0.13, 0.0, 0.16), (0.13, 0.0, 0.16), (-0.09, 0.13, 0.14), (0.09, 0.13, 0.14))])
+    claws(low, ank, 3, 0.36, 0.04)
 
 
-def hind_legs():
-    for s, n in ((1, 3), (-1, 4)):
-        x = s * HIP[0]
-        k, t = (s * KNEE[0], KNEE[1], KNEE[2]), (s * TOE[0], TOE[1], TOE[2])
-        H.frustum(f"leg{n}.upper", "bone", (x, HIP[1] + 0.12, HIP[2]), k, (0.17, 0.18), (0.1, 0.1), sides=6)
-        H.frustum(f"leg{n}.lower", "bone", (k[0], k[1] + 0.03, k[2]), (t[0], 0.14, t[2]), (0.1, 0.1), (0.06, 0.06), sides=6)
-        H.frustum(f"leg{n}.lower", "bone_dk", (t[0], 0.14, t[2]), (t[0], 0.04, t[2] + 0.16), (0.05, 0.05), (0.09, 0.04), sides=6)
-        for dx in (-0.06, 0, 0.06):
-            H.frustum(f"leg{n}.lower", "black", (t[0] + dx, 0.05, t[2] + 0.14), (t[0] + dx * 1.3, 0.0, t[2] + 0.34), (0.022, 0.025), (0.005, 0.005), sides=4)
+def fore_leg(s, n):
+    up, low = f"leg{n}.upper", f"leg{n}.lower"
+    sh, el, hd = flip(SH, s), flip(EL, s), flip(HAND, s)
+    S.joint(up, BONE, (sh[0] + s * 0.06, sh[1] + 0.02, sh[2]), 0.15, 0.13)
+    S.limb(up, BONE, sh, el, 0.125, 0.095, swell=0.8, sides=6)
+    S.joint(low, BONE, el, 0.105, 0.095)
+    S.limb(low, BONE, el, (hd[0], hd[1] + 0.05, hd[2]), 0.09, 0.07, swell=0.8, sides=6)
+    S.hull(low, ("bone_md", "bone_dk", "bone_dk"),
+           [(hd[0] + a, y, hd[2] + z) for a, y, z in ((-0.07, 0.0, -0.08), (0.07, 0.0, -0.08), (-0.06, 0.2, -0.06), (0.06, 0.2, -0.06),
+                                                      (-0.11, 0.0, 0.13), (0.11, 0.0, 0.13), (-0.08, 0.12, 0.11), (0.08, 0.12, 0.11))])
+    claws(low, hd, 3, 0.3, 0.035)
 
 
-def fore_legs():
-    for s, n in ((1, 1), (-1, 2)):
-        sh, el, hd = flip(SH, s), flip(EL, s), flip(HAND, s)
-        H.frustum(f"leg{n}.upper", "bone", (sh[0], sh[1] + 0.12, sh[2]), el, (0.16, 0.16), (0.1, 0.1), sides=6)
-        H.frustum(f"leg{n}.lower", "bone", (el[0], el[1] + 0.03, el[2]), (hd[0], hd[1] + 0.04, hd[2]), (0.1, 0.1), (0.07, 0.07), sides=6)
-        H.frustum(f"leg{n}.lower", "bone_dk", (hd[0], hd[1] + 0.06, hd[2]), (hd[0], 0.03, hd[2] + 0.1), (0.06, 0.05), (0.09, 0.04), sides=6)
-        for dx in (-0.05, 0, 0.05):
-            H.frustum(f"leg{n}.lower", "black", (hd[0] + dx, 0.05, hd[2] + 0.08), (hd[0] + dx * 1.3, 0.0, hd[2] + 0.28), (0.02, 0.025), (0.005, 0.005), sides=4)
+def membrane(bone, tone, hub, rim, thick=0.035):
+    """Um leque de triangulos do hub pelos pontos da borda, com espessura: membrana que pode dobrar nas varetas."""
+    bm = bmesh.new()
+    h = bm.verts.new(S.K(hub))
+    vs = [bm.verts.new(S.K(q)) for q in rim]
+    for a, b in zip(vs, vs[1:]):
+        bm.faces.new((h, a, b))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=thick)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return H._piece(bm, bone, tone)
+
+
+def tatter(a, b, hub, out, depth=1.0):
+    """A borda rasgada entre duas pontas de dedo: recortes para o hub, estufada `out` para fora do plano da asa."""
+    steps = ((0.22, 0.1, 0.6), (0.4, 0.34, 1.0), (0.58, 0.12, 1.0), (0.8, 0.26, 0.6))
+    return [tuple(Vector(lerp(lerp(a, b, t), hub, k * depth)) + Vector(out) * w) for t, k, w in steps]
 
 
 def wing(s, n):
     up, low = f"wing{n}.upper", f"wing{n}.lower"
     sh, wr, root = flip(SHOULDER, s), flip(WRIST, s), flip(ROOT, s)
     tips = [flip(f, s) for f in FINGERS]
-    H.frustum(up, "bone", sh, wr, (0.2, 0.17), (0.11, 0.11), sides=6)
-    H.frustum(low, "bone", wr, tips[0], (0.13, 0.11), (0.035, 0.035), sides=6)
-    H.frustum(low, "bone", (wr[0], wr[1] - 0.05, wr[2]), (wr[0] - s * 0.12, wr[1] + 0.3, wr[2] + 0.1), (0.05, 0.05), (0.01, 0.01), sides=4)
-    for tip in tips[1:]:
-        H.frustum(low, "bone", wr, tip, (0.055, 0.055), (0.025, 0.025), sides=4)
+    puff = (s * 0.08, 0.0, -0.32)                                                    # as membranas estufam para tras
+    S.joint(up, BONE, sh, 0.19, 0.15, squash=0.9)                                   # omoplata sobre o pivo
+    S.limb(up, BONE, sh, wr, 0.15, 0.115, swell=0.82, sides=6)                      # borda de ataque grossa
+    S.joint(low, BONE, wr, 0.14, 0.12)                                              # punho
+    S.limb(low, BONE, wr, (wr[0] - s * 0.14, wr[1] + 0.36, wr[2] + 0.14), 0.085, 0.012, sides=4)    # garra do polegar
+    for i, tip in enumerate(tips):
+        r = (0.11, 0.075, 0.07, 0.07)[i]
+        S.limb(low, BONE, wr, tip, r, 0.03, sides=5)
     for i in range(3):
         a, b = tips[i], tips[i + 1]
-        H.panel(low, "purple", [wr, a, lerp(lerp(a, b, 0.5), wr, 0.25), b])
-    inner = H.panel(up, "lav", [sh, wr, tips[3], root])
-    key = [(wr, 1.0), (tips[3], 1.0), (sh, 0.0), (root, 0.0)]
+        membrane(low, "purple" if i % 2 == 0 else "purple_dk", wr, [a, *tatter(a, b, wr, puff), b])
+    mid = lerp(sh, wr, 0.5)
+    arc = tatter(tips[3], root, mid, puff, 0.7)
+    inner = [membrane(up, "lav", wr, [tips[3], arc[0], arc[1]]), membrane(up, "frost", wr, arc[1:]),
+             membrane(up, "lav", wr, [arc[3], root, sh])]                           # geada so na barra rasgada
+    key = [(wr, 1.0), (tips[3], 1.0), (arc[0], 0.8), (arc[1], 0.6), (arc[2], 0.4), (arc[3], 0.2), (sh, 0.0), (root, 0.0)]
 
     def weigh(p):
         near = min(key, key=lambda k: sum((p[i] - k[0][i]) ** 2 for i in range(3)))[1]
         return {low: near, up: 1.0 - near}
 
-    H.soft(inner, weigh)
+    for part in inner:
+        H.soft(part, weigh)
 
 
 def make():
+    core()
+    torso()
+    neck_tail()
     head()
-    neck_torso()
-    tail()
-    hind_legs()
-    fore_legs()
+    hind_leg(1, 3)
+    hind_leg(-1, 4)
+    fore_leg(1, 1)
+    fore_leg(-1, 2)
     wing(1, 1)
     wing(-1, 2)
 

@@ -1,100 +1,138 @@
-"""Salamander (n02Z), quadruped: measured on artifacts/model-sheets/refs/n02Z/sheet.jpg.
+"""Salamander (n02Z), quadruped, geometry standard v2 (docs/GEOMETRY-STANDARD-V2.md).
 
-    blender -b --factory-startup -P tools/blender/units/n02Z.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/n02Z.py OUT_ID=n02Z-v2 tools/blender/hand_review.sh n02Z quadruped
 
-Scale read off the profile: 400 px per metre, nose at z=+1.0, ground at y=0, back 0.72 m, lamp top 1.28 m.
+A low fire lizard of shaped masses: the trunk is one skin per spine bone on a lizard section (flat belly, wide flank,
+narrow crown), toned by facet (pale back, sage flank, cream belly); the head is a wedge skull over an open orange
+mouth and a dropped jaw; a leg is a shoulder cap on the pivot, a short upper limb, an elbow knuckle, a dark shin and a
+splayed three-toed foot; the scorpion tail tapers to a hooked point and carries the lantern on a clamp.
+Skeleton, joints, pose constants and clips are the original's (tools/blender/units/n02Z.py), unchanged.
 """
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 
 PALETTE = {
-    # verde-oliva pastel acastanhado (salvia; pedido do usuario: nada do petroleo/verde-mar dos naga), faixa dorsal clara,
-    # barriga creme; barbatanas, fenda e lanterna laranja
+    # verde-oliva pastel acastanhado (salvia), faixa dorsal clara, barriga creme; barbatanas, boca e lanterna laranja
     "brown": 0x8E9064, "brown_dk": 0x5F6042, "back": 0xB4B688, "tan": 0xE8DEB8, "dark": 0x3A3E48, "orange": 0xFF8A14, "paw": 0x5C5644,
     "glow": 0xFFC83A,
+    "sock": 0x45473A, "orange_dk": 0xD9650C, "tan_dk": 0xC4B88E, "dark_lt": 0x555A66,
 }
+HIDE = ("back", "brown", "tan")             # top / side / under
+LIMB = ("brown", "brown_dk", "brown_dk")
+SHIN = ("brown_dk", "sock", "sock")
+FIN = ("orange", "orange", "orange_dk")
 
 # juntas (x, y, z) do ombro/quadril, cotovelo/joelho e tornozelo: pernas abertas de lagarto
 FRONT = ((0.3, 0.4, 0.35), (0.4, 0.26, 0.32), (0.42, 0.12, 0.34))
 HIND = ((0.3, 0.42, -0.35), (0.4, 0.26, -0.35), (0.42, 0.12, -0.33))
 LEGS = ((1, FRONT, 1), (-1, FRONT, 2), (1, HIND, 3), (-1, HIND, 4))
 
+# the trunk along z: (z, half width, depth up, depth down) about y = 0.47
+TRUNK = S.body([(-0.68, 0.15, 0.15, 0.12), (-0.52, 0.28, 0.23, 0.19), (-0.3, 0.33, 0.25, 0.21), (-0.05, 0.28, 0.22, 0.2),
+                (0.2, 0.33, 0.245, 0.21), (0.42, 0.27, 0.2, 0.19), (0.54, 0.2, 0.15, 0.15)],
+               origin=(0, 0.47, 0), along=Z, side=X, front=Y)
+# a lizard's section: narrow crown, shoulder facet, widest at the middle, flank tucking under to a flat belly
+LIZARD = [(1, 0), (0.84, 0.6), (0.42, 1), (-0.42, 1), (-0.84, 0.6), (-1, 0), (-0.78, -0.62), (-0.4, -1), (0.4, -1), (0.78, -0.62)]
+SKULL = [(1, -0.1), (0.82, 0.55), (0.4, 1), (-0.4, 1), (-0.82, 0.55), (-1, -0.1), (-0.86, -1), (0.86, -1)]
+JAW = [(1, 1), (-1, 1), (-1, 0), (-0.6, -1), (0.6, -1), (1, 0)]
+LAMP_Z = -0.6
+
 
 def mir(p, s):
     return (s * p[0], p[1], p[2])
 
 
+def skin(bone, tones, sections, outline, top=0.9, under=-0.3):
+    """A loft along z on a drawn outline, toned by facet: only the crown takes the top tone (a dorsal stripe)."""
+    return S.tritone(S.loft(bone, tones[1], sections, outline=outline, axis=Z, side=X, front=Y), tones, top=top, under=under)
+
+
+def fin(bone, z, top, length=0.3, width=0.085):
+    """A dorsal blade swept back: thick at the root, an edge on top."""
+    base = 0.62
+    pts = [(o * width, base, z + length * 0.5) for o in (-1, 1)] + [(o * width, base, z - length * 0.5) for o in (-1, 1)]
+    pts += [(o * width * 0.55, base + (top - base) * 0.55, z - length * 0.42) for o in (-1, 1)]
+    pts += [(0, base + (top - base) * 0.5, z + length * 0.22), (0, top, z - length * 0.3), (0, top - 0.05, z - length * 0.58)]
+    S.hull(bone, FIN, pts)
+
+
 def trunk():
-    H.frustum("spine.2", "brown", (0, 0.45, 0.45), (0, 0.47, -0.05), (0.24, 0.27), (0.27, 0.28))
-    H.frustum("spine.1", "brown", (0, 0.47, -0.05), (0, 0.5, -0.5), (0.27, 0.28), (0.3, 0.3))
-    H.frustum("spine.2", "tan", (0, 0.27, 0.42), (0, 0.27, -0.05), (0.2, 0.09), (0.24, 0.1), sides=6)
-    H.frustum("spine.1", "tan", (0, 0.27, -0.05), (0, 0.28, -0.5), (0.24, 0.1), (0.24, 0.1), sides=6)
-    H.frustum("spine.2", "back", (0, 0.62, 0.44), (0, 0.66, -0.05), (0.15, 0.12), (0.18, 0.12), sides=6)
-    H.frustum("spine.1", "back", (0, 0.66, -0.05), (0, 0.7, -0.5), (0.18, 0.12), (0.2, 0.12), sides=6)
-    for s in (-1, 1):       # anca grossa: a bola redonda que se ve atras e de cima
-        H.frustum("spine.1", "brown", (s * 0.3, 0.5, -0.28), (s * 0.31, 0.5, -0.62), (0.2, 0.18), (0.16, 0.15))
-        H.chain("spine.2", "brown_dk", [(s * 0.25, 0.52, 0.42), (s * 0.31, 0.4, 0.25), (s * 0.31, 0.46, 0.0), (s * 0.3, 0.4, -0.2)],
-                [(0.05, 0.05)] * 4)       # tubo de gas do capacete ate a anca
-    for z, top in ((0.3, 0.9), (0.0, 0.92), (-0.28, 0.84)):
-        H.frustum("spine.2" if z > -0.1 else "spine.1", "orange", (0, 0.68, z), (0, top, z - 0.06), (0.08, 0.14), (0.045, 0.08), sides=4)
-    H.frustum("spine.1", "orange", (0, 0.72, -0.44), (0, 0.86, -0.5), (0.07, 0.09), (0.04, 0.06), sides=4)
-    for s in (-1, 1):       # orla clara do ventre ao longo do flanco: separa o corpo do disco azul
-        H.frustum("spine.2", "tan", (s * 0.22, 0.36, 0.44), (s * 0.27, 0.36, -0.05), (0.07, 0.07), (0.08, 0.07), sides=4)
-        H.frustum("spine.1", "tan", (s * 0.27, 0.36, -0.05), (s * 0.3, 0.38, -0.5), (0.08, 0.07), (0.07, 0.07), sides=4)
-    H.frustum("spine.2", "tan", (0, 0.28, 0.28), (0, 0.27, 0.46), (0.17, 0.08), (0.2, 0.09), sides=6)     # ventre continuo ate o queixo
+    skin("spine.1", HIDE, [TRUNK(-0.68), TRUNK(-0.52), TRUNK(-0.3), TRUNK(-0.1), TRUNK(0.0, -0.025)], LIZARD)
+    skin("spine.2", HIDE, [TRUNK(t) for t in (-0.1, -0.05, 0.2, 0.42, 0.54)], LIZARD)
+    for z, top in ((0.27, 0.93), (-0.03, 0.97)):
+        fin("spine.2", z, top)
+    fin("spine.1", -0.32, 0.9, length=0.26)
+    for s in (-1, 1):       # tubo de gas da nuca ate a anca, pendurado ao longo do flanco
+        S.loft("spine.2", "dark_lt", [((s * 0.2, 0.62, 0.5), 0.055), ((s * 0.33, 0.6, 0.36), 0.055), ((s * 0.36, 0.52, 0.12), 0.055),
+                                      ((s * 0.33, 0.5, -0.04), 0.055)], sides=5)
+        S.loft("spine.1", "dark_lt", [((s * 0.33, 0.5, -0.04), 0.055), ((s * 0.36, 0.54, -0.18), 0.055), ((s * 0.3, 0.6, -0.3), 0.055)], sides=5)
 
 
 def tail():
-    """Cauda de escorpiao erguida que CARREGA a lanterna na ponta (identidade do concept), presa ao osso da cauda."""
-    H.frustum("tail.1", "brown", (0, 0.55, -0.5), (0, 0.78, -0.76), (0.2, 0.2), (0.14, 0.14))
-    H.frustum("tail.1", "tan", (0, 0.5, -0.6), (0, 0.76, -0.84), (0.1, 0.06), (0.07, 0.05), sides=4)
-    H.frustum("tail.2", "brown", (0, 0.76, -0.74), (0, 1.0, -0.88), (0.14, 0.14), (0.1, 0.1))
-    H.frustum("tail.2", "brown", (0, 1.0, -0.88), (0, 1.1, -0.8), (0.1, 0.1), (0.08, 0.08))
-    H.chain("tail.2", "brown_dk", [(0, 1.1, -0.8), (0, 0.98, -0.66), (0, 0.94, -0.6)], [(0.05, 0.05)] * 3)
-    # lanterna maior: caixa de vidro laranja com um painel claro em cada lado e por cima, base carvao, tampa laranja
-    b, lz = "tail.2", -0.6
-    H.frustum(b, "dark", (0, 0.9, lz), (0, 0.96, lz), (0.12, 0.12), (0.2, 0.2), sides=4)
-    H.box(b, "orange", (0, 1.1, lz), (0.38, 0.28, 0.38))
-    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        H.box(b, "glow", (dx * 0.19, 1.1, lz + dz * 0.19), (0.05 + abs(dz) * 0.19, 0.18, 0.05 + abs(dx) * 0.19))
-    H.frustum(b, "glow", (0, 1.24, lz), (0, 1.27, lz), (0.15, 0.15), (0.1, 0.1), sides=4)
-    H.frustum(b, "orange", (0, 1.27, lz), (0, 1.3, lz), (0.1, 0.1), (0.04, 0.04), sides=4)     # tampa laranja: de cima, nenhum quadrado escuro
+    """Cauda de escorpiao erguida que afina ate uma ponta em gancho e CARREGA a lanterna (identidade), no osso da cauda."""
+    S.tritone(S.loft("tail.1", "brown", [((0, 0.5, -0.46), 0.24, 0.2), ((0, 0.6, -0.6), 0.21, 0.19), ((0, 0.8, -0.78), 0.15, 0.15)],
+                     sides=8), HIDE)
+    S.joint("tail.2", "brown", (0, 0.78, -0.76), 0.145, 0.145, grow=1.1, n=12)
+    S.tritone(S.loft("tail.2", "brown", [((0, 0.78, -0.76), 0.145), ((0, 0.98, -0.89), 0.125), ((0, 1.16, -0.9), 0.1),
+                                         ((0, 1.31, -0.84), 0.07), ((0, 1.4, -0.72), 0.0)], sides=8), HIDE)
+    b = "tail.2"
+    # clamp round the tail and the arm under the lantern
+    S.loft(b, "dark", [((0, 0.93, -0.88), 0.155), ((0, 0.95, -0.885), 0.165), ((0, 1.0, -0.89), 0.165), ((0, 1.02, -0.89), 0.15)], sides=8)
+    S.loft(b, "dark", [((0, 0.97, -0.84), 0.09, 0.05), ((0, 0.94, LAMP_Z), 0.1, 0.05)], shape="rect", side=X, front=Y)
+    a, top = (0, 0.9, LAMP_Z), (0, 1.36, LAMP_Z)
+    S.lathe(b, ("dark_lt", "dark", "dark"), a, top, [(0.1, 0.0), (0.25, 0.14), (0.25, 0.2)], sides=4)
+    S.lathe(b, ("orange", "orange", "orange_dk"), a, top, [(0.29, 0.17), (0.3, 0.22), (0.26, 0.28)], sides=4)
+    S.lathe(b, "glow", a, top, [(0.24, 0.24), (0.3, 0.44), (0.25, 0.74)], sides=8)
+    S.lathe(b, ("orange", "orange_dk", "orange_dk"), a, top, [(0.2, 0.68), (0.25, 0.74), (0.11, 0.93), (0.0, 1.0)], sides=4)
 
 
 def head():
-    # cabeca de salamandra: cranio e focinho em cunha na cor do corpo, placa de capacete so no topo (nao um bloco),
-    # olhos claros dos dois lados, fenda da boca laranja ao longo do focinho
-    H.frustum("head", "brown", (0, 0.48, 0.46), (0, 0.45, 0.82), (0.28, 0.17), (0.22, 0.13))       # cranio
-    H.frustum("head", "brown", (0, 0.45, 0.82), (0, 0.39, 1.06), (0.22, 0.13), (0.11, 0.06))       # focinho em cunha
-    H.frustum("head", "back", (0, 0.62, 0.44), (0, 0.57, 0.8), (0.15, 0.06), (0.11, 0.05), sides=6)   # crista do cranio no tom claro do dorso (sem placa escura)
-    H.frustum("head", "back", (0, 0.57, 0.8), (0, 0.46, 0.99), (0.11, 0.05), (0.06, 0.035), sides=6)  # nasal
+    # cranio e focinho numa so cunha (crista clara, face salvia), boca aberta laranja, queixo creme caido, olhos ambar
+    skin("head", ("back", "brown", "brown_dk"),
+         [((0, 0.5, 0.36), 0.2, 0.15, 0.12), ((0, 0.5, 0.5), 0.27, 0.18, 0.12), ((0, 0.5, 0.66), 0.3, 0.17, 0.12),
+          ((0, 0.475, 0.84), 0.23, 0.125, 0.095), ((0, 0.44, 1.0), 0.15, 0.075, 0.06), ((0, 0.42, 1.08), 0.09, 0.035, 0.04)], SKULL)
+    S.loft("head", ("orange", "orange", "orange_dk"),
+           [((0, 0.36, 0.5), 0.25, 0.04, 0.04), ((0, 0.355, 0.66), 0.31, 0.04, 0.05), ((0, 0.35, 0.84), 0.245, 0.04, 0.06),
+            ((0, 0.34, 1.0), 0.165, 0.035, 0.06), ((0, 0.335, 1.07), 0.1, 0.03, 0.04)], shape="rect", axis=Z, side=X, front=Y)
+    S.loft("head", ("tan", "tan", "tan_dk"),
+           [((0, 0.31, 0.38), 0.2, 0.05, 0.07), ((0, 0.29, 0.6), 0.27, 0.045, 0.08), ((0, 0.26, 0.84), 0.21, 0.04, 0.065),
+            ((0, 0.235, 1.03), 0.1, 0.03, 0.035)], outline=JAW, axis=Z, side=X, front=Y)
     for s in (-1, 1):
-        H.frustum("head", "glow", (s * 0.17, 0.55, 0.72), (s * 0.26, 0.65, 0.74), (0.075, 0.075), (0.05, 0.05), sides=6)  # olho
-    H.frustum("head", "orange", (0, 0.37, 0.62), (0, 0.3, 1.04), (0.27, 0.05), (0.14, 0.075), sides=4)  # boca aberta: garganta laranja visivel de lado
-    H.frustum("head", "tan", (0, 0.31, 0.46), (0, 0.2, 1.0), (0.22, 0.06), (0.11, 0.045), sides=6)   # queixo caido
-    H.frustum("head", "brown", (0, 0.48, 0.3), (0, 0.48, 0.5), (0.2, 0.22), (0.28, 0.17))           # pescoco
+        # olho ambar: uma gema inclinada no canto do cranio, sob uma sobrancelha curta
+        S.hull("head", "glow", [(s * 0.17, 0.6, 0.8), (s * 0.27, 0.54, 0.77), (s * 0.31, 0.57, 0.64), (s * 0.21, 0.67, 0.63),
+                                (s * 0.29, 0.66, 0.68), (s * 0.2, 0.52, 0.68)])
+        S.hull("head", "brown_dk", [(s * 0.15, 0.67, 0.7), (s * 0.29, 0.66, 0.66), (s * 0.32, 0.69, 0.56), (s * 0.18, 0.71, 0.54),
+                                    (s * 0.31, 0.6, 0.56), (s * 0.17, 0.62, 0.56)])
 
 
 def paw(bone, s, p):
     x, _, z = p
-    H.frustum(bone, "paw", (s * x, 0.1, z), (s * x, 0.03, z + 0.06), (0.11, 0.1), (0.13, 0.08), sides=6)
+    x *= s
+    S.hull(bone, ("paw", "sock", "sock"), [(x + o * w, y, z + dz) for o in (-1, 1) for w, y, dz in
+                                           ((0.09, 0.0, -0.1), (0.07, 0.13, -0.07), (0.13, 0.0, 0.1), (0.1, 0.1, 0.08))])
     for k in (-1, 0, 1):
-        end = (s * (x + k * 0.08), 0.02, z + 0.21 - abs(k) * 0.03)
-        H.frustum(bone, "paw", (s * (x + k * 0.04), 0.04, z + 0.08), end, (0.045, 0.035), (0.025, 0.02), sides=4)
+        fan = k * 0.1 + s * 0.04
+        root, tip = (x + fan * 0.5, 0, z + 0.05), (x + fan * 1.5, 0, z + 0.3 - abs(k) * 0.05)
+        S.hull(bone, ("paw", "sock", "sock"), [(root[0] + o * 0.06, y, root[2]) for o in (-1, 1) for y in (0.0, 0.11)]
+               + [(tip[0] + o * 0.04, 0.0, tip[2] - 0.04) for o in (-1, 1)] + [(tip[0], 0.0, tip[2]), (tip[0], 0.07, tip[2] - 0.08)])
 
 
 def leg(s, geo, n):
     hip, knee, ank = (mir(p, s) for p in geo)
     up, lo = f"leg{n}.upper", f"leg{n}.lower"
-    trunk_bone = "spine.2" if geo[0][2] > 0 else "spine.1"
-    H.frustum(trunk_bone, "brown", (s * 0.16, 0.5, geo[0][2]), hip, (0.2, 0.2), (0.19, 0.2))        # ombro/anca: a perna nasce do corpo
-    H.frustum(up, "brown", hip, knee, (0.19, 0.2), (0.15, 0.15))
-    H.frustum(lo, "brown_dk", knee, (ank[0], 0.1, ank[2]), (0.15, 0.15), (0.11, 0.11))
+    back = -1 if geo is FRONT else 1                  # the elbow points back, the knee forward
+    # one muscle from inside the flank over the pivot to the elbow, deeper along the body than it is thick
+    S.loft(up, LIMB, [((hip[0] - s * 0.1, hip[1] + 0.14, hip[2] - back * 0.02), 0.1, 0.15), (hip, 0.15, 0.2),
+                      ((knee[0] + s * 0.02, knee[1], knee[2] + back * 0.03), 0.12, 0.14)], sides=8)
+    S.joint(lo, "brown_dk", knee, 0.12, 0.12, grow=1.08, n=10)
+    S.limb(lo, SHIN, knee, (ank[0], 0.07, ank[2]), 0.12, (0.1, 0.115))
     paw(lo, s, geo[2])
 
 
