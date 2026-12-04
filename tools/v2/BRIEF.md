@@ -45,6 +45,15 @@ Read, in this order:
   with SHEET_ID=<the id whose sheet the original uses>.
 - Do not git add or commit; another process commits. Ignore git status noise from other agents' files.
 
+- Shapes the kit lacks, with a working example to copy into your file: closed ring/torus `ring()` in
+  tools/v2/units/n02K.py and `hoop()` in h00W.py; skin swept along a coiling path `sweep()` and serrated `crest()`
+  in n00S.py; fluted off-centre skirt sections in h07B.py and `pleated()` in n014.py; coat open at the front
+  `notched()` in h00W.py; two-tone feather fan in n01Y.py; toothed saw `crown()` in n01T.py; stitched patch on a
+  body surface in n00E.py. `S.membrane` spikes when two consecutive rim points line up with the hub; do not
+  `S.split` a membrane.
+- When a grip depends on exact end vertices of a staff or weapon (check the original's HAND_UNIT), keep the
+  original's end pieces (`H.frustum` ferrule, same tip point) and design between them.
+
 ## Loop
     OUT_ID=<id>-base tools/blender/hand_review.sh <id> <family>                                   # once: the original
     UNIT_SCRIPT=tools/v2/units/<id>.py OUT_ID=<id>-v2 tools/blender/hand_review.sh <id> <family>   # yours
