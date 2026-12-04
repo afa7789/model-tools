@@ -2,7 +2,7 @@
 
 Aprovado pelo usuário em 2026-12-04, depois do piloto Forma × Blender em 6 unidades (n000, hfoo, h06T, n017, n001,
 n00I). Complementa `MODEL-IMPROVE-METHOD.md` (leitura na câmera de partida): aquele diz o que precisa ler a 20 px, este
-diz como a malha tem de ser construída. Fila de refação por preço: `tools/v2/queue.tsv`. Brief dado a cada agente:
+diz como a malha tem de ser construída. Fila de refação por preço, das mais caras para as mais baratas (usuário, 2026-12-04): `tools/v2/queue.tsv`. Brief dado a cada agente:
 `tools/pilot2/BRIEF.md`. Exemplos aprovados: `tools/pilot2/*_blender.py`.
 
 ## O padrão (palavras do usuário, resumidas)
