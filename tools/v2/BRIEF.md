@@ -1,0 +1,48 @@
+# v2 rollout brief (one unit per agent)
+
+You remodel ONE Castle Fight unit to the v2 geometry standard. Work in this repo (model-tools: Blender 5.2
+headless; units are scripts on tools/blender/hand_unit.py).
+
+Read, in this order:
+1. docs/GEOMETRY-STANDARD-V2.md (the standard and what the pilot taught: READ ALL OF IT).
+2. docs/MODEL-IMPROVE-METHOD.md (what reads at match size, and the user's rules).
+3. tools/blender/hand_shapes.py (the shape kit: loft, lathe, limb, joint, hull, box, wedge, profile, cut, split,
+   tritone, body, band, belt, on) and tools/blender/hand_shapes_demo.py (every helper used once).
+4. Your unit's current script tools/blender/units/<id>.py (and any hand_parts_*.py it imports) and its concept
+   sheet artifacts/model-sheets/refs/<id>/sheet.jpg (if it exists).
+5. One approved example of the same kind, for the level expected: tools/pilot2/{n000,hfoo,n00I}_blender.py
+   (bipeds), h06T_blender.py (vehicle), n017_blender.py (quadruped), n001_blender.py (winged).
+
+## Rules
+- Write your script as tools/v2/units/<id>.py (sys.path must include tools/blender). Use hand_shapes first; add
+  your own bmesh helper in your file only for what it lacks (list it in your reply under "kit gaps").
+- The H.build call keeps the original's family, joints, extras and every keyword argument. Copy joints() and the
+  pose constants unchanged. The HAND_UNIT line of your build must show the same actions as the original's, and
+  grip / other_hand_miss / strike_arc equal or better (grip is measured from the geometry on the forearm bones:
+  a visual change there changes the animation input).
+- Keep identity: faction, proportions, palette, weapon, silhouette type, role. Improve construction, not concept.
+  Locomotion stays visible. No black outline, flat tone per piece, palette atlas <= 64 tones. No pure black.
+  Body off saturated team blue and team red.
+- Low-poly faceted. No triangle limit but stay sane (1.5k to 4.5k). A feature under ~0.24 m (on a 2.7 m biped)
+  vanishes at match size: few, large, clean colour masses; every part that must read apart gets its own value.
+- Never edit: tools/blender/hand_unit.py, tools/blender/hand_shapes.py, tools/blender/units/*.py,
+  tools/blender/eval_judge.py, tools/blender/eval_report.py, tools/pilot2/*, other units' files, anything in the
+  game checkout. Never run hand_models_install.py. No git commit. No `make check`. No Forma.
+
+## Loop
+    OUT_ID=<id>-base tools/blender/hand_review.sh <id> <family>                                   # once: the original
+    UNIT_SCRIPT=tools/v2/units/<id>.py OUT_ID=<id>-v2 tools/blender/hand_review.sh <id> <family>   # yours
+Each writes artifacts/model-sheets/hand/<out id>/{model.glb,sheet.png,review.png,clips.png}; if it prints
+nothing read work/build.log there. After every build READ sheet.png (lower part: the 6 model views) and
+review.png (silhouettes, match camera, TRUE SIZE rows: judge these first), and clips.png once near the end (no
+gaps at joints, nothing passing through the body). At least 3 build-look-fix rounds; stop when every component
+passes the standard's test both at true size and close up, and yours clearly beats <id>-base.
+
+## Final reply (exact shape, nothing else)
+unit: <id>  script: <path>  out: artifacts/model-sheets/hand/<id>-v2/
+tris: <n>  pieces: <n>  rounds: <n>
+HAND_UNIT original: <grip-related fields and actions, trimmed>
+HAND_UNIT v2: <same fields>
+what changed: <4 bullets max>
+weakest point left: <1 line>
+kit gaps: <helpers you had to write yourself, or none>
