@@ -219,27 +219,35 @@ def g_n02p_gnoll_tent():
 
 
 def g_n02n_fire_gnoll_hut():
-    """Mesma tenda, agora com a chaminé de tocha alta no fundo e a chama na ponta; calha de imersão e dupla aba na porta."""
+    """A tenda do gnoll de fogo: a mesma tenda em A, maior e mais alta, de couro chamuscado (quase preto) cortado por
+    três faixas cor de brasa; a chaminé de tocha alta no fundo com a chama na ponta, braseiro aceso na porta e a calha
+    de imersão. Lê como a versão queimada e rica da tenda clara (n02P)."""
     p = pal()
+    hide = mat("scorched_hide", 0x4A3B30)
+    hide_dk = mat("scorched_hide_dark", 0x2F2620)
+    ember = mat("ember_cloth", 0xC8531F)
     pad(p)
-    tent_body(p)
+    prism("tent", hide, (-0.25, 0, 0.1), (3.2, 3.0, 2.25), ridge=0.5, rot_z=math.radians(90), bevel=0.03)
+    prism("tent_hem", hide_dk, (-0.25, 0, 0.1), (3.28, 0.3, 0.26), ridge=0.5, rot_z=math.radians(90), bevel=0.0)
+    for x in (-1.25, -0.25, 0.75):          # faixas de brasa de cumeeira a barra: o bloco de cor da cabana
+        prism("ember_band", ember, (x, 0, 0.1), (3.3, 0.24, 2.32), ridge=0.5, rot_z=math.radians(90), bevel=0.0)
+    prism("tent_door", p["pitch"], (1.27, 0, 0.1), (1.15, 0.06, 1.25), ridge=0.5, rot_z=math.radians(90), bevel=0.0)
     cyl("flare_base", p["iron_dk"], (-1.0, 0, 0.1), 0.26, 0.2, sides=8, bevel=0.0)
     cyl("flare", p["iron"], (-1.0, 0, 0.3), 0.14, 3.2, sides=8, bevel=0.0)
-    for z in (1.4, 2.4):
+    for z in (2.6, 3.0):
         ring("flare_band", p["iron_dk"], (-1.0, 0, z), 0.14, 0.08, thick=0.03, sides=8)
     kit.flame(p["flame"], p["flame"], (-1.0, 0, 3.5), 0.38)
     for sy in (-1, 1):
-        beam("flare_stay", p["palm_dk"], (-1.0, sy * 0.1, 2.6), (-0.3, sy * 1.4, 0.12), thick=0.06)
-    jar_rack(p)
-    for i in range(3):
-        jar(p, (0.6 + i * 0.3, 1.5, 0.1), r=0.13, h=0.3)
-    box("dip_trough", p["palm"], (1.45, -0.5, 0.1), (0.5, 1.1, 0.3), bevel=0.02)
-    box("dip_pitch", p["pitch"], (1.45, -0.5, 0.38), (0.38, 0.95, 0.03), bevel=0.0)
-    hose(p, [(0.3, -1.4, 0.6), (1.0, -1.3, 0.45), (1.4, -0.9, 0.42)])
-    hose(p, [(0.75, 1.4, 0.3), (1.1, 0.9, 0.2), (1.45, -0.1, 0.4)])
-    for s in (-1, 1):
-        box("door_flap", p["canvas_dk"], (1.3, s * 0.28, 0.1), (0.05, 0.4, 0.82), bevel=0.0)
-        box("door_flap2", p["canvas"], (1.34, -s * 0.12, 0.1), (0.04, 0.3, 0.7), bevel=0.0)
+        beam("flare_stay", p["palm_dk"], (-1.0, sy * 0.1, 3.0), (-0.3, sy * 1.66, 0.12), thick=0.06)
+    # Braseiro aceso à porta: anel de pedra, grelha de ferro e a chama.
+    cyl("brazier_ring", p["sand_dk"], (1.4, 0.95, 0.1), 0.32, 0.18, sides=8, bevel=0.0)
+    cyl("brazier_coal", hide_dk, (1.4, 0.95, 0.28), 0.24, 0.03, sides=8, bevel=0.0)
+    kit.flame(p["flame"], p["flame"], (1.4, 0.95, 0.31), 0.3)
+    box("dip_trough", p["palm"], (1.5, -0.75, 0.1), (0.45, 0.95, 0.3), bevel=0.02)
+    box("dip_pitch", p["pitch"], (1.5, -0.75, 0.38), (0.34, 0.8, 0.03), bevel=0.0)
+    for x in (1.35, 1.62):
+        jar(p, (x, -1.5, 0.1), r=0.12, h=0.28)
+    hose(p, [(1.3, -0.75, 0.42), (1.3, -1.2, 0.3), (1.35, -1.5, 0.4)])
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -471,16 +479,23 @@ def g_n033_ogre_den():
 
 
 def g_n02o_ogre_lord_den():
-    """A mesma caverna, mais larga no peso: caldeira deitada no teto, chaminé grossa e a fresta da fornalha; sem mastro alto."""
+    """A toca do Senhor: a mesma caverna, agora blindada com chapa de trilho-tanque (ferro, não areia) e a faixa
+    riscada da companhia; caldeira deitada no teto, DUAS chaminés (as duas cabeças) e a fresta da fornalha."""
     p = pal()
     pad(p)
     ogre_cave(p)
+    for s in (-1, 1):       # chapas de vagão-tanque por cima das rochas dos flancos e do fundo
+        box("tank_plate", p["iron"], (-0.4, s * 1.3, 0.1), (2.46, 0.82, 1.36), bevel=0.04, taper=0.82, taper_y=0.7)
+        box("plate_stripe", p["canvas"], (-0.4, s * 1.3, 0.6), (2.5, 0.86, 0.2), bevel=0.0, taper=0.97, taper_y=0.9)
+    box("back_plate", p["iron_dk"], (-1.26, 0, 0.1), (1.06, 3.36, 1.84), bevel=0.06, taper=0.8, taper_y=0.9)
+    box("roof_plate", p["iron_dk"], (-0.86, 0, 1.43), (1.96, 2.56, 0.38), bevel=0.04, taper=0.92, taper_y=0.92)
     lying_drum(p, (-1.55, 0, 2.05), length=2.0, r=0.5, tone="iron")
     for f in (0.2, 0.5, 0.8):
         cyl("boiler_band", p["iron_dk"], (-1.55 + 2.0 * f, 0, 2.05), 0.54, 0.09, sides=10, bevel=0.0, rot=("Y", math.radians(90)))
     box("firebox", p["iron_dk"], (0.4, 0, 1.78), (0.14, 0.7, 0.55), bevel=0.02)
     box("firebox_slit", p["flame"], (0.49, 0, 1.95), (0.04, 0.45, 0.12), bevel=0.0)
-    kit.chimney(p["iron"], p["canvas_dk"], p["iron_dk"], (-1.1, 0, 2.4), 1.5, radius=0.3)
+    for y in (-0.55, 0.55):
+        kit.chimney(p["iron"], p["canvas_dk"], p["iron_dk"], (-1.1, y, 2.4), 1.5, radius=0.26)
     hose(p, [(0.4, 0.35, 1.7), (0.9, 0.5, 1.2), (1.15, 0.5, 0.9)])
     box("gauge", p["canvas"], (0.45, -0.35, 2.15), (0.05, 0.22, 0.22), bevel=0.0)
 

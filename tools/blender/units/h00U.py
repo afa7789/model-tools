@@ -1,5 +1,5 @@
-"""Bloodthirster (h00U): elfo esguio de mascara de latao, casaco azul-petroleo, a glaive da skill (estrela de 4 pontas
-ciano-clara, laminas largas em losango) presa pelo cubo na mao esquerda, deitada ao lado do quadril e afastada do
+"""Bloodthirster (h00U): elfo esguio de mascara de latao, casaco carmesim, a glaive da skill (estrela de 4 pontas
+vermelho-cristal, laminas largas em losango) presa pelo cubo na mao esquerda, deitada ao lado do quadril e afastada do
 corpo (pedido 2026-11-20: no arremesso a estrela entrava no peito); a direita e punho vazio; medido em refs/h00U/sheet.jpg.
 
     blender -b --factory-startup -P tools/blender/units/h00U.py -- <out.glb>
@@ -13,10 +13,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import hand_parts_p3b as P  # noqa: E402
 import hand_unit as H  # noqa: E402
 
-PALETTE = {
-    "brass": 0xC2962E, "brass_dk": 0x7A5A1E, "eye": 0xE8F5A0, "eye_dk": 0x4A3418, "ear": 0xD9A890, "coat": 0x2F5560,
-    "coat_dk": 0x24424A, "coat_lt": 0x5290A0, "lime": 0xC8E890, "sash": 0x3FA5A0, "gold": 0xD9A033,
-    "vane": 0x6FD6DA, "vane_lt": 0xBDEFEC, "book": 0x8A6A3A, "boot": 0x8F6C28,
+PALETTE = {     # carmesim (pedido 2026-12-04): casaco vinho, faixas e estrela em vermelho-sangue vivo, latão mantido
+    "brass": 0xC2962E, "brass_dk": 0x7A5A1E, "eye": 0xFFE08A, "eye_dk": 0x4A3418, "ear": 0xD9A890, "coat": 0x8E1A2A,
+    "coat_dk": 0x5C1019, "coat_lt": 0xB8303E, "lime": 0xD8584E, "sash": 0xC21E2E, "gold": 0xD9A033,
+    "vane": 0xFF2A36, "vane_lt": 0xFFA0A0, "book": 0x8A6A3A, "boot": 0x8F6C28,
 }
 HIP, KNEE, ANKLE, LEG_X = 1.1, 0.5, 0.14, 0.25
 WAIST, NECK, TOP = 1.4, 2.05, 2.58
@@ -92,7 +92,7 @@ def glaive():
     frente. Cada ponta é um losango LARGO e deitado (0,5 m de largura), com um disco claro no meio: lê como estrela e
     não como cruz fina, dos dois lados."""
     f, c = "glaive", Vector(STAR)
-    H.frustum(f, "sash", c - Vector((0, 0.05, 0)), c + Vector((0, 0.05, 0)), (0.3, 0.3), (0.27, 0.27), sides=8)   # disco turquesa (um tom abaixo das pontas)
+    H.frustum(f, "sash", c - Vector((0, 0.05, 0)), c + Vector((0, 0.05, 0)), (0.3, 0.3), (0.27, 0.27), sides=8)   # disco vermelho (um tom abaixo das pontas)
     H.frustum(f, "gold", c - Vector((0, 0.09, 0)), c + Vector((0, 0.16, 0)), (0.17, 0.17), (0.12, 0.12), sides=8)    # cubo: o cabo do punho
     for dx, dz in ((1, 1), (-1, 1), (1, -1), (-1, -1)):       # em X: nenhuma ponta aponta para o corpo
         d = Vector((dx, 0, dz)).normalized()

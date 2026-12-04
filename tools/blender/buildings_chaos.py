@@ -183,12 +183,13 @@ def smoke_puff(p, pos, size=0.3):
 # ---------------------------------------------------------------------------------------------------------
 
 
-def citadel_body(p, cx, hand):
-    """Casco de escritório-matriz: bloco rebitado com arcos corporativos, o volante-maçaneta e os escudos da corte."""
+def citadel_body(p, cx, hand, body="iron", cornice="iron_lt"):
+    """Casco de escritório-matriz: bloco rebitado com arcos corporativos, o volante-maçaneta e os escudos da corte.
+    body/cornice: tons do casco e da cornija (a Grande Cidadela é negra de fuligem com a cinta de sangue)."""
     pad(p)
     box("c_foot", p["iron_dk"], (cx, 0, 0.1), (3.1, 3.1, 0.2), bevel=0.03)
-    box("c_body", p["iron"], (cx, 0, 0.3), (2.8, 2.8, 1.2), bevel=0.05, taper=0.96, taper_y=0.96)
-    box("c_cornice", p["iron_lt"], (cx, 0, 1.5), (2.95, 2.95, 0.12), bevel=0.02)
+    box("c_body", p[body], (cx, 0, 0.3), (2.8, 2.8, 1.2), bevel=0.05, taper=0.96, taper_y=0.96)
+    box("c_cornice", p[cornice], (cx, 0, 1.5), (2.95, 2.95, 0.12), bevel=0.02)
     xf = cx + 1.4
     for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
         box("c_pilaster", p["iron_dk"], (cx + sx * 1.38, sy * 1.38, 0.2), (0.26, 0.26, 1.3), bevel=0.02)
@@ -227,22 +228,33 @@ def h01d_chaos_citadel():
 
 
 def h03g_greater_chaos_citadel():
-    """Cidadela maior: segunda cúpula, mastro de estandarte da casa e sacada de avisos sobre a porta."""
+    """Cidadela maior, a mesma família subida de posto: casco negro de fuligem com cinta de sangue vivo sob a cornija, quatro
+    torreões redondos de canto com capuz cônico, segunda cúpula (a menor cheia de sangue), sacada de avisos sobre a
+    porta e o mastro do estandarte com a cruz-de-válvula da casa. Lê como a cidadela cinza, só que maior e mais rica."""
     p = pal()
-    citadel_body(p, 0.0, "ink")
-    dome_shell(p, (-0.5, 0.0, 1.62), 1.05)
-    dome_shell(p, (0.75, 0.0, 1.62), 0.7)
-    # Sacada de avisos: laje saliente sobre a porta, guarda-corpo e a placa de concessões em latão.
+    citadel_body(p, 0.0, "blood", body="soot", cornice="iron_dk")
+    box("frieze", p["blood"], (0, 0, 1.24), (2.82, 2.82, 0.2), bevel=0.0)     # cinta de sangue sob a cornija
+    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        x, y = sx * 1.42, sy * 1.42
+        cyl("turret", p["soot"], (x, y, 0.2), 0.3, 1.75, sides=8, bevel=0.0)
+        ring("turret_band", p["blood"], (x, y, 1.62), 0.3, 0.12, thick=0.04, sides=8)
+        cyl("turret_cap", p["iron_lt"], (x, y, 1.95), 0.34, 0.6, sides=8, top_radius=0.04, bevel=0.0)
+    dome_shell(p, (-0.45, 0.0, 1.62), 1.0)
+    x, y, z = 0.72, 0.0, 1.62
+    cyl("dome_drum", p["iron_dk"], (x, y, z), 0.74, 0.22, sides=14, bevel=0.0)
+    dome("dome_blood", p["blood"], (x, y, z + 0.22), 0.68, squash=0.85, sides=14)
+    ring("dome_band", p["iron_dk"], (x, y, z + 0.24), 0.68, 0.1, thick=0.03, sides=14)
+    # Sacada de avisos: laje saliente sobre a porta, guarda-corpo e a placa de concessões em ferro amarelado.
     for y in (-1.0, 0.0, 1.0):
         beam("balcony_brace", p["iron_dk"], (1.4, y, 1.0), (1.8, y, 1.5), thick=0.09)
     box("balcony", p["iron_lt"], (1.62, 0, 1.46), (0.6, 2.4, 0.1), bevel=0.02)
     box("balcony_rail", p["iron_dk"], (1.88, 0, 1.56), (0.05, 2.4, 0.22), bevel=0.0)
-    plate(p, (1.92, 0, 1.66), 1.2, 0.34, tone="brass", lines=2)
-    # Mastro do estandarte com a cruz-de-válvula da casa no topo.
+    plate(p, (1.92, 0, 1.66), 1.2, 0.34, tone="brass_old", lines=2)
+    # Mastro do estandarte com a cruz-de-válvula da casa no topo e o estandarte grande em sangue.
     box("mast", p["iron_dk"], (-1.25, -1.25, 1.5), (0.1, 0.1, 2.4), bevel=0.0)
-    box("standard", p["soot"], (-1.25, -1.0, 2.7), (0.04, 0.45, 0.8), bevel=0.0)
-    box("standard_stripe", p["ink"], (-1.22, -1.0, 3.15), (0.04, 0.45, 0.12), bevel=0.0)
-    valve_cross(p, (-1.25, -1.25, 3.9), 0.7, hand="ink")
+    box("standard", p["blood"], (-1.25, -0.9, 2.45), (0.05, 0.62, 1.05), bevel=0.0)
+    box("standard_stripe", p["soot"], (-1.22, -0.9, 3.15), (0.05, 0.62, 0.12), bevel=0.0)
+    valve_cross(p, (-1.25, -1.25, 3.9), 0.7)
 
 
 # ---------------------------------------------------------------------------------------------------------

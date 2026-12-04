@@ -637,9 +637,10 @@ def h07I_starfall_obelisk():
 # ---------------------------------------------------------------------------------------------------------
 
 
-def hunter_shed(p, tall=False):
+def hunter_shed(p, tall=False, roof="blue"):
     """Galpão baixo do posto de caça, de tábuas cinza-lilás, com a lona em duas águas. A cumeeira corre em y;
-    a frente (parede em x = -0,15) dá para a varanda em +x. tall levanta as paredes para a galeria de tiro."""
+    a frente (parede em x = -0,15) dá para a varanda em +x. tall levanta as paredes para a galeria de tiro;
+    roof é o tom da lona ("blue" no posto, "violet" no salão da patrulheira)."""
     wall_h = 1.4 if tall else 1.0
     box("shed_foot", p["concrete_dk"], (-1.0, 0.0, 0.1), (1.9, 2.6, 0.12), bevel=0.02)
     box("shed", p["wood"], (-1.0, 0.0, 0.2), (1.7, 2.4, wall_h), bevel=0.03)
@@ -647,8 +648,8 @@ def hunter_shed(p, tall=False):
         box("board_seam", p["wood_dk"], (-0.14, y, 0.25), (0.02, 0.03, wall_h - 0.1), bevel=0.0)
     top = 0.2 + wall_h
     w = 2.7 if tall else 2.3
-    prism("tarp_roof", p["blue"], (-1.0, 0.0, top), (w, 2.8, 0.85), ridge=0.5, bevel=0.02)
-    prism("tarp_fold", p["blue_dk"], (-1.02, 0.0, top + 0.03), (w - 0.5, 2.9, 0.5), ridge=0.5, bevel=0.0)
+    prism("tarp_roof", p[roof], (-1.0, 0.0, top), (w, 2.8, 0.85), ridge=0.5, bevel=0.02)
+    prism("tarp_fold", p[roof + "_dk"], (-1.02, 0.0, top + 0.03), (w - 0.5, 2.9, 0.5), ridge=0.5, bevel=0.0)
     box("ridge_pole", p["silver_dk"], (-1.0, 0.0, top + 0.82), (0.1, 3.0, 0.07), bevel=0.0)
     kit.chimney(p["rust"], p["silver_dk"], p["soot"], (-1.6, -0.95, top + 0.1), 0.95, radius=0.11)
     smoke(p, (-1.6, -0.95, top + 1.15), n=3, step=0.2)
@@ -679,10 +680,18 @@ def h00S_hunters_hall():
 
 
 def h03D_rangers_hall():
+    """O mesmo posto subido de posto: paredes altas, lona violeta (não azul), galeria de tiro coberta de ponta a
+    ponta e a torre de vigia no canto da galeria com o crescente grande de prata: maior e mais rico que o Hunter's Hall."""
     p = pal()
     pad(p)
     fog(p)
-    hunter_shed(p, tall=True)
+    hunter_shed(p, tall=True, roof="violet")
+    # Torre de vigia no canto da galeria, de frente para a câmera: caixa de tábuas sobre o deque, janela de vidro
+    # morto, telhado em pirâmide violeta e o crescente grande de prata (muda a silhueta, não só a cor).
+    box("lookout", p["wood_lt"], (1.15, -1.2, 1.65), (0.85, 0.85, 1.15), bevel=0.02)
+    box("lookout_slit", p["glass_dead"], (1.58, -1.2, 2.3), (0.03, 0.5, 0.25), bevel=0.0)
+    cyl("lookout_roof", p["violet_dk"], (1.15, -1.2, 2.8), 0.7, 0.5, sides=4, top_radius=0.0, bevel=0.0, rot=("Z", math.pi / 4))
+    crescent(p, (1.6, -1.2, 1.95), 0.3, thick=0.08, mid=0.0, span=200.0)
     # Galeria de tiro contínua na frente, sobre pernas; balaústres em crescentes de prata.
     for sy in (-1, 1):
         for x in (0.1, 1.5):
@@ -691,8 +700,10 @@ def h03D_rangers_hall():
     box("gallery_rail", p["silver_dk"], (1.6, 0.0, 2.05), (0.07, 2.6, 0.07), bevel=0.0)
     for i in range(7):
         crescent(p, (1.6, -1.2 + i * 0.4, 1.78), 0.19, thick=0.05, mid=90.0, span=180.0)
-    # Beiral fundo cobrindo só a metade de trás da galeria.
-    slab("deep_eave", p["blue"], [(0.2, 2.15), (1.0, 1.95), (1.0, 2.03), (0.2, 2.23)], 2.0, center=(0.0, 0.0, 0.0))
+    # Beiral fundo: lona violeta cobrindo a galeria inteira, apoiada em dois pilares de frente.
+    for y in (-0.45, 1.3):
+        box("eave_post", p["wood_dk"], (1.55, y, 1.6), (0.1, 0.1, 0.62), bevel=0.0)
+    slab("deep_eave", p["violet"], [(-0.2, 2.5), (1.75, 2.15), (1.75, 2.25), (-0.2, 2.6)], 2.0, center=(0.0, 0.45, 0.0))
     # Relicários de vidro frio pendurados sob a viga, um por patrulheira.
     for i in range(5):
         y = -1.0 + i * 0.5

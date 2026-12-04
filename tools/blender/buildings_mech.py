@@ -650,12 +650,42 @@ def winch_gantry(p, x, y, z):
     beam("winch_crank", p["soot"], (x, y - 0.46, z + 0.52), (x + 0.2, y - 0.46, z + 0.78), thick=0.04)
 
 
+# Perfil de um balão (fração do eixo, fração do raio): nariz e cauda rombudos, barriga cheia no meio.
+BAG = ((0.0, 0.2), (0.1, 0.72), (0.3, 1.0), (0.62, 1.0), (0.86, 0.74), (1.0, 0.22))
+
+
+def bag_k(t):
+    """Fração do raio do balão em t (0 nariz, 1 cauda), interpolada no perfil BAG."""
+    for (t0, k0), (t1, k1) in zip(BAG, BAG[1:]):
+        if t <= t1:
+            return k0 + (k1 - k0) * (t - t0) / (t1 - t0)
+    return BAG[-1][1]
+
+
+def gasbag(name, material, a, b, r, sides=10):
+    """Balão de lona em gomos de a até b (tronco de cone por trecho do perfil BAG): ovo em pé ou charuto deitado."""
+    a, b = Vector(a), Vector(b)
+    for (t0, k0), (t1, k1) in zip(BAG, BAG[1:]):
+        taper(name, material, a.lerp(b, t0), a.lerp(b, t1), r * k0, r * k1, sides)
+
+
 def h05J_aircraft_factory():
+    """Galpão do balão cativo: o hangar curto com UM balão-ovo de lona clara em pé sobre o pátio, preso ao guincho."""
     p = pal()
     fx, h = hangar(p, 2.7)
+    # O balão de observação: ovo em pé, faixa de perigo no bojo, barquinha de vime e o cabo até o tambor do guincho.
+    bx, by = 0.55, -0.45
+    gasbag("balloon", p["canvas"], (bx, by, 2.3), (bx, by, 4.12), 0.76)
+    ring("balloon_band", p["hazard"], (bx, by, 3.2), 0.72, 0.16, thick=0.04, sides=10)
+    for s in (-1, 1):
+        box("balloon_fin", p["canvas"], (bx - 0.55, by + s * 0.28, 2.75), (0.5, 0.06, 0.45), bevel=0.0, taper=0.4)
+    box("basket", p["belt"], (bx, by, 1.8), (0.42, 0.42, 0.3), bevel=0.02)
+    for sx, sy in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
+        beam("basket_rope", p["soot"], (bx + sx * 0.18, by + sy * 0.18, 2.1), (bx + sx * 0.4, by + sy * 0.4, 2.55), thick=0.025)
     top = 0.1 + h + 0.1
     mast(p, -1.25, 1.0, top, 2.7, windsock=True)
     winch_gantry(p, -0.45, -0.3, top)
+    beam("balloon_cable", p["soot"], (-0.45, -0.7, top + 0.52), (bx, by, 1.8), thick=0.035)
     # Cabo diagonal do topo do mastro até o canto da frente, e o tirante de pátio.
     beam("cable", p["soot"], (-1.25, 1.0, top + 2.65), (fx - 0.1, -1.3, top), thick=0.035)
     beam("tether", p["soot"], (-1.25, 1.0, top + 2.65), (1.55, 0.7, 0.12), thick=0.03)
@@ -669,13 +699,35 @@ def h05J_aircraft_factory():
     box("well_number_bar", p["soot"], (fx + 0.05, 1.2, 0.62), (0.02, 0.3, 0.05), bevel=0.0)
 
 
+def airship(p, x, z):
+    """O dirigível rígido amarrado entre os dois mastros: charuto comprido de lona cor de ferrugem ao longo de y, cintas de
+    latão, gôndola na quilha com o farol, empenagem em cruz e a hélice de empurrar na cauda (-y)."""
+    hull_mat = mat("oxide_canvas", 0xA0584A)   # lona dopada a óxido de ferro: o vermelho-ferrugem do dirigível
+    gasbag("airship", hull_mat, (x, 1.7, z), (x, -1.55, z), 0.6, sides=12)
+    for t in (0.18, 0.4, 0.6, 0.8):     # cintas de latão: o raio do perfil em t, um pouco por fora da lona
+        y, r = 1.7 - 3.25 * t, 0.6 * bag_k(t) + 0.03
+        taper("airship_rib", p["brass_dk"], (x, y + 0.04, z), (x, y - 0.04, z), r, r, 12)
+    box("airship_keel", p["iron_dk"], (x, 0.1, z - 0.66), (0.16, 2.4, 0.12), bevel=0.0)
+    box("gondola", p["iron"], (x, 0.35, z - 0.98), (0.4, 0.9, 0.32), bevel=0.03)
+    lens(p, (x, 0.8, z - 0.82), "y+", 0.08)
+    for s in (-1, 1):                   # empenagem em cruz na cauda
+        box("airship_fin", hull_mat, (x, -1.25, z + 0.25 if s > 0 else z - 0.65), (0.06, 0.55, 0.4), bevel=0.0)
+        box("airship_fin", hull_mat, (x + s * 0.45, -1.25, z - 0.03), (0.4, 0.55, 0.06), bevel=0.0)
+    disc("airship_prop", p["soot"], (x, -1.6, z), 0.32, 0.04, "y-", 6)
+
+
 def h09L_bomber_factory():
+    """Galpão do dirigível: o mesmo hangar, mais longo e de fundo aberto, dois mastros e o charuto cor de ferrugem amarrado
+    entre eles (o balão-ovo do Aircraft Factory cresceu para o dirigível de bombas)."""
     p = pal()
     fx, h = hangar(p, 3.3, open_end=True)
     top = 0.1 + h + 0.1
     mast(p, -1.4, 1.35, top, 2.6)
     mast(p, -1.4, -1.35, top, 2.6, windsock=True)
     beam("mast_span", p["soot"], (-1.4, 1.35, top + 2.55), (-1.4, -1.35, top + 2.55), thick=0.045)
+    airship(p, -0.6, 3.15)
+    for s in (-1, 1):
+        beam("mooring", p["soot"], (-1.4, s * 1.35, top + 2.5), (-0.6, s * 1.2, 3.5), thick=0.03)
     beam("cable", p["soot"], (-1.4, -1.35, top + 2.5), (fx - 0.05, 1.3, top), thick=0.035)
     winch_gantry(p, -0.45, 0.2, top)
     stack(p, (-1.45, 0.1, top), 0.7, 0.15)

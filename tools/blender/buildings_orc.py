@@ -826,27 +826,65 @@ def h02H_troll_hut():
         kit.spike(p["bone" if i % 2 else "bone_dk"], (pts[i][0], pts[i][1], pts[i][2] - 0.04), height=-0.28 - 0.06 * (i % 3), radius=0.04)
 
 
+def stilt_lodge(p, cx, cy):
+    """Casa comprida de toras sobre palafitas, telhado em A de couro verde-musgo com peles claras jogadas por cima."""
+    for x in (cx - 0.8, cx + 0.8):
+        for y in (cy - 1.1, cy, cy + 1.1):
+            box("stilt", p["timber_dk"], (x, y, 0.1), (0.16, 0.16, 0.7), bevel=0.0)
+    box("lodge_floor", p["timber_dk"], (cx + 0.15, cy, 0.78), (2.3, 2.6, 0.12), bevel=0.0)
+    box("lodge", p["timber"], (cx, cy, 0.9), (1.7, 2.3, 0.85), bevel=0.03)
+    for z in (1.05, 1.3, 1.55):
+        beam("log_line", p["timber_dk"], (cx + 0.86, cy - 1.15, z), (cx + 0.86, cy + 1.15, z), thick=0.06)
+    box("lodge_door", p["tar"], (cx + 0.84, cy + 0.45, 0.9), (0.06, 0.5, 0.65), bevel=0.0)
+    skull(p, (cx + 0.92, cy + 0.45, 1.68), 1.2)
+    prism("lodge_roof", p["cloth_g"], (cx, cy, 1.72), (2.3, 2.8, 1.12), ridge=0.5)
+    beam("ridge_pole", p["timber_dk"], (cx, cy - 1.55, 2.86), (cx, cy + 1.55, 2.86), thick=0.1)
+    for y0, y1, tone in ((cy - 1.2, cy - 0.35, "hide_lt"), (cy + 0.05, cy + 0.95, "bone_dk")):
+        # pele jogada na água da frente do telhado: do beiral até perto da cumeeira
+        slab("roof_pelt", p[tone], [(cx + 1.12, y0, 1.74), (cx + 1.12, y1, 1.74), (cx + 0.25, y1, 2.6), (cx + 0.25, y0, 2.6)], thick=0.04, toward=(1, 0, 1))
+    # Escada da frente; a chaminé é a pilha de barris listrada da Cabana do Troll (a marca da família), mais alta.
+    for y in (cy + 0.95, cy + 1.3):
+        beam("ladder_rail", p["timber_dk"], (cx + 1.75, y, 0.1), (cx + 1.15, y, 0.9), thick=0.06)
+    for t in (0.3, 0.6):
+        beam("ladder_rung", p["timber"], (cx + 1.75 - 0.6 * t, cy + 0.95, 0.1 + 0.8 * t), (cx + 1.75 - 0.6 * t, cy + 1.3, 0.1 + 0.8 * t), thick=0.05)
+    bx, by = cx - 1.0, cy - 1.25
+    for i in range(6):
+        cyl("flue_drum", p["rust" if i % 2 else "scrap_dk"], (bx + 0.04 * ((i * 3) % 3 - 1), by + 0.03 * (i % 2), 0.1 + i * 0.4), 0.2, 0.42, sides=8, bevel=0.0)
+    smoke(p, (bx, by, 2.55), 0.6, r=0.2)
+
+
+def pelt_frame(p, y, x0, x1, top):
+    """O quadro alto de esticar peles: dois mastros, travessas e três peles grandes amarradas em X."""
+    for x in (x0, x1):
+        box("frame_pole", p["timber_dk"], (x, y, 0.1), (0.14, 0.14, top - 0.1), bevel=0.0)
+    for z in (0.45, top - 0.2):
+        beam("frame_bar", p["timber_dk"], (x0 - 0.1, y, z), (x1 + 0.1, y, z), thick=0.09)
+    w = (x1 - x0) / 3
+    for i, tone in enumerate(("hide_lt", "bone_dk", "hide_lt")):
+        a, b = x0 + w * i + 0.08, x0 + w * (i + 1) - 0.08
+        slab("pelt", p[tone], [(a, y, 0.6), (b, y, 0.6), (b - 0.05, y, top - 0.35), (a + 0.05, y, top - 0.35)], thick=0.04, toward=(0, -1, 0))
+        cord_line(p, (a, y - 0.05, 0.6), (b - 0.05, y - 0.05, top - 0.35))
+        cord_line(p, (b, y - 0.05, 0.6), (a + 0.05, y - 0.05, top - 0.35))
+
+
 def h05E_trappers_hut():
-    """A mesma cabana de troll, atravessando um poço morto: o cabeçote sabotado rompe o piso e vira o alpendre."""
+    """Upgrade da Cabana do Troll, outro volume: casa comprida de toras sobre palafitas e telhado em A verde, montada
+    sobre um poço morto (o cabeçote sabotado sob o alpendre, tubo torto furando o piso), e o grande quadro de peles
+    esticadas do outro lado. A Cabana do Troll fica a tenda redonda de couro com a pilha de barris."""
     p = pal()
-    pad(p, rem=(1.0, -1.45), pool=(-0.2, 1.4))
-    troll_hut(p, center=(-0.55, 0.0), roof_r=1.2)
-    # Alpendre: o cabeçote do poço quebrado, com tubo torto e óleo preto.
-    cyl("wellhead", p["scrap_dk"], (0.75, 0.0, 0.1), 0.62, 0.32, sides=10, top_radius=0.55, bevel=0.0)
-    cyl("well_oil", p["oil"], (0.75, 0.0, 0.4), 0.45, 0.03, sides=10, bevel=0.0)
-    beam("broken_pipe", p["rust"], (0.6, 0.1, 0.4), (0.4, -0.15, 1.45), thick=0.17)
-    box("pipe_stump", p["tar"], (0.4, -0.15, 1.45), (0.22, 0.22, 0.08), bevel=0.0)
-    for a in (0.3, 1.5, 3.3, 4.6):
-        box("porch_plank", p["timber"], (0.75 + math.cos(a) * 0.78, math.sin(a) * 0.78, 0.1), (0.5, 0.2, 0.08), bevel=0.0, rot_z=a)
-    fire_pit(p, (1.4, -0.7, 0.1), r=0.3, size=0.3)
-    # Redes secando num quadro alto ao lado do fogo de piche; estacas de isca ao longo da cerca.
-    for y in (0.7, 1.7):
-        box("net_post", p["timber_dk"], (1.45, y - 0.2, 0.1), (0.09, 0.09, 1.9), bevel=0.0)
-    net(p, (1.45, 0.5, 1.95), (1.45, 1.5, 1.95), drop=0.9)
-    fence_line(p, (-1.65, -1.7), (1.4, -1.7), 6, 0.7, rail=False)
+    pad(p, rem=(1.0, -1.45), pool=(1.2, 0.5))
+    stilt_lodge(p, -0.5, -0.2)
+    # Alpendre sobre o poço quebrado: cabeçote, óleo preto e o tubo torto que rompe o piso.
+    cyl("wellhead", p["scrap_dk"], (0.85, -0.6, 0.1), 0.55, 0.32, sides=10, top_radius=0.5, bevel=0.0)
+    cyl("well_oil", p["oil"], (0.85, -0.6, 0.4), 0.4, 0.03, sides=10, bevel=0.0)
+    beam("broken_pipe", p["rust"], (0.85, -0.55, 0.4), (0.95, -0.8, 1.35), thick=0.17)
+    box("pipe_stump", p["tar"], (0.95, -0.8, 1.35), (0.22, 0.22, 0.08), bevel=0.0)
+    fire_pit(p, (1.4, -1.25, 0.1), r=0.28, size=0.28)
+    pelt_frame(p, 1.75, -1.5, 1.35, 3.17)
+    fence_line(p, (-1.65, -1.7), (1.0, -1.7), 5, 0.7, rail=False)
     for x in (-1.2, -0.3, 0.6):
         box("bait", p["hide_dk"], (x, -1.7, 0.78), (0.14, 0.14, 0.14), bevel=0.0)
-    drum(p, (-1.5, 1.55, 0.1))
+    drum(p, (1.5, 0.6, 0.1))
 
 
 def snare_hoop(knot, radius, tilt=0.15, thick=0.24):

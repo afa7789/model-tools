@@ -680,8 +680,10 @@ def n_h080_temple_of_riptide():
     p = pal()
     pad(p)
     conch_legs(p, 1.5, 1.15, 0.78)
-    cyl("deck", p["plate"], (0, 0, 1.45), 1.1, 0.14, sides=12, bevel=0.0)
-    rivets(p, (0, 0), 1.0, 1.59, count=12)
+    # Convés de chapa verde (o mesmo teto do Templo das Serpentes, agora redondo e no alto) com aba escura.
+    cyl("deck_eave", p["plate_dk"], (0, 0, 1.35), 1.22, 0.1, sides=12, bevel=0.0)
+    cyl("deck", p["verdi"], (0, 0, 1.45), 1.16, 0.14, sides=12, top_radius=1.1, bevel=0.0)
+    rivets(p, (0, 0), 1.0, 1.59, count=12, tone="verdi_dk")
     # Concha-portal em duas voltas, boca virada para +x.
     top = conch(p, (-0.2, 0, 1.59), 3, 0.98, 0.66)
     box("mouth_arch", p["tar"], (0.55, -0.3, 1.59), (0.2, 0.6, 0.75), bevel=0.0, taper=0.7, taper_y=0.8)
@@ -701,21 +703,34 @@ def n_h080_temple_of_riptide():
 
 
 def n_h01y_temple_of_snakes():
-    """Poleiro de sentinela: concha baixa só sobre o fundo, pórtico aberto à frente com as correntes de poleiro e a lanterna."""
+    """Poleiro de sentinela: alpendre baixo e largo de teto chato de verdigris sobre pilares de âncora, concha atarracada
+    no fundo e o mastro-poleiro alto com a verga e as correntes onde as serpentes dormem; lanterna de lente na entrada.
+    O irmão rico (h080) é a concha alta sobre pernas: aqui o que se lê é o teto chato e o mastro fino."""
     p = pal()
     pad(p)
-    for sx, sy, h in ((-1.15, 0.8, 1.35), (-1.15, -0.8, 1.35), (0.65, 0.9, 1.35), (0.65, -0.9, 1.35)):
-        cyl("pillar", p["plate_dk"], (sx, sy, 0.1), 0.17, h, sides=7, top_radius=0.14, bevel=0.0)
+    for sx, sy in ((-1.15, 0.8), (-1.15, -0.8), (0.65, 0.9), (0.65, -0.9)):
+        cyl("pillar", p["plate_dk"], (sx, sy, 0.1), 0.17, 1.2, sides=7, top_radius=0.14, bevel=0.0)
         ring("pillar_band", p["rust_dk"], (sx, sy, 0.6), 0.15, 0.08, thick=0.03, sides=7)
         kit.spike(p["rust_dk"], (sx + 0.1, sy * 1.12, 0.1), height=0.28, radius=0.16, lean=(0.1, 0.1 if sy > 0 else -0.1))
-    cyl("roof_slab", p["plate"], (-0.65, 0, 1.4), 1.05, 0.16, sides=12, bevel=0.0)
-    rivets(p, (-0.65, 0), 0.95, 1.56, count=12)
-    conch(p, (-0.7, 0, 1.56), 3, 0.85, 0.5)
+    # Teto chato e largo de chapa verde, com a aba de chapa escura em volta: o alpendre suspenso.
+    box("porch_eave", p["plate_dk"], (-0.25, 0, 1.3), (2.55, 2.45, 0.1), bevel=0.0)
+    box("porch_roof", p["verdi"], (-0.25, 0, 1.4), (2.4, 2.3, 0.16), bevel=0.02, taper=0.94, taper_y=0.94)
+    for y in (-0.75, 0.0, 0.75):
+        box("roof_seam", p["verdi_dk"], (-0.25, y - 0.04, 1.56), (2.2, 0.08, 0.04), bevel=0.0)
+    conch(p, (-0.75, 0, 1.56), 2, 0.72, 0.42)
+    # Mastro-poleiro no canto do fundo: haste, verga cruzada e as correntes com os poleiros pendurados.
+    mx, my = -1.2, 0.85
+    tube("perch_mast", p["rust"], (mx, my, 1.56), (mx, my, 3.32), 0.09, 0.07, sides=6)
+    cyl("mast_cap", p["rust_dk"], (mx, my, 3.3), 0.13, 0.15, sides=6, top_radius=0.05, bevel=0.0)
+    beam("mast_yard", p["rust_dk"], (mx, my - 0.7, 3.05), (mx, my + 0.55, 3.05), thick=0.08)
+    for y in (my - 0.65, my + 0.5):
+        chain(p, (mx, y, 3.05), (mx, y, 2.4), sag=0.0, n=3)
+        beam("mast_perch", p["leather_dk"], (mx - 0.25, y, 2.4), (mx + 0.25, y, 2.4), thick=0.07)
     # Pórtico da frente: viga de pilar a pilar e os poleiros em corrente, ao ar livre.
-    beam("gantry", p["rust"], (0.65, -0.9, 1.45), (0.65, 0.9, 1.45), thick=0.14)
+    beam("gantry", p["rust"], (0.65, -0.9, 1.3), (0.65, 0.9, 1.3), thick=0.14)
     for y in (-0.45, 0.45):
-        chain(p, (0.65, y, 1.45), (0.65, y, 0.8), sag=0.0, n=3)
-        beam("perch", p["leather_dk"], (0.15, y, 0.8), (1.15, y, 0.8), thick=0.09)
+        chain(p, (0.65, y, 1.3), (0.65, y, 0.75), sag=0.0, n=3)
+        beam("perch", p["leather_dk"], (0.15, y, 0.75), (1.15, y, 0.75), thick=0.09)
     # Lanterna de lente na entrada, num poste torto.
     hose(p, [(1.45, -1.2, 0.1), (1.5, -1.1, 0.6), (1.45, -1.2, 1.0), (1.55, -1.15, 1.3)], 0.045, "plate_dk", n=3, ribbed=False)
     lens(p, (1.55, -1.15, 1.3), 0.13, "x")
