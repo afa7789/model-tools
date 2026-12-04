@@ -54,6 +54,15 @@ Read, in this order:
 - When a grip depends on exact end vertices of a staff or weapon (check the original's HAND_UNIT), keep the
   original's end pieces (`H.frustum` ferrule, same tip point) and design between them.
 
+- Upgrade chains (user rule): a unit that is the upgrade of another must read as the same kind of creature or
+  machine as its predecessor (same species, material and palette family; the upgrade is the more senior, heavier
+  or more ornate form). tools/v2/predecessors.json maps unit id (lower case) to predecessor id. If yours has one,
+  read the predecessor's script (tools/blender/units/<pred>.py) and its sheet under
+  artifacts/model-sheets/hand/<pred>/ or <pred>-v2/ before designing, and say in your reply how the two relate.
+  This is about keeping the original's kinship, not a licence to redesign the unit.
+- Do not add props or concept elements the original script does not have (a prompt may describe the unit loosely;
+  the original script and sheet are the truth).
+
 ## Loop
     OUT_ID=<id>-base tools/blender/hand_review.sh <id> <family>                                   # once: the original
     UNIT_SCRIPT=tools/v2/units/<id>.py OUT_ID=<id>-v2 tools/blender/hand_review.sh <id> <family>   # yours
