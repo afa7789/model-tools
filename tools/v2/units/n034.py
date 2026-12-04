@@ -7,6 +7,7 @@ soft skin (hips, tucked waist, chest forward) under a feather ruff; every limb p
 a spar with knuckles and two scalloped feather fans (raspberry coverts, gold-edged primaries), wide enough to be the
 silhouette from the match camera; the headdress and the dorsal fan are few broad leaf feathers with a ridge.
 """
+import itertools
 import math
 import pathlib
 import sys
@@ -35,8 +36,8 @@ ROOT, WRIST, TIP = (0.5, 2.25, -0.14), (1.0, 1.5, -0.3), (1.3, 0.25, -0.75)
 W1, W2 = (-0.28, -0.3, -0.55), (-0.2, -0.52, -0.36)      # as penas de baixo pendem (para tras eram uma prateleira: liam como pedestal)
 SH, EL, HAND = (0.55, 2.15, 0.04), (0.88, 1.76, 0.14), (1.08, 1.52, 0.42)
 
-PRIMARIES = [(-0.02, -1.22, -0.78), (-0.3, -0.98, -0.92), (-0.5, -0.62, -0.9), (-0.52, -0.28, -0.72)]   # feather tips from the wrist
-GOLD_Y, GOLD_N = 0.86, (0, -1, -0.35)        # the plane below which the primaries are gold
+PRIMARIES = [(0.12, -1.24, -0.8), (-0.1, -1.0, -0.95), (-0.3, -0.62, -0.95), (-0.4, -0.28, -0.75)]   # feather tips from the wrist
+GOLD_Y, GOLD_N = 0.56, (0, -1, -0.35)        # the plane below which the primaries are gold
 
 # the trunk's sections: (height, half width, half depth front, half depth back)
 TRUNK = S.body([(0.90, 0.20, 0.15, 0.15), (1.04, 0.34, 0.25, 0.25), (1.28, 0.30, 0.22, 0.22), (1.50, 0.23, 0.19, 0.18),
@@ -55,14 +56,14 @@ def mid(a, b, t=0.5):
     return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
 
 
-def feather(bone, tone, root, tip, width, tip_tone=None, depth=0.05, side=X):
+def feather(bone, tone, root, tip, width, tip_tone=None, depth=0.05, side=X, cut=0.6):
     """A leaf feather: one flat skin with a ridge down both faces, widest past its middle, ending in a point.
-    `tip_tone` paints its outer two fifths."""
+    `tip_tone` paints its outer part, from `cut` on."""
     sections = [(root, width * 0.42, depth), (mid(root, tip, 0.55), width, depth * 1.2), (mid(root, tip, 0.86), width * 0.86, depth),
                 (tip, 0.0, 0.0)]
     piece = S.loft(bone, tone, sections, sides=4, shape="point", side=side)
     if tip_tone:
-        S.split(piece, mid(root, tip, 0.6), Vector(tip) - Vector(root), tone=tip_tone)
+        S.split(piece, mid(root, tip, cut), Vector(tip) - Vector(root), tone=tip_tone)
     return piece
 
 
@@ -74,7 +75,7 @@ def claw(bone, tone, a, b, c, r):
 def scallops(hub, tips, notch=0.1):
     """The rim of a feather fan: its tips with a notch toward the hub between each two."""
     rim = [tips[0]]
-    for a, b in zip(tips, tips[1:]):
+    for a, b in itertools.pairwise(tips):
         rim += [mid(mid(a, b), hub, notch), b]
     return rim
 
@@ -95,10 +96,10 @@ def tail_fan():
     for i, x in enumerate((-1.05, -0.54, 0.0, 0.54, 1.05)):
         root = (x * 0.2, 1.5, -0.20)
         tip = (x * 1.04, 2.8 - abs(x) * 0.45, -1.05 + abs(x) * 0.18)
-        feather("spine", "gold_dk", root, tip, 0.27, tip_tone="gold", depth=0.045)
+        feather("spine", "gold_dk", root, tip, 0.27, tip_tone="gold", depth=0.045, cut=0.7)
         if i % 2 == 0:
-            a, b = mid(root, tip, 0.66), mid(root, tip, 0.92)
-            S.loft("spine", "gem", [(a, 0.0, 0.0), (mid(a, b, 0.45), 0.15, 0.075), (b, 0.0, 0.0)], sides=4, shape="point", side=X)
+            a, b = mid(root, tip, 0.56), mid(root, tip, 0.92)
+            S.loft("spine", "gem", [(a, 0.07, 0.09), (mid(a, b, 0.45), 0.2, 0.1), (b, 0.08, 0.09)], sides=4, shape="rect", side=X)
 
 
 def mane():
@@ -160,7 +161,7 @@ def arms(s, side):
     S.limb(up, "maroon", sh, el, 0.17, 0.13, swell=1.1)
     S.joint(fore, "maroon", el, 0.13, 0.14)
     S.limb(fore, "maroon", el, hd, 0.14, 0.115, swell=1.08)
-    S.joint(fore, "gold", mid(hd, el, 0.1), 0.125, 0.125, grow=1.18, axis=Vector(hd) - Vector(el), squash=0.5)       # cuff
+    S.lathe(fore, "gold", mid(hd, el, 0.34), mid(hd, el, 0.02), [(0.125, 0.0), (0.16, 0.2), (0.15, 0.8), (0.115, 1.0)], sides=7)   # cuff
     palm = (hd[0] + 0.05 * s, hd[1] - 0.06, hd[2] + 0.08)
     S.hull(fore, "maroon_dk", S.ball(palm, (0.13, 0.11, 0.14), n=12))
     for dx, dz in ((-0.09, 0.0), (0.0, 0.1), (0.09, 0.0)):    # big light claws: they read from the match camera
@@ -180,13 +181,13 @@ def _wing_blend(p, up, low, wy):
 def wing(s, n):
     up, low = f"wing{n}.upper", f"wing{n}.lower"
     r, w, t = mx(ROOT, s), mx(WRIST, s), mx(TIP, s)
-    w1, w2 = mx(W1, s), mx(W2, s)
+    w1 = mx(W1, s)
     blend = lambda p, up=up, low=low, wy=WRIST[1]: _wing_blend(p, up, low, wy)  # noqa: E731
     # the spar: shoulder knuckle, arm, wrist knuckle, hand
     S.joint(up, RUFF, r, 0.13, 0.13, grow=1.2)
     S.limb(up, "maroon_dk", r, w, (0.13, 0.11), (0.1, 0.09), swell=1.1)
     S.joint(low, "maroon_dk", w, 0.1, 0.1, grow=1.2)
-    S.limb(low, "maroon_dk", w, mid(w, t, 0.8), 0.095, 0.05)
+    S.limb(low, "red_dk", w, mid(w, t, 0.8), 0.095, 0.05)
     # coverts: a broad raspberry fan from the shoulder over the arm
     coverts = [w, along(w, w1, 1.45), along(mid(r, w, 0.62), w1, 1.75), along(mid(r, w, 0.28), w1, 1.6), along(r, w1, 1.1)]
     H.soft(S.membrane(up, "red_lt", r, scallops(r, coverts, 0.08), thick=0.07), blend)

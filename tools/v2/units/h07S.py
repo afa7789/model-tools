@@ -80,18 +80,16 @@ def barrel():
 
 
 def deck():
-    """Conves desenhado em planta (proa em ponta, popa cortada) e amurada macica que segue a borda: proa inteira,
-    popa em dois quartos (a chamine passa no meio), meia-nau aberta para os canhoes e a vela."""
+    """Conves desenhado em planta (proa em ponta, popa cortada) e amurada macica que segue a borda:
+    proa em duas metades que fecham em ponta, popa em dois quartos (a chamine passa no meio), meia-nau aberta para os canhoes e a vela."""
     outline = list(DECK_EDGE) + [(z, -x) for z, x in reversed(DECK_EDGE[1:])]
     S.profile("hull", ("deck", "deck_dk", "wood_dk"), outline, DECK_Y1 - DECK_Y0, origin=(0, (DECK_Y0 + DECK_Y1) / 2, 0),
               u=Z, v=X, bevel=0.03)
     y, hw, hh = DECK_Y1 + 0.05, 0.05, 0.08
-    bow = [(0.6, 0.38), (0.5, 0.84), (0.27, 1.17), (0.0, 1.3)]
-    bow += [(-x, z) for x, z in reversed(bow[:-1])]
-    S.loft("hull", RAIL, [((x, y, z), hw, hh) for x, z in bow], shape="rect", side=X, front=Y)
-    for s in (1, -1):
-        stern = [(0.6, -0.5), (0.52, -0.98), (0.33, -1.24)]
-        S.loft("hull", RAIL, [((s * x, y, z), hw, hh) for x, z in stern], shape="rect", side=X, front=Y)
+    bow, stern = [(0.6, 0.38), (0.5, 0.84), (0.27, 1.17), (0.02, 1.31)], [(0.6, -0.5), (0.52, -0.98), (0.33, -1.24)]
+    for s in (1, -1):               # as duas metades da proa fecham em ponta
+        for run in (bow, stern):
+            S.loft("hull", RAIL, [((s * x, y, z), hw, hh) for x, z in run], shape="rect", side=X, front=Y)
 
 
 def spout():

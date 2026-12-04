@@ -1,9 +1,9 @@
-"""Drunken Brewmaster (n03O): medido em artifacts/model-sheets/refs/n03O/sheet.jpg.
+"""Drunken Brewmaster (n03O), v2 geometry: one skinned panda trunk, built joints, turned barrel, hat and kegs.
 
-    blender -b --factory-startup -P tools/blender/units/n03O.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/n03O.py OUT_ID=n03O-v2 tools/blender/hand_review.sh n03O biped
 
-Lendária, papel brute (idle_brute / walk_brute). O chapéu FICA (decisão do usuário): separa-se das irmãs de palha pelo
-chapéu creme de faixa âmbar, pelo barril 1,4x de aros claros com tampa âmbar e pelo galão verde 1,3x à frente.
+Skeleton, joints, pose constants, hose bone and spell overlay are the original's (tools/blender/units/n03O.py). The hat
+STAYS (user rule): cream cone, amber brim, tipped back so the white face shows from the match camera.
 """
 import math
 import pathlib
@@ -13,60 +13,76 @@ import bmesh
 import bpy
 from mathutils import Vector
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha; preto chapado virou carvão
-    "fur": 0x7A3F28, "fur_lt": 0x96553A, "fur_dk": 0x3E2420, "white": 0xF2EEEA, "white_dk": 0xD8D2CC,
-    "tan": 0xC9A262, "tan_dk": 0x9A7A46, "can": 0x35B07E, "can_dk": 0x237A58, "can_lt": 0x7FE0B0, "hose": 0x2A2228,
-    "patch": 0x6F7A48, "eye": 0x7FC4D4, "nose": 0x4A2A20,
+PALETTE = {
+    "fur": 0x7A3F28, "fur_lt": 0x96553A, "fur_dk": 0x5A2E20, "paw": 0x3E2420, "white": 0xF2EEEA, "white_dk": 0xD8D2CC,
+    "tan": 0xC9A262, "tan_lt": 0xDDBB7C, "tan_dk": 0x9A7A46, "can": 0x35B07E, "can_dk": 0x237A58, "can_lt": 0x7FE0B0,
+    "hose": 0x2A2228, "patch": 0x6F7A48, "eye": 0x7FC4D4, "nose": 0x4A2A20,
     "hat": 0xF1E6BE, "hat_dk": 0xD9C894, "amber": 0xFF9A1C, "amber_dk": 0xD9741A, "hoop": 0xEFE6C8,
 }
+FUR = ("fur_lt", "fur", "fur_dk")
+WOOD = ("tan_lt", "tan", "tan_dk")
+CANT = ("can_lt", "can", "can_dk")
 
 HIP, WAIST, NECK, TOP = 0.75, 1.3, 2.0, 2.72
 KNEE, ANKLE, LEG_X = 0.4, 0.1, 0.31
 RING = 0.62
 KEG_Z = -0.95
-# papel brute: punhos pendendo à frente dos joelhos (o clipe inclina o tronco 16 graus, por isso ficam altos e à frente
-# aqui); o punho direito traz o galão verde para a FRENTE e para o centro
 SHOULDER = {"L": (0.7, 1.98, 0.03), "R": (-0.7, 1.98, 0.03)}
 ELBOW = {"L": (0.95, 1.48, 0.3), "R": (-0.93, 1.52, 0.36)}
 WRIST = {"L": (0.92, 1.04, 0.72), "R": (-0.62, 1.26, 0.8)}
 FIST = {"L": (0.92, 0.76, 0.9), "R": (-0.5, 1.08, 0.98)}
-CAN = (-0.42, 0.66, 1.12)       # centro do galão, pendurado no punho direito
+CAN = (-0.42, 0.66, 1.12)       # centre of the jerrycan, hanging from the right fist
+
+# the trunk: (height, half width, half depth front, back): a pear with the belly ahead and sloped shoulders
+BODY = S.body([(0.6, 0.4, 0.34, 0.34), (0.8, 0.6, 0.54, 0.46), (1.1, 0.68, 0.68, 0.5), (1.4, 0.67, 0.64, 0.5),
+               (1.75, 0.7, 0.5, 0.48), (1.98, 0.6, 0.42, 0.42), (2.12, 0.34, 0.3, 0.3)])
+HAT_A = Vector((0, 2.41, 0.02))
+HAT_D = Vector((0, math.cos(math.radians(18)), -math.sin(math.radians(18))))     # tipped back: the face shows
 
 
-def head():
-    H.frustum("head", "white", (0, 2.02, 0.1), (0, 2.3, 0.12), (0.3, 0.28), (0.3, 0.28), sides=8)
-    H.frustum("head", "white", (0, 2.3, 0.12), (0, 2.44, 0.1), (0.3, 0.28), (0.22, 0.2), sides=8)
-    H.frustum("head", "white_dk", (0, 2.15, 0.3), (0, 2.12, 0.46), (0.14, 0.11), (0.09, 0.07), sides=6)      # focinho
-    H.box("head", "nose", (0, 2.17, 0.47), (0.09, 0.07, 0.05))
-    for s in (-1, 1):
-        H.box("head", "patch", (s * 0.13, 2.27, 0.38), (0.14, 0.1, 0.06))
-        H.box("head", "eye", (s * 0.12, 2.27, 0.42), (0.07, 0.025, 0.02))
-        H.frustum("head", "fur", (s * 0.34, 2.36, 0.04), (s * 0.4, 2.46, 0.04), (0.1, 0.07), (0.08, 0.06), sides=6)
-    # chapéu: aba maior de lendária, cone creme, faixa âmbar larga e ponteira âmbar
-    H.frustum("head", "hat_dk", (0, 2.27, 0.0), (0, 2.34, 0.0), (0.62, 0.62), (0.6, 0.6), sides=8)
-    H.frustum("head", "amber", (0, 2.34, 0.0), (0, 2.44, 0.0), (0.6, 0.6), (0.44, 0.44), sides=8)
-    H.frustum("head", "hat", (0, 2.44, 0.0), (0, 2.68, 0.0), (0.44, 0.44), (0.1, 0.1), sides=8)
-    H.frustum("head", "amber_dk", (0, 2.66, 0.0), (0, 2.8, 0.0), (0.12, 0.12), (0.04, 0.04), sides=6)
+def trunk_weight(p):
+    k = min(max((p[1] - 1.1) / 0.4, 0.0), 1.0)
+    return {"pelvis": 1 - k, "spine": k}
 
 
 def torso():
-    H.frustum("pelvis", "fur", (0, 0.66, 0), (0, WAIST, 0), (0.5, 0.46), (0.62, 0.55), sides=8)
-    H.frustum("pelvis", "white", (0, 0.86, 0.14), (0, 1.5, 0.14), (0.5, 0.48), (0.46, 0.45), sides=8)      # barriga branca
-    H.frustum("spine", "fur", (0, WAIST, 0), (0, 1.85, 0.0), (0.62, 0.55), (0.68, 0.5), sides=8)
-    H.frustum("spine", "fur_lt", (0, 1.85, 0.0), (0, 2.08, 0.02), (0.68, 0.5), (0.4, 0.36), sides=8)       # ombros
-    H.frustum("pelvis", "hose", (0, 0.84, 0), (0, 0.94, 0), (RING + 0.02, RING - 0.02), (RING + 0.02, RING - 0.02), sides=8)  # cinto
-
-
-def kegs():
-    for deg in (-62, -31, 0, 31, 62, 105, -105, 145, -145):
+    for part in S.loft("spine", FUR, [BODY(t) for t in (0.6, 0.8, 1.1, 1.4, 1.75, 1.98, 2.12)], sides=12, **BODY.frame):
+        H.soft(part, trunk_weight)
+    # the white belly: an oval lens lying on the trunk's own surface
+    pts = []
+    for k, off in ((1.0, -0.06), (0.88, 0.045), (0.45, 0.05)):
+        for i in range(10):
+            a = 2 * math.pi * i / 10
+            pts.append(S._at(BODY, 0.6 * k * math.cos(a), 1.36 + 0.46 * k * math.sin(a), 1, off))
+    pts.append(S._at(BODY, 0, 1.36, 1, 0.05))
+    H.soft(S.hull("spine", "white", pts), trunk_weight)
+    S.belt("pelvis", "hose", BODY, 0.8, 0.94, lift=0.035)
+    for deg in (0, 36, -36, 72, -72, 128, -128):
         a = math.radians(deg)
-        x, z = RING * math.sin(a) * 0.95, RING * math.cos(a)
-        H.frustum("pelvis", "tan", (x, 0.64, z), (x, 0.94, z), (0.12, 0.12), (0.15, 0.15), sides=6)
-        H.frustum("pelvis", "tan_dk", (x, 0.92, z), (x, 0.96, z), (0.1, 0.1), (0.1, 0.1), sides=6)
+        x, z = 0.66 * math.sin(a), (0.6 if abs(deg) < 90 else 0.52) * math.cos(a)
+        S.lathe("pelvis", WOOD, (x, 0.6, z), (x, 1.0, z), [(0.1, 0.0), (0.16, 0.18), (0.175, 0.5), (0.16, 0.82), (0.1, 1.0)], sides=7)
+
+
+def head():
+    skull = S.ball((0, 2.28, 0.14), (0.38, 0.3, 0.33), n=18) + [Vector((s * 0.36, 2.14, 0.26)) for s in (-1, 1)]
+    S.hull("head", "white", skull)
+    S.loft("head", "white_dk", [((0, 2.18, 0.34), 0.19, 0.13), ((0, 2.16, 0.54), 0.14, 0.1), ((0, 2.15, 0.6), 0.09, 0.06)],
+           sides=6, side=S.X, front=S.Y)
+    S.box("head", "nose", (0, 2.2, 0.6), (0.12, 0.09, 0.06), bevel=0.015)
+    for s in (-1, 1):
+        S.hull("head", "patch", S.ball((s * 0.17, 2.32, 0.41), (0.11, 0.085, 0.07), n=10))
+        S.box("head", "eye", (s * 0.16, 2.32, 0.475), (0.09, 0.04, 0.03), bevel=0.008)
+        S.hull("head", "fur", S.ball((s * 0.4, 2.4, 0.06), (0.11, 0.13, 0.09), n=10))          # ears under the brim
+    a, b = HAT_A, HAT_A + HAT_D * 0.5
+    S.lathe("head", "hat_dk", a, b, [(0.3, -0.06), (0.62, 0.0), (0.64, 0.08), (0.4, 0.12)], sides=10)
+    S.lathe("head", "amber", a, b, [(0.3, 0.06), (0.645, 0.07), (0.62, 0.15), (0.46, 0.35), (0.3, 0.35)], sides=10)
+    S.lathe("head", "hat", a, b, [(0.3, 0.28), (0.47, 0.3), (0.46, 0.36), (0.14, 0.84), (0.0, 0.86)], sides=10)
+    S.lathe("head", "amber_dk", a, b, [(0.15, 0.8), (0.11, 0.94), (0.0, 1.12)], sides=6)
 
 
 HOSE_A = (-0.2, 2.56, KEG_Z + 0.1)
@@ -106,54 +122,71 @@ def hose():
 
 
 def backpack():
-    """Barril das costas 1,4x: aros claros grossos, tampa âmbar acesa (o acento da lendária, atrás do chapéu)."""
+    """The back barrel: turned staves, three broad pale hoops, a lit amber lid (the legendary's accent)."""
     z = KEG_Z
-    ys, rs = (0.98, 1.36, 1.74, 2.12, 2.5), (0.36, 0.47, 0.5, 0.47, 0.36)
-    H.chain("spine", "tan", [(0, y, z) for y in ys], [(r, r * 0.92) for r in rs], sides=8)
-    for y, r in ((1.12, 0.43), (1.74, 0.53), (2.36, 0.43)):
-        H.frustum("spine", "hoop", (0, y - 0.07, z), (0, y + 0.07, z), (r, r * 0.92), (r, r * 0.92), sides=8)
-    H.frustum("spine", "amber_dk", (0, 2.5, z), (0, 2.56, z), (0.37, 0.34), (0.34, 0.31), sides=8)
-    H.frustum("spine", "amber", (0, 2.56, z), (0, 2.66, z), (0.3, 0.28), (0.2, 0.18), sides=8)
-    H.frustum("spine", "hose", (0, 1.7, z + 0.42), (0, 1.9, -0.45), (0.4, 0.06), (0.4, 0.06), sides=4)     # correias
+    a, b = (0, 0.98, z), (0, 2.5, z)
+    S.lathe("spine", WOOD, a, b, [(0.3, 0.0), (0.38, 0.02), (0.47, 0.25), (0.5, 0.5), (0.47, 0.75), (0.38, 0.98), (0.3, 1.0)], sides=10)
+    for t, r in ((0.1, 0.44), (0.5, 0.53), (0.9, 0.44)):
+        S.lathe("spine", "hoop", a, b, [(r - 0.04, t - 0.06), (r, t - 0.045), (r, t + 0.045), (r - 0.04, t + 0.06)], sides=10)
+    S.lathe("spine", "amber_dk", (0, 2.48, z), (0, 2.58, z), [(0.3, 0.0), (0.38, 0.2), (0.35, 1.0), (0.2, 1.0)], sides=10)
+    S.lathe("spine", "amber", (0, 2.56, z), (0, 2.68, z), [(0.2, 0.0), (0.31, 0.1), (0.22, 1.0), (0.0, 1.0)], sides=10)
+    S.box("spine", "hose", (0, 1.74, -0.52), (0.62, 0.5, 0.3), bevel=0.06)            # the saddle that carries it
     hose()
 
 
-def legs(s, side):
+def leg(s, side):
     x = s * LEG_X
-    H.frustum(f"thigh.{side}", "fur", (x, KNEE - 0.04, 0), (x, HIP + 0.1, 0), (0.22, 0.24), (0.3, 0.3), sides=6)
-    H.frustum(f"shin.{side}", "fur_dk", (x, 0.1, 0), (x, KNEE + 0.02, 0), (0.2, 0.21), (0.25, 0.25), sides=6)
-    H.frustum(f"foot.{side}", "fur_dk", (x, 0.1, -0.03), (x, 0.08, 0.32), (0.24, 0.17), (0.21, 0.1), sides=6)
-    H.frustum(f"foot.{side}", "fur_dk", (x, 0.04, -0.16), (x, 0.04, 0.34), (0.23, 0.04), (0.2, 0.04), sides=4)
+    hip, knee, ankle = (x, HIP, 0), (x * 1.06, KNEE, 0.02), (x * 1.06, 0.12, 0)
+    S.joint(f"thigh.{side}", "fur", hip, 0.3, 0.3, grow=1.0)
+    S.limb(f"thigh.{side}", "fur", hip, knee, (0.3, 0.31), (0.25, 0.26), swell=1.06)
+    S.joint(f"shin.{side}", "fur_dk", knee, 0.25, 0.25, grow=1.08)
+    S.limb(f"shin.{side}", "paw", knee, ankle, (0.25, 0.26), (0.23, 0.24))
+    foot = S.loft(f"foot.{side}", "paw", [((x * 1.06, 0.12, zz), w, up, 0.12) for zz, w, up in
+                                         ((-0.24, 0.16, 0.08), (-0.14, 0.25, 0.16), (0.2, 0.27, 0.15), (0.4, 0.22, 0.07), (0.47, 0.13, 0.02))],
+                  sides=8, side=S.X, front=S.Y, axis=S.Z)
+    S.cut(foot, (0, 0.015, 0), (0, -1, 0))
 
 
 def arm(s, side):
-    sh, el, wr, fi = SHOULDER[side], ELBOW[side], WRIST[side], FIST[side]
-    H.frustum("spine", "fur_lt", (s * 0.4, 2.1, 0), (s * 0.86, 1.86, 0.02), (0.2, 0.3), (0.2, 0.28), sides=6)     # ombro caído em cunha
-    H.frustum(f"arm.{side}", "fur", sh, el, (0.233, 0.251), (0.215, 0.224), sides=6)
-    H.frustum(f"forearm.{side}", "fur", el, wr, (0.215, 0.224), (0.206, 0.215), sides=6)
-    H.frustum(f"forearm.{side}", "fur_dk", wr, fi, (0.215, 0.224), (0.26, 0.269), sides=6)       # punho grande
-    H.frustum(f"forearm.{side}", "fur_dk", fi, (fi[0], fi[1] - 0.14, fi[2] + 0.05), (0.26, 0.269), (0.179, 0.188), sides=6)
+    up, fore = f"arm.{side}", f"forearm.{side}"
+    sh, el, wr, fi = (Vector(d[side]) for d in (SHOULDER, ELBOW, WRIST, FIST))
+    S.joint(up, FUR, sh + Vector((-s * 0.03, -0.05, 0)), 0.27, 0.27, grow=1.04)
+    S.limb(up, "fur", sh, el, (0.26, 0.27), (0.22, 0.23), swell=1.08)
+    S.joint(fore, "fur", el, 0.23, 0.23, grow=1.1)
+    S.limb(fore, "fur", el, wr, (0.22, 0.23), (0.21, 0.22), swell=1.06)
+    # the paw: the original's fist rings (the grip is measured on them) as one hull, with a knuckle ring between
+    tip = fi + Vector((0, -0.14, 0.05))
+    pts = []
+    for a, b, ra, rb in ((wr, fi, (0.215, 0.224), (0.26, 0.269)), (fi, tip, (0.26, 0.269), (0.179, 0.188))):
+        d = (S.K(b) - S.K(a)).normalized()
+        u = (Vector((1, 0, 0)) - d * d.x).normalized()
+        for c, r in ((S.K(a), ra), (S.K(b), rb)):
+            pts += H._ring(c, u, d.cross(u), r, 6)
+    pts = [Vector((q.x, q.z, -q.y)) for q in pts]
+    S.hull(fore, "paw", pts + S.ring_points([(wr.lerp(fi, 0.55), 0.245)], sides=8, axis=fi - wr))
 
 
 def jerrycan():
-    """Galão verde 1,3x, à frente do corpo e perto do centro: aparece dos dois lados."""
+    """Green jerrycan ahead of the body, near the middle: chamfered tank, sloped shoulder, grab bar and spout."""
     b, (x, y, z) = "forearm.R", CAN
-    H.frustum(b, "can", (x, y - 0.4, z), (x, y + 0.24, z), (0.41, 0.31), (0.41, 0.31), sides=4)
-    H.frustum(b, "can_lt", (x, y + 0.24, z), (x, y + 0.36, z), (0.41, 0.31), (0.3, 0.2), sides=4)      # topo chanfrado claro
-    H.box(b, "can_dk", (x, y - 0.42, z), (0.82, 0.05, 0.62))
-    H.frustum(b, "can_lt", (x, y + 0.3, z + 0.2), (x, y + 0.5, z + 0.5), (0.1, 0.1), (0.07, 0.07), sides=6)   # bico
+    S.box(b, "can_dk", (x, y - 0.42, z), (0.82, 0.05, 0.62), bevel=0)             # base plate: the original's far corners
+    S.box(b, CANT, (x, y - 0.09, z), (0.78, 0.62, 0.58), bevel=0.07)
+    S.box(b, "can_lt", (x, y + 0.215, z), (0.82, 0.05, 0.62), bevel=0)            # top rim: the original's top corners
+    S.loft(b, "can_lt", [((x, y + 0.22, z), 0.4, 0.3), ((x, y + 0.36, z - 0.03), 0.27, 0.2)], shape="rect", axis=S.Y)
+    S.profile(b, "can_dk", [(-0.24, 0.0), (-0.2, 0.2), (0.12, 0.2), (0.18, 0.0), (0.08, 0.0), (0.05, 0.1), (-0.13, 0.1), (-0.15, 0.0)],
+              0.12, origin=(x, y + 0.3, z - 0.02), u=S.Z, v=S.Y)
+    H.frustum(b, "can_lt", (x, y + 0.3, z + 0.2), (x, y + 0.5, z + 0.5), (0.1, 0.1), (0.07, 0.07), sides=6)   # spout, as measured
+    S.joint(b, "can_lt", (x, y + 0.3, z + 0.2), 0.1, 0.1, grow=1.25, n=10)
 
 
 def make():
     head()
     torso()
-    kegs()
     backpack()
-    arm(1, "L")
-    arm(-1, "R")
+    for s, side in S.SIDES:
+        arm(s, side)
+        leg(s, side)
     jerrycan()
-    for s, side in ((1, "L"), (-1, "R")):
-        legs(s, side)
 
 
 def joints():

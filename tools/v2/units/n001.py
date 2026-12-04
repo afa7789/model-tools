@@ -6,10 +6,11 @@ The trunk (tail tip -> pelvis -> chest -> neck) is ONE swept skin: a 9-point sec
 belly) through shaped rings, painted by section edge (belly cream, flanks red) and skinned softly ring by ring, so
 no joint of the spine, neck or tail can open. Limbs, head, horns and plates are convex hulls of designed points
 split by facet direction into up / side / under tones; every limb joint has a modelled knuckle on its pivot.
-Wings: a muscled arm, thin pale finger spars and broad maroon membranes (hand_shapes.membrane): the membrane, not
-the spars, is the colour mass the match camera sees, a value apart from the red body.
+Wings: a muscled arm, one pale leading finger, quiet ribs and broad maroon membranes (hand_shapes.membrane): the membrane, not
+the ribs, is the colour mass the match camera sees, a value apart from the red body.
 Skeleton, joints and pose constants are the original's (tools/blender/units/n001.py), unchanged.
 """
+import itertools
 import math
 import pathlib
 import sys
@@ -18,21 +19,21 @@ import bmesh
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
-import hand_shapes as S  # noqa: E402
-import hand_unit as H  # noqa: E402
+import hand_shapes as S
+import hand_unit as H
 
 PALETTE = {     # the original's tones (red is the identity) plus the shade steps of each
     "red": 0xD01A1E, "red_dk": 0x8E1218, "orange": 0xE8402A, "tan": 0xF0DCA8, "wing_arm": 0xE8402A,
-    "membrane": 0x5E1022, "black": 0x3E1A20, "grey": 0x4A4D55, "eye": 0xFFD020, "horn": 0xF0DCA8,
+    "membrane": 0x7A1424, "grey": 0x4A4D55, "eye": 0xFFD020, "horn": 0xF0DCA8,
     "white": 0xE8E2D0, "mouth": 0xFFB81A,
-    "red_md": 0xB4161B, "tan_dk": 0xCDB47E, "horn_dk": 0xC2AA78, "spar": 0xF08A50, "spar_dk": 0xC0502C, "rib": 0x94202C, "grey_lt": 0x6C707A,
+    "red_md": 0xB4161B, "tan_dk": 0xCDB47E, "horn_dk": 0xC2AA78, "spar": 0xEE6234, "spar_dk": 0xBE2C1E, "rib": 0x94202C, "claw": 0x741820, "grey_lt": 0x6C707A,
     "grey_dk": 0x34363C, "orange_dk": 0xBE2C1E,
 }
 FLESH = ("red", "red", "red_dk")
 SHADE = ("red", "red_md", "red_dk")
 PLATE = ("orange", "orange", "orange_dk")
 BONE = ("horn", "horn", "horn_dk")
-CLAW = ("black", "black", "black")
+CLAW = ("claw", "claw", "claw")       # a red-family dark: near-black claws were a dark speckle under the body at match size
 IRON = ("grey_lt", "grey", "grey_dk")
 SPAR = ("spar", "spar", "spar_dk")
 
@@ -130,7 +131,7 @@ def sweep(bone, pts, radii, tones, n=5, point=True):
         d = (p[min(i + 1, len(p) - 1)] - p[max(i - 1, 0)]).normalized()
         last = i == len(p) - 1
         rings.append([c] if last and point else ring(c, d, radii[i][0], radii[i][1], n))
-    for a, b in zip(rings, rings[1:]):
+    for a, b in itertools.pairwise(rings):
         emit(bone, a + b, tones, top=0.3, under=-0.3)
 
 
@@ -177,6 +178,7 @@ RINGS = [   # y, z, half width, dorsal reach, belly reach, weights
     (2.2, 0.31, 0.15, 0.16, 0.15, {N2: 1}),
     (2.3, 0.34, 0.11, 0.12, 0.11, {N2: 1}),
 ]
+BELLY = (6, 13)     # ring spans (pelvis to neck base) whose lower flanks take the belly tone
 BODY = {}
 
 
@@ -199,7 +201,10 @@ def trunk():
             normal = (face[1] - face[0]).cross(face[3] - face[0]) + (face[2] - face[1]).cross(face[0] - face[1])
             if normal.dot(sum(face, Vector()) / 4 - mid) < 0:
                 face.reverse()
-            groups.setdefault(EDGE_TONE[i], []).append(face)
+            tone = EDGE_TONE[i]
+            if tone == "tan_dk" and not BELLY[0] <= k < BELLY[1]:      # the wide belly is the chest's; tail and neck stay red
+                tone = "red_dk"
+            groups.setdefault(tone, []).append(face)
     for k in (0, len(RINGS) - 1):
         cap = rings[k][:]
         outward = centres[k] - centres[1 if k == 0 else k - 1]
@@ -256,7 +261,6 @@ def head():
         sweep("head", [flip(q, s) for q in ((0.17, 2.54, 0.3), (0.29, 2.8, 0.2), (0.37, 3.0, -0.02), (0.36, 3.1, -0.34))],
               [(0.13, 0.13), (0.105, 0.105), (0.07, 0.07), (0, 0)], BONE, n=5)                                     # horn, swept back
         sweep("head", [flip(q, s) for q in ((0.085, 2.38, 0.9), (0.09, 2.25, 0.93))], [(0.035, 0.035), (0, 0)], "white", n=4)
-        sweep("jaw", [flip(q, s) for q in ((0.07, 2.24, 0.8), (0.075, 2.36, 0.83))], [(0.03, 0.03), (0, 0)], "white", n=4)
     sweep("head", [(0, 2.5, 0.84), (0, 2.63, 0.8)], [(0.06, 0.07), (0, 0)], BONE, n=4)                             # nose horn
     emit("head", both([(0.12, 2.38, 0.46), (0.07, 2.39, 0.9), (0.12, 2.27, 0.46), (0.06, 2.3, 0.86)]), "mouth")
     jaw = [(0.17, 2.31, 0.38), (0.18, 2.22, 0.42), (0.09, 2.25, 0.9), (0.08, 2.19, 0.87), (0, 2.13, 0.6), (0, 2.17, 0.92),
@@ -282,7 +286,7 @@ def plates():
 def hind_leg(s, n):
     up, low = f"leg{n}.upper", f"leg{n}.lower"
     x = s * HIP_X
-    hip, knee = (x, HIP[0], HIP[1]), (x * 1.04, KNEE[0], KNEE[1])
+    knee = (x * 1.04, KNEE[0], KNEE[1])
     ank = (x, ANKLE[0], ANKLE[1])
     emit(up, loft((x, 1.1, -0.46), knee, [(0, 0.19, 0.26), (0.42, 0.25, 0.33), (1, 0.15, 0.17)], n=7), FLESH)      # haunch
     emit(up, loft((x + s * 0.11, 1.04, -0.42), (x + s * 0.12, 0.74, -0.14), [(0, 0.15, 0.2), (0.5, 0.19, 0.27), (1, 0.1, 0.13)],
@@ -309,8 +313,8 @@ def fore_leg(s, n):
     emit(low, loft(el, hd, [(0, 0.12, 0.13), (0.5, 0.115, 0.13), (1, 0.085, 0.09)], n=6), SHADE)
     emit(low, ball(hd, (0.11, 0.09, 0.11)), ("red_md", "red_md", "red_dk"))                                        # fist
     for dx in (-0.07, 0.0, 0.07):
-        sweep(low, [(hd[0] + dx, hd[1] - 0.02, hd[2] + 0.04), (hd[0] + dx * 1.3, hd[1] - 0.12, hd[2] + 0.13),
-                    (hd[0] + dx * 1.5, hd[1] - 0.25, hd[2] + 0.1)], [(0.04, 0.045), (0.032, 0.032), (0, 0)], CLAW, n=4)
+        sweep(low, [(hd[0] + dx, hd[1] - 0.02, hd[2] + 0.04), (hd[0] + dx * 1.5, hd[1] - 0.25, hd[2] + 0.12)],
+              [(0.045, 0.05), (0, 0)], CLAW, n=4)
 
 
 def scallop(a, b, hub, depth):

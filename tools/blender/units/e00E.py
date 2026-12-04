@@ -1,22 +1,29 @@
-"""Gêmeos (e00E): UMA figura, a magra de máscara sorridente abraçada ao livro-razão (e00E-a).
+"""Gêmeos (e00E), padrão de geometria v2: a mesma figura única do original (a criança magra de máscara sorridente
+abraçada ao livro-razão; a segunda figura da prancha é a unidade n02K), mesmo esqueleto, pose, paleta e chaves.
 
-Medida em artifacts/model-sheets/refs/e00E-a/sheet.jpg (a prancha que mostra só ela); a prancha e00E tem as duas.
+    UNIT_SCRIPT=tools/v2/units/e00E.py OUT_ID=e00E-v2 tools/blender/hand_review.sh e00E biped
 
-    blender -b --factory-startup -P tools/blender/units/e00E.py -- <out.glb>
+Tronco e capuz em pele única com seções desenhadas, mantelete de ombro caído com bico na frente, máscara em casca
+abaulada encaixada no capuz, sorriso e olhos em perfil (crescentes), juntas sobre os pivôs, sapato em cunha, livro
+de blocos chanfrados com cinta âmbar.
 """
 import pathlib
 import sys
 
 from mathutils import Vector
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # terno PRETO, como antes (pedido do usuário: os Twins são pretos); livro-razão creme; nimbo âmbar = acento da lendária
-    "suit": 0x1F1B1D, "suit_dk": 0x151214, "suit_lt": 0x2C2629, "mask": 0xEDE3CF, "red": 0xB5202C, "brow": 0x2A2020,
-    "book": 0xF4E8C8, "page": 0xF6F0DE, "spine": 0x151214, "halo": 0xFFB21E, "halo_dk": 0xC47A12, "sole": 0x100E0F,
+PALETTE = {     # terno PRETO (carvão, nunca 0x000000); livro-razão creme; cinta âmbar = acento
+    "suit": 0x1F1B1D, "suit_dk": 0x151214, "suit_lt": 0x2C2629, "suit_hi": 0x423A3F, "mask": 0xEDE3CF,
+    "red": 0xB5202C, "brow": 0x2A2020, "book": 0xF4E8C8, "page": 0xD8CCAE, "spine": 0x151214, "halo": 0xFFB21E, "sole": 0x100E0F,
 }
+SUIT = ("suit_lt", "suit", "suit_dk")
+CAPE = ("suit_hi", "suit_lt", "suit")
 
 # criança alta e fina dentro da mesma altura (TOP 2,72): pernas 1,15x (quadril 0,86 -> 0,99), tronco mais curto
 HIP, KNEE, ANKLE = 0.99, 0.55, 0.1
@@ -30,56 +37,86 @@ BOOK_LO, BOOK_HI = ((0.0, 1.38 - 0.42 * BOOK, 0.675 + 0.245 * BOOK), (0.0, 1.38 
 ELBOW = {"L": (0.52, 1.3, 0.16), "R": (-0.52, 1.3, 0.16)}
 WRIST = {"L": (0.27, 1.16, 0.66), "R": (-0.27, 1.16, 0.66)}
 
-
-def stack(bone, color, pts, sides=8):
-    """Pilha de troncos de cone sobrepostos: pts = [(x, y, z, rx, rz), ...]."""
-    for a, b in zip(pts, pts[1:]):
-        H.frustum(bone, color, a[:3], b[:3], a[3:], b[3:], sides=sides)
+TRUNK = S.body([(0.86, 0.17, 0.15, 0.15), (0.94, 0.25, 0.2, 0.2), (1.08, 0.285, 0.225, 0.23), (1.3, 0.245, 0.2, 0.185),
+                (1.56, 0.33, 0.255, 0.215), (1.74, 0.38, 0.25, 0.23), (1.86, 0.26, 0.2, 0.2), (1.95, 0.15, 0.15, 0.15)])
+# contorno unitário do mantelete: bico na frente (v = 1), costas largas
+BIB = [(1, 0), (0.86, 0.5), (0.5, 0.8), (0, 1.12), (-0.5, 0.8), (-0.86, 0.5), (-1, 0), (-0.8, -0.62), (-0.3, -0.98), (0.3, -0.98),
+       (0.8, -0.62)]
+# máscara (metros, em volta do centro): queixo fino, maçãs largas, testa alta
+MASK = [(0, -0.34), (0.15, -0.3), (0.27, -0.15), (0.315, 0.05), (0.27, 0.23), (0.14, 0.33), (0, 0.355), (-0.14, 0.33),
+        (-0.27, 0.23), (-0.315, 0.05), (-0.27, -0.15), (-0.15, -0.3)]
+FACE_Y = 2.2
+SMILE = [(-0.235, 0.02), (-0.12, -0.065), (0, -0.085), (0.12, -0.065), (0.235, 0.02), (0.17, -0.12), (0.08, -0.185), (0, -0.2),
+         (-0.08, -0.185), (-0.17, -0.12)]
+EYE = [(-0.105, -0.025), (-0.065, 0.05), (0, 0.08), (0.065, 0.05), (0.105, -0.025), (0.05, -0.02), (0, 0.005), (-0.05, -0.02)]
 
 
 def head():
-    stack("head", "suit", [(0, 1.8, -0.02, 0.2, 0.2), (0, 2.02, -0.04, 0.33, 0.31), (0, 2.3, -0.04, 0.37, 0.34)])
-    stack("head", "suit_lt", [(0, 2.3, -0.04, 0.37, 0.34), (0, 2.46, -0.06, 0.28, 0.27), (0, 2.56, -0.1, 0.12, 0.12)])     # topo do capuz, claro
-    stack("head", "mask", [(0, 1.86, 0.2, 0.2, 0.09), (0, 2.14, 0.24, 0.34, 0.12), (0, 2.34, 0.24, 0.33, 0.12), (0, 2.5, 0.17, 0.2, 0.08)], 8)
+    # capuz: recua na altura do rosto (a máscara é a frente da cabeça, visível de perfil e de cima), bico caído atrás
+    hood = [((0, 1.8, 0.0), 0.17, 0.17, 0.17), ((0, 1.92, -0.02), 0.27, 0.22, 0.26), ((0, 2.06, -0.04), 0.345, 0.22, 0.32),
+            ((0, 2.26, -0.06), 0.39, 0.22, 0.36), ((0, 2.4, -0.09), 0.36, 0.22, 0.34), ((0, 2.5, -0.14), 0.25, 0.18, 0.26),
+            ((0, 2.56, -0.22), 0.08, 0.07, 0.1)]
+    S.loft("head", CAPE, hood, sides=10, axis=Y)
+    # aba do capuz: moldura mais clara atrás da máscara
+    S.loft("head", "suit_lt", [((0, FACE_Y + 0.01, z), [(a * k, b * k) for a, b in MASK]) for z, k in ((0.0, 1.06), (0.14, 1.12), (0.19, 1.05))],
+           axis=Z)
+    S.loft("head", "mask", [((0, FACE_Y, z), [(a * k, b * k) for a, b in MASK]) for z, k in ((0.1, 0.96), (0.3, 1.0), (0.37, 0.88), (0.4, 0.62))],
+           axis=Z)
+    S.profile("head", "red", SMILE, 0.1, origin=(0, FACE_Y - 0.03, 0.375), u=X, v=Y)
     for s in (-1, 1):
-        H.box("head", "brow", (s * 0.14, 2.3, 0.365), (0.17, 0.05, 0.03))       # olhos sorrindo
-        H.box("head", "red", (s * 0.2, 2.14, 0.365), (0.11, 0.07, 0.03))          # pontas da boca
-    H.box("head", "red", (0, 2.05, 0.35), (0.3, 0.09, 0.03))
-    # (playtest alpha-19: saiu o nimbo âmbar atrás da cabeça, que lia como uma gola "nada a ver")
+        S.profile("head", "brow", EYE, 0.1, origin=(s * 0.14, FACE_Y + 0.11, 0.37), u=X, v=Y)
 
 
 def torso():
-    stack("pelvis", "suit", [(0, 0.92, 0, 0.26, 0.2), (0, 1.1, 0, 0.28, 0.22), (0, 1.32, 0, 0.27, 0.21)])
-    stack("spine", "suit", [(0, 1.3, 0, 0.27, 0.21), (0, 1.56, 0, 0.36, 0.24), (0, 1.74, 0, 0.42, 0.25)])
-    stack("spine", "suit_lt", [(0, 1.58, -0.02, 0.56, 0.34), (0, 1.8, -0.02, 0.44, 0.28), (0, 1.94, -0.02, 0.18, 0.18)])    # manto curto: ombro caído
+    S.loft("pelvis", "suit", [TRUNK(t) for t in (0.86, 0.94, 1.08, 1.3, 1.34)], sides=10, **TRUNK.frame)
+    S.loft("spine", SUIT, [TRUNK(t) for t in (1.27, 1.3, 1.56, 1.74, 1.86, 1.95)], sides=10, **TRUNK.frame)
+    # mantelete curto: ombro caído, bico na frente
+    cape = [((0, 1.47, -0.02), 0.5, 0.29, 0.32), ((0, 1.52, -0.02), 0.56, 0.35, 0.37), ((0, 1.68, -0.02), 0.5, 0.31, 0.33),
+            ((0, 1.82, -0.02), 0.4, 0.26, 0.28), ((0, 1.93, -0.02), 0.27, 0.2, 0.22), ((0, 1.99, -0.02), 0.17, 0.16, 0.17)]
+    S.loft("spine", CAPE, cape, axis=Y, outline=BIB)
 
 
 def leg(s, side):
     x0 = s * LEG_X
-    stack(f"thigh.{side}", "suit", [(x0, KNEE - 0.04, 0, 0.13, 0.14), (x0, 0.8, 0.01, 0.15, 0.16), (x0, HIP + 0.06, 0, 0.17, 0.18)], 6)
-    stack(f"shin.{side}", "suit", [(x0, ANKLE, 0, 0.11, 0.12), (x0, 0.34, 0, 0.12, 0.13), (x0, KNEE + 0.02, 0, 0.13, 0.14)], 6)
-    stack(f"foot.{side}", "suit_dk", [(x0, 0.16, -0.02, 0.13, 0.14), (x0, 0.05, 0.08, 0.14, 0.16), (x0, 0.04, 0.34, 0.11, 0.08)], 6)
-    H.frustum(f"foot.{side}", "sole", (x0, 0.015, -0.1), (x0, 0.015, 0.38), (0.14, 0.02), (0.11, 0.02), sides=4)
+    hip, knee, ankle = Vector((x0, HIP, 0)), Vector((x0, KNEE, 0)), Vector((x0, ANKLE, 0))
+    S.joint(f"thigh.{side}", "suit", hip + Vector((0, 0.02, 0)), 0.16, 0.17, grow=1.0)
+    S.limb(f"thigh.{side}", "suit", hip, knee, (0.16, 0.17), (0.125, 0.135), swell=1.06, bend=(0, 0, 0.02))
+    S.joint(f"shin.{side}", "suit", knee + Vector((0, 0, 0.02)), 0.125, 0.135, grow=1.08)
+    S.limb(f"shin.{side}", "suit", knee, ankle, (0.12, 0.13), (0.1, 0.105), swell=1.1, bend=(0, 0, -0.025))
+    S.joint(f"foot.{side}", "suit_lt", ankle + Vector((0, 0.04, 0)), 0.125, 0.125, axis=Y, squash=0.55)      # boca do sapato
+    shoe = [((x0, 0.1, -0.15), 0.08, 0.05, 0.06), ((x0, 0.1, -0.08), 0.125, 0.1, 0.075), ((x0, 0.1, 0.08), 0.14, 0.085, 0.075),
+            ((x0, 0.09, 0.26), 0.135, 0.04, 0.065), ((x0, 0.07, 0.38), 0.085, 0.01, 0.045)]
+    S.loft(f"foot.{side}", "suit_dk", shoe, sides=8, side=X, front=Y, axis=Z)
+    S.loft(f"foot.{side}", "sole", [((x0, 0.02, z), w, 0.02) for z, w in ((-0.17, 0.08), (-0.1, 0.135), (0.26, 0.145), (0.4, 0.09))],
+           shape="rect", side=X, front=Y, axis=Z)
 
 
 def arm(s, side):
-    ex, ey, ez = ELBOW[side]
-    wx, wy, wz = WRIST[side]
-    stack(f"arm.{side}", "suit_lt", [(s * (SH_X + 0.03), SH_Y + 0.04, 0, 0.16, 0.16), (s * 0.49, 1.5, 0.06, 0.14, 0.14), (ex, ey, ez, 0.12, 0.12)], 6)
-    stack(f"forearm.{side}", "suit", [(ex, ey, ez, 0.12, 0.12), ((ex + wx) / 2, (ey + wy) / 2, (ez + wz) / 2, 0.13, 0.13), (wx, wy, wz, 0.11, 0.11)], 6)
-    stack(f"forearm.{side}", "suit_dk", [(wx, wy, wz, 0.11, 0.11), (wx - s * 0.07, wy - 0.02, wz + 0.1, 0.11, 0.08)], 6)      # mão por baixo do livro
+    up, fore = f"arm.{side}", f"forearm.{side}"
+    sh, elbow, wrist = Vector((s * SH_X, SH_Y + 0.02, 0)), Vector(ELBOW[side]), Vector(WRIST[side])
+    S.joint(up, "suit", sh, 0.125, 0.125, grow=1.0)
+    S.limb(up, "suit", sh, elbow, 0.13, 0.115, swell=1.04)
+    S.joint(fore, "suit", elbow, 0.12, 0.125, grow=1.12)
+    S.limb(fore, "suit", elbow, wrist, 0.125, 0.105, swell=1.08)
+    run = (wrist - elbow).normalized()
+    S.joint(fore, "suit_lt", wrist - run * 0.05, 0.115, 0.115, grow=1.12, axis=run, squash=0.45)        # punho
+    palm = wrist + Vector((-s * 0.05, -0.015, 0.075))                                                   # luva por baixo do livro
+    S.hull(fore, "suit_dk", S.ball(palm, (0.115, 0.075, 0.13), n=12, axis=Y))
 
 
 def book():
-    """Livro-razão creme (0,4x do antigo: 0,34 x 0,33 x 0,17 m), à frente do peito e deitado 30 graus (a capa olha para
-    cima e para a frente); lombada escura embaixo e fecho âmbar; preso ao antebraço esquerdo."""
-    lo, hi, k = Vector(BOOK_LO), Vector(BOOK_HI), BOOK
-    H.frustum("forearm.L", "page", lo, hi, (0.5 * k, 0.19 * k), (0.5 * k, 0.19 * k), sides=4)    # miolo: folhas creme-claras
-    up = Vector((0, 0.5, 0.866))                                                                # normal da capa
-    for side in (-1, 1):
-        H.frustum("forearm.L", "book", lo + up * 0.21 * k * side, hi + up * 0.21 * k * side, (0.54 * k, 0.025), (0.54 * k, 0.025), sides=4)    # capas
-    H.frustum("forearm.L", "spine", lo.lerp(hi, -0.06), lo.lerp(hi, 0.1), (0.55 * k, 0.26 * k), (0.55 * k, 0.26 * k), sides=4)     # lombada, embaixo
-    H.frustum("forearm.L", "halo", lo.lerp(hi, 0.45) + up * 0.25 * k, lo.lerp(hi, 0.62) + up * 0.25 * k, (0.2 * k, 0.02), (0.2 * k, 0.02), sides=4)   # fecho âmbar
+    """Livro-razão creme (0,4x do antigo), à frente do peito e deitado 30 graus (a capa olha para cima e para a frente):
+    miolo recuado entre duas capas chanfradas, lombada escura embaixo e cinta âmbar em volta; preso ao antebraço
+    esquerdo."""
+    lo, hi = Vector(BOOK_LO), Vector(BOOK_HI)
+    along, up = (hi - lo).normalized(), Vector((0, 0.5, 0.866))
+    mid, length = lo.lerp(hi, 0.5), (hi - lo).length
+    axes = (X, along, up)
+    S.box("forearm.L", "page", mid + along * 0.015, (0.36, length - 0.02, 0.13), bevel=0.01, axes=axes)
+    for k in (-1, 1):
+        S.box("forearm.L", "book", mid + up * (0.078 * k), (0.42, length + 0.03, 0.04), bevel=0.012, axes=axes)
+    S.box("forearm.L", "spine", lo + along * 0.005, (0.43, 0.06, 0.205), bevel=0.015, axes=axes)
+    S.box("forearm.L", "halo", mid + along * 0.03, (0.445, 0.1, 0.225), bevel=0.012, axes=axes)
 
 
 def make():

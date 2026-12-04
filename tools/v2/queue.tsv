@@ -1,6 +1,6 @@
 unit	family	gold	building	race	sheet	state
 n01P	hydra	675	h05F	Naga	1	installed
-e00E	biped	550	h06O	Chaos	1	won, waits n02K
+e00E	biped	550	h06O	Chaos	1	installed
 n02I	biped	550	h06L	Northern	1	keep-v1 (blind 0/3)
 h04I	harpy	520	h04U	Corrupted	1	installed
 n000	biped	500	h007	Chaos	1	installed
@@ -9,15 +9,15 @@ n027	biped	500	h09Y	Corrupted	1	installed
 u000	drake	500	h01S	Undead	1	installed
 n02G	biped	450	h06D	Orc	1	installed
 n02Z	quadruped	450	n038	Desert	1	installed
-e00F	biped	440	h028	Nature	1	won, waits e00F_tree
+e00F	biped	440	h028	Nature	1	installed
 n02J	walker	425	h06Z	Mech	1	todo
-n03M	biped	420	n03L	Pandaren Empire	1	todo
-n034	harpy	415	n031	Desert	1	todo
-e004	biped	400	h03E	Nightelf	1	todo
-e00C	biped	400	h01J	Nature	1	todo
-n014	biped	400	h03S	Northern	1	todo
-n03O	biped	385	n03P	Pandaren Empire	1	todo
-h07S	aircraft	380	n03Q	Pandaren Empire	1	todo
+n03M	biped	420	n03L	Pandaren Empire	1	installed
+n034	harpy	415	n031	Desert	1	installed
+e004	biped	400	h03E	Nightelf	1	installed
+e00C	biped	400	h01J	Nature	1	installed
+n014	biped	400	h03S	Northern	1	round 2 (blind 1/3)
+n03O	biped	385	n03P	Pandaren Empire	1	installed
+h07S	aircraft	380	n03Q	Pandaren Empire	1	installed
 o001	vehicle	380	h02I	Orc	1	todo
 n01T	biped	375	h05U	Mech	1	todo
 n00E	biped	370	h01T	Undead	1	todo
@@ -26,7 +26,7 @@ h00W	biped	360	h00X	Elf	1	todo
 h07B	biped	360	h09X	Elf	1	todo
 o00H	vehicle	360	n03N	Pandaren Empire	1	todo
 e005	vehicle	350	h070	Elf	1	todo
-n001	drake	350	h009	Chaos	1	todo
+n001	drake	350	h009	Chaos	1	installed
 n00S	naga	350	h01Z	Naga	1	todo
 n01Y	bird_rider	310	h06Y	Elf	1	todo
 n02A	drake	310	h027	Nature	1	todo
@@ -177,7 +177,7 @@ builder_pandaren	biped	-	-	-	1	todo
 builder_ultimate	biped	-	-	-	1	todo
 builder_undead	biped	-	-	-	1	todo
 e00D	biped	-	-	-	1	todo
-e00F_tree	biped	-	-	-	0	todo
+e00F_tree	biped	-	-	-	0	installed
 e00S	wraith	-	-	-	1	todo
 h01V	biped	-	-	-	1	todo
 n00C	biped	-	-	-	1	todo
@@ -190,7 +190,7 @@ n01M	biped	-	-	-	1	todo
 n01Q	hydra	-	-	-	1	todo
 n01R	hydra	-	-	-	1	todo
 n01S	biped	-	-	-	1	todo
-n02K	biped	-	-	-	0	todo
+n02K	biped	-	-	-	0	installed
 n03C	wraith	-	-	-	0	todo
 n03V	vehicle	-	-	-	1	todo
 perk_bird	bird	-	-	-	1	todo

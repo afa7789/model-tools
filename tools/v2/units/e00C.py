@@ -45,7 +45,7 @@ TIPX, TIPY, TIPZ = 1.28, 2.98, -0.34     # ponta da galhada: a lanterna pende de
 # the trunk: (height, half width, half depth front, half depth back) about the line x = 0, z = -0.04
 CHEST = S.body([(1.2, 0.45, 0.33, 0.32), (1.5, 0.56, 0.4, 0.35), (1.86, 0.8, 0.47, 0.42), (2.04, 0.74, 0.43, 0.4),
                 (2.2, 0.46, 0.3, 0.3)], origin=(0, 0, -0.04))
-HIPS = S.body([(0.76, 0.34, 0.26), (0.94, 0.45, 0.32), (1.34, 0.47, 0.35)])
+HIPS = S.body([(0.74, 0.28, 0.24), (0.96, 0.46, 0.33), (1.34, 0.47, 0.35)])
 
 
 def lerp(a, b, t):
@@ -69,7 +69,7 @@ def mass(bone, tones, points, cuts=(), top=S.TOP, **kw):
 
 
 def torso():
-    S.loft("pelvis", BARK, [HIPS(t) for t in (0.76, 0.94, 1.34)], sides=10, **HIPS.frame)
+    S.loft("pelvis", BARK, [HIPS(t) for t in (0.74, 0.96, 1.34)], sides=10, **HIPS.frame)
     S.belt("pelvis", "moss_dk", HIPS, 1.12, 1.36, lift=0.05, sides=10)                                       # moss girdle
     S.loft("spine", BARK, [CHEST(t) for t in (1.2, 1.5, 1.86, 2.04, 2.2)], sides=12, **CHEST.frame)
     S.limb("spine", "bark", (0, 2.08, 0.0), (0, 2.34, 0.2), 0.25, 0.18, sides=7)                             # neck
@@ -77,18 +77,19 @@ def torso():
     S.profile("spine", "glow", [(0, -0.04), (0.07, 0.14), (0.05, 0.3), (0.14, 0.42), (0.17, 0.62), (0.08, 0.72), (0.01, 0.64),
                                 (-0.09, 0.74), (-0.17, 0.58), (-0.12, 0.4), (-0.06, 0.26), (-0.08, 0.1)],
               0.14, origin=(0, 1.24, 0.255), u=X, v=(0, 0.63, 0.14))
-    # moss mantle on the back: one wide plate over the shoulder blades, a darker one under it
-    S.band("spine", "moss", CHEST, [(0, 1.66), (0, 2.06)], 0.86, face=-1, lift=0.06)
-    S.band("spine", "moss_dk", CHEST, [(0, 1.28), (0, 1.58)], 0.56, face=-1, lift=0.05)
+    # moss mantle on the back: the hull of the trunk's own back, grown: a shield over the shoulder blades
+    back = S.ring_points([CHEST(t, 0.07) for t in (1.62, 1.86, 2.04, 2.16)], sides=12, **CHEST.frame)
+    shield = [p for p in back if p.z < -0.2 and p.y > 1.5 + 0.5 * abs(p.x)]
+    mass("spine", MOSS, [*shield, S.on(CHEST, 0.0, 1.42, face=-1)[0] + Vector((0, 0, -0.06)), (0.3, 1.9, -0.1), (-0.3, 1.9, -0.1)])
 
 
 def head():
     """Deer skull mask: one hull, wide flat brow, cheeks, a long muzzle that drops forward."""
-    skull = both([(0.16, 2.5, 0.02), (0.22, 2.3, -0.02), (0.15, 2.08, 0.1), (0.26, 2.54, 0.3), (0.25, 2.3, 0.36),
-                  (0.14, 2.3, 0.6), (0.15, 2.12, 0.5), (0.1, 2.1, 0.74), (0.08, 1.96, 0.72), (0.1, 1.98, 0.5)])
-    mass("head", BONE, [*skull, (0, 2.6, 0.2), (0, 2.38, 0.62)])
+    skull = both([(0.18, 2.52, 0.0), (0.24, 2.3, -0.02), (0.16, 2.06, 0.1), (0.31, 2.58, 0.3), (0.29, 2.3, 0.38),
+                  (0.17, 2.32, 0.64), (0.18, 2.1, 0.52), (0.13, 2.1, 0.82), (0.11, 1.92, 0.8), (0.12, 1.94, 0.52)])
+    mass("head", BONE, [*skull, (0, 2.64, 0.2), (0, 2.4, 0.66)])
     for s in (-1, 1):                                                                                         # sockets, under the brow
-        S.box("head", "socket", (s * 0.15, 2.39, 0.4), (0.16, 0.15, 0.12), bevel=0.04, axes=((1, 0, -s * 0.5), (0, 1, -0.3), Z), taper=0.7)
+        S.box("head", "socket", (s * 0.19, 2.43, 0.47), (0.2, 0.18, 0.16), bevel=0.04, axes=((1, 0, -s * 0.5), (0, 1, -0.3), Z), taper=0.7)
         S.joint("head", "antler_dk", (s * 0.15, 2.5, 0.12), 0.17, 0.15, grow=1.0)                             # burr the antler grows from
 
 
@@ -101,7 +102,7 @@ def antlers():
         for a, b, bend in (((0.5, 2.68, 0.06), (0.46, 3.14, 0.34), (0.06, 0.0, -0.06)),                      # brow tine, forward
                            ((0.88, 2.86, -0.02), (0.8, 3.16, -0.42), (0.07, 0.03, 0.05)),                    # back tine
                            ((1.1, 3.0, -0.16), (1.02, 3.16, 0.1), (0.04, 0.0, -0.03))):                      # crown tine
-            S.limb("head", "antler_dk", mirror(a, s), mirror(b, s), 0.12, 0.035, bend=mirror(bend, s), sides=5)
+            S.limb("head", "antler_dk", mirror(a, s), mirror(b, s), 0.14, 0.06, bend=mirror(bend, s), sides=5)
         x = s * TIPX
         S.lathe("head", "wood", (x, 2.24, TIPZ), (x, 2.4, TIPZ), [(0.1, 0), (0.2, 0.35), (0.22, 1)], sides=6)                    # foot
         S.lathe("head", "glow", (x, 2.36, TIPZ), (x, 2.88, TIPZ), [(0.19, 0), (0.26, 0.2), (0.27, 0.62), (0.21, 1)], sides=6)    # glass
@@ -111,41 +112,42 @@ def antlers():
 
 def pauldron(s, side):
     """A thick slab of moss lying on the shoulder: a ridge by the neck, falling outward to a vertical skirt."""
-    slab = [(0.46, 2.22, -0.3), (0.46, 2.24, 0.3), (0.62, 2.4, -0.38), (0.64, 2.42, 0.36), (0.9, 2.36, -0.42), (0.92, 2.38, 0.42),
-            (1.2, 2.06, -0.38), (1.22, 2.04, 0.4), (1.22, 1.74, -0.26), (1.24, 1.7, 0.3), (0.96, 1.72, -0.3), (0.98, 1.7, 0.34),
+    slab = [(0.46, 2.22, -0.3), (0.46, 2.24, 0.3), (0.62, 2.38, -0.34), (0.64, 2.4, 0.34), (0.9, 2.34, -0.38), (0.92, 2.36, 0.4),
+            (1.14, 2.08, -0.36), (1.16, 2.06, 0.38), (1.16, 1.88, -0.26), (1.18, 1.86, 0.3), (0.96, 1.86, -0.3), (0.98, 1.84, 0.34),
             (0.6, 2.06, -0.32), (0.6, 2.06, 0.34)]
     mass(f"arm.{side}", MOSS, [mirror(p, s) for p in slab])
 
 
 def bracer(bone, s, el, wr):
-    """Moss on the outside of the forearm: the forearm's own skin grown, cut to its outer upper half."""
-    ring = S.ring_points([(el.lerp(wr, 0.2), 0.3), (el.lerp(wr, 0.45), 0.34), (el.lerp(wr, 0.74), 0.3)], sides=8)
-    mass(bone, MOSS, ring, cuts=[(el.lerp(wr, 0.45) + Vector((s * 0.06, 0.04, 0)), (-s, -0.7, 0))])
+    """Moss on the outside of the forearm: the hull of the outer upper half of the forearm's own rings, grown."""
+    ring = S.ring_points([(el.lerp(wr, 0.25), 0.28), (el.lerp(wr, 0.45), 0.32), (el.lerp(wr, 0.7), 0.28)], sides=8)
+    mid, out = el.lerp(wr, 0.45), Vector((s, 0.33, 0)).normalized()
+    mass(bone, MOSS, [p for p in ring if (p - mid).dot(out) > -0.06])
 
 
 def fist(bone, wr):
     """Left: a closed wooden fist, knuckles forward, the index knuckle leading (the measured tip of the hand)."""
     block = [(0.54, 1.68, 0.72), (0.54, 1.36, 0.72), (0.98, 1.7, 0.7), (0.98, 1.34, 0.7), (0.5, 1.72, 0.98), (0.5, 1.33, 0.98),
-             (1.0, 1.72, 0.92), (1.0, 1.33, 0.92), (0.594, 1.616, 1.164), (0.594, 1.432, 1.164), (0.92, 1.62, 1.08), (0.92, 1.43, 1.08),
+             (1.0, 1.72, 0.92), (1.0, 1.33, 0.92), (0.594, 1.616, 1.164), (0.594, 1.432, 1.164), (0.92, 1.6, 1.08), (0.946, 1.467, 1.133),
              (0.62, 1.76, 0.86), (0.92, 1.76, 0.84), (0.62, 1.3, 0.86), (0.92, 1.3, 0.84)]
     mass(bone, KNOT, block)
-    S.limb(bone, "bark", (0.5, 1.6, 0.8), (0.46, 1.44, 1.04), 0.11, 0.08, sides=5)                             # thumb across the fingers
+    S.limb(bone, "bark", (0.52, 1.62, 0.8), (0.51, 1.46, 1.0), 0.11, 0.07, sides=5)                             # thumb across the fingers
     S.joint(bone, "bark", wr, 0.21, 0.2, grow=1.1)
 
 
 def open_hand(bone, wr):
     """Right: a cupped palm under the sap, fingers curled up at the front, thumb on the inside."""
-    palm = [(-0.94, 1.5, 0.7), (-0.62, 1.5, 0.7), (-0.96, 1.62, 0.72), (-0.6, 1.62, 0.72), (-0.98, 1.44, 0.98), (-0.44, 1.44, 0.98),
-            (-0.94, 1.46, 1.24), (-0.5, 1.46, 1.24), (-0.9, 1.7, 1.33), (-0.52, 1.7, 1.33), (-0.98, 1.64, 1.0), (-0.42, 1.62, 1.0)]
+    palm = [(-0.94, 1.5, 0.7), (-0.62, 1.5, 0.7), (-0.96, 1.62, 0.72), (-0.6, 1.62, 0.72), (-0.96, 1.46, 0.98), (-0.54, 1.47, 0.98),
+            (-0.88, 1.5, 1.24), (-0.5, 1.5, 1.24), (-0.9, 1.7, 1.33), (-0.52, 1.7, 1.33), (-0.96, 1.64, 1.0), (-0.55, 1.62, 0.97)]
     mass(bone, KNOT, palm)
-    S.limb(bone, "bark", (-0.5, 1.56, 0.82), (-0.4, 1.76, 1.08), 0.11, 0.07, sides=5)                          # thumb
+    S.limb(bone, "bark", (-0.54, 1.56, 0.82), (-0.48, 1.74, 1.08), 0.11, 0.06, sides=5)                          # thumb
     S.joint(bone, "bark", wr, 0.21, 0.2, grow=1.1)
     # the sap: a faceted drop, its widest ring low; the front vertex of that ring is the original's measured tip
     c = Vector((-0.684, 1.832, 1.108))
-    ring = [c + Vector((0.26 * math.sin(i * math.pi / 3), 0, 0.26 * math.cos(i * math.pi / 3))) for i in range(6)]
-    low = [c + Vector((0.15 * math.sin(a), -0.2, 0.15 * math.cos(a))) for a in (0.5, 2.6, 4.7)]
-    high = [c + Vector((0.14 * math.sin(a), 0.2, 0.14 * math.cos(a))) for a in (1.5, 3.6, 5.7)]
-    mass(bone, ("glow_lt", "glow", "glow"), [*ring, *low, *high, c + Vector((0.03, 0.34, -0.02))], top=0.35)
+    ring = [c + Vector((r * math.sin(i * math.pi / 3), 0, r * math.cos(i * math.pi / 3))) for i, r in enumerate((0.26, 0.24, 0.26, 0.26, 0.24, 0.24))]
+    low = [c + Vector((0.15 * math.sin(a), -0.2, 0.15 * math.cos(a))) for a in (0.6, 2.7, 4.8)]
+    high = [c + Vector((0.14 * math.sin(a), 0.13, 0.15 * math.cos(a))) for a in (1.5, 3.6, 5.7)]
+    mass(bone, ("glow_lt", "glow", "glow"), [*ring, *low, *high, c + Vector((0.03, 0.22, -0.02))], top=0.35)
 
 
 def arm(s, side):
@@ -165,15 +167,15 @@ def arm(s, side):
 
 def leg(s, side):
     x = s * LEG_X
-    S.limb(f"thigh.{side}", BARK, (x, HIP + 0.1, -0.02), (x, KNEE, -0.03), (0.27, 0.28), (0.21, 0.21), swell=1.1, sides=8, axis=Y)
+    S.limb(f"thigh.{side}", BARK, (x, HIP + 0.1, -0.02), (x, KNEE, -0.03), (0.26, 0.28), (0.19, 0.2), swell=1.18, sides=8, axis=Y)
     S.loft(f"shin.{side}", DARK, [((x, KNEE + 0.02, -0.03), 0.21), ((x, 0.3, -0.03), 0.19), ((x, 0.12, -0.02), 0.25),
                                   ((x, 0.0, -0.02), 0.31)], sides=8, axis=Y)                                 # trunk flaring into the stump
     mass(f"shin.{side}", ("moss", "moss_dk", "moss_dk"), S.ball((x, KNEE + 0.02, 0.05), (0.24, 0.2, 0.25), n=14),
          jitter=0.06, seed=5 + s)                                                                             # moss knot on the knee pivot
     foot = f"foot.{side}"
-    for tip, bend in (((x + s * 0.34, 0.0, 0.34), (0, 0.12, 0)), ((x - s * 0.12, 0.0, 0.52), (0, 0.12, 0)),   # three arched roots
-                      ((x + s * 0.2, 0.0, -0.4), (0, 0.1, 0))):
-        S.limb(foot, DARK, (x, 0.16, 0.0), tip, 0.17, 0.05, bend=bend, sides=5)
+    for tip, lift in (((x + s * 0.34, 0.0, 0.34), 0.12), ((x - s * 0.12, 0.0, 0.52), 0.12), ((x + s * 0.2, 0.0, -0.4), 0.1)):     # three arched roots
+        rise = Vector((x, 0.16, 0.0)).lerp(Vector(tip), 0.45) + Vector((0, lift, 0))
+        mass(foot, DARK, S.ring_points([((x, 0.16, 0.0), 0.18), (rise, 0.13), (tip, 0.08)], sides=5))
 
 
 def make():

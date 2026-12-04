@@ -94,7 +94,7 @@ def hose():
     """Mangueira continua em malha unica (curva de Bezier quadratica): peso suave de spine -> hose.mid -> forearm.R,
     para nunca quebrar em varetas soltas nos golpes."""
     p0, p1, p2 = (H.to_blender(p) for p in (HOSE_A, HOSE_MID, HOSE_B))
-    n, sides, rad = 11, 6, 0.085
+    n, sides, rad = 11, 6, 0.065
     bm = bmesh.new()
     rings, ring_t = [], []
     for i in range(n):

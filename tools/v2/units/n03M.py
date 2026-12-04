@@ -4,7 +4,7 @@
 
 A stout elder built from shaped masses: the robe is one skin per bone on a shared body section (belly ahead, waist
 drawn in under the belt, flared hem with a dark trim), toned by facet so the shoulders catch the light; the jade
-breastplate and tassets lie ON that body; the bead curtain is one flared drum cut longer at the front under a
+breastplate is a chamfered slab in a darker setting and the tassets lie ON that body; the bead curtain is one flared drum cut longer at the front under a
 concave lacquered hat with a turned finial; the urn is a turned jar on a chamfered carrying frame; sleeves flare to
 a dark cuff over a shoulder cap and an elbow ball; the glaive is a tapered haft with a drawn, hooked jade blade.
 Skeleton, joints, pose constants and the build keywords are the original's (tools/blender/units/n03M.py), unchanged.
@@ -77,10 +77,10 @@ def torso():
     # jade breastplate: a flat slab in a darker setting, leaning back on the belly, every edge chamfered
     n = Vector((0, 0.22, 1)).normalized()
     axes = (X, n.cross(X), n)
-    S.box("spine", "jade_dk", (0, 1.43, 0.5), (0.88, 0.5, 0.22), bevel=0.05, axes=axes, taper=0.94)
-    S.box("spine", "jade", (0, 1.43, 0.56), (0.74, 0.38, 0.2), bevel=0.05, axes=axes, taper=0.88)
+    S.box("spine", "jade_dk", (0, 1.42, 0.5), (0.86, 0.58, 0.22), bevel=0.05, axes=axes, taper=0.94)
+    S.box("spine", "jade", (0, 1.42, 0.56), (0.76, 0.48, 0.2), bevel=0.05, axes=axes, taper=0.88)
     for s in (-1, 1):      # tassets: one slab each, hung from the belt and swinging with the hem
-        H.soft(S.band("pelvis", "jade", ROBE, [(s * 0.4, 1.08), (s * 0.44, 0.56)], 0.36, lift=0.11, sink=0.08), hem)
+        H.soft(S.band("pelvis", "jade", ROBE, [(s * 0.34, 1.08), (s * 0.37, 0.56)], 0.34, lift=0.11, sink=0.08), hem)
 
 
 def urn():

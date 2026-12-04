@@ -1,20 +1,31 @@
-"""Jade Elder (n03M): medido em artifacts/model-sheets/refs/n03M/sheet.jpg.
+"""Jade Elder (n03M), biped, geometry standard v2 (docs/GEOMETRY-STANDARD-V2.md).
 
-    blender -b --factory-startup -P tools/blender/units/n03M.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/n03M.py OUT_ID=n03M-v2 tools/blender/hand_review.sh n03M biped
+
+A stout elder built from shaped masses: the robe is one skin per bone on a shared body section (belly ahead, waist
+drawn in under the belt, flared hem with a dark trim), toned by facet so the shoulders catch the light; the jade
+breastplate is a chamfered slab in a darker setting and the tassets lie ON that body; the bead curtain is one flared drum cut longer at the front under a
+concave lacquered hat with a turned finial; the urn is a turned jar on a chamfered carrying frame; sleeves flare to
+a dark cuff over a shoulder cap and an elbow ball; the glaive is a tapered haft with a drawn, hooked jade blade.
+Skeleton, joints, pose constants and the build keywords are the original's (tools/blender/units/n03M.py), unchanged.
 """
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import hand_parts_p3b as PP  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
+PALETTE = {     # the original's tones, plus a light / dark step of the big masses
     "navy": 0x3F4A62, "navy_dk": 0x2C2F3A, "jade": 0xC7D3C2, "jade_dk": 0x9FB19C, "bead": 0x2E9A6A, "bead_dk": 0x1F6F4C,
     "skin": 0xC09878, "skin_dk": 0xA37F62, "hat": 0x62D8A8, "hat_dk": 0x2E9A6A, "gold": 0xE8B430, "urn": 0x7A4332, "urn_dk": 0x5A2F23,
     "wood": 0x6A4028, "strap": 0x6B4830, "blade": 0x7CE4B8, "blade_dk": 0x2F9A6C, "black": 0x34323A, "pants": 0x303038, "tan": 0xD0A869,
+    "navy_lt": 0x56637F, "urn_lt": 0x96553F, "wood_dk": 0x4A2B1A, "tan_dk": 0xA5834C, "hat_lt": 0x8AE8C0,
 }
+ROBE_T = ("navy_lt", "navy", "navy_dk")
+URN_T = ("urn_lt", "urn", "urn_dk")
 
 HIP, WAIST, NECK, TOP = 0.9, 1.4, 1.7, 2.5
 KNEE, ANKLE, LEG_X = 0.5, 0.1, 0.34
@@ -24,6 +35,11 @@ KNEE, ANKLE, LEG_X = 0.5, 0.1, 0.34
 BOT, TIP = Vector((-1.0, 0.15, 0.3)), Vector((-0.45, 2.2, 1.15))
 SH_R, ELBOW_R = (-0.5, 1.7, 0.0), (-0.8, 1.3, 0.25)
 WRIST_R = tuple(BOT.lerp(TIP, 0.55))
+
+# the robe: (height, half width, half depth front, half depth back)
+ROBE = S.body([(0.40, 0.70, 0.60, 0.58), (0.56, 0.67, 0.58, 0.56), (0.98, 0.61, 0.56, 0.52), (1.13, 0.60, 0.57, 0.50),
+               (1.30, 0.64, 0.61, 0.53), (1.50, 0.63, 0.57, 0.52), (1.66, 0.56, 0.47, 0.46), (1.80, 0.31, 0.28, 0.28)])
+HAT_Z = -0.06
 
 
 def hem(p):
@@ -35,85 +51,110 @@ def hem(p):
 
 
 def head():
-    H.frustum("head", "skin", (0, 1.55, 0.0), (0, 2.06, 0.0), (0.22, 0.22), (0.21, 0.21), sides=6)
-    H.frustum("head", "bead_dk", (0, 1.52, 0), (0, 1.8, 0), (0.34, 0.31), (0.37, 0.34), sides=8)       # cortina de contas
-    H.frustum("head", "bead", (0, 1.8, 0), (0, 2.1, 0), (0.37, 0.34), (0.34, 0.31), sides=8)
-    H.frustum("head", "hat_dk", (0, 2.08, -0.06), (0, 2.14, -0.06), (0.64, 0.62), (0.6, 0.58), sides=8)  # aba do chapéu
-    H.frustum("head", "hat", (0, 2.14, -0.06), (0, 2.52, -0.06), (0.6, 0.58), (0.1, 0.1), sides=8)     # cone laqueado jade
-    H.frustum("head", "gold", (0, 2.48, -0.06), (0, 2.62, -0.06), (0.13, 0.13), (0.06, 0.06), sides=6)    # botão dourado
+    # the face behind the beads: a tapered muzzle block, only its chin shows under the curtain
+    S.loft("head", "skin", [((0, 1.5, 0.0), 0.17, 0.17), ((0, 1.66, 0.02), 0.23, 0.25, 0.21), ((0, 2.06, 0.0), 0.21, 0.21)],
+           sides=7, axis=Y)
+    # bead curtain: one flared drum, cut so it hangs longer over the face, split into two greens
+    drum = S.lathe("head", "bead_dk", (0, 1.34, 0), (0, 2.12, 0),
+                   [(0.36, 0.0), (0.4, 0.04), (0.385, 0.55), (0.35, 0.95), (0.3, 1.0)], sides=8)
+    S.cut(drum, (0, 1.56, 0), (0, -1, -0.42))
+    S.split(drum, (0, 1.84, 0), (0, 1, 0.12), tone="bead")
+    # the lacquered hat: a thick brim edge, a concave cone, lighter on the facets the match camera sees
+    S.lathe("head", "hat_dk", (0, 2.07, HAT_Z), (0, 2.16, HAT_Z), [(0.5, 0.0), (0.66, 0.35), (0.64, 1.0)], sides=8)
+    cone = S.lathe("head", "hat", (0, 2.15, HAT_Z), (0, 2.54, HAT_Z), [(0.64, 0.0), (0.36, 0.42), (0.13, 0.9), (0.1, 1.0)], sides=8)
+    S.split(cone, (0, 2.33, HAT_Z), (0, 1, 0), tone="hat_lt")                # a lighter crown: two clean rings of jade
+    S.lathe("head", "gold", (0, 2.5, HAT_Z), (0, 2.68, HAT_Z), [(0.14, 0.0), (0.09, 0.3), (0.12, 0.6), (0.0, 1.0)], sides=6)
 
 
 def torso():
-    H.frustum("pelvis", "navy", (0, 0.86, 0), (0, WAIST, 0.02), (0.58, 0.5), (0.62, 0.54), sides=8)
-    H.frustum("spine", "navy", (0, WAIST, 0.02), (0, 1.66, 0.0), (0.62, 0.54), (0.55, 0.46), sides=8)
-    H.frustum("spine", "navy", (0, 1.66, 0.0), (0, 1.8, 0.0), (0.55, 0.46), (0.3, 0.28), sides=8)
-    H.frustum("pelvis", "strap", (0, 1.06, 0), (0, 1.18, 0), (0.64, 0.56), (0.64, 0.56), sides=8)      # cinto
-    low = H.frustum("pelvis", "navy_dk", (0, 0.4, 0), (0, 0.56, 0), (0.68, 0.58), (0.65, 0.56), sides=8)
-    skirt = H.frustum("pelvis", "navy", (0, 0.56, 0), (0, 1.0, 0), (0.65, 0.56), (0.6, 0.52), sides=8)
+    S.loft("spine", ROBE_T, [ROBE(y) for y in (1.36, 1.5, 1.66, 1.74, 1.8)], sides=12, **ROBE.frame)
+    skirt = S.loft("pelvis", "navy", [ROBE(y) for y in (0.40, 0.56, 0.98, 1.13, 1.30, 1.42)], sides=12, **ROBE.frame)
+    low, high = S.split(skirt, (0, 0.6, 0), (0, 1, 0))
+    low["tone"] = "navy_dk"
     H.soft(low, hem)
-    H.soft(skirt, hem)
-    H.frustum("spine", "jade_dk", (0, 1.55, 0.56), (0, 1.0, 0.58), (0.4, 0.05), (0.38, 0.05), sides=4)  # peitoral de jade
-    H.frustum("spine", "jade", (0, 1.52, 0.6), (0, 1.04, 0.62), (0.35, 0.03), (0.33, 0.03), sides=4)
-    for s in (-1, 1):
-        H.frustum("pelvis", "jade_dk", (s * 0.48, 1.04, 0.42), (s * 0.5, 0.56, 0.36), (0.17, 0.05), (0.17, 0.05), sides=4)
-        H.frustum("pelvis", "jade", (s * 0.48, 1.0, 0.45), (s * 0.5, 0.6, 0.39), (0.14, 0.03), (0.14, 0.03), sides=4)
+    H.soft(high, hem)
+    S.belt("pelvis", "strap", ROBE, 1.03, 1.23, lift=0.035)
+    # jade breastplate: a flat slab in a darker setting, leaning back on the belly, every edge chamfered
+    n = Vector((0, 0.22, 1)).normalized()
+    axes = (X, n.cross(X), n)
+    S.box("spine", "jade_dk", (0, 1.42, 0.5), (0.86, 0.58, 0.22), bevel=0.05, axes=axes, taper=0.94)
+    S.box("spine", "jade", (0, 1.42, 0.56), (0.76, 0.48, 0.2), bevel=0.05, axes=axes, taper=0.88)
+    for s in (-1, 1):      # tassets: one slab each, hung from the belt and swinging with the hem
+        H.soft(S.band("pelvis", "jade", ROBE, [(s * 0.34, 1.08), (s * 0.37, 0.56)], 0.34, lift=0.11, sink=0.08), hem)
 
 
 def urn():
-    b = "spine"
-    z = -0.66
-    H.box(b, "tan", (0, 1.12, z + 0.04), (0.9, 0.06, 0.8))                                              # prateleira
-    H.frustum(b, "urn", (0, 1.15, z), (0, 1.5, z), (0.24, 0.24), (0.34, 0.34), sides=8)
-    H.frustum(b, "urn", (0, 1.5, z), (0, 1.85, z), (0.34, 0.34), (0.37, 0.37), sides=8)
-    H.frustum(b, "urn", (0, 1.85, z), (0, 2.14, z), (0.37, 0.37), (0.15, 0.15), sides=8)
-    H.frustum(b, "urn_dk", (0, 2.14, z), (0, 2.3, z), (0.15, 0.15), (0.2, 0.2), sides=8)
-    H.frustum(b, "wood", (0, 2.3, z), (0, 2.36, z), (0.2, 0.2), (0.18, 0.18), sides=8)
-    H.box(b, "tan", (0, 1.62, z + 0.36), (0.8, 0.9, 0.05))                                              # tábua atrás
+    b, z = "spine", -0.68
+    # carrying frame: a shelf and a backboard, chamfered
+    S.box(b, "tan", (0, 1.12, z + 0.06), (0.92, 0.09, 0.84), bevel=0.03)
+    S.box(b, "tan_dk", (0, 1.58, z + 0.4), (0.78, 0.94, 0.08), bevel=0.03, taper=0.9)
+    S.lathe(b, URN_T, (0, 1.15, z), (0, 2.2, z),
+            [(0.2, 0.0), (0.25, 0.03), (0.35, 0.3), (0.39, 0.55), (0.36, 0.72), (0.2, 0.9), (0.15, 0.94), (0.21, 1.0)], sides=10)
+    S.lathe(b, "urn_dk", (0, 2.18, z), (0, 2.3, z), [(0.21, 0.0), (0.23, 0.5), (0.19, 1.0)], sides=10)
+    S.lathe(b, "tan", (0, 2.28, z), (0, 2.38, z), [(0.17, 0.0), (0.15, 0.7), (0.1, 1.0)], sides=6)          # cork
 
 
-def legs(s, side):
+def leg(s, side):
     x = s * LEG_X
-    H.frustum(f"thigh.{side}", "pants", (x, KNEE - 0.04, 0), (x, HIP + 0.04, 0), (0.2, 0.22), (0.27, 0.27), sides=6)
-    H.frustum(f"shin.{side}", "skin", (x, 0.1, 0), (x, KNEE + 0.02, 0), (0.15, 0.16), (0.2, 0.2), sides=6)
-    H.frustum(f"foot.{side}", "black", (x, 0.1, 0.0), (x, 0.08, 0.3), (0.2, 0.12), (0.17, 0.08), sides=4)
-    H.frustum(f"foot.{side}", "black", (x, 0.02, -0.16), (x, 0.02, 0.32), (0.21, 0.02), (0.18, 0.02), sides=4)
+    hip, knee, ankle = Vector((x, HIP + 0.04, 0)), Vector((x, KNEE, 0)), Vector((x, ANKLE + 0.04, 0))
+    S.limb(f"thigh.{side}", "pants", hip, knee, (0.27, 0.27), (0.21, 0.23), swell=1.05)
+    S.joint(f"shin.{side}", "pants", knee, 0.2, 0.2, grow=1.12)
+    S.limb(f"shin.{side}", "skin", knee, ankle, (0.19, 0.2, 0.21), (0.15, 0.16), swell=1.1)
+    S.loft(f"foot.{side}", "black", [((x, 0.1, -0.2), 0.13, 0.08), ((x, 0.11, -0.04), 0.2, 0.11), ((x, 0.1, 0.2), 0.21, 0.1),
+                                     ((x, 0.07, 0.38), 0.13, 0.06)], sides=6, side=X, front=Y, axis=Z)
+
+
+def sleeve(side, sh, elbow, wrist):
+    """Shoulder cap on the pivot, upper sleeve, elbow ball, a sleeve that flares to a dark cuff."""
+    up, fore = f"arm.{side}", f"forearm.{side}"
+    sh, elbow, wrist = Vector(sh), Vector(elbow), Vector(wrist)
+    S.joint(up, ROBE_T, sh + Vector((0, 0.02, 0)), 0.21, 0.21, grow=1.2, squash=0.85)
+    S.limb(up, "navy", sh, elbow, (0.2, 0.22), (0.19, 0.2), swell=1.06)
+    S.joint(fore, "navy", elbow, 0.19, 0.19, grow=1.12)
+    S.limb(fore, "navy", elbow, wrist, 0.19, 0.225, swell=1.0)
+    d = (wrist - elbow).normalized()
+    S.loft(fore, "navy_dk", [(wrist - d * 0.1, 0.235), (wrist + d * 0.04, 0.24), (wrist + d * 0.1, 0.17)], sides=8)
+    return wrist, d
 
 
 def arm_left():
-    """Manga fina de conjurador, punho escuro e a mão livre aberta com polegar."""
-    PP.limb("arm.L", "navy", (0.5, 1.7, 0), (0.78, 1.34, 0.0), (0.18, 0.21), (0.19, 0.2))
-    PP.limb("forearm.L", "navy", (0.78, 1.36, 0), (0.82, 1.02, 0.0), (0.2, 0.2), (0.19, 0.19), swell=1.08)
-    H.frustum("forearm.L", "navy_dk", (0.82, 1.04, 0), (0.82, 0.9, 0.0), (0.2, 0.2), (0.15, 0.15), sides=6)   # punho da manga
-    PP.mitten("forearm.L", "skin", (0.82, 0.92, 0), (0.82, 0.6, 0.04), 0.13, thumb=(0, 0, 1), curl=0.05)
+    """Free hand: an open mitten hanging from the cuff, thumb ahead."""
+    wrist, d = sleeve("L", (0.5, 1.7, 0), (0.78, 1.36, 0), (0.82, 0.98, 0.0))
+    S.loft("forearm.L", "skin", [(wrist + d * 0.06, 0.1, 0.09), (wrist + d * 0.22, 0.13, 0.11), (wrist + d * 0.36, 0.09, 0.07)],
+           sides=6, side=Z, front=X)
+    S.loft("forearm.L", "skin_dk", [((0.8, 0.86, 0.1), 0.05), ((0.8, 0.7, 0.16), 0.035)], sides=4)             # thumb
 
 
 def arm_right():
     elbow, wrist = Vector(ELBOW_R), Vector(WRIST_R)
-    PP.limb("arm.R", "navy", (-0.5, 1.7, 0), tuple(elbow), (0.18, 0.21), (0.19, 0.2))
-    PP.limb("forearm.R", "navy", tuple(elbow), tuple(elbow.lerp(wrist, 0.62)), (0.2, 0.2), (0.19, 0.19), swell=1.08)
-    H.frustum("forearm.R", "navy_dk", elbow.lerp(wrist, 0.58), elbow.lerp(wrist, 0.82), (0.2, 0.2), (0.15, 0.15), sides=6)
-    PP.fist("forearm.R", "skin", tuple(wrist), tuple(TIP - BOT), 0.17, knuckles=(-1, 0, 0))                  # mão fechada no cabo
+    cuff, _ = sleeve("R", SH_R, ELBOW_R, tuple(elbow.lerp(wrist, 0.7)))
+    # the fist: a chamfered block closed round the haft, knuckles outward
+    d = (TIP - BOT).normalized()
+    out = (Vector((-1, 0, 0)) - d * d.dot(Vector((-1, 0, 0)))).normalized()
+    S.box("forearm.R", "skin", wrist + out * 0.04, (0.3, 0.34, 0.32), bevel=0.07, axes=(out, d, out.cross(d)))
+    S.loft("forearm.R", "skin_dk", [(cuff, 0.13), (wrist, 0.12)], sides=6)                                      # wrist
 
 
 def glaive():
     b = "forearm.R"
     d = (TIP - BOT).normalized()
-    H.frustum(b, "wood", BOT, TIP, (0.12, 0.12), (0.11, 0.11), sides=6)                # cabo grosso: 3 pixels de jogo
-    H.frustum(b, "blade_dk", TIP - d * 0.06, TIP + d * 0.12, (0.18, 0.18), (0.18, 0.18), sides=6)
-    # lâmina de jade 1,3x, larga e chata (a face larga para cima): lê de cima e dos dois lados
-    H.chain(b, "blade", [TIP + d * 0.1, TIP + d * 0.4, TIP + d * 0.75, TIP + d * 1.0],
-            [(0.14, 0.07), (0.28, 0.08), (0.2, 0.06), (0.03, 0.03)], sides=4)
-    H.chain(b, "blade_dk", [TIP + d * 0.25 + Vector((0.2, 0, 0)), TIP + d * 0.35 + Vector((0.42, 0, 0)), TIP + d * 0.6 + Vector((0.44, 0, 0))],
-            [(0.09, 0.06), (0.08, 0.05), (0.02, 0.02)], sides=4)                        # gancho
+    w = (X - d * d.dot(X)).normalized()             # across the blade: toward the body's midline
+    # haft: a butt knob, a tapered pole, a dark socket under the blade
+    S.loft(b, "wood", [(BOT, 0.12), (BOT + d * 0.04, 0.145), (BOT + d * 0.16, 0.145), (BOT + d * 0.24, 0.115), (TIP, 0.105)], sides=6)
+    S.lathe(b, "blade_dk", TIP - d * 0.1, TIP + d * 0.16, [(0.14, 0.0), (0.2, 0.3), (0.2, 0.7), (0.15, 1.0)], sides=6)
+    # jade blade: one drawn outline, straight back, bellied edge, the point on the haft's line (same reach as before)
+    blade = [(0.1, 0.13), (0.34, 0.2), (0.74, 0.17), (1.035, 0.0), (0.8, -0.2), (0.48, -0.31), (0.24, -0.27), (0.1, -0.13)]
+    S.profile(b, "blade", blade, 0.15, origin=TIP, u=d, v=w, bevel=0.04)
+    hook = [(0.2, 0.1), (0.26, 0.42), (0.66, 0.52), (0.5, 0.3), (0.5, 0.1)]
+    S.profile(b, "blade_dk", hook, 0.13, origin=TIP, u=d, v=w, bevel=0.03)
 
 
 def barrel():
-    b = "pelvis"
-    H.frustum(b, "wood", (-0.84, 0.76, -0.45), (-0.84, 0.76, -0.1), (0.2, 0.2), (0.27, 0.27), sides=8)
-    H.frustum(b, "wood", (-0.84, 0.76, -0.1), (-0.84, 0.76, 0.28), (0.27, 0.27), (0.2, 0.2), sides=8)
-    H.frustum(b, "strap", (-0.84, 0.76, -0.2), (-0.84, 0.76, -0.14), (0.285, 0.285), (0.285, 0.285), sides=8)
-    H.frustum(b, "strap", (-0.84, 0.76, 0.1), (-0.84, 0.76, 0.16), (0.285, 0.285), (0.285, 0.285), sides=8)
-    H.frustum(b, "urn_dk", (-0.84, 0.76, 0.28), (-0.84, 0.76, 0.3), (0.19, 0.19), (0.17, 0.17), sides=8)
+    b, c = "pelvis", Vector((-0.84, 0.76, 0))
+    S.lathe(b, ("wood", "wood", "wood_dk"), c + Z * -0.47, c + Z * 0.27,
+            [(0.17, 0.0), (0.21, 0.03), (0.28, 0.35), (0.28, 0.65), (0.21, 0.97), (0.17, 1.0)], sides=8)
+    for z in (-0.3, 0.1):
+        S.lathe(b, "strap", c + Z * (z - 0.06), c + Z * (z + 0.06), [(0.27, 0.0), (0.295, 0.2), (0.295, 0.8), (0.27, 1.0)], sides=8)
 
 
 def make():
@@ -124,8 +165,8 @@ def make():
     arm_right()
     glaive()
     barrel()
-    for s, side in ((1, "L"), (-1, "R")):
-        legs(s, side)
+    for s, side in S.SIDES:
+        leg(s, side)
 
 
 def joints():

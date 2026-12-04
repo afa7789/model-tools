@@ -7,6 +7,7 @@ designed points, cut or split for their tone lines (bronze rim, mask, plume tip,
 draped sheet that wraps the back, its hem torn in three large teeth. A joint mass sits on every pivot. Palette,
 skeleton, joints, pose constants, the arrow bone and the grip word are the original's (tools/blender/units/e004.py).
 """
+import itertools
 import math
 import pathlib
 import sys
@@ -49,7 +50,7 @@ def drape(bone, tone, columns, thick=0.05):
     zigzag last row), with thickness."""
     bm = bmesh.new()
     grid = [[bm.verts.new(S.K(p)) for p in col] for col in columns]
-    for a, b in zip(grid, grid[1:]):
+    for a, b in itertools.pairwise(grid):
         for i in range(len(a) - 1):
             bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
@@ -69,7 +70,8 @@ def head():
     hood = S.hull("head", "hood", pts)
     S.cut(hood, (0, 2.4, 0.115), (0, -0.2, 1))
     S.tritone(hood, HOOD, top=0.35)
-    S.box("head", "bronze", (0, 2.6, 0.13), (0.3, 0.085, 0.09), bevel=0.02)                   # the hood's gold brow
+    S.hull("head", "bronze", [(sx * 0.17, 2.55, 0.1) for sx in (-1, 1)] + [(sx * 0.16, 2.63, 0.06) for sx in (-1, 1)]
+           + [(sx * 0.1, 2.56, 0.2) for sx in (-1, 1)] + [(0, 2.72, 0.12), (0, 2.6, 0.22), (0, 2.6, 0.04)])   # peaked gold brow
     for s in (-1, 1):
         S.box("head", "eye", (s * 0.075, 2.46, 0.2), (0.085, 0.05, 0.05), bevel=0.012)
         S.loft("head", "skin", [((s * 0.19, 2.44, -0.02), 0.045, 0.085), ((s * 0.36, 2.56, -0.05), 0.035, 0.06),
@@ -175,11 +177,10 @@ def arm(s, side):
 
 
 def arms():
-    wl = arm(1, "L")
+    arm(1, "L")
     wr = arm(-1, "R")
     S.joint("forearm.L", "glove", (EL_X, WR_Y - 0.08, WR_Z + 0.02), 0.1, 0.1, grow=1.15, n=12)  # fist closed on the grip
     S.limb("forearm.R", "glove", wr, wr + Vector((0, -0.26, 0.06)), (0.085, 0.09), (0.05, 0.07), swell=1.25)
-    del wl
 
 
 PITCH = 22.0        # the original's: under 30 so rig_strike keeps the level-bow shot
