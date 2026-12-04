@@ -38,3 +38,4 @@ paper/baseline/runs
 paper/baseline/input
 
 paper/baseline/*.log
+tools/pilot2/forma-bin

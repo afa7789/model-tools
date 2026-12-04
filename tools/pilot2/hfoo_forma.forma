@@ -1,0 +1,160 @@
+# Footman (hfoo), pilot 2, arm FORMA: WW1 trench infantryman, Brodie helmet, rifle with bayonet at low guard.
+# Forma-Pipe, Z up, y = minus the front, +x = side L. Part = <bone>__<label>; the tone is the mat() name (PALETTE
+# in hfoo_forma.py; the colour here only paints Forma's own preview).
+def dg(a) = a * 180 / pi
+def len3(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def azim(ax,ay,bx,by) = dg(atan2(by-ay, bx-ax))
+def polar(ax,ay,az,bx,by,bz) = dg(atan2(sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)), bz-az))
+# swing: local +z goes to a->b by the shortest turn (the section keeps its front); gun: the rifle frame (z along, x down)
+def swing(m, ax,ay,az,bx,by,bz) = m | rot(0, 0, -azim(ax,ay,bx,by)) | rot(0, polar(ax,ay,az,bx,by,bz), 0) | rot(0, 0, azim(ax,ay,bx,by)) | move(ax, ay, az)
+def aim(m, ax,ay,az,bx,by,bz) = m | rot(0, polar(ax,ay,az,bx,by,bz), azim(ax,ay,bx,by)) | move(ax, ay, az)
+# sections: chamfered rectangle (8 points), counter-clockwise
+def r8(cx, cy, rx, ry, k=0.55) = [(cx+rx, cy+ry*k), (cx+rx*k, cy+ry), (cx-rx*k, cy+ry), (cx-rx, cy+ry*k), (cx-rx, cy-ry*k), (cx-rx*k, cy-ry), (cx+rx*k, cy-ry), (cx+rx, cy-ry*k)]
+
+def tunic(m) = m | mat("tunic", color=(0.34,0.35,0.3))
+def tunic_lt(m) = m | mat("tunic_lt", color=(0.44,0.46,0.38))
+def tunic_dk(m) = m | mat("tunic_dk", color=(0.27,0.29,0.25))
+def breech(m) = m | mat("breech", color=(0.25,0.27,0.23))
+def helmet(m) = m | mat("helmet", color=(0.42,0.44,0.48))
+def helmet_dk(m) = m | mat("helmet_dk", color=(0.33,0.34,0.37))
+def helmet_lt(m) = m | mat("helmet_lt", color=(0.73,0.75,0.78))
+def gold(m) = m | mat("gold", color=(0.89,0.67,0.13))
+def strap(m) = m | mat("strap", color=(0.43,0.29,0.2))
+def pouch(m) = m | mat("pouch", color=(0.31,0.25,0.18))
+def skin(m) = m | mat("skin", color=(0.66,0.51,0.44))
+def scarf(m) = m | mat("scarf", color=(0.58,0.52,0.37))
+def black(m) = m | mat("black", color=(0.09,0.09,0.1))
+def eye(m) = m | mat("eye", color=(1.0,0.82,0.24))
+def puttee(m) = m | mat("puttee", color=(0.72,0.66,0.49))
+def puttee_dk(m) = m | mat("puttee_dk", color=(0.58,0.52,0.37))
+def boot(m) = m | mat("boot", color=(0.29,0.21,0.18))
+def sole(m) = m | mat("sole", color=(0.12,0.11,0.12))
+def wood(m) = m | mat("wood", color=(0.71,0.52,0.31))
+def steel(m) = m | mat("steel", color=(0.6,0.63,0.67))
+def blade(m) = m | mat("blade", color=(0.91,0.89,0.83))
+
+# --- the pose (hand_unit metres -> Forma: (x, y, z) = (x, -front, up)) ------------------------------------------
+BX = 0.30
+BY = 0.50
+BZ = 1.42
+TX = 0.02
+TY = -1.77
+TZ = 1.12
+L = len3(BX,BY,BZ,TX,TY,TZ)
+GL = 0.31
+GR = 0.52
+ELX = 0.50
+ELY = 0.34
+ELZ = 1.52
+ERX = -0.55
+ERY = -0.36
+ERZ = 1.50
+WLX = BX + (TX-BX)*GL + 0.03
+WLY = BY + (TY-BY)*GL
+WLZ = BZ + (TZ-BZ)*GL + 0.03
+WRX = BX + (TX-BX)*GR - 0.06
+WRY = BY + (TY-BY)*GR
+WRZ = BZ + (TZ-BZ)*GR + 0.03
+SHX = 0.56
+SHZ = 2.02
+
+# --- head: face under a dark eye band, Brodie helmet (dished brim, low dome, thin gold band) --------------------
+head__face = skin(loft([(2.05, r8(0,-0.01,0.15,0.15)), (2.2, r8(0,-0.02,0.195,0.2)), (2.42, r8(0,-0.02,0.21,0.22))], segs=8))
+head__mask = black(loft([(2.275, r8(0,-0.07,0.22,0.2)), (2.32, r8(0,-0.075,0.228,0.205)), (2.39, r8(0,-0.07,0.22,0.2))], segs=8))
+head__eyes = eye(box(0.078, 0.04, 0.052, at=(0.092, -0.268, 2.318)) | mirror(x))
+def lathe(m) = m | scale(1, 1.1, 1)
+head__liner = helmet_dk(lathe(revolve([(0, 2.355), (0.25, 2.355), (0.4, 2.378), (0.3, 2.43), (0, 2.43)], segs=10)))
+head__brim = helmet(lathe(revolve([(0, 2.405), (0.33, 2.405), (0.5, 2.35), (0.515, 2.375), (0.37, 2.45), (0, 2.45)], segs=10)))
+head__band = gold(lathe(revolve([(0, 2.44), (0.375, 2.44), (0.355, 2.5), (0, 2.5)], segs=10)))
+head__crown = helmet(lathe(revolve([(0, 2.49), (0.34, 2.49), (0.315, 2.59), (0.225, 2.675), (0, 2.675)], segs=10)))
+head__cap = helmet_lt(lathe(revolve([(0, 2.67), (0.225, 2.675), (0.1, 2.712), (0, 2.718)], segs=10)))
+
+# --- torso: chest that tapers to the waist, lighter yoke, shoulder caps over the sleeve heads, stand collar ----
+def body(g) = loft([(1.30, r8(0,0,0.37+g,0.30+g)), (1.58, r8(0,-0.02,0.45+g,0.355+g)), (1.86, r8(0,-0.01,0.54+g,0.39+g)), (2.02, r8(0,0,0.5+g,0.36+g)), (2.17, r8(0,0.01,0.27+g,0.25+g))], segs=8)
+spine__chest = tunic(body(0))
+def yoke(g) = loft([(1.97, r8(0,0,0.53+g,0.385+g)), (2.04, r8(0,0,0.515+g,0.375+g)), (2.185+g, r8(0,0.01,0.28+g,0.26+g))], segs=8)
+spine__yoke = tunic_lt(yoke(0))
+spine__collar = scarf(loft([(2.08, r8(0,0,0.25,0.24)), (2.19, r8(0,0.02,0.3,0.285))], segs=8) | cut(box(0.2, 0.3, 0.2) | rot(0, 45, 0) | move(0, -0.3, 2.215)))
+def cap(s) = revolve([(0, -0.1), (0.19, -0.1), (0.228, -0.02), (0.19, 0.07), (0.09, 0.125), (0, 0.135)], segs=6) | scale(1, 1.1, 1) | rot(0, s*24, 0) | move(s*0.565, 0, 2.02)
+spine__shoulder_L = tunic_lt(cap(1))
+spine__shoulder_R = tunic_lt(cap(-1))
+# the X of the straps: a slice of the chest grown 3 cm (it hugs every facet, front and back)
+def slab(s) = box(0.16, 2, 1.7) | rot(0, s*48.5, 0) | move(s*0.035, 0, 1.74)
+spine__strap_a = strap(body(0.03) | add(yoke(0.03)) | intersect(slab(1)))
+spine__strap_b = strap(body(0.032) | add(yoke(0.032)) | intersect(slab(-1)))
+def ammo(px, py, pz) = box(0.2, 0.1, 0.23) | bevel(all, 0.03) | rot(0, 48.5, 0) | move(px, py, pz) | mirror(x)
+def lid(px, py, pz) = box(0.21, 0.11, 0.06, at=(0, 0, 0.095)) | rot(0, 48.5, 0) | move(px, py, pz) | mirror(x)
+spine__ammo_hi = pouch(ammo(0.16, -0.42, 1.85))
+spine__ammo_lo = pouch(ammo(-0.2, -0.415, 1.535))
+spine__lid_hi = gold(lid(0.16, -0.42, 1.85))
+spine__lid_lo = gold(lid(-0.2, -0.415, 1.535))
+spine__bedroll = tunic_dk(revolve([(0, -0.43), (0.06, -0.43), (0.085, -0.37), (0.13, -0.3), (0.13, 0.3), (0.085, 0.37), (0.06, 0.43), (0, 0.43)], segs=6) | rot(0, 90, 0) | move(0, 0.44, 1.99))
+spine__roll_ties = strap(cyl(0.145, 0.07, segs=6, axis=x, at=[(0.22, 0.44, 1.99), (-0.22, 0.44, 1.99)]))
+
+# --- waist: belt and buckle, coat skirt with a real hem (soft), front panels, back pleat, canteen --------------
+def skirt(g) = loft([(0.96, r8(0,0,0.55+g,0.44+g)), (1.13, r8(0,0,0.465+g,0.385+g)), (1.29, r8(0,0,0.4+g,0.335+g))], segs=8)
+pelvis__belt = strap(loft([(1.25, r8(0,0,0.43,0.355)), (1.41, r8(0,0,0.425,0.35))], segs=8))
+pelvis__buckle = gold(box(0.21, 0.07, 0.18, at=(0, -0.365, 1.33)) | bevel(vertical, 0.025))
+pelvis__buckle_pin = strap(box(0.09, 0.05, 0.08, at=(0, -0.385, 1.33)))
+pelvis__skirt = tunic(skirt(0))
+pelvis__skirt_front = tunic_lt(skirt(0.025) | intersect(box(0.6, 0.6, 0.5, at=(0.34, -0.36, 1.1)) | mirror(x)))
+pelvis__skirt_back = tunic_dk(skirt(0.025) | intersect(box(0.3, 0.6, 0.5, at=(0, 0.36, 1.1))))
+pelvis__breech = breech(loft([(0.86, r8(0,0,0.4,0.31)), (1.12, r8(0,0,0.44,0.35))], segs=8))
+pelvis__canteen = pouch(revolve([(0, -0.07), (0.12, -0.07), (0.17, 0), (0.12, 0.07), (0, 0.07)], segs=8) | rot(0, 90, 0) | move(-0.49, 0.1, 1.12))
+pelvis__canteen_cap = gold(cyl(0.05, 0.09, segs=6, at=(-0.49, 0.1, 1.31)))
+pelvis__belt_pouch = pouch(box(0.13, 0.24, 0.22, at=(0.47, 0.05, 1.16)) | bevel(all, 0.035))
+
+# --- legs: breeches that flare and close at the knee cuff, wrapped puttee with a calf, boot on a shaped sole ---
+def thigh(s) = breech(loft([(0.44, r8(s*0.30,-0.06,0.2,0.21)), (0.6, r8(s*0.31,-0.05,0.265,0.27)), (0.84, r8(s*0.3,-0.02,0.29,0.295)), (1.14, r8(s*0.23,0,0.24,0.26))], segs=8))
+def knee(s) = breech(loft([(0.39, r8(s*0.30,-0.03,0.185,0.19)), (0.47, r8(s*0.30,-0.055,0.225,0.23)), (0.56, r8(s*0.30,-0.06,0.205,0.21))], segs=8))
+def shin(s) = puttee(loft([(0.13, r8(s*0.30,0,0.15,0.16)), (0.31, r8(s*0.30,0.01,0.19,0.205)), (0.46, r8(s*0.30,-0.045,0.175,0.185))], segs=8))
+def wrap(s, pz, py, t) = cyl(0.21, 0.06, segs=8) | scale(1, 1.06, 1) | rot(t, 0, s*8) | move(s*0.30, py, pz)
+def wraps(s) = puttee_dk(wrap(s, 0.235, 0.005, 14) | add(wrap(s, 0.365, -0.015, -14)))
+def shoe(cx, w, f, h) = [(cx-0.15*w,0.14*h),(cx-0.19*w,-0.05*f),(cx-0.185*w,-0.3*f),(cx-0.12*w,-0.44*f),(cx,-0.48*f),(cx+0.12*w,-0.44*f),(cx+0.185*w,-0.3*f),(cx+0.19*w,-0.05*f),(cx+0.15*w,0.14*h),(cx+0.08*w,0.21*h),(cx-0.08*w,0.21*h)]
+def sole_(s) = sole(extrude2d(shoe(s*0.30, 1, 1, 1), 0, 0.055))
+def vamp(s) = boot(loft([(0.045, shoe(s*0.30, 0.95, 0.97, 0.96)), (0.13, shoe(s*0.30, 0.9, 0.9, 0.94)), (0.21, shoe(s*0.30, 0.78, 0.4, 0.9))], segs=11))
+def collar(s) = boot(loft([(0.1, r8(s*0.30,0.02,0.165,0.185)), (0.2, r8(s*0.30,0.02,0.175,0.19)), (0.275, r8(s*0.30,0.02,0.2,0.215))], segs=8))
+thigh_L__leg = thigh(1)
+thigh_R__leg = thigh(-1)
+shin_L__knee = knee(1)
+shin_R__knee = knee(-1)
+shin_L__puttee = shin(1)
+shin_R__puttee = shin(-1)
+shin_L__wraps = wraps(1)
+shin_R__wraps = wraps(-1)
+foot_L__sole = sole_(1)
+foot_R__sole = sole_(-1)
+foot_L__vamp = vamp(1)
+foot_R__vamp = vamp(-1)
+foot_L__collar = collar(1)
+foot_R__collar = collar(-1)
+
+# --- arms: sleeve that tapers to the elbow, faceted elbow joint, forearm, leather cuff --------------------------
+def sleeve(ex,ey,ez,sx) = swing(loft([(-0.05, r8(0,0,0.13,0.14,0.45)), (0.1, r8(0,0,0.15,0.16,0.45)), (len3(ex,ey,ez,sx,0,SHZ), r8(0,0,0.185,0.2,0.45))], segs=8), ex,ey,ez, sx,0,SHZ)
+def elbow(ex,ey,ez) = revolve([(0, -0.165), (0.125, -0.11), (0.17, 0), (0.125, 0.11), (0, 0.165)], segs=6) | move(ex,ey,ez)
+def fore(ex,ey,ez,wx,wy,wz) = swing(loft([(0, r8(0,0,0.15,0.15,0.45)), (0.3*len3(ex,ey,ez,wx,wy,wz), r8(0,0,0.17,0.175,0.45)), (0.8*len3(ex,ey,ez,wx,wy,wz), r8(0,0,0.135,0.14,0.45))], segs=8), ex,ey,ez, wx,wy,wz)
+def cuff(ex,ey,ez,wx,wy,wz) = swing(loft([(0.68*len3(ex,ey,ez,wx,wy,wz), r8(0,0,0.155,0.16,0.45)), (0.86*len3(ex,ey,ez,wx,wy,wz), r8(0,0,0.15,0.155,0.45))], segs=8), ex,ey,ez, wx,wy,wz)
+arm_L__sleeve = tunic_lt(sleeve(ELX,ELY,ELZ, SHX))
+arm_R__sleeve = tunic_lt(sleeve(ERX,ERY,ERZ, -SHX))
+forearm_L__elbow = tunic_dk(elbow(ELX,ELY,ELZ))
+forearm_R__elbow = tunic_dk(elbow(ERX,ERY,ERZ))
+forearm_L__sleeve = tunic_dk(fore(ELX,ELY,ELZ, WLX,WLY,WLZ))
+forearm_R__sleeve = tunic_dk(fore(ERX,ERY,ERZ, WRX,WRY,WRZ))
+forearm_L__cuff = strap(cuff(ELX,ELY,ELZ, WLX,WLY,WLZ))
+forearm_R__cuff = strap(cuff(ERX,ERY,ERZ, WRX,WRY,WRZ))
+
+# --- rifle, in its own frame (z = along the barrel from the butt, x = down, y = side), aimed butt -> tip -------
+def gun(m) = aim(m, BX,BY,BZ, TX,TY,TZ)
+def prof(m) = m | rot(0, -90, 0) | rot(0, 0, 90)      # extrude2d (along, up) profile -> the rifle frame
+forearm_L__stock = wood(gun(prof(extrude2d([(0.05, -0.21), (-0.02, -0.03), (-0.02, 0.03), (0.03, 0.085), (0.1, 0.1), (0.48, 0.06), (0.62, 0.035), (1.56, 0.03), (1.56, -0.055), (1.2, -0.085), (0.8, -0.095), (0.66, -0.1), (0.5, -0.16), (0.28, -0.19)], -0.07, 0.07) | bevel(top_rim, 0.025) | bevel(bottom_rim, 0.025))))
+forearm_L__buttplate = steel(gun(prof(extrude2d([(0.05, -0.215), (-0.05, 0), (0.03, 0.09), (0.06, 0.07), (-0.01, 0), (0.08, -0.2)], -0.06, 0.06))))
+forearm_L__magazine = steel(gun(box(0.1, 0.1, 0.17, at=(0.135, 0, 0.78)) | bevel(vertical, 0.025)))
+forearm_L__receiver = steel(gun(box(0.11, 0.135, 0.46, at=(-0.075, 0, 0.84)) | bevel(vertical, 0.03)))
+forearm_L__bolt = steel(gun(cyl(0.035, 0.2, segs=6, axis=y, at=(-0.09, 0.14, 0.8)) | add(revolve([(0, -0.065), (0.065, 0), (0, 0.065)], segs=6) | move(-0.06, 0.26, 0.8))))
+forearm_L__barrel = steel(gun(cyl(0.05, 0.72, segs=6, at=(-0.07, 0, 1.36))))
+forearm_L__nosecap = steel(gun(box(0.19, 0.17, 0.1, at=(-0.03, 0, 1.53)) | bevel(vertical, 0.04)))
+forearm_L__guard = steel(gun(box(0.3, 0.09, 0.055, at=(0, 0, 1.69)) | bevel(vertical, 0.02)))
+forearm_L__bayonet = blade(gun(prof(extrude2d([(1.7, -0.085), (1.7, 0.08), (2.0, 0.06), (L, 0), (2.02, -0.06)], -0.04, 0.04))))
+def hand(s, t) = skin(gun(loft([(t*L-0.14, r8(0.035,s*0.02,0.08,0.115)), (t*L-0.06, r8(0.035,s*0.025,0.115,0.15)), (t*L+0.06, r8(0.025,s*0.025,0.11,0.145)), (t*L+0.135, r8(0.02,s*0.02,0.075,0.105))], segs=8) | add(box(0.09, 0.14, 0.2, at=(-0.1, s*0.065, t*L)) | bevel(all, 0.028))))
+forearm_L__hand = hand(1, GL)
+forearm_R__hand = hand(-1, GR)
