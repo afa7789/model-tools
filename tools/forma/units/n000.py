@@ -13,7 +13,7 @@ import hand_unit as H  # noqa: E402
 
 PALETTE = {     # rocha preto-esverdeada em três tons, lava verde e o miolo quente, caveira de pedra clara, espigões creme
     "stone": 0x2A2E24, "stone_lt": 0x414736, "stone_dk": 0x1B1E17, "glow": 0x9BFF2A, "glow_hot": 0xDCFF4A,
-    "spike": 0xEADFC0, "bone": 0x6C7054, "bone_dk": 0x41442F,
+    "spike": 0xEADFC0, "bone": 0x454A38, "bone_dk": 0x24271D,     # caveira de pedra, um tom acima do corpo (clara roubava o foco)
 }
 
 LEG_X, HIP, KNEE, ANKLE = 0.36, 1.0, 0.52, 0.2
