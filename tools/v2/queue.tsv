@@ -95,7 +95,7 @@ n01V	biped	200	h05M	Mech	1	installed
 n01Z	biped	200	h07M	Nightelf	1	installed
 n023	biped	200	h08Y	Elf	1	installed
 n026	biped	200	h00Y	Nature	1	installed
-n028	biped	200	h012	Nature	1	todo
+n028	biped	200	h012	Nature	1	keep-v1
 n02Y	biped	200	n02O	Desert	1	installed
 n032	harpy	200	n03B	Desert	1	installed
 o00E	shard	200	h04D	Elemental	1	installed
@@ -106,15 +106,15 @@ n01A	pod	190	h04N	Corrupted	1	installed
 n01W	spider	190	h00R	Nature	1	installed
 n02U	biped	190	n037	Desert	1	installed
 n03G	biped	190	n03F	Pandaren Empire	1	todo
-o00G	biped	190	h07Q	Orc	1	todo
+o00G	biped	190	h07Q	Orc	1	installed
 h02Y	wraith	185	h03Z	Elemental	1	todo: USER APPROVES IN PERSON before install (original is liked)
 h02X	wraith	180	h03Y	Elemental	1	todo: USER APPROVES IN PERSON before install (original is liked)
-h05C	biped	180	h0A1	Human	1	todo
+h05C	biped	180	h0A1	Human	1	installed
 h06R	aircraft	180	h09L	Mech	1	todo
 h06T	vehicle	180	h05X	Mech	1	installed
-h0A2	biped	180	h05D	Human	1	todo
-n01N	spider_high	180	h00Q	Nature	1	todo
-n022	biped	180	h08X	Elf	1	todo
+h0A2	biped	180	h05D	Human	1	installed
+n01N	spider_high	180	h00Q	Nature	1	installed
+n022	biped	180	h08X	Elf	1	installed
 n02T	biped	180	n02N	Desert	1	todo
 n03J	biped	180	n03K	Pandaren Empire	1	todo
 o00D	shard	180	h04C	Elemental	1	todo
