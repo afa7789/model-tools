@@ -1,6 +1,13 @@
-"""Ironpaw Militia (n03G): medido em artifacts/model-sheets/refs/n03G/sheet.jpg.
+"""Ironpaw Militia (n03G), biped, geometry standard v2 (docs/GEOMETRY-STANDARD-V2.md).
 
-    blender -b --factory-startup -P tools/blender/units/n03G.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/n03G.py OUT_ID=n03G-v2 tools/blender/hand_review.sh n03G biped
+
+The junior form of the panda soldier (n03G -> n03J -> n03O), in n03O's construction: one skinned pear trunk whose
+rust belly, cream sash and maroon vest are flat bands of the same skin, a hull skull with muzzle and wrapping eye
+patches, a joint on every pivot, a turned jade hat pushed back so the white face shows from the match camera (the
+dark ears stand through it), a turned back barrel and canteen. The pike-rifle is designed between the original's
+butt wedge and blade tip. Constants, joints, the keyed clips and the build call are the original's
+(tools/blender/units/n03G.py), unchanged.
 """
 import math
 import pathlib
@@ -8,14 +15,17 @@ import sys
 
 from mathutils import Vector
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
+PALETTE = {     # the original's tones, plus a light step of vest and slate and a dark step of the hat
     "fur": 0xDDDFE8, "fur_dk": 0xC4C7D2, "patch": 0x50566A, "ear": 0x4A4F5E, "nose": 0x34343E, "eye": 0x5CD25C,
-    "hat": 0x2C6A5A, "hat_lt": 0x3F8872, "hat_rim": 0xE6DDB8, "brass": 0xF0B428, "vest": 0x6A3328, "cream": 0xE8D8B0, "belly": 0xA85A40,
-    "arm": 0x434858, "arm_dk": 0x383D4B, "leg": 0x4F5565, "paw": 0x3F4452, "wood": 0xB0733E, "wood_dk": 0x4F3222,
-    "steel": 0x6A6866, "blade": 0xCFD8D6, "barrel": 0x7B6A55, "band": 0x4A3E34, "flask": 0xB0A08A, "cap": 0x5A4A38,
+    "hat": 0x2C6A5A, "hat_dk": 0x1F4E42, "hat_lt": 0x3F8872, "hat_rim": 0xE6DDB8, "brass": 0xF0B428,
+    "vest": 0x6A3328, "vest_lt": 0x824436, "cream": 0xE8D8B0, "belly": 0xA85A40,
+    "arm": 0x434858, "arm_dk": 0x383D4B, "arm_lt": 0x666E82, "leg": 0x4F5565, "paw": 0x3F4452,
+    "wood": 0xB0733E, "wood_dk": 0x4F3222, "steel": 0x6A6866, "blade": 0xCFD8D6,
+    "barrel": 0x7B6A55, "barrel_lt": 0x94836C, "band": 0x4A3E34, "flask": 0xB0A08A, "cap": 0x5A4A38,
 }
 
 HIP, WAIST, NECK, TOP = 0.8, 1.15, 1.9, 2.6
@@ -33,80 +43,104 @@ WRIST = {"L": tuple(GRIP_L + Vector((0.04, 0.05, 0))), "R": tuple(GRIP_R + Vecto
 CLEAR = min((BUTT.lerp(TIP, t / 40).x ** 2 + BUTT.lerp(TIP, t / 40).z ** 2) ** 0.5 for t in range(41))
 assert CLEAR > 0.70, CLEAR     # colete 0,60 + meia coronha
 
-
-def head():
-    H.frustum("head", "fur", (0, 1.82, 0.0), (0, 2.1, 0.02), (0.34, 0.34), (0.42, 0.4), sides=8)
-    H.frustum("head", "fur", (0, 2.1, 0.02), (0, 2.32, 0.0), (0.42, 0.4), (0.34, 0.32), sides=8)
-    H.frustum("head", "fur_dk", (0, 1.98, 0.18), (0, 1.96, 0.42), (0.17, 0.12), (0.11, 0.08), sides=6)      # focinho
-    H.box("head", "nose", (0, 2.02, 0.43), (0.1, 0.07, 0.05))
-    for s in (-1, 1):
-        H.box("head", "patch", (s * 0.14, 2.1, 0.3), (0.15, 0.12, 0.07))
-        H.box("head", "eye", (s * 0.14, 2.1, 0.345), (0.06, 0.05, 0.02))
-        H.frustum("head", "ear", (s * 0.3, 2.4, -0.04), (s * 0.34, 2.62, -0.04), (0.16, 0.12), (0.13, 0.1), sides=6)
-    H.frustum("head", "hat_rim", (0, 2.17, 0.0), (0, 2.23, 0.0), (0.76, 0.76), (0.74, 0.74), sides=8)         # chapéu cônico
-    H.frustum("head", "hat", (0, 2.22, 0.0), (0, 2.46, 0.0), (0.74, 0.74), (0.3, 0.3), sides=8)             # jade escuro
-    H.frustum("head", "hat_lt", (0, 2.46, 0.0), (0, 2.56, 0.0), (0.3, 0.3), (0.12, 0.12), sides=8)
-    H.frustum("head", "brass", (0, 2.54, 0.0), (0, 2.7, 0.0), (0.14, 0.14), (0.05, 0.05), sides=6)           # ponteira de latão: o acento no alto
+# the trunk: (height, half width, half depth front, back): a pear, the belly ahead, never wider than the rifle allows
+BODY = S.body([(0.46, 0.34, 0.32, 0.32), (0.66, 0.56, 0.56, 0.5), (0.86, 0.64, 0.64, 0.54), (1.14, 0.65, 0.63, 0.54),
+               (1.5, 0.62, 0.58, 0.5), (1.78, 0.6, 0.46, 0.44), (1.96, 0.46, 0.36, 0.36), (2.06, 0.26, 0.24, 0.24)])
+ROWS = (0.46, 0.66, 0.86, 1.14, 1.5, 1.78, 1.96, 2.06)
+BANDS = ("belly", "belly", "cream", None, None, None, "cream")       # None: the vest, toned by facet
+HAT_TILT = math.radians(30)
+HAT_A = Vector((0, 2.26, -0.2))        # on the back of the skull: face and eye patches stay clear of the brim
+HAT_D = Vector((0, math.cos(HAT_TILT), -math.sin(HAT_TILT)))     # pushed back and tipped: the face shows
+SLATE = ("arm_lt", "arm", "arm_dk")
+ACROSS = Vector((AXIS.z, 0, -AXIS.x)).normalized()      # level, across the rifle
 
 
 def torso():
-    H.frustum("pelvis", "belly", (0, 0.46, 0), (0, 0.66, 0), (0.36, 0.38), (0.56, 0.58), sides=8)          # barriga redonda
-    H.frustum("pelvis", "belly", (0, 0.66, 0), (0, 0.86, 0), (0.56, 0.58), (0.64, 0.64), sides=8)
-    H.frustum("pelvis", "cream", (0, 0.84, 0), (0, 1.14, 0), (0.65, 0.65), (0.62, 0.62), sides=8)         # faixa creme
-    H.frustum("spine", "vest", (0, WAIST - 0.03, 0), (0, 1.6, 0), (0.62, 0.62), (0.58, 0.54), sides=8)
-    H.frustum("spine", "vest", (0, 1.6, 0), (0, 1.84, 0), (0.58, 0.54), (0.5, 0.42), sides=8)
-    H.frustum("spine", "vest", (0, 1.84, 0), (0, 1.98, 0), (0.5, 0.42), (0.3, 0.28), sides=8)             # ombros caídos
-    H.frustum("spine", "cream", (0, 1.58, 0), (0, 1.66, 0), (0.59, 0.55), (0.58, 0.54), sides=8)
-    # leva seq: coronha e barril liam como um bloco solto atras. Barril menor e encostado nas costas, preso por duas
-    # alcas creme que passam por cima dos ombros; a coronha do fuzil agora acaba logo atras da mao (BUTT)
-    H.frustum("spine", "barrel", (0, 1.16, -0.5), (0, 1.5, -0.5), (0.24, 0.15), (0.29, 0.18), sides=8)     # barril
-    H.frustum("spine", "barrel", (0, 1.5, -0.5), (0, 1.82, -0.5), (0.29, 0.18), (0.24, 0.15), sides=8)
-    for y in (1.3, 1.66):
-        H.frustum("spine", "band", (0, y, -0.5), (0, y + 0.06, -0.5), (0.29, 0.19), (0.29, 0.19), sides=8)
+    rings = [S.ring_points([BODY(t)], sides=12, **BODY.frame) for t in ROWS]
+    weights = []
+    for t in ROWS:
+        k = min(max((t - 1.0) / 0.3, 0.0), 1.0)
+        weights.append({b: w for b, w in (("pelvis", 1 - k), ("spine", k)) if w > 0})
+    S.skin("spine", ("vest_lt", "vest", "belly"), rings, paint=lambda k, i: BANDS[k], weights=weights)
+    # the back barrel: turned staves, two broad dark hoops, a pale lid
+    a, b = (0, 1.12, -0.66), (0, 1.86, -0.66)
+    S.lathe("spine", ("barrel_lt", "barrel", "band"), a, b,
+            [(0.18, 0.0), (0.24, 0.03), (0.3, 0.3), (0.31, 0.5), (0.3, 0.7), (0.24, 0.97), (0.18, 1.0)], sides=8)
+    for t in (0.2, 0.8):
+        S.lathe("spine", "band", a, b, [(0.26, t - 0.09), (0.315, t - 0.07), (0.315, t + 0.07), (0.26, t + 0.09)], sides=8)
+    S.box("spine", "band", (0, 1.5, -0.44), (0.4, 0.44, 0.2), bevel=0.05)        # the saddle that carries it
+    # canteen on the belt, left hip
+    S.lathe("pelvis", "flask", (0.68, 0.5, -0.3), (0.68, 0.92, -0.3), [(0.1, 0.0), (0.2, 0.2), (0.23, 0.5), (0.16, 0.8), (0.0, 0.82)], sides=8)
+    S.lathe("pelvis", "cap", (0.68, 0.82, -0.3), (0.68, 0.98, -0.3), [(0.11, 0.0), (0.1, 0.7), (0.0, 1.0)], sides=6)
+
+
+def head():
+    f = 0.05        # the face stands ahead of the hat's front edge, so the match camera sees white under the brim
+    skull = S.ball((0, 2.14, 0.12 + f), (0.45, 0.3, 0.38), n=20)
+    skull += [Vector((s * 0.43, 2.02, 0.2 + f)) for s in (-1, 1)] + [Vector((s * 0.2, 1.9, z)) for s in (-1, 1) for z in (-0.1, 0.2)]
+    S.hull("head", "fur", skull)
+    S.loft("head", "fur_dk", [((0, 2.06, 0.4 + f), 0.22, 0.14), ((0, 2.04, 0.62 + f), 0.17, 0.11), ((0, 2.03, 0.69 + f), 0.1, 0.07)],
+           sides=6, side=S.X, front=S.Y)
+    S.box("head", "nose", (0, 2.08, 0.69 + f), (0.15, 0.1, 0.07), bevel=0.02)
     for s in (-1, 1):
-        H.chain("spine", "cream", [(s * 0.3, 1.62, 0.5), (s * 0.3, 1.97, 0.1), (s * 0.24, 1.86, -0.44)],
-                [(0.06, 0.03), (0.06, 0.03), (0.06, 0.03)], sides=4)
+        patch = S.ball((s * 0.21, 2.2, 0.42 + f), (0.15, 0.125, 0.09), n=12)
+        S.hull("head", "patch", [*patch, Vector((s * 0.43, 2.08, 0.24 + f)), Vector((s * 0.41, 2.2, 0.26 + f))])
+        S.box("head", "eye", (s * 0.2, 2.21, 0.495 + f), (0.09, 0.06, 0.04), bevel=0.012)
+        ear = HAT_A + HAT_D * 0.27 + Vector((s * 0.34, 0, 0))
+        S.hull("head", "ear", S.ball(ear, (0.15, 0.16, 0.1), n=12, axis=HAT_D))       # through the hat, as the sheet draws them
+    a, b = HAT_A, HAT_A + HAT_D * 0.46
+    S.lathe("head", "hat_dk", a, b, [(0.2, -0.1), (0.56, -0.03), (0.59, 0.04), (0.4, 0.1)], sides=10)        # jade underside
+    S.lathe("head", "hat_rim", a, b, [(0.4, 0.03), (0.6, 0.035), (0.61, 0.1), (0.4, 0.14)], sides=10)        # cream edge only
+    S.lathe("head", "hat", a, b, [(0.3, 0.08), (0.615, 0.085), (0.57, 0.2), (0.3, 0.62), (0.2, 0.62)], sides=10)
+    S.lathe("head", "hat_lt", a, b, [(0.2, 0.5), (0.31, 0.56), (0.3, 0.64), (0.12, 0.82), (0.0, 0.84)], sides=10)
+    S.lathe("head", "brass", a, b, [(0.15, 0.76), (0.12, 0.88), (0.0, 1.0)], sides=6)
 
 
-def legs(s, side):
+def leg(s, side):
     x = s * LEG_X
-    H.frustum(f"thigh.{side}", "leg", (x, KNEE - 0.04, 0), (x, HIP + 0.06, 0), (0.25, 0.26), (0.32, 0.32), sides=6)
-    H.frustum(f"shin.{side}", "leg", (x, ANKLE - 0.02, 0), (x, KNEE + 0.04, 0), (0.24, 0.24), (0.27, 0.27), sides=6)
-    H.frustum(f"foot.{side}", "paw", (x, 0.04, -0.04), (x, ANKLE + 0.04, -0.04), (0.26, 0.26), (0.24, 0.24), sides=6)
-    H.frustum(f"foot.{side}", "paw", (x, 0.12, 0.04), (x, 0.09, 0.46), (0.26, 0.15), (0.22, 0.1), sides=4)
+    hip, knee, ankle = (x, HIP, 0), (x, KNEE, 0.01), (x, ANKLE, 0)
+    S.limb(f"thigh.{side}", "leg", hip, knee, (0.31, 0.32), (0.26, 0.27), swell=1.05)
+    S.joint(f"shin.{side}", "leg", knee, 0.26, 0.26, grow=1.08)
+    S.limb(f"shin.{side}", "leg", knee, ankle, (0.26, 0.27), (0.24, 0.25))
+    foot = S.loft(f"foot.{side}", "paw", [((x, 0.13, zz), w, up, 0.13) for zz, w, up in
+                                         ((-0.26, 0.17, 0.08), (-0.14, 0.26, 0.17), (0.2, 0.28, 0.15), (0.4, 0.23, 0.07), (0.47, 0.14, 0.02))],
+                  sides=8, side=S.X, front=S.Y, axis=S.Z)
+    S.cut(foot, (0, 0.015, 0), (0, -1, 0))
 
 
-def arms():
-    for s, side in ((1, "L"), (-1, "R")):
-        elbow, wrist = Vector(ELBOW[side]), Vector(WRIST[side])
-        H.frustum(f"arm.{side}", "arm", (s * 0.48, SH_Y + 0.02, 0), elbow, (0.211, 0.234), (0.211, 0.218), sides=6)
-        H.frustum(f"forearm.{side}", "arm_dk", elbow, elbow.lerp(wrist, 0.8), (0.211, 0.218), (0.195, 0.203), sides=6)
-        H.frustum(f"forearm.{side}", "arm_dk", elbow.lerp(wrist, 0.75), elbow.lerp(wrist, 1.12), (0.211, 0.218), (0.172, 0.179), sides=6)   # punho
-    H.frustum("pelvis", "flask", (0.66, 0.5, -0.3), (0.66, 0.74, -0.3), (0.12, 0.1), (0.22, 0.18), sides=8)    # cantil, agora no cinto
-    H.frustum("pelvis", "flask", (0.66, 0.74, -0.3), (0.66, 0.9, -0.3), (0.22, 0.18), (0.08, 0.08), sides=8)
+def arm(s, side):
+    up, fore = f"arm.{side}", f"forearm.{side}"
+    sh, el, wr = Vector((s * SH_X, SH_Y, 0)), Vector(ELBOW[side]), Vector(WRIST[side])
+    S.joint(up, "arm_lt", sh + Vector((-s * 0.04, -0.02, 0)), 0.23, 0.23, grow=1.04, squash=0.9)
+    S.limb(up, SLATE, sh, el, (0.215, 0.23), (0.205, 0.215), swell=1.04)
+    S.joint(fore, "arm", el, 0.21, 0.21, grow=1.05)
+    S.limb(fore, "arm_dk", el, wr, (0.205, 0.215), (0.19, 0.2))
+    S.hull(fore, "paw", S.ball(el.lerp(wr, 1.02), (0.22, 0.2, 0.22), n=12, axis=wr - el))
 
 
 def rifle():
     b = "forearm.L"
+    frame = {"side": ACROSS, "front": S.Y}
 
     def at(d, up=0.0):
         return GRIP_L + AXIS * d + Vector((0, up, 0))
-    H.frustum(b, "wood_dk", at(-0.55), at(-0.12), (0.13, 0.25), (0.12, 0.15), sides=4)       # coronha em cunha atrás da mão de trás
-    H.frustum(b, "wood", at(-0.12), at(1.86), (0.14, 0.16), (0.13, 0.14), sides=6)           # telha de madeira clara até a boca
-    H.frustum(b, "steel", at(0.18, 0.11), at(0.52, 0.11), (0.11, 0.08), (0.10, 0.07), sides=6)     # culatra
-    H.frustum(b, "steel", at(0.52, 0.12), at(1.94, 0.10), (0.09, 0.07), (0.08, 0.06), sides=6)     # cano
-    H.frustum(b, "brass", at(1.80), at(1.94), (0.18, 0.18), (0.17, 0.17), sides=6)           # braçadeira de latão na boca
-    H.frustum(b, "blade", at(1.92), at(2.02), (0.09, 0.07), (0.16, 0.08), sides=6)           # baioneta longa em folha
-    H.frustum(b, "blade", at(2.02), at(2.42), (0.16, 0.08), (0.14, 0.07), sides=6)
-    H.frustum(b, "blade", at(2.42), at(2.60), (0.14, 0.07), (0.04, 0.03), sides=4)
+    H.frustum(b, "wood_dk", at(-0.55), at(-0.12), (0.13, 0.25), (0.12, 0.15), sides=4)       # the original's butt wedge
+    S.loft(b, "wood", [(at(-0.14), 0.12, 0.15), (at(0.3), 0.165, 0.17), (at(0.62), 0.16, 0.15), (at(1.2), 0.15, 0.14), (at(1.86), 0.14, 0.13)],
+           sides=6, **frame)
+    S.loft(b, "steel", [(at(0.14, 0.1), 0.06, 0.06), (at(0.2, 0.12), 0.11, 0.1), (at(0.52, 0.13), 0.1, 0.095), (at(0.62, 0.12), 0.07, 0.075),
+                        (at(1.94, 0.10), 0.06, 0.065)], sides=6, **frame)
+    S.lathe(b, "brass", at(1.76), at(1.96), [(0.14, 0.0), (0.19, 0.15), (0.19, 0.85), (0.14, 1.0)], sides=6)
+    leaf = [(1, 0), (0, 1), (-1, 0), (0, -1)]
+    S.loft(b, "blade", [(at(1.9), 0.08, 0.06), (at(2.04), 0.17, 0.08), (at(2.42), 0.14, 0.07)], outline=leaf, **frame)
+    H.frustum(b, "blade", at(2.42), at(2.60), (0.14, 0.07), (0.04, 0.03), sides=4)           # the original's tip
 
 
 def make():
     head()
     torso()
-    arms()
-    for s, side in ((1, "L"), (-1, "R")):
-        legs(s, side)
+    for s, side in S.SIDES:
+        arm(s, side)
+        leg(s, side)
     rifle()
 
 
