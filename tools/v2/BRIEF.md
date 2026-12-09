@@ -60,6 +60,12 @@ Read, in this order:
   read the predecessor's script (tools/blender/units/<pred>.py) and its sheet under
   artifacts/model-sheets/hand/<pred>/ or <pred>-v2/ before designing, and say in your reply how the two relate.
   This is about keeping the original's kinship, not a licence to redesign the unit.
+- Grip is a hard gate (three agents changed it on their own judgment and had to redo the weapon): every grip vector
+  of your HAND_UNIT line must match the original's within 0.03 per component. A "cleaner" or "more symmetric" axis
+  is NOT "better": the attack clips were tuned on the original measure. The measure reads the far vertices of the
+  geometry on the forearm bones (anything past ~0.5 m from the bone counts as weapon), so keep the original's far
+  end pieces (tip, head corners, spark) exactly and design between or inside them; never add a pommel, longer
+  blade or new prop on a forearm bone. Compare the two lines after EVERY build, not only the first.
 - Do not add props or concept elements the original script does not have (a prompt may describe the unit loosely;
   the original script and sheet are the truth).
 
