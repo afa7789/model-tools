@@ -10,7 +10,7 @@ u000	drake	500	h01S	Undead	1	installed
 n02G	biped	450	h06D	Orc	1	installed
 n02Z	quadruped	450	n038	Desert	1	installed
 e00F	biped	440	h028	Nature	1	installed
-n02J	walker	425	h06Z	Mech	1	todo
+n02J	walker	425	h06Z	Mech	1	installed
 n03M	biped	420	n03L	Pandaren Empire	1	installed
 n034	harpy	415	n031	Desert	1	installed
 e004	biped	400	h03E	Nightelf	1	installed
@@ -49,15 +49,15 @@ h03C	mounted	260	h038	Human	1	installed
 n029	quadruped	260	h023	Nature	1	installed
 n02X	biped	260	n033	Desert	1	installed
 o007	quadruped	260	h02K	Orc	1	installed
-h016	mounted_flyer	250	h015	Human	1	todo
-h034	biped	250	h040	Elemental	1	todo
-n002	naga	250	h00F	Naga	1	todo
-n016	centaur	250	h03W	Northern	1	todo
-e00A	biped	240	h07N	Nightelf	1	todo
-h03N	biped	240	h041	Elemental	1	todo
-n01G	quadruped	240	h04S	Corrupted	1	todo
-n03I	biped	240	n03H	Pandaren Empire	1	todo
-o005	biped	240	h031	Orc	1	todo
+h016	mounted_flyer	250	h015	Human	1	installed
+h034	biped	250	h040	Elemental	1	installed
+n002	naga	250	h00F	Naga	1	installed
+n016	centaur	250	h03W	Northern	1	installed
+e00A	biped	240	h07N	Nightelf	1	installed
+h03N	biped	240	h041	Elemental	1	installed
+n01G	quadruped	240	h04S	Corrupted	1	installed
+n03I	biped	240	n03H	Pandaren Empire	1	installed
+o005	biped	240	h031	Orc	1	installed
 n01D	drake	235	h04O	Corrupted	1	todo
 e00B	wraith	230	h07O	Nightelf	1	todo
 h01U	biped	230	h01N	Undead	1	todo
