@@ -58,16 +58,16 @@ h03N	biped	240	h041	Elemental	1	installed
 n01G	quadruped	240	h04S	Corrupted	1	installed
 n03I	biped	240	n03H	Pandaren Empire	1	installed
 o005	biped	240	h031	Orc	1	installed
-n01D	drake	235	h04O	Corrupted	1	todo
-e00B	wraith	230	h07O	Nightelf	1	todo
-h01U	biped	230	h01N	Undead	1	todo
-h03P	wraith	230	h042	Elemental	1	todo
-n008	harpy	230	h01C	Chaos	1	todo
-n00H	wyrm	230	h01Y	Naga	1	todo
-n00Y	biped	230	h03F	Elf	1	todo
-n02B	quadruped	230	h024	Nature	1	todo
-n030	biped	230	n039	Desert	1	todo
-n035	biped	230	n02R	Desert	1	todo
+n01D	drake	235	h04O	Corrupted	1	installed
+e00B	wraith	230	h07O	Nightelf	1	todo: redesign as assassin ghost (user 2026-12-09), with e00A
+h01U	biped	230	h01N	Undead	1	installed
+h03P	wraith	230	h042	Elemental	1	installed
+n008	harpy	230	h01C	Chaos	1	installed
+n00H	wyrm	230	h01Y	Naga	1	installed
+n00Y	biped	230	h03F	Elf	1	installed
+n02B	quadruped	230	h024	Nature	1	installed
+n030	biped	230	n039	Desert	1	installed
+n035	biped	230	n02R	Desert	1	installed
 z000	quadruped	230	h026	Chaos	1	todo
 n013	biped	225	h043	Northern	1	todo
 e006	centaur	220	h013	Nature	1	todo

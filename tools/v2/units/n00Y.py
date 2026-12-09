@@ -2,12 +2,13 @@
 
     UNIT_SCRIPT=tools/v2/units/n00Y.py OUT_ID=n00Y-v2 tools/blender/hand_review.sh n00Y biped
 
-Same rig family, joints, pose constants, grip word and build call as tools/blender/units/n00Y.py. Construction: the
-coat is one drawn bell (pleated sections, open V at the front, soft on the thighs) over a built torso with a brass
-bib; the pauldrons are faceted shells with a turned brass rim; the hat is one swept oval brim (short at the front so
-the mask reads from the match camera) with a gold band and five large crown spikes; the mask is a drawn wedge with a
-socketed eye. Shoulders, elbows, wrists, knees and ankles carry joint masses, the sword is a diamond-section blade
-with a pale edge on the original's line, and every piece keeps its own value.
+Same rig family, joints, pose constants, grip word, build call and base tones as tools/blender/units/n00Y.py (the
+game lays its own tint over them: data/models.tsv, column tint). Nothing the original does not have: high collar,
+snout mask with one glass eye, kettle hat with a wide pale brim and a crown of five thick points, brass plates on
+chest and back, dark pauldrons with a brass rim, belted bell coat open at the front with two pouches, pale bracers,
+tall boots with knee cops, and the sword on the right shoulder: brass grip, dark engine housing with its exhaust,
+a thick single-edged blade with the pale edge on top (kin to n006's katana: same swordsman, the elder form).
+Construction: one skin per mass, a joint on every pivot, drawn sections, three tones per mass.
 """
 import math
 import pathlib
@@ -20,27 +21,26 @@ import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # par com n006 (jade, elmo-cúpula dourado): aqui AMEIXA no casaco, aba larga creme com coroa, lâmina ciano
-    "teal": 0x7C5186, "teal_dk": 0x593A62, "dark": 0x422F4B, "brass": 0xB48A40, "mask": 0x8B2A3A,
-    "glove": 0xCDDC9E, "black": 0x2E3036, "blade": 0x6FD6F8, "blade_lt": 0xC4F0FA, "belt": 0x2C2A30,
+PALETTE = {     # os tons de base do original, sem mudança; embaixo, um degrau claro e um escuro de cada massa
+    "teal": 0x6A4470, "teal_dk": 0x4E3556, "dark": 0x3E2E46, "brass": 0xB48A40, "mask": 0x8B2A3A,
+    "glove": 0xCDDC9E, "black": 0x2E3036, "blade": 0x6FD6F8, "blade_lt": 0xC4F0FA, "blue": 0x38A6F0, "belt": 0x2C2A30,
     "brim": 0xEADCAA, "brim_dk": 0xC9B67E, "crown": 0xF0BE38,
-    # v2: a lighter top plane and a darker under plane for each mass, so the facets read at match size
-    "teal_lt": 0x9C70A6, "teal_sh": 0x3C2844, "brass_lt": 0xD5AC62, "brass_dk": 0x8A6529,
-    "mask_lt": 0xA63C4C, "mask_dk": 0x641C2A, "glove_lt": 0xE3EEBD, "glove_dk": 0xA3B677,
-    "black_lt": 0x3E424C, "black_dk": 0x23252A, "brim_lt": 0xF5EBC8, "crown_dk": 0xC3921F,
-    "blade_dk": 0x3E9EC6, "boot_lt": 0x373A42,
-    "plate": 0x3D414A, "plate_lt": 0x51565F, "plate_dk": 0x2C2E35,
+    "teal_lt": 0x815689, "dark_sh": 0x30233A, "brass_lt": 0xD0A65A, "brass_dk": 0x8A6529,
+    "mask_lt": 0xA63C4C, "mask_dk": 0x641C2A, "glove_lt": 0xE0EBB8, "glove_dk": 0xA3B677,
+    "black_lt": 0x3E424C, "black_dk": 0x23252A, "brim_lt": 0xF5EBC8, "crown_lt": 0xF8D260, "crown_dk": 0xC3921F,
+    "blade_dk": 0x46A8D0,
 }
-COAT = ("teal_lt", "teal", "teal_sh")
+COAT = ("teal_lt", "teal", "teal_dk")
+SKIRT = ("teal", "teal_dk", "dark")
 SLEEVE = ("teal_lt", "teal", "teal_dk")
-PANTS = ("teal", "teal_dk", "dark")
+PANTS = ("teal_dk", "teal_dk", "dark")
 BRASS = ("brass_lt", "brass", "brass_dk")
 MASK = ("mask_lt", "mask", "mask_dk")
 GLOVE = ("glove_lt", "glove", "glove_dk")
 BLACK = ("black_lt", "black", "black_dk")
-PLATE = ("plate_lt", "plate", "plate_dk")
+PLATE = ("dark", "dark", "dark_sh")
 BRIM = ("brim_lt", "brim", "brim_dk")
-CROWN = ("crown", "crown", "crown_dk")
+CROWN = ("crown_lt", "crown", "crown_dk")
 
 # p3: elfo esguio mas de armadura: pernas mais longas (quadril 0,95 -> 1,2), tronco estreito, braços 0,17 -> 0,12
 HIP, KNEE, ANKLE, LEG_X = 1.2, 0.7, 0.14, 0.15
@@ -83,46 +83,32 @@ def head():
               ((0, 2.11, 0), S.pleated(0.31, 0.24, 0.30, folds=8, gap=44, apex=0.12)),
               ((0, 2.31, 0), S.pleated(0.34, 0.27, 0.38, folds=8, gap=46, apex=0.10))]
     S.loft("head", "teal", collar, sides=8)
-    # the hood stays snug under the hat, so the head is not swallowed by a tall collar
-    S.loft("head", "teal_dk", [((0, 2.24, 0.0), 0.26, 0.25), ((0, 2.33, 0.0), 0.29, 0.27),
-                               ((0, 2.40, 0.0), 0.24, 0.22)], sides=8, axis=Y)
-    # skull under the mask: the dark helmet the red face sits in, wide enough to close the mask's sides
-    S.hull("head", "teal_dk", S.ball((0, 2.29, 0.03), (0.235, 0.22, 0.205), n=10))
-    # mask: the sheet's beaked samurai faceplate, one big red wedge from the brow to the collar
-    mask = [(0, 2.53, 0.08), (0, 2.52, 0.16), (0, 2.47, 0.30), (0, 2.34, 0.42),
-            (0, 2.18, 0.48), (0, 2.09, 0.48), (0, 2.02, 0.22), (0, 2.08, 0.08)]
+    # the dark hood the mask sits in, snug under the hat
+    S.hull("head", "teal_dk", S.ball((0, 2.31, 0.02), (0.235, 0.20, 0.21), n=10))
+    # mask: the original's snout, one red wedge from the brow down and forward to a blunt muzzle
+    mask = [(0, 2.50, 0.10), (0, 2.46, 0.27), (0, 2.31, 0.42), (0, 2.14, 0.44), (0, 2.04, 0.24), (0, 2.08, 0.08)]
     for s in (-1, 1):
-        mask += [(s * 0.17, 2.48, 0.12), (s * 0.18, 2.42, 0.22), (s * 0.15, 2.34, 0.33),
-                 (s * 0.10, 2.21, 0.38), (s * 0.06, 2.09, 0.24), (s * 0.09, 2.09, 0.08)]
+        mask += [(s * 0.17, 2.46, 0.12), (s * 0.18, 2.40, 0.21), (s * 0.12, 2.29, 0.37),
+                 (s * 0.09, 2.15, 0.40), (s * 0.07, 2.07, 0.24), (s * 0.10, 2.09, 0.08)]
     S.hull("head", MASK, mask)
-    # the sheet's asymmetric eyes, kept clear below the brim: dark on the unit's right, cyan on its left
-    for s, tone in ((-1, "black"), (1, "blade")):
-        c = Vector((s * 0.085, 2.385, 0.32))
-        n = Vector((s * 0.25, 0.18, 0.95)).normalized()
-        S.loft("head", "mask_dk", [(tuple(c - n * 0.008), 0.058, 0.068), (tuple(c + n * 0.004), 0.052, 0.06)],
-               sides=8, axis=n)
-        S.loft("head", tone, [(tuple(c + n * 0.002), 0.044, 0.052), (tuple(c + n * 0.018), 0.032, 0.038)],
-               sides=8, axis=n)
-    # the dark brow band across the top of the mask, under the brim
-    H.box("head", "mask_dk", (0, 2.455, 0.305), (0.26, 0.03, 0.022))
-    # the dark mouth at the beak tip
-    H.box("head", "mask_dk", (0, 2.14, 0.47), (0.075, 0.045, 0.035))
-    # hat: one round conical brim, same radius to front, back and sides; a gold band; five crown spikes
-    hat = [(2.83, 0.0, 0.0, 0.0), (2.78, 0.12, 0.12, 0.12), (2.70, 0.21, 0.21, 0.21),
-           (2.62, 0.28, 0.28, 0.28), (2.585, 0.36, 0.36, 0.36), (2.54, 0.47, 0.47, 0.47),
-           (2.505, 0.53, 0.53, 0.53), (2.48, 0.52, 0.52, 0.52), (2.465, 0.44, 0.44, 0.44),
-           (2.47, 0.30, 0.30, 0.30), (2.48, 0.18, 0.18, 0.18), (2.49, 0.0, 0.0, 0.0)]
-    S.loft("head", BRIM, [((0, y, 0), rw, rf, rb) for y, rw, rf, rb in hat], sides=12, axis=Y)
-    S.loft("head", CROWN, [((0, 2.59, 0), 0.315, 0.315, 0.315), ((0, 2.625, 0), 0.32, 0.32, 0.32),
-                           ((0, 2.66, 0), 0.305, 0.305, 0.305)], sides=12, axis=Y)
+    # the one glass eye, on the unit's left as in the original, in a dark socket
+    c, n = Vector((0.095, 2.37, 0.285)), Vector((0.35, 0.2, 0.9)).normalized()
+    S.loft("head", "mask_dk", [(tuple(c - n * 0.03), 0.075, 0.085), (tuple(c + n * 0.012), 0.066, 0.075)],
+           sides=6, axis=n)
+    S.loft("head", "blue", [(tuple(c), 0.05, 0.058), (tuple(c + n * 0.035), 0.036, 0.042)], sides=6, axis=n)
+    # kettle hat: one turned skin, the wide pale brim a disc in plan, its under side a tone down
+    hat = [(2.80, 0.0), (2.775, 0.10), (2.70, 0.21), (2.56, 0.29), (2.535, 0.35), (2.49, 0.50), (2.455, 0.565),
+           (2.43, 0.555), (2.415, 0.46), (2.43, 0.30), (2.45, 0.0)]
+    S.loft("head", BRIM, [((0, y, 0), r) for y, r in hat], sides=12, axis=Y)
+    # the crown: a gold band round the dome and five thick points leaning out
+    S.loft("head", CROWN, [((0, 2.54, 0), 0.32), ((0, 2.59, 0), 0.355), ((0, 2.68, 0), 0.33),
+                           ((0, 2.715, 0), 0.24)], sides=10, axis=Y)
     for i in range(5):
         a = math.radians(90 + i * 72)
         d = Vector((math.cos(a), 0, math.sin(a)))
-        base = Vector((0, 2.60, 0)) + d * 0.29
-        tip = Vector((0, 2.94, 0)) + d * 0.40
-        mid = base.lerp(tip, 0.45) + d * 0.03
-        S.loft("head", CROWN, [(tuple(base), 0.075, 0.045), (tuple(mid), 0.05, 0.03), (tuple(tip), 0.0, 0.0)],
-               sides=4, axis=tip - base)
+        base, tip = Vector((0, 2.64, 0)) + d * 0.265, Vector((0, 2.96, 0)) + d * 0.35
+        S.loft("head", CROWN, [(tuple(base), 0.115, 0.085), (tuple(base.lerp(tip, 0.4) + d * 0.02), 0.085, 0.06),
+                               (tuple(tip), 0.0, 0.0)], sides=4, axis=tip - base, side=Y.cross(d), front=d)
 
 
 def torso():
@@ -130,31 +116,30 @@ def torso():
     S.plate("spine", "brass", CHEST,
             [(-0.285, 2.02), (0.285, 2.02), (0.30, 1.90), (0.16, 1.74), (0, 1.68), (-0.16, 1.74), (-0.30, 1.90)],
             face=1, lift=0.03, sink=0.05)                                                     # brass bib
-    S.plate("spine", "blade_dk", CHEST,
-            [(-0.20, 2.04), (0.20, 2.04), (0.16, 1.88), (0, 1.84), (-0.16, 1.88)], face=-1, lift=0.03, sink=0.05)
-    S.plate("spine", "brass_dk", CHEST,
-            [(-0.25, 1.90), (0.25, 1.90), (0.23, 1.80), (0, 1.75), (-0.23, 1.80)], face=-1, lift=0.025, sink=0.05)
+    S.plate("spine", "brass", CHEST,
+            [(-0.27, 2.02), (0.27, 2.02), (0.28, 1.90), (0.15, 1.76), (-0.15, 1.76), (-0.28, 1.90)],
+            face=-1, lift=0.03, sink=0.05)                                                    # brass back plate
     # belt and buckle
     S.belt("pelvis", "belt", CHEST, 1.40, 1.545, lift=0.035, sides=10)
     S.box("pelvis", "brass", (0, 1.47, 0.215), (0.15, 0.10, 0.055), bevel=0.012)
+    for s in (-1, 1):               # the two belt pouches, hung on the hips
+        S.box("pelvis", BRASS, (s * 0.285, 1.33, 0.05), (0.13, 0.24, 0.22), bevel=0.03, taper=0.8,
+              axes=(Z, Y, Vector((s, 0.15, 0))))
     # inner robe seen through the coat's front V
     S.loft("pelvis", ("teal_dk", "teal_dk", "dark"),
            [((0, 1.42, 0.01), 0.17, 0.10, 0.06), ((0, 1.12, 0.015), 0.19, 0.11, 0.06),
-            ((0, 0.80, 0.01), 0.16, 0.09, 0.05)], sides=8, axis=Y)
+            ((0, 0.72, 0.01), 0.17, 0.09, 0.05)], sides=8, axis=Y)
 
 
 def coat():
-    """Casaco com cintura e abas em sino até o joelho, aberto na frente."""
-    secs = []
-    for y, w, f, b in ((1.46, 0.235, 0.195, 0.19), (1.18, 0.285, 0.235, 0.245),
-                       (0.94, 0.355, 0.285, 0.31), (0.82, 0.395, 0.305, 0.335)):
-        secs.append(((0, y, 0), S.pleated(w, f, b, folds=8, deep=0.05, gap=26, apex=0.28)))
-    soft_coat(S.loft("pelvis", COAT, secs, sides=8))
-    # a darker hem band, one step below the coat's colour, so the bell keeps its edge at match size
-    band = []
-    for y, w, f, b in ((0.905, 0.352, 0.285, 0.308), (0.84, 0.385, 0.30, 0.33), (0.815, 0.40, 0.31, 0.34)):
-        band.append(((0, y, 0), S.pleated(w, f, b, folds=8, deep=0.05, gap=26, apex=0.28)))
-    soft_coat(S.loft("pelvis", ("teal_dk", "teal_dk", "dark"), band, sides=8))
+    """Casaco com cintura e abas em sino até o joelho, aberto na frente, em dois valores como o original."""
+    def sec(y, w, f, b):
+        return ((0, y, 0), S.pleated(w, f, b, folds=8, deep=0.05, gap=26, apex=0.28))
+
+    soft_coat(S.loft("pelvis", COAT, [sec(1.46, 0.235, 0.195, 0.19), sec(1.20, 0.285, 0.235, 0.245),
+                                      sec(0.98, 0.345, 0.275, 0.295)], sides=8))
+    soft_coat(S.loft("pelvis", SKIRT, [sec(0.99, 0.343, 0.274, 0.293), sec(0.84, 0.405, 0.31, 0.345),
+                                       sec(0.72, 0.45, 0.335, 0.38)], sides=8))
 
 
 def legs():
@@ -171,12 +156,12 @@ def legs():
             (x - 0.07, KNEE + 0.07, 0.14), (x + 0.07, KNEE + 0.07, 0.14),
             (x - 0.05, KNEE - 0.06, 0.16), (x + 0.05, KNEE - 0.06, 0.16), (x, KNEE + 0.02, 0.18)])
         # boot: one shaft with a flared cuff, an ankle on its pivot and a drawn toe
-        S.loft(sh, ("boot_lt", "black", "black_dk"),
+        S.loft(sh, ("black_lt", "black", "black_dk"),
                [((x, KNEE + 0.02, 0.0), 0.125, 0.135), ((x, KNEE - 0.055, 0.0), 0.145, 0.155),
                 ((x, KNEE - 0.17, 0.0), 0.115, 0.125), ((x, ANKLE + 0.16, 0.005), 0.10, 0.11),
                 ((x, ANKLE + 0.01, 0.0), 0.115, 0.125)], sides=8)
         S.joint(ft, BLACK, (x, ANKLE, 0.01), 0.115, 0.12, grow=1.15, axis=Y)
-        S.sweep(ft, ("boot_lt", "black", "black_dk"),
+        S.sweep(ft, ("black_lt", "black", "black_dk"),
                 [((x, ANKLE + 0.01, 0.02), 0.115, 0.11), ((x, 0.19, 0.10), 0.12, 0.125),
                  ((x, 0.09, 0.28), 0.112, 0.10), ((x, 0.06, 0.44), 0.08, 0.05)], side=X)
         S.box(ft, "belt", (x, 0.024, 0.18), (0.235, 0.042, 0.46), bevel=0.012, taper=0.82)   # sole
@@ -212,39 +197,46 @@ def arms():
 
 
 def pauldron(s):
-    """A faceted shell over the shoulder (on the spine bone, as the original) with a turned brass rim."""
+    """A faceted shell falling over the shoulder (on the spine bone, as the original), dark, with a brass rim."""
     d = Vector((s * 0.30, -0.30, 0.0)).normalized()
-    top = Vector((s * 0.34, 2.19, 0.0))
-    pts = S.ring_points([(tuple(top), 0.05, 0.05), (tuple(top + d * 0.13), 0.17, 0.19),
-                         (tuple(top + d * 0.27), 0.25, 0.27), (tuple(top + d * 0.36), 0.255, 0.245)],
+    top = Vector((s * 0.30, 2.20, -0.01))
+    pts = S.ring_points([(tuple(top), 0.05, 0.06), (tuple(top + d * 0.12), 0.15, 0.19),
+                         (tuple(top + d * 0.27), 0.20, 0.245), (tuple(top + d * 0.37), 0.20, 0.235)],
                         sides=8, side=X, front=Z, axis=d)
     S.hull("spine", PLATE, pts)
-    rim = top + d * 0.36
-    S.ring("spine", BRASS, tuple(rim), tuple(d), 0.252, 0.048, segments=8, sides=4, squash=0.9, phase=0.5)
+    rim = top + d * 0.375
+    S.loft("spine", "brass", [(tuple(rim - d * 0.02), 0.21, 0.245), (tuple(rim + d * 0.015), 0.222, 0.258),
+                              (tuple(rim + d * 0.05), 0.20, 0.235)], sides=8, side=X, front=Z, axis=d)
+
+
+BLADE = [(0.225, 0.0), (0.07, 0.08), (-0.13, 0.08), (-0.205, 0.035), (-0.205, -0.035), (-0.13, -0.08), (0.07, -0.08)]
+BLADE_TONE = ("blade_lt", "blade", "blade_dk", "blade_dk", "blade_dk", "blade", "blade_lt")   # per section edge
 
 
 def sword():
-    """Espada 1,4x no ombro: cabo de latão, caixa escura, lâmina de seção losango com o fio claro em cima."""
+    """Espada 1,4x no ombro: cabo e pomo de latão, motor escuro no punho com o escape, lâmina grossa de um gume
+    (seção desenhada: o fio claro em cima, as faces ciano, o dorso um tom abaixo)."""
     f, hand = "forearm.R", Vector(HAND_R)
     cross = AIM.cross(EDGE_UP).normalized()
 
     def at(d, up=0.0):
         return tuple(hand + AIM * d + EDGE_UP * up)
 
-    S.hull(f, BRASS, S.ball(at(-0.36), (0.075, 0.095, 0.075), n=8, axis=AIM))                 # pomo
-    S.loft(f, "belt", [(at(-0.33), 0.05, 0.05), (at(-0.20), 0.062, 0.062), (at(0.18), 0.058, 0.058)],
-           sides=6, axis=AIM)
-    S.loft(f, BRASS, [(at(-0.34), 0.058, 0.058), (at(-0.29), 0.062, 0.062)], sides=6, axis=AIM)
-    S.loft(f, BRASS, [(at(0.15), 0.062, 0.062), (at(0.2), 0.058, 0.058)], sides=6, axis=AIM)
-    S.box(f, "brass_dk", at(0.09), (0.34, 0.075, 0.09), bevel=0.015, axes=(EDGE_UP, AIM, cross))   # guarda
-    S.box(f, "black", at(0.35), (0.21, 0.34, 0.17), bevel=0.03, axes=(EDGE_UP, AIM, cross))        # caixa do punho
-    S.box(f, "brass", at(0.39, -0.11), (0.07, 0.16, 0.05), bevel=0.012, axes=(EDGE_UP, AIM, cross))  # escape
-    blade = [(at(0.56), 0.185, 0.028), (at(1.35), 0.18, 0.025), (at(1.95), 0.165, 0.021),
-             (at(2.16), 0.115, 0.016), (at(2.26), 0.06, 0.012), (at(2.32), 0.0, 0.0)]
-    S.loft(f, "blade", blade, sides=4, side=EDGE_UP, front=cross, axis=AIM, shape="point")
-    edge = [(at(0.60, 0.14), 0.042, 0.027), (at(1.4, 0.137), 0.038, 0.024), (at(2.02, 0.125), 0.03, 0.018),
-            (at(2.18, 0.085), 0.022, 0.013), (at(2.29, 0.03), 0.0, 0.0)]
-    S.loft(f, "blade_lt", edge, sides=4, side=EDGE_UP, front=cross, axis=AIM, shape="point")
+    S.hull(f, BRASS, S.ball(at(-0.37), (0.115, 0.09, 0.115), n=10, axis=AIM))                 # pomo
+    S.loft(f, BRASS, [(at(-0.34), 0.07), (at(-0.16), 0.085), (at(0.05), 0.075), (at(0.22), 0.09)],
+           sides=6, axis=AIM)                                                                 # cabo
+    # motor no punho: um bloco desenhado, mais alto atrás, a frente chanfrada para a lâmina
+    S.hull(f, BLACK, [hand + AIM * d + EDGE_UP * u + cross * (k * w)
+                      for d, u, w in ((0.17, 0.16, 0.13), (0.17, -0.17, 0.13), (0.24, 0.215, 0.17), (0.24, -0.20, 0.17),
+                                      (0.46, 0.225, 0.17), (0.46, -0.21, 0.17), (0.56, 0.17, 0.11), (0.56, -0.17, 0.11))
+                      for k in (-1, 1)])
+    S.loft(f, BRASS, [(at(0.33, 0.17), 0.07), (at(0.33, 0.30), 0.06), (at(0.33, 0.37), 0.08)],
+           sides=6, axis=EDGE_UP, side=AIM)                                                   # escape
+    rings = [(d, k, lift) for d, k, lift in ((0.50, 0.92, 0.0), (1.25, 1.0, 0.0), (1.85, 0.95, 0.0),
+                                             (2.07, 0.68, -0.02), (2.18, 0.32, -0.035))]
+    blade = [(at(d, lift), [(u * k, v * min(1.0, k * 1.15) * 1.15) for u, v in BLADE]) for d, k, lift in rings]
+    blade.append((at(2.23, -0.04), [(0.0, 0.0)] * len(BLADE)))       # a ponta cai para o dorso, como a katana do n006
+    S.sweep(f, "blade", blade, side=EDGE_UP, paint=lambda k, i: BLADE_TONE[i])
 
 
 def make():
