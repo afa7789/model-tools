@@ -116,20 +116,20 @@ h0A2	biped	180	h05D	Human	1	installed
 n01N	spider_high	180	h00Q	Nature	1	installed
 n022	biped	180	h08X	Elf	1	installed
 n02T	biped	180	n02N	Desert	1	todo
-n03J	biped	180	n03K	Pandaren Empire	1	todo
-o00D	shard	180	h04C	Elemental	1	todo
+n03J	biped	180	n03K	Pandaren Empire	1	installed
+o00D	shard	180	h04C	Elemental	1	installed
 h03A	biped	175	h039	Human	1	todo
 n015	biped	175	h03K	Northern	1	todo
 n020	biped	175	h07L	Nightelf	1	todo
 n00I	biped	170	h020	Naga	1	installed
-n00J	biped	170	h021	Naga	1	todo
+n00J	biped	170	h021	Naga	1	installed
 n00K	biped	170	h022	Naga	1	todo
 n03T	biped	170	n03S	Pandaren Empire	1	todo
-o003	biped	170	h02B	Orc	1	todo
+o003	biped	170	h02B	Orc	1	installed
 o00F	biped	170	h06I	Orc	1	todo
-u009	biped	170	h04B	Undead	1	todo
+u009	biped	170	h04B	Undead	1	installed
 n01B	drake	165	h04M	Corrupted	1	todo
-n02S	biped	165	n02P	Desert	1	todo
+n02S	biped	165	n02P	Desert	1	installed
 h06Q	aircraft	160	h05J	Mech	1	todo
 n004	quadruped	160	h00J	Naga	1	todo
 n009	biped	160	h01D	Chaos	1	todo
