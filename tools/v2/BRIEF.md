@@ -66,6 +66,10 @@ Read, in this order:
   geometry on the forearm bones (anything past ~0.5 m from the bone counts as weapon), so keep the original's far
   end pieces (tip, head corners, spark) exactly and design between or inside them; never add a pommel, longer
   blade or new prop on a forearm bone. Compare the two lines after EVERY build, not only the first.
+- Keep the original's read (three remakes lost to the original for this: n028 tufts then even bands, n01B lightened
+  body): list the 3-4 colour masses that carry the original at true size and keep each at least as large and as
+  saturated in your true-size tiles (count pixels against `<id>-base`). No raised tufts, shards or relief stripes;
+  markings are few, large and irregular, painted flat on the skin. Improve construction, not the colour scheme.
 - Do not add props or concept elements the original script does not have (a prompt may describe the unit loosely;
   the original script and sheet are the truth).
 
