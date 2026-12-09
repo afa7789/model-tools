@@ -1,154 +1,170 @@
-"""Greater Elemental Of Wind (o00E): medido em artifacts/model-sheets/refs/o00E/sheet.jpg (familia shard).
+"""Elemental do Vento Maior (o00E, family shard), geometry standard v2: the original's concept, skeleton, pose and
+clips (tools/blender/units/o00E.py).
 
-    blender -b --factory-startup -P tools/blender/units/o00E.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/o00E.py OUT_ID=o00E-v2 tools/blender/hand_review.sh o00E shard
 
-Escala da prancha: 0.0041 m por pixel (figura de ~3.9 m). No perfil da prancha a frente e a ESQUERDA (o
-topo mais alto da coroa). Um monolito de pedra (body) fino de frente e largo de perfil, com veio ambar nas
-faces estreitas, coroa de pilares escalonados (plate.*), tres aletas planas de cada lado (wing1/wing2: a
-parte de dentro no upper, a de fora no lower), nuvens em fileira embaixo e a quilha preta em ponta.
-
-Em volta, um redemoinho (gust.1-4, ossos proprios): quatro faixas de vento em funil sob e ao redor da laje, cada uma
-dois arcos opostos, que giram sem parar. Os clipes idle, walk, spell e death sao chaveados aqui (animate, por
-hand_unit.build(keyed=)); o attack e o da familia (keyed_pulse) com o redemoinho girando por cima.
-- idle: a laje flutua e balanca, o funil gira e oscila (2 s, em laco).
-- walk: inclina-se para a frente, o funil gira o dobro e fica para tras, as aletas varridas, as nuvens arrastadas.
-- spell (a unidade nao conjura: so aparece como fidget do idle): sobe, da uma volta inteira no proprio eixo e o
-  redemoinho abre e volta.
-- death: o redemoinho incha e se desfaz (as faixas abrem e somem, as nuvens se espalham e somem), a coroa se solta e
-  cai alem do topo, as aletas fecham contra a laje e a laje tomba para tras, de costas no chao.
+The senior form of the Elemental do Vento (o00D: dark slabs with a pale edge, a cloud tuft, an ember core, teal wind
+ribbons). Here the wind carries ONE tall vane: a blade thin from the front and broad in profile, dark at the keel and
+pale at the top, pale chamfered edges (o00D's edge), an ember seam down its front and one ember bolt on each broad
+face, the ember prow, a stepped crest of three pale-capped blades, three swept fins a side and flat-footed billows.
+What must read first is the WIND: a funnel of four pairs of wide ribbons (gust.1-4, each bone one rigid pair, half-turn
+symmetric so the clips' half turns close), each a strip lying on the funnel's cone, fat at the head and drawn out to a
+point at the tail, deep teal at the foot of the funnel and near white at its top.
+The clips are the original's, unchanged (animate, by hand_unit.build(keyed=)).
 """
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import bmesh  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
 import bpy  # noqa: E402
 from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
-    # camera de partida: laje em pedra media (era branca sobre nuvem branca), fenda laranja larga
-    "stone": 0x93A8C2, "stone_dk": 0x586884, "ice": 0xCDEEF2, "keel": 0x3A3B41, "keel_lt": 0x55565E,
-    "amber": 0xF28A1C, "cloud": 0xA9B5BE, "cloud_lt": 0xD4EDF2,
-    # o redemoinho: vento quase branco e um ciano mais fundo, alternados (leem sobre o chao cinza e a pedra azulada)
-    "gust": 0xE6FBFF, "gust_dk": 0x5EC4D4,
+PALETTE = {     # the original's tones; the stone a little greyer (off the team disc), the wind in o00D's teal family
+    "stone_lt": 0xA9B6C6, "stone": 0x8291A8, "stone_dk": 0x5A667E, "keel": 0x44485A, "ice": 0xD9F2F4,
+    "amber": 0xF28A1C, "amber_lt": 0xFFD27A, "cloud_lt": 0xD4E6EA, "cloud": 0xA4B2BE, "cloud_sh": 0x76869A,
+    "gust1": 0x1F7F86, "gust2": 0x3FB0B2, "gust3": 0x74D2D0, "gust4": 0xBDF3F0,
 }
 
-FIN_Y = (2.2, 1.95, 1.7)        # aleta de cima (mais longa) para a de baixo
-FIN_REACH = (0.85, 0.74, 0.6)     # mais curtas: de cima nao tapam as faces largas da laje
-FIN_Z = -0.38                   # centro das aletas no eixo da frente
-CROWN = [  # (bone, z, base, topo, meia largura em z): blocos em degraus so na frente, o da frente com o dobro dos outros
+FIN_Z = -0.38                   # the fins' centre on the front axis
+CROWN = [  # (bone, z, base, top, half depth): stepped blades, the front one the tallest
     ("plate.1", 0.72, 3.45, 4.6, 0.17), ("plate.1", 0.3, 3.35, 3.98, 0.15), ("plate.2", -0.1, 3.0, 3.42, 0.15),
 ]
-SLASH = [(2.95, -0.5), (2.2, 0.12), (2.0, -0.14), (1.25, 0.48)]     # (y, z) do rasgo laranja nas faces largas
+# the vane in profile, keel tip to top: (y, z of the centre, half thickness, half depth) and the tones of the band above:
+# (broad faces, chamfers, front seam, back face)
+VANE = [(0.3, 0.2, 0.0, 0.0, ("keel", "keel", "keel", "keel")),
+        (0.72, 0.06, 0.13, 0.34, ("keel", "stone_dk", "amber", "stone_dk")),
+        (1.0, 0.0, 0.21, 0.64, ("stone_dk", "stone_dk", "amber", "stone_dk")),
+        (1.7, 0.0, 0.26, 0.72, ("stone", "stone_lt", "amber", "stone_lt")),
+        (2.6, 0.12, 0.27, 0.74, ("stone_lt", "ice", "amber", "ice")),
+        (3.25, 0.36, 0.25, 0.5, ("stone_lt", "ice", "amber", "ice")),
+        (3.72, 0.56, 0.2, 0.26, None)]
+# its section: a flat seam face to the front and to the back, a chamfer each side of them, two broad faces
+SECTION = [(0.42, 1.0), (1.0, 0.74), (1.0, -0.74), (0.42, -1.0), (-0.42, -1.0), (-1.0, -0.74), (-1.0, 0.74), (-0.42, 1.0)]
+FACET = (1, 0, 1, 2, 1, 0, 1, 3)        # section edge -> which of the band's four tones (edge 3 looks to the front)
+# the ember bolt on each broad face, top to foot: (y, z) of its centre line and its half width there
+SLASH = [(2.95, -0.16, 0.0), (2.5, 0.06, 0.17), (2.12, 0.3, 0.2), (2.02, -0.02, 0.2), (1.6, 0.26, 0.15), (1.2, 0.5, 0.0)]
+# a billow along its own axis: (position as a share of the up radius, share of the radius across); flat foot
+DOME = [(-0.4, 0.0), (-0.4, 0.74), (-0.18, 0.97), (0.14, 1.0), (0.5, 0.86), (0.8, 0.58), (1.0, 0.0)]
+MIST = ("cloud_lt", "cloud", "cloud_sh")
 
 
-def puff(c, r, tone="cloud", bone="body"):
-    """Bola facetada de nuvem: dois troncos, cintura larga no meio."""
-    x, y, z = c
-    H.frustum(bone, tone, (x, y - r * 0.8, z), (x, y, z), (r * 0.62, r * 0.62), (r, r), sides=6)
-    H.frustum(bone, tone, (x, y, z), (x, y + r * 0.8, z), (r, r), (r * 0.6, r * 0.6), sides=6)
+def vane():
+    """The monolith as ONE skin from the keel's point to the shoulder under the crest: thin from the front, broad in
+    profile, leaning forward at the top. Toned by height; the front face is the ember seam."""
+    sections = [((0, y, z), w, d) for y, z, w, d, _ in VANE]
+    S.sweep("body", "stone_dk", sections, side=X, outline=SECTION, paint=lambda k, i: VANE[k][4][FACET[i]])
 
 
-def monolith():
-    """A laje: base que estreita, corpo cheio, ombro chanfrado no topo."""
-    H.frustum("body", "stone_dk", (0, 0.9, 0.0), (0, 1.7, 0.0), (0.2, 0.62), (0.25, 0.7), sides=4)
-    H.frustum("body", "stone", (0, 1.65, 0.0), (0, 2.6, 0.12), (0.25, 0.7), (0.26, 0.72), sides=4)
-    # topo em cunha: a laje tomba e sobe para a frente, cai para tras (da a frente e quebra a caixa)
-    H.frustum("body", "stone", (0, 2.55, 0.12), (0, 3.7, 0.56), (0.26, 0.72), (0.2, 0.26), sides=4)
-    xs = (0.0, 0.05, -0.04, 0.06)      # fenda laranja larga, torta, nas duas faces estreitas
-    ys = (0.95, 1.5, 2.0, 2.6)
-    H.chain("body", "amber", [(x, y, 0.72 + 0.1 * (y - 1.65) * (y > 1.65)) for x, y in zip(xs, ys)], [(0.15, 0.04)] * 4, sides=4)
-    H.frustum("body", "amber", (0.06, 2.6, 0.84), (0, 3.6, 0.8), (0.15, 0.04), (0.15, 0.04), sides=4)
-    H.chain("body", "amber", [(x, y, -0.74 + 0.1 * (y - 1.65) * (y > 1.65)) for x, y in zip(xs, ys)], [(0.15, 0.04)] * 4, sides=4)
-    # a fenda continua na face de cima (o chanfro de tras da cunha), da coroa ate a face de tras
-    H.frustum("body", "amber", (0, 3.72, 0.3), (0, 2.6, -0.63), (0.17, 0.05), (0.17, 0.05), sides=4)
-    for s in (-1, 1):       # e rasga as duas faces largas em zigue-zague: a pista mostra a unidade de lado
-        H.chain("body", "amber", [(s * 0.265, y, z) for y, z in SLASH], [(0.04, 0.18)] * 3 + [(0.04, 0.06)], sides=4)
+def bolt(s):
+    """One ember bolt down a broad face: a zigzag drawn in profile, wide in the middle, a point at each end."""
+    left = [(z + w, y) for y, z, w in SLASH]
+    right = [(z - w, y) for y, z, w in SLASH[-2:0:-1]]
+    S.profile("body", "amber", left + right, 0.1, origin=(s * 0.25, 0, 0), u=Z, v=Y)
 
 
-def keel():
-    # leva seq: o bloco escuro sob a laje lia PEDESTAL. A quilha vira uma ponta de pedra que afina logo (a mesma pedra
-    # da laje, nao preta), envolta por um anel de nuvem clara: a laje pousa na nuvem, nao num bloco
-    H.frustum("body", "stone_dk", (0, 1.0, 0.0), (0, 0.72, 0.06), (0.2, 0.66), (0.12, 0.34), sides=4)
-    H.frustum("body", "stone_dk", (0, 0.74, 0.06), (0, 0.3, 0.2), (0.12, 0.34), (0.02, 0.05), sides=4)
-    for x, z, r, tone in ((0.34, 0.3, 0.3, "cloud_lt"), (-0.34, 0.3, 0.3, "cloud_lt"), (0.0, 0.62, 0.28, "cloud"),
-                          (0.36, -0.22, 0.3, "cloud"), (-0.36, -0.22, 0.3, "cloud")):
-        puff((x, 0.86, z), r, tone)
+def prow():
+    """The ember core at the front, high (o00D's eye): where the vane looks."""
+    a, b = Vector((0, 2.98, 0.66)), Vector((0, 2.76, 1.3))
+    S.lathe("body", "amber", a, b, [(0.0, 0.0), (0.26, 0.3), (0.2, 0.62), (0.0, 1.0)], sides=6)
+    S.lathe("body", "amber_lt", a, b, [(0.13, 0.6), (0.11, 0.8), (0.0, 1.08)], sides=6)
 
 
-def crown():
+def crest():
+    """Three stepped blocks on the shoulder, broad across and thin front to back, blunt, each with a thick pale cap."""
     for bone, z, base, top, hz in CROWN:
-        # pilares mais largos que a laje, separados, cada um com um tampo claro grosso: os degraus leem de lado e de cima
-        H.frustum(bone, "stone_dk", (0, base, z), (0, top - 0.3, z), (0.36, hz * 1.2), (0.32, hz), sides=4)
-        H.frustum(bone, "ice", (0, top - 0.32, z), (0, top, z), (0.34, hz * 1.15), (0.2, hz * 0.7), sides=4)
-    # proa de âmbar na frente, no alto: diz para onde ela olha (o rastro de nuvem fica atrás)
-    H.frustum("body", "amber", (0, 2.95, 0.74), (0, 2.78, 1.24), (0.24, 0.24), (0.07, 0.07), sides=6)
+        lean = 0.1 * (top - base)
+        hz *= 1.0 if z > 0.5 else 1.5       # the two low steps thick enough to read down the back slope
+        piece = S.loft(bone, "stone_dk", [((0, base - 0.12, z), 0.16, hz * 0.8), ((0, base + 0.12, z), 0.2, hz * 0.95),
+                                          ((0, base + 0.5 * (top - base), z + lean * 0.2), 0.37, hz * 1.25),
+                                          ((0, top - 0.2, z + lean * 0.6), 0.34, hz * 1.15), ((0, top + 0.12, z + lean), 0.27, hz * 0.95)],
+                       sides=6, shape="point", axis=Y)
+        S.cut(piece, (0, top - 0.06, z + lean), (0.35, 1, -0.3))       # a blunt top, slanted: a cut block, not a point
+        S.split(piece, (0, base + 0.55 * (top - base), z), (0, 1, -0.3), tone="ice")
+
+
+FINS = ((2.2, 0.85, 1.0, 16.0), (1.95, 0.74, 0.86, 9.0), (1.7, 0.6, 0.72, 3.0))    # y, reach, chord, tip lift in degrees
 
 
 def fins():
+    """Three swept fins a side, fanned: the inner half on the wing's upper bone, the outer, raked back to a tip and
+    lifted, on the lower. Each lower fin is shorter in chord and flatter than the one above. The outer halves are
+    pale on top (what the match camera sees), stone under."""
     for s, w in ((1, "wing1"), (-1, "wing2")):
-        for y, reach in zip(FIN_Y, FIN_REACH):
+        for y, reach, c, lift in FINS:
             mid = 0.25 + (reach - 0.25) * 0.5
-            H.frustum(f"{w}.upper", "stone_dk", (s * 0.2, y, FIN_Z), (s * mid, y, FIN_Z), (0.06, 0.72), (0.05, 0.6), sides=4)
-            H.frustum(f"{w}.lower", "stone", (s * (mid - 0.05), y, FIN_Z), (s * reach, y, FIN_Z - 0.05),
-                      (0.05, 0.6), (0.02, 0.3), sides=4)
-            H.frustum(f"{w}.lower", "ice", (s * mid, y + 0.04, FIN_Z), (s * reach, y + 0.04, FIN_Z - 0.05),
-                      (0.025, 0.5), (0.01, 0.22), sides=4)
+            inner = [(0.14, -0.72 * c), (0.14, 0.74 * c), (mid, 0.56 * c), (mid, -0.68 * c)]
+            outer = [(mid - 0.05, -0.68 * c), (mid - 0.05, 0.56 * c), (reach * 0.86, 0.2 * c), (reach, -0.3 * c - 0.1),
+                     (reach * 0.94, -0.74 * c - 0.12)]
+            back = FIN_Z - 0.3 * (1 - c)
+            S.profile(f"{w}.upper", ("stone", "stone_dk", "keel"), inner, 0.12, origin=(0, y, back), u=X * s, v=Z, bevel=0.02)
+            out = Vector((s * math.cos(math.radians(lift)), math.sin(math.radians(lift)), 0))
+            hinge = Vector((s * (mid - 0.05), y + 0.02, back))
+            S.profile(f"{w}.lower", ("ice", "stone", "stone_dk"), outer, 0.1, origin=hinge - out * (mid - 0.05), u=out, v=Z, bevel=0.02)
+
+
+def puff(bone, centre, radii, lean=(0.0, 0.0), sides=8, turn=0.0, tones=MIST):
+    """One billow: a round faceted dome with a flat foot, leaning out along its own axis (h03R's)."""
+    c = Vector(centre)
+    d = Vector((lean[0], 1.0, lean[1])).normalized()
+    rx, ry, rz = radii
+    side = Vector((math.cos(turn), 0, math.sin(turn)))
+    return S.loft(bone, tones, [(c + d * (ry * h), rx * w, rz * w) for h, w in DOME], sides=sides, axis=d, side=side)
 
 
 def clouds():
-    """Três tufos grandes fundidos ATRÁS da laje, cinza-azulados (o mais claro por cima), no alto: nada em fila na base.
-    No osso `puffs`: se espalham ao andar e somem na morte."""
-    for s in (-1, 1):
-        puff((s * 0.36, 1.62, -0.62), 0.36, bone="puffs")
-    puff((0, 1.56, -1.0), 0.32, bone="puffs")
-    puff((0, 1.86, -0.78), 0.26, "cloud_lt", bone="puffs")
-    puff((0, 1.5, -1.34), 0.2, bone="puffs")
+    """Few large billows: a collar of three round the keel (the vane rests on cloud, not on a block) and three trailing
+    behind it on the bone `puffs` (they spread on the walk and are gone in the death)."""
+    puff("body", (0.36, 0.84, 0.26), (0.36, 0.34, 0.36), (0.35, 0.25), turn=0.3)
+    puff("body", (-0.36, 0.84, 0.26), (0.36, 0.34, 0.36), (-0.35, 0.25), turn=0.9)
+    puff("body", (0.0, 0.84, -0.3), (0.44, 0.36, 0.36), (0.0, -0.35), turn=0.5)
+    puff("puffs", (0.34, 1.54, -0.66), (0.4, 0.4, 0.4), (0.35, -0.2), turn=0.2)
+    puff("puffs", (-0.34, 1.54, -0.66), (0.4, 0.4, 0.4), (-0.35, -0.2), turn=0.7)
+    puff("puffs", (0.0, 1.66, -0.98), (0.38, 0.42, 0.4), (0.0, -0.45), turn=1.1)
 
 
-# o redemoinho em funil: (altura, raio, meia largura radial, tom); cada faixa sao dois arcos opostos de ARC graus
-# (simetria de meia volta: um laco de clipe fecha com meias voltas), cabeca grossa na frente do giro, cauda fina
-GUSTS = ((0.32, 0.46, 0.10, "gust"), (0.74, 0.84, 0.13, "gust_dk"), (1.18, 1.1, 0.15, "gust"), (1.62, 1.3, 0.15, "gust_dk"))
-ARC, RISE, THICK = 150.0, 0.2, 0.06       # graus de cada arco, quanto o arco sobe da cauda a cabeca, meia espessura
+# the funnel: (height of the bone and of the ribbon's tail, radius, half height of the strip, tone, tone of its lower
+# half, degrees of arc, how much the radius grows tail to head: the upper arms open into a spiral seen from above). The HEIGHTS are the gust bones' (EXTRAS below): do not retune them. Each bone carries two opposite
+# ribbons (half-turn symmetry: the clips' half turns close), head forward in the spin, tail to a point.
+GUSTS = ((0.32, 0.46, 0.16, "gust2", "gust1", 165.0, 0.1), (0.74, 0.84, 0.25, "gust2", "gust1", 160.0, 0.2),
+         (1.18, 1.1, 0.3, "gust3", "gust2", 140.0, 0.34), (1.62, 1.3, 0.32, "gust4", "gust3", 130.0, 0.36))
+RISE, THICK, SLOPE = 0.26, 0.1, 1.0     # rise tail to head, half thickness, the cone's dr/dy
 
 
-def band(bone, tone, y, radius, width, start):
-    """Um arco de vento: tira chata (larga no plano, fina na vertical) que sobe RISE ao longo do arco; a cabeca
-    (t = 1, adiante no sentido do giro de guinada positiva) e grossa, a cauda afina."""
-    n = 12
-    bm = bmesh.new()
+def ribbon(bone, y, radius, half, tone, low, arc, grow, start, n=10):
+    """One ribbon of wind: a strip lying on the funnel's cone (tall along the slope, thin through it), rising along
+    its arc, fat near the head and drawn out to a point at the tail; a point at each end. Its upper half takes `tone`,
+    its lower half `low`, outside and inside: a ribbon with a lit edge, not a tube."""
+    norm = math.hypot(SLOPE, 1.0)
     rings = []
     for i in range(n + 1):
         t = i / n
-        a = math.radians(start + ARC * t)
-        w = width * (0.2 + 0.8 * t ** 0.6)
-        h = THICK * (0.4 + 0.6 * t ** 0.6)
-        yy = y + RISE * t
-        rings.append([bm.verts.new(H.to_blender((r * math.sin(a), yy + dy, r * math.cos(a))))
-                      for r, dy in ((radius - w, -h), (radius + w, -h), (radius + w, h), (radius - w, h))])
-    for lo, hi in zip(rings, rings[1:]):
-        for k in range(4):
-            bm.faces.new((lo[k], lo[(k + 1) % 4], hi[(k + 1) % 4], hi[k]))
-    bm.faces.new(rings[0][::-1])
-    bm.faces.new(rings[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return H._piece(bm, bone, tone)
+        a = math.radians(start + arc * t)
+        out = Vector((math.sin(a), 0, math.cos(a)))
+        w = t ** 0.6 * (1.0 if t < 0.8 else 1.0 - ((t - 0.8) / 0.2) ** 2)
+        c = out * (radius * (1 + grow * (t - 0.7)) + SLOPE * RISE * (t - 0.5)) + Y * (y + RISE * t)
+        up, face = (out * SLOPE + Y) / norm, (out - Y * SLOPE) / norm
+        rings.append([c + up * (half * w), c + face * (THICK * w), c - up * (half * w), c - face * (THICK * w)])
+    return S.skin(bone, low, rings, paint=lambda k, i: tone if i in (0, 3) else low)
 
 
 def vortex():
-    for i, (y, radius, width, tone) in enumerate(GUSTS, 1):
-        for half in (0.0, 180.0):
-            band(f"gust.{i}", tone, y, radius, width, 40.0 * i + half)
+    for i, (y, radius, half, tone, low, arc, grow) in enumerate(GUSTS, 1):
+        for turn in (0.0, 180.0):
+            ribbon(f"gust.{i}", y, radius, half, tone, low, arc, grow, 70.0 * i + turn)
 
 
 def make():
-    monolith()
-    keel()
-    crown()
+    vane()
+    for s in (1, -1):
+        bolt(s)
+    prow()
+    crest()
     fins()
     clouds()
     vortex()

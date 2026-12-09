@@ -93,18 +93,18 @@ n00X	naga	200	h032	Naga	1	installed
 n01U	biped	200	h069	Mech	1	installed
 n01V	biped	200	h05M	Mech	1	installed
 n01Z	biped	200	h07M	Nightelf	1	installed
-n023	biped	200	h08Y	Elf	1	todo
+n023	biped	200	h08Y	Elf	1	installed
 n026	biped	200	h00Y	Nature	1	installed
 n028	biped	200	h012	Nature	1	todo
 n02Y	biped	200	n02O	Desert	1	installed
-n032	harpy	200	n03B	Desert	1	todo
-o00E	shard	200	h04D	Elemental	1	todo
-e007	biped	190	h088	Nightelf	1	todo
-n00Z	biped	190	h03G	Chaos	1	todo
-n019	pod	190	h04L	Corrupted	1	todo
-n01A	pod	190	h04N	Corrupted	1	todo
-n01W	spider	190	h00R	Nature	1	todo
-n02U	biped	190	n037	Desert	1	todo
+n032	harpy	200	n03B	Desert	1	installed
+o00E	shard	200	h04D	Elemental	1	installed
+e007	biped	190	h088	Nightelf	1	installed
+n00Z	biped	190	h03G	Chaos	1	installed
+n019	pod	190	h04L	Corrupted	1	installed
+n01A	pod	190	h04N	Corrupted	1	installed
+n01W	spider	190	h00R	Nature	1	installed
+n02U	biped	190	n037	Desert	1	installed
 n03G	biped	190	n03F	Pandaren Empire	1	todo
 o00G	biped	190	h07Q	Orc	1	todo
 h02Y	wraith	185	h03Z	Elemental	1	todo: USER APPROVES IN PERSON before install (original is liked)

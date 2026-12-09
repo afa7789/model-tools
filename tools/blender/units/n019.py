@@ -1,57 +1,111 @@
-"""Void Walker (n019): medido em artifacts/model-sheets/refs/n019/sheet.jpg (familia pod).
+"""Andarilho do Vazio / Void Walker (n019, familia pod), padrao de geometria v2 (docs/GEOMETRY-STANDARD-V2.md).
 
-    blender -b --factory-startup -P tools/blender/units/n019.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/n019.py OUT_ID=n019-v2 tools/blender/hand_review.sh n019 pod
 
-Escala da prancha: 0.00288 m por pixel (haste ate 2.1 m, pontas dos tentaculos a 0.2 m).
+A cupula e UMA pele (base estreita, ombro largo, topo que fecha na haste) em tres tons de violeta por faceta; o olho
+verde e uma lente saliente numa orbita construida (palpebra escura, aro, pupila em fenda) sob uma arcada; o casco
+carvao das costas sao tres escamas grandes sobrepostas com ponta para baixo; a haste oliva e uma pele macia que sai
+de um calice na cupula e leva o bulbo verde (o acento, o ponto mais alto) num segundo calice; cada perna sai de um
+soquete escuro sob a cupula: coxa, no do joelho e canela que fecha em garra.
+Juntas, pose e clipes sao os do original (tools/blender/units/n019.py), sem mudanca.
 """
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
 import bpy  # noqa: E402
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
+from hand_shapes import Y  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
-    # partida: bulbo verde vivo no topo (acento visto de cima), casco carvao-violeta e pupila verde-garrafa no lugar
-    # do preto, pernas num oliva mais claro que o corpo
+PALETTE = {     # os tons do original e os degraus de luz e sombra de cada um
     "void": 0x4A3268, "void_dk": 0x33244A, "plate": 0x34303C, "stalk": 0x75703A, "leg": 0xA39C4C,
     "eye": 0x8EF53A, "rim": 0x1A3A12, "pupil": 0x16280F, "bulb": 0x4CFF2A,
+    "void_lt": 0x7652A6, "plate_lt": 0x443F4E, "plate_dk": 0x27242E, "stalk_lt": 0x8F8A4A, "stalk_dk": 0x565228,
+    "leg_lt": 0xBDB562, "leg_dk": 0x7A7436, "eye_dk": 0x6CCB28, "bulb_lt": 0x9CFF70, "bulb_dk": 0x2EC418,
 }
+VOID = ("void_lt", "void", "void_dk")
+LID = ("void", "void_dk", "void_dk")
+PLATE = ("plate_lt", "plate", "plate_dk")
+WOOD = ("stalk_lt", "stalk", "stalk_dk")
+LEG = ("leg_lt", "leg", "leg_dk")
+KNOT = ("leg", "leg_dk", "leg_dk")
+BULB = ("bulb_lt", "bulb", "bulb_dk")
 
 TENDRILS = {1: (-0.15, 0.26), 2: (-0.15, -0.26), 3: (0.30, 0.0)}   # (x, z) do topo, como nos ossos da familia
 
+# a cupula: (altura, meia largura, meia profundidade a frente, atras)
+DOME = S.body([(0.40, 0.36, 0.40, 0.34), (0.50, 0.60, 0.60, 0.56), (0.66, 0.78, 0.73, 0.72), (0.88, 0.77, 0.75, 0.72),
+               (1.08, 0.62, 0.73, 0.64), (1.24, 0.38, 0.62, 0.44), (1.34, 0.18, 0.36, 0.22)])
+EYE_Y = 0.88
+
+
+def surf(deg, t, grow=0.0):
+    """O ponto da superficie da cupula a `deg` graus da frente (90 = lado esquerdo, 180 = costas), na altura t."""
+    c, rw, rf, rb = DOME(t, grow)
+    a = math.radians(deg)
+    return (rw * math.sin(a), c.y, (rf if math.cos(a) > 0 else rb) * math.cos(a))
+
 
 def body():
-    """Cupula roxa achatada: base estreita, ombro largo, topo que fecha em volta da haste."""
-    rings = [(0.46, (0.5, 0.52)), (0.62, (0.72, 0.66)), (0.85, (0.76, 0.68)), (1.08, (0.6, 0.66)), (1.3, (0.3, 0.6))]
-    for (ya, ra), (yb, rb) in zip(rings, rings[1:]):
-        H.frustum("body", "void", (0, ya, 0), (0, yb, 0), ra, rb, sides=8)
-    H.frustum("body", "void_dk", (0, 0.4, 0), (0, 0.5, 0), (0.4, 0.36), (0.5, 0.46), sides=8)
+    S.loft("body", VOID, [DOME(t) for t in (0.40, 0.50, 0.66, 0.88, 1.08, 1.24, 1.34)], sides=12, **DOME.frame)
+
+
+SHELL = [   # graus a partir da frente, altura de cima, altura da bainha (em dentes largos), folga sobre a cupula
+    (70, 1.07, 1.03, 0.0), (80, 1.14, 0.98, 0.04), (94, 1.2, 0.88, 0.06), (110, 1.26, 1.0, 0.07), (126, 1.3, 0.82, 0.08), (142, 1.32, 0.98, 0.09),
+    (160, 1.33, 0.76, 0.1), (180, 1.33, 0.94, 0.1), (200, 1.33, 0.76, 0.1), (218, 1.32, 0.98, 0.09),
+    (234, 1.3, 0.82, 0.08), (250, 1.26, 1.0, 0.07), (266, 1.2, 0.88, 0.06), (280, 1.14, 0.98, 0.04), (290, 1.07, 1.03, 0.0)]
 
 
 def plates():
-    """Casco preto nas costas: duas placas inclinadas que sobem ate a haste."""
-    H.frustum("body", "plate", (0, 0.86, -0.3), (0, 1.18, -0.26), (0.66, 0.4), (0.5, 0.34), sides=8)
-    H.frustum("body", "plate", (0, 1.12, -0.28), (0, 1.36, -0.24), (0.46, 0.3), (0.26, 0.2), sides=8)
-    for s in (-1, 1):
-        H.frustum("body", "plate", (s * 0.5, 0.9, 0.0), (s * 0.4, 1.12, -0.05), (0.2, 0.34), (0.18, 0.3), sides=6)
+    """Casco carvao nas costas: UMA pele que abraca a metade de tras da cupula, mais grossa no meio, com a bainha
+    de baixo em dentes largos (a prancha); a metade da frente do topo fica violeta."""
+    rings = []
+    for deg, top, low, grow in SHELL:
+        ts = [top + (low - top) * k / 3 for k in range(4)]
+        rings.append([surf(deg, t, grow) for t in ts] + [surf(deg, t, -0.14) for t in reversed(ts)])
+    for k, (deg, top, low, _) in ((0, SHELL[0]), (-1, SHELL[-1])):      # as duas pontas fecham num ponto
+        rings[k] = [surf(deg, (top + low) / 2, -0.03)] * 8
+    S.skin("body", PLATE, rings)
 
 
 def eye():
-    H.frustum("body", "rim", (0, 0.9, 0.5), (0, 0.9, 0.7), (0.44, 0.38), (0.4, 0.34), sides=12)
-    H.frustum("body", "eye", (0, 0.9, 0.66), (0, 0.9, 0.78), (0.36, 0.3), (0.34, 0.28), sides=12)
-    H.frustum("body", "pupil", (0, 0.9, 0.76), (0, 0.9, 0.82), (0.07, 0.14), (0.06, 0.12), sides=6)
+    """Orbita construida, virada 9 graus para cima (a camera de partida ve a lente): palpebra escura em volta, aro
+    verde-garrafa, lente verde saliente e pupila em fenda; por cima, uma testa cheia da propria cupula."""
+    tilt = math.radians(9)
+    ax = Vector((0, math.sin(tilt), math.cos(tilt)))
+    base = Vector((0, EYE_Y, 0))
+
+    def at(d, *dims):
+        return (base + ax * d, *dims)
+
+    kw = {"sides": 12, "axis": ax, "side": S.X, "front": Y}
+    S.loft("body", LID, [at(0.5, 0.56, 0.2, 0.46), at(0.7, 0.5, 0.3, 0.43), at(0.76, 0.42, 0.36, 0.36)], **kw)
+    S.loft("body", "rim", [at(0.74, 0.40, 0.33), at(0.775, 0.39, 0.33), at(0.79, 0.35, 0.29)], **kw)
+    S.loft("body", ("eye", "eye", "eye_dk"), [at(0.74, 0.35, 0.29), at(0.8, 0.34, 0.28), at(0.86, 0.25, 0.2),
+                                              at(0.89, 0.12, 0.1)], **kw)
+    S.loft("body", "pupil", [at(0.8, 0.10, 0.19), at(0.905, 0.085, 0.16), at(0.925, 0.04, 0.09)], **{**kw, "sides": 6})
 
 
 def stalk():
-    """Antena grossa e, na ponta (o ponto mais alto, 2,14 m como antes), o bulbo verde vivo: o acento da unidade."""
-    pts = [(0, 1.15, 0.06), (0, 1.4, 0.05), (0, 1.62, 0.03), (0, 1.76, 0.0)]
-    radii = [(0.16, 0.16), (0.14, 0.14), (0.13, 0.13), (0.12, 0.12)]
-    H.chain(["body", "stalk.1", "stalk.2"], "stalk", pts, radii, sides=6)
-    H.chain("stalk.2", "bulb", [(0, 1.7, 0.0), (0, 1.88, 0.0), (0, 2.02, 0.0), (0, 2.14, 0.0)],
-            [(0.13, 0.13), (0.26, 0.26), (0.24, 0.24), (0.1, 0.1)], sides=8)
+    """Haste torcida e grossa: uma pele macia que sai de um calice baixo na cupula, com um lado claro; no alto um
+    calice de madeira segura o broto verde (2,14 m, o ponto mais alto, como antes)."""
+    S.lathe("body", ("stalk", "stalk_dk", "stalk_dk"), (0, 1.22, 0.04), (0, 1.44, 0.04),
+            [(0.3, 0.0), (0.28, 0.4), (0.2, 1.0)], sides=6)
+    rows = [   # y, x, z, raio, pesos
+        (1.3, 0.0, 0.05, 0.2, {"body": 1}), (1.42, 0.03, 0.05, 0.18, {"body": 0.5, "stalk.1": 0.5}),
+        (1.56, -0.03, 0.04, 0.165, {"stalk.1": 1}), (1.68, 0.02, 0.02, 0.15, {"stalk.1": 0.6, "stalk.2": 0.4}),
+        (1.76, 0.0, 0.0, 0.14, {"stalk.2": 1}), (1.82, 0.0, 0.0, 0.14, {"stalk.2": 1})]
+    edge = ["stalk_lt", "stalk_lt", "stalk", "stalk_dk", "stalk_dk", "stalk"]
+    S.sweep("body", "stalk", [((x, y, z), r) for y, x, z, r, _ in rows], side=S.X, sides=6,
+            paint=lambda k, i: edge[(i + k // 2) % 6], weights=[w for *_, w in rows])
+    S.lathe("stalk.2", ("stalk", "stalk_dk", "stalk_dk"), (0, 1.7, 0.0), (0, 1.9, 0.0),
+            [(0.14, 0.0), (0.2, 0.4), (0.22, 1.0)], sides=6)
+    S.lathe("stalk.2", BULB, (0, 1.76, 0.0), (0, 2.14, 0.0),
+            [(0.15, 0.0), (0.26, 0.3), (0.27, 0.52), (0.2, 0.78), (0.0, 1.0)], sides=8)
 
 
 def tendril_points(n):
@@ -60,8 +114,17 @@ def tendril_points(n):
 
 
 def tendrils():
+    """Uma perna: soquete escuro sob a cupula, coxa grossa, no do joelho e canela que fecha em garra."""
     for n in TENDRILS:
-        H.chain([f"tendril{n}.1", f"tendril{n}.2"], "leg", tendril_points(n), [(0.17, 0.17), (0.15, 0.15), (0.08, 0.08)])
+        a, b, c = (Vector(p) for p in tendril_points(n))
+        up, lo = f"tendril{n}.1", f"tendril{n}.2"
+        out = Vector((a.x, 0, a.z)).normalized()
+        frame = {"sides": 6, "side": out.cross(Y), "front": Y}
+        S.hull("body", "void_dk", S.ball(a + out * 0.04 - Y * 0.02, (0.3, 0.2, 0.3), n=12))
+        S.loft(up, LEG, [(a - out * 0.1, 0.17, 0.16), (a.lerp(b, 0.45) + Y * 0.03, 0.2, 0.19), (b, 0.15, 0.14)], **frame)
+        S.joint(lo, "leg_dk", b, 0.16, 0.16, grow=1.2, squash=0.9, n=10)
+        tip = c + (c - b).normalized() * 0.08
+        S.loft(lo, LEG, [(b, 0.15, 0.14), (b.lerp(c, 0.5) + Y * 0.04, 0.15, 0.15), (c, 0.085, 0.08), (tip, 0.0)], **frame)
 
 
 def make():

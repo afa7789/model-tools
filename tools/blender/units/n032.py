@@ -1,25 +1,42 @@
-"""Harpy Witch (n032, familia harpy): medido em artifacts/model-sheets/refs/n032/sheet.jpg (0.0035 m por pixel).
+"""Harpy Witch (n032, family harpy), geometry standard v2.
 
-    blender -b --factory-startup -P tools/blender/units/n032.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/n032.py OUT_ID=n032-v2 tools/blender/hand_review.sh n032 harpy
 
-Corpo de penas marrom, cabeca de abutre com crista e colar de osso, pernas de ave com garras, asas largas de
-4 placas (coberteiras marrons + penas roxas de borda recortada) penduradas atras dos bracos. Os ossos das asas
-mantem a direcao de repouso da familia; so as PLACAS pendem. Cajado grande com orbe roxo no antebraco esquerdo.
+Same skeleton, pose constants, clips and build call as tools/blender/units/n032.py, same figure: brown feathered
+body under a violet ruff, pale mask with a long bone beak, violet spine crest, tan arms, a bone pendant, bird legs,
+violet wings with a lilac hem, and the tall bone staff with the pink orb in the left fist (the right claw is open).
+
+Construction, in the language of its predecessor n02W (tools/v2/units/n02W.py): the trunk is one soft skin under a
+jagged ruff; every limb pivot has a joint mass; skull, mask and brow are hulls of drawn points; each wing is a spar
+with knuckles, a wedge-section covert mass per segment and seven broad shingled leaf feathers. The wing is twisted
+(inner feathers hang, outer ones sweep back) so it has chord and shows a face from the match camera. The staff keeps
+the original's two end pieces (the grip is measured on them) and is a turned bone between.
 """
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from mathutils import Vector
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 
 PALETTE = {
-    # forro violeta na face de CIMA das asas (coberteira escura, pontas lilas); crista e gola no violeta da orbe
+    # the original's tones, plus a lighter top for the body, a dark violet for the coverts and a shade for the pale parts
     "brown": 0x4A2D26, "brown_dk": 0x36201B, "wing": 0x7C4CAE, "purple": 0x8A50BC, "lilac": 0xC094EE, "yellow": 0xC9922C,
     "claw": 0x3A2A26, "ivory": 0xB9AFA0, "crest": 0xD890FF, "face": 0xC9C0B2, "eye": 0xF4F1E2,
     "arm": 0xA07A5E, "bone": 0xE8D9B0, "orb": 0xFF7AF2, "orb_hi": 0xFFD2FA, "edge": 0xEBD0FF,
+    "brown_lt": 0x664434, "wing_dk": 0x57357E, "face_dk": 0xA0978A, "bone_dk": 0xBCA97C, "arm_dk": 0x7C5A44,
+    "yellow_dk": 0x94681E, "orb_dk": 0xD050C6,
 }
+BODY = ("brown_lt", "brown", "brown_dk")
+RUFF = ("purple", "wing", "wing_dk")
+FIELD = ("wing", "wing_dk", "wing_dk")
+ARM = ("arm", "arm", "arm_dk")
+BONE = ("bone", "bone", "bone_dk")
 
 PELVIS, WAIST, NECK, TOP = 1.3, 1.5, 2.12, 2.7
 LX = 0.2
@@ -27,14 +44,18 @@ HIPY, KNEE, HOCK, ANK = 1.3, (1.05, 0.2), (0.76, -0.28), (0.34, -0.1)
 SH, EL, HAND = (0.43, 2.1, 0.0), (0.66, 1.8, 0.05), (0.62, 1.52, 0.44)      # maos a frente: o cajado sai do vulto
 ROOT, WRIST, TIP = (0.4, 2.2, -0.02), (0.96, 1.5, -0.08), (1.12, 1.0, -0.1)
 UP_DIR, LOW_DIR = (0.55, 0.25, -0.10), (0.55, -0.15, -0.25)  # direcao de repouso dos ossos de asa da familia
-NF = 9          # penas por asa, da raiz do ombro (u=0) ate a ponta (u=1)
-BACK = (-0.2, -0.75, -0.75)   # sentido em que as penas descem da borda de ataque (x espelha)
-# Cajado de osso inclinado a frente, junto da mao esquerda, com a orbe adiante e acima do bico. Vai no osso do TRONCO:
-# sem papel, o walk da familia balanca o braco e o cajado virava outra pose a cada passo (reprovado no R2); no tronco
-# ele fica igual parado e andando. Com o papel `caster` (braco do cajado parado) basta trocar para "forearm.L".
+NF = 7
+# where the feathers go from the leading edge (x mirrors): the inner ones hang, the outer ones sweep back, so the
+# wing is twisted and keeps a chord when the clips raise it
+BACK_IN, BACK_OUT = Vector((-0.18, -0.62, -0.85)).normalized(), Vector((0.0, -0.5, -0.95)).normalized()
+HANDTIP = (1.08, 1.1, -0.62)    # the wing's hand is swept back from the wrist (TIP is the family's pose point): raised by
+#                                 the clips, down becomes outward and only what runs back is left as chord
 STAFF_BONE = "forearm.L"       # leva seq: papel caster na tabela (braco do cajado parado): a mao nao sai mais do cajado na espera
 STAFF = ((0.82, 0.34, 0.42), (0.82, 0.95, 0.42), (0.82, 1.58, 0.42), (0.82, 2.08, 0.42), (0.82, 2.38, 0.42))       # ao lado do corpo, afastado do bico e do peito
-STAFF_R = ((0.095, 0.095), (0.105, 0.105), (0.11, 0.11), (0.11, 0.11), (0.12, 0.12))
+
+# the trunk's sections: (height, half width, half depth front, half depth back)
+TRUNK = S.body([(0.90, 0.20, 0.15, 0.15), (1.04, 0.33, 0.24, 0.24), (1.28, 0.29, 0.21, 0.22), (1.50, 0.22, 0.18, 0.18),
+                (1.80, 0.32, 0.28, 0.22), (2.04, 0.40, 0.33, 0.25), (2.20, 0.33, 0.26, 0.24), (2.32, 0.19, 0.18, 0.18)])
 
 
 def mx(p, s):
@@ -45,52 +66,90 @@ def along(p, w, k):
     return tuple(p[i] + w[i] * k for i in range(3))
 
 
-def lerp(a, b, t):
+def mid(a, b, t=0.5):
     return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
 
 
+def both(points):
+    return [mx(p, s) for p in points for s in ((1, -1) if p[0] else (1,))]
+
+
+def feather(bone, tone, root, tip, width, tip_tone=None, depth=0.05, side=X, cut=0.6, belly=0.55, end=0.86):
+    """A leaf feather: one flat skin with a ridge down both faces, widest at `belly`, ending in a point (`end` is the
+    share of the width it still has near the tip: low for a spike). `tip_tone` paints its outer part, from `cut` on."""
+    sections = [(root, width * 0.42, depth), (mid(root, tip, belly), width, depth * 1.2), (mid(root, tip, 0.86), width * end, depth),
+                (tip, 0.0, 0.0)]
+    piece = S.loft(bone, tone, sections, sides=4, shape="point", side=side)
+    if tip_tone:
+        S.split(piece, mid(root, tip, cut), Vector(tip) - Vector(root), tone=tip_tone)
+    return piece
+
+
+def claw(bone, tone, a, b, c, r):
+    """A curved talon through a, b, c ending in a point."""
+    return S.loft(bone, tone, [(a, r), (b, r * 0.72), (c, 0.0)], sides=4)
+
+
 def head():
-    H.frustum("head", "brown", (0, 2.0, 0.0), (0, 2.38, 0.26), (0.26, 0.2), (0.17, 0.16), sides=6)      # pescoco curvado a frente
-    H.frustum("head", "brown_dk", (0, 2.22, 0.1), (0, 2.58, 0.2), (0.2, 0.2), (0.22, 0.21), sides=6)     # cranio
-    H.frustum("head", "face", (0, 2.2, 0.3), (0, 2.56, 0.32), (0.13, 0.11), (0.19, 0.15), sides=6)       # mascara
-    H.frustum("head", "bone", (0, 2.42, 0.36), (0, 2.12, 0.88), (0.15, 0.13), (0.045, 0.045), sides=4)     # bico longo e claro: a cabeca de ave le
-    H.frustum("head", "bone", (0, 2.16, 0.8), (0, 1.96, 0.9), (0.06, 0.055), (0.02, 0.02), sides=4)       # gancho
-    for s in (-1, 1):
-        H.box("head", "eye", (s * 0.09, 2.48, 0.42), (0.07, 0.04, 0.03))
-    # crista violeta em massa: tres cunhas grossas em leque (frente) e uma varrida para tras
-    for tip in ((-0.38, 3.0, -0.12), (0.0, 3.14, -0.16), (0.38, 3.0, -0.12)):      # tres penas-espinho varridas para tras
-        H.frustum("head", "crest", (tip[0] * 0.35, 2.48, 0.1), tip, (0.16, 0.14), (0.07, 0.06), sides=4)
-    H.frustum("head", "crest", (0, 2.46, 0.0), (0, 2.86, -0.42), (0.18, 0.15), (0.07, 0.06), sides=4)
+    S.loft("head", BODY, [((0, 1.98, 0.0), 0.24, 0.2), ((0, 2.2, 0.08), 0.19, 0.18), ((0, 2.4, 0.14), 0.16, 0.16)], sides=7)   # neck, bent forward
+    S.hull("head", ("brown", "brown_dk", "brown_dk"), S.ball((0, 2.45, 0.14), (0.225, 0.22, 0.25), n=14))                       # skull
+    mask = [(0.2, 2.62, 0.25), (0.215, 2.44, 0.27), (0.13, 2.28, 0.32), (0.12, 2.62, 0.45), (0.1, 2.36, 0.48), (0, 2.68, 0.4),
+            (0, 2.5, 0.54), (0, 2.28, 0.42), (0.2, 2.58, 0.12)]
+    S.hull("head", ("face", "face", "face_dk"), both(mask))
+    # the long bone beak of the vulture witch: a ridge out and down, hooked at the end
+    S.loft("head", BONE, [((0, 2.47, 0.44), 0.135, 0.12), ((0, 2.4, 0.7), 0.11, 0.11), ((0, 2.27, 0.88), 0.075, 0.08),
+                          ((0, 2.06, 0.84), 0.0, 0.0)], sides=5)
+    for s in (-1, 1):       # the scowl: a dark socket slanted down to the beak, the pale eye set in it
+        axes = (Vector((1, s * 0.4, -s * 0.35)), Y, Z)
+        S.box("head", "brown_dk", (s * 0.125, 2.53, 0.44), (0.15, 0.085, 0.07), bevel=0.015, axes=axes)
+        S.box("head", "eye", (s * 0.125, 2.525, 0.465), (0.09, 0.045, 0.05), bevel=0.01, axes=axes)
+    # the violet spine crest: three quills in a narrow fan and two swept back, on a cap that joins them to the skull
+    S.hull("head", "wing", S.ball((0, 2.6, 0.06), (0.2, 0.1, 0.2), n=10))
+    for tip in ((-0.36, 2.98, -0.12), (0.0, 3.12, -0.16), (0.36, 2.98, -0.12)):
+        feather("head", "crest" if tip[0] == 0 else "purple", (tip[0] * 0.36, 2.54, 0.08), tip, 0.18, depth=0.08, belly=0.36, end=0.4)
+    feather("head", "purple", (0, 2.52, 0.0), (0, 2.9, -0.46), 0.19, depth=0.08, side=Y.cross(Z), belly=0.36, end=0.4)
+    feather("head", "wing", (0, 2.5, -0.1), (0, 2.56, -0.5), 0.17, depth=0.08)
 
 
 def torso():
-    H.frustum("pelvis", "brown_dk", (0, 0.95, 0.0), (0, 1.32, 0.0), (0.32, 0.22), (0.24, 0.19), sides=8)      # baixo escuro
-    H.frustum("pelvis", "brown_dk", (0, 1.3, 0.0), (0, 1.52, 0.0), (0.24, 0.19), (0.22, 0.18), sides=8)
-    H.frustum("spine", "brown", (0, 1.5, 0.0), (0, 1.86, 0.06), (0.22, 0.18), (0.32, 0.22), sides=8)       # peito curvado
-    H.frustum("spine", "brown", (0, 1.84, 0.06), (0, 2.14, 0.1), (0.32, 0.22), (0.36, 0.22), sides=8)
-    H.frustum("spine", "purple", (0, 1.96, 0.1), (0, 2.28, 0.16), (0.48, 0.32), (0.28, 0.22), sides=8)     # gola de penas violeta
-    H.frustum("spine", "brown_dk", (0, 2.2, -0.04), (0, 2.0, -0.2), (0.3, 0.2), (0.4, 0.1), sides=6)       # corcunda
-    H.frustum("pelvis", "brown_dk", (0, 1.28, -0.2), (0, 0.9, -0.28), (0.3, 0.07), (0.3, 0.05), sides=4)  # cauda
-    H.frustum("spine", "bone", (0, 2.0, 0.3), (0, 1.86, 0.31), (0.03, 0.03), (0.04, 0.04), sides=4)       # colar de osso
-    H.frustum("pelvis", "purple", (0, 1.0, -0.3), (0, 0.62, -0.38), (0.26, 0.05), (0.12, 0.04), sides=4)     # leque da cauda: uma cunha so
-    H.frustum("pelvis", "brown_dk", (0, 1.0, 0.18), (0, 0.72, 0.16), (0.24, 0.06), (0.03, 0.03), sides=4)   # saiote de penas
+    def waist(p):
+        w = min(max((p[1] - 1.36) / 0.3, 0.0), 1.0)
+        return {"spine": w, "pelvis": 1.0 - w}
 
-
-def toes(side, x):
-    for dx, dz in ((-0.15, 0.34), (0.0, 0.46), (0.15, 0.34)):
-        H.frustum(f"foot.{side}", "yellow", (x + dx * 0.3, 0.1, 0.1), (x + dx, 0.05, 0.1 + dz), (0.06, 0.05), (0.035, 0.03), sides=4)
-        H.frustum(f"foot.{side}", "claw", (x + dx, 0.05, 0.1 + dz), (x + dx * 1.1, 0.0, 0.16 + dz), (0.035, 0.03), (0.005, 0.005), sides=4)
-    H.frustum(f"foot.{side}", "yellow", (x, 0.12, 0.0), (x, 0.06, -0.22), (0.05, 0.05), (0.012, 0.012), sides=4)
+    for part in S.loft("pelvis", BODY, [TRUNK(t) for t in (0.90, 1.04, 1.28, 1.50, 1.80, 2.04, 2.20, 2.32)], sides=10, **TRUNK.frame):
+        H.soft(part, waist)
+    # the violet feather ruff: a jagged collar over the shoulders that the head, the arms and the wings sit in
+    ruff = S.ring_points([((0, 1.96, 0.02), 0.44, 0.3, 0.3), ((0, 2.1, 0.04), 0.55, 0.37, 0.36), ((0, 2.26, 0.05), 0.4, 0.3, 0.32),
+                          ((0, 2.38, 0.06), 0.22, 0.2, 0.22)], sides=9, axis=Y)
+    S.hull("spine", RUFF, ruff, jitter=0.07, seed=4)
+    S.hull("spine", BODY, S.ball((0, 1.9, -0.17), (0.3, 0.2, 0.15), n=12))                                   # the hunch under it
+    # the bone pendant on the chest: one bone with a knob at each end, hanging from the ruff
+    S.loft("spine", "bone", [((0, 2.0, 0.37), 0.05, 0.05), ((0, 1.96, 0.37), 0.1, 0.07), ((0, 1.9, 0.36), 0.055, 0.055),
+                             ((0, 1.76, 0.335), 0.055, 0.055), ((0, 1.7, 0.325), 0.1, 0.07), ((0, 1.65, 0.315), 0.05, 0.05)], sides=6)
+    for x in (-1, 0, 1):        # tail: two dark feathers and the violet one between them
+        feather("pelvis", "brown_dk" if x else "purple", (x * 0.1, 1.3, -0.16), (x * 0.3, 0.86 - (1 - abs(x)) * 0.2, -0.5 + abs(x) * 0.05),
+                0.22, depth=0.06)
+    S.loft("pelvis", "brown_dk", [((0, 1.06, 0.2), 0.24, 0.07), ((0, 0.9, 0.2), 0.17, 0.07), ((0, 0.7, 0.2), 0.0, 0.0)],
+           sides=4, shape="point", side=X)          # loin feather
 
 
 def legs(s, side):
     x = s * LX
-    H.frustum(f"thigh.{side}", "brown_dk", (x * 0.85, HIPY + 0.08, -0.02), (x, KNEE[0], KNEE[1]), (0.25, 0.23), (0.16, 0.16), sides=6)
-    H.frustum(f"shin.{side}", "brown_dk", (x, KNEE[0] + 0.06, KNEE[1]), (x, HOCK[0], HOCK[1]), (0.14, 0.14), (0.1, 0.1), sides=6)
-    H.frustum(f"shin.{side}", "brown_dk", (x, HOCK[0] + 0.04, HOCK[1]), (x, ANK[0] + 0.12, ANK[1]), (0.1, 0.1), (0.07, 0.07), sides=6)
-    H.frustum(f"shin.{side}", "yellow", (x, HOCK[0] - 0.08, HOCK[1]), (x, ANK[0] + 0.03, ANK[1]), (0.13, 0.13), (0.11, 0.11), sides=6)
-    H.frustum(f"foot.{side}", "yellow", (x, ANK[0] + 0.02, ANK[1]), (x, 0.08, 0.1), (0.11, 0.11), (0.15, 0.08), sides=6)
-    toes(side, x)
+    thigh, shin, foot = f"thigh.{side}", f"shin.{side}", f"foot.{side}"
+    hip, knee, hock, ank = (x * 0.85, HIPY, -0.02), (x, KNEE[0], KNEE[1]), (x, HOCK[0], HOCK[1]), (x, ANK[0], ANK[1])
+    S.joint(thigh, "brown", hip, 0.22, 0.22, grow=1.05)
+    S.limb(thigh, BODY, hip, knee, (0.23, 0.22), (0.15, 0.15), swell=1.12)
+    S.joint(shin, "brown", knee, 0.15, 0.14)
+    S.limb(shin, "brown_dk", knee, hock, (0.15, 0.15), (0.11, 0.11), swell=1.1)
+    S.joint(shin, "yellow", hock, 0.1, 0.1, grow=1.2)
+    S.limb(shin, "yellow_dk", hock, ank, 0.1, 0.085)
+    S.joint(foot, "yellow", ank, 0.09, 0.09, grow=1.15)
+    S.limb(foot, "yellow_dk", ank, (x, 0.1, 0.08), 0.085, (0.12, 0.075))
+    for dx, dz in ((-0.15, 0.27), (0.0, 0.38), (0.15, 0.27)):
+        base, knuckle = (x + dx * 0.3, 0.1, 0.08), (x + dx, 0.07, 0.1 + dz)
+        S.loft(foot, "yellow", [(base, 0.06, 0.055), (mid(base, knuckle, 0.6), 0.055, 0.06), (knuckle, 0.045, 0.04)], sides=5)
+        claw(foot, "claw", knuckle, (x + dx * 1.08, 0.06, 0.2 + dz), (x + dx * 1.12, 0.0, 0.3 + dz), 0.045)
+    claw(foot, "yellow", (x, 0.12, 0.02), (x, 0.09, -0.12), (x, 0.0, -0.24), 0.055)
 
 
 def hand_at(s):
@@ -99,62 +158,74 @@ def hand_at(s):
 
 
 def arms(s, side):
+    up, fore = f"arm.{side}", f"forearm.{side}"
     sh, el, hd = mx(SH, s), mx(EL, s), hand_at(s)
-    # leva seq: bracos em pele clara e 1,35x (escuros sobre a asa escura, o braco do cajado nao lia separado da asa)
-    H.frustum(f"arm.{side}", "arm", (sh[0] - 0.04 * s, sh[1] + 0.12, 0.0), (sh[0] + 0.1 * s, sh[1] - 0.1, 0.0), (0.23, 0.22), (0.2, 0.2), sides=6)   # ombro
-    H.frustum(f"arm.{side}", "arm", (sh[0] + 0.08 * s, sh[1] - 0.06, 0.0), el, (0.2, 0.2), (0.17, 0.17), sides=6)
-    H.frustum(f"forearm.{side}", "arm", (el[0], el[1] + 0.04, el[2]), (hd[0], hd[1] + 0.02, hd[2]), (0.17, 0.165), (0.135, 0.135), sides=6)
-    if s > 0:       # esquerda: mao fechada em volta do cajado, dedos de marfim por fora do cabo
-        H.frustum(f"forearm.{side}", "brown_dk", (hd[0], hd[1] + 0.07, hd[2] - 0.02), (hd[0], hd[1] - 0.09, hd[2] + 0.06), (0.15, 0.14), (0.14, 0.13), sides=6)
-        for dy in (-0.05, 0.03):
-            H.frustum(f"forearm.{side}", "ivory", (hd[0] - 0.13, hd[1] + dy, hd[2] + 0.1), (hd[0] + 0.13, hd[1] + dy + 0.03, hd[2] + 0.17), (0.035, 0.04), (0.035, 0.04), sides=4)
+    # tan skin arms, thick: dark ones were lost on the wing behind them
+    S.joint(up, ARM, sh, 0.19, 0.19, grow=1.12)
+    S.limb(up, ARM, sh, el, 0.19, 0.15, swell=1.1)
+    S.joint(fore, "arm", el, 0.15, 0.15)
+    S.limb(fore, ARM, el, hd, 0.15, 0.115, swell=1.08)
+    if s > 0:       # left: the fist closed on the staff, two ivory talons across the shaft
+        S.hull(fore, "brown_dk", S.ball((hd[0] - 0.02, hd[1], hd[2] - 0.02), (0.16, 0.13, 0.15), n=12))
+        for dy in (-0.06, 0.04):
+            claw(fore, "ivory", (hd[0] - 0.15, hd[1] + dy, hd[2] + 0.06), (hd[0], hd[1] + dy + 0.01, hd[2] + 0.17),
+                 (hd[0] + 0.16, hd[1] + dy - 0.02, hd[2] + 0.08), 0.055)
         return
-    H.frustum(f"forearm.{side}", "brown_dk", (hd[0], hd[1] + 0.06, hd[2]), (hd[0] + 0.04 * s, hd[1] - 0.1, hd[2] + 0.04), (0.1, 0.09), (0.08, 0.07), sides=6)
-    for dx in (-0.05, 0.0, 0.05):       # direita: garra aberta (e ela que golpeia)
-        H.frustum(f"forearm.{side}", "ivory", (hd[0] + dx, hd[1] - 0.08, hd[2] + 0.08), (hd[0] + dx, hd[1] - 0.24, hd[2] + 0.2), (0.03, 0.03), (0.01, 0.01), sides=4)
+    palm = (hd[0], hd[1] - 0.04, hd[2] + 0.03)      # right: the open claw (the one that strikes)
+    S.hull(fore, "brown_dk", S.ball(palm, (0.12, 0.11, 0.12), n=12))
+    for dx in (-0.08, 0.0, 0.08):
+        base = (palm[0] + dx, palm[1] - 0.05, palm[2] + 0.06)
+        claw(fore, "ivory", base, (base[0] + dx * 0.3, base[1] - 0.1, base[2] + 0.12), (base[0] + dx * 0.2, base[1] - 0.24, base[2] + 0.17), 0.05)
 
 
 def staff():
-    H.chain(STAFF_BONE, "bone", STAFF, STAFF_R, sides=6)
-    top = STAFF[-1]
-    d = (0.0, 1.0, 0.0)      # orbe 2x no topo do cajado em pe, ao lado da cabeca (abaixo do topo da crista)
-    H.frustum(STAFF_BONE, "orb", top, along(top, d, 0.2), (0.14, 0.14), (0.32, 0.32), sides=6)
-    H.frustum(STAFF_BONE, "orb", along(top, d, 0.2), along(top, d, 0.44), (0.32, 0.32), (0.2, 0.2), sides=6)
-    H.frustum(STAFF_BONE, "orb_hi", along(top, d, 0.44), along(top, d, 0.58), (0.2, 0.2), (0.07, 0.07), sides=6)     # miolo claro: le sobre o disco vermelho
-
-
-def lead(r, w, t, u):
-    """Ponto da borda de ataque e o sentido do osso ali: ombro->pulso->ponta."""
-    a, b, k = (r, w, u * 2) if u < 0.5 else (w, t, u * 2 - 1)
-    return lerp(a, b, k), tuple(b[i] - a[i] for i in range(3))
-
-
-def feather(bone, tone, p, tip, a, wid, layer):
-    """Pena: base (coberteira escura) ate a metade, ponta clara em seguida; coplanar, a largura segue o braco."""
-    off = (0, 0, -0.012 * layer)
-    p, tip = along(p, off, 1), along(tip, off, 1)
-    q = lerp(p, tip, 0.6)
-    lo, hi = (along(p, a, -wid), along(p, a, wid)), (along(q, a, wid), along(q, a, -wid))
-    H.panel(bone, "wing", [*lo, *hi], 0.08)
-    apex = along(tip, tuple(tip[i] - p[i] for i in range(3)), 0.07)
-    H.panel(bone, tone, [along(q, a, -wid), along(q, a, wid), along(tip, a, wid * 0.55), apex, along(tip, a, -wid * 0.55)], 0.08)
+    """The bone staff, upright in the left fist. Its foot and the orb's cap are the original's pieces, untouched:
+    the grip is measured on their far vertices."""
+    foot, top = STAFF[0], STAFF[-1]
+    knee = along(foot, Y, 0.16)
+    H.frustum(STAFF_BONE, "bone", foot, knee, (0.095, 0.095), (0.12, 0.12), sides=6)
+    # a turned long bone: knuckle at the foot, a waist, a knot under the fist, and a flared head that cups the orb
+    S.lathe(STAFF_BONE, BONE, knee, top, [(0.12, 0.0), (0.085, 0.07), (0.08, 0.5), (0.105, 0.6), (0.085, 0.7), (0.09, 0.86),
+                                         (0.17, 0.95), (0.19, 1.0)], sides=6)
+    S.lathe(STAFF_BONE, ("orb", "orb", "orb_dk"), top, along(top, Y, 0.44), [(0.13, -0.06), (0.3, 0.3), (0.34, 0.56), (0.2, 1.0)], sides=6)
+    H.frustum(STAFF_BONE, "orb_hi", along(top, Y, 0.44), along(top, Y, 0.58), (0.2, 0.2), (0.07, 0.07), sides=6)     # miolo claro: le sobre o disco vermelho
 
 
 def wing(s, n):
     up, low = f"wing{n}.upper", f"wing{n}.lower"
-    r, w, t = mx(ROOT, s), mx(WRIST, s), mx(TIP, s)
-    H.frustum(up, "edge", r, w, (0.17, 0.15), (0.15, 0.13), sides=6)       # borda de ataque clara: as duas asas se separam do corpo
-    H.frustum(low, "edge", w, t, (0.15, 0.13), (0.07, 0.06), sides=6)
+    r, w, t = (Vector(mx(p, s)) for p in (ROOT, WRIST, HANDTIP))
+    b_in, b_out = Vector(mx(BACK_IN, s)), Vector(mx(BACK_OUT, s))
+    # the spar, the body's brown as the leading edge: shoulder knuckle, arm, wrist knuckle, hand, wrist claw
+    S.joint(up, RUFF, r, 0.15, 0.15, grow=1.2)
+    S.limb(up, BODY, r, w, (0.15, 0.14), (0.125, 0.115), swell=1.08)
+    S.joint(low, "brown", w, 0.13, 0.13, grow=1.15)
+    S.loft(low, BODY, [(w, 0.125, 0.115), (w.lerp(t, 0.6), 0.1, 0.09), (t, 0.0, 0.0)], sides=6)
+    claw(low, "ivory", w + Vector((0.04 * s, 0.06, 0.04)), w + Vector((0.1 * s, 0.16, 0.1)), w + Vector((0.07 * s, 0.26, 0.2)), 0.06)
+    # coverts: one wedge-section mass per segment, thick under the spar and thin at its hem, so the wing has body
+    for bone, a0, b0, reach, bk in ((up, r, w, (0.46, 0.66, 0.6), b_in.lerp(b_out, 0.25).normalized()),
+                                    (low, w, t, (0.6, 0.62, 0.36), b_in.lerp(b_out, 0.8).normalized())):
+        a = (b0 - a0).normalized()
+        nrm = a.cross(bk).normalized()
+        pts = []
+        for k, far in zip((0.0, 0.5, 1.0), reach):
+            p = a0.lerp(b0, k)
+            pts += [p + nrm * 0.085, p - nrm * 0.085, p + bk * far + nrm * 0.03, p + bk * far - nrm * 0.03,
+                    p + bk * far * 0.5 + nrm * 0.1, p + bk * far * 0.5 - nrm * 0.08]
+        S.mass(bone, FIELD, pts)
+    # flight feathers: seven broad leaves from shoulder to tip, shingled (each turned on its own axis), purple with a
+    # lilac outer third; the inner ones hang, the outer ones sweep back and fan outward
     for i in range(NF):
         u = i / (NF - 1)
-        p, d = lead(r, w, t, u)
-        ln = sum(c * c for c in d) ** 0.5
-        a = tuple(c / ln for c in d)
-        bk = mx(BACK, s)
-        bn = sum(c * c for c in bk) ** 0.5
-        length = 0.6 + 0.55 * u
-        tip = along(p, bk, length / bn)
-        feather(up if u < 0.5 else low, ("lilac", "purple")[i % 2], p, tip, a, 0.17, i)
+        a0, b0, k = (r, w, u / 0.55) if u < 0.55 else (w, t, (u - 0.55) / 0.45)
+        p = a0.lerp(b0, k * 0.92)
+        a = (b0 - a0).normalized()
+        bk = b_in.lerp(b_out, u).normalized()
+        d = (bk + a * (0.1 + 0.5 * u * u)).normalized()
+        nrm = a.cross(d).normalized()
+        root = p + d * 0.18 - nrm * (0.02 + 0.012 * i) * s
+        length = 0.9 + 0.3 * u - 0.25 * max(0.0, u - 0.8)      # the last one shorter: a rounded tip, not a spike
+        feather(up if u < 0.55 else low, "purple", root, root + d * length, 0.24 - 0.01 * u, tip_tone="lilac", depth=0.055,
+                side=a + nrm * 0.22 * s, cut=0.64)
 
 
 def make():

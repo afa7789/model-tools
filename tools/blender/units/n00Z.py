@@ -1,115 +1,216 @@
-"""Chaos Champion (n00Z, irmão maior do n009): medido em artifacts/model-sheets/refs/n009/sheet.jpg.
+"""Chaos Champion (n00Z), geometry standard v2: the senior, heavier brother of the Chaos Warrior (n009).
 
-    blender -b --factory-startup -P tools/blender/units/n00Z.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/n00Z.py OUT_ID=n00Z-v2 tools/blender/hand_review.sh n00Z biped
+
+Same chassis as n009 (bare orange trunk, plated back, tassets, gold knee, pointed helm, pauldrons with a gold lip),
+grown: keeled helm with a gold brow plate and green eyes under it, wide cream horns in gold ferrules, pauldrons of two
+lames with the gold lame between, a broad cleaver with the green edge up. Skeleton, joints, pose constants, the spell
+keys and the weapon's two end pieces (pommel, tip: the grip is measured on them) are the original's
+(tools/blender/units/n00Z.py), unchanged.
 """
 import pathlib
 import sys
 
 from mathutils import Vector
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import hand_parts_p3b as PP  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # par com n009: aqui PETRÓLEO nas ombreiras, elmo e costas, chifres creme, fio verde; nada de preto chapado
+PALETTE = {     # the original's, plus a top and an under tone per mass; no flat black
     "petrol": 0x1F5F6C, "petrol_dk": 0x1A4650, "petrol_lt": 0x2F7E8E, "skin": 0xD8702C, "skin_dk": 0xB4561F,
-    "gold": 0xD8AE50, "horn": 0xF2E8CA, "visor": 0x123038, "belt": 0x4A3A2E, "boot": 0x4A3528,
-    "boot_mud": 0x3A2C24, "greave": 0x34444C, "steel": 0x8C96A2, "wood": 0x6A4E38, "eye": 0x30FF40, "edge": 0x38F048,
+    "skin_lt": 0xE98A42, "gold": 0xD8AE50, "gold_dk": 0xA98436, "horn": 0xF2E8CA, "horn_dk": 0xCDBE98, "visor": 0x123038,
+    "belt": 0x4A3A2E, "boot": 0x4A3528, "boot_mud": 0x3A2C24, "greave": 0x34444C, "greave_lt": 0x4B5F69,
+    "greave_dk": 0x27343B, "steel": 0x8C96A2, "steel_dk": 0x6C7682, "wood": 0x6A4E38, "eye": 0x30FF40, "edge": 0x38F048,
 }
+SKIN = ("skin_lt", "skin", "skin_dk")
+PLATE = ("petrol_lt", "petrol", "petrol_dk")
+DARK = ("petrol", "petrol_dk", "petrol_dk")
+GOLD = ("gold", "gold", "gold_dk")
+BONE = ("horn", "horn", "horn_dk")
+IRON = ("greave_lt", "greave", "greave_dk")
 
-# juntas (metros do biped)
+# joints (metres of the biped): the original's
 HIP, KNEE, ANKLE, LEG_X = 1.15, 0.66, 0.2, 0.31
 WAIST, NECK, TOP = 1.38, 2.0, 2.7
 SH_X, SH_Y, EL_Y, WR_Y = 0.66, 2.0, 1.47, 0.85
 HAND_X = 0.7
-# pose do papel shoulder (idle_shoulder / walk_shoulder): a direita segura o cabo à frente do peito, a lâmina deita na
-# ombreira direita e aponta para trás e para cima (56 graus: mais deitada, a câmera de partida a lê como olhando para trás)
+# pose of the role `shoulder`: the right hand holds the grip in front of the chest, the blade lies on the right
+# pauldron and points back and up
 ELBOW_R, HAND_R = (-0.78, 1.5, 0.1), (-0.72, 1.55, 0.6)
 AIM, EDGE_UP = Vector((0, 0.83, -0.56)), Vector((0, 0.56, 0.83))
 
+# the trunk: dry waist, chest pushed forward, closing to the neck (t, half width, front, back)
+CHEST = S.body([(1.26, 0.36, 0.27, 0.25), (1.5, 0.43, 0.33, 0.27), (1.82, 0.57, 0.46, 0.3), (2.02, 0.56, 0.47, 0.3),
+                (2.16, 0.42, 0.37, 0.27), (2.26, 0.26, 0.25, 0.22)])
+# unit outline of the helm: a keel down the face, round at the back
+KEEL = [(1, 0), (0.8, 0.6), (0.35, 0.92), (0, 1.12), (-0.35, 0.92), (-0.8, 0.6), (-1, 0), (-0.75, -0.7), (0, -1), (0.75, -0.7)]
+HELM_Z = 0.26
+# unit outline of a pauldron lame (u out of the shoulder, v to the front): its front and back ends rise to a point
+PAULD = [(1, 0), (0.84, 0.55), (0.42, 1.0), (-0.2, 0.84), (-0.7, 0.38), (-0.7, -0.38), (-0.2, -0.84), (0.42, -1.0), (0.84, -0.55)]
 
-def chain(bone, tone, pts, radii, sides=4):
-    """Segmentos afunilados ligando pts[i] a pts[i+1]: uma curva feita de cunhas curtas."""
-    for i in range(len(pts) - 1):
-        H.frustum(bone, tone, pts[i], pts[i + 1], radii[i], radii[i + 1], sides=sides)
+
+def lerp(a, b, t):
+    return Vector(a).lerp(Vector(b), t)
+
+
+def face_z(x):
+    """The helm's front surface at the brow, x across."""
+    return HELM_Z + 0.34 - 0.62 * abs(x)
 
 
 def head():
-    """Elmo de ponta com olhos verdes e os chifres creme 1,6x abertos para os lados (largura em planta)."""
-    H.frustum("head", "petrol_dk", (0, 1.7, 0.1), (0, 2.34, 0.18), (0.27, 0.25), (0.17, 0.15), sides=8)    # nuca em cunha
-    H.frustum("head", "petrol", (0, 1.66, 0.45), (0, 2.2, 0.4), (0.22, 0.22), (0.31, 0.29), sides=8)      # rosto do elmo: queixo estreito
-    H.frustum("head", "petrol_lt", (0, 2.2, 0.4), (0, 2.52, 0.3), (0.31, 0.29), (0.05, 0.08), sides=8)    # cone claro
-    H.box("head", "visor", (0, 2.0, 0.68), (0.4, 0.16, 0.06))
+    """Keeled helm closing to a pale spire, a dark eye slot under a gold brow plate, green slanted eyes, and the wide
+    cream horns in gold ferrules."""
+    z = HELM_Z
+    S.loft("head", PLATE, [((0, 1.66, z + 0.06), 0.14, 0.18, 0.16), ((0, 1.84, z + 0.02), 0.27, 0.27, 0.25),
+                           ((0, 2.08, z), 0.32, 0.3, 0.3), ((0, 2.26, z - 0.02), 0.28, 0.26, 0.29)], axis=Y, outline=KEEL)
+    S.loft("head", ("petrol_lt", "petrol_lt", "petrol"), [((0, 2.24, z - 0.02), 0.285, 0.265, 0.295), ((0, 2.38, z - 0.03), 0.2, 0.19, 0.22),
+                                                          ((0, 2.5, z - 0.02), 0.1, 0.1, 0.11), ((0, 2.64, z + 0.02), 0.0)],
+           axis=Y, outline=KEEL)
+    slot = []
+    for x in (-0.27, -0.13, 0.0, 0.13, 0.27):
+        slot += [(x, y, face_z(x) + d) for y in (1.92, 2.1) for d in (0.025, -0.12)]
+    S.hull("head", "visor", slot)
+    brow = []           # gold brow plate: a triangle with its point up the spire, overhanging the slot
+    for x, y in ((-0.33, 2.1), (0.33, 2.1), (-0.3, 2.2), (0.3, 2.2), (0, 2.06), (0, 2.42)):
+        brow += [(x, y, face_z(x) + 0.08 - (y - 2.1) * 0.25), (x, y, face_z(x) - 0.1)]
+    S.hull("head", GOLD, brow)
+    S.hull("head", GOLD, [(x, y, face_z(0) + d) for x in (-0.055, 0.055) for y, d in ((2.1, 0.09), (1.88, 0.07), (2.1, -0.1), (1.88, -0.1))])   # nasal
     for s in (-1, 1):
-        H.box("head", "eye", (s * 0.11, 2.0, 0.72), (0.12, 0.09, 0.05))
-        H.chain("head", "horn", [(s * 0.2, 2.18, 0.36), (s * 0.56, 2.36, 0.38), (s * 0.84, 2.64, 0.38), (s * 0.92, 2.98, 0.34)],
-                [(0.19, 0.19), (0.18, 0.18), (0.13, 0.13), (0.03, 0.03)], sides=6)
+        eye = [(-0.075 * s, -0.045), (0.085 * s, -0.01), (0.1 * s, 0.055), (-0.06 * s, 0.01)]
+        S.profile("head", "eye", eye, 0.09, origin=(s * 0.155, 2.005, face_z(0.155) + 0.01), u=(1, 0, -0.62 * s), v=Y)
+        horn = [((s * 0.2, 2.17, 0.34), 0.2), ((s * 0.52, 2.33, 0.38), 0.19), ((s * 0.76, 2.53, 0.39), 0.16),
+                ((s * 0.9, 2.76, 0.38), 0.115), ((s * 0.95, 2.96, 0.35), 0.06), ((s * 0.95, 3.08, 0.33), 0.0)]
+        S.sweep("head", BONE, horn, side=Z, sides=6)
+        S.loft("head", GOLD, [((s * 0.24, 2.19, 0.345), 0.225), ((s * 0.36, 2.25, 0.36), 0.22)], sides=6, side=Z, front=Y)     # ferrule
 
 
 def torso():
-    H.frustum("spine", "skin", (0, 1.28, 0.0), (0, 1.5, 0.0), (0.36, 0.27), (0.43, 0.3), sides=8)
-    H.frustum("spine", "skin", (0, 1.5, 0.05), (0, 1.82, 0.12), (0.43, 0.3), (0.56, 0.35), sides=8)
-    H.frustum("spine", "skin", (0, 1.82, 0.12), (0, 2.12, 0.2), (0.56, 0.35), (0.5, 0.3), sides=8)
+    S.loft("spine", SKIN, [CHEST(t) for t in (1.26, 1.5, 1.82, 2.02, 2.16, 2.26)], sides=12, **CHEST.frame)
     for s in (-1, 1):
-        H.frustum("spine", "skin_dk", (s * 0.2, 1.66, 0.3), (s * 0.2, 1.92, 0.33), (0.17, 0.06), (0.2, 0.06), sides=6)
-    H.frustum("spine", "petrol_dk", (0, 1.3, -0.2), (0, 2.26, -0.24), (0.34, 0.17), (0.46, 0.19), sides=6)     # placa das costas
-    H.frustum("spine", "gold", (0, 2.16, -0.24), (0, 2.3, -0.24), (0.48, 0.2), (0.44, 0.18), sides=6)
+        S.plate("spine", ("skin_lt", "skin_lt", "skin_dk"),
+                CHEST, [(s * 0.04, 2.1), (s * 0.3, 2.14), (s * 0.47, 2.0), (s * 0.43, 1.8), (s * 0.2, 1.71), (s * 0.04, 1.78)], lift=0.05)
+    # back plate, with the gold band across its top
+    S.plate("spine", DARK, CHEST, [(-0.3, 1.3), (0.3, 1.3), (0.48, 1.9), (0.42, 2.14), (-0.42, 2.14), (-0.48, 1.9)], face=-1, lift=0.09)
+    S.plate("spine", GOLD, CHEST, [(-0.4, 2.04), (0.4, 2.04), (0.34, 2.2), (-0.34, 2.2)], face=-1, lift=0.13)
+    S.hull("spine", DARK, S.ball((0, 2.14, 0.08), (0.31, 0.19, 0.3), n=12))          # gorget, on the head's pivot
 
 
 def pelvis():
-    H.frustum("pelvis", "belt", (0, 1.2, 0), (0, WAIST, 0), (0.39, 0.31), (0.38, 0.3), sides=8)
-    H.frustum("pelvis", "skin", (0, 0.95, 0), (0, 1.22, 0), (0.43, 0.3), (0.39, 0.28), sides=8)
-    H.frustum("pelvis", "petrol_dk", (0, 0.88, 0.3), (0, 1.26, 0.3), (0.1, 0.05), (0.19, 0.05), sides=4)
-    H.frustum("pelvis", "petrol_dk", (0, 0.95, -0.26), (0, 1.3, -0.25), (0.3, 0.08), (0.4, 0.08), sides=4)
-    for s in (-1, 1):
-        H.frustum("pelvis", "petrol_dk", (s * 0.43, 0.96, 0.0), (s * 0.43, 1.28, 0.0), (0.08, 0.15), (0.095, 0.15), sides=4)
+    S.loft("pelvis", SKIN, [((0, 0.88, 0), 0.28, 0.22), ((0, 1.0, 0), 0.43, 0.3), ((0, 1.22, 0), 0.4, 0.3), ((0, 1.3, 0), 0.36, 0.27)],
+           sides=10, axis=Y)
+    S.loft("pelvis", "belt", [((0, 1.19, 0), 0.38, 0.29), ((0, 1.23, 0), 0.42, 0.33), ((0, 1.36, 0), 0.41, 0.32), ((0, 1.4, 0), 0.37, 0.28)],
+           sides=10, axis=Y)
+    tab = [(-0.2, 1.3), (0.2, 1.3), (0.17, 0.98), (0, 0.8), (-0.17, 0.98)]
+    S.profile("pelvis", "gold", [(a * 1.22, 1.3 + (b - 1.3) * 1.12) for a, b in tab], 0.08, origin=(0, 0, 0.29), u=X, v=Y)
+    S.profile("pelvis", "petrol_dk", tab, 0.12, origin=(0, 0, 0.31), u=X, v=Y, bevel=0.02)
+    S.hull("pelvis", DARK, [(x, y, z) for x, y in ((-0.4, 1.32), (0.4, 1.32), (-0.32, 0.98), (0.32, 0.98), (0, 0.84))
+                            for z in (-0.2, -0.33)])                                                    # back tasset
+    for s in (-1, 1):       # side tassets, flaring out over the thighs
+        S.hull("pelvis", PLATE, [(s * 0.36, 1.32, 0.19), (s * 0.36, 1.32, -0.19), (s * 0.48, 1.32, 0.16), (s * 0.48, 1.32, -0.16),
+                                 (s * 0.44, 0.93, 0.21), (s * 0.44, 0.93, -0.21), (s * 0.6, 0.96, 0.17), (s * 0.6, 0.96, -0.17),
+                                 (s * 0.6, 1.12, 0.0)])
 
 
 def legs(s, side):
     x = s * LEG_X
-    H.frustum(f"thigh.{side}", "skin", (x, KNEE - 0.04, 0), (x, HIP + 0.06, 0), (0.2, 0.23), (0.25, 0.26), sides=6)
-    H.frustum(f"shin.{side}", "boot_mud", (x, ANKLE - 0.02, 0.02), (x, 0.4, 0.03), (0.25, 0.22), (0.22, 0.2), sides=6)
-    H.frustum(f"shin.{side}", "boot", (x, 0.4, 0.03), (x, 0.55, 0.03), (0.22, 0.2), (0.21, 0.2), sides=6)
-    H.frustum(f"shin.{side}", "greave", (x, 0.55, 0.03), (x, KNEE + 0.08, 0.03), (0.21, 0.2), (0.225, 0.21), sides=6)
-    PP.cap(f"shin.{side}", "gold", (x, KNEE + 0.02, 0.2), 0.16)                                              # joelheira
-    H.frustum(f"foot.{side}", "boot", (x, 0.09, 0.0), (x, 0.08, 0.44), (0.24, 0.18), (0.2, 0.08), sides=4)
-    H.frustum(f"foot.{side}", "greave", (x, 0.02, -0.2), (x, 0.02, 0.45), (0.25, 0.02), (0.21, 0.02), sides=4)
+    hip, knee, ankle = Vector((x, HIP, 0)), Vector((x, KNEE, 0)), Vector((x, ANKLE, 0))
+    S.joint(f"thigh.{side}", "skin", hip, 0.24, 0.25, grow=1.0)
+    S.limb(f"thigh.{side}", SKIN, hip + Vector((0, 0.04, 0)), knee, (0.25, 0.27), (0.19, 0.21), swell=1.08, bend=(0, 0, 0.02))
+    S.joint(f"shin.{side}", "greave_dk", knee, 0.2, 0.21, grow=1.05)
+    # greave: flared at the knee, calf to the back, closing on the ankle; the boot under it
+    S.loft(f"shin.{side}", IRON, [((x, 0.78, 0.03), 0.2, 0.2, 0.17), ((x, 0.66, 0.03), 0.235, 0.24, 0.22), ((x, 0.46, 0.02), 0.2, 0.19, 0.23),
+                                  ((x, 0.3, 0.02), 0.205, 0.2, 0.2)], sides=8, axis=Y)
+    S.loft(f"shin.{side}", "boot", [((x, 0.32, 0.02), 0.225, 0.22, 0.22), ((x, 0.16, 0.02), 0.235, 0.23, 0.22)], sides=8, axis=Y)
+    S.hull(f"shin.{side}", GOLD, [(x, 0.88, 0.2), (x, 0.5, 0.22), (x + 0.19, 0.69, 0.15), (x - 0.19, 0.69, 0.15), (x, 0.72, 0.31), (x, 0.62, 0.3),
+                                  (x + 0.1, 0.69, 0.02), (x - 0.1, 0.69, 0.02)])                          # poleyn
+    S.joint(f"foot.{side}", "boot_mud", ankle, 0.2, 0.2, grow=1.0)
+    shoe = [((x, 0.11, -0.22), 0.14, 0.08, 0.09), ((x, 0.12, -0.1), 0.22, 0.14, 0.1), ((x, 0.12, 0.12), 0.24, 0.13, 0.1),
+            ((x, 0.1, 0.34), 0.22, 0.07, 0.08), ((x, 0.08, 0.5), 0.13, 0.02, 0.06)]
+    S.loft(f"foot.{side}", ("boot", "boot", "boot_mud"), shoe, sides=8, side=X, front=Y, axis=Z)
+    S.loft(f"foot.{side}", "greave_dk", [((x, 0.025, z), w, 0.025) for z, w in ((-0.25, 0.14), (-0.16, 0.24), (0.34, 0.25), (0.53, 0.14))],
+           shape="rect", side=X, front=Y, axis=Z)
+
+
+def couter(bone, elbow):
+    """Gold elbow cap: a faceted diamond behind the joint."""
+    e = Vector(elbow)
+    S.hull(bone, GOLD, [e + Vector(p) for p in ((0, 0.2, -0.1), (0, -0.2, -0.1), (0.17, 0, -0.08), (-0.17, 0, -0.08), (0, 0, -0.3),
+                                                (0.1, 0, 0.02), (-0.1, 0, 0.02))])
 
 
 def left_arm():
-    """Braço livre (balança): pendente, braçal petróleo."""
-    x, hx = SH_X, HAND_X
-    H.frustum("arm.L", "skin", (x, SH_Y + 0.02, 0.0), (x, 1.75, 0.02), (0.18, 0.2), (0.21, 0.22), sides=6)
-    H.frustum("arm.L", "skin", (x, 1.75, 0.02), (hx, EL_Y + 0.02, 0.03), (0.21, 0.22), (0.14, 0.15), sides=6)
-    H.frustum("forearm.L", "petrol", (hx, EL_Y - 0.04, 0.0), (hx, 1.0, 0.03), (0.18, 0.19), (0.215, 0.2), sides=6)
-    PP.cap("forearm.L", "gold", (hx, EL_Y, -0.02), 0.17, front=(0, 0, -1))
-    H.frustum("forearm.L", "gold", (hx, 1.12, 0.02), (hx, 1.0, 0.03), (0.23, 0.22), (0.23, 0.22), sides=6)
-    PP.mitten("forearm.L", "greave", (hx, 1.04, 0.04), (hx, 0.62, 0.1), 0.22, thumb=(0, 0, 1), curl=0.08)      # manopla aberta com polegar
+    """The free arm (it swings): hanging, petrol vambrace with a gold cuff, closed iron gauntlet."""
+    sh, el = Vector((SH_X, SH_Y, 0)), Vector((SH_X + 0.02, EL_Y, 0.02))
+    S.joint("arm.L", "skin", sh, 0.2, 0.21, grow=1.0)
+    S.limb("arm.L", SKIN, sh, el, (0.2, 0.22), (0.15, 0.16), swell=1.12)
+    fe, wr = Vector((HAND_X, EL_Y, 0)), Vector((HAND_X, 1.0, 0.03))
+    S.joint("forearm.L", "skin_dk", fe, 0.16, 0.16, grow=1.05)
+    couter("forearm.L", fe)
+    S.loft("forearm.L", PLATE, [(fe + Vector((0, -0.02, 0)), 0.17, 0.17), (lerp(fe, wr, 0.35), 0.215, 0.22, 0.2), (wr, 0.19, 0.19)], sides=8)
+    S.loft("forearm.L", GOLD, [((HAND_X, 1.15, 0.02), 0.2, 0.2), ((HAND_X, 1.11, 0.02), 0.235, 0.235), ((HAND_X, 0.99, 0.03), 0.23, 0.23)],
+           sides=8, axis=Y)
+    S.hull("forearm.L", IRON, S.ring_points([((HAND_X, 1.02, 0.04), 0.15, 0.13), ((HAND_X, 0.82, 0.08), 0.21, 0.19, 0.15),
+                                             ((HAND_X, 0.66, 0.13), 0.16, 0.13, 0.1)], sides=7, axis=Y))
+    S.loft("forearm.L", "greave", [((HAND_X - 0.17, 0.96, 0.1), 0.07, 0.08), ((HAND_X - 0.2, 0.8, 0.2), 0.06, 0.07),
+                                   ((HAND_X - 0.16, 0.7, 0.26), 0.0)], sides=5)                          # thumb
+
+
+def blade(f, at):
+    """Between the original's guard station and its tip pieces: a narrow ricasso over the pauldron, then the steel
+    back steps down into a broad belly; the green edge is a ridge along the top (the side the match camera sees)."""
+    def steel(lo, hi):
+        return [(0, lo), (0.05, lo + 0.08), (0.05, hi), (-0.05, hi), (-0.05, lo + 0.08)]
+
+    def green(b, top):
+        return [(-0.08, b), (0.08, b), (0.08, top - 0.06), (0, top), (-0.08, top - 0.06)]
+
+    frame = {"side": X, "front": EDGE_UP, "axis": AIM}
+    S.loft(f, ("steel", "steel", "steel_dk"), [(at(d), steel(lo, hi)) for d, lo, hi in (
+        (0.54, -0.13, 0.08), (0.84, -0.13, 0.08), (0.94, -0.33, 0.08), (1.25, -0.31, 0.09), (1.5, -0.27, 0.1))], **frame)
+    S.loft(f, "edge", [(at(d), green(b, top)) for d, b, top in ((0.54, 0.05, 0.2), (0.9, 0.05, 0.24), (1.12, 0.06, 0.33), (1.5, 0.08, 0.32))],
+           **frame)
+    # the original's tip pieces, verbatim: the grip is measured on their far vertices
+    H.frustum(f, "steel", at(1.5, -0.1), at(1.86, 0.0), (0.05, 0.17), (0.02, 0.02), sides=4)
+    H.frustum(f, "edge", at(1.5, 0.2), at(1.86, 0.06), (0.08, 0.12), (0.03, 0.03), sides=4)
 
 
 def right_arm_and_blade():
-    """Braço direito dobrado: a mão segura o cabo à frente do peito; lâmina larga deitada na ombreira, o dorso de aço
-    embaixo e o fio verde vivo em cima (o lado que a câmera de partida vê)."""
+    """Right arm bent: the hand holds the grip in front of the chest; the cleaver lies on the pauldron."""
     f, sh, el, hand = "forearm.R", Vector((-SH_X, SH_Y, 0)), Vector(ELBOW_R), Vector(HAND_R)
-    H.frustum("arm.R", "skin", sh + Vector((0, 0.02, 0)), el, (0.2, 0.22), (0.16, 0.17), sides=6)
-    H.frustum(f, "petrol", el, el.lerp(hand, 0.75), (0.19, 0.2), (0.2, 0.2), sides=6)
-    PP.fist(f, "greave", tuple(hand), tuple(AIM), 0.19, knuckles=(0, 0, 1))                                 # manopla fechada no cabo
+    S.joint("arm.R", "skin", sh, 0.2, 0.21, grow=1.0)
+    S.limb("arm.R", SKIN, sh, el, (0.2, 0.22), (0.16, 0.17), swell=1.1)
+    S.joint(f, "skin_dk", el, 0.17, 0.17, grow=1.05)
+    couter(f, el)
+    S.loft(f, PLATE, [(el, 0.17, 0.17), (lerp(el, hand, 0.35), 0.21, 0.21), (lerp(el, hand, 0.72), 0.19, 0.19)], sides=8)
+    S.hull(f, IRON, S.ball(hand, (0.2, 0.17, 0.2), n=14, axis=AIM))                                       # gauntlet closed on the grip
+    S.box(f, "greave_lt", hand + Vector((0, 0.02, 0.17)), (0.34, 0.2, 0.12), bevel=0.04, axes=(X, AIM, EDGE_UP))     # knuckle plate
 
     def at(d, up=0.0):
         return hand + AIM * d + EDGE_UP * up
-    H.frustum(f, "wood", at(-0.42), at(0.5), (0.08, 0.08), (0.08, 0.08), sides=6)                            # cabo
-    H.frustum(f, "gold", at(-0.52), at(-0.36), (0.13, 0.13), (0.1, 0.1), sides=6)                            # pomo
-    H.frustum(f, "gold", at(0.44), at(0.58), (0.12, 0.3), (0.12, 0.3), sides=4)                              # guarda
-    chain(f, "steel", [at(0.56, -0.1), at(1.5, -0.1), at(1.86, 0.0)], [(0.045, 0.12), (0.05, 0.17), (0.02, 0.02)])
-    chain(f, "edge", [at(0.56, 0.17), at(1.5, 0.2), at(1.86, 0.06)], [(0.08, 0.11), (0.08, 0.12), (0.03, 0.03)])
+    S.lathe(f, "wood", at(-0.42), at(0.5), [(0.07, 0.0), (0.09, 0.3), (0.085, 0.7), (0.07, 1.0)], sides=6)       # grip
+    H.frustum(f, "gold", at(-0.52), at(-0.36), (0.13, 0.13), (0.1, 0.1), sides=6)                               # pommel: the original's
+    guard = []          # one swept quillon: long on the edge side, short under the back (it sits on the pauldron)
+    for d, up, w in ((0.42, -0.17, 0.1), (0.58, -0.17, 0.1), (0.42, 0.12, 0.12), (0.6, 0.12, 0.12), (0.52, 0.32, 0.08), (0.68, 0.42, 0.05)):
+        guard += [at(d, up) + X * w, at(d, up) - X * w]
+    S.hull(f, GOLD, guard)
+    blade(f, at)
 
 
 def pauldron(s, side):
-    """Ombreira lisa em petróleo com a borda dourada grossa."""
+    """Two lames with a gold lip: a pale dome over the joint, a darker lame flaring out under it, both drawn to a
+    raised point front and back (PAULD), and one thick gold rim on the lower edge."""
     bone = f"arm.{side}"
-    H.frustum(bone, "petrol", (s * 0.34, 2.3, 0.05), (s * 0.78, 1.84, 0.05), (0.25, 0.38), (0.21, 0.36), sides=6)
-    H.frustum(bone, "gold", (s * 0.74, 1.88, 0.05), (s * 0.86, 1.75, 0.05), (0.23, 0.38), (0.23, 0.38), sides=6)
+    S.loft(bone, ("petrol_lt", "petrol_lt", "petrol"),
+           [((s * 0.3, 2.3, 0.02), 0.13, 0.28, 0.3), ((s * 0.52, 2.23, 0.02), 0.23, 0.4, 0.43), ((s * 0.76, 2.02, 0.02), 0.23, 0.43, 0.46),
+            ((s * 0.87, 1.89, 0.02), 0.16, 0.39, 0.42)], outline=PAULD)
+    S.loft(bone, DARK, [((s * 0.78, 1.95, 0.02), 0.15, 0.38, 0.41), ((s * 0.94, 1.78, 0.02), 0.19, 0.42, 0.45), ((s * 0.99, 1.71, 0.02), 0.16, 0.4, 0.43)],
+           outline=PAULD)
+    S.loft(bone, GOLD, [((s * 0.96, 1.75, 0.02), 0.16, 0.41, 0.44), ((s * 1.02, 1.68, 0.02), 0.19, 0.44, 0.47), ((s * 1.05, 1.61, 0.02), 0.13, 0.4, 0.43)],
+           outline=PAULD)
 
 
 def make():
