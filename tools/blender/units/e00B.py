@@ -1,129 +1,206 @@
-"""Avenging Spirit (e00B): medido em artifacts/model-sheets/refs/e00B/sheet.jpg (familia wraith).
+"""Espírito Vingador / Avenging Spirit (e00B, family wraith), geometry standard v2, user redesign of 2026-12-09.
 
-    blender -b --factory-startup -P tools/blender/units/e00B.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/e00B.py OUT_ID=e00B-v3 tools/blender/hand_review.sh e00B wraith
 
-Escala da prancha: 0.00212 m por pixel (elmo a 2.42 m, botas no chao a 0); frente = direita no perfil.
-Duas laminas em crescente, uma por mao: a da esquerda (x +) curva pra frente, a da direita (x -) pra tras.
-As pernas sao pecas do corpo (wraith nao tem pernas); chamas roxas nas costas.
+The ghost of a night-elf assassin (n01Z / n020): a slim elf under a deep pointed hood, the long ears out through it,
+eyes glowing in its shadow, and a long cloak from the shoulders as the main mass, widening and swept back into three
+large torn tongues. No legs: the hips thin out into a trailing tail over a hover gap. One crescent blade in each hand
+(the original's, same grip). Pale spectral teal and lilac with violet flame accents: the junior, lighter and colder
+form of the Entidade da Aflição (e00A). The game draws the model at about 60% opacity and swings its cloth
+(castle_fight tools/cloth_table.py): mid-to-light values, shells that do not bury each other, the cloak wholly behind
+the back in `cloak*` tones (top on the spine, hem and tongues on the tail bone) and the body tails in `streamer*`.
+Skeleton, joints, pose constants and every clip override are the original's (tools/blender/units/e00B.py), unchanged.
 """
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
 import bpy  # noqa: E402
-from mathutils import Quaternion  # noqa: E402
+from mathutils import Quaternion, Vector  # noqa: E402
 
-import hand_parts_p3b as P  # noqa: E402
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha
-    # cor de topo: corpo espectral ciano-palido (com croma: nao e o branco/prata das irmas), elmo o mais claro
-    "armor": 0x3FA8B0, "skin": 0x62D2C8, "trim": 0xD6FFF4, "hair": 0x2C6F78, "eye": 0xFFFFFF,
-    # lâminas em aço lilás (a prata da prancha puxada para o violeta das chamas): em menta clara como o corpo, corpo e
-    # lâminas viravam um borrão só na câmera de partida
-    "gold": 0xB58A3C, "helm": 0xD4FFF2, "blade": 0xA898D8, "cloth": 0x5FC4C4, "paul": 0x58BCC0,
-    "cuff": 0x358C9C, "flame": 0xB45CF2, "gem": 0xB45CF2, "boot": 0x49A8B4, "wisp": 0x2F7F92,
+PALETTE = {
+    # hood and shoulder cowl: the light top tone (the sheet's teal headpiece)
+    "hood_lt": 0xB4F6E6, "hood": 0x7FDCCB, "hood_dk": 0x55B4AC, "shade": 0x6A5CB0,
+    # cloak: teal falling into pale lilac, violet flame at the torn tongues
+    "cloak_lt": 0x84D6CE, "cloak": 0x5BB9BE, "cloak_dk": 0x94A2E2, "cloak_md": 0xB45CF2,
+    # body
+    "skin": 0xBBA6EC, "vest_lt": 0x8E98DC, "vest": 0x7480C8, "vest_dk": 0x5C66B0, "cuff": 0x5560A8,
+    "streamer": 0x8C7ED4, "streamer_lt": 0xC2C8EA, "gold": 0xDDB95C, "hair": 0x3F9C84, "hair_dk": 0x2F7E6E,
+    "paul": 0xA4B0DC, "trim": 0xE4FFF6, "eye": 0x9CFFEA,
+    "blade": 0xD2CCF2, "blade_lt": 0xEEEAFF, "blade_dk": 0xA59ADC, "flame": 0xC47CF6, "flame_dk": 0xA85CE8,
 }
+VEST = ("vest_lt", "vest", "vest_dk")
+COWL = ("hood_lt", "hood", "hood_dk")
+FLAME = ("flame", "flame", "flame_dk")
+
+SH = {"L": (0.24, 1.84, 0.0), "R": (-0.24, 1.84, 0.0)}
+EL = {"L": (0.42, 1.42, 0.02), "R": (-0.42, 1.42, 0.02)}
+WR = {"L": (0.52, 1.14, 0.14), "R": (-0.52, 1.14, 0.14)}
+
+# the trunk: (height, half width, half depth front, half depth back)
+CHEST = S.body([(1.26, 0.17, 0.13, 0.13), (1.42, 0.15, 0.12, 0.12), (1.6, 0.2, 0.17, 0.14), (1.76, 0.24, 0.19, 0.15),
+                (1.86, 0.22, 0.15, 0.14)])
 
 
-def flames():
-    """Chamas roxas atras dos ombros e dos bracos: tres linguas finas e curvas de cada lado."""
-    for s, x, y0, h in ((1, 0.4, 1.6, 0.7), (-1, 0.4, 1.6, 0.7), (1, 0.55, 1.0, 0.4), (-1, 0.55, 1.0, 0.4)):
-        pts = [(s * x, y0, -0.12), (s * (x + 0.05), y0 + h * 0.5, -0.14), (s * (x - 0.02), y0 + h, -0.12)]
-        H.chain("spine", "flame", pts, [(0.11, 0.09), (0.09, 0.08), (0.01, 0.01)], sides=4)       # acento violeta, grosso
-
-
-def legs():
-    """Sem base: as coxas desfazem em pontas espectrais (tres linguas que afinam ate o chao, a do meio para tras)."""
-    for s in (-1, 1):
-        H.frustum("base", "skin", (s * 0.12, 1.26, 0.0), (s * 0.13, 0.98, 0.02), (0.17, 0.17), (0.16, 0.16), sides=6)
-        H.chain("base", "boot", [(s * 0.13, 1.0, 0.02), (s * 0.16, 0.62, 0.0), (s * 0.12, 0.3, -0.08)],
-                [(0.16, 0.16), (0.11, 0.12), (0.05, 0.06)], sides=6)
-        H.frustum("base", "wisp", (s * 0.12, 0.32, -0.08), (s * 0.06, 0.0, -0.2), (0.05, 0.06), (0.008, 0.008), sides=6)
-    # rastro espectral para tras em osso proprio (tail): deita no chao na morte em vez de apontar para o ceu
-    H.chain("tail", "wisp", [(0, 1.05, -0.1), (0, 0.7, -0.5), (0, 0.5, -0.95), (0, 0.42, -1.35)],
-            [(0.2, 0.14), (0.17, 0.12), (0.11, 0.09), (0.01, 0.01)], sides=6)
-
-
-def hips():
-    H.frustum("base", "cloth", (0, 1.34, 0.0), (0, 1.24, 0.0), (0.2, 0.14), (0.24, 0.16), sides=6)
-    H.frustum("base", "cloth", (0, 1.28, 0.14), (0, 0.9, 0.17), (0.16, 0.03), (0.03, 0.03), sides=4)
+def lower():
+    """Hips as a short rigid stub; under them the body thins out into one tail drawn back over the hover gap, and a
+    pale tabard tongue hangs from the belt in front (both `streamer`: the game swings them)."""
+    S.loft("base", "vest_dk", [((0, 1.44, 0), 0.16, 0.13), ((0, 1.28, 0), 0.215, 0.16, 0.17), ((0, 1.1, -0.01), 0.18, 0.14)],
+           sides=10, axis=Y)
+    S.sweep("base", "streamer", [((0, 1.14, 0.0), 0.17, 0.13), ((0, 0.92, -0.06), 0.16, 0.13), ((0, 0.68, -0.22), 0.11, 0.09),
+                                 ((0, 0.46, -0.48), 0.0, 0.0)], sides=6)
+    S.profile("base", "streamer_lt", [(-0.13, 1.3), (0.13, 1.3), (0.1, 0.98), (0.0, 0.7), (-0.1, 0.98)], 0.06,
+              origin=(0, 0, 0.15), u=X, v=Y, bevel=0.012)
 
 
 def torso():
-    """Cintura fina, peito em V com bustiê, cinto com losango dourado."""
-    H.frustum("spine", "armor", (0, 1.22, 0.0), (0, 1.5, 0.0), (0.21, 0.17), (0.17, 0.15), sides=6)
-    H.frustum("spine", "armor", (0, 1.46, 0.0), (0, 1.74, 0.0), (0.17, 0.15), (0.28, 0.2), sides=8)
-    H.frustum("spine", "armor", (0, 1.7, 0.0), (0, 1.92, 0.0), (0.28, 0.2), (0.22, 0.16), sides=8)
-    H.frustum("spine", "trim", (0, 1.42, 0.0), (0, 1.5, 0.0), (0.2, 0.17), (0.19, 0.17), sides=6)
-    H.frustum("spine", "gold", (0, 1.4, 0.15), (0, 1.47, 0.15), (0.2, 0.05), (0.2, 0.05), sides=4)
-    H.frustum("spine", "trim", (0, 1.6, 0.1), (0, 1.78, 0.13), (0.1, 0.03), (0.15, 0.03), sides=4)
+    """One slim skin: narrow waist, the chest ahead; a gold band on the waist (the neck is
+    inside the cowl: not built, it would show through as a dark core)."""
+    S.loft("spine", VEST, [CHEST(y) for y in (1.26, 1.42, 1.6, 1.76, 1.86)], sides=10, **CHEST.frame)
+    S.belt("spine", "gold", CHEST, 1.3, 1.42, lift=0.035, sides=10)                   # over the base/spine pivot
 
 
-def hair():
-    """Cabelo verde comprido, desce pelas costas ate a coxa."""
-    H.frustum("spine", "hair", (0, 2.05, -0.12), (0, 1.5, -0.17), (0.2, 0.06), (0.24, 0.07), sides=6)
-    H.frustum("spine", "hair", (0, 1.55, -0.17), (0, 1.05, -0.16), (0.24, 0.07), (0.22, 0.06), sides=6)
-    H.frustum("spine", "hair", (0, 1.1, -0.16), (0, 0.9, -0.62), (0.18, 0.07), (0.04, 0.03), sides=6)
+def cowl():
+    """The hood's collar spread over the shoulders: the light top tone the match camera sees."""
+    S.loft("spine", COWL, [((0, 1.8, 0.0), 0.33, 0.21, 0.17), ((0, 1.9, 0.0), 0.31, 0.2, 0.17), ((0, 1.99, 0.0), 0.2, 0.15, 0.15),
+                           ((0, 2.05, 0.0), 0.12, 0.11, 0.12)], sides=10, axis=Y)
 
 
-def head():
-    H.frustum("head", "skin", (0, 1.88, 0.0), (0, 2.02, 0.0), (0.07, 0.07), (0.1, 0.1), sides=6)
-    H.chain("head", "helm", [(0, 2.0, 0.0), (0, 2.14, 0.0), (0, 2.28, 0.0), (0, 2.42, -0.02)],
-            [(0.11, 0.13), (0.165, 0.18), (0.16, 0.18), (0.07, 0.1)], sides=8)                               # elmo em gota, nunca cilindro
-    H.frustum("head", "trim", (0, 2.28, -0.06), (0, 2.42, -0.17), (0.03, 0.1), (0.01, 0.02), sides=4)        # crista baixa do elmo
-    H.frustum("head", "skin", (0, 2.02, 0.12), (0, 2.22, 0.12), (0.09, 0.05), (0.1, 0.05), sides=6)
-    H.frustum("head", "trim", (0, 2.2, 0.15), (0, 2.34, 0.15), (0.1, 0.03), (0.08, 0.03), sides=4)
-    H.frustum("head", "gem", (0, 2.27, 0.17), (0, 2.34, 0.17), (0.02, 0.02), (0.035, 0.02), sides=4)
+def hood():
+    """Deep pointed hood: one skin from the rim round the face back to a drooping tip; the rim's cap is the shadow
+    the face sits in. Lower face, large eyes pushed forward, long ears out through the sides, one long lock of hair
+    falling out over the chest."""
+    def ring(c, hw, hh, peak=0.0, lean=0.0):
+        pts = []
+        for i in range(8):
+            a = math.pi * i / 4
+            up = math.cos(a)
+            pts.append(Vector((c[0] + hw * math.sin(a), c[1] + hh * up + (peak if i == 0 else 0.0), c[2] + lean * up)))
+        return pts
+    tip = Vector((0, 2.26, -0.5))
+    tones = ("hood_lt", "hood", "hood", "hood_dk", "hood_dk", "hood", "hood", "hood_lt")
+    S.skin("head", "shade", [ring((0, 2.19, 0.15), 0.175, 0.2, peak=0.06, lean=0.05), ring((0, 2.22, 0.0), 0.24, 0.26, peak=0.03),
+                             ring((0, 2.26, -0.2), 0.2, 0.2), [tip] * 8], paint=lambda k, i: tones[i])
+    S.hull("head", "skin", [(0, 2.03, 0.2), (0.085, 2.08, 0.17), (-0.085, 2.08, 0.17), (0.11, 2.27, 0.18), (-0.11, 2.27, 0.18),
+                            (0, 2.14, 0.25), (0, 2.28, 0.2), (0.09, 2.06, 0.11), (-0.09, 2.06, 0.11), (0.11, 2.27, 0.11),
+                            (-0.11, 2.27, 0.11)])
     for s in (-1, 1):
-        H.frustum("head", "eye", (s * 0.06, 2.15, 0.16), (s * 0.06, 2.18, 0.16), (0.04, 0.02), (0.04, 0.02), sides=4)
-        H.frustum("head", "skin", (s * 0.12, 2.15, 0.0), (s * 0.3, 2.22, -0.02), (0.03, 0.05), (0.005, 0.01), sides=4)
+        S.box("head", "eye", (s * 0.065, 2.21, 0.2), (0.085, 0.055, 0.06), bevel=0.012)
+        S.loft("head", "skin", [((s * 0.2, 2.2, 0.02), 0.075, 0.05), ((s * 0.36, 2.3, -0.06), 0.06, 0.035),
+                                ((s * 0.56, 2.44, -0.2), 0.0, 0.0)], sides=4, shape="point", side=Y, front=Z)    # ears
+    S.sweep("spine", ("hair", "hair", "hair_dk"),
+            [((0.1, 2.02, 0.16), 0.06, 0.05), ((0.15, 1.82, 0.24), 0.085, 0.06), ((0.17, 1.58, 0.23), 0.075, 0.055),
+             ((0.15, 1.34, 0.2), 0.0, 0.0)], sides=6)
 
 
 def pauldron(s, arm):
-    H.frustum(arm, "paul", (s * 0.18, 1.8, 0.0), (s * 0.27, 2.0, 0.0), (0.2, 0.18), (0.14, 0.14), sides=6)
-    H.frustum(arm, "trim", (s * 0.2, 1.8, 0.0), (s * 0.26, 1.84, 0.0), (0.22, 0.2), (0.22, 0.2), sides=6)
-    H.frustum(arm, "trim", (s * 0.28, 1.96, 0.0), (s * 0.52, 2.1, 0.0), (0.07, 0.06), (0.005, 0.005), sides=6)
+    """A small shell on the shoulder and one pale spike up and out."""
+    S.loft(arm, ("paul", "paul", "cuff"), [((s * 0.24, 1.97, 0.0), 0.06, 0.1), ((s * 0.34, 1.95, 0.0), 0.1, 0.15),
+                                             ((s * 0.43, 1.84, 0.0), 0.08, 0.14), ((s * 0.46, 1.74, 0.0), 0.0, 0.0)],
+           sides=8, side=Y, front=Z)
+    S.loft(arm, "trim", [((s * 0.34, 1.94, 0.0), 0.075), ((s * 0.43, 2.01, -0.01), 0.06), ((s * 0.55, 2.12, -0.03), 0.0)], sides=5)
 
 
-def arms():
-    """Bracos abertos ao lado dos quadris, bracadeira escura, punho fechado no cabo da lamina."""
-    for s, side in ((1, "L"), (-1, "R")):
-        arm, fore = f"arm.{side}", f"forearm.{side}"
-        pauldron(s, arm)
-        P.limb(arm, "skin", (s * 0.24, 1.84, 0.0), (s * 0.42, 1.42, 0.02), (0.11, 0.115), (0.085, 0.09), swell=1.2)
-        P.cap(fore, "cuff", (s * 0.42, 1.43, 0.02), 0.09, front=(0, 0, -1))
-        P.limb(fore, "cuff", (s * 0.42, 1.42, 0.02), (s * 0.50, 1.18, 0.12), (0.09, 0.095), (0.075, 0.08), swell=1.3, at=0.35)
-        H.frustum(fore, "trim", (s * 0.47, 1.28, 0.08), (s * 0.50, 1.20, 0.12), (0.095, 0.1), (0.085, 0.09), sides=6)
-        P.fist(fore, "skin", (s * 0.52, 1.14, 0.14), (0, 1, 0.12), 0.085, knuckles=(0, 0, 1))
+def arm(s, side):
+    """Bare slim spectral arm, a leather bracer from the elbow, the fist closed on the crescent's grip; one large
+    violet wisp streams back from the elbow (on the upper arm's bone: the forearm's geometry is the measured grip)."""
+    up, fore = f"arm.{side}", f"forearm.{side}"
+    sh, el, wr = Vector(SH[side]), Vector(EL[side]), Vector(WR[side])
+    pauldron(s, up)
+    S.limb(up, "skin", sh, el, (0.09, 0.095), (0.075, 0.08), swell=1.1)
+    S.joint(fore, "cuff", el, 0.08, 0.085, grow=1.15)                                                    # elbow, on the pivot
+    S.limb(fore, "cuff", el, el.lerp(wr, 0.8), (0.085, 0.09), (0.09, 0.095), swell=1.1)                  # bracer
+    S.hull(fore, "skin", S.ball(wr + Vector((0, -0.01, 0.0)), (0.095, 0.095, 0.105), n=12))              # fist
+    S.sweep(up, FLAME, [((s * 0.46, 1.44, -0.08), 0.07, 0.05), ((s * 0.59, 1.4, -0.3), 0.17, 0.055),
+                        ((s * 0.67, 1.42, -0.52), 0.13, 0.05), ((s * 0.66, 1.56, -0.78), 0.0, 0.0)], sides=6)
 
 
-LIFT = 0.06     # laminas na altura dos quadris, separadas do tronco (uma por mao, fora do peito)
+# the cloak: (height, z of its two edges, half width, how far its middle bellies back, how far its middle sags, crease)
+CLOAK = [(1.94, -0.13, 0.28, 0.12, 0.0, 0.0), (1.6, -0.17, 0.42, 0.17, 0.0, 0.02), (1.3, -0.22, 0.52, 0.22, 0.0, 0.05),
+         (1.02, -0.34, 0.6, 0.26, 0.05, 0.08), (0.78, -0.52, 0.68, 0.28, 0.2, 0.1), (0.52, -0.96, 0.2, 0.03, 0.0, 0.0)]
+# the lilac band is spine-led at its top ring: the cloth table takes it as part of the hanging cloak, and the shell
+# runs on into the root of the middle tongue, so every tongue under it (tail bone) touches the box it is tested against
+CLOAK_W = [{"spine": 1.0}, {"spine": 1.0}, {"spine": 1.0}, {"spine": 0.6, "tail": 0.4}, {"tail": 1.0}, {"tail": 1.0}]
+CLOAK_TONE = ("cloak_lt", "cloak", "cloak", "cloak_dk", "cloak_dk")
+CLOAK_THICK = 0.05
+# (the row it hangs from, where on it, half width, the tip, tone per band)
+TONGUES = [(4, -0.7, 0.2, (-0.7, 0.52, -1.0), ("cloak_dk", "cloak_md", "cloak_md")),
+           (5, 0.0, 0.2, (0.0, 0.3, -1.4), ("cloak_md", "cloak_md", "cloak_md")),
+           (4, 0.7, 0.2, (0.7, 0.52, -1.0), ("cloak_dk", "cloak_md", "cloak_md"))]
+
+
+def _cloak_at(row, u, lift=0.0):
+    y, ze, hw, belly, sag, crease = row
+    k = 1 - u * u
+    return Vector((u * hw, y - sag * k, ze - belly * k + lift + (crease if abs(u) == 0.5 else 0.0)))
+
+
+def cloak():
+    """The main mass: one shell hanging from the collar behind the back (never in front of z = -0.05), widening, bellied
+    and creased, teal falling into pale lilac; its hem is swept back on the tail bone, drawn to a V and ends in three large
+    tongues, violet flame at the tips."""
+    rings = [[_cloak_at(row, u) for u in (-1, -0.5, 0, 0.5, 1)] + [_cloak_at(row, u, CLOAK_THICK) for u in (0.5, 0, -0.5)]
+             for row in CLOAK]
+    S.skin("spine", "cloak", rings, paint=lambda k, i: CLOAK_TONE[k], weights=CLOAK_W)
+    for row, u, hw, tip, tones in TONGUES:
+        root = _cloak_at(CLOAK[row], u, CLOAK_THICK / 2) + Y * 0.05
+        tip = Vector(tip)
+        n = X.cross(tip - root).normalized()
+        spots = ((root, hw, 0.04), (root.lerp(tip, 0.28), hw * 1.05, 0.05), (root.lerp(tip, 0.62) - Y * 0.05, hw * 0.7, 0.045))
+        section = [[c - X * w, c - n * t, c + X * w, c + n * t] for c, w, t in spots]
+        S.skin("tail", "cloak_dk", [*section, [tip] * 4], paint=lambda k, i, tones=tones: tones[k])
+
+
+LIFT = 0.06     # the original's: blades at hip height, clear of the trunk
+
+
+OUTER = (0.0, 0.085, 0.12, 0.14, 0.14, 0.12, 0.075, 0.02)      # the original's half widths: the spine stands where its outer edge did
+INNER = (0.0, 0.1, 0.16, 0.2, 0.2, 0.16, 0.1, 0.02)             # the cutting edge, drawn in toward the moon's centre
+SPINE = {3: (0.6471, 0.3748), 7: (1.2962, 0.9436)}              # (y, z) of the original's two extreme corners: the measured grip
+THICK = (0.0, 0.06, 0.075, 0.085, 0.085, 0.085, 0.085, 0.085)   # half thickness: slim out of the fist, the original's from the belly on
+EDGE = ("blade", "blade_lt", "blade_lt", "blade", "blade_dk")   # flat, bevel, bevel, flat, spine
 
 
 def crescent(bone, s, x, scale=1.0):
-    """Lamina em crescente no plano y-z ao lado do quadril: sai da mao, desce e curva para a frente."""
+    """A crescent blade in the y-z plane beside the hip: out of the hand, down and curving forward. The original's
+    centre line, thickness and outer edge (its far corners are what the grip is measured from); between them a real
+    moon blade: a thick dark spine outside, two broad flats, pale bevels meeting in the cutting edge inside, widest in
+    the belly and drawn to a chisel tip."""
     cz, cy, az, by = 0.50 * scale, 1.12 + LIFT, 0.36 * scale, 0.40 * scale
     angles = [math.pi + i * math.pi / 7 for i in range(8)]
-    pts = [(x, cy + by * math.sin(t), s * (cz + az * math.cos(t))) for t in angles]
-    pts[0], pts[-1] = (x, 1.14, s * 0.14), (x, 1.24 + LIFT, s * 0.88 * scale)
-    widths = [0.03, 0.085, 0.12, 0.14, 0.14, 0.12, 0.075, 0.02]
-    H.chain(bone, "blade", pts, [(0.085, w) for w in widths], sides=4)
-    H.frustum(bone, "armor", (x, 1.22, s * 0.14), (x, 1.06, s * 0.14), (0.04, 0.04), (0.04, 0.04), sides=6)
+    pts = [Vector((0, cy + by * math.sin(t), s * (cz + az * math.cos(t)))) for t in angles]
+    pts[0], pts[-1] = Vector((0, 1.14, s * 0.14)), Vector((0, 1.24 + LIFT, s * 0.88 * scale))
+    centre = Vector((0, cy + 0.12, s * cz))
+    rings = []
+    for k, p in enumerate(pts):
+        r = (p - centre).normalized()
+        out = Vector((0, SPINE[k][0], s * SPINE[k][1])) if k in SPINE else p + r * OUTER[k]
+        edge = p - r * INNER[k]
+        mid = p - r * INNER[k] * 0.5
+        if k == 7:
+            mid = edge = Vector((0, 1.3038, s * 0.9044))
+        t = THICK[k]
+        rings.append([Vector((x, 0, 0)) + q for q in (out + X * t, mid + X * t, edge, mid - X * t, out - X * t)])
+    S.skin(bone, "blade", rings, paint=lambda k, i: EDGE[i])
+    S.lathe(bone, "cuff", (x, 1.25, s * 0.14), (x, 1.03, s * 0.14), [(0.06, 0.0), (0.045, 0.2), (0.045, 0.8), (0.06, 1.0)], sides=6)
 
 
 def make():
-    flames()
-    legs()
-    hips()
+    cloak()
+    lower()
     torso()
-    hair()
-    head()
-    arms()
+    cowl()
+    hood()
+    for s, side in S.SIDES:
+        arm(s, side)
     crescent("forearm.L", 1, 0.54, 1.05)
-    crescent("forearm.R", 1, -0.54, 1.05)       # as duas separadas nos quadris, curvando para a frente
+    crescent("forearm.R", 1, -0.54, 1.05)       # both apart at the hips, curving forward
 
 
 def joints():

@@ -1,14 +1,16 @@
-"""Entidade da Aflição / Avatar of Vengeance (e00A), geometry standard v2.
+"""Entidade da Aflição / Avatar of Vengeance (e00A), v3: the ghost of a night-elf assassin.
 
-    UNIT_SCRIPT=tools/v2/units/e00A.py OUT_ID=e00A-v2 tools/blender/hand_review.sh e00A biped
+    UNIT_SCRIPT=tools/v2/units/e00A.py OUT_ID=e00A-v3 tools/blender/hand_review.sh e00A biped
 
-The upgrade of the Espírito Vingador (e00B): the same slim elven spirit (teardrop helm with the brow plate and gem,
-V bustier under a silver chevron, gold lozenge on the belt, long green hair down the back, one-spike pauldrons, a
-crescent-bladed weapon), here in its senior form: dark violet plate instead of pale cyan, real armoured legs, horns,
-a spectral flame over the helm, four shadow wing shards and the two crescents closed into one bladed ring.
-Role stealth: both arms stay in the modelled pose. Skeleton, joints and pose constants are the original's
-(tools/blender/units/e00A.py), unchanged; the outer claw tip and the ring's tooth tips stand where the original's did,
-because the grip is measured from them.
+User redesign (the crystal-winged v2 was rejected): the faction's assassin (n01Z / n020: slim elf, deep pointed hood
+with the long ears through it, glowing eyes in its shadow, long cloak) as a spirit: a long torn cloak as the main mass,
+a hair lock out of the hood, a few large smoke wisps and a low smoke skirt. Senior form of the Espírito Vingador
+(e00B): smoke-violet and slate, lime eyes and brow gem, gold lozenge belt, silver trim, one-spike pauldrons.
+The game draws it at about 60% opacity: mid values, a lighter hood and cowl, open shells.
+Cloth (castle_fight tools/cloth_table.py): the cloak is ONE piece of tone "cloak" on spine / pelvis / thighs, its hem
+tongues "cloak_md" touch it, the front tail is "loin"; no other tone carries a cloth word.
+Skeleton, joints, pose constants, the claw hand and the ring's four long tooth tips are the installed model's
+(tools/blender/units/e00A.py), unchanged: the grip is measured from them.
 """
 import math
 import pathlib
@@ -22,18 +24,20 @@ import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # the original's tones
-    "armor": 0x3E3860, "armor_dk": 0x2E2A4A, "skin": 0x3A3646, "trim": 0x8E9099, "hair": 0x2FBF7A, "eye": 0x6BFF2A,
-    "gold": 0xB58A3C, "smoke": 0x3FD98A, "smoke_lt": 0xA4FFCC, "blade": 0xC6CADC, "cloth": 0x34304A, "wisp": 0x7CFFB4,
-    "edge": 0x7A5FD0, "edge_dk": 0x4E3C8E, "shade": 0x4A3F86, "sole": 0x24222E, "claw": 0xB9A8F0, "wing_lt": 0xA48CF0,
-    # facet steps of the same masses
-    "armor_lt": 0x5C5490, "blade_dk": 0x9498B0, "trim_dk": 0x6C6E7A, "hair_dk": 0x239A62,
+PALETTE = {     # mid values: at 60% opacity over grass a dark tone is lost
+    "cloak": 0x8474C8, "cloak_md": 0x9C8EDA, "cloak_lt": 0xA8A6B2, "loin": 0x5E5294,
+    "hood": 0xB8ACEC, "hood_md": 0x9486D4, "hood_dk": 0x6E60AC, "face": 0x3C3560,
+    "leather": 0x66729A, "leather_lt": 0x8490B8, "leather_dk": 0x4E5878,
+    "skin": 0x8E78C6, "trim": 0xC0C4D2, "trim_dk": 0x8C90A8, "gold": 0xE8AC38, "eye": 0x8CFF2A,
+    "hair": 0x2F7A5C, "hair_dk": 0x256048,
+    "smoke": 0x9C9AA6, "smoke_lt": 0xBAB8C4, "smoke_dk": 0x7E7C8A,
+    "blade": 0xE4E8F6, "blade_dk": 0x66709A, "claw": 0xD0C0F8, "sole": 0x3E3A5C,
 }
-PLATE = ("armor_lt", "armor", "armor_dk")
-DARK = ("armor", "armor_dk", "armor_dk")
+HOOD = ("hood", "hood_md", "hood_dk")
+HIDE = ("leather_lt", "leather", "leather_dk")
 STEEL = ("trim", "trim", "trim_dk")
 BLADE = ("blade", "blade", "blade_dk")
-FLAME = ("smoke_lt", "wisp", "smoke")
+SMOKE = ("smoke_lt", "smoke", "smoke_dk")
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.22, 0.7, 0.18, 0.2, 0.32       # pernas abertas
 WAIST, NECK, TOP = 1.5, 1.98, 2.42
@@ -43,17 +47,15 @@ WR = {"L": (0.56, 1.04, 0.2), "R": (-0.5, 1.4, 0.3)}
 RING_C, RING_R = (-0.5, 1.4, 0.86), 0.54
 
 # the trunk: (height, half width, half depth front, half depth back)
-CHEST = S.body([(1.42, 0.21, 0.17, 0.16), (1.58, 0.165, 0.15, 0.14), (1.78, 0.3, 0.22, 0.19), (1.9, 0.27, 0.19, 0.17),
-                (1.99, 0.15, 0.13, 0.13)])
-HIPS = S.body([(1.0, 0.2, 0.15, 0.16), (1.12, 0.29, 0.2, 0.21), (1.3, 0.3, 0.2, 0.2), (1.48, 0.23, 0.17, 0.17)])
-GEM = [(1, 0), (0.45, 1), (-0.45, 1), (-1, 0), (-0.45, -1), (0.45, -1)]       # a crystal blade's section: flat face, two bevels
+CHEST = S.body([(1.42, 0.2, 0.16, 0.15), (1.58, 0.16, 0.14, 0.13), (1.78, 0.27, 0.2, 0.17), (1.92, 0.25, 0.17, 0.16)])
+HIPS = S.body([(1.02, 0.18, 0.14, 0.15), (1.12, 0.27, 0.19, 0.2), (1.3, 0.28, 0.19, 0.19), (1.48, 0.21, 0.16, 0.16)])
 
 
 def lerp(a, b, t):
     return Vector(a).lerp(Vector(b), t)
 
 
-# ---------------------------------------------------------------- kit gap: a ring with a hole
+# ---------------------------------------------------------------- the ring blade (points of the installed model)
 def ring_at(t, r, dy=0.0):
     """A point of the glaive ring's plane: turn t (0 at the hand, behind), radius r; the ring droops ahead."""
     cx, cy, cz = RING_C
@@ -62,7 +64,7 @@ def ring_at(t, r, dy=0.0):
 
 def glaive_ring(bone, tones, n=14):
     """The bladed hoop: a flat diamond section (thick inner rim, sharp outer edge) swept round the ring."""
-    section = ((-0.2, 0.0), (-0.07, 0.095), (0.055, 0.0), (-0.07, -0.095))     # no wider outside: the grip's far end is a tooth tip
+    section = ((-0.17, 0.0), (-0.07, 0.085), (0.055, 0.0), (-0.07, -0.085))    # no wider outside: the grip's far end is a tooth tip
     bm = bmesh.new()
     rings = [[bm.verts.new(S.K(ring_at(2 * math.pi * i / n, RING_R + dr, dy))) for dr, dy in section] for i in range(n)]
     for i in range(n):
@@ -72,132 +74,39 @@ def glaive_ring(bone, tones, n=14):
     return S._done(bm, bone, tones)
 
 
-# ---------------------------------------------------------------- the unit
-def leg(s, side):
-    thigh, shin, foot = f"thigh.{side}", f"shin.{side}", f"foot.{side}"
-    x = s * KNEE_X
-    hip, knee, ankle = Vector((s * LEG_X, HIP + 0.04, 0)), Vector((x, KNEE, 0.02)), Vector((x, ANKLE, 0))
-    S.joint(thigh, "armor", hip, 0.18, 0.19, grow=1.0)
-    S.limb(thigh, PLATE, hip, knee, (0.18, 0.2, 0.19), (0.125, 0.14), bend=(s * 0.02, 0, 0.03), swell=1.08)
-    # tasset: one faceted plate hanging off the belt over the outer thigh
-    S.hull(thigh, "edge_dk", [(s * 0.27, HIP + 0.06, 0.14), (s * 0.27, HIP + 0.06, -0.12), (s * 0.4, HIP + 0.02, 0.1),
-                              (s * 0.4, HIP + 0.02, -0.08), (s * 0.44, HIP - 0.22, 0.09), (s * 0.44, HIP - 0.22, -0.06),
-                              (s * 0.42, KNEE + 0.14, 0.03), (s * 0.3, KNEE + 0.2, 0.03), (s * 0.3, HIP - 0.2, 0.15)])
-    # poleyn: a silver knee cap on the pivot, drawn up into a point
-    S.hull(shin, STEEL, [*S.ball((x, KNEE, 0.05), (0.16, 0.15, 0.17), n=12), Vector((x, KNEE + 0.33, 0.11))])
-    S.limb(shin, DARK, (x, KNEE - 0.02, 0.0), ankle, (0.14, 0.16), (0.1, 0.11), swell=1.2)
-    # greave crest: a violet keel down the front of the shin
-    S.loft(shin, "edge", [((x, KNEE - 0.1, 0.13), 0.085, 0.05), ((x, KNEE - 0.26, 0.17), 0.075, 0.06),
-                          ((x, ANKLE + 0.1, 0.1), 0.04, 0.03)], sides=4, shape="point", side=X, front=Z)
-    S.joint(foot, "trim", ankle + Vector((0, 0.03, 0)), 0.11, 0.12, grow=1.2, squash=0.5)                # boot collar
-    S.loft(foot, PLATE, [((x, 0.14, -0.15), 0.1, 0.09), ((x, 0.17, 0.0), 0.145, 0.13), ((x, 0.14, 0.24), 0.14, 0.09),
-                         ((x, 0.11, 0.42), 0.09, 0.05), ((x, 0.14, 0.56), 0.0, 0.0)], sides=6, side=X, front=Y, axis=Z)
-    S.loft(foot, "sole", [((x, 0.03, z), w, 0.03) for z, w in ((-0.15, 0.08), (-0.08, 0.125), (0.26, 0.125), (0.42, 0.06))],
-           shape="rect", side=X, front=Y, axis=Z)
+SLIM = ((-0.08, -0.05, 0.15, 0.075), (0.17, 0.17, 0.065, 0.05))       # the installed model's tooth
+FAT = ((-0.1, -0.06, 0.24, 0.085), (0.12, 0.14, 0.17, 0.065))
+SHORT = ((-0.08, -0.05, 0.16, 0.075), (0.12, 0.08, 0.1, 0.05))
 
 
-def tail(p):
-    side = "thigh.L" if p[0] > 0 else "thigh.R"
-    return {"pelvis": 1.0} if p[1] > 1.0 else {"pelvis": 0.55, side: 0.45}
+def tooth(i, reach, shape, tone):
+    """One hooked tooth sweeping round the hoop: shape = (turn, radius, half width, half thickness) of its base and
+    its belly; reach 0.3 ends on the installed model's tip point."""
+    t = 2 * math.pi * (i + 0.5) / 12
+    tangent = Vector((math.cos(t), 0, math.sin(t)))
+    level = ring_at(t, 0).y - ring_at(t + 0.25, 0).y
+    S.loft("forearm.R", tone, [(ring_at(t + dt, RING_R + dr), w, d) for dt, dr, w, d in shape]
+           + [(ring_at(t + 0.25, RING_R + reach, level), 0.0, 0.0)], sides=4, shape="point", side=tangent, front=Y)
 
 
-def tabard():
-    """Hips as one skin, silver belt with the gold lozenge, the tabard split into two tails ahead, two torn coat tails
-    behind."""
-    S.loft("pelvis", "cloth", [HIPS(t) for t in (1.0, 1.12, 1.3, 1.48)], sides=10, **HIPS.frame)
-    S.belt("pelvis", "trim", HIPS, 1.36, 1.48, lift=0.035, sides=10)
-    S.profile("pelvis", "gold", [(0, -0.17), (0.11, 0.0), (0, 0.15), (-0.11, 0.0)], 0.08, origin=(0, WAIST - 0.14, 0.2), u=X, v=Y,
-              bevel=0.015)
-    # front tabard: one plate, notched into two tails, each ending in a tongue of green smoke
-    front = [(-0.17, 1.38), (0.17, 1.38), (0.16, 0.66), (0.08, 0.56), (0.0, 0.84), (-0.08, 0.56), (-0.16, 0.66)]
-    H.soft(S.profile("pelvis", "armor", front, 0.06, origin=(0, 0, 0.2), u=X, v=Y), tail)
-    for s in (-1, 1):
-        tip = [(s * 0.15, 0.68), (s * 0.08, 0.58), (s * 0.01, 0.8), (s * 0.08, 0.42)]
-        H.soft(S.profile("pelvis", "smoke", tip, 0.05, origin=(0, 0, 0.2), u=X, v=Y), tail)
-    # coat tails behind: cloth sheets that open outward, torn hem
-    for s, drop in ((1, 0.3), (-1, 0.38)):
-        rows = []
-        for y, x0, x1, z, saw in ((WAIST - 0.08, 0.03, 0.27, -0.15, 0.0), (0.98, 0.07, 0.4, -0.27, 0.0),
-                                  (drop + 0.3, 0.1, 0.5, -0.36, 0.14)):
-            rows.append([(s * (x0 + (x1 - x0) * i / 4), y - (saw if i % 2 == 0 else 0.0), z - 0.03 * math.sin(math.pi * i / 4))
-                         for i in range(5)])
-        H.soft(S.sheet("pelvis", "cloth", rows, thick=0.06), tail)
-        H.soft(S.loft("pelvis", "edge_dk", [((s * 0.27, WAIST - 0.1, -0.16), 0.035, 0.035), ((s * 0.41, 0.98, -0.28), 0.045, 0.04),
-                                            ((s * 0.52, drop + 0.14, -0.38), 0.02, 0.03)], sides=4), tail)      # violet hem
-
-
-def torso():
-    """One skin: narrow waist, the chest ahead; silver chevron over the bustier, the green gem under it, gorget."""
-    S.loft("spine", PLATE, [CHEST(y) for y in (1.42, 1.58, 1.78, 1.9, 1.99)], sides=10, **CHEST.frame)
-    for s in (-1, 1):       # chevron: two bars lying on the chest, meeting in a V
-        pts = []
-        for xx, t in ((s * 0.22, 1.9), (s * 0.22, 1.79), (0.0, 1.76), (0.0, 1.64)):
-            p, n = S.on(CHEST, xx, t)
-            pts += [p - n * 0.06, p + n * 0.04]
-        S.hull("spine", "trim", pts)
-    pts = []
-    for xx, t in ((-0.1, 1.66), (0.1, 1.66), (0.0, 1.46)):
-        p, n = S.on(CHEST, xx, t)
-        pts += [p - n * 0.05, p + n * 0.065]
-    S.hull("spine", "eye", pts)
-    S.loft("spine", "armor_dk", [((0, 1.9, 0), 0.2, 0.17), ((0, 1.97, 0), 0.18, 0.165), ((0, 2.05, 0), 0.12, 0.125)], sides=8, axis=Y)
-
-
-def hair():
-    """Spectral green hair down the back, between the wings: one tapering lock."""
-    S.loft("spine", ("hair", "hair", "hair_dk"),
-           [((0, 2.08, -0.14), 0.15, 0.07), ((0, 1.72, -0.25), 0.21, 0.09), ((0, 1.36, -0.26), 0.15, 0.07),
-            ((0, 1.08, -0.32), 0.0, 0.0)], sides=6, side=X, front=Z)
-
-
-def head():
-    S.loft("head", "skin", [((0, 1.92, 0), 0.07), ((0, 2.04, 0), 0.1)], sides=6, axis=Y)
-    # helm: a teardrop open at the face, the brow standing over the eyes
-    S.loft("head", PLATE, [((0, 2.0, -0.01), 0.12, 0.08, 0.12), ((0, 2.12, 0.0), 0.17, 0.1, 0.2), ((0, 2.22, 0.0), 0.185, 0.2, 0.23),
-                           ((0, 2.32, -0.03), 0.15, 0.16, 0.19), ((0, 2.4, -0.06), 0.09, 0.08, 0.13), ((0, 2.45, -0.08), 0.0, 0.0, 0.0)], sides=10, axis=Y)
-    S.hull("head", "skin", [(0, 2.0, 0.16), (0.1, 2.06, 0.12), (-0.1, 2.06, 0.12), (0.115, 2.23, 0.13), (-0.115, 2.23, 0.13),
-                            (0, 2.11, 0.2), (0, 2.23, 0.17), (0.1, 2.02, 0.0), (-0.1, 2.02, 0.0), (0.1, 2.22, 0.0), (-0.1, 2.22, 0.0)])
-    S.profile("head", "trim", [(-0.125, 2.215), (0, 2.165), (0.125, 2.215), (0.05, 2.37), (-0.05, 2.37)], 0.06,
-              origin=(0, 0, 0.19), u=X, v=Y, bevel=0.012)                                                # brow plate
-    S.box("head", "eye", (0, 2.28, 0.225), (0.07, 0.1, 0.04), bevel=0.012)                               # brow gem
-    for s in (-1, 1):
-        S.profile("head", "eye", [(s * 0.02, 2.085), (s * 0.15, 2.15), (s * 0.165, 2.215), (s * 0.04, 2.17)], 0.06,
-                  origin=(0, 0, 0.175), u=X, v=Y)                                                        # slanted green eyes
-        S.loft("head", "skin", [((s * 0.12, 2.15, 0.0), 0.05, 0.06), ((s * 0.33, 2.24, -0.05), 0.0, 0.0)], sides=4, shape="point",
-               side=Y, front=Z)                                                                          # ears
-        S.loft("head", STEEL, [((s * 0.14, 2.25, 0.0), 0.075), ((s * 0.3, 2.42, -0.04), 0.07), ((s * 0.345, 2.64, -0.14), 0.05),
-                               ((s * 0.24, 2.84, -0.26), 0.0)], sides=5)                                 # horns up and back
-    # the spectral flame: the top piece, one licking tongue
-    S.loft("head", FLAME, [((0, 2.38, -0.05), 0.13, 0.15), ((0, 2.55, -0.07), 0.21, 0.24), ((0, 2.76, -0.16), 0.17, 0.2),
-                           ((0, 2.96, -0.3), 0.09, 0.1), ((0, 3.1, -0.4), 0.0, 0.0)], sides=6, side=X, front=Z)
-
-
-def pauldron(s, arm):
-    """A wide shell over the shoulder, a violet lip under its rim, one silver spike up and out."""
-    S.loft(arm, PLATE, [((s * 0.15, 2.0, 0.0), 0.09, 0.12), ((s * 0.35, 2.03, 0.0), 0.14, 0.21), ((s * 0.54, 1.91, 0.0), 0.16, 0.25),
-                        ((s * 0.64, 1.73, 0.0), 0.06, 0.13)], sides=8, side=Y, front=Z)
-    S.loft(arm, "edge", [((s * 0.56, 1.82, 0.0), 0.1, 0.24), ((s * 0.63, 1.72, 0.0), 0.08, 0.2), ((s * 0.69, 1.6, 0.0), 0.0, 0.0)], sides=8, side=Y, front=Z)
-    S.loft(arm, STEEL, [((s * 0.38, 2.0, 0.0), 0.11), ((s * 0.5, 2.1, -0.01), 0.085), ((s * 0.8, 2.34, -0.04), 0.0)], sides=5)
-
-
-def arm(s, side):
-    up, fore = f"arm.{side}", f"forearm.{side}"
-    sh, el, wr = Vector(SH[side]), Vector(EL[side]), Vector(WR[side])
-    k = 1.0 if side == "L" else 1.7       # the ring arm is thick, a violet gauntlet (the ring read loose from the body)
-    pauldron(s, up)
-    S.joint(up, "skin", sh, 0.1 * k, 0.11 * k, grow=1.1)
-    S.limb(up, "skin", sh, el, (0.1 * k, 0.11 * k), (0.078 * k, 0.085 * k), swell=1.12)
-    S.joint(fore, "trim", el, 0.08 * k, 0.085 * k, grow=1.25)                                            # couter
-    S.limb(fore, "armor" if side == "L" else "edge", el, wr, (0.085 * k, 0.09 * k), (0.07 * k, 0.075 * k), swell=1.3)
-    # bracer blade: a crescent fin standing off the outer forearm
-    out = X * s
-    S.hull(fore, "edge" if side == "L" else "claw",
-           [lerp(el, wr, 0.1) + out * 0.06 + q for q in (Z * 0.04, -Z * 0.04)] + [lerp(el, wr, 0.9) + out * 0.05 + q for q in (Z * 0.03, -Z * 0.03)]
-           + [lerp(el, wr, 0.25) + out * (0.14 * k + 0.08) + Y * 0.05, lerp(el, wr, 0.6) + out * (0.1 * k + 0.05)])
+def ring():
+    """Toothed ring blade in the right hand: a dark steel hoop, three long fat pale hooked teeth ahead and shorter
+    ones between them, so the saw reads at match size. The grip is measured between the far tooth's tip (i = 6) and
+    the vertex farthest from it, the tip of tooth 2: that tooth keeps the installed model's slim shape, and nothing
+    else may stand further from tooth 6 than it does."""
+    glaive_ring("forearm.R", "blade_dk")
+    tooth(2, 0.3, SLIM, BLADE)
+    for i in (4, 6, 8):
+        tooth(i, 0.3, FAT, BLADE)
+    for i in (3, 5, 7):
+        tooth(i, 0.17, SHORT, BLADE)
+    grip = ring_at(0.0, RING_R)
+    S.lathe("forearm.R", "leather_dk", grip - X * 0.2, grip + X * 0.2, [(0.05, 0.0), (0.085, 0.15), (0.085, 0.85), (0.05, 1.0)], sides=6)
+    S.hull("forearm.R", "skin", S.ball(grip + Vector((0, 0.01, -0.02)), (0.13, 0.115, 0.13), n=12))      # the fist round the grip
 
 
 def claw_hand():
-    """The long left hand: a broad palm, three thick claws and the thumb."""
+    """The long left hand of the installed model: a broad palm, three thick claws and the thumb."""
     wx, wy, wz = WR["L"]
     S.hull("forearm.L", "skin", [*S.ball((wx, wy - 0.02, wz + 0.01), 0.085, n=8), (wx - 0.1, wy - 0.17, wz + 0.06), (wx + 0.13, wy - 0.17, wz + 0.06),
                                  (wx - 0.09, wy - 0.16, wz + 0.13), (wx + 0.12, wy - 0.16, wz + 0.13)])
@@ -210,54 +119,168 @@ def claw_hand():
                                  ((wx - 0.16, wy - 0.36, wz + 0.18), 0.0, 0.0)], sides=4, shape="point", side=X, front=Z)
 
 
-def ring():
-    """Bladed ring (circular glaive) in the right hand: a pale hoop lying ahead at chest height, four hooked teeth
-    sweeping round it (the Vingador's crescents, closed into one)."""
-    glaive_ring("forearm.R", BLADE)
-    for i in (2, 4, 6, 8):
-        t = 2 * math.pi * (i + 0.5) / 12
-        tangent = Vector((math.cos(t), 0, math.sin(t)))
-        S.loft("forearm.R", "edge" if i == 6 else BLADE,
-               [(ring_at(t - 0.08, RING_R - 0.05), 0.15, 0.075), (ring_at(t + 0.17, RING_R + 0.17), 0.065, 0.05),
-                (ring_at(t + 0.25, RING_R + 0.3, ring_at(t, 0).y - ring_at(t + 0.25, 0).y), 0.0, 0.0)], sides=4, shape="point", side=tangent, front=Y)
-    grip = ring_at(0.0, RING_R)
-    S.lathe("forearm.R", "armor_dk", grip - X * 0.2, grip + X * 0.2, [(0.05, 0.0), (0.085, 0.15), (0.085, 0.85), (0.05, 1.0)], sides=6)
-    S.hull("forearm.R", "edge", S.ball(grip + Vector((0, 0.01, -0.02)), (0.15, 0.13, 0.15), n=12))       # the fist round the grip
+# ---------------------------------------------------------------- body
+def leg(s, side):
+    thigh, shin, foot = f"thigh.{side}", f"shin.{side}", f"foot.{side}"
+    x = s * KNEE_X
+    hip, knee, ankle = Vector((s * LEG_X, HIP + 0.04, 0)), Vector((x, KNEE, 0.02)), Vector((x, ANKLE, 0))
+    S.limb(thigh, HIDE, hip, knee, (0.15, 0.17, 0.16), (0.105, 0.115), bend=(s * 0.02, 0, 0.03), swell=1.06)
+    S.hull(shin, "trim", [*S.ball((x, KNEE, 0.04), (0.125, 0.12, 0.135), n=10), Vector((x, KNEE + 0.22, 0.09))])   # knee cap, drawn up
+    S.limb(shin, HIDE, (x, KNEE - 0.03, 0.0), ankle, (0.115, 0.13), (0.085, 0.095), swell=1.15)
+    S.loft(foot, ("leather", "leather_dk", "sole"),
+           [((x, 0.12, -0.14), 0.085, 0.1), ((x, 0.14, 0.0), 0.12, 0.14), ((x, 0.11, 0.24), 0.115, 0.1),
+            ((x, 0.08, 0.42), 0.075, 0.07), ((x, 0.07, 0.54), 0.0, 0.0)], sides=6, side=X, front=Y, axis=Z)
 
 
-def shard(root, mid, tip, w, spark):
-    """One wing shard: a gem-cut crystal blade, dark behind, its outer front face light (and a green spark at the tip)."""
-    root, mid, tip = Vector(root), Vector(mid), Vector(tip)
-    run = (tip - root).normalized()
-    face = (Z - run * run.dot(Z)).normalized()          # the shard's front
-    wide = run.cross(face).normalized()
-    blade = S.loft("spine", "shade", [(root, 0.09, 0.05), (root.lerp(mid, 0.6), w * 0.8, 0.075), (mid, w, 0.085),
-                                      (mid.lerp(tip, 0.6), w * 0.62, 0.065), (tip, 0.0, 0.0)], outline=GEM, side=wide, front=face)
-    _, lit = S.split(blade, root.lerp(mid, 0.75), run, tone="wing_lt")
-    lit, _ = S.split(lit, mid + face * 0.02, -face, tone="shade")
-    if spark:
-        S.split(lit, mid.lerp(tip, 0.72), run, tone="smoke")
+def tail(p):
+    side = "thigh.L" if p[0] > 0 else "thigh.R"
+    return {"pelvis": 1.0} if p[1] > 1.0 else {"pelvis": 0.6, side: 0.4}
 
 
-def wings():
-    """Two shadow wings: two broad shards a side, fanned behind the shoulders with a gap between them."""
+def hips():
+    """Hips as one skin, silver belt with the large gold lozenge, one long front tail."""
+    S.loft("pelvis", "leather_dk", [HIPS(t) for t in (1.02, 1.12, 1.3, 1.48)], sides=10, **HIPS.frame)
+    S.belt("pelvis", "trim", HIPS, 1.36, 1.48, lift=0.035, sides=10)
+    S.profile("pelvis", "gold", [(0, -0.2), (0.14, 0.0), (0, 0.17), (-0.14, 0.0)], 0.09, origin=(0, WAIST - 0.13, 0.2), u=X, v=Y,
+              bevel=0.015)
+    front = [(-0.15, 1.36), (0.15, 1.36), (0.17, 0.92), (0.1, 0.62), (0.03, 0.44), (-0.04, 0.7), (-0.15, 0.86)]
+    H.soft(S.profile("pelvis", "loin", front, 0.06, origin=(0, 0, 0.21), u=X, v=Y), tail)
+
+
+def torso():
+    """One slim skin; a silver chevron over the chest."""
+    S.loft("spine", HIDE, [CHEST(y) for y in (1.42, 1.58, 1.78, 1.92)], sides=10, **CHEST.frame)
     for s in (-1, 1):
-        shard((s * 0.22, 1.9, -0.22), (s * 0.44, 2.6, -0.56), (s * 0.56, 3.3, -0.96), 0.3, True)
-        shard((s * 0.36, 1.74, -0.24), (s * 0.92, 2.0, -0.7), (s * 1.4, 2.3, -1.06), 0.26, False)
+        pts = []
+        for xx, t in ((s * 0.2, 1.88), (s * 0.2, 1.76), (0.0, 1.72), (0.0, 1.58)):
+            p, n = S.on(CHEST, xx, t)
+            pts += [p - n * 0.05, p + n * 0.04]
+        S.hull("spine", "trim", pts)
+
+
+def head():
+    """The hood IS the head volume: a deep teardrop with the peak fallen back, a shallow dark face plate in its
+    opening, lime eyes, the brow point with the gem, the long ears out through its sides."""
+    S.loft("head", HOOD, [((0, 1.98, -0.02), 0.14, 0.12, 0.16), ((0, 2.08, -0.02), 0.22, 0.18, 0.24), ((0, 2.22, -0.02), 0.275, 0.22, 0.3),
+                          ((0, 2.38, -0.04), 0.255, 0.21, 0.3), ((0, 2.52, -0.1), 0.18, 0.16, 0.25), ((0, 2.63, -0.24), 0.09, 0.09, 0.14),
+                          ((0, 2.64, -0.46), 0.0, 0.0, 0.0)], sides=10, axis=Y)
+    S.hull("head", "face", [(0, 2.02, 0.18), (0.13, 2.07, 0.15), (-0.13, 2.07, 0.15), (0.175, 2.27, 0.16), (-0.175, 2.27, 0.16),
+                            (0, 2.1, 0.24), (0, 2.27, 0.23), (0.11, 2.36, 0.16), (-0.11, 2.36, 0.16), (0, 2.36, 0.2)])
+    S.profile("head", "hood", [(-0.2, 2.3), (0, 2.25), (0.2, 2.3), (0.1, 2.47), (0, 2.54), (-0.1, 2.47)], 0.07,
+              origin=(0, 0, 0.195), u=X, v=Y, bevel=0.012)                                                # brow of the hood
+    S.box("head", "eye", (0, 2.39, 0.235), (0.09, 0.13, 0.04), bevel=0.012)                               # brow gem
+    for s in (-1, 1):
+        S.profile("head", "eye", [(s * 0.02, 2.09), (s * 0.17, 2.16), (s * 0.19, 2.25), (s * 0.03, 2.2)], 0.05,
+                  origin=(0, 0, 0.215), u=X, v=Y)                                                         # slanted lime eyes
+        S.loft("head", "skin", [((s * 0.22, 2.22, -0.02), 0.08, 0.05), ((s * 0.45, 2.37, -0.08), 0.06, 0.035),
+                                ((s * 0.7, 2.54, -0.16), 0.0, 0.0)], sides=4, shape="point", side=Y, front=Z)   # ears through the hood
+
+
+def cowl():
+    """The hood's collar spread over the shoulders: the light top tone the match camera sees."""
+    S.loft("spine", HOOD, [((0, 1.86, -0.01), 0.36, 0.2, 0.22), ((0, 1.95, -0.01), 0.3, 0.19, 0.22), ((0, 2.04, -0.02), 0.17, 0.14, 0.18)],
+           sides=10, axis=Y)
+
+
+def hair():
+    """One long green lock falling out of the hood over the left shoulder, to the waist."""
+    S.sweep("spine", ("hair", "hair", "hair_dk"),
+            [((0.13, 2.1, 0.17), 0.07, 0.05), ((0.19, 1.9, 0.24), 0.1, 0.06), ((0.2, 1.62, 0.22), 0.085, 0.055),
+             ((0.17, 1.4, 0.2), 0.05, 0.04), ((0.2, 1.24, 0.21), 0.0, 0.0)], side=X, sides=6)
+
+
+def arm(s, side):
+    up, fore = f"arm.{side}", f"forearm.{side}"
+    sh, el, wr = Vector(SH[side]), Vector(EL[side]), Vector(WR[side])
+    k = 1.0 if side == "L" else 1.25
+    # pauldron: one leather shell over the shoulder, one silver spike up and out
+    S.loft(up, HIDE, [((s * 0.2, 1.97, 0.0), 0.08, 0.11), ((s * 0.36, 2.0, 0.0), 0.12, 0.18), ((s * 0.52, 1.9, 0.0), 0.13, 0.2),
+                      ((s * 0.6, 1.74, 0.0), 0.05, 0.11)], sides=8, side=Y, front=Z)
+    S.loft(up, STEEL, [((s * 0.4, 1.98, 0.0), 0.1), ((s * 0.52, 2.08, -0.01), 0.075), ((s * 0.8, 2.3, -0.04), 0.0)], sides=5)
+    S.limb(up, "skin", sh, el, (0.09 * k, 0.1 * k), (0.07 * k, 0.078 * k), swell=1.1)
+    S.joint(fore, "trim", el, 0.07 * k, 0.078 * k, grow=1.15)                                            # couter
+    S.limb(fore, HIDE, el, wr, (0.085 * k, 0.09 * k), (0.068 * k, 0.072 * k), swell=1.25)
+
+
+# ---------------------------------------------------------------- cloak and smoke
+def drape(p):
+    if p[1] > 1.55:
+        return {"spine": 1.0}
+    return tail(p)
+
+
+def cloak_row(y, w, zc, wrap, rip):
+    """Nine points across the cloak at height y: half width w, its middle at zc, the sides `wrap` further forward,
+    folds `rip` deep."""
+    out = []
+    for i in range(9):
+        u = i / 4 - 1
+        out.append(Vector((w * u, y, zc + wrap * u * u + rip * (1 if i % 2 else -1))))
+    return out
+
+
+CLOAK = [(2.0, 0.33, -0.21, 0.12, 0.0), (1.72, 0.43, -0.28, 0.1, 0.012), (1.3, 0.64, -0.38, 0.14, 0.03),
+         (0.95, 0.8, -0.47, 0.14, 0.045), (0.64, 0.92, -0.55, 0.12, 0.055)]
+
+
+def cloak():
+    """The main mass: one open back shell from the shoulders, widening, its hem torn into four large tongues."""
+    rings = []
+    for row in CLOAK:
+        front = cloak_row(*row)
+        rings.append(front + [p - Z * 0.07 for p in reversed(front)])
+    for part in S.skin("spine", "cloak", rings):
+        H.soft(part, drape)
+    hem = CLOAK[-1]
+    for x, drop, half in ((-0.66, 0.48, 0.23), (-0.2, 0.3, 0.22), (0.24, 0.54, 0.23), (0.68, 0.36, 0.22)):
+        z = hem[2] + hem[3] * (x / hem[1]) ** 2 - 0.035
+        H.soft(S.loft("pelvis", "cloak_md", [((x, 0.7, z + 0.02), half, 0.05), ((x * 1.04, 0.66 - drop * 0.45, z - 0.04), half * 0.72, 0.045),
+                                             ((x * 1.1, 0.66 - drop, z - 0.14), 0.0, 0.0)], sides=4, shape="point", side=X, front=Z), tail)
+
+
+def wisp(bone, root, out, up, radius, turn=(-120, 170), fat=0.14, tone=SMOKE):
+    """One large curl of smoke: a spiral in the plane of `out` and `up` that leaves `root`, swells and winds in on
+    itself to a point (a comma, not a spike)."""
+    out, up = Vector(out).normalized(), Vector(up).normalized()
+    n, a0 = 7, math.radians(turn[0])
+    centre = Vector(root) - (out * math.cos(a0) + up * math.sin(a0)) * radius
+    sections = []
+    for k in range(n):
+        f = k / (n - 1)
+        a = math.radians(turn[0] + (turn[1] - turn[0]) * f)
+        w = fat * (0.55 + 0.45 * math.sin(math.pi * min(1.0, f * 1.6))) * (1.0 if f < 0.6 else (1 - f) / 0.4)
+        sections.append((centre + (out * math.cos(a) + up * math.sin(a)) * radius * (1 - 0.6 * f), w, w * 0.8))
+    return S.sweep(bone, tone, sections, side=out.cross(up), sides=6)
+
+
+def smoke():
+    """Few and large: a curl off each shoulder, one trailing from the left elbow, two off the cloak hem, and a low
+    skirt of puffs round the feet (the legs stay visible above it)."""
+    wisp("spine", (0.44, 1.76, -0.26), (0.55, 0, -0.85), Y, 0.32, fat=0.16)
+    wisp("spine", (-0.44, 1.7, -0.26), (-0.6, 0, -0.8), Y, 0.25, turn=(-110, 150))
+    wisp("arm.L", (0.56, 1.42, -0.14), (0.35, 0, -0.95), (0, 1, -0.2), 0.24, turn=(-100, 160), fat=0.12)
+    # the two off the hem are part of the cloak's garment (tone cloak_lt, smoke grey): they swing with its hem
+    for part in (wisp("pelvis", (0.42, 0.5, -0.62), (0.2, 0, -1), Y, 0.32, turn=(-140, 150), fat=0.16, tone="cloak_lt")
+                 + wisp("pelvis", (-0.52, 0.46, -0.6), (-0.4, 0, -0.9), Y, 0.25, turn=(-130, 140), tone="cloak_lt")):
+        H.soft(part, tail)
+    for k, (x, z, r) in enumerate(((0.04, -0.5, 0.36), (0.7, 0.02, 0.32), (-0.72, 0.06, 0.33))):
+        S.mass("pelvis", SMOKE, S.ball((x, 0.09, z), (r, 0.1, r), n=12, axis=Y), jitter=0.12, seed=k)
 
 
 def make():
     for s, side in S.SIDES:
         leg(s, side)
-    tabard()
+    hips()
     torso()
-    hair()
+    cowl()
     head()
+    hair()
     for s, side in S.SIDES:
         arm(s, side)
     claw_hand()
     ring()
-    wings()
+    cloak()
+    smoke()
 
 
 def joints():
