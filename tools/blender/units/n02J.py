@@ -1,35 +1,39 @@
-"""Goliath (n02J, walker): measured on artifacts/model-sheets/refs/n02J/sheet.jpg (0.0034 m per pixel).
+"""Goliath (n02J), padrão de geometria v2: o mesmo bípede blindado do original (casco de ferro atarracado, cabeça de
+visor amarelo, dois canhões longos erguidos dos ombros, tanques de latão nos flancos, rack de mísseis atrás, faixas de
+alerta no topo), mesmo esqueleto, ossos extras, constantes de pose e clipes (tools/blender/units/n02J.py).
 
-    blender -b --factory-startup -P tools/blender/units/n02J.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/n02J.py OUT_ID=n02J-v2 tools/blender/hand_review.sh n02J walker
 
-A squat armoured machine on two bent legs, a yellow-visored head block on its front, two long
-cannons rising from the rear shoulders, brass tanks on the flanks and a missile rack on the back.
-
-In the game it has two weapons (GeneratedCatalog: 225 Hero at range 0.5 on the ground, no projectile; 412.5 Siege at
-range 7 on flyers, a projectile): on the ground it blasts point-blank, one cannon a blow. The clips of its own are keyed
-here (animate, through hand_unit.build(keyed=)): attack / attack2 (the left / the right cannon chops down level at the
-target, fires with a flash at its muzzle, slides back in its mount as the hull is kicked back, and rises again), the
-death (a knee gives, the machine topples onto its side, one cannon breaks off and lands ahead) and, over the family's
-idle and walk, the visor scanning and the cannons swaying in their mounts.
+É a evolução do Triturador Goblin (tools/v2/units/n01T.py): mesma linguagem de máquina (cascos de chapas inclinadas em
+três tons, juntas escuras sobre o pivô, coxa + canela + pé em cunha com biqueira) e a família de paleta dele (marrom,
+bege, latão, junta escura quente) nas pernas e nos berços dos canhões (as ombreiras do Triturador). O casco continua
+ferro com visor e faixas amarelas: a cor própria do Golias. As cores das pernas saem de ARMOUR, THIGH, TOECAP e DARK.
 """
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
 import bpy  # noqa: E402
 from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
 
-# câmera de partida (docs/MODEL-IMPROVE-METHOD.md): visor amarelo alto de duas barras que dá a volta na cabeça,
-# faixas de alerta no topo do casco (peça de topo da lendária), rack de mísseis aparente atrás, canos engrossados
-# (a direção e os ossos dos canos não mudam) e ferro mais claro no lugar do quase preto.
 PALETTE = {
-    "iron": 0x5C606C, "iron_dk": 0x3E414A, "iron_lt": 0x7A7F8C, "brass": 0x9A7630, "brass_dk": 0x6E5324,
+    "iron": 0x5C606C, "iron_dk": 0x3E414A, "iron_lt": 0x7A7F8C, "brass": 0xB4862A, "brass_dk": 0x7E5E22, "gold": 0xD0A02E,
     "yellow": 0xFFDC14, "char": 0x35363C, "tip": 0xE6DAB4, "flash": 0xFFB030, "smoke": 0xD8D8D2,
+    "tan": 0xC49A6C, "tan_dk": 0x9A7650, "tan_lt": 0xD9B383,
+    "brown": 0x9A5A3A, "brown_dk": 0x6E3E2A, "brown_lt": 0xB8704A, "joint": 0x3A3230,       # a família do n01T
 }
+IRON = ("iron_lt", "iron", "iron_dk")
+DEEP = ("iron", "iron_dk", "char")
+BROWN = ("brown_lt", "brown", "brown_dk")
+DARK = ("brown", "brown_dk", "brown_dk")
+TAN = ("tan_lt", "tan", "tan_dk")
+GOLD = ("gold", "brass", "brass_dk")
+ARMOUR, THIGH, TOECAP = BROWN, ("brass", "brass_dk", "brass_dk"), ("brass", "brass_dk", "brass_dk")      # berços; coxas e biqueiras em latão (bege lia como pele na revisão cega)
 
 LEG_X, HIP_Y, KNEE_Y, ANK_Y, LEG_Z = 0.45, 0.95, 0.58, 0.12, 0.05
 BASE, TIP = (0.52, 1.7, -0.25), (0.8, 2.45, 1.13)      # cannon root and muzzle (left side): carried 28 degrees above level
@@ -53,24 +57,51 @@ def rack_at(t):
 MISSILE_TAIL, MISSILE_NOSE = rack_at(0.28), (0, *WARHEAD[1])
 
 
+def ring(y, hw, zf, zb, ch=0.16):
+    """Oito pontos de uma seção retangular de cantos chanfrados na altura y (para S.hull)."""
+    cw, cf, cb = hw * (1 - ch), zf * (1 - ch), zb * (1 - ch)
+    return [(sx * a, y, z) for sx in (-1, 1) for a, z in ((hw, cf), (cw, zf), (hw, cb), (cw, zb))]
+
+
+def slab(a, b, t, hw, hd, ch=0.25):
+    """Oito pontos de uma seção chanfrada atravessada no eixo a -> b, na fração t dele: hw para os lados (x), hd na
+    normal (para S.hull de uma caixa inclinada: o rack, o berço de um canhão)."""
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    u = (S.X - d * d.x).normalized()
+    v = d.cross(u)
+    c = a.lerp(b, t)
+    return [c + u * (sx * w) + v * (sv * e) for sx in (-1, 1) for sv in (-1, 1) for w, e in ((hw, hd * (1 - ch)), (hw * (1 - ch), hd))]
+
+
+def mirrored(x, pts):
+    return [(x + sx * w, y, z) for sx in (-1, 1) for w, y, z in pts]
+
+
+# ------------------------------------------------------------------------------------------------ casco
 def body():
-    H.frustum("pelvis", "iron_dk", (0, 0.77, 0.0), (0, 1.1, 0.0), (0.26, 0.3), (0.36, 0.4), sides=8)
-    H.frustum("pelvis", "iron", (0, 1.05, 0.15), (0, 1.5, 0.15), (0.38, 0.5), (0.42, 0.52), sides=8)
-    H.frustum("pelvis", "iron_lt", (0, 1.45, 0.1), (0, 1.92, -0.08), (0.42, 0.5), (0.34, 0.36), sides=8)
-    H.frustum("pelvis", "brass", (-0.32, 0.84, -0.05), (0.32, 0.84, -0.05), (0.05, 0.07), (0.05, 0.07), sides=6)
-    for s in (-1, 1):       # brass tanks lying along z on the flanks, with darker bands
-        H.frustum("pelvis", "brass", (s * 0.56, 1.22, -0.44), (s * 0.56, 1.22, -0.02), (0.2, 0.17), (0.19, 0.16), sides=8)
-        for z in (-0.38, -0.2, -0.06):
-            H.frustum("pelvis", "brass_dk", (s * 0.56, 1.22, z - 0.025), (s * 0.56, 1.22, z + 0.025), (0.215, 0.185), (0.215, 0.185), sides=8)
+    S.hull("pelvis", DEEP, ring(0.72, 0.2, 0.2, -0.2) + ring(0.92, 0.32, 0.32, -0.3) + ring(1.08, 0.38, 0.42, -0.34))     # bacia
+    S.lathe("pelvis", GOLD, (-0.42, 0.84, -0.05), (0.42, 0.84, -0.05), [(0.08, 0), (0.08, 1)], sides=6)                   # eixo de latão
+    # casco: barriga recolhida, cinta larga com o queixo à frente, ombro, convés recuado
+    S.hull("pelvis", IRON, ring(1.03, 0.4, 0.5, -0.34, 0.2) + ring(1.2, 0.53, 0.7, -0.47, 0.2)
+           + ring(1.62, 0.5, 0.68, -0.5, 0.2) + ring(1.9, 0.44, 0.36, -0.46, 0.2))
+    S.box("pelvis", "iron_lt", (0, 1.41, 0.69), (0.62, 0.3, 0.07), bevel=0.03)                                            # chapa frontal
+    S.lathe("pelvis", "char", (0, 1.82, 0.3), (0, 1.93, 0.3), [(0.34, 0), (0.34, 0.6), (0.3, 1)], sides=8)                # aro do pescoço
+    for s in (-1, 1):
+        S.joint("pelvis", "joint", S.mirror(BASE, s), 0.2, 0.2, grow=1.1, n=12)                                           # munhão do canhão
+        a, b = (s * 0.63, 1.27, -0.6), (s * 0.63, 1.27, 0.16)
+        S.lathe("pelvis", GOLD, a, b, [(0.13, 0), (0.2, 0.08), (0.2, 0.92), (0.13, 1)], sides=8)                # tanque
+        S.lathe("pelvis", "brass_dk", a, b, [(0.2, 0.36), (0.225, 0.4), (0.225, 0.6), (0.2, 0.64)], sides=8)              # uma cinta larga
     rack()
     stripes()
 
 
 def rack():
     """Rack de mísseis nas costas: caixa inclinada para trás com três ogivas claras saindo por cima."""
-    H.frustum("rack", "iron_dk", *RACK, (0.46, 0.17), (0.44, 0.19), sides=4)
+    S.hull("rack", DEEP, slab(*RACK, 0.0, 0.4, 0.15) + slab(*RACK, 0.14, 0.48, 0.2) + slab(*RACK, 0.9, 0.48, 0.21)
+           + slab(*RACK, 1.0, 0.43, 0.17))
     for x in (-0.3, 0.0, 0.3):       # a do meio tem osso próprio: é a que sai no tiro antiaéreo
-        H.frustum("rack" if x else "missile", "tip", (x, *WARHEAD[0]), (x, *WARHEAD[1]), (0.12, 0.12), (0.04, 0.04), sides=6)
+        S.lathe("rack" if x else "missile", "tip", (x, *WARHEAD[0]), (x, *WARHEAD[1]), [(0.13, 0), (0.12, 0.45), (0.045, 1)], sides=6)
     # o foguete do meio inteiro (corpo e aletas escondidos dentro da caixa): é ele que voa (tools/blender/projectiles.py)
     H.frustum("missile", "tip", MISSILE_TAIL, rack_at(0.94), (0.09, 0.09), (0.1, 0.1), sides=6)
     H.frustum("missile", "char", MISSILE_TAIL, rack_at(0.42), (0.16, 0.025), (0.09, 0.025), sides=4)
@@ -81,28 +112,27 @@ def rack():
 
 
 def stripes():
-    """Faixas de alerta no topo do casco, cinco tiras largas (amarelo / carvão), entre os canos."""
-    for i, tone in enumerate(("yellow", "char", "yellow", "char", "yellow")):
-        x = (i - 2) * 0.17
-        H.frustum("pelvis", tone, (x, 1.9, -0.46), (x, 2.0, 0.08), (0.085, 0.05), (0.085, 0.05), sides=4)
+    """Faixas de alerta no convés, entre os canhões: três tiras largas (amarelo / carvão / amarelo)."""
+    for x, w, tone in ((-0.25, 0.3, "yellow"), (0.0, 0.2, "char"), (0.25, 0.3, "yellow")):
+        S.box("pelvis", tone, (x, 1.93, -0.2), (w, 0.18, 0.6), bevel=0.025)
 
 
 def head():
-    H.frustum("head", "iron_dk", (0, 1.97, 0.1), (0, 1.97, 0.66), (0.3, 0.3), (0.26, 0.28), sides=8)
-    for y in (1.86, 2.09):      # visor: duas barras amarelas mais largas que a cabeça (leem de frente e dos dois lados)
-        H.frustum("head", "yellow", (0, y, 0.36), (0, y, 0.72), (0.33, 0.085), (0.29, 0.085), sides=4)
+    S.hull("head", DEEP, mirrored(0, ((0.33, 1.82, 0.04), (0.28, 2.24, 0.06), (0.22, 2.31, 0.2), (0.2, 2.21, 0.62), (0.26, 1.78, 0.74),
+                                      (0.31, 1.76, 0.4), (0.36, 2.02, 0.26))))
+    # visor: uma faixa amarela mais larga que a cabeça, que dá a volta nela, com uma fresta escura (duas barras)
+    S.hull("head", "yellow", mirrored(0, ((0.4, 1.85, 0.28), (0.4, 2.22, 0.28), (0.34, 1.84, 0.82), (0.34, 2.22, 0.82))))
+    S.box("head", "char", (0, 2.0, 0.57), (0.84, 0.05, 0.56), bevel=0.0)
 
 
+# ------------------------------------------------------------------------------------------------ canhões
 def cannon(s, side):
-    t = tuple(b - a for a, b in zip(BASE, TIP))
-    stops = [(0.0, 0.2), (0.14, 0.18), (0.15, 0.15), (0.42, 0.14), (0.44, 0.115), (0.88, 0.11), (0.89, 0.15), (0.975, 0.14)]
-    pts = [tuple(BASE[i] + t[i] * k for i in range(3)) for k, _ in stops]
-    pts = [(s * p[0], p[1], p[2]) for p in pts]
-    tones = ["iron_lt", "iron_lt", "iron", "iron", "iron_lt", "iron_lt", "char"]
-    for i, tone in enumerate(tones):
-        H.frustum(f"barrel.{side}", tone, pts[i], pts[i + 1], (stops[i][1],) * 2, (stops[i + 1][1],) * 2, sides=8)
-    a = (s * BASE[0], BASE[1] - 0.02, BASE[2])
-    H.frustum(f"barrel.{side}", "iron", a, (s * 0.5, 1.82, -0.08), (0.2, 0.2), (0.16, 0.16), sides=8)   # shoulder housing
+    bone = f"barrel.{side}"
+    a, b = muzzle(s, 0.0), muzzle(s, 1.0)
+    S.hull(bone, ARMOUR, slab(a, b, -0.09, 0.2, 0.19) + slab(a, b, 0.0, 0.27, 0.25) + slab(a, b, 0.13, 0.26, 0.24)
+           + slab(a, b, 0.18, 0.18, 0.17))                                                                     # berço blindado
+    S.lathe(bone, IRON, a, b, [(0.19, 0.15), (0.18, 0.4), (0.13, 0.44), (0.12, 0.88)], sides=8)                # luva de recuo e tubo
+    S.lathe(bone, "char", a, b, [(0.12, 0.86), (0.165, 0.89), (0.165, 0.96), (0.14, 0.985)], sides=8)          # freio de boca
     # o clarão e a fumaça do tiro: miúdos e escondidos dentro da boca maciça; o tiro os amplia para fora dela
     m, n = muzzle(s, FX_AT), muzzle(s, FX_AT + 0.05)
     k = muzzle(s, FX_AT + 0.012)        # uma língua de fogo: larga junto à boca, em ponta para a frente
@@ -114,16 +144,24 @@ def cannon(s, side):
         H.frustum(f"fx.{puff}.{side}", "smoke", muzzle(s, FX_AT + 0.02), muzzle(s, FX_AT + 0.04), (0.05, 0.05), (0.02, 0.02), sides=6)
 
 
+# ------------------------------------------------------------------------------------------------ pernas
 def leg(s, side):
-    x = s * 0.42
-    H.frustum(f"thigh.{side}", "iron", (x, 1.04, -0.1), (s * 0.48, 0.8, 0.1), (0.19, 0.17), (0.17, 0.16), sides=6)
-    H.frustum(f"thigh.{side}", "iron_lt", (s * 0.48, 0.82, 0.08), (s * 0.48, 0.6, 0.2), (0.17, 0.16), (0.14, 0.13), sides=6)
-    H.frustum(f"thigh.{side}", "iron_dk", (s * 0.34, 1.0, -0.06), (s * 0.34, 1.0, 0.04), (0.1, 0.1), (0.1, 0.1), sides=6)
-    H.frustum(f"shin.{side}", "iron_lt", (s * 0.47, 0.64, 0.2), (s * 0.45, 0.48, 0.14), (0.14, 0.13), (0.11, 0.1), sides=6)
-    H.frustum(f"shin.{side}", "iron", (s * 0.45, 0.5, 0.14), (s * 0.42, 0.2, 0.0), (0.11, 0.1), (0.07, 0.07), sides=6)
-    H.frustum(f"shin.{side}", "iron_dk", (s * 0.42, 0.22, 0.0), (s * 0.43, 0.1, 0.0), (0.08, 0.08), (0.13, 0.12), sides=6)
-    H.frustum(f"foot.{side}", "iron_dk", (s * 0.5, 0.15, -0.14), (s * 0.5, 0.08, 0.02), (0.15, 0.1), (0.2, 0.14), sides=6)
-    H.frustum(f"foot.{side}", "iron_dk", (s * 0.5, 0.09, 0.0), (s * 0.5, 0.03, 0.66), (0.2, 0.12), (0.18, 0.04), sides=4)
+    """Perna de caminhante: coxa blindada inclinada para a frente até o joelho, canela voltando para trás até o
+    tornozelo, pé comprido em cunha; as juntas escuras ficam nos pivôs dos ossos; a perna abre para fora ao descer."""
+    x = s * LEG_X
+    thigh, shin, foot = f"thigh.{side}", f"shin.{side}", f"foot.{side}"
+    S.joint(thigh, "joint", (x, HIP_Y, LEG_Z), 0.2, 0.2, grow=1.05, n=12)                                      # quadril, no pivô
+    S.hull(thigh, THIGH, mirrored(x - s * 0.02, ((0.2, 1.05, -0.2), (0.22, 1.02, 0.14), (0.21, 0.86, -0.24)))
+           + mirrored(x + s * 0.03, ((0.23, 0.7, 0.4), (0.2, 0.5, 0.36), (0.17, 0.52, 0.0), (0.2, 0.68, -0.04))))   # coxa, joelho à frente
+    S.joint(shin, "joint", (x, KNEE_Y, LEG_Z), 0.2, 0.2, grow=1.0, n=12)                                       # joelho, no pivô
+    S.loft(shin, DARK, [((x + s * 0.03, 0.66, 0.14), 0.14, 0.14, 0.14), ((x + s * 0.04, 0.44, 0.04), 0.18, 0.16, 0.2),
+                        ((x + s * 0.05, 0.22, -0.02), 0.13, 0.13, 0.14), ((x + s * 0.05, 0.1, 0.0), 0.18, 0.18, 0.18)],
+           sides=8, axis=(0, -1, 0))                                                                           # canela, para trás
+    fx = x + s * 0.06
+    S.hull(foot, DARK, mirrored(fx, ((0.22, 0.0, -0.28), (0.19, 0.16, -0.24), (0.25, 0.0, 0.3), (0.22, 0.25, 0.1), (0.21, 0.0, 0.7),
+                                     (0.18, 0.1, 0.7))))                                                       # pé em cunha
+    S.hull(foot, TOECAP, mirrored(fx, ((0.18, 0.18, 0.14), (0.18, 0.31, 0.18), (0.16, 0.16, 0.66), (0.16, 0.08, 0.7),
+                                    (0.18, 0.08, 0.14))))                                                      # biqueira
 
 
 def make():
