@@ -1,41 +1,53 @@
-"""Mortar (hmtm): o morteiro da folha (artifacts/model-sheets/refs/hmtm/sheet.jpg, perfil: 0.0038 m por pixel)
-sobre um carrinho de quatro rodas de ferro (a folha o desenha em patins; a familia vehicle precisa de rodas).
-A equipe tem ossos próprios (`extras`, filhos do root: quadril, peito, cabeça, braço e antebraço, coxa e canela por
-anão), que nenhum clipe da família move: o municiador (ld.*) fica ao lado do tubo, atrás da boca, com o projétil
-atravessado no peito (osso ld.shell, as mãos presas nele por IK assada em chaves); o chefe de peça (gn.*) atrás, na
-barra de empurrar, com o martelo. Os clipes são chaveados aqui (animate, pelo gancho `keyed` do hand_unit.build): andar
-com passos, rodas que giram e o chefe empurrando; o tiro (o municiador vai à frente, alinha o projétil com o tubo, solta-o
-na boca e recua para trás dela; no contato, quadro 29, o tubo recua no próprio eixo com clarão e fumaça e os dois se
-encolhem); a morte (o tubo tomba para a frente, uma roda solta, cada anão cai para um lado) e a espera.
+"""Morteiro / Mortar Team (hmtm), geometry standard v2: the same mortar on its four-wheel iron cart with the same crew
+of two (loader with the shell across his chest, gun captain with the hammer at the push bar).
 
-    blender -b --factory-startup -P tools/blender/units/hmtm.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/hmtm.py OUT_ID=hmtm-v2 tools/blender/hand_review.sh hmtm vehicle
+
+The tube is one turned skin (rounded breech, reinforce at the trunnions, swelling muzzle, a real hollow mouth) toned by
+facet, with two broad gold bands; it lies in A-frame cheeks drawn in profile on a chamfered bed. Each dwarf is a lofted
+trunk, a sculpted head, a beard hull, a turned helmet, limbs with a joint on every pivot. Skeleton, joints, extras,
+positions and every keyed clip are the original's (tools/blender/units/hmtm.py), unchanged, and every piece stays on
+the bone the original had it on.
 """
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
 import math  # noqa: E402
 
 import bpy  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 from unit_keys import basis, ease, key, local, pad  # noqa: E402
 
 PALETTE = {
+    # the original's tones
     "iron": 0x73777D, "iron_dk": 0x565A60, "barrel": 0x959BA2, "barrel_dk": 0x6C7077, "gold": 0xB9954F,
-    "bore": 0x55585E, "sole": 0x2A2B2F, "jerkin": 0x8A4E30, "jerkin_dk": 0x6A3A24, "red": 0xE23A1C, "wood": 0x6E4A2E,
+    "bore": 0x55585E, "sole": 0x2A2B2F, "red": 0xE23A1C, "wood": 0x6E4A2E,
     "skin": 0xC9937A, "beard": 0x7A4E2C, "apron": 0xC4A06A, "brown": 0x5C3D28, "boot": 0x40281A, "steel": 0x8A8E93,
-    "plate": 0x757A80, "white": 0xDEDCD2,
-    "flash": 0xFFC43A, "smoke": 0xD8D6CC, "rust": 0xB0602F, "rust_dk": 0x8A4526, "brass": 0xD2A84E,
-    "khaki": 0x6F7560, "khaki_dk": 0x565A4C, "helmet_lt": 0xB9BEC8,      # o cáqui e o aço claro da raça (hfoo)
+    "white": 0xDEDCD2, "flash": 0xFFC43A, "smoke": 0xD8D6CC, "rust": 0xB0602F, "rust_dk": 0x8A4526, "brass": 0xD2A84E,
+    "khaki": 0x6F7560, "khaki_dk": 0x565A4C, "helmet_lt": 0xB9BEC8,
+    # facet steps and the parts that must read apart
+    "barrel_lt": 0xAAB0B8, "iron_sh": 0x43464C, "gold_lt": 0xD6B468, "gold_dk": 0x957640, "khaki_lt": 0x858B72, "brass_lt": 0xE8C468, "wood_lt": 0x8A6240, "wood_dk": 0x54361F, "skin_dk": 0xA87660,
+    "apron_dk": 0xA3824F, "white_dk": 0xB4B2A8, "bore_dk": 0x34363B, "tyre": 0x3A3C42,
 }
+T_TUBE = ("barrel_lt", "barrel", "barrel_dk")
+T_BED = ("iron_dk", "iron_dk", "iron_sh")
+T_GOLD = ("gold_lt", "gold", "gold_dk")
+T_WOOD = ("wood_lt", "wood", "wood_dk")
+T_HELMET = ("helmet_lt", "steel", "iron")
+T_BRASS = ("brass_lt", "brass", "gold_dk")
+
 BREECH, MUZZLE = (0.0, 0.34, -0.42), (0.0, 1.36, 0.52)     # eixo do tubo (y, z), inclinado 47 graus
 PIVOT_Y = 0.78
 AXLES = (("wheel1", "wheel2", 0.42), ("wheel3", "wheel4", -0.42))
 WHEEL_R, WHEEL_X = 0.25, 0.66
 RAIL_Y, RAIL_X = 0.28, 0.5
-
+CHEEK_X = 0.53
+TRUNNION = 0.44             # where the tube's axis passes the pivot, as a share of breech -> muzzle
 
 AXIS_T = tuple((m - b) / math.dist(BREECH, MUZZLE) for b, m in zip(BREECH, MUZZLE))
 
@@ -44,25 +56,26 @@ def along(t):
     return tuple(b + t * (m - b) for b, m in zip(BREECH, MUZZLE))
 
 
-def ring(tone, t0, t1, r0, r1, sides=8):
-    H.frustum("head", tone, along(t0), along(t1), (r0 * 1.2, r0 * 1.2), (r1 * 1.2, r1 * 1.2), sides)
+def plan(y, pts):
+    """Points of a level outline at height y, mirrored: pts = (half width, z)."""
+    return [(s * x, y, z) for x, z in pts for s in (-1, 1)]
 
 
 def barrel():
-    ring("barrel_dk", -0.02, 0.1, 0.2, 0.3)             # culatra arredondada
-    ring("barrel", 0.08, 0.3, 0.3, 0.36)
-    ring("gold", 0.28, 0.36, 0.38, 0.38)
-    ring("barrel", 0.34, 0.62, 0.36, 0.34)
-    ring("gold", 0.6, 0.68, 0.36, 0.36)
-    ring("barrel", 0.66, 0.9, 0.34, 0.37)
-    ring("gold", 0.88, 0.97, 0.4, 0.4)                  # boca com aro
-    ring("barrel_dk", 0.95, 1.02, 0.38, 0.36)
-    ring("bore", 1.0, 1.03, 0.29, 0.29)                # o furo
+    """One turned tube: rounded breech, reinforce where the trunnions sit, waist, swelling muzzle with a rolled lip and
+    a hollow mouth (the floor at 0.93 hides the flash, the smoke and the swallowed shell)."""
+    S.lathe("head", T_TUBE, BREECH, MUZZLE,
+            [(0.0, -0.07), (0.2, -0.06), (0.33, 0.02), (0.41, 0.13), (0.44, 0.3), (0.44, 0.52), (0.4, 0.6), (0.39, 0.8),
+             (0.44, 0.88), (0.44, 1.0), (0.41, 1.02), (0.33, 1.02), (0.33, 0.93)], sides=12)
+    S.lathe("head", "bore_dk", BREECH, MUZZLE, [(0.37, 0.85), (0.37, 0.935)], sides=12)                  # the dark of the mouth
+    for t, r, out in ((0.44, 0.42, 0.055), (0.925, 0.42, 0.06)):       # two broad gold bands, rings: the mouth stays open
+        S.ring("head", T_GOLD, along(t), AXIS_T, r, 0.0, segments=12, phase=0.5,
+               outline=[(-0.03, -0.1), (out, -0.07), (out, 0.07), (-0.03, 0.1)])
     H.frustum("bore", "bore", along(1.03), along(1.04), (0.05, 0.05), (0.05, 0.05), sides=4)   # o centro da boca: de onde sai o tiro (unit_muzzle.tsv)
-    p = along(0.3)
+    p = along(TRUNNION)
     for s in (-1, 1):                                    # munhoes
-        H.frustum("head", "gold", (s * 0.36, p[1], p[2]), (s * 0.5, p[1], p[2]), (0.1, 0.1), (0.12, 0.12), sides=6)
-    H.frustum("head", "gold", (0.0, along(0.2)[1] - 0.05, along(0.2)[2]), (0.0, 0.05 + PIVOT_Y - 0.5, 0.0), (0.12, 0.12), (0.1, 0.1), sides=6)
+        S.lathe("head", "gold_dk", (s * 0.38, p[1], p[2]), (s * 0.5, p[1], p[2]), [(0.12, 0), (0.12, 1)], sides=8)
+    S.lathe("head", "gold_dk", (0.0, 0.5, -0.2), (0.0, 0.33, 0.0), [(0.1, 0), (0.1, 0.3), (0.07, 0.36), (0.07, 1)], sides=6)   # elevating screw
 
 
 SMOKES = ("fx.smoke", "fx.smoke2", "fx.smoke3")
@@ -80,62 +93,67 @@ def puff():
 
 
 BAR_Y, BAR_Z = 0.9, -0.85       # a barra de empurrar, atrás: a mão do chefe de peça vai nela no andar
+SADDLE = [(-0.17, 0.68), (0.17, 0.68), (0.21, 0.86), (0.1, 0.96), (-0.1, 0.96), (-0.21, 0.86)]      # (z, y): the trunnion's seat
 
 
 def frame():
+    """The cart: an open bed (centre trail, a side beam under each cheek, two cross-members), an A-frame cheek each side with the trunnion bearing at
+    its apex, the push bar on two raked rails, the shell crate on the stern."""
+    S.mass("hull", T_BED, plan(0.2, [(0.13, -0.72), (0.13, 0.42)]) + plan(0.35, [(0.22, -0.84), (0.22, 0.54)]))   # centre trail
+    for z, w in ((0.5, 0.12), (-0.78, 0.3)):                 # cross-members: the stern one carries the crate
+        S.box("hull", "iron_dk", (0, 0.28, z), (1.06, 0.1, w), bevel=0.025)
+    p = along(TRUNNION)
     for s in (-1, 1):
-        H.frustum("hull", "iron", (s * RAIL_X, RAIL_Y, -0.6), (s * RAIL_X, BAR_Y, BAR_Z), (0.05, 0.05), (0.04, 0.04), sides=4)
-    H.box("hull", "iron_dk", (0, BAR_Y, BAR_Z), (2 * RAIL_X + 0.2, 0.07, 0.07))
-    H.box("hull", "wood", (0, BAR_Y, BAR_Z), (0.5, 0.09, 0.09))
-    for s in (-1, 1):
-        x = s * RAIL_X
-        H.box("hull", "iron_dk", (x, RAIL_Y, 0.0), (0.12, 0.1, 1.3))                                  # longarina
-        H.frustum("hull", "iron", (x, RAIL_Y, 0.52), (x, PIVOT_Y, 0.04), (0.08, 0.09), (0.09, 0.07), sides=4)    # perna da frente
-        H.frustum("hull", "iron", (x, RAIL_Y, -0.55), (x, PIVOT_Y, -0.02), (0.08, 0.09), (0.09, 0.07), sides=4)  # perna de tras
-        H.frustum("hull", "gold", (x - s * 0.02, PIVOT_Y, 0.0), (x + s * 0.07, PIVOT_Y, 0.0), (0.12, 0.12), (0.12, 0.12), sides=6)   # mancal
-    for z in (0.5, -0.5):
-        H.box("hull", "iron_dk", (0, RAIL_Y, z), (2 * RAIL_X, 0.1, 0.1))                              # travessas
-    H.box("hull", "iron", (0, RAIL_Y + 0.07, -0.05), (0.8, 0.06, 0.5))                               # chapa de apoio
-    H.box("hull", "wood", (0, RAIL_Y + 0.14, -0.55), (0.34, 0.12, 0.2))                              # caixa de projeteis
-    H.frustum("hull", "red", (0, RAIL_Y + 0.2, -0.55), (0, RAIL_Y + 0.3, -0.55), (0.12, 0.1), (0.07, 0.07), sides=6)  # ponta de projetil
+        x = s * CHEEK_X
+        S.loft("hull", T_BED, [((x, 0.31, -0.93), 0.05, 0.03), ((x, 0.29, -0.82), 0.07, 0.07), ((x, 0.29, 0.6), 0.07, 0.07),
+                               ((x, 0.31, 0.72), 0.05, 0.03)], shape="rect", side=X, front=Y, axis=Z)      # longarina
+        for zf in (0.56, -0.56):                             # an open A-frame: two raked legs under a saddle block
+            S.loft("hull", "iron", [((x, 0.3, zf), 0.05, 0.11), ((x, 0.82, zf * 0.12), 0.05, 0.08)], shape="rect", side=X, front=Z)
+        S.hull("hull", "iron", [(x + k * 0.06, y, z) for z, y in SADDLE for k in (-1, 1)])
+        S.lathe("hull", "gold", (s * 0.55, p[1], p[2]), (s * 0.66, p[1], p[2]), [(0.15, 0), (0.15, 0.6), (0.1, 1.0)], sides=8)   # mancal
+        S.loft("hull", "iron", [((s * CHEEK_X, 0.32, -0.66), 0.045, 0.06), ((s * CHEEK_X, BAR_Y, BAR_Z), 0.04, 0.05)], shape="rect")
+    S.lathe("hull", "iron_dk", (-0.6, BAR_Y, BAR_Z), (0.6, BAR_Y, BAR_Z), [(0.045, 0), (0.045, 1)], sides=6)
+    S.lathe("hull", "wood_lt", (-0.34, BAR_Y, BAR_Z), (0.34, BAR_Y, BAR_Z), [(0.05, 0), (0.07, 0.1), (0.07, 0.9), (0.05, 1)], sides=6)
+    S.box("hull", T_WOOD, (0, 0.49, -0.78), (0.62, 0.26, 0.24), bevel=0.035)                             # caixa de projeteis
+    S.lathe("hull", "red", (0.14, 0.6, -0.78), (0.14, 0.73, -0.78), [(0.1, 0), (0.09, 0.4), (0.0, 1.0)], sides=6)   # ponta de projetil
     for z in (0.5, -0.5):                                                                              # eixos
-        H.frustum("hull", "iron_dk", (-WHEEL_X, WHEEL_R, z * 0.84), (WHEEL_X, WHEEL_R, z * 0.84), (0.04, 0.04), (0.04, 0.04), sides=6)
+        S.lathe("hull", "iron_sh", (-WHEEL_X, WHEEL_R, z * 0.84), (WHEEL_X, WHEEL_R, z * 0.84), [(0.05, 0), (0.05, 1)], sides=6)
 
 
 def wheel(bone, s, z):
-    """Roda de ferro com raios em cruz, um rebite fora do centro e cinco garras claras no aro: sem eles o giro de um
-    disco de dez lados não se vê."""
-    x = s * WHEEL_X
-    H.wheel(bone, "iron_dk", (x, WHEEL_R, z), WHEEL_R, 0.14, sides=10)
-    for size in ((0.05, 2 * WHEEL_R * 0.86, 0.08), (0.05, 0.08, 2 * WHEEL_R * 0.86)):
-        H.box(bone, "barrel", (x + s * 0.07, WHEEL_R, z), size)
-    H.wheel(bone, "gold", (x + s * 0.1, WHEEL_R, z), 0.07, 0.06, sides=6)
-    H.box(bone, "gold", (x + s * 0.09, WHEEL_R + 0.13, z + 0.13), (0.04, 0.06, 0.06))
+    """Iron wheel: tyre with chamfered shoulders, a lighter dished face, a gold hub, five fat lugs on the rim and one
+    off-centre rivet (without them the turn of a ten-sided disc does not show)."""
+    r = WHEEL_R
+    a, b = Vector((s * (WHEEL_X - 0.07), r, z)), Vector((s * (WHEEL_X + 0.07), r, z))
+    S.lathe(bone, "tyre", a, b, [(r * 0.8, 0), (r, 0.18), (r, 0.82), (r * 0.8, 1)], sides=10)
+    S.lathe(bone, "barrel", a, b, [(r * 0.66, 0.9), (r * 0.66, 1.2), (r * 0.5, 1.3)], sides=8)
+    S.lathe(bone, "gold", a, b, [(0.08, 1.2), (0.08, 1.4), (0.05, 1.5)], sides=6)
+    S.box(bone, "gold", (b.x + s * 0.035, r + 0.1, z + 0.06), (0.05, 0.07, 0.07), bevel=0)
     for i in range(5):
-        a = 2 * math.pi * i / 5
-        H.box(bone, "barrel", (x, WHEEL_R + (WHEEL_R + 0.005) * math.cos(a), z + (WHEEL_R + 0.005) * math.sin(a)), (0.16, 0.06, 0.06))
+        t = 2 * math.pi * i / 5
+        out, tang = Vector((0, math.cos(t), math.sin(t))), Vector((0, -math.sin(t), math.cos(t)))
+        S.box(bone, "barrel", a.lerp(b, 0.5) + out * r, (0.15, 0.07, 0.12), bevel=0, axes=(X, out, tang))
 
 
-def tower(bone, tone, x, z, pts, sides=5):
-    """Pilha de troncos de cone: pts = [(y, rx, rz), ...] centrada em (x, z)."""
-    for a, b in zip(pts, pts[1:]):
-        H.frustum(bone, tone, (x, a[0], z), (x, b[0], z), a[1:], b[1:], sides=sides)
-
-
+# ---------------------------------------------------------------- the crew's shared build
 HIP_Y, KNEE_Y = 0.66, 0.42
+FACE = [(0.19, 0.0), (0.15, 0.17), (0.0, 0.215), (-0.15, 0.17), (-0.19, 0.0), (-0.13, -0.17), (0.13, -0.17)]        # metres
 
 
 def boots_legs(who, cx, cz, leg, gap):
-    """Pernas curtas de anão: bota com sola, biqueira em cunha e cano e a canela no osso da canela; joelho marcado e
-    coxa mais grossa no da coxa."""
+    """Short dwarf legs: thigh into a knee ball, shin that ends in the boot (a tone split with a clean cap), a foot
+    lofted toe-forward on a dark sole. The boot rides the shin bone (there is no foot bone)."""
     for side, s in (("L", 1), ("R", -1)):
         x, calf, femur = cx + s * gap, f"{who}.calf.{side}", f"{who}.femur.{side}"
-        H.frustum(calf, "sole", (x, 0.045, cz - 0.14), (x, 0.045, cz + 0.36), (0.17, 0.03), (0.14, 0.03), sides=4)      # sola
-        H.frustum(calf, "boot", (x, 0.12, cz - 0.1), (x, 0.09, cz + 0.34), (0.16, 0.09), (0.12, 0.05), sides=5)      # biqueira
-        tower(calf, "boot", x, cz, [(0.05, 0.16, 0.17), (0.2, 0.145, 0.15), (0.3, 0.165, 0.17)])
-        tower(calf, leg, x, cz + 0.01, [(0.27, 0.14, 0.14), (0.4, 0.15, 0.155)])
-        tower(femur, leg, x, cz + 0.04, [(0.38, 0.165, 0.17), (0.48, 0.155, 0.16)])                                         # joelho
-        tower(femur, leg, x, cz, [(0.46, 0.16, 0.16), (0.7, 0.2, 0.19)])
+        hip, knee, foot = Vector((x, HIP_Y + 0.02, cz)), Vector((x, KNEE_Y, cz + 0.02)), Vector((x, 0.05, cz))
+        S.limb(femur, leg, hip, knee, (0.18, 0.19), (0.15, 0.16), sides=6)
+        S.joint(calf, leg, knee, 0.15, 0.15, grow=1.08, n=10)
+        shin = S.limb(calf, leg, knee, foot, 0.15, 0.17, sides=6)
+        S.split(shin, (x, 0.31, cz), (0, -1, 0), tone="boot")
+        S.loft(calf, "boot", [((x, 0.1, cz - 0.17), 0.12, 0.07), ((x, 0.12, cz - 0.02), 0.17, 0.11), ((x, 0.11, cz + 0.24), 0.16, 0.09),
+                              ((x, 0.08, cz + 0.38), 0.1, 0.05)], sides=6, axis=Z, side=X, front=Y)
+        S.loft(calf, "sole", [((x, 0.03, z), w, 0.03) for z, w in ((cz - 0.18, 0.12), (cz - 0.1, 0.17), (cz + 0.26, 0.17), (cz + 0.39, 0.1))],
+               shape="rect", side=X, front=Y, axis=Z)
 
 
 def leg_bones(who, cx, cz, gap):
@@ -147,11 +165,39 @@ def leg_bones(who, cx, cz, gap):
     return out
 
 
-def brodie(bone, cx, cz, y, r):
-    """Capacete de aço claro em planos: aba larga caída com a borda um tom abaixo, copa em dois degraus."""
-    tower(bone, "steel", cx, cz, [(y - 0.025, r * 1.36, r * 1.36), (y, r * 1.3, r * 1.3)], 8)
-    tower(bone, "helmet_lt", cx, cz, [(y, r * 1.3, r * 1.3), (y + 0.035, r, r)], 8)
-    tower(bone, "helmet_lt", cx, cz, [(y + 0.035, r, r), (y + 0.13, r * 0.82, r * 0.82), (y + 0.19, r * 0.4, r * 0.4)], 8)
+def face(bone, cx, cz, y0, y1, r):
+    """A sculpted head: narrow jaw, cheeks, flat back of the skull, and a nose."""
+    k = r / 0.19
+    rows = ((y0, 0.62), (y0 + (y1 - y0) * 0.45, 1.0), (y1, 0.95))
+    S.loft(bone, "skin", [((cx, y, cz + 0.02), [(a * k * m, b * k * m) for a, b in FACE]) for y, m in rows], axis=Y)
+    yn, zn = y0 + (y1 - y0) * 0.62, cz + 0.02 + 0.2 * k
+    S.hull(bone, "skin_dk", [(cx - 0.05, yn - 0.05, zn), (cx + 0.05, yn - 0.05, zn), (cx, yn + 0.05, zn), (cx, yn - 0.04, zn + 0.09)])
+
+
+def cap(bone, tone, sh, el, r):
+    """A shoulder cap turned on the arm's own line: a dome over the pivot that flares into a short sleeve the upper
+    arm slides in (regular facets, where a ball hull came out lumpy)."""
+    d = (el - sh).normalized()
+    S.lathe(bone, tone, sh - d * r * 0.95, sh + d * r * 0.5, [(r * 0.4, 0.0), (r * 0.95, 0.3), (r * 1.15, 1.0)], sides=6)
+
+
+def beard(bone, tone, cx, cz, pts):
+    """A beard as one faceted wedge: pts = (half width, y, z forward of the head), mirrored."""
+    S.hull(bone, tone, [(cx + s * x, y, cz + z) for x, y, z in pts for s in (-1, 1)])
+
+
+def brodie(bone, cx, cz, y):
+    """Capacete de aço claro: aba larga caída, copa baixa arredondada, a aba por baixo um tom abaixo."""
+    S.lathe(bone, T_HELMET, (cx, y - 0.02, cz), (cx, y + 0.19, cz),
+            [(0.2, 0.0), (0.29, 0.03), (0.3, 0.1), (0.215, 0.24), (0.2, 0.5), (0.14, 0.85), (0.0, 1.0)], sides=10)
+
+
+def kettle(bone, cx, cz, y):
+    """Chapéu de latão claro de copa chata com faixa escura: outro capacete, para o segundo tripulante não se
+    confundir com o primeiro."""
+    S.lathe(bone, T_BRASS, (cx, y - 0.02, cz), (cx, y + 0.23, cz),
+            [(0.18, 0.0), (0.275, 0.04), (0.27, 0.12), (0.2, 0.2), (0.19, 0.5), (0.16, 0.88), (0.1, 1.0)], sides=10)
+    S.lathe(bone, "iron_dk", (cx, y - 0.02, cz), (cx, y + 0.23, cz), [(0.205, 0.2), (0.21, 0.24), (0.205, 0.46), (0.19, 0.5)], sides=10)
 
 
 # ---------------------------------------------------------------- o municiador (ld): ao lado da boca do tubo
@@ -161,46 +207,45 @@ SHELL_TAIL, SHELL_NOSE = (LX - 0.48, SHELL_Y, SHELL_Z), (LX + 0.5, SHELL_Y, SHEL
 SHELL_HEAD = (LX - 0.2, SHELL_Y, SHELL_Z)            # a cabeça do osso: 0,28 à frente do culote, 0,70 atrás da ponta
 GRIP = {s: (LX + s * 0.27, SHELL_Y - 0.18, SHELL_Z) for s in (1, -1)}
 L_SHOULDER, L_ELBOW = (0.4, 1.18, 0.0), (0.48, 0.86, -0.04)
+LD = S.body([(0.5, 0.27, 0.21, 0.21), (0.66, 0.35, 0.26, 0.25), (0.84, 0.37, 0.28, 0.26), (1.0, 0.38, 0.27, 0.25),
+             (1.18, 0.47, 0.29, 0.28), (1.27, 0.4, 0.25, 0.25), (1.33, 0.2, 0.16, 0.16)], origin=(LX, 0, LZ))
 
 
 def shell():
     """Projétil: estojo de latão, corpo de ferro, colar claro e ogiva vermelho-alaranjada (o colar claro solta a ogiva
-    do disco vermelho de time). É também a cabeça 3D do tiro (projectiles.py, visual human-mortar-shell)."""
-    def at(d):
-        return (SHELL_TAIL[0] + d, SHELL_Y, SHELL_Z)
-    H.frustum("ld.shell", "gold", at(0.0), at(0.08), (0.11, 0.11), (0.155, 0.155), sides=6)
-    H.frustum("ld.shell", "gold", at(0.08), at(0.3), (0.155, 0.155), (0.15, 0.15), sides=6)      # estojo
-    H.frustum("ld.shell", "iron_dk", at(0.3), at(0.56), (0.15, 0.15), (0.145, 0.145), sides=6)
-    H.frustum("ld.shell", "white", at(0.54), at(0.64), (0.17, 0.17), (0.17, 0.17), sides=6)      # colar claro
-    H.frustum("ld.shell", "red", at(0.62), at(0.98), (0.17, 0.17), (0.03, 0.03), sides=6)        # ogiva
+    do disco vermelho de time). É também a cabeça 3D do tiro (projectiles.py, visual human-mortar-shell): the original's
+    lengths, radii and tone order, turned as four parts with a rounded base and an ogive that curves to its point."""
+    a, b = SHELL_TAIL, (SHELL_TAIL[0] + 1.0, SHELL_Y, SHELL_Z)
+    S.lathe("ld.shell", "gold", a, b, [(0.11, 0.0), (0.155, 0.08), (0.15, 0.3)], sides=8)
+    S.lathe("ld.shell", "iron_dk", a, b, [(0.148, 0.28), (0.145, 0.56)], sides=8)
+    S.lathe("ld.shell", "white", a, b, [(0.17, 0.54), (0.17, 0.64)], sides=8)
+    S.lathe("ld.shell", "red", a, b, [(0.17, 0.62), (0.13, 0.8), (0.03, 0.98)], sides=8)
 
 
 def loader():
-    """O tripulante grande, no cáqui da raça e de capacete claro: tronco em barril que afina na cintura, avental,
-    mochila de munição, braços com cotovelo e as palmas por baixo do projétil."""
+    """O tripulante grande, no cáqui da raça e de capacete claro: one khaki trunk, the apron as its big pale mass (the
+    skirt all round the hips as the original has it, a bib on the chest, each on its own bone, lapped at the waist), the ammunition pack, arms
+    with shoulder and elbow joints and the palms under the shell."""
     cx, cz = LX, LZ
     boots_legs("ld", cx, cz, "brown", 0.15)
-    tower("ld.hips", "apron", cx, cz, [(0.5, 0.3, 0.22), (0.8, 0.37, 0.27)])
-    tower("ld.hips", "brown", cx, cz, [(0.78, 0.375, 0.275), (0.86, 0.36, 0.265)])                    # cinto
-    H.frustum("ld.hips", "gold", (cx, 0.78, cz + 0.27), (cx, 0.86, cz + 0.265), (0.07, 0.02), (0.07, 0.02), sides=4)
-    tower("ld.chest", "apron", cx, cz, [(0.84, 0.36, 0.26), (1.0, 0.32, 0.24)])
-    tower("ld.chest", "khaki", cx, cz, [(0.95, 0.33, 0.24), (1.18, 0.48, 0.28), (1.3, 0.3, 0.22)])
-    for s in (-1, 1):       # alças do avental cruzadas nas costas
-        H.frustum("ld.chest", "apron", (cx + s * 0.26, 1.26, cz - 0.22), (cx - s * 0.2, 0.92, cz - 0.27), (0.05, 0.02), (0.05, 0.02), sides=4)
-    H.box("ld.chest", "wood", (cx, 1.06, cz - 0.36), (0.42, 0.34, 0.2))                               # mochila de munição
+    S.loft("ld.hips", ("apron", "apron", "apron_dk"), [LD(t) for t in (0.5, 0.66, 0.86)], sides=10, **LD.frame)
+    S.loft("ld.chest", "khaki", [LD(t) for t in (0.82, 1.0, 1.18, 1.27, 1.33)], sides=10, **LD.frame)
+    S.plate("ld.chest", "apron", LD, [(-0.22, 0.83), (0.22, 0.83), (0.18, 1.15), (-0.18, 1.15)], lift=0.045)
+    S.box("ld.chest", T_WOOD, (cx, 1.06, cz - 0.36), (0.44, 0.36, 0.22), bevel=0.04)                  # mochila de munição
     for s in (-1, 1):
-        H.frustum("ld.chest", "red", (cx + s * 0.11, 1.23, cz - 0.36), (cx + s * 0.11, 1.36, cz - 0.36), (0.08, 0.08), (0.02, 0.02), sides=6)
+        S.lathe("ld.chest", "red", (cx + s * 0.11, 1.22, cz - 0.36), (cx + s * 0.11, 1.37, cz - 0.36), [(0.085, 0), (0.07, 0.4), (0.0, 1.0)], sides=6)
     for side, s in (("L", 1), ("R", -1)):
-        sh, el = ((cx + s * p[0], p[1], cz + p[2]) for p in (L_SHOULDER, L_ELBOW))
-        H.frustum(f"ld.bicep.{side}", "khaki", sh, el, (0.18, 0.18), (0.14, 0.14), sides=5)
-        H.frustum(f"ld.bicep.{side}", "khaki_dk", (el[0], el[1] - 0.02, el[2]), (el[0], el[1] + 0.07, el[2]), (0.15, 0.15), (0.145, 0.145), sides=5)   # dobra da manga
-        g = GRIP[s]
-        H.frustum(f"ld.wrist.{side}", "skin", el, (g[0] + s * 0.02, g[1] - 0.02, g[2] - 0.04), (0.13, 0.13), (0.09, 0.09), sides=5)
-        H.frustum(f"ld.wrist.{side}", "skin", (g[0], g[1] - 0.03, g[2] - 0.12), (g[0], g[1] - 0.03, g[2] + 0.14), (0.08, 0.05), (0.07, 0.04), sides=4)   # palma por baixo
+        sh, el = (Vector((cx + s * p[0], p[1], cz + p[2])) for p in (L_SHOULDER, L_ELBOW))
+        g = Vector(GRIP[s])
+        cap(f"ld.bicep.{side}", "khaki_lt", sh, el, 0.18)
+        S.limb(f"ld.bicep.{side}", "khaki", sh, el, 0.17, 0.14, sides=6)
+        S.joint(f"ld.wrist.{side}", "khaki_dk", el, 0.14, 0.14, grow=1.12, n=10)                      # dobra da manga
+        S.limb(f"ld.wrist.{side}", "skin", el, g + Vector((s * 0.02, -0.02, -0.04)), 0.125, 0.095, sides=6)
+        S.hull(f"ld.wrist.{side}", "skin", S.ball(g + Vector((0, -0.03, 0.01)), (0.09, 0.06, 0.14), n=10))   # palma por baixo
     shell()
-    tower("ld.nog", "skin", cx, cz + 0.02, [(1.28, 0.13, 0.13), (1.36, 0.22, 0.2), (1.5, 0.2, 0.2)])
-    tower("ld.nog", "beard", cx, cz + 0.12, [(1.46, 0.12, 0.08), (1.3, 0.2, 0.1), (1.14, 0.1, 0.04)])
-    brodie("ld.nog", cx, cz, 1.44, 0.21)
+    face("ld.nog", cx, cz, 1.26, 1.5, 0.2)
+    beard("ld.nog", "beard", cx, cz, [(0.19, 1.38, 0.05), (0.13, 1.37, 0.21), (0.2, 1.27, 0.12), (0.0, 1.27, 0.3), (0.09, 1.16, 0.26), (0.0, 1.1, 0.24)])
+    brodie("ld.nog", cx, cz, 1.44)
 
 
 def loader_bones():
@@ -218,39 +263,39 @@ def loader_bones():
 
 # ---------------------------------------------------------------- o chefe de peça (gn): atrás, do outro lado
 GX, GZ = -0.45, -1.3
+GN = S.body([(0.5, 0.24, 0.19), (0.62, 0.29, 0.22), (0.76, 0.31, 0.23), (0.92, 0.37, 0.26, 0.25), (1.04, 0.34, 0.23),
+             (1.12, 0.17, 0.15)], origin=(GX, 0, GZ))
 
 
-def kettle(bone, cx, cz, y, r):
-    """Chapéu de latão claro de copa chata com faixa escura (de ferro escuro ele se fundia com o carrinho da câmera de partida): outro capacete, para o segundo tripulante não se
-    confundir com o primeiro."""
-    tower(bone, "brass", cx, cz, [(y - 0.02, r * 1.45, r * 1.45), (y + 0.02, r * 1.2, r * 1.2)], 8)
-    tower(bone, "iron_dk", cx, cz, [(y + 0.02, r * 1.04, r * 1.04), (y + 0.08, r, r)], 8)
-    tower(bone, "brass", cx, cz, [(y + 0.08, r, r), (y + 0.2, r * 0.8, r * 0.8), (y + 0.23, r * 0.5, r * 0.5)], 8)
+def hammer(hx, cz):
+    """Martelo em pé na mão direita: a thick shaft, a turned steel head with a flared gold face at each end."""
+    S.lathe("gn.wrist.R", "wood", (hx, 0.2, cz + 0.08), (hx, 1.5, cz + 0.08), [(0.055, 0), (0.05, 1)], sides=6)
+    a, b = (hx, 1.5, cz - 0.1), (hx, 1.5, cz + 0.26)
+    S.lathe("gn.wrist.R", "steel", a, b, [(0.11, 0.2), (0.14, 0.27), (0.14, 0.73), (0.11, 0.8)], sides=8)
+    S.lathe("gn.wrist.R", "gold", a, b, [(0.1, 0.0), (0.13, 0.06), (0.125, 0.24)], sides=8)
+    S.lathe("gn.wrist.R", "gold", a, b, [(0.125, 0.76), (0.13, 0.94), (0.1, 1.0)], sides=8)
 
 
 def gunner():
-    """O segundo tripulante, diferente do primeiro: gibão de couro ferrugem, barba branca, chapéu de ferro escuro com
-    faixa dourada, martelo em pé na mão direita."""
+    """O segundo tripulante, diferente do primeiro: gibão de couro ferrugem, barba branca, chapéu de latão com faixa
+    escura, martelo em pé na mão direita."""
     cx, cz = GX, GZ
     boots_legs("gn", cx, cz, "khaki_dk", 0.13)
-    tower("gn.hips", "rust", cx, cz, [(0.56, 0.26, 0.2), (0.76, 0.31, 0.23)])
-    tower("gn.hips", "brown", cx, cz, [(0.62, 0.285, 0.225), (0.7, 0.31, 0.235)])                     # cinto
-    H.frustum("gn.hips", "gold", (cx, 0.62, cz + 0.23), (cx, 0.7, cz + 0.235), (0.06, 0.02), (0.06, 0.02), sides=4)
-    tower("gn.chest", "rust", cx, cz, [(0.72, 0.3, 0.22), (0.9, 0.36, 0.25), (1.06, 0.3, 0.21)])     # ombro > cintura
-    tower("gn.chest", "rust_dk", cx, cz, [(1.04, 0.31, 0.215), (1.12, 0.17, 0.15)])                  # ombros em rampa
+    S.loft("gn.hips", "rust", [GN(t) for t in (0.5, 0.62, 0.78)], sides=10, **GN.frame)
+    S.belt("gn.hips", "brown", GN, 0.63, 0.74, sides=10)                                             # cinto
+    S.loft("gn.chest", "rust", [GN(t) for t in (0.74, 0.92, 1.04, 1.12)], sides=10, **GN.frame)
     for side, s in (("L", 1), ("R", -1)):
         x = cx + s * 0.38
-        tower(f"gn.bicep.{side}", "rust_dk", x, cz, [(1.06, 0.1, 0.11), (0.98, 0.135, 0.135), (0.84, 0.115, 0.115)])     # manga
-        tower(f"gn.wrist.{side}", "khaki_dk", x, cz + 0.03, [(0.87, 0.125, 0.125), (0.8, 0.115, 0.115)])   # cotovelo
-        tower(f"gn.wrist.{side}", "skin", x, cz + 0.05, [(0.82, 0.105, 0.105), (0.7, 0.095, 0.095)])
-        tower(f"gn.wrist.{side}", "skin", x, cz + 0.07, [(0.72, 0.1, 0.11), (0.64, 0.125, 0.125), (0.58, 0.1, 0.11)])      # punho fechado
-    hx = cx - 0.38
-    H.frustum("gn.wrist.R", "wood", (hx, 0.2, cz + 0.08), (hx, 1.5, cz + 0.08), (0.045, 0.045), (0.04, 0.04), sides=4)
-    H.frustum("gn.wrist.R", "gold", (hx, 1.5, cz - 0.1), (hx, 1.5, cz + 0.26), (0.13, 0.1), (0.14, 0.1), sides=6)    # cabeça do martelo, facetada
-    H.frustum("gn.wrist.R", "steel", (hx, 1.5, cz - 0.03), (hx, 1.5, cz + 0.19), (0.15, 0.115), (0.15, 0.115), sides=6)
-    tower("gn.nog", "white", cx, cz + 0.1, [(1.05, 0.16, 0.08), (0.9, 0.22, 0.12), (0.76, 0.1, 0.05)])  # barba
-    tower("gn.nog", "skin", cx, cz + 0.02, [(1.04, 0.12, 0.12), (1.2, 0.17, 0.16)])
-    kettle("gn.nog", cx, cz, 1.19, 0.19)
+        sh, el, wr = Vector((x, 1.04, cz)), Vector((x, 0.84, cz + 0.02)), Vector((x, 0.6, cz + 0.07))
+        cap(f"gn.bicep.{side}", "rust", sh, el, 0.145)
+        S.limb(f"gn.bicep.{side}", "rust_dk", sh, el, 0.13, 0.115, sides=6)                           # manga
+        S.joint(f"gn.wrist.{side}", "khaki_dk", el, 0.115, 0.115, grow=1.12, n=10)                    # cotovelo
+        S.limb(f"gn.wrist.{side}", "skin", el, wr.lerp(el, 0.3), 0.11, 0.095, sides=6)
+        S.hull(f"gn.wrist.{side}", "skin", S.ball(wr + Vector((0, 0.03, 0)), (0.11, 0.09, 0.12), n=10))   # punho fechado
+    hammer(cx - 0.38, cz)
+    face("gn.nog", cx, cz, 1.03, 1.22, 0.17)
+    beard("gn.nog", "white", cx, cz, [(0.17, 1.1, 0.04), (0.12, 1.1, 0.18), (0.2, 0.98, 0.1), (0.0, 0.98, 0.27), (0.1, 0.82, 0.2), (0.0, 0.76, 0.17)])
+    kettle("gn.nog", cx, cz, 1.19)
 
 
 def gunner_bones():

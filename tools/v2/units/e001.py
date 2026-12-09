@@ -1,8 +1,7 @@
-"""Huntress (e001), v2 geometry: the v1 concept rebuilt as one designed skin per mass.
+"""Huntress (e001), v2 geometry: the original (tools/blender/units/e001.py) rebuilt as one designed skin per mass.
 
-Hooded night-elf huntress: recurve bow in the left hand, caged lantern on the right hip of the belt, quiver and torn cape
-on the back. Skeleton, joints, rest pose and grip are the original's (tools/blender/units/e001.py); every mass is a
-loft / hull / plate through drawn sections instead of stacked frusta, split into top / side / under tones.
+Night-elf huntress in a tall pale hood: recurve bow in the left hand, glowing lantern hanging from the right hand, quiver
+and torn cape on the back, one big left pauldron. Skeleton, joints, rest pose, bow path and tips are the original's.
 
     UNIT_SCRIPT=tools/v2/units/e001.py OUT_ID=e001-v2 tools/blender/hand_review.sh e001 biped
 """
@@ -17,18 +16,19 @@ import hand_unit as H  # noqa: E402
 import hand_shapes as S  # noqa: E402
 from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # cores lidas da prancha, com o degrau de topo de cada massa
-    "hood": 0x4C4166, "hood_md": 0x62577E, "hood_lt": 0x80749A, "hood_dk": 0x342C4A,
-    "skin": 0xC9A0E0, "skin_lt": 0xDDBBEE, "skin_dk": 0xA67CC4, "eye": 0xFFD24A,
-    "leather": 0x6E5870, "leather_lt": 0x866F88, "leather_dk": 0x514054,
-    "armor": 0x8C8F9A, "armor_lt": 0xADB0BA, "armor_dk": 0x676A76,
-    "cape": 0x2F2744, "cape_lt": 0x40365A, "cape_dk": 0x241E35,
-    "boot": 0x47374A, "boot_lt": 0x5A475E, "boot_dk": 0x332838,
-    "pants": 0x322B45, "pants_lt": 0x403858, "pants_dk": 0x252033,
-    "bow": 0xD2CCB8, "bow_dk": 0xA8A18C, "string": 0xEDEDF2,
-    "glove": 0x453238, "glove_lt": 0x574048, "glove_dk": 0x33242A,
-    "strap": 0x3A2B34, "fang": 0xE4D8AE, "glow": 0xB788F0, "glow_lt": 0xD8BAF8,
-    "glow_dk": 0x8457BC,
+PALETTE = {     # as cores do original, com um degrau de topo e um de baixo por massa
+    "peak": 0xCBC8D8, "cowl": 0x8E86AC, "cowl_dk": 0x6C6488,                 # capuz alto cinza-claro
+    "cloth_lt": 0x73668E, "cloth": 0x5A4E72, "cloth_dk": 0x3C3454,          # pano do capuz nos ombros e mangas
+    "skin": 0xC9A0E0, "skin_lt": 0xDDBBEE, "skin_dk": 0xA67CC4, "eye": 0xD8C890,
+    "leather_lt": 0x866C84, "leather": 0x6E5870, "leather_dk": 0x54404E,
+    "armor_lt": 0xADB0BA, "armor": 0x8C8F9A, "armor_dk": 0x6E717C,
+    "cape_lt": 0x4E4268, "cape": 0x3A3050, "cape_dk": 0x2C2540,
+    "boot_lt": 0x5E4A5C, "boot": 0x4A3A48, "boot_dk": 0x382B38,
+    "pants_lt": 0x3E3656, "pants": 0x2E2842, "pants_dk": 0x242036,
+    "bow_lt": 0xF0E8C8, "bow": 0xE2D6AE, "bow_dk": 0xB8AC86, "string": 0xCFCFD6,
+    "glove_lt": 0x624A4A, "glove": 0x4E3A3A, "glove_dk": 0x3C2C2E,
+    "strap": 0x3C2C36, "fang": 0xE8DCB0, "pouch": 0x7A5A4A,
+    "glow_lt": 0xD0AEF4, "glow": 0xB080E0, "glow_dk": 0x8A5CC0,
 }
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 1.2, 0.7, 0.2, 0.19, 0.22
@@ -40,23 +40,25 @@ HAND_R = (-0.56, 1.02, 0.08)    # mão da lanterna
 BOW_DIR = (-0.7, 0.0, 0.7)      # eixo da empunhadura como no original
 
 TUNIC = ("leather_lt", "leather", "leather_dk")
-COWL = ("hood_md", "hood", "hood_dk")
-PEAK = ("hood_lt", "hood_md", "hood_dk")
+HOOD = ("peak", "cowl", "cowl_dk")
+CLOTH = ("cloth_lt", "cloth", "cloth_dk")
 ARMOR = ("armor_lt", "armor", "armor_dk")
 PANTS = ("pants_lt", "pants", "pants_dk")
 CAPE = ("cape_lt", "cape", "cape_dk")
 BOOT = ("boot_lt", "boot", "boot_dk")
 SKIN = ("skin_lt", "skin", "skin_dk")
-BOW = ("bow", "bow", "bow_dk")
+BOW = ("bow_lt", "bow", "bow_dk")
 GLOVE = ("glove_lt", "glove", "glove_dk")
+GLOW = ("glow_lt", "glow", "glow_dk")
 
-# seções do tronco: (altura, meia largura, meia profundidade à frente, atrás)
-TRUNK = S.body([(1.30, 0.295, 0.235, 0.220), (1.44, 0.300, 0.245, 0.225), (1.56, 0.295, 0.240, 0.220),
-                (1.66, 0.325, 0.265, 0.240), (1.80, 0.375, 0.305, 0.265), (1.92, 0.405, 0.330, 0.285),
-                (2.02, 0.425, 0.310, 0.300), (2.10, 0.360, 0.260, 0.270), (2.16, 0.230, 0.190, 0.205)])
-# a saia do túnica: mesmo gênero de corpo para as abas pousarem na superfície
-SKIRT = S.body([(1.00, 0.345, 0.280, 0.255), (1.12, 0.350, 0.285, 0.260),
-                (1.30, 0.335, 0.270, 0.250), (1.46, 0.315, 0.255, 0.240)])
+# tronco esguio: (altura, meia largura, meia profundidade à frente, atrás)
+TRUNK = S.body([(1.40, 0.265, 0.205, 0.195), (1.52, 0.245, 0.190, 0.180), (1.64, 0.275, 0.220, 0.195),
+                (1.80, 0.335, 0.275, 0.220), (1.92, 0.355, 0.265, 0.230), (2.02, 0.340, 0.220, 0.220),
+                (2.12, 0.220, 0.170, 0.180)])
+SKIRT_ROWS = [(1.10, 0.340, 0.260, 0.240), (1.22, 0.330, 0.255, 0.235), (1.38, 0.290, 0.225, 0.205),
+              (1.50, 0.252, 0.196, 0.186)]
+SKIRT = S.body(SKIRT_ROWS)
+
 
 def up(t, w, front, back=None, x=0.0, z=0.0):
     return ((x, t, z), w, front, front if back is None else back)
@@ -78,65 +80,92 @@ def fist(bone, tone, centre, haft, across, r):
     return S.hull(bone, tone, pts)
 
 
-def ribbon(bone, tone, path, width, thick, out):
-    """Uma fita sólida ao longo de path, `width` de través e `thick` na direção `out` (a alça da aljava)."""
-    o = Vector(out).normalized()
-    rings = []
-    pts = [Vector(p) for p in path]
-    for i, p in enumerate(pts):
-        run = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
-        across = run.cross(o).normalized() * width / 2
-        rings.append([p + across + o * thick / 2, p - across + o * thick / 2,
-                      p - across - o * thick / 2, p + across - o * thick / 2])
-    return S.skin(bone, tone, rings)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# cauda, tronco, saia, aljava
+# cabeça e capuz
+# ---------------------------------------------------------------------------------------------------------------------
+def face():
+    S.loft("head", SKIN, [up(2.000, 0.085, 0.090, 0.090, z=0.00), up(2.110, 0.080, 0.130, 0.100, z=0.04),
+                           up(2.190, 0.118, 0.185, 0.130, z=0.05), up(2.290, 0.150, 0.215, 0.150, z=0.05),
+                           up(2.400, 0.155, 0.205, 0.160, z=0.05), up(2.500, 0.135, 0.160, 0.150, z=0.04),
+                           up(2.570, 0.080, 0.080, 0.100, z=0.02)], sides=8, axis=Y)
+    # testa em sobrancelha única que faz sombra nos olhos; nariz em cunha
+    S.hull("head", "skin_lt", [(-0.150, 2.455, 0.170), (0.150, 2.455, 0.170), (-0.125, 2.400, 0.262), (0.125, 2.400, 0.262),
+                               (0.0, 2.385, 0.285), (-0.130, 2.500, 0.200), (0.130, 2.500, 0.200), (0.0, 2.520, 0.215)])
+    S.hull("head", "skin_lt", [(0.0, 2.395, 0.265), (-0.040, 2.270, 0.262), (0.040, 2.270, 0.262), (0.0, 2.262, 0.325),
+                               (0.0, 2.240, 0.262)])
+    for s in (-1, 1):
+        S.hull("head", "eye", [(s * 0.030, 2.352, 0.262), (s * 0.128, 2.378, 0.238), (s * 0.120, 2.335, 0.246),
+                               (s * 0.050, 2.325, 0.266), (s * 0.085, 2.400, 0.225), (s * 0.075, 2.350, 0.200)])
+        # orelha longa: lâmina grossa na raiz, ponta para fora e para cima, através do capuz
+        S.hull("head", "skin", [(s * 0.180, 2.420, 0.110), (s * 0.180, 2.250, 0.120), (s * 0.200, 2.320, -0.040),
+                                (s * 0.330, 2.400, 0.105), (s * 0.360, 2.470, 0.030), (s * 0.560, 2.620, -0.030)])
+
+
+def hood():
+    """Capuz: uma pele só, aberta em V à volta do rosto, que fecha sobre a testa e sobe num pico inclinado para trás."""
+    rows = ((2.000, -0.04, 0.200, 0.160, 0.200, 52, 0.10), (2.130, -0.04, 0.270, 0.185, 0.275, 50, 0.10),
+            (2.300, -0.04, 0.310, 0.225, 0.315, 44, 0.10), (2.440, -0.05, 0.305, 0.265, 0.305, 38, 0.25),
+            (2.550, -0.06, 0.275, 0.315, 0.290, 20, 0.72), (2.620, -0.08, 0.245, 0.285, 0.270, 5, 0.97),
+            (2.760, -0.14, 0.180, 0.190, 0.215, 5, 0.97), (2.930, -0.25, 0.110, 0.105, 0.135, 5, 0.97),
+            (3.060, -0.35, 0.050, 0.045, 0.062, 5, 0.97))
+    rings = [[(u, y, cz + v) for u, v in S.pleated(w, f, b, folds=5, gap=gap, apex=apex)]
+             for y, cz, w, f, b, gap, apex in rows]
+    n = len(rings[0])
+    rings.append([(0.0, 3.120, -0.410)] * n)
+    S.skin("head", HOOD, rings, paint=lambda k, i: "peak" if k >= 5 else "cloth_dk" if i >= n - 2 else "peak" if k == 4 else None)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# tronco, quadril
 # ---------------------------------------------------------------------------------------------------------------------
 def torso():
-    S.loft("spine", COWL, [up(2.140, 0.270, 0.200, 0.240), up(2.060, 0.340, 0.215, 0.305),
-                            up(1.960, 0.420, 0.235, 0.360), up(1.900, 0.445, 0.245, 0.380)], sides=10, axis=Y)
-    S.loft("spine", TUNIC, [TRUNK(t) for t in (1.30, 1.44, 1.56, 1.66, 1.80, 1.92, 2.02, 2.10, 2.16)],
-           sides=12, **TRUNK.frame)
-    # as duas correias em X que seguem o peito
-    for s in (-1, 1):
-        S.band("spine", "strap", TRUNK, [(s * 0.28, 2.03), (s * 0.10, 1.85), (-s * 0.15, 1.66), (-s * 0.24, 1.58)],
-               0.10, face=1, lift=0.03, sink=0.045)
-    S.belt("spine", "leather_dk", TRUNK, 2.045, 2.105, lift=0.025)                  # gola alta
+    S.loft("spine", TUNIC, [TRUNK(t) for t in (1.40, 1.52, 1.64, 1.80, 1.92, 2.02, 2.12)], sides=12, **TRUNK.frame)
+    for s in (-1, 1):                                                              # as duas correias em X
+        S.band("spine", "strap", TRUNK, [(s * 0.25, 2.01), (s * 0.08, 1.84), (-s * 0.12, 1.66), (-s * 0.20, 1.58)],
+               0.095, face=1, lift=0.03, sink=0.045)
+    # pano do capuz caído nos ombros (a gola do original), mais baixo atrás
+    S.loft("spine", CLOTH, [up(2.180, 0.190, 0.165, 0.205), up(2.110, 0.290, 0.215, 0.260),
+                            up(2.030, 0.385, 0.250, 0.295), up(1.950, 0.425, 0.250, 0.300),
+                            up(1.890, 0.380, 0.225, 0.270)], sides=10, axis=Y)
+    S.plate("spine", "fang", TRUNK, [(-0.05, 1.99), (0.05, 1.99), (0.0, 1.87)], face=1, lift=0.045, sink=0.02)
     pauldron()
 
 
 def pauldron():
-    """Ombreira esquerda: uma pele desenhada sobre o ombro, com a borda enrolada e a placa solta do braço."""
-    S.loft("spine", ARMOR, [((0.330, 2.085, -0.01), 0.070, 0.140, 0.150),
-                            ((0.430, 2.080, -0.01), 0.120, 0.190, 0.205),
-                            ((0.540, 2.040, -0.01), 0.145, 0.205, 0.228),
-                            ((0.618, 1.965, -0.01), 0.125, 0.180, 0.200),
-                            ((0.652, 1.900, -0.01), 0.090, 0.135, 0.150)], sides=8)
-    S.loft("spine", "armor_lt", [((0.598, 1.990, -0.01), 0.133, 0.191, 0.211),
-                                 ((0.632, 1.938, -0.01), 0.122, 0.171, 0.190),
-                                 ((0.652, 1.900, -0.01), 0.096, 0.140, 0.154)], sides=8)
-    S.loft("arm.L", "armor_dk", [((0.555, 1.955, 0.0), 0.112, 0.148, 0.158),
-                                 ((0.600, 1.860, 0.0), 0.098, 0.132, 0.142)], sides=8)
+    """Ombreira esquerda grande: duas lâminas facetadas com aresta no meio, a de baixo solta sobre o braço."""
+    S.mass("spine", ARMOR, [(0.270, 2.150, 0.0), (0.480, 2.215, 0.0), (0.690, 2.110, 0.0), (0.770, 1.900, 0.0),
+                            (0.330, 2.000, 0.245), (0.560, 2.010, 0.275), (0.730, 1.900, 0.215),
+                            (0.330, 2.000, -0.255), (0.560, 2.010, -0.285), (0.730, 1.900, -0.225),
+                            (0.400, 1.900, 0.0)])
+    S.mass("arm.L", ("armor", "armor_dk", "armor_dk"),
+           [(0.500, 1.960, 0.0), (0.700, 1.930, 0.0), (0.750, 1.700, 0.0), (0.520, 1.830, 0.205), (0.700, 1.760, 0.185),
+            (0.520, 1.830, -0.215), (0.700, 1.760, -0.195), (0.520, 1.760, 0.0)])
 
 
 def pelvis():
-    S.loft("pelvis", "pants", [up(1.02, 0.255, 0.205, 0.195), up(1.10, 0.300, 0.235, 0.220),
-                               up(1.28, 0.315, 0.245, 0.230), up(1.40, 0.290, 0.235, 0.220)], sides=10, axis=Y)
-    S.loft("pelvis", "leather_dk", [SKIRT(t) for t in (1.00, 1.12, 1.30, 1.46)], sides=10, **SKIRT.frame)
-    for s in (-1, 1):                                                              # abas pontudas sobre as coxas
-        outline = [(0.025, 1.45), (0.225, 1.43), (0.275, 1.20), (0.205, 1.01), (0.105, 0.98), (0.03, 1.14)]
-        S.plate("pelvis", "leather", SKIRT, [(s * x, t) for x, t in outline], face=1, lift=0.03, sink=0.05)
-    c = Vector((-0.295, 1.345, 0.105))
-    n = Vector((-0.78, -0.12, 0.62)).normalized()
+    S.loft("pelvis", PANTS, [up(1.00, 0.250, 0.200, 0.190), up(1.10, 0.300, 0.230, 0.215),
+                             up(1.28, 0.305, 0.235, 0.220), up(1.42, 0.270, 0.210, 0.200)], sides=10, axis=Y)
+    # saia da túnica: uma pele com a barra em bico à frente e subida nos lados
+    rings = []
+    for k, (t, w, f, b) in enumerate(reversed(SKIRT_ROWS)):
+        ring = []
+        for i in range(12):
+            a = i * math.pi / 6
+            dip = (0.0, 0.0, 0.5, 1.0)[k] * (0.15 * max(0.0, math.cos(a)) ** 2 - 0.06 * abs(math.sin(a)) ** 3)
+            ring.append((w * math.sin(a), t - dip, (f if math.cos(a) > 0 else b) * math.cos(a)))
+        rings.append(ring)
+    S.skin("pelvis", TUNIC, rings)
+    S.belt("pelvis", "leather_dk", TRUNK, 1.445, 1.565, lift=0.035)
+    S.plate("pelvis", "fang", TRUNK, [(-0.065, 1.555), (0.065, 1.555), (0.050, 1.455), (-0.050, 1.455)], face=1,
+            lift=0.055, sink=0.02)
+    # bolsa no quadril direito, deitada na saia
+    c, n = S.on(SKIRT, -0.235, 1.300)
     ax = Y.cross(n).normalized()
-    S.box("pelvis", "leather_dk", c, (0.145, 0.155, 0.085), bevel=0.025, axes=(ax, Y, n), taper=0.88)
-    S.box("pelvis", "leather", c + n * 0.028 + Y * 0.055, (0.155, 0.085, 0.085), bevel=0.02,
-          axes=(ax, Y, n), taper=0.9)
-    S.belt("pelvis", "leather_dk", TRUNK, 1.455, 1.575, lift=0.03)
-    S.plate("pelvis", "fang", TRUNK, [(-0.055, 1.525), (0.055, 1.525), (0.045, 1.455), (-0.045, 1.455)], face=1,
-            lift=0.048, sink=0.02)
+    S.box("pelvis", "pouch", c + n * 0.045, (0.170, 0.190, 0.110), bevel=0.03, axes=(ax, Y, n), taper=0.82)
+    S.box("pelvis", "leather_dk", c + n * 0.060 + Y * 0.060, (0.185, 0.090, 0.110), bevel=0.025, axes=(ax, Y, n),
+          taper=0.85)
 
 
 def legs():
@@ -175,109 +204,60 @@ def foot(s, side, x):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# cabeça e capuz
-# ---------------------------------------------------------------------------------------------------------------------
-def head():
-    S.loft("head", SKIN, [up(2.060, 0.075, 0.085, 0.080, z=0.03), up(2.13, 0.110, 0.135, 0.120, z=0.04),
-                           up(2.22, 0.145, 0.170, 0.145, z=0.04), up(2.34, 0.158, 0.175, 0.160, z=0.04),
-                           up(2.43, 0.140, 0.140, 0.155, z=0.03), up(2.49, 0.100, 0.090, 0.120, z=0.02)],
-           sides=8, axis=Y)
-    for s in (-1, 1):
-        # olho em amêndoa, inclinado para fora
-        a = math.radians(16 * s)
-        u, v = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
-        S.box("head", "eye", (s * 0.072, 2.338, 0.200), (0.088, 0.024, 0.018), bevel=0.005, axes=(u, v, Z))
-        S.box("head", "skin_dk", (s * 0.070, 2.368, 0.194), (0.105, 0.026, 0.020), bevel=0.006, axes=(u, v, Z))
-        S.profile("head", "skin", [(0.0, -0.050), (0.070, -0.052), (0.240, -0.020), (0.310, 0.030),
-                                   (0.215, 0.055), (0.070, 0.055)], 0.044,
-                  origin=(s * 0.140, 2.275, 0.050), u=(s * 0.90, 0.42, 0.0), v=(-0.42, s * 0.90, 0.0), bevel=0.008)
-    S.wedge("head", "skin_lt", (0.0, 2.292, 0.218), (0.052, 0.075, 0.098), bevel=0.007)   # nariz
-    # capuz: casco grande atrás da face, com o bico alto inclinado para trás
-    S.loft("head", COWL, [up(2.000, 0.205, 0.100, 0.175, z=0.0), up(2.080, 0.265, 0.115, 0.240, z=0.0),
-                          up(2.220, 0.295, 0.095, 0.270, z=0.0), up(2.360, 0.288, 0.075, 0.262, z=0.0),
-                          up(2.460, 0.250, 0.052, 0.230, z=-0.01), up(2.530, 0.195, 0.030, 0.180, z=-0.02),
-                          up(2.565, 0.120, 0.015, 0.115, z=-0.03)], sides=10, axis=Y)
-    S.loft("head", PEAK, [up(2.400, 0.215, 0.055, 0.195, x=0.0, z=-0.085),
-                          up(2.520, 0.185, 0.042, 0.175, x=0.010, z=-0.150),
-                          up(2.625, 0.140, 0.030, 0.140, x=0.026, z=-0.220),
-                          up(2.705, 0.085, 0.020, 0.090, x=0.046, z=-0.285),
-                          up(2.755, 0.032, 0.010, 0.036, x=0.062, z=-0.330),
-                          up(2.770, 0.0, 0.0, 0.0, x=0.072, z=-0.360)], sides=6, axis=Y, shape="point")
-
-
-# ---------------------------------------------------------------------------------------------------------------------
 # braços, arco, lanterna
 # ---------------------------------------------------------------------------------------------------------------------
 def arms():
-    # esquerdo: braço do arco, com vambrace de aço
-    sh = Vector((SH_X, SH_Y, 0.0))
-    S.joint("arm.L", "leather", sh, 0.13, 0.12)
-    S.loft("arm.L", TUNIC, [((0.450, 2.030, 0.0), 0.130, 0.145, 0.140),
-                            ((0.460, 1.900, 0.0), 0.125, 0.140, 0.135),
-                            ((0.480, 1.720, 0.0), 0.115, 0.130, 0.125),
-                            ((0.500, 1.540, 0.0), 0.092, 0.105, 0.100)], sides=8)
-    S.joint("forearm.L", "armor", (EL_X, EL_Y, 0.0), 0.11, 0.10)
-    S.loft("forearm.L", ARMOR, [((0.500, 1.500, 0.0), 0.100, 0.112, 0.105),
-                                ((0.490, 1.400, 0.090), 0.110, 0.120, 0.110),
-                                ((0.470, 1.300, 0.170), 0.100, 0.110, 0.100),
-                                ((0.445, 1.190, 0.255), 0.082, 0.092, 0.085)], sides=8)
-    S.loft("forearm.L", "armor_lt", [((0.443, 1.205, 0.243), 0.090, 0.100, 0.092),
-                                     ((0.438, 1.170, 0.270), 0.104, 0.112, 0.100),
-                                     ((0.433, 1.145, 0.283), 0.086, 0.094, 0.086)], sides=8)   # braçadeira do punho
-    fist("forearm.L", "glove", HAND_L, BOW_DIR, (0.5, -0.4, 0.5), 0.078)
-    # direito: luva longa da lanterna
-    sh = Vector((-SH_X, SH_Y, 0.0))
-    S.joint("arm.R", "leather", sh, 0.13, 0.12)
-    S.loft("arm.R", TUNIC, [((-0.450, 2.030, 0.0), 0.130, 0.145, 0.140),
-                            ((-0.460, 1.900, -0.01), 0.125, 0.140, 0.135),
-                            ((-0.500, 1.700, -0.03), 0.112, 0.126, 0.120),
-                            ((-0.520, 1.540, -0.04), 0.090, 0.100, 0.095)], sides=8)
-    S.joint("forearm.R", "glove", (-0.52, 1.52, -0.04), 0.105, 0.10)
-    S.loft("forearm.R", GLOVE, [((-0.520, 1.520, -0.04), 0.095, 0.105, 0.100),
-                                ((-0.540, 1.400, 0.0), 0.100, 0.110, 0.105),
-                                ((-0.552, 1.260, 0.04), 0.092, 0.100, 0.095),
-                                ((-0.560, 1.140, 0.06), 0.082, 0.090, 0.085)], sides=8)
-    S.loft("forearm.R", "glove_lt", [((-0.532, 1.395, 0.0), 0.105, 0.115, 0.110),
-                                     ((-0.536, 1.360, 0.01), 0.112, 0.120, 0.115),
-                                     ((-0.542, 1.315, 0.02), 0.106, 0.114, 0.108)], sides=8)   # dobra da luva
-    fist("forearm.R", "glove", HAND_R, X, Z, 0.078)
+    # esquerdo: manga de pano, cotoveleira e braçadeira de aço, punho na empunhadura do arco
+    S.joint("arm.L", "cloth", (SH_X, SH_Y, 0.0), 0.115, 0.11, grow=1.08)
+    S.loft("arm.L", CLOTH, [((0.440, 2.080, 0.0), 0.080, 0.105, 0.105), ((0.455, 2.000, 0.0), 0.122, 0.140, 0.135), ((0.465, 1.880, 0.0), 0.122, 0.136, 0.132),
+                            ((0.490, 1.700, 0.0), 0.108, 0.120, 0.118), ((0.515, 1.540, 0.0), 0.090, 0.100, 0.098)],
+           sides=8)
+    S.joint("forearm.L", "armor", (0.52, 1.52, 0.0), 0.105, 0.10)
+    S.loft("forearm.L", ARMOR, [((0.520, 1.520, 0.0), 0.098, 0.108, 0.102), ((0.500, 1.410, 0.085), 0.118, 0.128, 0.112),
+                                ((0.475, 1.310, 0.165), 0.108, 0.116, 0.102), ((0.452, 1.235, 0.222), 0.088, 0.094, 0.088)],
+           sides=6)
+    S.loft("forearm.L", "glove", [((0.455, 1.250, 0.212), 0.080, 0.086, 0.082), ((0.425, 1.130, 0.292), 0.076, 0.082, 0.078)],
+           sides=6)
+    fist("forearm.L", "glove_lt", HAND_L, BOW_DIR, (0.5, -0.4, 0.5), 0.095)
+    # direito: manga de pano, luva longa, punho na argola da lanterna
+    S.joint("arm.R", "cloth", (-SH_X, SH_Y, 0.0), 0.115, 0.11, grow=1.08)
+    S.loft("arm.R", CLOTH, [((-0.440, 2.080, 0.0), 0.080, 0.105, 0.105), ((-0.455, 2.000, 0.0), 0.122, 0.140, 0.135), ((-0.465, 1.880, -0.01), 0.122, 0.136, 0.132),
+                            ((-0.500, 1.700, -0.03), 0.108, 0.120, 0.118), ((-0.520, 1.540, -0.04), 0.090, 0.100, 0.098)],
+           sides=8)
+    S.joint("forearm.R", "leather_dk", (-0.52, 1.52, -0.04), 0.105, 0.10)
+    S.loft("forearm.R", GLOVE, [((-0.520, 1.520, -0.04), 0.095, 0.105, 0.100), ((-0.538, 1.400, 0.0), 0.118, 0.126, 0.118),
+                                ((-0.552, 1.260, 0.04), 0.098, 0.106, 0.100), ((-0.560, 1.130, 0.065), 0.080, 0.086, 0.082)],
+           sides=6)
+    fist("forearm.R", "glove_lt", HAND_R, X, Z, 0.092)
 
 
 def bow():
-    """Arco recurvo na mesma empunhadura e no mesmo eixo do original: um braço sobe para fora, o outro desce para a frente."""
-    grip = HAND_L
-    upper = [grip, (0.62, 1.22, 0.2), (0.86, 1.42, 0.12), (1.04, 1.6, -0.06)]
-    lower = [grip, (0.2, 1.2, 0.46), (-0.05, 1.32, 0.66), (-0.22, 1.5, 0.76)]
-    radii = [(0.13, 0.13), (0.13, 0.12), (0.11, 0.1), (0.07, 0.07)]
-    H.chain("forearm.L", "bow", upper, radii, sides=6)
-    H.chain("forearm.L", "bow", lower, radii, sides=6)
+    """Arco recurvo no caminho, nas pontas e na empunhadura do original; os braços são uma pele só, larga no plano do
+    arco e afinando até a ponta, em três tons."""
+    upper = [HAND_L, (0.62, 1.22, 0.2), (0.86, 1.42, 0.12), (1.04, 1.6, -0.06)]
+    lower = [HAND_L, (0.2, 1.2, 0.46), (-0.05, 1.32, 0.66), (-0.22, 1.5, 0.76)]
+    path = lower[:0:-1] + upper
+    across = (Vector(upper[-1]) - Vector(HAND_L)).cross(Vector(lower[-1]) - Vector(HAND_L)).normalized()
+    dims = [(0.07, 0.07), (0.095, 0.125), (0.115, 0.150), (0.125, 0.125), (0.115, 0.150), (0.095, 0.125), (0.07, 0.07)]
+    S.sweep("forearm.L", BOW, [(p, *d) for p, d in zip(path, dims)], side=across, sides=6)
     H.frustum("forearm.L", "string", upper[-1], lower[-1], (0.035, 0.035), (0.035, 0.035), sides=4)
 
 
 def lantern():
-    """Lanterna pendurada no cinto, encostada no quadril direito: o corpo anda com a pelve, não com a mão."""
-    x, z, b = -0.30, 0.20, "pelvis"
-    y0 = 0.47                                   # a argola entra no cinto, tudo desce para o quadril
-    S.ring(b, "leather_dk", (x, 0.945 + y0, z), X, 0.040, 0.013, segments=10, sides=5)         # argola no cinto
-    S.loft(b, "armor_dk", [((x, 0.965 + y0, z), 0.014, 0.014), ((x, 0.875 + y0, z), 0.018, 0.018)],
-           sides=5, axis=Y)                                                                     # haste
-    S.lathe(b, "armor_dk", (x, 0.805 + y0, z), (x, 0.875 + y0, z),
-            [(0.118, 0.0), (0.098, 0.25), (0.058, 0.62), (0.050, 0.88), (0.072, 1.0)], sides=6)   # chapéu
-    S.lathe(b, "armor", (x, 0.790 + y0, z), (x, 0.760 + y0, z), [(0.078, 0.0), (0.086, 1.0)], sides=6)
-    S.loft(b, ("glow_lt", "glow", "glow_dk"), [((x, 0.565 + y0, z), 0.066, 0.066),
-                                                ((x, 0.615 + y0, z), 0.088, 0.088),
-                                                ((x, 0.685 + y0, z), 0.100, 0.100),
-                                                ((x, 0.750 + y0, z), 0.090, 0.090),
-                                                ((x, 0.780 + y0, z), 0.066, 0.066)], sides=6, axis=Y)
-    for a in (0.0, math.pi / 2):                                                                 # quatro nervuras
-        dx, dz = math.cos(a) * 0.096, math.sin(a) * 0.096
-        S.loft(b, "armor_dk", [((x + dx, 0.580 + y0, z + dz), 0.010, 0.013),
-                               ((x + dx, 0.760 + y0, z + dz), 0.010, 0.013)], sides=4, axis=Y)
-    # base recortada: seção plissada em duas alturas
-    skirt = S.pleated(0.085, 0.085, folds=6, deep=0.32)
-    S.loft(b, "armor_dk", [((x, 0.585 + y0, z), [(a * 0.72, b * 0.72) for a, b in skirt]),
-                           ((x, 0.520 + y0, z), skirt), ((x, 0.480 + y0, z), [(a * 1.06, b * 1.06) for a, b in skirt])],
-           sides=12, axis=Y)
+    """Lanterna pendurada da mão direita (como no original): argola no punho, tampa, vidro roxo entre quatro
+    montantes, base em coroa."""
+    x, z, b = HAND_R[0], HAND_R[2], "forearm.R"
+    S.loft(b, "armor_dk", [((x, HAND_R[1] - 0.05, z), 0.032, 0.032), ((x, 0.87, z), 0.032, 0.032)], sides=4, axis=Y)
+    S.lathe(b, ARMOR, (x, 0.785, z), (x, 0.905, z), [(0.175, 0.0), (0.150, 0.28), (0.075, 0.75), (0.045, 1.0)], sides=4)
+    S.loft(b, GLOW, [((x, 0.480, z), 0.125, 0.125), ((x, 0.640, z), 0.165, 0.165), ((x, 0.800, z), 0.140, 0.140)],
+           sides=4, axis=Y)
+    for sx, sz in ((1, 1), (-1, 1), (-1, -1), (1, -1)):                              # montantes nos quatro cantos
+        S.loft(b, "armor_dk", [((x + sx * 0.094, 0.470, z + sz * 0.094), 0.026, 0.026),
+                               ((x + sx * 0.122, 0.640, z + sz * 0.122), 0.026, 0.026),
+                               ((x + sx * 0.104, 0.810, z + sz * 0.104), 0.026, 0.026)], sides=4, axis=Y)
+    crown = S.pleated(0.150, 0.150, folds=4, deep=0.34)
+    S.loft(b, "armor", [((x, 0.500, z), [(u * 0.80, v * 0.80) for u, v in crown]), ((x, 0.440, z), crown),
+                        ((x, 0.400, z), [(u * 0.62, v * 0.62) for u, v in crown])], sides=8, axis=Y)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -293,9 +273,9 @@ def drape(p):
 
 
 def cape():
-    rows = ((2.090, 0.250, -0.330, -0.200), (1.950, 0.330, -0.395, -0.225), (1.700, 0.400, -0.430, -0.250),
-            (1.400, 0.450, -0.455, -0.270), (1.100, 0.480, -0.475, -0.285), (0.860, 0.500, -0.490, -0.295))
-    hem = (0.420, 0.520, 0.600, 0.360, 0.600, 0.520, 0.420)
+    rows = ((2.080, 0.270, -0.345, -0.215), (1.940, 0.340, -0.395, -0.235), (1.700, 0.390, -0.425, -0.250),
+            (1.400, 0.430, -0.450, -0.270), (1.100, 0.465, -0.470, -0.285), (0.800, 0.490, -0.485, -0.295))
+    hem = (0.420, 0.560, 0.640, 0.380, 0.640, 0.560, 0.420)                          # barra em três pontas
     grid = []
     for y, w, zc, ze in rows:
         grid.append([(-w + 2 * w * k / 6, y, zc + (ze - zc) * ((-w + 2 * w * k / 6) / w) ** 2) for k in range(7)])
@@ -305,31 +285,25 @@ def cape():
 
 
 def quiver():
-    bottom, top = Vector((0.05, 1.360, -0.555)), Vector((0.260, 2.235, -0.455))
+    bottom, top = Vector((-0.09, 1.380, -0.560)), Vector((0.300, 2.340, -0.480))
     d = (top - bottom).normalized()
-    S.loft("spine", "leather", [(tuple(bottom), 0.072, 0.072), (tuple(bottom.lerp(top, 0.45)), 0.090, 0.090),
-                                (tuple(bottom.lerp(top, 0.9)), 0.098, 0.098), (tuple(top), 0.094, 0.094)],
-           sides=8, side=X, front=Z, axis=d)
-    S.loft("spine", "leather_dk", [(tuple(bottom.lerp(top, 0.0)), 0.074, 0.074), (tuple(bottom.lerp(top, 0.16)), 0.082, 0.082),
-                                   (tuple(bottom.lerp(top, 0.30)), 0.089, 0.089)], sides=8, side=X, front=Z, axis=d)
-    S.loft("spine", "armor_dk", [(tuple(bottom.lerp(top, 0.86)), 0.099, 0.099), (tuple(bottom.lerp(top, 0.95)), 0.104, 0.104),
-                                 (tuple(top), 0.090, 0.090)], sides=8, side=X, front=Z, axis=d)
-    S.loft("spine", "strap", [(tuple(bottom.lerp(top, 0.28)), 0.096, 0.096), (tuple(bottom.lerp(top, 0.36)), 0.097, 0.097)],
-           sides=8, side=X, front=Z, axis=d)
-    # alça da aljava sobre a capa
-    path = [(-0.235, 2.030, -0.348), (-0.05, 1.830, -0.428), (0.16, 1.600, -0.468), (0.285, 1.420, -0.482)]
-    ribbon("spine", "leather_lt", path, 0.120, 0.030, (0.0, 0.25, -1.0))
-    # flechas: três hastes claras e a pena em leque
-    for off in (-0.052, 0.0, 0.052):
-        a = top + Vector((off, 0.03, -0.015))
-        b = top + Vector((off * 1.15, 0.24 + abs(off) * 0.2, -0.055))
-        S.loft("spine", "strap", [(tuple(a), 0.020, 0.020), (tuple(b), 0.017, 0.017)], sides=4)
-        S.loft("spine", "bow_dk", [(tuple(a.lerp(b, 0.42)), 0.023, 0.070), (tuple(a.lerp(b, 0.78)), 0.020, 0.076),
-                                   (tuple(b), 0.012, 0.032)], sides=4, side=X, front=Z, axis=Y)
+    S.loft("spine", ARMOR, [(tuple(bottom), 0.070, 0.050, 0.060), (tuple(bottom.lerp(top, 0.12)), 0.100, 0.070, 0.080),
+                            (tuple(bottom.lerp(top, 0.85)), 0.125, 0.085, 0.095), (tuple(top), 0.120, 0.080, 0.090)],
+           sides=6, side=X, front=Z, axis=d)
+    S.loft("spine", "armor_lt", [(tuple(bottom.lerp(top, 0.86)), 0.135, 0.095, 0.105),
+                                 (tuple(bottom.lerp(top, 0.97)), 0.140, 0.100, 0.110),
+                                 (tuple(top + d * 0.02), 0.120, 0.082, 0.092)], sides=6, side=X, front=Z, axis=d)
+    # penas: três lâminas claras em leque sobre a boca
+    for off in (-0.065, 0.0, 0.065):
+        a = top + Vector((off, 0.0, 0.0))
+        tip = top + d * (0.27 - abs(off) * 1.2) + Vector((off * 1.2, 0.0, 0.0))
+        S.loft("spine", "string", [(tuple(a), 0.030, 0.050), (tuple(a.lerp(tip, 0.55)), 0.038, 0.075),
+                                   (tuple(tip), 0.016, 0.030)], sides=4, side=X, front=Z)
 
 
 def make():
-    head()
+    face()
+    hood()
     torso()
     pelvis()
     cape()

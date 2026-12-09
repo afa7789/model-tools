@@ -1,17 +1,15 @@
-"""Plague Bearer (u007): refeito no playtest alpha-19 ("desproporcional, não parece mais um zumbi grande, roupa preta
-demais"). Um zumbi grande e inchado, medido em artifacts/model-sheets/refs/u007/sheet.jpg: barriga enorme de pele
-verde-pálida podre À MOSTRA (costura, manchas roxas, bolhas, a placa de metal da prancha), poucos trapos (tanga rasgada
-oliva e uma tira no peito), sacos da peste e vidros de gosma verde no cinto de corda, respiro com fumaça verde no ombro
-e a mangueira da prancha; braços compridos e magros, a mão direita ergue um saco da peste pela corda (o golpe por cima).
-Tamanho: escala de data/models.tsv fixada para ele ficar entre o Suffocated Zombie e o Flesh Golem na partida.
-Rodada de 2026-11-27: o saco pende num osso próprio ("censer") chaveado aqui (_censer): a prumo no mundo, esticado na
-linha do antebraço nos golpes, balançado no trejeito do spell (a unidade não lança nada: Rot é aura, Infection é no
-golpe), pousado no chão na morte, sempre fora da barriga e da cabeça; os golpes são resolvidos no braço da própria
-unidade (own_arm) e a mão bate nua (hand="R:-"). Rodada 2: o saco tem peso (SMASH/SWEEP: só segue a linha do antebraço
-enquanto é girado; no contato cai sobre o alvo, a corda afrouxa, quica e volta em pêndulo), corda mais comprida (0,95),
-balanço no idle e no andar, tronco jogando de lado no andar, os dois braços abertos na morte.
+"""Portador da Peste (u007), padrão de geometria v2: o mesmo zumbi grande e inchado do original (pele verde-pálida
+podre à mostra, barriga com costura em arco e a placa de metal, tanga e tira oliva, cinto de corda com sacos da peste e
+vidros de gosma, respiro com fumaça no ombro e a mangueira, braços compridos e magros, o saco da peste erguido pela
+corda na mão direita), refeito com tronco em pele única (barriga caída à frente, corcunda), cabeça esculpida (crânio,
+arcada, queixo mole caído), juntas sobre os pivôs, tanga de pano com barra rasgada, retalhos poucos e grandes.
+Parentesco com o Zumbi Sufocado (n01K), de quem é a evolução: a mesma estopa creme do saco (lá na cabeça, aqui na
+corda e no cinto), a mesma pele pálida de afogado, a mangueira e o respiro; aqui o corpo inchou e apodreceu.
 
-    blender -b --factory-startup -P tools/blender/units/u007.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/u007.py OUT_ID=u007-v2 tools/blender/hand_review.sh u007 biped
+
+Esqueleto, joints(), constantes de pose, o osso "censer" e todo o chaveamento do saco (_censer, _death, _rolled) são
+os do original (tools/blender/units/u007.py), sem mudança.
 """
 import math
 import pathlib
@@ -19,15 +17,19 @@ import sys
 
 from mathutils import Vector
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # pele verde-pálida podre (o tom dominante), manchas roxas e verde-escuras; trapos oliva, nada de preto
-    "skin": 0xA9BC86, "skin_lt": 0xC8D6A4, "rot": 0x71844E, "bruise": 0x7E4058, "stitch": 0x5A463C, "pus": 0xDDE57A,
+PALETTE = {     # os tons do original; a gosma saturada fica só no respiro e nos vidros (um acento, pequeno)
+    "skin": 0xA9BC86, "skin_lt": 0xC8D6A4, "rot": 0x71844E, "bruise": 0x7E4058, "stitch": 0x5A463C,
     "rag": 0x7E6E4A, "rag_dk": 0x625538, "rope": 0x9A7C50, "boot": 0x5A4636, "sole": 0x3A2E28, "mouth": 0x4A3036,
-    "sack": 0xB49C6C, "sack_dk": 0x927C52, "glass": 0x7FCF96, "ooze": 0x3CF06A, "ooze_lt": 0x9CFFA0,
-    "metal": 0x8C8E94, "metal_dk": 0x5E5E66, "hose": 0x2FA058,
+    "sack": 0xC8B282, "sack_dk": 0x927C52, "glass": 0x7FCF96, "ooze": 0x3CF06A, "ooze_lt": 0x9CFFA0,
+    "metal": 0x8C8E94, "metal_dk": 0x5E5E66, "hose": 0x2FA058, "boot_lt": 0x735C4A, "stain": 0x7C8650,
 }
+SKIN = ("skin_lt", "skin", "rot")
+BOOT = ("boot_lt", "boot", "sole")
 
 HIP, KNEE, ANKLE, LEG_X = 0.98, 0.5, 0.16, 0.32
 WAIST, NECK, TOP = 1.36, 2.08, 2.62
@@ -36,109 +38,187 @@ SH_X, SH_Y = 0.6, 1.98
 L_EL, L_WR = (0.84, 1.48, 0.26), (0.8, 1.04, 0.6)
 R_EL, R_WR = (-0.86, 1.82, 0.46), (-0.74, 2.26, 1.0)
 # o saco pende de uma corda: osso próprio ("censer", filho do antebraço, da mão ao centro do saco), chaveado por quadro
-# em _censer. Preso rígido ao antebraço ele media como uma lâmina apontada para BAIXO, contra o antebraço erguido: os
-# golpes viravam o braço para apontar essa "lâmina" (o braço descia para o lado) e o saco entrava na barriga.
+# em _censer.
 GRIP = Vector(R_WR) + (Vector(R_WR) - Vector(R_EL)).normalized() * 0.16
 ROPE = 0.95
 SACK = GRIP - Vector((0, ROPE, 0))
 CENSER = [("censer", "forearm.R", tuple(GRIP), tuple(SACK))]
-# a barriga: (y, meia largura, meia profundidade, z do centro), dos quadris ao peito
-BELLY = ((0.78, 0.36, 0.34, 0.06), (0.94, 0.6, 0.58, 0.14), (1.18, 0.76, 0.74, 0.2), (1.44, 0.76, 0.72, 0.2),
-         (1.7, 0.66, 0.6, 0.14), (1.92, 0.52, 0.44, 0.06), (2.08, 0.36, 0.3, 0.02))
+HZ = 0.24       # a cabeça afundada à frente entre os ombros (os ossos não mudam)
+
+# tronco: (altura, meia largura, meia profundidade à frente, atrás): barriga caída à frente, peito recolhido, corcunda
+TRUNK = S.body([(0.76, 0.34, 0.36, 0.28), (0.92, 0.6, 0.74, 0.44), (1.12, 0.76, 0.98, 0.52), (1.4, 0.78, 0.94, 0.54),
+                (1.66, 0.7, 0.72, 0.54), (1.9, 0.66, 0.5, 0.54), (2.06, 0.5, 0.36, 0.46), (2.18, 0.26, 0.22, 0.3)])
+
+
+def around(deg, rx, rf, rb, y):
+    """O ponto a `deg` graus da frente na elipse (rx, rf à frente, rb atrás) na altura y."""
+    a = math.radians(deg)
+    return (rx * math.sin(a), y, (rf if math.cos(a) > 0 else rb) * math.cos(a))
 
 
 def head():
-    """Cabeça pequena e careca afundada à frente entre os ombros, queixo mole caído; sem olhos (a prancha só sugere)."""
-    H.frustum("head", "skin", (0, 1.98, 0.2), (0, 2.34, 0.26), (0.2, 0.2), (0.22, 0.22), sides=8)
-    H.frustum("head", "skin_lt", (0, 2.34, 0.26), (0, 2.5, 0.22), (0.22, 0.22), (0.12, 0.13), sides=8)
-    H.frustum("head", "rot", (0, 1.96, 0.36), (0, 2.12, 0.42), (0.13, 0.08), (0.16, 0.09), sides=6)           # queixo caído
-    H.box("head", "mouth", (0, 2.13, 0.44), (0.18, 0.06, 0.03))
-    H.frustum("head", "bruise", (0.12, 2.26, 0.36), (0.16, 2.3, 0.4), (0.06, 0.05), (0.04, 0.03), sides=5)    # mancha na testa
+    """Cabeça pequena e careca afundada à frente: crânio com arcada saliente e maçãs, órbitas fundas numa sombra só
+    (sem olhos), boca aberta escura e o queixo mole caído de lado."""
+    z = HZ
+    S.joint("head", "skin", (0, 2.08, z - 0.12), 0.25, 0.25, squash=0.7)                      # rolo do pescoço
+    skull = S.ball((0, 2.34, z), (0.26, 0.25, 0.28), n=16)
+    skull += [(s * 0.2, 2.33, z + 0.24) for s in (-1, 1)] + [(0, 2.36, z + 0.29)]            # arcada
+    skull += [(s * 0.21, 2.16, z + 0.2) for s in (-1, 1)] + [(s * 0.14, 2.1, z + 0.02) for s in (-1, 1)]     # maçãs, base
+    skull += [(0, 2.2, z - 0.27)]                                                            # nuca
+    S.mass("head", SKIN, skull)
+    S.box("head", "mouth", (0, 2.255, z + 0.2), (0.36, 0.1, 0.1), bevel=0.02)                # órbitas: uma sombra funda
+    S.limb("head", "skin", (0, 2.33, z + 0.26), (0, 2.17, z + 0.3), (0.06, 0.05), (0.075, 0.06), sides=5)   # nariz roído
+    S.box("head", "mouth", (0, 2.07, z + 0.17), (0.3, 0.16, 0.16), bevel=0.03)               # a boca aberta
+    jaw = [(-0.17, 2.06, z + 0.02), (0.19, 2.04, z + 0.02), (-0.2, 1.98, z + 0.2), (0.2, 1.94, z + 0.22),
+           (-0.1, 1.9, z + 0.34), (0.14, 1.86, z + 0.36), (-0.08, 2.0, z + 0.36), (0.14, 1.97, z + 0.38),
+           (-0.12, 1.92, z + 0.06), (0.14, 1.88, z + 0.08)]
+    S.hull("head", ("skin", "rot", "rot"), jaw)                                              # queixo caído, torto
+    S.hull("head", "bruise", S.ball((0.14, 2.46, z + 0.06), (0.17, 0.1, 0.2), n=10))       # mancha na testa
 
 
-def belly():
-    """A barriga inchada à mostra: anéis de pele no pelve e no tronco, manchas, bolhas, a costura em arco e a placa."""
-    for (y0, w0, d0, z0), (y1, w1, d1, z1) in zip(BELLY, BELLY[1:]):
-        H.frustum("pelvis" if y1 <= WAIST else "spine", "skin", (0, y0, z0), (0, y1, z1), (w0, d0), (w1, d1), sides=10)
-    for x, y, z, r, tone in ((0.42, 1.5, 0.78, 0.18, "bruise"), (-0.5, 1.2, 0.68, 0.16, "rot"), (0.3, 1.0, 0.66, 0.13, "rot"),
-                             (-0.24, 1.76, 0.6, 0.14, "bruise"), (0.62, 1.12, 0.42, 0.15, "bruise")):
-        H.frustum("spine" if y > WAIST else "pelvis", tone, (x * 0.96, y, z * 0.97), (x, y, z + 0.06), (r, r * 0.8), (r * 0.8, r * 0.6), sides=6)
-    for x, y, z in ((0.12, 1.62, 0.9), (-0.36, 1.46, 0.86), (0.5, 1.28, 0.72)):                             # bolhas
-        H.frustum("spine", "pus", (x, y, z), (x * 1.04, y, z + 0.08), (0.07, 0.07), (0.03, 0.03), sides=6)
-    for i in range(7):                                                                                       # costura em arco
-        t = i / 6
-        x, y = -0.46 + 0.92 * t, 1.3 - 0.12 * (1 - (2 * t - 1) ** 2)
-        z = 0.9 - 0.2 * abs(2 * t - 1)
-        H.box("spine" if y > WAIST else "pelvis", "stitch", (x, y, z), (0.03, 0.16, 0.05))
-    H.box("spine", "bruise", (0, 1.52, 0.9), (0.4, 0.34, 0.04))                                              # placa da prancha
-    H.box("spine", "metal", (0, 1.52, 0.93), (0.3, 0.26, 0.04))
-    H.frustum("spine", "skin_lt", (0, 1.9, 0.0), (0, 2.18, 0.0), (0.56, 0.42), (0.3, 0.26), sides=8)          # ombros caídos
+def torso():
+    """A barriga inchada à mostra numa pele só, a corcunda clara, a costura em arco, a placa e três manchas grandes."""
+    S.loft("pelvis", ("skin", "skin", "rot"), [TRUNK(t) for t in (0.76, 0.92, 1.12, 1.4)], sides=12, **TRUNK.frame)
+    S.loft("spine", SKIN, [TRUNK(t) for t in (1.3, 1.4, 1.66, 1.9, 2.06, 2.18)], sides=12, **TRUNK.frame)
+    S.hull("spine", "skin_lt", S.ball((0, 2.1, -0.12), (0.4, 0.14, 0.3), n=14))              # corcunda / rolo da nuca
+    # manchas: poucas e grandes
+    S.plate("pelvis", "bruise", TRUNK, [(-0.68, 1.04), (-0.5, 0.94), (-0.32, 1.0), (-0.26, 1.16), (-0.4, 1.3), (-0.62, 1.28)])
+    S.plate("spine", "bruise", TRUNK, [(-0.54, 1.66), (-0.36, 1.58), (-0.2, 1.72), (-0.24, 1.92), (-0.4, 1.98), (-0.52, 1.86)])
+    S.plate("spine", "bruise", TRUNK, [(0.04, 1.62), (0.2, 1.46), (0.44, 1.5), (0.54, 1.72), (0.4, 1.92), (0.16, 1.88)], face=-1)
+    S.plate("pelvis", "rot", TRUNK, [(-0.5, 1.0), (-0.28, 0.94), (-0.1, 1.06), (-0.16, 1.26), (-0.4, 1.3)], face=-1)
+    S.plate("pelvis", "rot", TRUNK, [(0.3, 0.98), (0.62, 1.04), (0.58, 1.28), (0.34, 1.22)])
+    # a costura em arco sob a placa: uma linha larga e cinco pontos atravessados
+    arc = [(-0.56 + 1.12 * i / 6, 1.3 - 0.16 * (1 - (2 * i / 6 - 1) ** 2)) for i in range(7)]
+    for (x0, t0), (x1, t1) in zip(arc, arc[1:]):
+        S.plate("pelvis", "stitch", TRUNK, [(x0, t0 - 0.04), (x1, t1 - 0.04), (x1, t1 + 0.04), (x0, t0 + 0.04)], lift=0.03)
+    for x, t in arc[1:-1]:
+        p, n = S.on(TRUNK, x, t)
+        S.box("pelvis", "stitch", p + n * 0.02, (0.06, 0.18, 0.07), bevel=0.015, axes=(X, Y.cross(n).cross(n) * -1, n))
+    # a placa de metal da prancha sobre a ferida
+    S.plate("spine", "bruise", TRUNK, [(-0.26, 1.38), (0.2, 1.4), (0.36, 1.52), (0.3, 1.78), (0.06, 1.84), (-0.3, 1.76), (-0.36, 1.56)], lift=0.03)
+    S.plate("spine", "metal", TRUNK, [(-0.2, 1.46), (0.2, 1.46), (0.2, 1.74), (-0.2, 1.74)], lift=0.08)
+
+
+TEAR = (0.0, 0.2, 0.02, 0.26, 0.0, 0.14, 0.24, 0.0, 0.22, 0.04, 0.18, 0.0, 0.26, 0.08)     # a barra rasgada, irregular
 
 
 def rags():
-    """Poucos trapos: tanga rasgada no quadril, uma tira oliva cruzando o peito, cinto de corda sob a barriga."""
-    H.frustum("pelvis", "rag", (0, 0.74, 0.04), (0, 1.0, 0.08), (0.48, 0.42), (0.6, 0.56), sides=8)
-    for x, z in ((0.34, 0.36), (-0.3, 0.4), (0.0, 0.48), (0.52, -0.1), (-0.5, -0.06), (0.1, -0.4)):           # farrapos da barra
-        H.frustum("pelvis", "rag_dk", (x, 0.82, z), (x * 1.05, 0.52, z * 1.08), (0.11, 0.04), (0.04, 0.02), sides=4)
-    H.frustum("pelvis", "rope", (0, 0.96, 0.1), (0, 1.04, 0.12), (0.64, 0.6), (0.64, 0.6), sides=10)
-    strap = [(0.5, 2.06, 0.18), (0.3, 1.86, 0.64), (-0.1, 1.5, 0.86), (-0.46, 1.16, 0.76), (-0.64, 1.0, 0.4)]
-    H.chain(["spine", "spine", "spine", "pelvis"], "rag_dk", strap, [(0.1, 0.03)] * 5, sides=4)
+    """Tanga de pano rasgada pendurada sob a barriga (a barra acompanha as coxas), cinto de corda, a tira no peito."""
+    n = 14
+    rows = ((1.04, 0.66, 0.82, 0.5, 0.0), (0.84, 0.64, 0.64, 0.5, 0.05), (0.62, 0.63, 0.56, 0.5, 0.1))
+    rings = []
+    for y, rx, rf, rb, flute in rows:
+        ring = []
+        for i in range(n):
+            k = 1 + flute * (1 if i % 2 else -1)
+            drop = TEAR[i] if flute > 0.08 else 0.0
+            ring.append(around((i + 0.5) * 360 / n, rx * k, rf * k, rb * k, y - drop))
+        rings.append(ring)
+
+    def hem(p):
+        if p[1] > 0.9:
+            return {"pelvis": 1.0}
+        return {"pelvis": 0.45, "thigh.L" if p[0] > 0 else "thigh.R": 0.55}
+
+    for part in S.skin("pelvis", ("rag", "rag", "rag_dk"), rings, paint=lambda k, i: "rag_dk" if k == 1 else "rag"):
+        H.soft(part, hem)
+    S.belt("pelvis", "rope", TRUNK, 0.97, 1.08, lift=0.045, sides=12)
+    S.band("spine", "rag_dk", TRUNK, [(0.44, 2.04), (0.2, 1.8), (-0.14, 1.5), (-0.26, 1.4)], 0.22, lift=0.04, steps=5)
+    S.band("pelvis", "rag_dk", TRUNK, [(-0.24, 1.42), (-0.46, 1.2), (-0.58, 1.04)], 0.22, lift=0.04, steps=5)
+    S.band("spine", "rag_dk", TRUNK, [(0.44, 2.04), (0.16, 1.74), (-0.2, 1.4)], 0.22, face=-1, lift=0.04, steps=5)
+    S.band("pelvis", "rag_dk", TRUNK, [(-0.18, 1.42), (-0.44, 1.2), (-0.58, 1.04)], 0.22, face=-1, lift=0.04, steps=5)
+
+
+def belt_sack(x, z):
+    """Saco da peste amarrado ao cinto: uma pele só, boca franzida, bojo e fundo encharcado."""
+    top = Vector((x, 1.04, z))
+    out = Vector((x, 0, z)).normalized()
+    rows = ((0.0, 0.0, 0.05), (0.06, 0.02, 0.1), (0.12, 0.03, 0.07), (0.26, 0.08, 0.18), (0.42, 0.1, 0.23),
+            (0.54, 0.09, 0.17), (0.6, 0.09, 0.0))
+    tones = ("sack_dk", "rope", "sack", "sack", "sack_dk", "sack_dk")
+    S.sweep("pelvis", "sack", [(top - Y * d + out * o, r) for d, o, r in rows], sides=7, paint=lambda k, i: tones[k])
+
+
+def jar(x, z):
+    """Vidro de gosma pendurado no cinto: tampa de metal, vidro torneado, a gosma no fundo."""
+    a, b = Vector((x, 0.98, z)), Vector((x, 0.6, z + 0.04))
+    S.lathe("pelvis", "metal_dk", a, b, [(0.05, -0.1), (0.09, 0.0), (0.09, 0.14), (0.06, 0.18)], sides=8)
+    S.lathe("pelvis", "glass", a, b, [(0.06, 0.16), (0.13, 0.3), (0.14, 0.52)], sides=8)
+    S.lathe("pelvis", ("ooze_lt", "ooze", "ooze"), a, b, [(0.14, 0.5), (0.145, 0.85), (0.1, 1.0)], sides=8)
 
 
 def plague_gear():
     """Sacos da peste e vidros de gosma no cinto (nunca um tanque nas costas); o respiro do ombro e a mangueira."""
-    for x, z in ((0.6, 0.3), (-0.58, -0.32)):                                                                # sacos amarrados
-        H.frustum("pelvis", "rope", (x, 1.0, z), (x * 1.04, 0.86, z * 1.04), (0.05, 0.05), (0.07, 0.07), sides=6)
-        H.chain("pelvis", "sack", [(x * 1.05, 0.88, z * 1.05), (x * 1.1, 0.7, z * 1.1), (x * 1.08, 0.5, z * 1.06)],
-                [(0.12, 0.1), (0.2, 0.18), (0.15, 0.13)], sides=7)
-        H.frustum("pelvis", "ooze", (x * 1.08, 0.5, z * 1.06), (x * 1.08, 0.4, z * 1.06), (0.08, 0.07), (0.02, 0.02), sides=5)   # pinga
-    for x, z in ((0.34, 0.6), (-0.2, 0.66)):                                                                 # vidros de gosma
-        H.frustum("pelvis", "metal_dk", (x, 0.97, z), (x, 0.92, z + 0.02), (0.07, 0.07), (0.07, 0.07), sides=6)
-        H.frustum("pelvis", "glass", (x, 0.92, z + 0.02), (x, 0.62, z + 0.05), (0.11, 0.11), (0.1, 0.1), sides=6)
-        H.frustum("pelvis", "ooze", (x, 0.84, z + 0.03), (x, 0.66, z + 0.05), (0.115, 0.115), (0.105, 0.105), sides=6)
-    H.frustum("spine", "metal_dk", (0.42, 2.1, -0.06), (0.44, 2.28, -0.08), (0.1, 0.1), (0.09, 0.09), sides=6)    # respiro
-    H.frustum("spine", "ooze", (0.44, 2.28, -0.08), (0.46, 2.5, -0.1), (0.12, 0.12), (0.24, 0.24), sides=6)
-    H.frustum("spine", "ooze_lt", (0.46, 2.5, -0.1), (0.48, 2.72, -0.12), (0.24, 0.24), (0.08, 0.08), sides=6)
-    hose = [(0.44, 2.12, 0.08), (0.56, 1.96, 0.5), (0.4, 1.74, 0.82), (0.18, 1.6, 0.94)]
-    H.chain("spine", "hose", hose, [(0.05, 0.05)] * 4, sides=6)
+    belt_sack(0.74, 0.14)
+    belt_sack(-0.62, -0.34)
+    jar(0.3, 0.7)
+    jar(-0.22, 0.74)
+    S.lathe("spine", ("metal", "metal_dk", "metal_dk"), (0.4, 2.0, -0.08), (0.46, 2.34, -0.12),
+            [(0.13, 0.0), (0.105, 0.5), (0.15, 0.86), (0.15, 1.0), (0.09, 1.0)], sides=8)                   # respiro
+    for c, r, seed in (((0.44, 2.44, -0.1), (0.15, 0.11, 0.15), 3), ((0.6, 2.52, -0.2), (0.17, 0.13, 0.16), 4),
+                       ((0.5, 2.64, -0.16), (0.11, 0.09, 0.11), 6)):           # a fumaça: três bolhas fundidas numa nuvem
+        S.mass("spine", ("ooze_lt", "glass", "hose"), S.ball(c, r, n=10), jitter=0.1, seed=seed)
+    hose = [(0.44, 2.12, 0.04), (0.6, 2.06, 0.46), (0.5, 1.84, 0.8), (0.27, 1.62, 0.86)]
+    S.sweep("spine", "hose", [(p, 0.06) for p in hose], sides=6)
+    S.joint("spine", "metal_dk", hose[-1], 0.09, 0.09, grow=1.2, n=10)                                       # bocal na placa
 
 
 def leg(s, side):
+    t, sh, f = f"thigh.{side}", f"shin.{side}", f"foot.{side}"
     x = s * LEG_X
-    H.frustum(f"thigh.{side}", "skin", (x, KNEE - 0.04, 0.04), (x, HIP + 0.04, 0.02), (0.24, 0.25), (0.3, 0.31), sides=7)
-    H.frustum(f"thigh.{side}", "rot", (x + s * 0.12, 0.78, 0.18), (x + s * 0.14, 0.7, 0.22), (0.08, 0.06), (0.06, 0.04), sides=5)
-    H.frustum(f"shin.{side}", "skin", (x, ANKLE + 0.08, 0), (x, KNEE + 0.02, 0.02), (0.18, 0.19), (0.23, 0.24), sides=7)
-    H.frustum(f"shin.{side}", "boot", (x, ANKLE - 0.02, 0), (x, 0.36, 0), (0.22, 0.23), (0.21, 0.22), sides=6)
-    H.frustum(f"foot.{side}", "boot", (x, 0.13, 0.06), (x, 0.1, 0.44), (0.23, 0.13), (0.2, 0.08), sides=4)
-    H.frustum(f"foot.{side}", "sole", (x, 0.02, -0.18), (x, 0.02, 0.46), (0.24, 0.022), (0.21, 0.022), sides=4)
+    hip, knee = Vector((x, HIP, 0)), Vector((x, KNEE, 0))
+    S.joint(t, "skin", hip, 0.3, 0.3, grow=1.0)
+    S.limb(t, ("skin", "skin", "rot"), hip, knee, (0.3, 0.31), (0.24, 0.25), swell=1.06, bend=(s * 0.02, 0, 0.03))
+    S.joint(sh, "rot", knee + Vector((0, 0, 0.03)), 0.24, 0.25, grow=1.06)                                   # joelho inchado
+    S.limb(sh, "skin", knee, (x, 0.3, 0), (0.23, 0.24), (0.19, 0.2), swell=1.08)
+    S.lathe(sh, BOOT, (x, 0.1, 0), (x, 0.44, 0), [(0.21, 0.0), (0.23, 0.45), (0.27, 0.8), (0.27, 0.92), (0.22, 1.0)], sides=8)
+    foot = [((x, 0.14, -0.2), 0.17, 0.1, 0.1), ((x, 0.15, 0.0), 0.25, 0.15, 0.11), ((x, 0.13, 0.28), 0.26, 0.12, 0.09),
+            ((x, 0.11, 0.48), 0.2, 0.06, 0.07)]
+    S.loft(f, BOOT, foot, sides=8, side=X, front=Y, axis=Z)
+    S.box(f, "sole", (x, 0.035, 0.13), (0.5, 0.07, 0.72), bevel=0.025)
 
 
 def arm(s, side, el, wr):
-    """Braços compridos e magros de zumbi (nada de braço de brutamontes), manchas roxas, mão grande e mole."""
-    el, wr = Vector(el), Vector(wr)
-    hand = wr + (wr - el).normalized() * 0.26
-    H.frustum(f"arm.{side}", "skin_lt", (s * SH_X, SH_Y + 0.04, 0), (s * SH_X, SH_Y - 0.12, 0), (0.18, 0.2), (0.2, 0.21), sides=7)
-    H.frustum(f"arm.{side}", "skin", (s * SH_X, SH_Y - 0.06, 0), el, (0.17, 0.18), (0.14, 0.14), sides=7)
-    H.frustum(f"forearm.{side}", "skin", el, wr, (0.14, 0.14), (0.12, 0.12), sides=7)
-    H.frustum(f"forearm.{side}", "bruise", el.lerp(wr, 0.3), el.lerp(wr, 0.6), (0.15, 0.15), (0.14, 0.14), sides=7)
-    H.frustum(f"forearm.{side}", "rot", wr, hand, (0.15, 0.14), (0.19, 0.17), sides=6)
+    """Braços compridos e magros de zumbi (nada de braço de brutamontes): ombro e cotovelo sobre o pivô, uma mancha
+    roxa larga por braço (no antebraço esquerdo, no braço direito), mão grande e mole."""
+    up, fore = f"arm.{side}", f"forearm.{side}"
+    sh, el, wr = Vector((s * SH_X, SH_Y, 0)), Vector(el), Vector(wr)
+    run = (wr - el).normalized()
+    S.joint(up, "skin_lt", sh, 0.22, 0.22, grow=1.08)
+    S.limb(up, SKIN, sh, el, (0.2, 0.21), (0.15, 0.15), swell=1.06)
+    S.joint(fore, "rot", el, 0.16, 0.16, grow=1.12)
+    S.limb(fore, "skin", el, wr, 0.15, 0.125, swell=1.08)
+    if side == "L":         # mancha no lado de fora do antebraço esquerdo
+        mid = el.lerp(wr, 0.45) + X * 0.05 + Z * 0.03
+        S.hull(fore, "bruise", S.ball(mid, (0.15, 0.24, 0.15), n=12, axis=run))
+    else:                   # e no ombro / braço direito, por cima
+        mid = sh.lerp(el, 0.3) + X * -0.05 + Y * 0.05
+        S.hull(up, "bruise", S.ball(mid, (0.2, 0.24, 0.2), n=12, axis=el - sh))
+    palm = wr + run * 0.15
+    S.hull(fore, "rot", [*S.ball(palm, (0.18, 0.19, 0.13), n=12, axis=run), *S.ball(wr, 0.13, n=8)])
+    side_v = X if abs(run.x) < 0.9 else Z
+    if side == "L":         # três dedos moles pendendo
+        for k in (-0.11, 0.0, 0.11):
+            S.limb(fore, "rot", palm + side_v * k + run * 0.08, palm + side_v * k * 1.3 + run * 0.3, 0.065, 0.04, sides=5)
+    else:                   # o punho fechado na corda: polegar por cima
+        S.limb(fore, "rot", palm + side_v * 0.14, palm + side_v * 0.1 + run * 0.2 + Z * 0.08, 0.07, 0.05, sides=5)
 
 
 def sack():
-    """O saco da peste erguido pela corda na mão direita, à frente do peito, pingando gosma: o golpe o desce por cima."""
-    f, c, grip = "censer", SACK, GRIP
-    H.frustum(f, "rope", grip, c + Vector((0, 0.36, 0)), (0.05, 0.05), (0.05, 0.05), sides=4)
-    H.chain(f, "sack", [c + Vector((0, y, 0)) for y in (0.36, 0.2, 0.0)], [(0.08, 0.08), (0.24, 0.22), (0.34, 0.3)], sides=8)
-    H.chain(f, "sack_dk", [c + Vector((0, y, 0)) for y in (0.0, -0.22, -0.34)], [(0.34, 0.3), (0.28, 0.26), (0.1, 0.1)], sides=8)
-    H.frustum(f, "rope", c + Vector((0, 0.3, 0)), c + Vector((0, 0.36, 0)), (0.12, 0.12), (0.1, 0.1), sides=6)         # boca amarrada
-    for dx, dz in ((0.12, 0.2), (-0.16, 0.14), (0.04, -0.24)):                                              # manchas de gosma
-        H.frustum(f, "ooze", c + Vector((dx, -0.02, dz)), c + Vector((dx * 1.2, -0.02, dz * 1.2)), (0.08, 0.08), (0.05, 0.05), sides=5)
-    H.frustum(f, "ooze", c + Vector((0, -0.34, 0)), c + Vector((0, -0.5, 0.02)), (0.07, 0.07), (0.02, 0.02), sides=5)    # pinga
+    """O saco da peste erguido pela corda na mão direita: uma pele só (boca franzida, amarra, bojo torto, fundo
+    encharcado), pingando gosma: o golpe o desce por cima."""
+    f, c = "censer", SACK
+    S.limb(f, "rope", GRIP, c + Y * 0.36, 0.05, 0.05, sides=5)
+    rows = ((0.44, 0.0, 0.07), (0.39, 0.0, 0.13), (0.32, 0.0, 0.08), (0.2, 0.01, 0.22), (0.0, 0.03, 0.35),
+            (-0.2, 0.02, 0.31), (-0.31, 0.0, 0.19), (-0.36, 0.0, 0.0))
+    tones = ("sack_dk", "rope", "sack", "sack", "sack_dk", "stain", "stain")
+    S.sweep(f, "sack", [(c + Y * y + X * o, r) for y, o, r in rows], sides=8, paint=lambda k, i: tones[k])
+    S.loft(f, "ooze", [(c - Y * 0.33, 0.08), (c - Y * 0.42, 0.06), (c - Y * 0.5, 0.0)], sides=5)      # pinga
 
 
 def make():
     head()
-    belly()
+    torso()
     rags()
     plague_gear()
     for s, side in ((1, "L"), (-1, "R")):
