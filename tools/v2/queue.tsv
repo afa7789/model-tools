@@ -1,7 +1,7 @@
 unit	family	gold	building	race	sheet	state
 n01P	hydra	675	h05F	Naga	1	installed
 e00E	biped	550	h06O	Chaos	1	installed
-n02I	biped	550	h06L	Northern	1	keep-v1 (blind 0/3)
+n02I	biped	550	h06L	Northern	1	installed (user override of blind review)
 h04I	harpy	520	h04U	Corrupted	1	installed
 n000	biped	500	h007	Chaos	1	installed
 n024	biped	500	h097	Mech	1	installed
@@ -15,7 +15,7 @@ n03M	biped	420	n03L	Pandaren Empire	1	installed
 n034	harpy	415	n031	Desert	1	installed
 e004	biped	400	h03E	Nightelf	1	installed
 e00C	biped	400	h01J	Nature	1	installed
-n014	biped	400	h03S	Northern	1	keep-v1 (blind 1/3 twice)
+n014	biped	400	h03S	Northern	1	installed (user override of blind review)
 n03O	biped	385	n03P	Pandaren Empire	1	installed
 h07S	aircraft	380	n03Q	Pandaren Empire	1	installed
 o001	vehicle	380	h02I	Orc	1	installed
@@ -95,7 +95,7 @@ n01V	biped	200	h05M	Mech	1	installed
 n01Z	biped	200	h07M	Nightelf	1	installed
 n023	biped	200	h08Y	Elf	1	installed
 n026	biped	200	h00Y	Nature	1	installed
-n028	biped	200	h012	Nature	1	keep-v1
+n028	biped	200	h012	Nature	1	installed (user override of blind review)
 n02Y	biped	200	n02O	Desert	1	installed
 n032	harpy	200	n03B	Desert	1	installed
 o00E	shard	200	h04D	Elemental	1	installed
