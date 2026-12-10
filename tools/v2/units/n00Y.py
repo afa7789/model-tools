@@ -49,8 +49,12 @@ SH_X, SH_Y = 0.42, 2.0
 EL_L, WR_L = (0.46, 1.6, -0.03), (0.47, 1.25, 0.07)
 SKIRT_MID = 1.15
 # pose do papel shoulder (idle_shoulder / walk_shoulder): a direita segura o punho-motor à frente do peito, a lâmina
-# deita na ombreira direita e aponta para trás e para cima (30 graus: deitada, a câmera de partida a lê inteira)
-ELBOW_R, HAND_R = (-0.64, 1.52, 0.12), (-0.5, 1.8, 0.48)
+# deita na ombreira direita e aponta para trás e para cima (30 graus: deitada, a câmera de partida a lê inteira).
+# V2 (playtest pós-beta-5): com a mão no peito (cotovelo -0.64, 1.52, 0.12) a linha da espada passava pelo ombro e o
+# motor e a lâmina entravam na ombreira e na manga; a aba larga do chapéu tira o vão por cima do ombro. O braço sobe
+# e abre (mesmo comprimento, antebraço na mesma direção: a pega R não muda) e a lâmina passa por fora da aba, ~0,1 m
+# acima da ombreira
+ELBOW_R, HAND_R = (-0.85, 1.9, 0.315), (-0.71, 2.18, 0.675)
 AIM = Vector((-0.08, 0.5, -0.86)).normalized()
 EDGE_UP = Vector((0, 0.86, 0.5))
 
