@@ -143,13 +143,13 @@ n03E	biped	145	n03D	Pandaren Empire	1	todo
 h02W	wraith	140	h03X	Elemental	1	todo: USER APPROVES IN PERSON before install (original is liked)
 hrif	biped	140	h003	Human	1	todo
 n02M	biped	140	h077	Mech	1	todo
-z003	biped	140	h09P	Mech	1	todo
-n02V	quadruped	130	n036	Desert	1	todo
-o00C	shard	130	h04A	Elemental	1	todo
-n018	quadruped	125	h04F	Northern	1	todo
+z003	biped	140	h09P	Mech	1	installed
+n02V	quadruped	130	n036	Desert	1	installed
+o00C	shard	130	h04A	Elemental	1	installed
+n018	quadruped	125	h04F	Northern	1	installed
 n01H	biped	125	h04W	Corrupted	1	todo
-n01I	biped	125	h04V	Corrupted	1	todo
-n00A	biped	120	h01I	Chaos	1	todo
+n01I	biped	125	h04V	Corrupted	1	installed
+n00A	biped	120	h01I	Chaos	1	installed
 n00B	biped	120	h01R	Undead	1	todo
 n017	quadruped	115	h049	Northern	1	installed
 o002	biped	110	h029	Orc	1	todo

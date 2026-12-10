@@ -1,19 +1,32 @@
-"""Polar Bear (n018), quadruped: measured on artifacts/model-sheets/refs/n018/sheet.jpg.
+"""Polar Bear / Urso Polar (n018), quadruped, geometry standard v2 (docs/GEOMETRY-STANDARD-V2.md).
 
-    blender -b --factory-startup -P tools/blender/units/n018.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/n018.py OUT_ID=n018-v2 tools/blender/hand_review.sh n018 quadruped
 
-Scale read off the profile: 350 px per metre (sheet shown at 1932 px), nose at z=+1.0, ground at y=0.
+Same skeleton, joints, palette family and build call as tools/blender/units/n018.py. The middle of the chain Frost Wolf
+(n017) -> Polar Bear -> Magnataur (n016): the wolf's animal of shaped masses toned by facet, the magnataur's barrel
+section and ice-grey under tone. Construction: the trunk is ONE soft skin from rump over the shoulder hump to the neck
+(white back, darker flank foot and belly); the harness (neck collar, girth, back strap, orange tag on the nape) is
+bands of the same section grown proud of it; a leg is a shoulder / haunch loft that leaves the body side, a straight
+thick shank and a dark paw with a toe pad and three claws; the head is a broad skull hull, a short grey muzzle, a
+dark nose, sunk eyes and small round ears. Fur is clean: no tufts, the four ice flakes lie flat on the leg masses.
 """
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 
 PALETTE = {
     "fur": 0xE4ECF4, "fur_dk": 0xC9D6E4, "fur_low": 0xB4C6D6, "muzzle": 0xA9B8C6, "paw": 0x3B3733,
     "claw": 0x25221F, "collar": 0x43322A, "collar_lt": 0x5E4636, "tag": 0xF28A1E, "nose": 0x1E1E22, "ice": 0x9CC8E6,
+    # v2: the top and under planes
+    "fur_top": 0xF1F5F9, "fur_sh": 0x93A8BC, "paw_lt": 0x524C46, "tag_dk": 0xC96C10, "muzzle_dk": 0x8C9DAE,
 }
+BACK = ("fur_top", "fur", "fur_sh")          # trunk: white back, shadowed belly
+FUR = ("fur_top", "fur", "fur_low")
+SHANK = ("fur", "fur_dk", "fur_low")
+PAW = ("paw_lt", "paw", "paw")
 
 # hip, knee, ankle (x, y, z) per leg pair, measured on the profile and front/back views
 # p3b: os ossos ficam na DIREÇÃO de descanso da família (rig_families.QUADRUPED): os clipes idle/walk giram a partir
@@ -27,81 +40,137 @@ def mir(p, s):
     return (s * p[0], p[1], p[2])
 
 
-# perfil do tronco, da garupa ao pescoço: (y do centro, z, meia largura, meia altura)
-TRUNK = ((0.8, -1.16, 0.26, 0.22), (0.92, -0.88, 0.54, 0.42), (0.98, -0.5, 0.5, 0.42), (1.1, -0.08, 0.55, 0.54),
-         (1.04, 0.28, 0.44, 0.44), (1.0, 0.5, 0.3, 0.3))
+# the trunk from rump to neck: (z, y of the centre, half width, up, down)
+TRUNK = ((-1.24, 0.84, 0.1, 0.08, 0.1), (-1.15, 0.86, 0.36, 0.27, 0.28), (-0.95, 0.92, 0.52, 0.42, 0.40),
+         (-0.7, 0.95, 0.56, 0.43, 0.42), (-0.4, 0.97, 0.53, 0.45, 0.43), (-0.08, 1.06, 0.57, 0.56, 0.5),
+         (0.2, 1.05, 0.5, 0.5, 0.46), (0.42, 1.02, 0.4, 0.38, 0.36), (0.58, 1.0, 0.3, 0.3, 0.3))
+# its section: broad back, widest above the middle, the flank tucking under to a flat belly
+BARREL = [(1, 0.1), (0.9, 0.56), (0.62, 0.9), (0.24, 1), (-0.24, 1), (-0.62, 0.9), (-0.9, 0.56), (-1, 0.1), (-0.94, -0.4),
+          (-0.7, -0.84), (-0.34, -1), (0.34, -1), (0.7, -0.84), (0.94, -0.4)]
+FLANK = {7: "fur_dk", 13: "fur_dk", 8: "fur_low", 12: "fur_low"}      # section edges under the widest line: the shadow
+HARNESS = 0.04      # how far the leather stands proud of the fur
 
 
 def at(z):
-    """(y do centro, meia largura, meia altura) do tronco em z."""
-    for (y0, z0, w0, h0), (y1, z1, w1, h1) in zip(TRUNK, TRUNK[1:]):
-        if z0 <= z <= z1:
-            t = (z - z0) / (z1 - z0)
-            return y0 + (y1 - y0) * t, w0 + (w1 - w0) * t, h0 + (h1 - h0) * t
+    """(y of the centre, half width, up, down) of the trunk at z."""
+    for a, b in zip(TRUNK, TRUNK[1:]):
+        if a[0] <= z <= b[0]:
+            t = (z - a[0]) / (b[0] - a[0])
+            return tuple(p + (q - p) * t for p, q in zip(a[1:], b[1:]))
     raise ValueError(z)
 
 
+def ring(z, grow=0.0):
+    """The trunk's section at z, `grow` metres proud of the fur."""
+    y, w, up, down = at(z)
+    return [((w + grow) * u, y + ((up if v > 0 else down) + grow) * v, z) for u, v in BARREL]
+
+
+def bones(z):
+    """The spine bones a trunk section at z follows."""
+    if z > 0.3:
+        k = min(1.0, (z - 0.3) / 0.56)
+        return {"spine.2": 1 - k, "head": k}
+    k = min(1.0, max(0.0, (z + 0.45) / 0.5))
+    return {"spine.1": 1 - k, "spine.2": k} if 0 < k < 1 else {"spine.2" if k else "spine.1": 1.0}
+
+
 def top(z, lift=0.0):
-    y, _, h = at(z)
-    return (0, y + h * 0.924 + lift, z)
-
-
-def band(bone, tone, z0, z1, grow=0.025):
-    (y0, w0, h0), (y1, w1, h1) = at(z0), at(z1)
-    H.frustum(bone, tone, (0, y0, z0), (0, y1, z1), (w0 + grow, h0 + grow), (w1 + grow, h1 + grow), sides=8)
+    y, _, up, _ = at(z)
+    return (0, y + up + lift, z)
 
 
 def trunk():
-    pts = [(0, y, z) for y, z, _, _ in TRUNK]
-    rad = [(w, h) for _, _, w, h in TRUNK]
-    H.frustum("spine.1", "fur_dk", pts[0], pts[1], rad[0], rad[1])                                     # garupa
-    H.chain("spine.1", "fur", pts[1:4], rad[1:4], sides=8)                                             # lombo subindo para a corcova
-    H.chain("spine.2", "fur", pts[3:], rad[3:], sides=8)                                               # ombros e pescoço
-    H.frustum("spine.1", "fur_dk", (0, 0.66, -0.12), (0, 0.6, -0.85), (0.4, 0.12), (0.36, 0.1), sides=4)   # barriga
-    H.frustum("tail.1", "fur", (0, 0.9, -1.1), (0, 0.84, -1.22), (0.11, 0.1), (0.06, 0.06), sides=4)
-    for s in (-1, 1):        # lascas de gelo deitadas no pelo do ombro e da anca
-        H.frustum("spine.2", "ice", (s * 0.59, 1.08, -0.04), (s * 0.59, 0.86, -0.12), (0.03, 0.07), (0.012, 0.02), sides=4)
-        H.frustum("spine.1", "ice", (s * 0.62, 1.0, -0.8), (s * 0.62, 0.82, -0.9), (0.03, 0.07), (0.012, 0.02), sides=4)
+    zs = [row[0] for row in TRUNK]
+    S.skin("spine.1", BACK, [ring(z) for z in zs], paint=lambda k, i: FLANK.get(i), weights=[bones(z) for z in zs])
+    S.hull("tail.1", ("fur", "fur_dk", "fur_low"), S.ball((0, 0.9, -1.2), (0.13, 0.12, 0.12), n=12, axis=S.Z))
+
+
+def band(tone, z0, z1, grow=HARNESS):
+    """A leather band right round the trunk from z0 to z1, its two edges chamfered, soft on the trunk's bones."""
+    e = 0.03
+    zs = sorted({z0 + e, z1 - e, *(row[0] for row in TRUNK if z0 + e < row[0] < z1 - e)})
+    rows = [(z0, grow * 0.2), *((z, grow) for z in zs), (z1, grow * 0.2)]
+    S.skin("spine.1", tone, [ring(z, g) for z, g in rows], weights=[bones(z) for z, _ in rows])
+
+
+def strip(bone, tone, zs, half, lift, sink=0.06):
+    """A flat strap along the ridge of the back through the points at zs."""
+    pts = []
+    for z in zs:
+        x, y, _ = top(z)
+        pts += [(s * half * k, y + h, z) for s in (-1, 1) for k, h in ((1.0, lift * 0.6), (0.8, lift), (1.0, -sink))]
+    return S.hull(bone, tone, pts)
 
 
 def collar():
-    """Arnês escuro largo: faixa no pescoço e cilha atrás dos ombros ligadas por uma tira no dorso; plaqueta laranja na nuca."""
-    band("spine.2", "collar", 0.28, 0.48)                                                              # pescoço: faixa larga
-    band("spine.2", "collar", 0.14, 0.28)
-    band("spine.1", "collar", -0.48, -0.18)                                                             # cilha
-    H.chain("spine.2", "collar_lt", [top(0.2, 0.03), top(-0.08, 0.02)], [(0.11, 0.035)] * 2, sides=4)     # tira do dorso
-    H.frustum("spine.1", "collar_lt", top(-0.08, 0.02), top(-0.3, 0.03), (0.11, 0.035), (0.11, 0.035), sides=4)
-    H.frustum("spine.2", "tag", top(0.47, 0.05), top(0.26, 0.05), (0.18, 0.035), (0.18, 0.035), sides=4)   # plaqueta na nuca
+    """The wide dark harness: a band on the neck and a girth behind the shoulders joined by a strap over the hump;
+    the orange tag on the nape."""
+    band("collar", 0.14, 0.5)
+    band("collar", -0.52, -0.2)
+    strip("spine.2", "collar_lt", (0.2, 0.06, -0.08), 0.12, HARNESS + 0.012)
+    strip("spine.1", "collar_lt", (-0.08, -0.2, -0.32), 0.12, HARNESS + 0.012)
+    for z0, z1 in ((0.48, 0.42), (0.42, 0.24)):
+        strip("spine.2", ("tag", "tag", "tag_dk"), (z0, z1), 0.21, HARNESS + 0.04)
+
+
+def face(z, top_y, bot, w, crown=0.5, keel=0.5):
+    """Ten points of a head section at z for a hull: narrow crown, widest above the middle, a keel."""
+    h = top_y - bot
+    prof = ((crown, top_y), (0.88, top_y - 0.2 * h), (1.0, top_y - 0.5 * h), (0.84, bot + 0.18 * h), (keel, bot))
+    return [(s * w * k, y, z) for k, y in prof for s in (-1, 1)]
 
 
 def head():
-    H.frustum("head", "fur", (0, 1.0, 0.44), (0, 0.95, 0.8), (0.27, 0.25), (0.17, 0.16))                 # crânio em cunha
-    H.frustum("head", "fur", (0, 1.17, 0.5), (0, 1.06, 0.8), (0.17, 0.05), (0.1, 0.03), sides=4)         # testa
-    H.frustum("head", "muzzle", (0, 0.92, 0.76), (0, 0.87, 1.0), (0.13, 0.115), (0.09, 0.08))          # focinho
-    H.frustum("head", "nose", (0, 0.9, 0.98), (0, 0.9, 1.03), (0.07, 0.06), (0.06, 0.05), sides=4)
+    """A broad flat skull that slopes into a short grey muzzle; dark nose pad, sunk eyes under the brow line, small
+    round ears set wide."""
+    S.hull("head", FUR, face(0.4, 1.25, 0.74, 0.27) + face(0.58, 1.28, 0.72, 0.31, crown=0.6) + face(0.72, 1.18, 0.76, 0.25, crown=0.55)
+           + face(0.82, 1.07, 0.8, 0.17, crown=0.6))
+    S.hull("head", ("muzzle", "muzzle", "muzzle_dk"), face(0.74, 1.08, 0.79, 0.175, crown=0.6, keel=0.7)
+           + face(0.9, 1.02, 0.8, 0.15, crown=0.6, keel=0.7) + face(0.99, 0.97, 0.82, 0.115, crown=0.6, keel=0.7))
+    S.hull("head", "nose", [(-0.085, 1.0, 0.95), (0.085, 1.0, 0.95), (-0.09, 0.95, 1.02), (0.09, 0.95, 1.02), (-0.06, 0.99, 1.03),
+                            (0.06, 0.99, 1.03), (-0.07, 0.9, 1.02), (0.07, 0.9, 1.02), (0, 0.95, 1.045), (-0.07, 0.9, 0.96), (0.07, 0.9, 0.96)])
     for s in (-1, 1):
-        H.frustum("head", "fur_dk", (s * 0.19, 1.16, 0.52), (s * 0.22, 1.3, 0.5), (0.075, 0.045), (0.05, 0.03), sides=6)   # orelha redonda
-        H.box("head", "paw", (s * 0.135, 1.05, 0.71), (0.05, 0.045, 0.05))                             # olho
+        S.hull("head", "paw", [(s * 0.1, 1.135, 0.78), (s * 0.215, 1.15, 0.72), (s * 0.225, 1.08, 0.73), (s * 0.12, 1.07, 0.8),
+                               (s * 0.15, 1.1, 0.64)])                                         # eye, let into the slope of the face
+        S.hull("head", ("fur_dk", "fur_dk", "fur_low"), S.ball((s * 0.24, 1.275, 0.5), (0.105, 0.11, 0.06), n=12))   # ear
 
 
 def paw(bone, s, ank):
     x, _, z = ank
-    H.frustum(bone, "paw", (s * x, 0.24, z), (s * x, 0.04, z + 0.08), (0.2, 0.2), (0.24, 0.23))
-    H.frustum(bone, "paw", (s * x, 0.1, z + 0.08), (s * x, 0.05, z + 0.33), (0.22, 0.1), (0.18, 0.05), sides=4)   # dedos
+    x *= s
+    pts = [(x + o * w, y, z + dz) for o in (-1, 1) for w, y, dz in
+           ((0.15, 0.27, -0.16), (0.16, 0.27, 0.1), (0.07, 0.28, 0.17), (0.07, 0.28, -0.2),         # cuff round the ankle
+            (0.21, 0.13, -0.21), (0.1, 0.14, -0.25), (0.19, 0.0, -0.2), (0.09, 0.0, -0.23),         # heel
+            (0.25, 0.1, 0.14), (0.25, 0.0, 0.16), (0.21, 0.09, 0.3), (0.2, 0.0, 0.33),              # the spread of the toes
+            (0.09, 0.12, 0.33), (0.09, 0.0, 0.37))]
+    S.hull(bone, PAW, pts)
     for k in (-1, 0, 1):
-        H.frustum(bone, "claw", (s * (x + k * 0.1), 0.06, z + 0.3), (s * (x + k * 0.11), 0.03, z + 0.4), (0.035, 0.03), (0.012, 0.012), sides=4)
+        cx, cz = x + k * 0.12, z + 0.35 - abs(k) * 0.045
+        S.hull(bone, "claw", [(cx - 0.045, 0.1, cz - 0.06), (cx + 0.045, 0.1, cz - 0.06), (cx - 0.04, 0.0, cz - 0.06), (cx + 0.04, 0.0, cz - 0.06),
+                              (cx, 0.0, cz + 0.1), (cx, 0.045, cz + 0.08)])
+
+
+def flake(bone, s, x, a, b, c, d):
+    """An ice flake lying flat on a leg mass: a four-point sliver in the plane x, a finger proud of the fur."""
+    S.hull(bone, "ice", [(s * (x + t), y, z) for y, z in (a, b, c, d) for t in (0.012, -0.08)])
 
 
 def leg(s, geo, n):
     hip, knee, ank = (mir(p, s) for p in geo)
     up, lo = f"leg{n}.upper", f"leg{n}.lower"
-    if geo is HIND:      # anca larga que afina até o jarrete
-        H.frustum(up, "fur", (s * 0.38, 1.14, -0.88), (hip[0], hip[1] - 0.05, hip[2] + 0.03), (0.2, 0.33), (0.27, 0.35))
-        H.frustum(up, "fur", (hip[0], hip[1] - 0.05, hip[2] + 0.03), knee, (0.27, 0.33), (0.19, 0.2))
-    else:                # ombro que desce da corcova
-        H.frustum(up, "fur", (s * 0.36, 1.28, -0.1), (hip[0], hip[1] - 0.1, hip[2]), (0.18, 0.3), (0.25, 0.29))
-        H.frustum(up, "fur", (hip[0], hip[1] - 0.1, hip[2]), knee, (0.25, 0.28), (0.19, 0.2))
-    H.frustum(lo, "fur_dk", knee, (ank[0], 0.22, ank[2]), (0.19, 0.2), (0.2, 0.2))
+    z = knee[2]
+    if geo is HIND:      # haunch: out of the croup, full over the pivot, narrowing to the hock
+        secs = [((s * 0.36, 1.22, -0.84), 0.14, 0.24, 0.22), ((s * 0.43, 1.0, -0.83), 0.24, 0.35, 0.33),
+                ((s * 0.45, 0.72, -0.85), 0.26, 0.33, 0.31), (knee, 0.21, 0.23, 0.23)]
+        flake(up, s, 0.665, (1.0, -0.76), (0.93, -0.9), (0.8, -0.96), (0.86, -0.82))
+    else:                # shoulder: down from the hump over the pivot, narrowing to the elbow
+        secs = [((s * 0.38, 1.38, -0.1), 0.14, 0.2, 0.2), ((s * 0.43, 1.14, -0.06), 0.23, 0.27, 0.27),
+                ((s * 0.43, 0.8, -0.02), 0.25, 0.28, 0.28), (knee, 0.21, 0.23, 0.23)]
+        flake(up, s, 0.655, (1.1, 0.0), (1.0, -0.12), (0.84, -0.16), (0.92, -0.03))
+    S.loft(up, FUR, secs, sides=8, side=S.X, front=S.Z)
+    S.joint(lo, "fur_dk", knee, 0.2, 0.2, grow=0.96, n=12)
+    S.limb(lo, SHANK, knee, (knee[0], 0.2, z), (0.2, 0.22), (0.17, 0.2, 0.18), swell=1.04, sides=8, side=S.X, front=S.Z)
     paw(lo, s, geo[2])
 
 
