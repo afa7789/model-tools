@@ -124,7 +124,7 @@ n020	biped	175	h07L	Nightelf	1	installed
 n00I	biped	170	h020	Naga	1	installed
 n00J	biped	170	h021	Naga	1	installed
 n00K	biped	170	h022	Naga	1	installed
-n03T	biped	170	n03S	Pandaren Empire	1	todo
+n03T	biped	170	n03S	Pandaren Empire	1	installed
 o003	biped	170	h02B	Orc	1	installed
 o00F	biped	170	h06I	Orc	1	installed
 u009	biped	170	h04B	Undead	1	installed
@@ -159,7 +159,7 @@ n01K	biped	100	h04Z	Undead	1	todo
 o004	biped	100	h02U	Orc	1	todo
 o006	mounted	100	h036	Orc	1	todo
 o008	mounted	100	h035	Orc	1	todo
-o00B	mounted	100	h092	Orc	1	todo
+o00B	mounted	100	h092	Orc	1	installed
 n01O	biped	80	h05E	Orc	1	todo
 builder_chaos	biped	-	-	-	1	todo
 builder_corrupted	wraith	-	-	-	1	todo
@@ -176,7 +176,7 @@ builder_orc	biped	-	-	-	1	todo
 builder_pandaren	biped	-	-	-	1	todo
 builder_ultimate	biped	-	-	-	1	todo
 builder_undead	biped	-	-	-	1	todo
-e00D	biped	-	-	-	1	todo
+e00D	biped	-	-	-	1	installed
 e00F_tree	biped	-	-	-	0	installed
 e00S	wraith	-	-	-	1	todo
 h01V	biped	-	-	-	1	todo
