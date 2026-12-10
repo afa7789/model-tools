@@ -161,7 +161,7 @@ o006	mounted	100	h036	Orc	1	installed
 o008	mounted	100	h035	Orc	1	installed
 o00B	mounted	100	h092	Orc	1	installed
 n01O	biped	80	h05E	Orc	1	installed
-builder_chaos	biped	-	-	-	1	todo
+builder_chaos	biped	-	-	-	1	installed
 builder_corrupted	wraith	-	-	-	1	todo
 builder_desert	biped	-	-	-	1	todo
 builder_elemental	biped	-	-	-	1	todo

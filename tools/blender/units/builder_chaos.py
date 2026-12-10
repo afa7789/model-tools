@@ -1,53 +1,86 @@
-"""Chaos Imp Builder (builder_chaos): medido em artifacts/model-sheets/refs/builder_chaos/sheet.jpg (familia biped).
+"""Chaos Imp Builder (builder_chaos, familia biped), padrao de geometria v2 (docs/GEOMETRY-STANDARD-V2.md).
 
-    blender -b --factory-startup -P tools/blender/units/builder_chaos.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/builder_chaos.py OUT_ID=builder_chaos-v2 tools/blender/hand_review.sh builder_chaos biped
 
-Escala da prancha: 0.00323 m por pixel (pontas dos chifres a 2.5 m, pes a 0); frente = esquerda no perfil.
-Mao direita (x -) segura o cabo no ombro: roda de valvula na frente, ancinho atras do ombro esquerdo.
+Mesmo diabrete do original (tools/blender/units/builder_chaos.py): corpo de barril em carvao, avental de ferro cinza
+com a cruz de latao, elmo de ferro com mascara e olhos amarelos em fenda, dois chifres creme para fora e para tras,
+gola de osso creme, bracos e pes em brasa, mao esquerda nua e aberta, e o ancinho erguido ao lado do ombro direito:
+cabo grosso de madeira, pente de aco claro com tres dentes para a frente, roda de valvula de latao na base.
+Esqueleto, constantes de pose e a chamada H.build (com a palavra `hand`) sao os do original.
+
+A pega do braco direito vem da palavra `hand` (nao da malha); o antebraco esquerdo nao leva nada a mais de 0,5 m do
+osso (mao nua). As pontas do ancinho (WHEEL, RAKE, barra de +-0,32, dentes de 0,34) ficam onde estavam.
 """
 import pathlib
 import sys
 
 from mathutils import Vector
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import hand_parts_p3b as PP  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # câmera de partida: pele brasa (fora do vermelho de time), chifres e gola em osso-creme, carvão no lugar do preto
+PALETTE = {     # the original's
     "red": 0xCC4A1A, "red_dk": 0x93340F, "black": 0x3B2B31, "apron": 0x807A7A, "helm": 0x6E686C,
     "horn": 0xE8D8A8, "bone": 0xDCCB9A, "iron": 0x4E4548, "wood": 0x7A4E2C, "steel": 0xB9BEC8, "brass": 0xE8A81C,
     "eye": 0xFFD23C, "claw": 0x4A2428, "cross": 0xE8A81C,
+    # v2: one step up or down per mass
+    "black_lt": 0x44333A, "black_dk": 0x30232A, "apron_dk": 0x6A6466, "helm_lt": 0x857E82, "helm_dk": 0x565054,
+    "horn_dk": 0xC9B888, "bone_dk": 0xBDAC7E, "wood_dk": 0x643F24, "steel_dk": 0x969CA8, "brass_dk": 0xC2860F,
 }
+BODY = ("black_lt", "black", "black_dk")
+LEG = ("black", "black", "black_dk")
+RED = ("red", "red", "red_dk")
+HELM = ("helm", "helm", "helm_dk")
+HORN = ("horn", "horn", "horn_dk")
+BONE = ("bone", "bone", "bone_dk")
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 0.84, 0.46, 0.17, 0.28, 0.34
 WAIST, NECK, TOP = 1.05, 1.76, 2.52
 WHEEL, RAKE = Vector((-0.82, 1.24, 0.30)), Vector((-0.68, 2.52, 0.82))
+AXIS = (RAKE - WHEEL).normalized()
+
+# the barrel: (height, half width, half depth front, back)
+CHEST = S.body([(1.0, 0.4, 0.42, 0.36), (1.2, 0.45, 0.45, 0.38), (1.42, 0.49, 0.43, 0.4), (1.66, 0.56, 0.38, 0.36),
+                (1.8, 0.3, 0.28, 0.26)], origin=(0, 0, 0.02))
+HIPS = S.body([(0.64, 0.36, 0.31, 0.31), (0.8, 0.45, 0.38, 0.38), (0.96, 0.44, 0.42, 0.38), (1.1, 0.4, 0.42, 0.36)])
+
+
+def both(pts):
+    return [(s * x, y, z) for x, y, z in pts for s in (-1, 1)]
 
 
 def head():
-    """Elmo de ferro com mascara, olhos em fenda e dois chifres curvos."""
-    H.frustum("head", "helm", (0, 1.74, 0.1), (0, 1.97, 0.08), (0.15, 0.15), (0.22, 0.23), sides=8)
-    H.frustum("head", "helm", (0, 1.95, 0.08), (0, 2.22, 0.06), (0.23, 0.23), (0.19, 0.2), sides=8)
-    H.frustum("head", "helm", (0, 2.2, 0.06), (0, 2.32, 0.04), (0.19, 0.2), (0.08, 0.09), sides=8)
+    """Iron helm in one skin that narrows to a blunt crown, a dark brow plate, a lighter cheek mask ending in a
+    chin point, two slanted yellow eye slits between them, and the cream horns swept out and back from ferrules.
+    The bone collar is one turned ring under it."""
+    S.loft("head", HELM, [((0, 1.74, 0.1), 0.16, 0.16), ((0, 1.9, 0.09), 0.23, 0.23, 0.22), ((0, 2.08, 0.08), 0.245, 0.25, 0.24),
+                          ((0, 2.21, 0.06), 0.21, 0.22, 0.21), ((0, 2.3, 0.05), 0.12, 0.13), ((0, 2.33, 0.04), 0.0, 0.0)],
+           sides=8, axis=Y)
+    S.hull("head", "helm_dk", both([(0.24, 2.09, 0.16), (0.22, 2.2, 0.14), (0.15, 2.09, 0.33), (0.11, 2.19, 0.3)])
+           + [(0, 2.08, 0.36), (0, 2.22, 0.3)])                                                                    # brow
+    S.hull("head", "helm_lt", both([(0.23, 1.98, 0.17), (0.2, 1.8, 0.16), (0.15, 1.97, 0.32), (0.1, 1.8, 0.34)])
+           + [(0, 1.96, 0.38), (0, 1.76, 0.42)])                                                                   # cheek mask
     for s in (-1, 1):
-        H.box("head", "eye", (s * 0.1, 2.04, 0.3), (0.12, 0.07, 0.03))
-        H.chain("head", "horn", [(s * 0.17, 2.14, 0.05), (s * 0.38, 2.28, 0.02), (s * 0.52, 2.5, -0.1)],      # chifres 1,5x, para fora e para trás
-                [(0.13, 0.13), (0.1, 0.1), (0.02, 0.02)], sides=6)
-    H.frustum("head", "bone", (0, 1.64, 0.02), (0, 1.84, 0.02), (0.37, 0.34), (0.29, 0.27), sides=8)   # gola anelada: aro de osso
+        S.box("head", "eye", (s * 0.115, 2.035, 0.31), (0.15, 0.09, 0.1), bevel=0.015, axes=(X + Y * (0.35 * s), Y, Z))
+        S.loft("head", "helm_dk", [((s * 0.15, 2.1, 0.05), 0.16), ((s * 0.24, 2.17, 0.045), 0.155)], sides=6, side=Z, front=Y)
+        S.sweep("head", HORN, [((s * 0.17, 2.14, 0.05), 0.135), ((s * 0.3, 2.2, 0.04), 0.13), ((s * 0.4, 2.3, 0.0), 0.105),
+                               ((s * 0.48, 2.41, -0.06), 0.065), ((s * 0.52, 2.5, -0.1), 0.0)], side=Z, sides=6)
+    S.lathe("head", BONE, (0, 1.64, 0.02), (0, 1.84, 0.02), [(0.3, 0.0), (0.375, 0.2), (0.365, 0.55), (0.3, 0.9), (0.26, 1.0)], sides=8)
 
 
 def torso():
-    """Barril largo com avental de ferro na frente, cruz invertida e alcas."""
-    H.frustum("spine", "black", (0, WAIST - 0.05, 0.04), (0, 1.4, 0.04), (0.4, 0.4), (0.47, 0.44), sides=8)
-    H.frustum("spine", "black", (0, 1.4, 0.04), (0, 1.66, 0.02), (0.47, 0.42), (0.55, 0.38), sides=8)
-    H.frustum("spine", "black", (0, 1.66, 0.02), (0, 1.8, 0.0), (0.55, 0.38), (0.3, 0.28), sides=8)
-    H.frustum("spine", "apron", (0, WAIST, 0.4), (0, 1.74, 0.4), (0.36, 0.07), (0.28, 0.06), sides=4)
-    H.frustum("spine", "cross", (0, 1.2, 0.47), (0, 1.58, 0.47), (0.035, 0.03), (0.035, 0.03), sides=4)
-    H.frustum("spine", "cross", (-0.11, 1.5, 0.47), (0.11, 1.5, 0.47), (0.03, 0.03), (0.03, 0.03), sides=4)
+    """One barrel skin, the iron apron a plate that follows the belly, the brass cross on it, a strap over each
+    shoulder."""
+    S.loft("spine", BODY, [CHEST(y) for y in (1.0, 1.2, 1.42, 1.66, 1.8)], sides=12, **CHEST.frame)
+    S.plate("spine", "apron", CHEST, [(-0.27, 1.03), (0.27, 1.03), (0.28, 1.3), (0.25, 1.6), (0.18, 1.75), (-0.18, 1.75), (-0.25, 1.6),
+                                      (-0.28, 1.3)], lift=0.05)
+    S.box("spine", "cross", (0, 1.39, 0.5), (0.085, 0.4, 0.06), bevel=0.015)
+    S.box("spine", "cross", (0, 1.5, 0.5), (0.25, 0.08, 0.06), bevel=0.015)
     for s in (-1, 1):
-        H.frustum("spine", "apron", (s * 0.22, 1.5, 0.43), (s * 0.2, 1.84, 0.1), (0.05, 0.04), (0.05, 0.05), sides=4)
-        H.frustum("spine", "apron", (s * 0.22, 1.76, -0.3), (s * 0.2, 1.4, -0.36), (0.05, 0.04), (0.05, 0.05), sides=4)
+        S.band("spine", "apron_dk", CHEST, [(s * 0.2, 1.74), (s * 0.23, 1.5), (s * 0.24, 1.3)], 0.09, face=-1, lift=0.025)
+        S.band("spine", "apron_dk", CHEST, [(s * 0.2, 1.74), (s * 0.24, 1.58)], 0.09, lift=0.025)
 
 
 def hem(p):
@@ -58,56 +91,91 @@ def hem(p):
 
 
 def legs():
-    H.frustum("pelvis", "black", (0, 0.66, 0.0), (0, HIP + 0.24, 0.0), (0.4, 0.34), (0.46, 0.38), sides=8)
-    skirt = H.frustum("pelvis", "apron", (0, 0.58, 0.36), (0, 1.08, 0.38), (0.3, 0.04), (0.36, 0.05), sides=4)
+    S.loft("pelvis", LEG, [HIPS(y) for y in (0.64, 0.8, 0.96, 1.1)], sides=12, **HIPS.frame)
+    skirt = S.loft("pelvis", "apron", [((0, 0.58, 0.37), 0.27, 0.04), ((0, 0.84, 0.39), 0.31, 0.05), ((0, 1.08, 0.4), 0.32, 0.06)],
+                   shape="rect", sides=4, axis=Y)
     H.soft(skirt, hem)
-    for s, side in ((1, "L"), (-1, "R")):
-        H.frustum(f"thigh.{side}", "black", (s * KNEE_X, KNEE - 0.03, 0), (s * LEG_X, HIP + 0.1, 0), (0.22, 0.22), (0.27, 0.27), sides=6)
-        H.frustum(f"shin.{side}", "black", (s * KNEE_X, 0.2, 0), (s * KNEE_X, KNEE + 0.02, 0), (0.2, 0.21), (0.24, 0.24), sides=6)
-        H.frustum(f"shin.{side}", "red_dk", (s * KNEE_X, 0.12, 0), (s * KNEE_X, 0.24, 0), (0.17, 0.17), (0.2, 0.2), sides=6)
-        H.frustum(f"foot.{side}", "red", (s * KNEE_X, 0.08, -0.1), (s * KNEE_X, 0.07, 0.4), (0.2, 0.12), (0.19, 0.07), sides=6)
-        H.frustum(f"foot.{side}", "red", (s * KNEE_X, 0.2, -0.04), (s * KNEE_X, 0.1, 0.1), (0.17, 0.16), (0.19, 0.12), sides=6)
-        for dx in (-0.1, 0.0, 0.1):
-            H.frustum(f"foot.{side}", "claw", (s * KNEE_X + dx, 0.06, 0.38), (s * KNEE_X + dx * 1.2, 0.03, 0.58), (0.04, 0.03), (0.01, 0.01), sides=4)
+    for s, side in S.SIDES:
+        x = s * KNEE_X
+        hip, knee, ankle = Vector((s * LEG_X, HIP + 0.1, 0)), Vector((x, KNEE, 0.02)), Vector((x, 0.2, 0))
+        S.limb(f"thigh.{side}", LEG, hip, knee, 0.28, 0.235, swell=1.05)
+        S.joint(f"shin.{side}", "black", knee, 0.235, 0.24, grow=1.08)
+        S.limb(f"shin.{side}", LEG, knee, ankle, 0.24, 0.21, swell=1.08)
+        S.joint(f"foot.{side}", "red_dk", ankle - Y * 0.02, 0.2, 0.2, grow=1.05, squash=0.7)          # torn cuff over the ankle
+        S.loft(f"foot.{side}", RED, [((x, 0.03, -0.16), 0.16, 0.19, 0.03), ((x, 0.03, 0.06), 0.21, 0.22, 0.03),
+                                     ((x, 0.03, 0.28), 0.22, 0.13, 0.03), ((x, 0.03, 0.42), 0.19, 0.08, 0.03)],
+               sides=6, side=X, front=Y, axis=Z)
+        for dx in (-0.12, 0.0, 0.12):
+            S.loft(f"foot.{side}", "claw", [((x + dx, 0.07, 0.36), 0.055, 0.05), ((x + dx * 1.2, 0.03, 0.6), 0.0, 0.0)], sides=4)
 
 
-def left_arm():
-    """Braco pendurado: manga curta preta, biceps vermelho grosso, antebraco pesado e punho grande."""
-    H.frustum("arm.L", "black", (0.46, 1.8, 0.0), (0.64, 1.52, 0.0), (0.161, 0.148), (0.202, 0.181), sides=8)
-    H.frustum("arm.L", "red", (0.62, 1.56, 0.0), (0.66, 1.2, 0.02), (0.168, 0.155), (0.128, 0.128), sides=8)
-    H.frustum("forearm.L", "red", (0.72, 1.24, 0.04), (0.74, 0.98, 0.06), (0.128, 0.128), (0.155, 0.148), sides=8)
-    H.frustum("forearm.L", "red", (0.74, 1.0, 0.06), (0.74, 0.8, 0.08), (0.148, 0.141), (0.134, 0.128), sides=8)
-    PP.mitten("forearm.L", "red_dk", (0.74, 0.82, 0.08), (0.74, 0.52, 0.14), 0.15, thumb=(0, 0, 1), curl=0.06)      # mao aberta com polegar (era um toco)
+def arm(side, elbow, wrist):
+    """Short black sleeve flaring over a shoulder cap, a thick ember upper arm with a belly, an elbow ball and the
+    heavy forearm."""
+    s = 1 if side == "L" else -1
+    up, fore = f"arm.{side}", f"forearm.{side}"
+    sh = Vector((s * 0.5, 1.74, 0.0))
+    mid = sh.lerp(elbow, 0.42)
+    S.joint(up, "black_lt", sh, 0.2, 0.2, grow=1.1)
+    S.limb(up, BODY, sh, mid, (0.18, 0.17), (0.215, 0.2))
+    S.limb(up, RED, sh.lerp(elbow, 0.3), elbow, (0.17, 0.16), (0.14, 0.14), swell=1.1)
+    S.joint(fore, "red", elbow, 0.145, 0.145, grow=1.1)
+    S.limb(fore, RED, elbow, wrist, 0.14, 0.14, swell=1.22)
 
 
-def right_arm():
-    """Braco direito dobrado a frente: a mao segura o cabo do ancinho em pe ao lado do ombro direito."""
-    H.frustum("arm.R", "black", (-0.46, 1.8, 0.0), (-0.66, 1.56, 0.0), (0.161, 0.148), (0.202, 0.181), sides=8)
-    H.frustum("arm.R", "red", (-0.62, 1.6, 0.02), (-0.82, 1.38, 0.1), (0.161, 0.148), (0.134, 0.128), sides=8)
-    H.frustum("forearm.R", "red", (-0.82, 1.38, 0.1), (-0.78, 1.52, 0.28), (0.134, 0.128), (0.155, 0.148), sides=8)
-    H.frustum("forearm.R", "red", (-0.78, 1.52, 0.28), (-0.77, 1.62, 0.44), (0.148, 0.141), (0.134, 0.128), sides=8)
-    PP.fist("forearm.R", "red_dk", (-0.77, 1.66, 0.48), tuple(RAKE - WHEEL), 0.15, knuckles=(0, 0, 1))              # punho fechado no cabo
+def open_hand(bone, wrist, along, palm):
+    """The bare left hand, hanging open: a wide palm in one hull, the fingers curled in, and a thumb."""
+    d, n = along.normalized(), palm.normalized()
+    w = d.cross(n).normalized()
+    pts = [wrist + n * a * 0.11 + w * b * 0.12 for a in (-1, 1) for b in (-1, 1)]
+    pts += [wrist + d * 0.2 + n * a + w * b for a in (-0.09, 0.08) for b in (-0.15, 0.15)]
+    pts += [wrist + d * 0.31 + n * (a + 0.07) + w * b for a in (-0.03, 0.08) for b in (-0.12, 0.12)]
+    S.hull(bone, "red_dk", pts)
+    S.loft(bone, "red_dk", [(wrist + d * 0.05 + w * 0.1, 0.07), (wrist + d * 0.17 + w * 0.2 + n * 0.04, 0.06),
+                            (wrist + d * 0.27 + w * 0.22 + n * 0.09, 0.0)], sides=5)
 
 
-def tool():
-    """Ancinho de ferro erguido ao lado do ombro direito: roda de valvula de latao na base, dentes voltados a frente."""
-    d = (RAKE - WHEEL).normalized()
-    H.chain("forearm.R", "wood", [WHEEL, WHEEL + d * 0.7, RAKE - d * 0.08], [(0.115, 0.115)] * 3, sides=6)
-    H.frustum("forearm.R", "brass", WHEEL - d * 0.06, WHEEL + d * 0.06, (0.26, 0.26), (0.26, 0.26), sides=8)     # roda de válvula: o acento
-    H.frustum("forearm.R", "iron", WHEEL - d * 0.09, WHEEL + d * 0.1, (0.1, 0.1), (0.1, 0.1), sides=6)
-    bar_a, bar_b = RAKE + Vector((-0.32, 0.0, 0.0)), RAKE + Vector((0.32, 0.0, 0.0))
-    H.frustum("forearm.R", "steel", bar_a, bar_b, (0.09, 0.09), (0.09, 0.09), sides=4)
-    for t in (0.0, 0.5, 1.0):
-        top = bar_a.lerp(bar_b, t)
-        H.frustum("forearm.R", "steel", top, top + Vector((0.0, -0.16, 0.34)), (0.075, 0.075), (0.02, 0.02), sides=4)
+def fist(bone, grip, along, r):
+    """A closed hand round the haft: one faceted mass, the knuckle row a tone up on its front."""
+    along = along.normalized()
+    out = along.cross(Z).normalized()
+    front = out.cross(along).normalized()
+    S.hull(bone, "red_dk", S.ball(grip, (r, r * 0.95, r * 1.05), n=12, axis=along), jitter=0.05, seed=5)
+    S.hull(bone, "red", S.ring_points([(grip - along * r * 0.7 + front * r * 0.55, r * 0.72, r * 0.5),
+                                       (grip + front * r * 0.7, r * 0.86, r * 0.55),
+                                       (grip + along * r * 0.7 + front * r * 0.55, r * 0.72, r * 0.5)],
+                                      sides=6, side=out, front=front))
+
+
+def tool(bone="forearm.R"):
+    """The rake, upright beside the right shoulder: a thick turned haft, an iron socket under the head, the pale
+    steel comb (back bar and three fangs pointing forward, one drawn piece) and the brass valve wheel at the butt:
+    a thick rim, four spokes and an iron hub."""
+    hub = WHEEL - AXIS * 0.1          # the wheel a hand lower on the butt: clear of the fist and the elbow from the match camera
+    S.lathe(bone, ("wood", "wood", "wood_dk"), hub, RAKE - AXIS * 0.06,
+            [(0.07, 0.0), (0.08, 0.1), (0.125, 0.3), (0.11, 0.6), (0.115, 1.0)], sides=6)
+    S.lathe(bone, "iron", RAKE - AXIS * 0.3, RAKE, [(0.13, 0.0), (0.155, 0.3), (0.165, 1.0)], sides=6)
+    tooth = Vector((0.0, -0.16, 0.34)).normalized()
+    comb = [(-0.395, -0.09), (0.395, -0.09), (0.395, 0.36), (0.315, 0.36), (0.315, 0.06), (0.175, 0.045), (0.04, 0.06),
+            (0.04, 0.36), (-0.04, 0.36), (-0.04, 0.06), (-0.175, 0.045), (-0.315, 0.06), (-0.315, 0.36), (-0.395, 0.36)]
+    S.profile(bone, ("steel", "steel", "steel_dk"), comb, 0.1, origin=RAKE, u=X, v=tooth)
+    S.ring(bone, "brass", hub, AXIS, 0.27, 0.07, segments=8, sides=6)
+    side = AXIS.cross(Z).normalized()
+    fwd = side.cross(AXIS).normalized()
+    for u, v in ((side, fwd), (fwd, side)):          # four spokes: two bars crossed on the hub
+        S.box(bone, "brass", hub, (0.56, 0.105, 0.09), bevel=0.015, axes=(u, v, AXIS))
+    S.lathe(bone, "iron", hub - AXIS * 0.11, hub + AXIS * 0.1, [(0.06, 0.0), (0.095, 0.25), (0.095, 0.75), (0.08, 1.0)], sides=6)
 
 
 def make():
     head()
     torso()
     legs()
-    left_arm()
-    right_arm()
+    l_elbow, l_wrist = Vector((0.72, 1.24, 0.04)), Vector((0.74, 0.84, 0.08))
+    arm("L", l_elbow, l_wrist)
+    open_hand("forearm.L", l_wrist, Vector((0.0, -1.0, 0.2)), Vector((-1.0, 0.0, 0.25)))
+    arm("R", Vector((-0.82, 1.38, 0.1)), Vector((-0.775, 1.6, 0.42)))
+    fist("forearm.R", WHEEL + AXIS * (0.42 / AXIS.y), AXIS, 0.17)
     tool()
 
 
