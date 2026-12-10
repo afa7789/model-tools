@@ -10,7 +10,9 @@ original não tem corrente, colar nem aço: aqui também não.
     UNIT_HEIGHT=0.88 UNIT_SCRIPT=tools/v2/units/u00E.py OUT_ID=u00E-v2 tools/blender/hand_review.sh u00E biped
 
 Esqueleto, joints(), constantes de pose e os clipes próprios (knuckle_walk, attack2, spell) são os do original, sem
-mudança. No antebraço, o punho de osso e as três garras são os troncos de cone do original (mesmos pontos).
+mudança. No antebraço, o punho de osso é o tronco de cone do original; as três garras são ganchos curvos com a raiz
+e a ponta das do original (mesmos pontos). O antebraço é uma pele de pelo só, com mechas na boca e na barra, sobre a
+bola do cotovelo no pivô.
 """
 import math
 import pathlib
@@ -128,32 +130,89 @@ def skull(c, face, k=(1.0, 1.0, 1.0), tones=BONE, jaw_tone="bone_dk", dark="blac
     for s in (-1, 1):       # órbitas inclinadas (o canto de fora mais alto), o olho aceso grande dentro de cada uma
         S.hull("head", dark, at(*((s * a, b, e) for a, b in ((0.03, 0.04), (0.255, 0.095), (0.25, -0.115), (0.045, -0.125))
                                   for e in (0.1, 0.228))))
-        S.hull("head", eye, at(*((s * a, b, e) for a, b in ((0.06, 0.015), (0.225, 0.06), (0.22, -0.085), (0.075, -0.095))
+        S.hull("head", eye, at(*((s * a, b, e) for a, b in ((0.07, 0.01), (0.215, 0.05), (0.21, -0.075), (0.085, -0.088))
                                  for e in (0.14, 0.245))))
     S.hull("head", tones[1], at((0.17, -0.09, 0.1), (-0.17, -0.09, 0.1), (0.11, -0.09, 0.31), (-0.11, -0.09, 0.31),
                                 (0.13, -0.23, 0.31), (-0.13, -0.23, 0.31), (0.19, -0.23, 0.06), (-0.19, -0.23, 0.06),
                                 (0, -0.05, 0.34), (0, -0.03, 0.2)))                                # maxilar
-    block(dark, (0, -0.15, 0.31), (0.075, 0.075, 0.08))                            # cavidade do nariz
-    block(dark, (0, -0.255, 0.27), (0.27, 0.05, 0.14))                              # a boca: uma fenda
+    for s in (-1, 1):       # maçãs do rosto: o osso que salta para fora sob o canto de baixo da órbita
+        S.hull("head", tones[0], at((s * 0.16, -0.135, 0.27), (s * 0.3, -0.12, 0.21), (s * 0.36, -0.15, 0.06),
+                                    (s * 0.27, -0.2, 0.0), (s * 0.17, -0.19, 0.23), (s * 0.24, -0.1, 0.1)))
+        S.hull("head", jaw_tone, at((s * 0.14, -0.19, 0.25), (s * 0.27, -0.19, 0.16), (s * 0.25, -0.2, 0.02),
+                                    (s * 0.15, -0.26, 0.27), (s * 0.24, -0.28, 0.12), (s * 0.12, -0.22, 0.1)))   # a fossa sob ela
+    S.hull("head", dark, at((0.065, -0.1, 0.27), (-0.065, -0.1, 0.27), (0, -0.215, 0.27),
+                            (0.065, -0.1, 0.355), (-0.065, -0.1, 0.355), (0, -0.215, 0.35)))   # nariz em pera invertida
+    block(dark, (0, -0.258, 0.27), (0.3, 0.075, 0.15))                             # a boca: uma fenda funda
+    for a in (-0.105, -0.035, 0.035, 0.105):       # quatro dentes grandes de osso na fenda, as frestas escuras
+        block(tones[0], (a, -0.258, 0.3), (0.055, 0.062, 0.1))
     S.hull("head", jaw_tone, at((0.2, -0.22, -0.02), (-0.2, -0.22, -0.02), (0.21, -0.33, 0.06), (-0.21, -0.33, 0.06),
                                 (0.16, -0.38, 0.3), (-0.16, -0.38, 0.3), (0.15, -0.27, 0.34), (-0.15, -0.27, 0.34),
                                 (0, -0.41, 0.26), (0, -0.28, 0.37)))                               # queixada
 
 
 # ---------------------------------------------------------------------------------------------------- braços
-def glove(bone, s, el, wr, tones=FUR, low="fur_dk", cuff="bone_dk", claw="claw"):
-    """O antebraço enorme de pele: boca larga sob o cotovelo, o corpo que engrossa até o punho (a metade de baixo
-    mais escura), e o punho de osso com as três garras brancas longas, que são as do original (mesmos pontos)."""
-    def p(x, y, z):
-        return (s * x, y, z)
+def fur_sleeve(bone, s, el, wr, rings, locks, tones=FUR, light="fur_lt", low="fur_dk", n=10):
+    """O antebraço de pele numa pele só, ao longo do osso el -> wr: rings = [(t, meia largura, meia profundidade)] da
+    boca ao punho (t = parcela de el -> wr), fechando num ponto dentro da bola do cotovelo e dentro do punho. Nos
+    anéis do meio os pontos alternados recuam (sulcos da pelagem); `locks` = {anel: (índices, ao longo, para fora)}
+    empurra esses pontos ao longo do osso e para fora: as mechas grandes em ponta da boca e da barra. O tom sobe em
+    degraus: a boca clara, o corpo castanho, a metade de baixo escura num limite em zigue-zague."""
+    a, b = Vector(el), Vector(wr)
+    d = (b - a).normalized()
+    o = (X - d * d.x).normalized()                       # para fora (lado L), e a frente
+    v = (Z - d * d.dot(Z) - o * o.dot(Z)).normalized()
+    pts = [[a.lerp(b, rings[0][0] - 0.06)] * n]
+    for k, (t, w, dep) in enumerate(rings):
+        idx, along, out = locks.get(k, ((), 0.0, 1.0))
+        ring = []
+        for i in range(n):
+            ang = i * 2 * math.pi / n
+            f = out if i in idx else (0.88 if i % 2 and 0 < k < len(rings) - 1 else 1.0)
+            c = a.lerp(b, t) + d * (along if i in idx else 0.0)
+            ring.append(c + o * (w * f * math.cos(ang)) + v * (dep * f * math.sin(ang)))
+        pts.append(ring)
+    pts.append([a.lerp(b, rings[-1][0] - 0.04)] * n)
+    pts = [[Vector((s * q.x, q.y, q.z)) for q in ring] for ring in pts]
+    last = len(rings)
 
-    S.loft(bone, tones, [(p(el[0], 1.27, 0.352), 0.15), (p(0.722, 1.2, 0.365), 0.235), (p(0.745, 0.95, 0.41), 0.21),
-                         (p(0.77, 0.7, 0.47), 0.225)], sides=8)
-    S.loft(bone, low, [(p(0.77, 0.7, 0.47), 0.225), (p(0.785, 0.52, 0.525), 0.21), (p(wr[0], 0.34, wr[2]), 0.19, 0.17)], sides=8)
-    H.frustum(bone, cuff, p(wr[0], 0.36, wr[2]), p(wr[0], 0.24, wr[2] + 0.04), (0.17, 0.15), (0.17, 0.1), sides=6)
+    def paint(k, i):
+        if k <= 1:
+            return light
+        if k >= last - 1 or (k == last - 2 and i % 3):
+            return low
+        return None
+
+    S.skin(bone, tones, pts, paint=paint)
+
+
+def hook(bone, tone, root, tip, s, rise=0.1, bow=0.08, r=(0.07, 0.095, 0.05)):
+    """Garra em gancho: do toco grosso ao ponto, o dorso arqueado para cima (o meio sobe `rise` sobre a linha) e para
+    fora (`bow`, lado s), a curva fechando perto da ponta, que volta para dentro e cai: lê curva também vista de
+    cima. Seção em quilha, mais alta que larga. Raiz e ponta são as do original."""
+    root, tip = Vector(root), Vector(tip)
+    run = tip - root
+    up = run.cross(X).normalized()
+    if up.y < 0:
+        up = -up
+    side = X * (s * bow)
+    S.sweep(bone, tone, [(root, *r), (root + run * 0.4 + up * rise * 0.8 + side * 0.75, r[0] * 0.85, r[1] * 0.85, r[2] * 0.8),
+                         (root + run * 0.8 + up * rise * 0.9 + side, r[0] * 0.5, r[1] * 0.55, r[2] * 0.45), (tip, 0.0)],
+            sides=6)
+
+
+ELBOW_LOCKS = ((0, 6, 8), -0.17, 1.5)     # mechas na boca: fora, atrás-fora, atrás-dentro (nunca à frente)
+WRIST_LOCKS = ((1, 3, 5, 7, 9), 0.2, 1.22)  # a barra rasgada sobre o punho, em volta
+SIDE_LOCKS = ((0, 6), 0.08, 1.2)           # duas mechas no meio, fora e atrás-dentro: o contorno não corre reto
+SLEEVE = ((0.14, 0.155, 0.155), (0.24, 0.2, 0.195), (0.5, 0.25, 0.235), (0.72, 0.26, 0.24), (0.87, 0.23, 0.22))
+
+
+def glove(bone, s, el, wr, cuff="bone_dk", claw="claw"):
+    """O antebraço enorme de pele (mais largo no meio, mechas na boca e na barra), o punho de osso e as três garras
+    em gancho, com a raiz e a ponta das do original (mesmos pontos)."""
+    fur_sleeve(bone, s, el, wr, SLEEVE, {0: ELBOW_LOCKS, 2: SIDE_LOCKS, len(SLEEVE) - 1: WRIST_LOCKS})
+    H.frustum(bone, cuff, (s * wr[0], 0.36, wr[2]), (s * wr[0], 0.24, wr[2] + 0.04), (0.17, 0.15), (0.17, 0.1), sides=6)
     for dx in (-0.15, 0.0, 0.15):
-        H.frustum(bone, claw, (s * wr[0] + dx, 0.32, wr[2] + 0.02), (s * wr[0] + dx * 1.5, 0.05, 1.14),
-                  (0.085, 0.08), (0.03, 0.03), sides=4)
+        hook(bone, claw, (s * wr[0] + dx, 0.32, wr[2] + 0.02), (s * wr[0] + dx * 1.5, 0.05, 1.14), s)
 
 
 def arm(s, side, sh, el, wr, tones=BONE, dark="bone_dk", fur="fur"):
@@ -163,7 +222,7 @@ def arm(s, side, sh, el, wr, tones=BONE, dark="bone_dk", fur="fur"):
     m = lambda q: Vector((s * q[0], q[1], q[2]))  # noqa: E731
     S.joint(up, fur, m(sh) + Vector((-s * 0.02, 0.03, -0.02)), 0.23, 0.23, grow=1.0)
     S.loft(up, tones, [(m(sh), 0.15), (m(sh).lerp(m(el), 0.3), 0.105), (m(sh).lerp(m(el), 0.75), 0.095), (m(el), 0.13)], sides=6)
-    S.joint(fore, dark, m(el), 0.14, 0.14, grow=1.1, n=10)
+    S.joint(fore, dark, m(el), 0.15, 0.15, grow=1.2, n=12)       # a bola do cotovelo sobre o pivô, o úmero encaixa nela
     glove(fore, s, el, wr)
 
 

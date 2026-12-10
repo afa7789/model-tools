@@ -4,10 +4,11 @@
 
 Same dwarf as tools/blender/units/builder_northern.py (skeleton, pose constants, pick line and build keywords
 unchanged): slate parka with a cream fur hem, collar and cuffs, a dark hood with the cream fur horseshoe round the
-face, ice-grey beard and pale goggles, amber lantern on the right hip, the pickaxe held upright outside the right
+face, ice-grey beard and goggles, amber lantern on the right hip, the pickaxe held upright outside the right
 shoulder, an empty gloved left fist. What changed is the construction, in the language of the Northern parka units
 (n011 hood, fur rim, pleated skirt and cuffs; n015 hand closed on a shaft): one skin per mass with a lighter top plane,
-a joint on every pivot, a face built forward of the rim (goggle visor, nose, a broad beard with a moustache), a
+a joint on every pivot, a face built forward of the rim (goggles with a dark frame and teal lenses, nose, a broad
+beard with a moustache), legs with a knee shield, a tapered boot with a flared collar, toe cap and sole, a
 skirt skin with the fur hem as its lower bands, and a pick head drawn as a pick (long curved point ahead, a short
 chisel behind, a socket on the haft) between the original's end points.
 
@@ -26,11 +27,12 @@ import hand_unit as H  # noqa: E402
 from hand_shapes import X, Y, Z  # noqa: E402
 
 PALETTE = {     # the original's tones, plus one step down (or up) each for the facets
-    "coat": 0x3A4152, "coat_lt": 0x566077, "hood": 0x2F3542, "fur": 0xE6D5A6, "beard": 0xC3D2DC,
-    "goggle": 0xA9C8DA, "skin": 0xC9B79A, "belt": 0x242932, "gold": 0xE8A030, "boot": 0x363C4A,
+    "coat": 0x3A4152, "coat_lt": 0x606B84, "hood": 0x2F3542, "fur": 0xE6D5A6, "beard": 0xC3D2DC,
+    "skin": 0xC9B79A, "belt": 0x242932, "gold": 0xE8A030, "boot": 0x363C4A,
     "boot_lt": 0x4F596C, "steel": 0x7483A0, "iron": 0x4A3C36, "glove": 0x333A49,
-    "coat_dk": 0x2E3443, "hood_lt": 0x3D4455, "fur_dk": 0xC6B487, "beard_dk": 0x9DB0BE, "steel_dk": 0x56637E,
+    "coat_dk": 0x2E3443, "hood_lt": 0x4A5266, "fur_dk": 0xC6B487, "beard_dk": 0xB3C2CC, "steel_dk": 0x56637E,
     "gold_dk": 0xBC7A1C, "skin_dk": 0xA8957A, "glove_lt": 0x444C5E, "iron_lt": 0x5E4E46,
+    "lens": 0x42B8D0, "pad": 0x6C7891, "pad_lt": 0x8290A8,
 }
 COAT = ("coat_lt", "coat", "coat_dk")
 HOOD = ("hood_lt", "hood", "hood")
@@ -38,6 +40,8 @@ FUR = ("fur", "fur", "fur_dk")
 BEARD = ("beard", "beard", "beard_dk")
 STEEL = ("steel", "steel", "steel_dk")
 LEGS = ("boot_lt", "boot", "boot")
+BOOT = ("boot_lt", "boot", "coat_dk")
+PAD = ("pad_lt", "pad", "boot_lt")
 GLOVE = ("glove_lt", "glove", "glove")
 
 HIP, KNEE, ANKLE, LEG_X = 0.95, 0.56, 0.2, 0.27
@@ -76,7 +80,8 @@ def sym(points):
 
 def head():
     """Dark hood (one teardrop, tip fallen back), the cream fur horseshoe round the face, and the face forward of it:
-    skin, a pale goggle visor, a nose, the broad ice beard with its moustache down onto the chest."""
+    skin, goggles (dark frame, teal lenses) apart from the beard by value and hue, a nose, the broad ice beard with its
+    moustache down onto the chest."""
     b = "head"
     S.loft(b, HOOD, [((0, 1.95, -0.12), 0.35, 0.33), ((0, 2.12, -0.14), 0.43, 0.4), ((0, 2.32, -0.14), 0.44, 0.41),
                      ((0, 2.5, -0.16), 0.39, 0.37), ((0, 2.62, -0.2), 0.25, 0.25), ((0, 2.69, -0.29), 0.1, 0.11),
@@ -93,22 +98,28 @@ def head():
     S.sweep(b, FUR, ring, side=Vector((0, 0.36, 0.3)).normalized(), sides=6)
     # face
     S.loft(b, ("skin", "skin", "skin_dk"), [((0, 2.06, 0.12), 0.2, 0.2), ((0, 2.2, 0.13), 0.25, 0.25), ((0, 2.36, 0.11), 0.25, 0.24),
-                                            ((0, 2.45, 0.06), 0.18, 0.18)], sides=8, axis=Y)
-    S.hull(b, "goggle", sym([(0.27, 2.25, 0.27), (0.27, 2.38, 0.25), (0.2, 2.23, 0.43), (0.2, 2.4, 0.41), (0, 2.23, 0.46),
-                             (0, 2.4, 0.44)]))
-    S.hull(b, "skin_dk", sym([(0.07, 2.25, 0.4), (0.06, 2.14, 0.52), (0, 2.27, 0.42), (0, 2.13, 0.56), (0.05, 2.12, 0.4)]))    # nose
-    # beard: one ice mass from the cheeks to a blunt point on the chest, a moustache bar over it
-    S.loft(b, BEARD, [((0, 2.2, 0.24), 0.27, 0.14, 0.12), ((0, 2.08, 0.32), 0.34, 0.19, 0.14), ((0, 1.9, 0.38), 0.31, 0.19, 0.12),
+                                            ((0, 2.42, 0.04), 0.16, 0.16)], sides=8, axis=Y)
+    # goggles: a dark frame band (strap running back into the fur rim, a thick lower rim) and two lenses proud of it
+    S.hull(b, "belt", sym([(0.32, 2.21, 0.12), (0.32, 2.42, 0.12), (0.29, 2.2, 0.33), (0.29, 2.43, 0.29), (0.2, 2.19, 0.49),
+                           (0.2, 2.44, 0.44), (0, 2.19, 0.51), (0, 2.44, 0.47)]))
+    for s in (1, -1):
+        S.hull(b, "lens", [(s * x, y, z) for x, y, z in ((0.05, 2.27, 0.56), (0.05, 2.41, 0.53), (0.25, 2.27, 0.5),
+                                                         (0.25, 2.41, 0.47), (0.28, 2.29, 0.38), (0.28, 2.4, 0.36),
+                                                         (0.05, 2.28, 0.44), (0.05, 2.41, 0.43))])
+    S.hull(b, "skin_dk", sym([(0.07, 2.22, 0.44), (0.06, 2.12, 0.53), (0, 2.23, 0.47), (0, 2.1, 0.58), (0.05, 2.09, 0.42)]))    # nose
+    # beard: one ice mass from the cheeks to a blunt point on the chest, a moustache bar over it, both dropped below the
+    # goggles' lower rim so the cheeks and nose show between
+    S.loft(b, BEARD, [((0, 2.17, 0.26), 0.28, 0.14, 0.12), ((0, 2.05, 0.32), 0.36, 0.19, 0.14), ((0, 1.88, 0.38), 0.32, 0.19, 0.12),
                       ((0, 1.7, 0.42), 0.22, 0.15, 0.08), ((0, 1.54, 0.44), 0.1, 0.08, 0.05), ((0, 1.47, 0.44), 0.0)], sides=8, axis=Y)
-    S.hull(b, "beard", sym([(0.3, 2.06, 0.36), (0.26, 2.16, 0.36), (0.14, 2.18, 0.5), (0.2, 2.03, 0.5), (0, 2.17, 0.53),
-                            (0, 2.07, 0.55)]))
+    S.hull(b, "beard", sym([(0.31, 2.02, 0.36), (0.27, 2.12, 0.36), (0.14, 2.14, 0.5), (0.2, 1.99, 0.5), (0, 2.13, 0.54),
+                            (0, 2.02, 0.56)]))
 
 
 def torso():
     """One parka skin with the lighter front panel, the cream fur collar as a mantle, the bandolier on the chest."""
     b = "spine"
     S.loft(b, COAT, [CHEST(t) for t in (1.16, 1.3, 1.6, 1.82, 1.94, 2.0)], sides=12, **CHEST.frame)
-    S.plate(b, "coat_lt", CHEST, [(-0.25, 1.4), (0.25, 1.4), (0.4, 1.8), (-0.4, 1.8)])
+    S.plate(b, ("pad_lt", "pad", "pad"), CHEST, [(-0.32, 1.3), (0.32, 1.3), (0.5, 1.84), (-0.5, 1.84)])
     S.loft(b, FUR, [((0, 1.82, -0.02), 0.5, 0.42), ((0, 1.87, -0.02), 0.565, 0.47), ((0, 1.95, -0.02), 0.53, 0.44),
                     ((0, 2.04, -0.02), 0.4, 0.34), ((0, 2.07, -0.02), 0.3, 0.26)], sides=10, axis=Y)
     S.band(b, "belt", CHEST, [(0.36, 1.84), (0.02, 1.56), (-0.3, 1.3)], 0.13)                       # bandoleira
@@ -125,6 +136,11 @@ def coat():
     for part in S.skin(b, ("coat", "coat", "coat_dk"), rings, paint=lambda k, _i: ("fur_dk", "fur", "fur")[k] if k < 3 else None):
         H.soft(part, hem)
     S.loft(b, "boot", [((0, 0.8, 0), 0.38, 0.32), ((0, 0.9, 0), 0.44, 0.36), ((0, 1.12, 0), 0.44, 0.36)], sides=8, axis=Y)
+    # the fur lining showing where the skirt opens at the front, from the belt to the hem (the sheet's front opening)
+    placket = S.hull(b, FUR, [(sx * w, y, z) for sx in (1, -1) for w, y, z in
+                              ((0.06, 1.14, 0.48), (0.1, 0.96, 0.6), (0.13, 0.76, 0.61), (0.06, 1.14, 0.36), (0.13, 0.76, 0.48))])
+    for part in placket:
+        H.soft(part, hem)
     n = Vector((0.55, 0.0, 0.83)).normalized()
     at = Vector((0.37, WAIST - 0.14, 0.34))
     S.box(b, ("boot_lt", "boot_lt", "boot"), at, (0.28, 0.27, 0.18), bevel=0.04, axes=(Y.cross(n), Y, n), taper=0.85)
@@ -135,27 +151,45 @@ def coat():
     S.lathe(b, "iron", lo, hi, [(0.14, 0.7), (0.1, 0.82), (0.07, 1.0), (0.0, 1.02)], sides=6)
 
 
+def rings(sections, sides=8, **frame):
+    """loft's rings as point lists, for S.skin (a tone per band)."""
+    pts = S.ring_points(sections, sides, **frame)
+    return [pts[i:i + sides] for i in range(0, len(pts), sides)]
+
+
 def leg(s, side):
-    """Short thick leg: padded thigh, a knee plate on the pivot, shin, a boot with a lighter cuff and toe cap on an
-    iron sole."""
+    """Short thick leg in three built masses: a padded trouser thigh that swells and closes into the knee, a knee
+    shield on the pivot, and a tall boot drawn as one skin from the ankle up the tapered shin to a flared, lighter collar
+    under the pad; the foot one skin from heel to a lighter toe cap, on a crampon-steel sole with a heel step and a
+    toe spring."""
     x = s * 0.28
-    hip, knee = Vector((s * LEG_X, HIP + 0.04, 0)), Vector((x, KNEE, 0.01))
+    hip, knee, ankle = Vector((s * LEG_X, HIP + 0.04, 0)), Vector((x, KNEE, 0.01)), Vector((x, ANKLE, 0))
     t, sh, f = f"thigh.{side}", f"shin.{side}", f"foot.{side}"
-    S.limb(t, LEGS, hip, knee, (0.27, 0.28), (0.21, 0.22), swell=1.06)
-    S.joint(sh, "boot", knee, 0.21, 0.21, grow=1.04, n=12)
-    S.hull(sh, "boot_lt", [(x + o * w, y, z) for o in (-1, 1) for w, y, z in
-                           ((0.13, KNEE + 0.2, 0.16), (0.2, KNEE + 0.1, 0.22), (0.19, KNEE - 0.1, 0.24), (0.1, KNEE - 0.2, 0.2),
-                            (0.14, KNEE, 0.06))])                                                   # joelheira
-    S.limb(sh, LEGS, knee, (x, 0.3, 0), (0.215, 0.22), (0.19, 0.2), swell=1.14)
-    S.loft(sh, "boot_lt", [((x, 0.22, 0), 0.19, 0.2), ((x, 0.26, 0), 0.235, 0.245), ((x, 0.36, 0), 0.24, 0.25),
-                           ((x, 0.4, 0), 0.2, 0.21)], sides=8, axis=Y)                              # cano da bota
-    S.loft(f, ("boot", "boot", "iron"), [((x, 0.11, -0.25), 0.14, 0.08, 0.09), ((x, 0.14, -0.19), 0.2, 0.13, 0.12),
-                                         ((x, 0.15, 0.04), 0.225, 0.14, 0.13), ((x, 0.12, 0.2), 0.22, 0.1, 0.1)],
-           sides=8, side=X, front=Y, axis=Z)
-    S.loft(f, "boot_lt", [((x, 0.12, 0.16), 0.225, 0.11, 0.1), ((x, 0.115, 0.34), 0.21, 0.1, 0.095), ((x, 0.1, 0.45), 0.15, 0.07, 0.08),
-                          ((x, 0.09, 0.49), 0.08, 0.04, 0.06)], sides=8, side=X, front=Y, axis=Z)   # biqueira
-    S.loft(f, "iron", [((x, 0.03, -0.27), 0.15, 0.03), ((x, 0.03, -0.2), 0.21, 0.03), ((x, 0.03, 0.26), 0.235, 0.03),
-                       ((x, 0.03, 0.43), 0.2, 0.03), ((x, 0.03, 0.5), 0.11, 0.03)], sides=4, side=X, front=Y, axis=Z, shape="rect")
+    S.loft(t, LEGS, [(hip.lerp(knee, -0.08), 0.21, 0.22), (hip.lerp(knee, 0.12), 0.27, 0.29, 0.27),
+                     (hip.lerp(knee, 0.5) + Vector((s * 0.02, 0, 0.01)), 0.28, 0.3, 0.27),
+                     (hip.lerp(knee, 0.86), 0.23, 0.24, 0.22), (hip.lerp(knee, 1.06), 0.18, 0.19)], sides=8)
+    S.joint(sh, "boot", knee, 0.2, 0.2, grow=1.02, n=12)
+    # knee pad: a shield on the pivot, bulging at the kneecap, chamfered at the top, wrapping the knee's sides
+    S.hull(sh, PAD, [(x + o * w, y, z) for o in (-1, 1) for w, y, z in
+                     ((0.15, 0.73, 0.12), (0.18, 0.69, 0.22), (0.21, 0.59, 0.26), (0.19, 0.5, 0.25), (0.11, 0.45, 0.22),
+                      (0.22, 0.61, 0.04), (0.19, 0.48, 0.06))] + [(x, 0.58, 0.32), (x, 0.67, 0.29), (x, 0.5, 0.29)])
+    # boot: ankle, shin narrowing to the calf's swell behind, then the collar flaring out and turned over at the top
+    boot = rings([((x, 0.1, 0.0), 0.17, 0.17, 0.19), ((x, 0.19, 0.0), 0.145, 0.15, 0.155), ((x, 0.28, 0.0), 0.18, 0.175, 0.215),
+                  ((x, 0.35, 0.0), 0.2, 0.19, 0.225), ((x, 0.37, 0.0), 0.24, 0.235, 0.26), ((x, 0.44, 0.0), 0.25, 0.24, 0.265),
+                  ((x, 0.46, 0.0), 0.2, 0.2, 0.21)], sides=8, axis=Y)
+    for part in S.skin(sh, BOOT, boot, paint=lambda k, _i: ("boot_lt", "pad")[k - 4] if k >= 4 else None):
+        H.soft(part, lambda p, sh=sh, f=f: {sh: 1.0} if p[1] > 0.2 else {sh: 0.5, f: 0.5})
+    S.loft(sh, "boot", [(knee.lerp(ankle, -0.05), 0.17, 0.18), (knee.lerp(ankle, 0.2), 0.19, 0.19, 0.21),
+                        (knee.lerp(ankle, 0.45), 0.18, 0.18, 0.2)], sides=8)                       # trouser into the collar
+    S.joint(f, "boot", ankle, 0.14, 0.14, grow=1.0, n=12)
+    # foot: heel, high instep, then the toe cap in the lighter tone
+    foot = rings([((x, 0.11, -0.26), 0.14, 0.07, 0.07), ((x, 0.14, -0.2), 0.19, 0.12, 0.1), ((x, 0.16, 0.02), 0.21, 0.14, 0.11),
+                  ((x, 0.13, 0.2), 0.215, 0.1, 0.09), ((x, 0.125, 0.33), 0.215, 0.095, 0.085), ((x, 0.115, 0.44), 0.18, 0.08, 0.075),
+                  ((x, 0.11, 0.5), 0.11, 0.05, 0.05)], sides=8, side=X, front=Y, axis=Z)
+    S.skin(f, BOOT, foot, paint=lambda k, _i: "boot_lt" if k >= 3 else None)
+    S.loft(f, "steel_dk", [((x, 0.045, -0.28), 0.15, 0.045), ((x, 0.045, -0.12), 0.2, 0.045), ((x, 0.03, -0.06), 0.2, 0.03),
+                           ((x, 0.03, 0.26), 0.235, 0.03), ((x, 0.04, 0.44), 0.205, 0.035), ((x, 0.06, 0.53), 0.12, 0.03)],
+           sides=4, side=X, front=Y, axis=Z, shape="rect")
 
 
 def sleeve(side, shoulder, elbow, wrist):

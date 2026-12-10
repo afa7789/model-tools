@@ -32,9 +32,10 @@ PALETTE = {     # the original's, plus a step up or down for the masses built as
     "cloak_lt": 0x7468A8,
     "hood_dk": 0x8E4AA6, "moon_lt": 0xF0F3F8, "moon_dk": 0xB6BDD0, "legs_lt": 0x4A4270, "boot_lt": 0x62568A,
     "skin_lt": 0x645C88, "bag_dk": 0x70727C, "staff_dk": 0x6A6296, "sole": 0x2A2440,
+    "cloak_sh": 0x332B55, "hood_top": 0xDA94F0, "legs_dk": 0x2C2744,
 }
-HOOD_SIDE = ("hood_lt", "hood", "hood", "hood_dk", "hood_dk", "hood", "hood", "hood_lt")
-LEGS = ("legs_lt", "legs", "legs")
+HOOD_SIDE = ("hood_top", "hood_lt", "hood", "hood_dk", "hood_dk", "hood", "hood", "hood_lt")
+LEGS = ("legs_lt", "legs", "legs_dk")
 BOOT = ("boot_lt", "boot", "boot_dk")
 SKIN = ("skin_lt", "skin", "skin")
 
@@ -44,9 +45,9 @@ HAND = (0.6, 1.76, 0.47)      # punho esquerdo medido na prancha
 STAFF_A, STAFF_B = (0.6, 0.0, 0.3), (0.6, 2.72, 0.56)    # cajado quase a prumo, passa pelo punho: pe e topo
 STAFF_DIR = tuple(STAFF_B[i] - STAFF_A[i] for i in range(3))
 
-CHEST = S.body([(1.5, 0.23, 0.19), (1.6, 0.22, 0.18), (1.86, 0.3, 0.22), (2.1, 0.32, 0.23), (2.24, 0.18, 0.16)])
-HIPS = S.body([(1.03, 0.19, 0.16), (1.14, 0.26, 0.2), (1.29, 0.28, 0.22), (1.48, 0.24, 0.2), (1.56, 0.225, 0.185)])
-PONCHO = S.body([(1.68, 0.54, 0.39), (1.82, 0.5, 0.36), (2.05, 0.42, 0.31), (2.3, 0.24, 0.24)], origin=(0, 0, -0.015))
+CHEST = S.body([(1.5, 0.26, 0.22), (1.6, 0.26, 0.21), (1.86, 0.34, 0.26), (2.1, 0.36, 0.27), (2.24, 0.2, 0.18)])
+HIPS = S.body([(1.03, 0.21, 0.18), (1.14, 0.29, 0.22), (1.29, 0.31, 0.24), (1.48, 0.27, 0.22), (1.56, 0.255, 0.21)])
+PONCHO = S.body([(1.6, 0.61, 0.45), (1.8, 0.59, 0.43), (2.05, 0.49, 0.37), (2.3, 0.27, 0.27)], origin=(0, 0, -0.015))
 
 
 # ---------------------------------------------------------------- head: face, ears, hood
@@ -77,9 +78,9 @@ def hood():
             pts.append(Vector((c[0] + hw * math.sin(a), c[1] + hh * up + (peak if i == 0 else 0.0), c[2] + lean * up)))
         return pts
     tip = Vector((0, 2.36, -0.58))
-    rings = [ring((0, 2.41, 0.19), 0.215, 0.26, peak=0.05, lean=-0.07), ring((0, 2.415, 0.14), 0.245, 0.285, peak=0.05, lean=-0.065),
-             ring((0, 2.42, 0.02), 0.31, 0.31, peak=0.03, lean=-0.03), ring((0, 2.44, -0.13), 0.315, 0.3),
-             ring((0, 2.5, -0.34), 0.19, 0.17), [tip] * 8]
+    rings = [ring((0, 2.41, 0.19), 0.225, 0.27, peak=0.05, lean=-0.07), ring((0, 2.415, 0.14), 0.26, 0.3, peak=0.06, lean=-0.065),
+             ring((0, 2.43, 0.02), 0.335, 0.33, peak=0.04, lean=-0.03), ring((0, 2.45, -0.14), 0.34, 0.32),
+             ring((0, 2.5, -0.36), 0.21, 0.19), [tip] * 8]
     S.skin("head", "face", rings, paint=lambda k, i: "trim" if k == 0 else HOOD_SIDE[i])
     S.loft("spine", ("hood", "hood_dk", "hood_dk"), [((0, 2.13, -0.015), 0.395, 0.3, 0.3), ((0, 2.2, -0.015), 0.37, 0.285, 0.285),
                                                      ((0, 2.32, -0.015), 0.22, 0.2, 0.21)], sides=16, axis=Y)
@@ -109,28 +110,30 @@ def torso():
 
 
 def poncho():
-    """One skin: lighter shoulders, the body tone, a broad silver hem falling to a point in front and a long one behind,
-    a dark lip under it. Two silver straps crossed on the chest."""
-    rings = [poncho_ring(2.3, 0.0), poncho_ring(2.05, 0.12), poncho_ring(1.79, 0.9), poncho_ring(1.68, 1.0),
-             poncho_ring(1.7, 1.0, under=0.13)]
-    tones = ("cloak_lt", "cloak", "trim", "cloak_dk")
+    """One broad skin to the elbows: lighter shoulders, the body tone, a darker under-plane above a broad silver hem
+    falling to a point in front and a long one behind, a dark lip under it. Two silver straps crossed on the chest."""
+    rings = [poncho_ring(2.3, 0.0), poncho_ring(2.05, 0.12), poncho_ring(1.86, 0.5), poncho_ring(1.73, 0.9),
+             poncho_ring(1.61, 1.0), poncho_ring(1.63, 1.0, under=0.14)]
+    tones = ("cloak_lt", "cloak", "cloak_sh", "trim", "cloak_dk")
     S.skin("spine", "cloak_dk", rings, paint=lambda k, i: tones[k])
     for s in (-1, 1):
-        S.band("spine", "silver", PONCHO, [(s * 0.34, 2.06), (-s * 0.26, 1.84)], 0.11, lift=0.04, sink=0.07)
+        S.band("spine", "silver", PONCHO, [(s * 0.38, 2.08), (-s * 0.3, 1.82)], 0.12, lift=0.04, sink=0.07)
 
 
 def carry():
-    """The grey satchel on the right hip with its silver flap and violet clasp; the lantern on the left hip: dark foot
-    and roof, the lit glass between, hung on a silver ring."""
+    """The grey satchel on the right hip with its silver flap and violet clasp; the lantern beside the left hip on a
+    silver hook from the belt: dark foot and roof, a tall lit glass between, clear of the thigh and of the staff's
+    swing (the attack sweeps the shaft past x 0.63)."""
     b = "pelvis"
     S.box(b, ("bag", "bag", "bag_dk"), (-0.31, 1.32, 0.02), (0.42, 0.34, 0.17), bevel=0.035, axes=(Z, Y, -X), taper=0.85)
     S.box(b, "silver", (-0.37, 1.43, 0.02), (0.44, 0.17, 0.1), bevel=0.03, axes=(Z, Y, -X), taper=0.9)
     S.box(b, "clasp", (-0.42, 1.36, 0.02), (0.11, 0.15, 0.06), bevel=0.02, axes=(Z, Y, -X))
-    a, e = Vector((0.27, 0.98, 0.2)), Vector((0.27, 1.4, 0.2))
-    S.lathe(b, "lantern", a, e, [(0.07, 0.0), (0.14, 0.07), (0.155, 0.2), (0.12, 0.24)], sides=6)
-    S.lathe(b, "glow", a, e, [(0.13, 0.2), (0.15, 0.25), (0.155, 0.62), (0.13, 0.67)], sides=6)
-    S.lathe(b, "lantern", a, e, [(0.12, 0.62), (0.17, 0.67), (0.09, 0.88), (0.035, 0.97)], sides=6)
-    S.ring(b, "silver", (0.27, 1.45, 0.2), X, 0.065, 0.028, segments=8, sides=4)
+    a, e = Vector((0.49, 0.84, 0.0)), Vector((0.49, 1.4, 0.0))     # tall and narrow: between the thigh and the staff's swing
+    S.lathe(b, "lantern", a, e, [(0.07, 0.0), (0.13, 0.05), (0.145, 0.15), (0.12, 0.18)], sides=6)
+    S.lathe(b, "glow", a, e, [(0.12, 0.15), (0.14, 0.19), (0.14, 0.7), (0.12, 0.74)], sides=6)
+    S.lathe(b, "lantern", a, e, [(0.11, 0.7), (0.145, 0.74), (0.08, 0.9), (0.03, 0.98)], sides=6)
+    S.ring(b, "silver", (0.49, 1.44, 0.0), Z, 0.065, 0.028, segments=8, sides=4)
+    S.limb(b, "silver", Vector((0.27, 1.52, 0.0)), Vector((0.465, 1.5, 0.0)), (0.035, 0.035), (0.03, 0.03), sides=4)
 
 
 # ---------------------------------------------------------------- limbs
@@ -138,13 +141,13 @@ def leg(s, side):
     """Slim dark thigh, a knee mass, a tall boot with a calf under its turned-down cuff, a foot with a toe and a sole."""
     x = s * KNEE_X
     hip, knee, ankle = Vector((s * LEG_X, HIP + 0.04, 0)), Vector((x, KNEE, 0.02)), Vector((x, ANKLE, 0))
-    S.limb(f"thigh.{side}", LEGS, hip, knee, (0.17, 0.18), (0.125, 0.135), swell=1.04, sides=8)
+    S.limb(f"thigh.{side}", LEGS, hip, knee, (0.17, 0.22), (0.14, 0.16), swell=1.06, sides=8)
     sh = f"shin.{side}"
-    S.joint(sh, "boot_dk", knee + Z * 0.02, 0.135, 0.135, grow=1.08, n=12)
-    S.loft(sh, BOOT, [(knee.lerp(ankle, -0.1), 0.13, 0.14), (knee.lerp(ankle, 0.06), 0.15, 0.16), (knee.lerp(ankle, 0.36), 0.15, 0.15, 0.175),
-                      (ankle + Y * 0.02, 0.115, 0.125)], sides=8)
-    S.loft(sh, "boot_dk", [(knee.lerp(ankle, -0.14), 0.14, 0.15), (knee.lerp(ankle, -0.1), 0.17, 0.18), (knee.lerp(ankle, 0.1), 0.18, 0.19),
-                           (knee.lerp(ankle, 0.17), 0.15, 0.16)], sides=8)
+    S.joint(sh, "boot_dk", knee + Z * 0.02, 0.15, 0.15, grow=1.08, n=12)
+    S.loft(sh, BOOT, [(knee.lerp(ankle, -0.1), 0.145, 0.16), (knee.lerp(ankle, 0.06), 0.165, 0.18), (knee.lerp(ankle, 0.36), 0.165, 0.17, 0.2),
+                      (ankle + Y * 0.02, 0.13, 0.145)], sides=8)
+    S.loft(sh, "boot_dk", [(knee.lerp(ankle, -0.14), 0.155, 0.17), (knee.lerp(ankle, -0.1), 0.185, 0.2), (knee.lerp(ankle, 0.1), 0.195, 0.21),
+                           (knee.lerp(ankle, 0.17), 0.165, 0.18)], sides=8)
     f = f"foot.{side}"
     S.loft(f, BOOT, [((x, 0.13, -0.16), 0.09, 0.06, 0.06), ((x, 0.15, -0.1), 0.13, 0.1, 0.09), ((x, 0.17, 0.03), 0.14, 0.13, 0.1),
                      ((x, 0.13, 0.2), 0.135, 0.09, 0.07), ((x, 0.1, 0.34), 0.11, 0.06, 0.05), ((x, 0.09, 0.41), 0.065, 0.04, 0.04)],
@@ -157,12 +160,12 @@ def sleeve(side, shoulder, elbow, wrist):
     """A dark sleeve to the elbow from under the poncho, an elbow mass, a bare forearm, a flared silver cuff."""
     up_, fore = f"arm.{side}", f"forearm.{side}"
     d = (wrist - elbow).normalized()
-    S.joint(up_, "cloak_dk", shoulder, 0.11, 0.115, grow=1.05, n=12)
-    S.limb(up_, "cloak_dk", shoulder, elbow, (0.11, 0.12), (0.09, 0.095), swell=1.04, sides=8)
-    S.joint(fore, "cloak", elbow, 0.09, 0.095, grow=1.12, n=12)
-    S.limb(fore, SKIN, elbow, wrist, (0.085, 0.09), (0.07, 0.075), swell=1.15, sides=8)
-    a, b = elbow.lerp(wrist, 0.66), elbow.lerp(wrist, 0.97)
-    S.loft(fore, "silver", [(a - d * 0.01, 0.075, 0.08), (a + d * 0.03, 0.1, 0.105), (b - d * 0.02, 0.095, 0.1), (b, 0.07, 0.075)], sides=8)
+    S.joint(up_, "cloak_dk", shoulder, 0.13, 0.135, grow=1.05, n=12)
+    S.limb(up_, "cloak_dk", shoulder, elbow, (0.13, 0.14), (0.11, 0.115), swell=1.04, sides=8)
+    S.joint(fore, "cloak", elbow, 0.11, 0.115, grow=1.12, n=12)
+    S.limb(fore, SKIN, elbow, wrist, (0.1, 0.105), (0.08, 0.085), swell=1.15, sides=8)
+    a, b = elbow.lerp(wrist, 0.6), elbow.lerp(wrist, 0.97)
+    S.loft(fore, "silver", [(a - d * 0.01, 0.085, 0.09), (a + d * 0.03, 0.12, 0.125), (b - d * 0.02, 0.115, 0.12), (b, 0.085, 0.09)], sides=8)
 
 
 def arms():

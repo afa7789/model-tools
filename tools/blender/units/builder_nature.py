@@ -29,11 +29,12 @@ PALETTE = {
     "cap": 0xD2A22A, "cap_dk": 0xA87C22, "rim": 0xF0E2A0, "spot": 0xFAF0CC, "glow": 0xEEF59A, "eye": 0x3A2414,
     "vine": 0xB09A50, "brass": 0xF2C83C, "bucket": 0xD2B06A, "bucket_dk": 0x9A7A40, "iron": 0x4E4A46,
     # facet steps of the same masses
-    "moss_lt": 0x7A9C44, "brass_dk": 0xC79A28, "vine_dk": 0x8E7A3C,
+    "moss_lt": 0x7A9C44, "brass_dk": 0xC79A28, "vine_dk": 0x8E7A3C, "heart": 0xBC8E5E,
 }
 BARK = ("bark_lt", "bark", "bark_dk")           # trunk, arms, thighs
 DARK = ("bark", "bark_dk", "bark_dk")           # root stumps: dark feet
-KNOT = ("bark_lt", "bark_lt", "bark")           # knots, fists, the face
+KNOT = ("bark_lt", "bark_lt", "bark")           # knots, fists
+FACE = ("heart", "heart", "bark_lt")            # the face: pale heartwood under the cap, the dark eyes read on it
 MOSS = ("moss_lt", "moss", "moss_dk")
 CAP = ("cap", "cap", "cap_dk")
 BRASS = ("brass", "brass", "brass_dk")
@@ -97,12 +98,16 @@ def head():
     """The head is the top of the stump; the face is a lighter knot with a brow, two large dark eyes and the twig
     nose that says where it looks."""
     S.loft("head", BARK, [((0, 1.88, 0.08), 0.33, 0.31), ((0, 2.05, 0.07), 0.35, 0.33), ((0, 2.27, 0.04), 0.3, 0.27)], sides=8, axis=Y)
-    face = [(0.27, 2.25, 0.26), (0.29, 2.1, 0.3), (0.19, 1.93, 0.3), (0.24, 2.28, 0.4), (0.2, 2.2, 0.43), (0.21, 2.04, 0.41),
-            (0.12, 1.92, 0.4)]
-    S.mass("head", KNOT, [(s * x, y, z) for s in (-1, 1) for x, y, z in face] + [(0, 2.3, 0.42), (0, 1.9, 0.42)])
+    # the knot face stands forward of the cap's rim and leans back 15 degrees toward the match camera; its corners are
+    # chamfered so each eye shows on the front and, turned 35 degrees out, in profile
+    face = [(0.28, 2.26, 0.24), (0.3, 2.1, 0.28), (0.2, 1.92, 0.3), (0.2, 2.28, 0.44), (0.21, 2.1, 0.5), (0.15, 1.92, 0.55)]
+    S.mass("head", FACE, [(s * x, y, z) for s in (-1, 1) for x, y, z in face] + [(0, 2.31, 0.46), (0, 1.89, 0.57)])
+    S.box("head", "bark_dk", (0, 2.315, 0.445), (0.48, 0.06, 0.1), bevel=0.02)                                      # brow band
     for s in (-1, 1):
-        S.box("head", "eye", (s * 0.135, 2.13, 0.44), (0.16, 0.2, 0.08), bevel=0.03)
-    S.limb("head", "bark_lt", (0, 2.02, 0.38), (0, 2.12, 0.86), (0.14, 0.13), 0.06, sides=6)
+        n = Vector((s * 0.57, 0.25, 0.82)).normalized()
+        u = Y.cross(n).normalized()
+        S.box("head", "eye", Vector((s * 0.175, 2.12, 0.495)), (0.15, 0.2, 0.12), bevel=0.04, axes=(u, n.cross(u), n))
+    S.limb("head", "bark_lt", (0, 1.99, 0.5), (0, 2.1, 0.88), (0.11, 0.1), 0.055, sides=6)                     # twig nose
     cap()
 
 
@@ -182,17 +187,24 @@ def arm_bucket():
         S.box(f, "iron", (-EL_X + s * 0.345, 0.69, FZ), (0.07, 0.16, 0.16), bevel=0.03)                              # the bail's ears
 
 
+TAP_OUT = Vector((math.cos(math.radians(30)), 0, math.sin(math.radians(30))))    # out of the arm and a little forward
+
+
 def tap(z):
-    """The brass tap on the left forearm: a flange and body standing out of the vine, a spout that turns down, a T
-    handle on top."""
-    f = "forearm.L"
-    S.lathe(f, BRASS, (0.96, 1.12, z), (1.2, 1.12, z), [(0.17, 0.0), (0.17, 0.22), (0.12, 0.34), (0.13, 1.0)], sides=6)
-    S.sweep(f, BRASS, [((1.14, 1.13, z), 0.12), ((1.25, 1.12, z), 0.12), ((1.28, 1.05, z), 0.11), ((1.28, 0.98, z), 0.1)],
-            side=Z, sides=6)
-    S.lathe(f, "brass_dk", (1.1, 1.2, z), (1.1, 1.3, z), [(0.07, 0.0), (0.06, 1.0)], sides=5)
-    c, bar = Vector((1.1, 1.28, z)), Vector((1, 0, 0.8)).normalized()             # the T shows from the front and in profile
-    S.loft(f, BRASS, [(c + bar * d, r) for d, r in ((-0.19, 0.055), (-0.14, 0.08), (-0.07, 0.06), (0.07, 0.06), (0.14, 0.08),
-                                                    (0.19, 0.055))], sides=6, axis=bar)
+    """The brass tap standing out of the left forearm, the concept's garden faucet: a dark collar on the vine, a valve
+    body, a spout that bends down at the end and a cross handle on top (a + from the match camera). It points out and
+    30 degrees forward, so the bend reads from the front and in profile, and stays inside the original's reach."""
+    f, o, d = "forearm.L", Vector((EL_X, 1.14, z)), TAP_OUT
+    side = Vector((-d.z, 0, d.x))
+    S.lathe(f, "brass_dk", o + d * 0.18, o + d * 0.3, [(0.15, 0.0), (0.17, 0.4), (0.17, 0.75), (0.13, 1.0)], sides=8)  # collar
+    S.lathe(f, BRASS, o + d * 0.28, o + d * 0.58, [(0.11, 0.0), (0.14, 0.3), (0.15, 0.55), (0.12, 0.85), (0.11, 1.0)], sides=8)
+    S.sweep(f, BRASS, [(o + d * 0.52, 0.11), (o + d * 0.63, 0.11), (o + d * 0.7 - Y * 0.07, 0.1), (o + d * 0.72 - Y * 0.19, 0.095),
+                       (o + d * 0.72 - Y * 0.25, 0.11)], side=side, sides=6)                                  # the spout bends down
+    h = o + d * 0.42 + Y * 0.24
+    S.lathe(f, "brass_dk", o + d * 0.42 + Y * 0.1, h, [(0.065, 0.0), (0.055, 1.0)], sides=6)                    # stem
+    for bar in ((d + side).normalized(), (d - side).normalized()):                                              # cross handle
+        S.loft(f, BRASS, [(h + bar * t, r) for t, r in ((-0.2, 0.05), (-0.16, 0.08), (-0.08, 0.055), (0.08, 0.055), (0.16, 0.08),
+                                                        (0.2, 0.05))], sides=6, axis=bar)
 
 
 def arm_vine():

@@ -6,9 +6,12 @@ Same skeleton, pose constants and build call as tools/blender/units/builder_pand
 pink vest over dark fur, the green sash with its knot, the straw cone hat, the shoulder yoke with a bucket on each
 end, the long pale carpenter's mallet raised in the right paw, the brazier on the left hip and the rope coil on the
 back. Construction (the approved pandas' language, tools/v2/units/n03E.py: `skull` copied): a sculpted skull with the
-white face and the dark eye patches, the hat turned and tipped back on the rear of the skull so the face shows from
-the match camera, ears through it; one vest skin with a lighter top; a joint on every pivot; shaped paws and feet;
-turned buckets, mallet head and haft. The mallet keeps the original's line, head centre and extents.
+white face and the dark eye patches, a small hat tipped well back on the rear of the skull so the face, patches and
+ears show from the match camera; one vest skin with a lighter top that caps the shoulders; a broad sash that stands
+out of the belly; a joint on every pivot; shaped paws and feet. Declutter pass (blind review: gear turned into brown
+noise): every carried item is one or two large flat tones, each a step apart from the body and from the others (pale
+buckets with a cream top on a mid pole, a dark haft under a pale mallet head with iron faces, one rope ring, one
+brazier box with its flame). The mallet keeps the original's line, head centre and extents.
 """
 import math
 import pathlib
@@ -26,8 +29,7 @@ PALETTE = {     # the original's, plus a top / under step of the large masses
     "brazier": 0x6A4A3A, "flame": 0xE0522A, "flame_hi": 0xFF9A3A, "rope": 0x4A3426,
     "pole": 0x8A5A30, "bucket": 0xC08A4A, "hoop": 0x5A4030, "water": 0xF4EAC8,
     "white_dk": 0xD8D8D4, "sleeve_lt": 0x5C5E64, "sleeve_dk": 0x3A3C40, "pink_lt": 0xE2367A, "pink_dk": 0xAE2E5A,
-    "green_lt": 0x16B078, "green_dk": 0x0F7E56, "hat_lt": 0xDCB468, "tan_dk": 0xC89C76, "bucket_dk": 0x9C6E38,
-    "pole_lt": 0x9E6C3C, "brazier_dk": 0x4A3228,
+    "green_lt": 0x16B078, "green_dk": 0x0F7E56, "hat_lt": 0xDCB468, "tan_dk": 0xC89C76,
 }
 FUR = ("sleeve_lt", "sleeve", "sleeve_dk")
 PINK = ("pink_lt", "pink", "pink_dk")
@@ -43,12 +45,12 @@ ELBOW_R, GRIP = (-0.92, 1.24, 0.10), (-1.04, 1.20, 0.42)
 # the vest's trunk: (height, half width, half depth front, back): a round belly ahead, a flatter back
 BODY = S.body([(0.9, 0.58, 0.54, 0.46), (1.1, 0.67, 0.63, 0.5), (1.32, 0.69, 0.64, 0.52), (1.56, 0.65, 0.57, 0.49),
                (1.72, 0.6, 0.48, 0.45), (1.84, 0.36, 0.31, 0.3)])
-SASH = S.body([(0.72, 0.69, 0.64, 0.55), (0.88, 0.72, 0.69, 0.56), (1.05, 0.71, 0.69, 0.54)])
+SASH = S.body([(0.72, 0.73, 0.69, 0.58), (0.88, 0.77, 0.74, 0.6), (1.06, 0.75, 0.72, 0.58)])
 SKULL = Vector((0, 2.02, 0.1))
 # the hat sits on the back of the skull, tipped back: the face and the eye patches stay clear of the brim. Its point
 # is the unit's top (TOP), as the original's
-HAT_TILT = math.radians(16)
-HAT_A = Vector((0, 2.2, -0.3))
+HAT_TILT = math.radians(30)
+HAT_A = Vector((0, 2.17, -0.29))
 HAT_D = Vector((0, math.cos(HAT_TILT), -math.sin(HAT_TILT)))
 HAT_H = (TOP - HAT_A.y) / HAT_D.y
 # the mallet: the original's haft line and head axis
@@ -82,24 +84,22 @@ def skull(c, fur="cream", shade="cream_dk", dark="patch", nose="nose"):
 def head():
     skull(SKULL, "white", "white_dk", "nose", "nose")
     for s in (-1, 1):       # the ears stand at the skull's corners, ahead of the brim
-        S.hull("head", "nose", S.ball(SKULL + Vector((s * 0.36, 0.25, 0.12)), (0.16, 0.15, 0.11), n=12))
+        S.hull("head", "nose", S.ball(SKULL + Vector((s * 0.36, 0.25, 0.14)), (0.17, 0.16, 0.12), n=12))
     a, b = HAT_A, HAT_A + HAT_D * HAT_H
-    S.lathe("head", "hat_dk", a, b, [(0.2, -0.2), (0.57, -0.04), (0.61, 0.05), (0.4, 0.14)], sides=10)     # underside and edge
-    S.lathe("head", ("hat_lt", "hat", "hat_dk"), a, b, [(0.3, 0.03), (0.615, 0.07), (0.57, 0.16), (0.29, 0.6), (0.08, 0.94),
+    S.lathe("head", "hat_dk", a, b, [(0.18, -0.2), (0.48, -0.04), (0.515, 0.05), (0.33, 0.14)], sides=10)     # underside and edge
+    S.lathe("head", ("hat_lt", "hat", "hat_dk"), a, b, [(0.25, 0.03), (0.52, 0.07), (0.48, 0.16), (0.245, 0.6), (0.07, 0.94),
                                                          (0.0, 1.0)], sides=10)
 
 
 def torso():
-    """One vest skin with a lighter top, the dark fur in its V neck, the sash right round with its knot and tails, the
-    vest's flap soft on the thighs over the white rump."""
+    """One vest skin with a lighter top, the dark fur at the neck, a broad sash right round that stands out of the belly
+    with one large knot and one tail, the vest's flap soft on the thighs over the white rump."""
     S.loft("spine", FUR, [((0, 1.6, 0), 0.33, 0.31), ((0, 1.76, 0.01), 0.32, 0.3), ((0, 1.9, 0.02), 0.27, 0.25)], sides=8, axis=S.Y)
     S.loft("spine", PINK, [BODY(t) for t in (0.94, 1.1, 1.32, 1.56, 1.72, 1.84)], sides=12, **BODY.frame)
-    S.plate("spine", "sleeve", BODY, [(-0.26, 1.83), (0.26, 1.83), (0.0, 1.52)], lift=0.04)
-    S.loft("pelvis", GREEN, [SASH(0.72, -0.03), SASH(0.75), SASH(0.88), SASH(1.02), SASH(1.05, -0.03)], sides=12, **SASH.frame)
-    S.box("pelvis", "green_dk", (0, 0.88, 0.68), (0.32, 0.27, 0.14), bevel=0.05)                          # the knot
-    for x, low in ((0.12, 0.5), (-0.08, 0.58)):                                                           # its tails
-        S.loft("pelvis", "green", [((x * 0.4, 0.84, 0.69), 0.08, 0.04), ((x, 0.7, 0.7), 0.1, 0.04), ((x * 1.3, low, 0.69), 0.12, 0.04)],
-               sides=4, shape="rect")
+    S.loft("pelvis", GREEN, [SASH(0.72, -0.05), SASH(0.78), SASH(0.88), SASH(0.99), SASH(1.06, -0.05)], sides=12, **SASH.frame)
+    S.box("pelvis", "green_dk", (0, 0.89, 0.74), (0.4, 0.3, 0.16), bevel=0.05)                           # the knot
+    S.loft("pelvis", "green", [((0.02, 0.84, 0.75), 0.11, 0.05), ((0.07, 0.68, 0.76), 0.13, 0.05),       # its tail
+                               ((0.1, 0.5, 0.75), 0.15, 0.05)], sides=4, shape="rect")
     S.loft("pelvis", ("white", "white", "white_dk"), [((0, 0.44, 0), 0.4, 0.36), ((0, 0.6, 0), 0.5, 0.44), ((0, 0.8, 0), 0.5, 0.44)],
            sides=8, axis=S.Y)
     flap = S.loft("pelvis", ("pink", "pink", "pink_dk"), [((0, 0.48, 0), 0.67, 0.61, 0.54), ((0, 0.6, 0), 0.69, 0.63, 0.55),
@@ -109,22 +109,21 @@ def torso():
 
 
 def brazier():
-    """The brazier on the left hip (front, as the sheet draws it): a tapered iron-bound box on a foot, a glowing mouth, a faceted flame."""
-    c = Vector((0.5, 0.76, 0.66))       # front of the left hip, on the sash, ahead of the hanging paw
-    S.loft("pelvis", ("brazier", "brazier", "brazier_dk"), [(c + Vector((0, -0.22, 0)), 0.17, 0.17), (c + Vector((0, -0.17, 0)), 0.13, 0.13),
-                                                           (c + Vector((0, -0.12, 0)), 0.19, 0.19), (c + Vector((0, 0.12, 0)), 0.22, 0.22),
-                                                           (c + Vector((0, 0.18, 0)), 0.17, 0.17)], sides=4, shape="rect", axis=S.Y)
-    S.box("pelvis", "flame", c + Vector((0, 0.0, 0.2)), (0.24, 0.17, 0.08), bevel=0.02)                   # the mouth
-    S.loft("pelvis", "flame", [(c + Vector((0, 0.15, 0)), 0.17), (c + Vector((0.02, 0.28, 0)), 0.15), (c + Vector((-0.01, 0.5, 0.02)), 0.0)],
+    """The brazier on the left hip, hanging from the sash's lower edge (front quarter, as the sheet draws it): one
+    tapered box, its flame standing out of the open top."""
+    c = Vector((0.6, 0.58, 0.46))
+    S.loft("pelvis", "brazier", [(c + Vector((0, -0.2, 0)), 0.15, 0.15), (c + Vector((0, 0.12, 0)), 0.2, 0.2),
+                                 (c + Vector((0, 0.17, 0)), 0.16, 0.16)], sides=4, shape="rect", axis=S.Y)
+    S.loft("pelvis", "flame", [(c + Vector((0, 0.14, 0)), 0.15), (c + Vector((0.02, 0.26, 0)), 0.13), (c + Vector((-0.01, 0.46, 0.02)), 0.0)],
            sides=6)
-    S.loft("pelvis", "flame_hi", [(c + Vector((0, 0.17, 0.04)), 0.1), (c + Vector((0.01, 0.27, 0.07)), 0.09),
-                                  (c + Vector((0, 0.4, 0.07)), 0.0)], sides=6)
+    S.loft("pelvis", "flame_hi", [(c + Vector((0, 0.17, 0.04)), 0.08), (c + Vector((0.01, 0.25, 0.06)), 0.07),
+                                  (c + Vector((0, 0.36, 0.06)), 0.0)], sides=6)
 
 
 def coil():
-    """The rope coil on the back: two turns standing in the y-z plane beside the spine."""
-    for x, r in ((0.5, 0.45), (0.63, 0.42)):
-        S.ring("spine", "rope", (x, 1.5, -0.32), S.X, r, 0.085, segments=10, sides=5)
+    """The rope coil on the back: one thick ring standing in the y-z plane beside the spine (the original's), hung a
+    little lower so it reads under the pole, not tangled with it and the hat."""
+    S.ring("spine", "rope", (0.56, 1.36, -0.36), S.X, 0.4, 0.09, segments=10, sides=5)
 
 
 def leg(s, side):
@@ -144,7 +143,7 @@ def leg(s, side):
 def sleeve(side, sh, el, wr):
     """A furred arm: shoulder cap on the pivot, upper arm, elbow ball, forearm."""
     up, fore = f"arm.{side}", f"forearm.{side}"
-    S.joint(up, "sleeve_lt", sh, 0.25, 0.25, grow=1.04, n=14)
+    S.joint(up, "pink_lt", sh, 0.25, 0.25, grow=1.04, n=14)       # the vest's shoulder over the arm's root
     S.limb(up, FUR, sh, el, (0.24, 0.25), (0.2, 0.21), swell=1.12, sides=8)
     S.joint(fore, "sleeve", el, 0.21, 0.21, grow=1.08, n=14)
     S.limb(fore, FUR, el, wr, (0.21, 0.21), (0.18, 0.18), swell=1.06, sides=8)
@@ -169,30 +168,29 @@ def arm_right():
 
 
 def mallet():
-    """The long carpenter's mallet, pale outside the hat's brim, on the original's line: a turned haft that swells in
-    the paw, a barrel head with chamfered faces and two iron hoops (the original's centre, radius and length)."""
+    """The long carpenter's mallet, pale outside the hat's brim, on the original's line: a dark turned haft, a pale
+    barrel head with pale striking faces and two broad iron bands just inside them (the original's centre, radius and
+    length)."""
     f = "forearm.R"
     S.lathe(f, "wood", HAFT_A, HAFT_B, [(0.07, -0.01), (0.1, 0.02), (0.105, 0.25), (0.09, 0.6), (0.09, 1.0)], sides=6)
-    S.lathe(f, "bucket", HEAD_A, HEAD_B, [(0.2, 0.0), (0.24, 0.05), (0.248, 0.5), (0.24, 0.95), (0.2, 1.0)],
-            sides=8)
-    for t in (0.18, 0.82):
-        S.lathe(f, "iron", HEAD_A, HEAD_B, [(0.22, t - 0.07), (0.27, t - 0.05), (0.27, t + 0.05), (0.22, t + 0.07)], sides=8)
+    S.lathe(f, "bucket", HEAD_A, HEAD_B, [(0.2, 0.0), (0.24, 0.04), (0.255, 0.5), (0.24, 0.96), (0.2, 1.0)], sides=8)
+    for t0, t1 in ((0.07, 0.25), (0.75, 0.93)):
+        S.lathe(f, "iron", HEAD_A, HEAD_B, [(0.23, t0), (0.27, t0 + 0.03), (0.27, t1 - 0.03), (0.23, t1)], sides=8)
 
 
 def yoke():
-    """The pole across the shoulders, behind the neck: a flattened carrying pole thick in the middle with a knob on
-    each end, a turned bucket hanging from each: staves, a dark hoop, a rim, the pale water on top."""
+    """The pole across the shoulders, behind the neck: one plain carrying pole, a little thicker in the middle, and a
+    pale turned bucket hanging from each end on a short dark cord: one dark hoop low on the staves, the cream water on top."""
     y, z, x = YOKE_Y, YOKE_Z, YOKE_X
-    S.loft("spine", ("pole_lt", "pole", "pole"), [((-x - 0.14, y, z), 0.11, 0.11), ((-x - 0.1, y, z), 0.155, 0.15), ((-x + 0.06, y, z), 0.12, 0.13),
-                                                  ((-0.5, y + 0.02, z), 0.15, 0.17), ((0.5, y + 0.02, z), 0.15, 0.17),
-                                                  ((x - 0.06, y, z), 0.12, 0.13), ((x + 0.1, y, z), 0.155, 0.15), ((x + 0.14, y, z), 0.11, 0.11)],
-           sides=6, side=S.Y, front=S.Z)
+    ends = [((-x - 0.14, y, z), 0.12, 0.12), ((-x - 0.06, y, z), 0.145, 0.145)]      # short facets: no slivers
+    mid = [((u, y + 0.02 * (1 - abs(u) / x), z), 0.16 - 0.015 * abs(u) / x, 0.16 - 0.015 * abs(u) / x) for u in (-0.95, -0.5, 0.0, 0.5, 0.95)]
+    S.loft("spine", "pole", [*ends, *mid, *[((-c[0], c[1], c[2]), w, d) for c, w, d in reversed(ends)]], sides=6, side=S.Y, front=S.Z)
     for s in (-1, 1):
         low, top = Vector((s * x, y - 0.9, z)), Vector((s * x, y - 0.42, z))
-        S.lathe("spine", "hoop", top - S.Y * 0.02, (s * x, y + 0.06, z), [(0.085, 0.0), (0.085, 0.85), (0.13, 0.88), (0.13, 1.0)], sides=6)   # rope
-        S.lathe("spine", ("bucket", "bucket", "bucket_dk"), low, top, [(0.19, 0.0), (0.225, 0.04), (0.285, 0.92), (0.265, 1.0)], sides=8)
-        S.lathe("spine", "hoop", low, top, [(0.22, 0.34), (0.265, 0.38), (0.272, 0.54), (0.24, 0.58)], sides=8)
-        S.lathe("spine", "water", low, top, [(0.235, 0.96), (0.235, 1.04), (0.19, 1.08)], sides=8)
+        S.lathe("spine", "hoop", top - S.Y * 0.02, (s * x, y, z), [(0.06, 0.0), (0.06, 0.34), (0.06, 0.67), (0.06, 1.0)], sides=5)     # the cord
+        S.lathe("spine", "bucket", low, top, [(0.2, 0.0), (0.245, 0.08), (0.29, 0.92), (0.25, 1.0)], sides=8)
+        S.lathe("spine", "hoop", low, top, [(0.22, 0.04), (0.268, 0.12), (0.272, 0.3), (0.24, 0.38)], sides=8)
+        S.lathe("spine", "water", low, top, [(0.25, 0.94), (0.25, 1.04), (0.2, 1.1)], sides=8)
 
 
 def make():
