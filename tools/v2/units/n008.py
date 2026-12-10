@@ -1,12 +1,12 @@
-"""Succubus (n008, family harpy), geometry standard v2.
+"""Succubus (n008, family harpy), v3: the Furnace Company's saleswoman (user 2026-12-10, tools/v2/CHAOS-CORP.md).
 
-    UNIT_SCRIPT=tools/v2/units/n008.py OUT_ID=n008-v2 tools/blender/hand_review.sh n008 harpy
+    UNIT_SCRIPT=tools/v2/units/n008.py OUT_ID=n008-v3 tools/blender/hand_review.sh n008 harpy
 
-Same skeleton, pose constants and build call as tools/blender/units/n008.py. Construction: the trunk is one soft skin
-(hips, tucked waist, chest forward) under a plum cowl with a V on the chest and a peaked hood round a cream mask; every
-limb pivot has a joint mass; the wings are bat wings in the original's pale leather, a plum arm with a knuckle and one
-finger, three scalloped membranes in three leather tones (the darkest behind the head) swept up and back; the violet heart is two faceted lobes over the open
-right palm, the dagger in the left fist points forward.
+Same skeleton, pose constants and build call as tools/blender/units/n008.py. v3 dresses the v2 body in the Company's
+black: charcoal fitted trousers down to the boots, a charcoal jacket (a step darker, its own lighter top) with a
+flared hem over the hips and a magenta blouse V at the chest, one grey belt with the gold buckle; arms, hands, hood,
+mask, horns, wings and the violet heart keep v2's identity colours. The dagger keeps its end points and gets a broad
+two-tone leaf blade and a swept gold crescent guard.
 """
 import pathlib
 import sys
@@ -20,12 +20,18 @@ import hand_unit as H  # noqa: E402
 PALETTE = {     # the original's tones, plus a lighter top for the body, the hood and the pauldrons and a darker leather
     "red": 0xE04CB0, "red_dk": 0xB03A8C, "hood": 0x6A4690, "wing": 0xCDBFA8, "wing_lt": 0xE4DAC6,
     "steel": 0x5E4A76, "horn": 0xF2E8CA, "gold": 0xD8AE50, "heart": 0xB43CFF, "heart_lt": 0xD27CFF,
-    "wand": 0x6A4634, "boot": 0x74667E, "boot_dk": 0x54485E, "claw": 0x3E3646, "belt": 0x34283E, "blade": 0xC8CCD6,
+    "wand": 0x6A4634, "boot": 0x74667E, "boot_dk": 0x54485E, "claw": 0x3E3646, "belt": 0x7C7684, "blade": 0xC8CCD6,
     "red_lt": 0xEC6CC2, "hood_lt": 0x7E5AA6, "hood_dk": 0x563A78, "steel_lt": 0x8E80AA, "wing_dk": 0xB3A28C,
+    # v3, the Company's uniform: charcoal trousers, a jacket a step darker (each with a lighter top), one grey belt
+    "pants_lt": 0x575060, "pants": 0x403A48, "pants_dk": 0x2E2934, "coat_lt": 0x4A4252, "coat": 0x2B2630, "coat_dk": 0x1F1B23,
+    "belt_lt": 0x9C96A2, "blade_dk": 0x8E94A4,
 }
 BODY = ("red_lt", "red", "red_dk")
 HOOD = ("hood_lt", "hood", "hood_dk")
 PLATE = ("steel_lt", "steel", "boot_dk")
+PANTS = ("pants_lt", "pants", "pants_dk")
+COAT = ("coat_lt", "coat", "coat_dk")
+BELT = ("belt_lt", "belt", "belt")
 
 # metros do biped; 0,0029 m por pixel na frente e no perfil da prancha
 HIP, KNEE, ANKLE, LEG_X = 1.2, 0.7, 0.26, 0.13
@@ -77,10 +83,15 @@ def torso():
         w = min(max((p[1] - 1.62) / 0.2, 0.0), 1.0)
         return {"spine": w, "pelvis": 1.0 - w}
 
-    for part in S.loft("pelvis", BODY, [TRUNK(t) for t in (0.96, 1.14, 1.34, 1.56, 1.86, 2.08, 2.26)], sides=10, **TRUNK.frame):
+    # trousers to the belt, the jacket from a flared hem over the hips to the collar: two garments, overlapping
+    for part in S.loft("pelvis", PANTS, [TRUNK(t) for t in (0.96, 1.14, 1.34, 1.56)], sides=10, **TRUNK.frame):
         H.soft(part, waist)
-    S.belt("pelvis", "belt", TRUNK, 1.44, 1.6, lift=0.045, sides=10)
-    S.box("pelvis", "gold", (0, 1.52, 0.2), (0.24, 0.17, 0.1), taper=0.75)
+    hem = [TRUNK(1.28, 0.07), TRUNK(1.34, 0.09), TRUNK(1.5, 0.035), TRUNK(1.56, 0.03)]
+    for part in S.loft("pelvis", COAT, [*hem, *(TRUNK(t, 0.03) for t in (1.86, 2.08)), TRUNK(2.26)], sides=10, **TRUNK.frame):
+        H.soft(part, waist)
+    S.plate("spine", "red", TRUNK, [(-0.2, 2.02), (0.2, 2.02), (0.0, 1.6)], lift=0.065, sink=0.0)     # the blouse V
+    S.belt("pelvis", BELT, TRUNK, 1.44, 1.58, lift=0.075, sides=10)
+    S.box("pelvis", "gold", (0, 1.51, 0.25), (0.24, 0.16, 0.1), taper=0.75)
     # the cowl: one plum mass over the shoulders, a V down the chest, a tail down the back between the wings
     cowl = S.ring_points([((0, 2.08, 0.0), 0.33, 0.29, 0.27), ((0, 2.18, 0.0), 0.37, 0.31, 0.29), ((0, 2.36, -0.02), 0.25, 0.23, 0.25)],
                          sides=8, axis=S.Y)
@@ -93,8 +104,8 @@ def legs(s, side):
     x = s * LEG_X
     thigh, shin, foot = f"thigh.{side}", f"shin.{side}", f"foot.{side}"
     hip, knee, ank = (x, HIP + 0.04, 0.0), (x, KNEE, 0.02), (x, ANKLE, 0.0)
-    S.joint(thigh, "red", hip, 0.2, 0.2, grow=1.0)
-    S.limb(thigh, "red", hip, knee, (0.2, 0.2), (0.14, 0.15), swell=1.1, bend=(0, 0, 0.04))
+    S.joint(thigh, PANTS, hip, 0.2, 0.2, grow=1.0)
+    S.limb(thigh, PANTS, hip, knee, (0.2, 0.2), (0.14, 0.15), swell=1.1, bend=(0, 0, 0.04))
     S.joint(shin, "boot", knee, 0.15, 0.15, grow=1.1)                                       # the boot's cuff over the knee
     calf = S.limb(shin, "boot", knee, ank, (0.15, 0.15), (0.085, 0.085), swell=1.12, bend=(0, 0, -0.05))
     S.split(calf, (x, KNEE - 0.27, 0), (0, -1, 0.25), tone="boot_dk")
@@ -142,9 +153,17 @@ def dagger():
     S.hull("forearm.L", "red_dk", S.ball((hx, hy - 0.02, hz + 0.03), (0.125, 0.12, 0.13), n=12))                         # fist
     back, guard, tip = Vector((hx - 0.01, hy - 0.05, hz - 0.13)), Vector((hx + 0.03, hy + 0.07, hz + 0.19)), Vector((hx + 0.12, hy + 0.26, hz + 0.66))
     S.lathe("forearm.L", "wand", back, guard, [(0.0, -0.12), (0.08, 0.0), (0.06, 0.3), (0.065, 1.0)], sides=6)
-    S.lathe("forearm.L", "gold", guard, tip, [(0.08, -0.08), (0.15, -0.02), (0.15, 0.06), (0.07, 0.12)], sides=6)
-    S.loft("forearm.L", "blade", [(guard.lerp(tip, 0.06), 0.1, 0.045), (guard.lerp(tip, 0.4), 0.13, 0.05), (guard.lerp(tip, 0.75), 0.09, 0.04),
-                                  (tip, 0.0, 0.0)], sides=4, shape="point", side=S.X, front=S.Y)
+    run = (tip - guard).normalized()
+    side = run.cross(Vector((0, 1, 0))).normalized()             # across the blade, level
+    flat = side.cross(run).normalized()                           # the blade's flat faces up and down
+    # a crescent guard swept toward the point: a chamfered bar with its horns forward
+    horns = [guard + side * k * 0.24 + run * 0.12 + flat * f for k in (-1, 1) for f in (-0.035, 0.035)]
+    bar = [guard + side * k * 0.11 + run * r + flat * f for k in (-1, 1) for r in (-0.04, 0.05) for f in (-0.06, 0.06)]
+    S.hull("forearm.L", ("gold", "gold", "wand"), [*horns, *bar])
+    # a broad leaf, widest a third of the way, waisted, then a long point; its under facets a darker steel
+    leaf = [(0.02, 0.13, 0.06), (0.3, 0.2, 0.065), (0.62, 0.13, 0.055), (0.84, 0.075, 0.04)]
+    S.loft("forearm.L", ("blade", "blade", "blade_dk"), [*((guard.lerp(tip, t), w, d) for t, w, d in leaf), (tip, 0.0, 0.0)],
+           sides=4, shape="point", side=side, front=flat)
 
 
 def scallop(a, b, hub, depth):

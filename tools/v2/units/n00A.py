@@ -1,6 +1,6 @@
 """Satyr (n00A), biped, geometry standard v2 (docs/GEOMETRY-STANDARD-V2.md).
 
-    UNIT_SCRIPT=tools/v2/units/n00A.py OUT_ID=n00A-v2 tools/blender/hand_review.sh n00A biped
+    UNIT_SCRIPT=tools/v2/units/n00A.py OUT_ID=n00A-v3 tools/blender/hand_review.sh n00A biped
 
 The junior of the Quill Demon (z000, its upgrade): the same cream bone horns swept out of a socket, the same dark plum
 under-tone and one orange accent, but a plain upright goat-man with no armour plates. The head is a fur skull behind a
@@ -10,6 +10,10 @@ digitigrade (haunch, knee forward, gaskin back to a built hock, short cannon, cl
 shaped (a fist with a thumb on the dart, a curled open hand on the right). The dart is thicker, a barbed leaf blade.
 Skeleton, joints, pose constants, extras, the thrown dart and the spell keys are the original's
 (tools/blender/units/n00A.py), unchanged.
+v3 (Chaos = Furnace Company, tools/v2/CHAOS-CORP.md): the operator keeps his jumpsuit; the goat-skull mask is bone
+white (the brightest mass, like the Twins' masks), the horns one warm step below it, the belt grey; the dart gains an
+iron butt ferrule, an iron socket and two swept-back barbs; the hip case is a designed tool case (lid, red seal) with
+an open-end wrench strapped across its outer face.
 """
 import pathlib
 import sys
@@ -22,10 +26,12 @@ import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
 from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # the original's, plus a top or an under tone per mass
-    "fur": 0x4A3D44, "fur_dk": 0x372C33, "fur_lt": 0x56474F, "mask": 0xE6D6A8, "mask_dk": 0xC6B487, "glass": 0x26343C,
-    "horn": 0xE6D6A8, "hoof": 0x8C7A62, "hoof_lt": 0xA08D73, "hoof_dk": 0x6F5F4B, "belt": 0x7A6650, "buckle": 0xC9A227,
-    "case": 0x6E6155, "scarf": 0xE8861C, "scarf_dk": 0xC66C12, "steel": 0xD2DAE2, "steel_dk": 0xB8C2CE, "shaft": 0x8A5A34,
+PALETTE = {     # the original's; v3 (Company uniform): the mask bone white like the Twins', horns one step down, grey belt
+    "fur": 0x4A3D44, "fur_dk": 0x372C33, "fur_lt": 0x56474F, "mask": 0xEFE8D8, "mask_dk": 0xCFC6B4, "glass": 0x26343C,
+    "horn": 0xD9C9A0, "horn_dk": 0xB3A27E, "hoof": 0x8C7A62, "hoof_lt": 0xA08D73, "hoof_dk": 0x6F5F4B, "belt": 0x67615F,
+    "buckle": 0xC9A227, "case": 0x6E6155, "case_lt": 0x857668, "case_dk": 0x524840, "seal": 0x9E2230,
+    "scarf": 0xE8861C, "scarf_dk": 0xC66C12, "steel": 0xD2DAE2, "steel_dk": 0xB8C2CE, "iron": 0x7D858E,
+    "shaft": 0x8A5A34, "shaft_dk": 0x6E4628,
 }
 FUR = ("fur_lt", "fur", "fur_dk")
 DARK = ("fur", "fur_dk", "fur_dk")
@@ -69,7 +75,7 @@ def head():
         S.loft("head", "mask_dk", [((s * 0.17, 2.36, 0.22), 0.165), ((s * 0.24, 2.47, 0.19), 0.16)], sides=6, side=Z, front=Y)   # ferrule
         horn = [((s * 0.17, 2.36, 0.22), 0.13), ((s * 0.29, 2.55, 0.15), 0.125), ((s * 0.39, 2.66, 0.0), 0.105),
                 ((s * 0.44, 2.68, -0.2), 0.075), ((s * 0.46, 2.63, -0.4), 0.0)]
-        S.sweep("head", ("horn", "horn", "mask_dk"), horn, side=X, sides=6)
+        S.sweep("head", ("horn", "horn", "horn_dk"), horn, side=X, sides=6)
         S.hull("head", DARK, [(s * 0.24, 2.31, 0.1), (s * 0.24, 2.19, 0.1), (s * 0.26, 2.25, 0.21), (s * 0.26, 2.25, -0.01),
                               (s * 0.45, 2.33, 0.15), (s * 0.45, 2.2, 0.1), (s * 0.45, 2.27, -0.01), (s * 0.65, 2.3, 0.06)])   # ear
 
@@ -82,8 +88,19 @@ def torso():
     S.loft("pelvis", "belt", [((0, 1.2, 0), 0.37, 0.34), ((0, 1.23, 0), 0.4, 0.37), ((0, 1.37, 0), 0.39, 0.36), ((0, 1.4, 0), 0.36, 0.33)],
            sides=10, axis=Y)
     S.box("pelvis", "buckle", (0, 1.3, 0.37), (0.2, 0.15, 0.06), bevel=0.02)
-    S.box("pelvis", "case", (-0.2, 1.08, -0.42), (0.46, 0.32, 0.22), bevel=0.04)        # ammunition case on the rear hip
-    S.box("pelvis", "belt", (-0.2, 1.25, -0.43), (0.5, 0.1, 0.27), bevel=0.03)          # its lid
+    case()
+
+
+def case():
+    """The operator's tool case on the rear right hip: a chamfered box, a darker lid with a light rim, a red seal,
+    a big open-end wrench strapped across its outer face (one mass with the case, clear of the thigh)."""
+    S.box("pelvis", ("case_lt", "case", "case_dk"), (-0.22, 1.05, -0.43), (0.52, 0.36, 0.22), bevel=0.04, taper=0.94)
+    S.box("pelvis", ("case_lt", "case_dk", "case_dk"), (-0.22, 1.26, -0.43), (0.56, 0.1, 0.26), bevel=0.03)        # lid
+    S.lathe("pelvis", "seal", (-0.38, 1.15, -0.53), (-0.38, 1.15, -0.58), [(0.085, 0.0), (0.085, 0.6), (0.06, 1.0)], sides=7)
+    jaw = [(-0.22, -0.045), (0.1, -0.045), (0.15, -0.1), (0.24, -0.1), (0.28, -0.05), (0.18, -0.04), (0.18, 0.04),
+           (0.28, 0.05), (0.24, 0.1), (0.15, 0.1), (0.1, 0.045), (-0.22, 0.045), (-0.25, 0.0)]
+    along, up_ = Vector((0.87, 0.5, 0)), Vector((-0.5, 0.87, 0))
+    S.profile("pelvis", ("steel", "steel_dk", "steel_dk"), jaw, 0.045, origin=(-0.27, 1.06, -0.56), u=along, v=up_)
 
 
 def leg(s, side):
@@ -131,15 +148,23 @@ def arm(s, side):
 
 
 def dart():
-    """On its own bone (thrown): a thick shaft, the orange lashing, a barbed leaf blade with a ridge, ending on the
-    original's tip point."""
+    """On its own bone (thrown): an iron butt ferrule, a two-tone shaft, the orange lashing, an iron socket, then a
+    diamond-section leaf blade with a ridge and two swept-back barbs, ending on the original's tip point."""
     def at(t):
         return JAV_BUTT.lerp(JAV_TIP, t)
 
-    S.lathe("dart", "shaft", JAV_BUTT, at(0.63), [(0.05, 0.0), (0.08, 0.05), (0.072, 0.5), (0.075, 1.0)], sides=6)
+    u = (X - AIM * AIM.dot(X)).normalized()          # across the blade, flat to the match camera
+    v = AIM.cross(u).normalized()                    # its thickness
+    S.lathe("dart", "iron", JAV_BUTT, at(0.07), [(0.05, 0.0), (0.09, 0.25), (0.09, 0.8), (0.075, 1.0)], sides=6)
+    S.lathe("dart", ("shaft", "shaft", "shaft_dk"), at(0.06), at(0.53), [(0.072, 0.0), (0.075, 0.5), (0.07, 1.0)], sides=6)
     S.lathe("dart", ("scarf", "scarf", "scarf_dk"), at(0.52), at(0.645), [(0.085, 0.0), (0.125, 0.2), (0.125, 0.8), (0.085, 1.0)], sides=6)
-    S.loft("dart", ("steel", "steel", "steel_dk"), [(at(0.625), 0.075, 0.06), (at(0.675), 0.24, 0.08), (at(0.8), 0.19, 0.07), (at(1.0), 0.0)],
-           sides=4, shape="point", side=X, front=Y, axis=AIM)
+    S.lathe("dart", "iron", at(0.635), at(0.7), [(0.08, 0.0), (0.095, 0.35), (0.07, 1.0)], sides=6)       # socket
+    S.loft("dart", ("steel", "steel", "steel_dk"), [(at(0.66), 0.07, 0.05), (at(0.71), 0.2, 0.075), (at(0.79), 0.19, 0.07),
+                                                    (at(1.0), 0.0)], sides=4, shape="point", side=X, front=Y, axis=AIM)
+    for k in (-1, 1):    # barbs: from the blade's shoulder back past the socket
+        root, barb = at(0.72) + u * k * 0.15, at(0.6) + u * k * 0.235
+        S.hull("dart", ("steel", "steel_dk", "steel_dk"), [root + v * 0.04, root - v * 0.04, at(0.69) + u * k * 0.05 + v * 0.035,
+                                                           at(0.69) + u * k * 0.05 - v * 0.035, at(0.76) + u * k * 0.1, barb])
 
 
 def make():
