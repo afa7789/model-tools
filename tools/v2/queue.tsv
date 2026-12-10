@@ -128,7 +128,7 @@ n03T	biped	170	n03S	Pandaren Empire	1	installed
 o003	biped	170	h02B	Orc	1	installed
 o00F	biped	170	h06I	Orc	1	installed
 u009	biped	170	h04B	Undead	1	installed
-n01B	drake	165	h04M	Corrupted	1	keep-v1 (blind 1/3 twice)
+n01B	drake	165	h04M	Corrupted	1	installed (third attempt, user override)
 n02S	biped	165	n02P	Desert	1	installed
 h06Q	aircraft	160	h05J	Mech	1	installed
 n004	quadruped	160	h00J	Naga	1	installed
@@ -174,26 +174,26 @@ builder_nightelf	biped	-	-	-	1	installed
 builder_northern	biped	-	-	-	1	installed
 builder_orc	biped	-	-	-	1	installed
 builder_pandaren	biped	-	-	-	1	installed
-builder_ultimate	biped	-	-	-	1	todo
+builder_ultimate	biped	-	-	-	1	installed
 builder_undead	biped	-	-	-	1	installed
 e00D	biped	-	-	-	1	installed
 e00F_tree	biped	-	-	-	0	installed
-e00S	wraith	-	-	-	1	todo
-h01V	biped	-	-	-	1	todo
+e00S	wraith	-	-	-	1	installed (user override of blind review)
+h01V	biped	-	-	-	1	installed
 n00C	biped	-	-	-	1	installed
 n00D	biped	-	-	-	1	installed
 n00T	spider	-	-	-	1	installed
-n00W	crawler	-	-	-	1	todo
-n01C	pod	-	-	-	1	todo
+n00W	crawler	-	-	-	1	installed
+n01C	pod	-	-	-	1	installed (user override of blind review)
 n01L	biped	-	-	-	1	installed
 n01M	biped	-	-	-	1	installed
 n01Q	hydra	-	-	-	1	installed
 n01R	hydra	-	-	-	1	installed
-n01S	biped	-	-	-	1	todo
+n01S	biped	-	-	-	1	installed
 n02K	biped	-	-	-	0	installed
-n03C	wraith	-	-	-	0	todo
-n03V	vehicle	-	-	-	1	todo
-perk_bird	bird	-	-	-	1	todo
+n03C	wraith	-	-	-	0	installed
+n03V	vehicle	-	-	-	1	installed
+perk_bird	bird	-	-	-	1	installed
 u002	biped	-	-	-	1	installed
 u003	biped	-	-	-	1	installed
 u004	biped	-	-	-	1	installed

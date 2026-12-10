@@ -1,64 +1,129 @@
-"""Forest Spirit (e00S): medido em artifacts/model-sheets/refs/e00S/sheet.jpg (familia wraith).
+"""Forest Spirit (e00S), v2: the floating seed pod of the sheet (artifacts/model-sheets/refs/e00S/sheet.jpg).
 
-    blender -b --factory-startup -P tools/blender/units/e00S.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/e00S.py OUT_ID=e00S-v2 tools/blender/hand_review.sh e00S wraith
 
-Escala da prancha: 0.0048 m por pixel (figura de ~2.2 m, tentaculos nao tocam o chao); frente = direita no perfil.
-Casulo flutuante: duas petalas marrons abertas na frente E NO TOPO, o nucleo lima sai por cima; tres tentaculos grossos.
-Os tentaculos laterais ficam nos ossos do braco (sobem e avancam no ataque); o do meio fica no tronco.
+Same creature as tools/blender/units/e00S.py: a brown husk of two petals, closed at the back, open at the front AND at
+the top, the lime core swelling out of both openings, three thick olive tendrils (the side ones on the arm bones, the
+middle one trailing on the trunk). What changes is the construction: each petal is one cupped skin with a keel and a
+curled tip, the core one faceted egg, each tendril one bending club-shaped skin, and a knot under the husk that the
+three tendrils grow out of. joints(), SIDE and TAIL are the original's: no vertex of a side tendril stands further
+than 0.5 m from its forearm bone (bare hands, as the original measures).
 """
+import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from mathutils import Vector
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 
-PALETTE = {     # casca da prancha; núcleo em lima vivo (o acento) e tentáculos em oliva claro, fora do verde da grama
-    "shell": 0x7C5646, "shell_lt": 0x9A6D58, "shell_dk": 0x5A3E32,
+PALETTE = {     # the original's tones; a dark inside for the husk and an under tone for the tendrils
+    "shell": 0x7C5646, "shell_lt": 0x9A6D58, "shell_dk": 0x5A3E32, "shell_in": 0x4A322A,
     "orb": 0xC2F03A, "orb_lt": 0xECFF9E,
-    "stalk": 0x93A43A, "stalk_lt": 0xAEC04C,
+    "stalk": 0x93A43A, "stalk_lt": 0xAEC04C, "stalk_dk": 0x74862E,
 }
 
-# nivel da concha: (y, cx, rx, cz, rz); duas pétalas que NÃO fecham no topo: as pontas abrem para fora e o núcleo sai
-# por cima (o que a câmera de partida vê)
-LEVELS = [(1.03, 0.07, 0.09, -0.05, 0.14), (1.3, 0.19, 0.21, -0.06, 0.27), (1.58, 0.27, 0.23, -0.06, 0.32),
-          (1.86, 0.34, 0.13, -0.08, 0.27), (2.08, 0.42, 0.05, -0.1, 0.12)]
-# tentáculos 1,3x mais longos e grossos: os laterais abrem e curvam para a frente, o do meio arrasta para trás
 SIDE = [(0.22, 1.12, -0.08), (0.4, 0.85, -0.1), (0.55, 0.56, -0.02), (0.6, 0.3, 0.16), (0.5, 0.1, 0.4)]
 TAIL = [(0, 1.05, 0.0), (0, 0.8, -0.14), (0, 0.52, -0.38), (0, 0.28, -0.7), (0, 0.08, -1.05)]
+
+POD_Z = -0.04
+# the husk: (height, half width, half depth, where the petal starts at the back, where its front lip stands), the
+# two angles in degrees from the back seam; the front slit is a V that opens upward, the tips part at the top
+HUSK = [(1.14, 0.21, 0.21, -3, 170), (1.32, 0.39, 0.37, -3, 158), (1.56, 0.5, 0.45, -3, 138), (1.8, 0.48, 0.43, -2, 120),
+        (1.98, 0.4, 0.38, 6, 106), (2.14, 0.35, 0.33, 16, 98), (2.28, 0.28, 0.27, 24, 90), (2.38, 0.21, 0.2, 34, 86)]
+HUSK_TONE = ("shell_dk", "shell", "shell", "shell_lt", "shell_lt", "shell_lt", "shell_lt", "shell_lt")
+ARC = 6         # facets round a petal's outside
 
 
 def mx(s, p):
     return (s * p[0], p[1], p[2])
 
 
-def shell():
+def spline(points, t):
+    """A point of the Catmull-Rom curve through `points`, t from 0 to 1."""
+    pts = [Vector(p) for p in points]
+    pts = [pts[0] * 2 - pts[1], *pts, pts[-1] * 2 - pts[-2]]
+    f = min(max(t, 0.0), 1.0) * (len(points) - 1)
+    i = min(int(f), len(points) - 2)
+    u = f - i
+    a, b, c, d = pts[i:i + 4]
+    return 0.5 * (b * 2 + (c - a) * u + (a * 2 - b * 5 + c * 4 - d) * u * u + (b * 3 - a - c * 3 + d) * u ** 3)
+
+
+def petal_ring(s, row):
+    """One section of a petal: its outside from the back seam round to the front lip, with a keel down the middle,
+    then the inside back again, a wall's thickness in."""
+    y, rx, rz, back, lip = row
+    wall = min(0.085, rx * 0.3)
+    turns = [math.radians(back + (lip - back) * i / ARC) for i in range(ARC + 1)]
+
+    def at(turn, grow):
+        return Vector((s * (rx + grow) * math.sin(turn), y, POD_Z - (rz + grow) * math.cos(turn)))
+
+    keel = {ARC // 2 - 1: 0.03, ARC // 2: 0.09, ARC // 2 + 1: 0.03}
+    return [at(t, keel.get(i, 0.0)) for i, t in enumerate(turns)] + [at(t, -wall) for t in reversed(turns)]
+
+
+def husk():
+    """Two cupped petals: dark under the belly, lighter toward the tips the match camera sees, a darker inside so
+    the core stands out of it. The tips lean out and back, apart from each other."""
+    def paint(k, i):
+        return "shell_in" if ARC < i < 2 * ARC + 1 else HUSK_TONE[min(k, len(HUSK_TONE) - 1)]
+
     for s in (-1, 1):
-        for i in range(len(LEVELS) - 1):
-            (ya, cxa, rxa, cza, rza), (yb, cxb, rxb, czb, rzb) = LEVELS[i], LEVELS[i + 1]
-            bone = "head" if yb > 1.9 else "spine"
-            tone = ("shell", "shell_lt", "shell", "shell_dk")[i]
-            H.frustum(bone, tone, (s * cxa, ya, cza), (s * cxb, yb, czb), (rxa, rza), (rxb, rzb), sides=6)
+        n = 2 * ARC + 2
+        rings = [[Vector((s * 0.03, 1.0, POD_Z))] * n] + [petal_ring(s, row) for row in HUSK]
+        rings.append([Vector((s * 0.27, 2.48, POD_Z - 0.02))] * n)
+        weights = [{"spine": 1.0} if ring[0].y < 1.9 else {"spine": 0.5, "head": 0.5} for ring in rings]
+        S.skin("spine", "shell", rings, paint=paint, weights=weights)
 
 
 def orb():
-    """O núcleo lima: ovo que enche o casulo, aparece na fenda da frente e sai pelo topo aberto, com a ponta clara."""
-    z = 0.06
-    rings = [(1.24, 0.06, 0.06), (1.45, 0.21, 0.22), (1.7, 0.28, 0.29), (1.94, 0.27, 0.27), (2.1, 0.17, 0.17)]
-    for (ya, rxa, rza), (yb, rxb, rzb) in zip(rings, rings[1:]):
-        H.frustum("spine", "orb", (0, ya, z), (0, yb, z), (rxa, rza), (rxb, rzb), sides=8)
-    H.frustum("spine", "orb_lt", (0, 2.1, z), (0, 2.2, z), (0.17, 0.17), (0.06, 0.06), sides=8)
+    """The lime core: one faceted egg that fills the husk, bulges out of the front slit and out of the open top,
+    with the pale cap of the original."""
+    z = 0.07
+    rows = [(1.2, 0.07, 0.07, 0.07), (1.38, 0.21, 0.22, 0.3), (1.62, 0.25, 0.3, 0.4), (1.86, 0.25, 0.3, 0.36),
+            (2.04, 0.19, 0.2, 0.24), (2.15, 0.12, 0.12, 0.13), (2.21, 0.0, 0.0, 0.0)]
+    tones = ("orb", "orb", "orb", "orb", "orb_lt", "orb_lt")
+    S.sweep("spine", "orb", [((0, y, z), w, f, b) for y, w, f, b in rows], side=S.X, sides=10, paint=lambda k, i: tones[k])
+
+
+def knot():
+    """What the tendrils grow out of: a dark woody knot under the husk."""
+    S.hull("spine", "shell_dk", S.ball((0, 1.07, POD_Z), (0.26, 0.13, 0.25), n=12), jitter=0.08, seed=3)
+
+
+CLUB = [(0.0, 0.11), (0.2, 0.13), (0.4, 0.155), (0.58, 0.18), (0.74, 0.2), (0.88, 0.17), (1.0, 0.0)]
+
+
+def tendril(path, side, weigh, fat=1.0):
+    """One thick tendril: thin at the root, a club toward the end, a blunt point. One skin along the curve."""
+    sections = [(spline(path, t), r * fat, r * fat * 0.9) for t, r in CLUB]
+    S.sweep("spine", ("stalk_lt", "stalk", "stalk_dk"), sections, side=side, sides=8, weights=[weigh(t) for t, _ in CLUB])
+
+
+def arm_weights(side):
+    def weigh(t):
+        if t < 0.45:
+            return {f"arm.{side}": 1.0}
+        if t < 0.55:
+            return {f"arm.{side}": 0.5, f"forearm.{side}": 0.5}
+        return {f"forearm.{side}": 1.0}
+    return weigh
 
 
 def tendrils():
-    radii = [(0.08, 0.08), (0.125, 0.125), (0.165, 0.165), (0.18, 0.18), (0.05, 0.05)]
-    for s, side in ((1, "L"), (-1, "R")):
-        H.chain([f"arm.{side}"] * 2 + [f"forearm.{side}"] * 2, "stalk", [mx(s, q) for q in SIDE], radii)
-    H.chain("spine", "stalk_lt", TAIL, [(0.085, 0.085), (0.13, 0.13), (0.175, 0.175), (0.2, 0.2), (0.06, 0.06)])
+    for s, side in S.SIDES:
+        tendril([mx(s, q) for q in SIDE], Vector((s, 0, 1)).normalized(), arm_weights(side), fat=1.15)
+    tendril(TAIL, S.X, lambda t: {"spine": 1.0}, fat=1.25)
 
 
 def make():
-    shell()
+    husk()
     orb()
+    knot()
     tendrils()
 
 
