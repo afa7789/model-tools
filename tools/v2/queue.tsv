@@ -107,8 +107,8 @@ n01W	spider	190	h00R	Nature	1	installed
 n02U	biped	190	n037	Desert	1	installed
 n03G	biped	190	n03F	Pandaren Empire	1	installed
 o00G	biped	190	h07Q	Orc	1	installed
-h02Y	wraith	185	h03Z	Elemental	1	todo: USER APPROVES IN PERSON before install (original is liked)
-h02X	wraith	180	h03Y	Elemental	1	todo: USER APPROVES IN PERSON before install (original is liked)
+h02Y	wraith	185	h03Z	Elemental	1	installed
+h02X	wraith	180	h03Y	Elemental	1	installed
 h05C	biped	180	h0A1	Human	1	installed
 h06R	aircraft	180	h09L	Mech	1	installed
 h06T	vehicle	180	h05X	Mech	1	installed
@@ -140,7 +140,7 @@ h06U	biped	150	h09J	Mech	1	installed
 n01E	vehicle	150	h04P	Corrupted	1	installed
 o00A	biped	150	h03J	Northern	1	installed
 n03E	biped	145	n03D	Pandaren Empire	1	installed
-h02W	wraith	140	h03X	Elemental	1	todo: USER APPROVES IN PERSON before install (original is liked)
+h02W	wraith	140	h03X	Elemental	1	installed
 hrif	biped	140	h003	Human	1	installed
 n02M	biped	140	h077	Mech	1	installed
 z003	biped	140	h09P	Mech	1	installed
@@ -162,31 +162,31 @@ o008	mounted	100	h035	Orc	1	installed
 o00B	mounted	100	h092	Orc	1	installed
 n01O	biped	80	h05E	Orc	1	installed
 builder_chaos	biped	-	-	-	1	installed
-builder_corrupted	wraith	-	-	-	1	todo
-builder_desert	biped	-	-	-	1	todo
-builder_elemental	biped	-	-	-	1	todo
+builder_corrupted	wraith	-	-	-	1	installed
+builder_desert	biped	-	-	-	1	installed
+builder_elemental	biped	-	-	-	1	installed
 builder_elf	biped	-	-	-	1	installed
 builder_human	biped	-	-	-	1	installed
 builder_mech	biped	-	-	-	1	installed
 builder_naga	biped	-	-	-	1	installed
-builder_nature	biped	-	-	-	1	todo
-builder_nightelf	biped	-	-	-	1	todo
-builder_northern	biped	-	-	-	1	todo
+builder_nature	biped	-	-	-	1	installed
+builder_nightelf	biped	-	-	-	1	installed
+builder_northern	biped	-	-	-	1	installed
 builder_orc	biped	-	-	-	1	installed
-builder_pandaren	biped	-	-	-	1	todo
+builder_pandaren	biped	-	-	-	1	installed
 builder_ultimate	biped	-	-	-	1	todo
 builder_undead	biped	-	-	-	1	installed
 e00D	biped	-	-	-	1	installed
 e00F_tree	biped	-	-	-	0	installed
 e00S	wraith	-	-	-	1	todo
 h01V	biped	-	-	-	1	todo
-n00C	biped	-	-	-	1	todo
+n00C	biped	-	-	-	1	installed
 n00D	biped	-	-	-	1	installed
 n00T	spider	-	-	-	1	installed
 n00W	crawler	-	-	-	1	todo
 n01C	pod	-	-	-	1	todo
 n01L	biped	-	-	-	1	installed
-n01M	biped	-	-	-	1	todo
+n01M	biped	-	-	-	1	installed
 n01Q	hydra	-	-	-	1	installed
 n01R	hydra	-	-	-	1	installed
 n01S	biped	-	-	-	1	todo
@@ -200,4 +200,4 @@ u004	biped	-	-	-	1	installed
 u008	biped	-	-	-	1	installed
 u00A	biped	-	-	-	1	installed
 u00B	biped	-	-	-	1	installed
-u00E	biped	-	-	-	1	todo
+u00E	biped	-	-	-	1	installed

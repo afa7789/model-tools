@@ -1,113 +1,232 @@
-"""Night Elf Wisp Builder (builder_nightelf): elfa de capuz e poncho, cajado de lua crescente na mao esquerda,
-lanterna e bolsa no quadril.
+"""Night Elf Wisp Builder (builder_nightelf, family biped), geometry standard v2.
 
-    blender -b --factory-startup -P tools/blender/units/builder_nightelf.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/builder_nightelf.py OUT_ID=builder_nightelf-v2 tools/blender/hand_review.sh builder_nightelf biped
+
+Same skeleton, pose constants, overlays and build call as tools/blender/units/builder_nightelf.py. The hooded elf
+surveyor of the night: an orchid hood drawn as one skin from the silver rim round the face over the crown to a tip
+hanging behind (the faction's hood: n01Z, e007), glowing eyes on a dark face inside it, a slate-violet poncho as one
+skin with lighter shoulders and a silver hem that falls to a point in front and to a long one behind, two silver straps
+crossed on it, the grey satchel on the right hip, the lit lantern on the left, tall folded boots, and the thick staff
+with the pale crescent in the profile plane in the left fist.
+The grip is measured from two vertices on forearm.L (anim_refresh.grips): the highest one, the crescent's upper horn
+(PEAK), and the one farthest from it, on the foot ring of the shaft. The shaft and its ring are the original's pieces;
+the crescent is one skin whose upper horn ends in PEAK and which nowhere stands higher.
 """
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import hand_parts_p3b as P  # noqa: E402
+from mathutils import Vector
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {
+PALETTE = {     # the original's, plus a step up or down for the masses built as one skin
     "cloak": 0x5A4F8C, "cloak_dk": 0x443A6C, "trim": 0xA2A4AE, "legs": 0x3A3356, "boot": 0x4F446C, "boot_dk": 0x3B3253,
     "skin": 0x4C4568, "face": 0x2A2438, "ear": 0x7A56A4, "eye": 0xD060FF, "staff": 0x8A82B4, "silver": 0xB4B7BF,
     "lantern": 0x2E2A3C, "glow": 0xE6C8FF, "bag": 0x8E9098, "clasp": 0x9A58D0, "belt": 0x2F2A42,
-    "hood": 0xB060C8, "hood_lt": 0xD08CE4, "moon": 0xDDE2EC,      # cor de topo: capuz orquídea (um tom acima do poncho), lua de prata-clara
+    "hood": 0xB060C8, "hood_lt": 0xD08CE4, "moon": 0xDDE2EC,
     "cloak_lt": 0x7468A8,
+    "hood_dk": 0x8E4AA6, "moon_lt": 0xF0F3F8, "moon_dk": 0xB6BDD0, "legs_lt": 0x4A4270, "boot_lt": 0x62568A,
+    "skin_lt": 0x645C88, "bag_dk": 0x70727C, "staff_dk": 0x6A6296, "sole": 0x2A2440,
 }
+HOOD_SIDE = ("hood_lt", "hood", "hood", "hood_dk", "hood_dk", "hood", "hood", "hood_lt")
+LEGS = ("legs_lt", "legs", "legs")
+BOOT = ("boot_lt", "boot", "boot_dk")
+SKIN = ("skin_lt", "skin", "skin")
+
 HIP, KNEE, ANKLE, WAIST, NECK, TOP = 1.25, 0.7, 0.2, 1.58, 2.2, 2.72
 LEG_X, KNEE_X, SH_X, SH_Y, EL_X, EL_Y, WR_Y = 0.18, 0.2, 0.36, 2.15, 0.42, 1.6, 1.3
 HAND = (0.6, 1.76, 0.47)      # punho esquerdo medido na prancha
 STAFF_A, STAFF_B = (0.6, 0.0, 0.3), (0.6, 2.72, 0.56)    # cajado quase a prumo, passa pelo punho: pe e topo
 STAFF_DIR = tuple(STAFF_B[i] - STAFF_A[i] for i in range(3))
 
+CHEST = S.body([(1.5, 0.23, 0.19), (1.6, 0.22, 0.18), (1.86, 0.3, 0.22), (2.1, 0.32, 0.23), (2.24, 0.18, 0.16)])
+HIPS = S.body([(1.03, 0.19, 0.16), (1.14, 0.26, 0.2), (1.29, 0.28, 0.22), (1.48, 0.24, 0.2), (1.56, 0.225, 0.185)])
+PONCHO = S.body([(1.68, 0.54, 0.39), (1.82, 0.5, 0.36), (2.05, 0.42, 0.31), (2.3, 0.24, 0.24)], origin=(0, 0, -0.015))
 
+
+# ---------------------------------------------------------------- head: face, ears, hood
 def head():
-    H.chain("head", "skin", [(0, 2.16, 0.02), (0, 2.3, 0.03), (0, 2.5, 0.04)], [(0.11, 0.12), (0.17, 0.17), (0.19, 0.19)], sides=6)
-    H.frustum("head", "face", (0, 2.3, 0.2), (0, 2.5, 0.2), (0.2, 0.1), (0.21, 0.1), sides=6)          # sombra do capuz
+    """A narrow dark face with a lighter brow and nose plane and two large glowing eyes; a short ear out of each side
+    of the hood."""
+    z = 0.05
+    S.loft("head", SKIN, [((0, 2.15, z), 0.08, 0.09), ((0, 2.23, z), 0.105, 0.15, 0.11), ((0, 2.34, z), 0.15, 0.19, 0.13),
+                          ((0, 2.47, z), 0.16, 0.19, 0.13), ((0, 2.58, z - 0.01), 0.125, 0.14, 0.11)], sides=8, axis=Y)
+    S.hull("head", "skin_lt", [(-0.15, 2.47, z + 0.1), (0.15, 2.47, z + 0.1), (-0.12, 2.46, z + 0.21), (0.12, 2.46, z + 0.21),
+                               (-0.11, 2.56, z + 0.1), (0.11, 2.56, z + 0.1), (0, 2.57, z + 0.15), (0, 2.46, z + 0.24)])     # brow
+    S.hull("head", "skin_lt", [(0, 2.47, z + 0.2), (-0.05, 2.3, z + 0.17), (0.05, 2.3, z + 0.17), (0, 2.3, z + 0.28),
+                               (0, 2.27, z + 0.18)])                                                                        # nose
     for s in (-1, 1):
-        H.box("head", "eye", (s * 0.09, 2.42, 0.31), (0.07, 0.035, 0.03))
-        H.frustum("head", "ear", (s * 0.2, 2.46, 0), (s * 0.4, 2.62, 0), (0.07, 0.04), (0.01, 0.01), sides=4)
-    # capuz orquidea em gota: nuca estreita, bojo, topo claro em cunha
-    H.chain("head", "hood", [(0, 2.16, -0.08), (0, 2.36, -0.08), (0, 2.5, -0.08)], [(0.23, 0.23), (0.31, 0.3), (0.29, 0.29)], sides=8)
-    H.frustum("head", "hood_lt", (0, 2.5, -0.08), (0, 2.76, -0.14), (0.29, 0.29), (0.08, 0.09), sides=8)
-    H.frustum("head", "hood", (0, 2.3, -0.2), (0, 2.6, -0.4), (0.22, 0.18), (0.11, 0.11), sides=6)    # ponta caida
-    H.frustum("head", "hood", (0, 2.62, -0.4), (0, 2.4, -0.56), (0.11, 0.11), (0.02, 0.03), sides=6)
-    H.frustum("head", "trim", (0, 2.36, 0.24), (0, 2.66, 0.2), (0.26, 0.05), (0.15, 0.05), sides=4)
+        S.box("head", "eye", (s * 0.085, 2.405, z + 0.185), (0.11, 0.065, 0.06), bevel=0.012)
+        S.loft("head", ("ear", "ear", "skin"), [((s * 0.2, 2.42, 0.02), 0.1, 0.055), ((s * 0.36, 2.53, -0.04), 0.075, 0.045),
+                                                ((s * 0.52, 2.66, -0.13), 0.0, 0.0)], sides=4, shape="point", side=Y, front=Z)
+
+
+def hood():
+    """The orchid hood: one skin from the silver rim round the face, leaned back so the match camera looks in, over
+    the crown (lighter on top) to a tip hanging behind; its cowl lies on the poncho's neck."""
+    def ring(c, hw, hh, peak=0.0, lean=0.0):
+        pts = []
+        for i in range(8):
+            a = math.pi * i / 4
+            up = math.cos(a)
+            pts.append(Vector((c[0] + hw * math.sin(a), c[1] + hh * up + (peak if i == 0 else 0.0), c[2] + lean * up)))
+        return pts
+    tip = Vector((0, 2.36, -0.58))
+    rings = [ring((0, 2.41, 0.19), 0.215, 0.26, peak=0.05, lean=-0.07), ring((0, 2.415, 0.14), 0.245, 0.285, peak=0.05, lean=-0.065),
+             ring((0, 2.42, 0.02), 0.31, 0.31, peak=0.03, lean=-0.03), ring((0, 2.44, -0.13), 0.315, 0.3),
+             ring((0, 2.5, -0.34), 0.19, 0.17), [tip] * 8]
+    S.skin("head", "face", rings, paint=lambda k, i: "trim" if k == 0 else HOOD_SIDE[i])
+    S.loft("spine", ("hood", "hood_dk", "hood_dk"), [((0, 2.13, -0.015), 0.395, 0.3, 0.3), ((0, 2.2, -0.015), 0.37, 0.285, 0.285),
+                                                     ((0, 2.32, -0.015), 0.22, 0.2, 0.21)], sides=16, axis=Y)
+
+
+# ---------------------------------------------------------------- trunk, poncho, straps, satchel, lantern
+DROP = {0: 0.2, 1: 0.11, 15: 0.11, 8: 0.42, 7: 0.24, 9: 0.24, 6: 0.07, 10: 0.07}       # the hem's two points: front and back
+
+
+def poncho_ring(t, k, under=0.0):
+    """16 points round the poncho at height t (point 0 in front), each lowered by its share k of the hem's drop;
+    `under` draws the ring in (the lip under the hem)."""
+    c, w, f, b = PONCHO(t)
+    out = []
+    for i in range(16):
+        a = i * math.pi / 8
+        d = (f if math.cos(a) > 0 else b) - under
+        back = -0.1 * k * DROP.get(i, 0.0) if 6 <= i <= 10 else 0.0             # the back point hangs clear of the hips
+        out.append((c.x + (w - under) * math.sin(a), t - k * DROP.get(i, 0.0), c.z + d * math.cos(a) + back))
+    return out
 
 
 def torso():
-    H.chain("spine", "legs", [(0, WAIST - 0.05, 0), (0, 1.86, 0), (0, 2.1, 0)], [(0.22, 0.18), (0.3, 0.22), (0.32, 0.23)], sides=8)      # cintura fina
-    H.frustum("pelvis", "belt", (0, WAIST - 0.14, 0), (0, WAIST + 0.04, 0), (0.25, 0.21), (0.23, 0.19), sides=8)
-    H.chain("pelvis", "legs", [(0, HIP - 0.2, 0), (0, HIP + 0.04, 0), (0, WAIST - 0.1, 0)], [(0.24, 0.19), (0.28, 0.22), (0.24, 0.2)], sides=8)
-    # poncho: pilha larga e aberta, ombros inclinados, barra com debrum prateado, ponta longa atras
-    H.frustum("spine", "cloak", (0, 1.75, -0.03), (0, 2.05, 0), (0.5, 0.36), (0.42, 0.31), sides=8)
-    H.frustum("spine", "cloak_lt", (0, 2.05, 0), (0, 2.3, 0), (0.42, 0.31), (0.24, 0.24), sides=8)      # ombros um tom acima
-    H.frustum("spine", "trim", (0, 1.7, -0.03), (0, 1.8, -0.03), (0.53, 0.38), (0.5, 0.36), sides=8)
-    for i in range(8):                                                                                 # barra do poncho em pontas
-        a = (i + 0.5) * math.pi / 4
-        cx, cz = math.sin(a), math.cos(a)
-        H.frustum("spine", "cloak", (0.45 * cx, 1.72, -0.03 + 0.32 * cz), (0.5 * cx, 1.52, -0.03 + 0.36 * cz), (0.11, 0.08), (0.02, 0.02), sides=4)
-    H.frustum("spine", "cloak_dk", (0, 1.3, -0.34), (0, 1.8, -0.1), (0.12, 0.05), (0.4, 0.26), sides=6)
-    for s in (-1, 1):       # cintas cruzadas no peito
-        H.frustum("spine", "trim", (s * 0.42, 2.0, 0.34), (-s * 0.3, 1.74, 0.36), (0.05, 0.02), (0.05, 0.02), sides=4)
-    H.frustum("pelvis", "bag", (-0.26, 1.2, 0.02), (-0.26, 1.5, 0.02), (0.06, 0.2), (0.07, 0.18), sides=4)
-    H.frustum("pelvis", "silver", (-0.3, 1.4, 0.02), (-0.3, 1.52, 0.02), (0.05, 0.2), (0.05, 0.17), sides=4)   # aba da bolsa
-    H.box("pelvis", "clasp", (-0.32, 1.4, 0.02), (0.05, 0.08, 0.08))
-    H.frustum("pelvis", "silver", (0.27, 1.3, 0.2), (0.27, 1.5, 0.2), (0.025, 0.025), (0.025, 0.025), sides=4)   # corrente da lanterna
-    H.chain("pelvis", "lantern", [(0.27, 1.02, 0.2), (0.27, 1.1, 0.2), (0.27, 1.26, 0.2), (0.27, 1.34, 0.2)],
-            [(0.07, 0.07), (0.13, 0.13), (0.14, 0.14), (0.04, 0.04)], sides=6)
-    H.frustum("pelvis", "glow", (0.27, 1.13, 0.2), (0.27, 1.23, 0.2), (0.142, 0.142), (0.148, 0.148), sides=6)     # vidro aceso
+    S.loft("spine", LEGS, [CHEST(t) for t in (1.5, 1.6, 1.86, 2.1, 2.24)], sides=10, **CHEST.frame)
+    S.loft("pelvis", LEGS, [HIPS(t) for t in (1.03, 1.14, 1.29, 1.48, 1.56)], sides=10, **HIPS.frame)
+    S.belt("pelvis", "belt", HIPS, WAIST - 0.14, WAIST + 0.04, lift=0.03, sides=10)
 
 
+def poncho():
+    """One skin: lighter shoulders, the body tone, a broad silver hem falling to a point in front and a long one behind,
+    a dark lip under it. Two silver straps crossed on the chest."""
+    rings = [poncho_ring(2.3, 0.0), poncho_ring(2.05, 0.12), poncho_ring(1.79, 0.9), poncho_ring(1.68, 1.0),
+             poncho_ring(1.7, 1.0, under=0.13)]
+    tones = ("cloak_lt", "cloak", "trim", "cloak_dk")
+    S.skin("spine", "cloak_dk", rings, paint=lambda k, i: tones[k])
+    for s in (-1, 1):
+        S.band("spine", "silver", PONCHO, [(s * 0.34, 2.06), (-s * 0.26, 1.84)], 0.11, lift=0.04, sink=0.07)
+
+
+def carry():
+    """The grey satchel on the right hip with its silver flap and violet clasp; the lantern on the left hip: dark foot
+    and roof, the lit glass between, hung on a silver ring."""
+    b = "pelvis"
+    S.box(b, ("bag", "bag", "bag_dk"), (-0.31, 1.32, 0.02), (0.42, 0.34, 0.17), bevel=0.035, axes=(Z, Y, -X), taper=0.85)
+    S.box(b, "silver", (-0.37, 1.43, 0.02), (0.44, 0.17, 0.1), bevel=0.03, axes=(Z, Y, -X), taper=0.9)
+    S.box(b, "clasp", (-0.42, 1.36, 0.02), (0.11, 0.15, 0.06), bevel=0.02, axes=(Z, Y, -X))
+    a, e = Vector((0.27, 0.98, 0.2)), Vector((0.27, 1.4, 0.2))
+    S.lathe(b, "lantern", a, e, [(0.07, 0.0), (0.14, 0.07), (0.155, 0.2), (0.12, 0.24)], sides=6)
+    S.lathe(b, "glow", a, e, [(0.13, 0.2), (0.15, 0.25), (0.155, 0.62), (0.13, 0.67)], sides=6)
+    S.lathe(b, "lantern", a, e, [(0.12, 0.62), (0.17, 0.67), (0.09, 0.88), (0.035, 0.97)], sides=6)
+    S.ring(b, "silver", (0.27, 1.45, 0.2), X, 0.065, 0.028, segments=8, sides=4)
+
+
+# ---------------------------------------------------------------- limbs
 def leg(s, side):
+    """Slim dark thigh, a knee mass, a tall boot with a calf under its turned-down cuff, a foot with a toe and a sole."""
     x = s * KNEE_X
-    P.limb(f"thigh.{side}", "legs", (s * LEG_X, HIP + 0.04, 0), (x, KNEE - 0.02, 0.02), (0.17, 0.18), (0.12, 0.13))
-    P.cap(f"shin.{side}", "boot_dk", (x, KNEE, 0.06), 0.12)
-    P.limb(f"shin.{side}", "boot", (x, KNEE - 0.04, 0.01), (x, ANKLE, 0), (0.135, 0.145), (0.1, 0.11), swell=1.16, at=0.3)     # cano alto da bota
-    H.frustum(f"shin.{side}", "boot_dk", (x, KNEE - 0.1, 0.0), (x, KNEE - 0.02, 0.01), (0.15, 0.16), (0.16, 0.17), sides=6)   # dobra do cano
-    P.boot(f"foot.{side}", "boot", "boot_dk", x, ANKLE, w=0.13, length=0.4)
+    hip, knee, ankle = Vector((s * LEG_X, HIP + 0.04, 0)), Vector((x, KNEE, 0.02)), Vector((x, ANKLE, 0))
+    S.limb(f"thigh.{side}", LEGS, hip, knee, (0.17, 0.18), (0.125, 0.135), swell=1.04, sides=8)
+    sh = f"shin.{side}"
+    S.joint(sh, "boot_dk", knee + Z * 0.02, 0.135, 0.135, grow=1.08, n=12)
+    S.loft(sh, BOOT, [(knee.lerp(ankle, -0.1), 0.13, 0.14), (knee.lerp(ankle, 0.06), 0.15, 0.16), (knee.lerp(ankle, 0.36), 0.15, 0.15, 0.175),
+                      (ankle + Y * 0.02, 0.115, 0.125)], sides=8)
+    S.loft(sh, "boot_dk", [(knee.lerp(ankle, -0.14), 0.14, 0.15), (knee.lerp(ankle, -0.1), 0.17, 0.18), (knee.lerp(ankle, 0.1), 0.18, 0.19),
+                           (knee.lerp(ankle, 0.17), 0.15, 0.16)], sides=8)
+    f = f"foot.{side}"
+    S.loft(f, BOOT, [((x, 0.13, -0.16), 0.09, 0.06, 0.06), ((x, 0.15, -0.1), 0.13, 0.1, 0.09), ((x, 0.17, 0.03), 0.14, 0.13, 0.1),
+                     ((x, 0.13, 0.2), 0.135, 0.09, 0.07), ((x, 0.1, 0.34), 0.11, 0.06, 0.05), ((x, 0.09, 0.41), 0.065, 0.04, 0.04)],
+           sides=8, side=X, front=Y, axis=Z)
+    S.loft(f, "sole", [((x, 0.03, -0.17), 0.1, 0.03), ((x, 0.03, -0.1), 0.135, 0.03), ((x, 0.03, 0.2), 0.145, 0.03),
+                       ((x, 0.03, 0.36), 0.115, 0.03), ((x, 0.03, 0.42), 0.07, 0.03)], sides=4, side=X, front=Y, axis=Z, shape="rect")
 
 
-def arm_free():
-    el, wr = (-EL_X, EL_Y, -0.04), (-EL_X, WR_Y - 0.1, 0.04)
-    P.limb("arm.R", "cloak_dk", (-SH_X, SH_Y + 0.02, 0), el, (0.1, 0.11), (0.08, 0.085))
-    P.cap("forearm.R", "cloak", el, 0.085, front=(0, 0, -1))
-    P.limb("forearm.R", "skin", el, wr, (0.08, 0.085), (0.065, 0.07), swell=1.2, at=0.3)
-    H.frustum("forearm.R", "silver", (wr[0], wr[1] + 0.1, wr[2] - 0.02), (wr[0], wr[1] + 0.02, wr[2]), (0.08, 0.085), (0.075, 0.08), sides=6)    # bracelete
-    P.mitten("forearm.R", "ear", wr, (wr[0], wr[1] - 0.24, wr[2] + 0.05), 0.08, thumb=(0, 0, 1), curl=0.04)
+def sleeve(side, shoulder, elbow, wrist):
+    """A dark sleeve to the elbow from under the poncho, an elbow mass, a bare forearm, a flared silver cuff."""
+    up_, fore = f"arm.{side}", f"forearm.{side}"
+    d = (wrist - elbow).normalized()
+    S.joint(up_, "cloak_dk", shoulder, 0.11, 0.115, grow=1.05, n=12)
+    S.limb(up_, "cloak_dk", shoulder, elbow, (0.11, 0.12), (0.09, 0.095), swell=1.04, sides=8)
+    S.joint(fore, "cloak", elbow, 0.09, 0.095, grow=1.12, n=12)
+    S.limb(fore, SKIN, elbow, wrist, (0.085, 0.09), (0.07, 0.075), swell=1.15, sides=8)
+    a, b = elbow.lerp(wrist, 0.66), elbow.lerp(wrist, 0.97)
+    S.loft(fore, "silver", [(a - d * 0.01, 0.075, 0.08), (a + d * 0.03, 0.1, 0.105), (b - d * 0.02, 0.095, 0.1), (b, 0.07, 0.075)], sides=8)
 
 
-def arm_staff():
-    hx, hy, hz = HAND
-    el, wr = (EL_X, EL_Y, 0.04), (hx - 0.03, hy - 0.06, hz - 0.1)
-    P.limb("arm.L", "cloak_dk", (SH_X, SH_Y + 0.02, 0), el, (0.1, 0.11), (0.08, 0.085))
-    P.cap("forearm.L", "cloak", el, 0.085, front=(0, -0.7, -0.7))
-    P.limb("forearm.L", "skin", el, wr, (0.08, 0.085), (0.065, 0.07), swell=1.2, at=0.3)
-    H.frustum("forearm.L", "silver", tuple(el[i] + (wr[i] - el[i]) * 0.75 for i in range(3)), tuple(el[i] + (wr[i] - el[i]) * 0.95 for i in range(3)),
-              (0.075, 0.08), (0.075, 0.08), sides=6)                                                    # bracelete
-    P.fist("forearm.L", "ear", HAND, STAFF_DIR, 0.1, knuckles=(0.3, 0, 1))                              # punho fechado no cajado
-    # cajado grosso (0,17 m) e lua crescente 2x de prata-clara no plano do perfil (a partida ve a unidade de lado),
-    # grossa em x para ler tambem de frente; pontas para cima e a frente
+def arms():
+    """Right: hanging, an open violet hand. Left: bent forward to the staff, the fist closed round it, thumb along
+    the shaft."""
+    wr = Vector((-EL_X, WR_Y - 0.1, 0.04))
+    sleeve("R", Vector((-SH_X, SH_Y + 0.02, 0)), Vector((-EL_X, EL_Y, -0.04)), wr)
+    S.loft("forearm.R", ("ear", "ear", "skin"), [(wr + Y * 0.02, 0.07, 0.075), (wr + Vector((0, -0.09, 0.02)), 0.085, 0.1),
+                                                 (wr + Vector((0, -0.18, 0.04)), 0.08, 0.09), (wr + Vector((0, -0.25, 0.05)), 0.045, 0.05)],
+           sides=6)
+    S.loft("forearm.R", "ear", [(wr + Vector((0.03, -0.04, 0.08)), 0.035, 0.04), (wr + Vector((0.04, -0.12, 0.12)), 0.04, 0.045),
+                                (wr + Vector((0.04, -0.17, 0.13)), 0.02, 0.025)], sides=6)
+    hand = Vector(HAND)
+    sleeve("L", Vector((SH_X, SH_Y + 0.02, 0)), Vector((EL_X, EL_Y, 0.04)), hand + Vector((-0.03, -0.06, -0.1)))
+    run = Vector(STAFF_DIR).normalized()
+    S.hull("forearm.L", ("ear", "ear", "skin"), S.ball(hand + Vector((-0.02, 0.0, -0.01)), (0.135, 0.12, 0.135), n=14, axis=run))
+    S.loft("forearm.L", "ear", [(hand + Vector((-0.07, -0.02, 0.09)), 0.04, 0.045), (hand + Vector((-0.07, 0.1, 0.1)), 0.04, 0.045),
+                                (hand + Vector((-0.06, 0.16, 0.1)), 0.02, 0.025)], sides=6)
+
+
+# ---------------------------------------------------------------- the moon staff
+MOON = (STAFF_B[0], STAFF_B[1] + 0.3, STAFF_B[2] - 0.02)        # the crescent's centre, the original's
+PEAK = Vector((0.6, 3.44604, 0.40604))      # the original's highest vertex: the tip the grip is measured to
+# turn round MOON (0 = forward, 90 = up), outer reach, width: from the upper horn round the back and under to the front
+CRESCENT = ((128, 0.478, 0.16), (154, 0.515, 0.26), (192, 0.545, 0.33), (240, 0.555, 0.36), (288, 0.545, 0.33), (326, 0.515, 0.26),
+            (352, 0.478, 0.16))
+
+
+def moon_ring(turn, reach, width):
+    """One section of the crescent: a lens, an edge outside and inside, thick between."""
+    t = math.radians(turn)
+    e, c = Vector((0, math.sin(t), math.cos(t))), Vector(MOON)
+    thick = min(0.13, 0.04 + 0.3 * width)
+    outer, inner = c + e * reach, c + e * (reach - width)
+    a, b = c + e * (reach - width * 0.3), c + e * (reach - width * 0.72)
+    return [outer, a + X * thick, b + X * thick, inner, b - X * thick, a - X * thick]
+
+
+def staff():
+    """The original's thick shaft and silver ring (the foot ring carries the grip's other end); a dark wrap where the
+    fist holds it and a silver shoe; the crescent is one pale skin in the profile plane, horns up and forward."""
+    f = "forearm.L"
     bx, by, bz = STAFF_B
-    H.frustum("forearm.L", "staff", STAFF_A, STAFF_B, (0.085, 0.085), (0.075, 0.075), sides=6)
-    H.frustum("forearm.L", "silver", (bx, by - 0.14, bz - 0.013), STAFF_B, (0.095, 0.095), (0.1, 0.1), sides=6)     # anel sob a lua
-    cy, cz, r = by + 0.3, bz - 0.02, 0.4
-    pts = [(bx, cy + r * math.sin(math.radians(a)), cz + r * math.cos(math.radians(a))) for a in (105, 150, 195, 240, 285, 330, 375)]
-    H.chain("forearm.L", "moon", pts, [(0.05, 0.05), (0.09, 0.1), (0.11, 0.13), (0.12, 0.15), (0.11, 0.13), (0.09, 0.1), (0.05, 0.05)], sides=6)
+    H.frustum(f, "staff", STAFF_A, STAFF_B, (0.085, 0.085), (0.075, 0.075), sides=6)
+    H.frustum(f, "silver", (bx, by - 0.14, bz - 0.013), STAFF_B, (0.095, 0.095), (0.1, 0.1), sides=6)     # anel sob a lua
+    S.lathe(f, "staff_dk", STAFF_A, STAFF_B, [(0.08, 0.53), (0.1, 0.55), (0.1, 0.74), (0.08, 0.76)], sides=6)
+    S.lathe(f, "silver", STAFF_A, STAFF_B, [(0.08, 0.025), (0.1, 0.04), (0.1, 0.1), (0.08, 0.12)], sides=6)
+    t = math.radians(374)
+    front = Vector(MOON) + Vector((0, math.sin(t), math.cos(t))) * 0.45
+    rings = [[PEAK] * 6, *(moon_ring(*row) for row in CRESCENT), [front] * 6]
+    tones = ("moon_lt", "moon", "moon_dk", "moon_dk", "moon", "moon_lt")
+    S.skin(f, "moon", rings, paint=lambda k, i: tones[i])
 
 
 def make():
     head()
+    hood()
     torso()
+    poncho()
+    carry()
     for s, side in ((1, "L"), (-1, "R")):
         leg(s, side)
-    arm_free()
-    arm_staff()
+    arms()
+    staff()
 
 
 def joints():

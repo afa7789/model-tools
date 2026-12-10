@@ -1,28 +1,61 @@
-"""Northern Builder (builder_northern): parka dwarf with a pickaxe over the shoulder, measured on
-artifacts/model-sheets/refs/builder_northern/sheet.jpg.
+"""Northern Builder (builder_northern, family biped), geometry standard v2 (docs/GEOMETRY-STANDARD-V2.md).
 
-    blender -b --factory-startup -P tools/blender/units/builder_northern.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/builder_northern.py OUT_ID=builder_northern-v2 tools/blender/hand_review.sh builder_northern biped
+
+Same dwarf as tools/blender/units/builder_northern.py (skeleton, pose constants, pick line and build keywords
+unchanged): slate parka with a cream fur hem, collar and cuffs, a dark hood with the cream fur horseshoe round the
+face, ice-grey beard and pale goggles, amber lantern on the right hip, the pickaxe held upright outside the right
+shoulder, an empty gloved left fist. What changed is the construction, in the language of the Northern parka units
+(n011 hood, fur rim, pleated skirt and cuffs; n015 hand closed on a shaft): one skin per mass with a lighter top plane,
+a joint on every pivot, a face built forward of the rim (goggle visor, nose, a broad beard with a moustache), a
+skirt skin with the fur hem as its lower bands, and a pick head drawn as a pick (long curved point ahead, a short
+chisel behind, a socket on the haft) between the original's end points.
+
+The right grip is the `hand` word of H.build (not the mesh); the left forearm carries nothing farther than 0.5 m from
+its bone (bare fist).
 """
 import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import hand_parts_p3b as P  # noqa: E402
-import hand_unit as H  # noqa: E402
+from mathutils import Vector
 
-PALETTE = {     # câmera de partida: pelo creme (nada de branco puro: some no gelo), barba gelo-acinzentada,
-    # capuz escuro com o aro de pelo creme em volta do rosto, cabeça da picareta em aço mais claro que o casaco
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
+import hand_unit as H  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
+
+PALETTE = {     # the original's tones, plus one step down (or up) each for the facets
     "coat": 0x3A4152, "coat_lt": 0x566077, "hood": 0x2F3542, "fur": 0xE6D5A6, "beard": 0xC3D2DC,
     "goggle": 0xA9C8DA, "skin": 0xC9B79A, "belt": 0x242932, "gold": 0xE8A030, "boot": 0x363C4A,
     "boot_lt": 0x4F596C, "steel": 0x7483A0, "iron": 0x4A3C36, "glove": 0x333A49,
+    "coat_dk": 0x2E3443, "hood_lt": 0x3D4455, "fur_dk": 0xC6B487, "beard_dk": 0x9DB0BE, "steel_dk": 0x56637E,
+    "gold_dk": 0xBC7A1C, "skin_dk": 0xA8957A, "glove_lt": 0x444C5E, "iron_lt": 0x5E4E46,
 }
+COAT = ("coat_lt", "coat", "coat_dk")
+HOOD = ("hood_lt", "hood", "hood")
+FUR = ("fur", "fur", "fur_dk")
+BEARD = ("beard", "beard", "beard_dk")
+STEEL = ("steel", "steel", "steel_dk")
+LEGS = ("boot_lt", "boot", "boot")
+GLOVE = ("glove_lt", "glove", "glove")
 
 HIP, KNEE, ANKLE, LEG_X = 0.95, 0.56, 0.2, 0.27
 WAIST, NECK, TOP = 1.24, 1.92, 2.72
 SH_X, SH_Y = 0.56, 1.8
 SKIRT_MID = 0.98
 RING_X, RING_Y, RING_R = 0.44, 0.3, 0.2
+
+# picareta erguida em guarda limpa POR FORA do ombro direito e do capuz: cabo quase vertical inclinado à frente, cabeça
+# curva de aço bem visível de cima e de perfil
+PICK_BUTT, PICK_END = (-1.02, 1.18, 0.34), (-1.02, 2.58, 0.68)
+
+# the trunk: (height, half width, front, back)
+CHEST = S.body([(1.12, 0.47, 0.41, 0.4), (1.3, 0.48, 0.42, 0.4), (1.6, 0.53, 0.44, 0.42), (1.82, 0.55, 0.42, 0.42),
+                (1.94, 0.44, 0.34, 0.35), (2.0, 0.34, 0.28, 0.29)])
+#        height, half width, front, back, pleat depth     (bottom up: the first three bands are the fur hem)
+SKIRT = ((0.74, 0.55, 0.45, 0.45, 0.0), (0.79, 0.645, 0.545, 0.535, 0.05), (0.93, 0.65, 0.55, 0.54, 0.05),
+         (0.99, 0.6, 0.5, 0.49, 0.07), (1.08, 0.55, 0.46, 0.45, 0.04), (1.21, 0.49, 0.42, 0.41, 0.0))
 
 
 def hem(p):
@@ -32,94 +65,168 @@ def hem(p):
     return {"pelvis": 0.45, "thigh.L" if p[0] > 0 else "thigh.R": 0.55}
 
 
-def head():
-    H.frustum("head", "hood", (0, 1.96, -0.14), (0, 2.3, -0.14), (0.38, 0.36), (0.43, 0.4), sides=8)
-    H.frustum("head", "hood", (0, 2.3, -0.14), (0, 2.56, -0.16), (0.43, 0.4), (0.36, 0.34), sides=8)
-    H.frustum("head", "hood", (0, 2.56, -0.16), (0, 2.66, -0.2), (0.36, 0.34), (0.2, 0.2), sides=8)
-    # aro de pelo creme em volta do rosto: ferradura grossa, inclinada para trás no alto (de cima a câmera vê o arco)
-    ring = []
-    for i in range(9):
-        t = math.radians(-35 + i * 250 / 8)
-        ring.append((RING_X * math.cos(t), 2.22 + RING_Y * math.sin(t), 0.14 - 0.36 * math.sin(t)))
-    H.chain("head", "fur", ring, [(RING_R, RING_R)] * 9, sides=6)
-    H.frustum("head", "skin", (0, 2.1, 0.1), (0, 2.4, 0.1), (0.22, 0.24), (0.23, 0.26), sides=6)
-    H.frustum("head", "goggle", (-0.21, 2.3, 0.36), (0.21, 2.3, 0.36), (0.06, 0.1), (0.06, 0.1), sides=6)     # óculos facetados
-    H.frustum("head", "hood", (0, 2.6, -0.16), (0, 2.7, -0.3), (0.22, 0.22), (0.07, 0.08), sides=6)              # ponta do capuz caída para trás
-    H.frustum("head", "beard", (0, 2.15, 0.26), (0, 1.55, 0.36), (0.3, 0.16), (0.14, 0.12), sides=6)
-    H.frustum("head", "beard", (0, 2.2, 0.2), (0, 2.0, 0.28), (0.24, 0.1), (0.3, 0.12), sides=6)
-
-
-def torso():
-    H.frustum("spine", "coat", (0, WAIST - 0.04, 0), (0, 1.82, 0), (0.46, 0.4), (0.54, 0.42), sides=8)
-    H.frustum("spine", "coat", (0, 1.82, 0), (0, 1.98, 0), (0.54, 0.42), (0.36, 0.3), sides=8)
-    H.frustum("spine", "coat_lt", (0, 1.42, 0.3), (0, 1.8, 0.3), (0.26, 0.14), (0.4, 0.14), sides=6)
-    H.frustum("spine", "fur", (0, 1.86, -0.02), (0, 2.02, -0.02), (0.5, 0.42), (0.4, 0.34), sides=8)
-    H.frustum("pelvis", "belt", (0, WAIST - 0.1, 0), (0, WAIST + 0.07, 0), (0.49, 0.43), (0.49, 0.43), sides=8)
-    H.frustum("pelvis", "steel", (0, WAIST - 0.1, 0.44), (0, WAIST + 0.06, 0.44), (0.08, 0.03), (0.11, 0.03), sides=4)   # fivela em cunha
-    P.pouch("pelvis", "boot_lt", "fur", (0.34, WAIST - 0.12, 0.3), 0.11)
-    P.strap("spine", "belt", (0.36, 1.9, 0.33), (-0.3, WAIST + 0.04, 0.4), 0.055, 0.035)                          # bandoleira
-    skirt = H.frustum("pelvis", "coat", (0, 0.9, 0), (0, WAIST - 0.05, 0), (0.58, 0.48), (0.5, 0.42), sides=8)
-    fur = H.frustum("pelvis", "fur", (0, 0.78, 0), (0, 0.98, 0), (0.62, 0.52), (0.58, 0.48), sides=8)
-    H.soft(skirt, hem)
-    H.soft(fur, hem)
-    H.frustum("pelvis", "boot", (0, 0.84, 0), (0, 1.12, 0), (0.4, 0.34), (0.44, 0.36), sides=8)
-    # lantern on the right hip
-    H.frustum("pelvis", "gold", (-0.44, 0.84, 0.34), (-0.44, 1.12, 0.34), (0.1, 0.1), (0.16, 0.16), sides=6)      # lanterna âmbar 1,35x
-    H.frustum("pelvis", "gold", (-0.44, 1.12, 0.34), (-0.44, 1.24, 0.34), (0.16, 0.16), (0.06, 0.06), sides=6)
-    H.frustum("pelvis", "iron", (-0.44, 1.24, 0.34), (-0.44, 1.3, 0.34), (0.07, 0.07), (0.05, 0.05), sides=6)
-
-
-def leg(s, side):
-    x = s * 0.28
-    P.limb(f"thigh.{side}", "boot", (s * LEG_X, HIP + 0.04, 0), (x, KNEE - 0.02, 0.01), (0.27, 0.28), (0.2, 0.21))
-    P.cap(f"shin.{side}", "boot_lt", (x, KNEE + 0.02, 0.12), 0.19)                                               # joelheira
-    P.limb(f"shin.{side}", "boot", (x, KNEE + 0.04, 0), (x, 0.3, 0), (0.22, 0.23), (0.19, 0.2), swell=1.16, at=0.3)
-    P.boot(f"foot.{side}", "boot", "iron", x, 0.3, w=0.22, length=0.46, cuff="boot_lt")
-    H.frustum(f"foot.{side}", "boot_lt", (x, 0.17, 0.3), (x, 0.12, 0.47), (0.19, 0.07), (0.14, 0.04), sides=4)     # biqueira
-
-
-# picareta erguida em guarda limpa POR FORA do ombro direito e do capuz (antes deitava em x=-0.55 atravessando ombro
-# e aro de pelo): cabo quase vertical inclinado à frente, cabeça curva de aço bem visível de cima e de perfil
-PICK_BUTT, PICK_END = (-1.02, 1.18, 0.34), (-1.02, 2.58, 0.68)
-
-
 def lerp(a, b, t):
     return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
+def sym(points):
+    """Both sides of points given on +x."""
+    return [(s * x, y, z) for x, y, z in points for s in ((1, -1) if x else (1,))]
+
+
+def head():
+    """Dark hood (one teardrop, tip fallen back), the cream fur horseshoe round the face, and the face forward of it:
+    skin, a pale goggle visor, a nose, the broad ice beard with its moustache down onto the chest."""
+    b = "head"
+    S.loft(b, HOOD, [((0, 1.95, -0.12), 0.35, 0.33), ((0, 2.12, -0.14), 0.43, 0.4), ((0, 2.32, -0.14), 0.44, 0.41),
+                     ((0, 2.5, -0.16), 0.39, 0.37), ((0, 2.62, -0.2), 0.25, 0.25), ((0, 2.69, -0.29), 0.1, 0.11),
+                     ((0, 2.71, -0.34), 0.0)], sides=8, axis=Y)
+    # fur rim: the original's horseshoe, tilted back at the crown, one skin thicker over the brow
+    ring = []
+    for i in range(9):
+        t = math.radians(-35 + i * 250 / 8)
+        r = RING_R * (0.8 + 0.2 * math.sin(math.radians(i * 180 / 8)))
+        ring.append(((RING_X * math.cos(t), 2.22 + RING_Y * math.sin(t), 0.14 - 0.36 * math.sin(t)), r, r * 1.05))
+    ring = [(ring[0][0], 0.09, 0.09), *ring[1:-1], (ring[-1][0], 0.09, 0.09)]
+    ring[0] = (lerp(ring[0][0], ring[1][0], -0.25), 0.09, 0.09)
+    ring[-1] = (lerp(ring[-1][0], ring[-2][0], -0.25), 0.09, 0.09)
+    S.sweep(b, FUR, ring, side=Vector((0, 0.36, 0.3)).normalized(), sides=6)
+    # face
+    S.loft(b, ("skin", "skin", "skin_dk"), [((0, 2.06, 0.12), 0.2, 0.2), ((0, 2.2, 0.13), 0.25, 0.25), ((0, 2.36, 0.11), 0.25, 0.24),
+                                            ((0, 2.45, 0.06), 0.18, 0.18)], sides=8, axis=Y)
+    S.hull(b, "goggle", sym([(0.27, 2.25, 0.27), (0.27, 2.38, 0.25), (0.2, 2.23, 0.43), (0.2, 2.4, 0.41), (0, 2.23, 0.46),
+                             (0, 2.4, 0.44)]))
+    S.hull(b, "skin_dk", sym([(0.07, 2.25, 0.4), (0.06, 2.14, 0.52), (0, 2.27, 0.42), (0, 2.13, 0.56), (0.05, 2.12, 0.4)]))    # nose
+    # beard: one ice mass from the cheeks to a blunt point on the chest, a moustache bar over it
+    S.loft(b, BEARD, [((0, 2.2, 0.24), 0.27, 0.14, 0.12), ((0, 2.08, 0.32), 0.34, 0.19, 0.14), ((0, 1.9, 0.38), 0.31, 0.19, 0.12),
+                      ((0, 1.7, 0.42), 0.22, 0.15, 0.08), ((0, 1.54, 0.44), 0.1, 0.08, 0.05), ((0, 1.47, 0.44), 0.0)], sides=8, axis=Y)
+    S.hull(b, "beard", sym([(0.3, 2.06, 0.36), (0.26, 2.16, 0.36), (0.14, 2.18, 0.5), (0.2, 2.03, 0.5), (0, 2.17, 0.53),
+                            (0, 2.07, 0.55)]))
+
+
+def torso():
+    """One parka skin with the lighter front panel, the cream fur collar as a mantle, the bandolier on the chest."""
+    b = "spine"
+    S.loft(b, COAT, [CHEST(t) for t in (1.16, 1.3, 1.6, 1.82, 1.94, 2.0)], sides=12, **CHEST.frame)
+    S.plate(b, "coat_lt", CHEST, [(-0.25, 1.4), (0.25, 1.4), (0.4, 1.8), (-0.4, 1.8)])
+    S.loft(b, FUR, [((0, 1.82, -0.02), 0.5, 0.42), ((0, 1.87, -0.02), 0.565, 0.47), ((0, 1.95, -0.02), 0.53, 0.44),
+                    ((0, 2.04, -0.02), 0.4, 0.34), ((0, 2.07, -0.02), 0.3, 0.26)], sides=10, axis=Y)
+    S.band(b, "belt", CHEST, [(0.36, 1.84), (0.02, 1.56), (-0.3, 1.3)], 0.13)                       # bandoleira
+
+
+def coat():
+    """Belt and wedge buckle, the skirt (one pleated skin whose lower bands are the fur hem, soft on the thighs), the
+    pouch with its fur flap on the left hip, the amber lantern on the right."""
+    b = "pelvis"
+    S.belt(b, "belt", CHEST, WAIST - 0.1, WAIST + 0.07, lift=0.035)
+    p, n = S.on(CHEST, 0.0, WAIST - 0.02)
+    S.box(b, "steel", p + n * 0.04, (0.24, 0.2, 0.08), bevel=0.03, axes=(X, Y, n), taper=0.7)
+    rings = [[(u, y, v) for u, v in S.pleated(w, f, k, folds=6, deep=deep)] for y, w, f, k, deep in SKIRT]
+    for part in S.skin(b, ("coat", "coat", "coat_dk"), rings, paint=lambda k, _i: ("fur_dk", "fur", "fur")[k] if k < 3 else None):
+        H.soft(part, hem)
+    S.loft(b, "boot", [((0, 0.8, 0), 0.38, 0.32), ((0, 0.9, 0), 0.44, 0.36), ((0, 1.12, 0), 0.44, 0.36)], sides=8, axis=Y)
+    n = Vector((0.55, 0.0, 0.83)).normalized()
+    at = Vector((0.37, WAIST - 0.14, 0.34))
+    S.box(b, ("boot_lt", "boot_lt", "boot"), at, (0.28, 0.27, 0.18), bevel=0.04, axes=(Y.cross(n), Y, n), taper=0.85)
+    S.box(b, "fur", at + Y * 0.08 + n * 0.025, (0.3, 0.13, 0.18), bevel=0.03, axes=(Y.cross(n), Y, n), taper=0.85)
+    lo, hi = Vector((-0.36, 0.78, 0.5)), Vector((-0.36, 1.3, 0.5))
+    S.lathe(b, "iron", lo, hi, [(0.1, 0.0), (0.15, 0.04), (0.15, 0.1)], sides=6)
+    S.lathe(b, ("gold", "gold", "gold_dk"), lo, hi, [(0.14, 0.08), (0.23, 0.16), (0.23, 0.58), (0.17, 0.7), (0.08, 0.78)], sides=6)
+    S.lathe(b, "iron", lo, hi, [(0.14, 0.7), (0.1, 0.82), (0.07, 1.0), (0.0, 1.02)], sides=6)
+
+
+def leg(s, side):
+    """Short thick leg: padded thigh, a knee plate on the pivot, shin, a boot with a lighter cuff and toe cap on an
+    iron sole."""
+    x = s * 0.28
+    hip, knee = Vector((s * LEG_X, HIP + 0.04, 0)), Vector((x, KNEE, 0.01))
+    t, sh, f = f"thigh.{side}", f"shin.{side}", f"foot.{side}"
+    S.limb(t, LEGS, hip, knee, (0.27, 0.28), (0.21, 0.22), swell=1.06)
+    S.joint(sh, "boot", knee, 0.21, 0.21, grow=1.04, n=12)
+    S.hull(sh, "boot_lt", [(x + o * w, y, z) for o in (-1, 1) for w, y, z in
+                           ((0.13, KNEE + 0.2, 0.16), (0.2, KNEE + 0.1, 0.22), (0.19, KNEE - 0.1, 0.24), (0.1, KNEE - 0.2, 0.2),
+                            (0.14, KNEE, 0.06))])                                                   # joelheira
+    S.limb(sh, LEGS, knee, (x, 0.3, 0), (0.215, 0.22), (0.19, 0.2), swell=1.14)
+    S.loft(sh, "boot_lt", [((x, 0.22, 0), 0.19, 0.2), ((x, 0.26, 0), 0.235, 0.245), ((x, 0.36, 0), 0.24, 0.25),
+                           ((x, 0.4, 0), 0.2, 0.21)], sides=8, axis=Y)                              # cano da bota
+    S.loft(f, ("boot", "boot", "iron"), [((x, 0.11, -0.25), 0.14, 0.08, 0.09), ((x, 0.14, -0.19), 0.2, 0.13, 0.12),
+                                         ((x, 0.15, 0.04), 0.225, 0.14, 0.13), ((x, 0.12, 0.2), 0.22, 0.1, 0.1)],
+           sides=8, side=X, front=Y, axis=Z)
+    S.loft(f, "boot_lt", [((x, 0.12, 0.16), 0.225, 0.11, 0.1), ((x, 0.115, 0.34), 0.21, 0.1, 0.095), ((x, 0.1, 0.45), 0.15, 0.07, 0.08),
+                          ((x, 0.09, 0.49), 0.08, 0.04, 0.06)], sides=8, side=X, front=Y, axis=Z)   # biqueira
+    S.loft(f, "iron", [((x, 0.03, -0.27), 0.15, 0.03), ((x, 0.03, -0.2), 0.21, 0.03), ((x, 0.03, 0.26), 0.235, 0.03),
+                       ((x, 0.03, 0.43), 0.2, 0.03), ((x, 0.03, 0.5), 0.11, 0.03)], sides=4, side=X, front=Y, axis=Z, shape="rect")
+
+
+def sleeve(side, shoulder, elbow, wrist):
+    """A parka arm: lighter shoulder cap on the pivot, upper sleeve, elbow ball, forearm, a thick fur cuff."""
+    a, f = f"arm.{side}", f"forearm.{side}"
+    S.hull(a, ("coat_lt", "coat_lt", "coat"), S.ball(shoulder + Vector((0, 0.02, 0)), (0.26, 0.21, 0.26), n=14))
+    S.limb(a, COAT, shoulder, elbow, (0.21, 0.22), (0.19, 0.19), swell=1.08)
+    S.joint(f, "coat_lt", elbow, 0.19, 0.19, grow=1.08, n=12)
+    S.limb(f, COAT, elbow, elbow.lerp(wrist, 0.75), 0.19, 0.18, swell=1.12)
+    S.loft(f, FUR, [(elbow.lerp(wrist, 0.5), 0.17), (elbow.lerp(wrist, 0.58), 0.225), (elbow.lerp(wrist, 0.96), 0.24),
+                    (elbow.lerp(wrist, 1.06), 0.17)], sides=6)
+
+
+def grip_hand(bone, tone, at, axis, knuckles, r=0.11, dark=None):
+    """A hand closed on a shaft at `at` (the Northern trolls' grip_hand, tools/v2/units/n015.py): the back of the hand
+    as one mass, three fingers stacked along the shaft on the `knuckles` side, the thumb crossing over them."""
+    c, d = Vector(at), Vector(axis).normalized()
+    k = Vector(knuckles)
+    k = (k - d * k.dot(d)).normalized()
+    t = d.cross(k)
+    S.hull(bone, tone, S.ball(c - k * (r * 0.25), (r * 1.2, r * 1.25, r * 1.1), n=12, axis=d))
+    for i in (-1, 0, 1):
+        S.box(bone, dark or tone, c + d * (i * r * 0.72) + k * (r * 0.72), (r * 2.2, r * 0.62, r * 1.0), bevel=r * 0.18, axes=(t, d, k))
+    S.loft(bone, dark or tone, [(c - d * (r * 0.9) + t * (r * 0.9), r * 0.4), (c + d * (r * 0.3) + k * (r * 1.25) + t * (r * 0.4), r * 0.36),
+                                (c + d * (r * 0.9) + k * (r * 1.2) - t * (r * 0.3), r * 0.2)], sides=5)
+
+
 def left_arm():
-    H.frustum("spine", "coat_lt", (0.34, 1.96, 0), (0.62, 1.78, 0), (0.14, 0.22), (0.17, 0.23), sides=6)           # ombro, sem vão
-    P.limb("arm.L", "coat", (SH_X + 0.02, SH_Y + 0.05, 0), (0.76, 1.24, -0.04), (0.21, 0.22), (0.19, 0.19))
-    P.cap("forearm.L", "coat_lt", (0.76, 1.24, -0.04), 0.17, front=(0, 0, -1))
-    P.limb("forearm.L", "coat", (0.76, 1.26, -0.04), (0.76, 1.0, 0.04), (0.19, 0.19), (0.18, 0.18), swell=1.15, at=0.3)
-    H.frustum("forearm.L", "fur", (0.76, 1.16, 0.0), (0.76, 1.02, 0.04), (0.2, 0.2), (0.22, 0.22), sides=6)        # punho de pelo
-    P.fist("forearm.L", "glove", (0.76, 0.88, 0.07), (0, 0, 1), 0.17, knuckles=(1, 0, 0))                          # punho fechado
+    """The free arm, hanging: a closed mitten fist (knuckle block out, thumb forward)."""
+    wr = Vector((0.76, 1.0, 0.04))
+    sleeve("L", Vector((SH_X + 0.02, SH_Y + 0.05, 0)), Vector((0.76, 1.24, -0.04)), wr)
+    c = Vector((0.76, 0.88, 0.07))
+    S.hull("forearm.L", GLOVE, S.ball(c, (0.17, 0.19, 0.2), n=14))
+    S.box("forearm.L", "glove", c + Vector((0.07, -0.07, 0.05)), (0.24, 0.2, 0.3), bevel=0.05)
+    S.loft("forearm.L", "glove_lt", [(c + Vector((-0.1, 0.06, 0.12)), 0.07), (c + Vector((-0.12, -0.06, 0.2)), 0.07),
+                                     (c + Vector((-0.1, -0.15, 0.2)), 0.04)], sides=5)
 
 
 def right_arm():
-    H.frustum("spine", "coat_lt", (-0.34, 1.96, 0), (-0.62, 1.78, 0), (0.14, 0.22), (0.17, 0.23), sides=6)
-    P.limb("arm.R", "coat", (-SH_X - 0.02, SH_Y + 0.05, 0), (-0.84, 1.28, 0.06), (0.21, 0.22), (0.19, 0.19))
-    P.cap("forearm.R", "coat_lt", (-0.84, 1.26, 0.06), 0.17, front=(0, -0.5, -0.8))
-    P.limb("forearm.R", "coat", (-0.84, 1.26, 0.08), (-0.98, 1.54, 0.42), (0.19, 0.19), (0.18, 0.18), swell=1.15, at=0.3)
-    H.frustum("forearm.R", "fur", (-0.94, 1.46, 0.34), (-1.00, 1.60, 0.44), (0.2, 0.2), (0.22, 0.22), sides=6)
+    """The arm raised on the pick's haft, the glove closed round it."""
+    wr = Vector((-0.98, 1.54, 0.42))
+    sleeve("R", Vector((-SH_X - 0.02, SH_Y + 0.05, 0)), Vector((-0.84, 1.27, 0.07)), wr)
     grip = lerp(PICK_BUTT, PICK_END, 0.28)
     aim = tuple(e - b for b, e in zip(PICK_BUTT, PICK_END))
-    P.fist("forearm.R", "glove", grip, aim, 0.17, knuckles=(0, -0.3, 1))                                           # fechada no cabo
-    # pickaxe: handle upright-forward outside right shoulder, curved steel head running fore-aft clearly visible
-    H.frustum("forearm.R", "iron", PICK_BUTT, PICK_END, (0.11, 0.11), (0.11, 0.11), sides=6)
-    H.frustum("forearm.R", "steel", lerp(PICK_BUTT, PICK_END, -0.06), lerp(PICK_BUTT, PICK_END, 0.04), (0.11, 0.11), (0.16, 0.16), sides=6)   # pomo
-    H.chain("forearm.R", "steel", [(-1.02, 2.38, 1.22), (-1.02, 2.58, 0.84), (-1.02, 2.58, 0.56), (-1.02, 2.36, 0.18)],
-            [(0.06, 0.06), (0.16, 0.16), (0.15, 0.15), (0.09, 0.11)], sides=6)
-    H.frustum("forearm.R", "steel", lerp(PICK_BUTT, PICK_END, 0.9), lerp(PICK_BUTT, PICK_END, 1.06), (0.17, 0.17), (0.13, 0.13), sides=6)    # olho da picareta
+    grip_hand("forearm.R", "glove", grip, aim, (0, -0.3, 1), r=0.15, dark="glove_lt")
+
+
+def pick():
+    """The pickaxe on the original's line, its end pieces where they were (pommel, eye cap, the point's tip and the
+    chisel's edge): a turned haft that swells in the hand, a socket collar, and a head drawn as a pick: a long point
+    curving down ahead, a short flaring chisel behind."""
+    f = "forearm.R"
+    H.frustum(f, "steel", lerp(PICK_BUTT, PICK_END, -0.06), lerp(PICK_BUTT, PICK_END, 0.04), (0.11, 0.11), (0.16, 0.16), sides=6)   # pomo
+    S.lathe(f, ("iron_lt", "iron", "iron"), PICK_BUTT, PICK_END, [(0.11, 0.0), (0.125, 0.2), (0.125, 0.4), (0.105, 0.7), (0.11, 0.9)], sides=6)
+    S.lathe(f, "steel_dk", PICK_BUTT, PICK_END, [(0.12, 0.8), (0.165, 0.84), (0.175, 0.92)], sides=6)
+    H.frustum(f, "steel", lerp(PICK_BUTT, PICK_END, 0.9), lerp(PICK_BUTT, PICK_END, 1.06), (0.17, 0.17), (0.13, 0.13), sides=6)    # olho da picareta
+    x = PICK_END[0]
+    head = [((x, 2.38, 1.22), 0.05, 0.05), ((x, 2.5, 1.03), 0.11, 0.115), ((x, 2.585, 0.84), 0.15, 0.16), ((x, 2.6, 0.7), 0.165, 0.165),
+            ((x, 2.585, 0.56), 0.15, 0.16), ((x, 2.5, 0.36), 0.16, 0.115), ((x, 2.36, 0.18), 0.16, 0.06)]
+    S.sweep(f, STEEL, head, side=X, sides=6)
 
 
 def make():
     head()
     torso()
+    coat()
     for s, side in ((1, "L"), (-1, "R")):
         leg(s, side)
     left_arm()
     right_arm()
+    pick()
 
 
 def joints():

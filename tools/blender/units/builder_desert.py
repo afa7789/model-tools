@@ -1,9 +1,15 @@
-"""Desert Cactoro Builder (builder_desert): medido em artifacts/model-sheets/refs/builder_desert/sheet.jpg (familia biped).
+"""Desert Cactoro Builder (builder_desert, familia biped), padrao de geometria v2 (docs/GEOMETRY-STANDARD-V2.md).
 
-    blender -b --factory-startup -P tools/blender/units/builder_desert.py -- <out.glb>
+    UNIT_SCRIPT=tools/v2/units/builder_desert.py OUT_ID=builder_desert-v2 tools/blender/hand_review.sh builder_desert biped
 
-Escala da prancha: 0.00272 m por pixel (ponta da chama a 2.3 m, pes a 0); frente = esquerda no perfil.
-Toupeira corcunda de focinho comprido: picareta de duas pontas nas duas maos, outra picareta nas costas.
+A mesma toupeira corcunda do original (tools/blender/units/builder_desert.py): turbante ocre com faixa escura, tampa
+escura, castical de latao e vela acesa no alto, oculos de aro de latao, focinho comprido e claro, capuz ocre caido
+sobre os ombros com a ponta nas costas, colete e capa rasgada vinho-escuro, corda na cintura e atravessada no peito,
+calca escura, jarro e saco no quadril esquerdo, pes de garras, picareta de duas pontas de aco claro na mao direita e
+outra deitada nas costas. Esqueleto, constantes de pose, sobreposicoes dos clipes e a chamada H.build sao os do
+original. A pega vem da palavra `hand=` (nao da malha): a picareta fica no mesmo cabo (SHAFT_A -> SHAFT_B).
+Linguagem de construcao: n02S / n02T (gnolls do Deserto): tronco em pele unica, manto em pele com barra, focinho
+varrido, juntas sobre os pivos.
 """
 import math
 import pathlib
@@ -11,109 +17,172 @@ import sys
 
 from mathutils import Vector
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
+from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # capuz-turbante ocre saturado sobre cabeça e ombros (fora do areia), pelo cinza-toupeira, focinho claro
+PALETTE = {     # o original, mais um tom de topo e um de sombra por massa
     "skin": 0x9C8674, "skin_dk": 0x7C6858, "cloak": 0x5E3428, "cloak_dk": 0x48261E, "pants": 0x4A4543,
     "bracer": 0x4A4442, "rope": 0x7A5C3A, "barrel": 0x8A6238, "wood": 0x5A3A22, "iron": 0xBCC0C8,
     "turban": 0xE8A410, "turban_dk": 0xBE7E0A, "cap": 0x4A4644, "flame": 0xFF8A14, "flame_hi": 0xFFC94A, "wax": 0xF0E6C4,
     "lens": 0xD8F0E8, "nose": 0x5A3A34, "brass": 0xD8A030, "snout": 0xEACCAA,
+    "skin_lt": 0xB29C88, "turban_lt": 0xF6BA2A, "cloak_lt": 0x74443A, "pants_lt": 0x5E5856, "iron_lt": 0xD2D6DC,
+    "iron_dk": 0x9096A0, "snout_dk": 0xC6A888, "barrel_lt": 0xA47A48, "barrel_dk": 0x6C4A2A, "wood_lt": 0x70492C,
+    "cap_lt": 0x5E5A58, "brass_dk": 0xA87820,
 }
+SKIN = ("skin_lt", "skin", "skin_dk")
+BELLY = ("skin", "skin_dk", "skin_dk")
+TURBAN = ("turban_lt", "turban", "turban_dk")
+VEST = ("cloak_lt", "cloak_dk", "cloak_dk")
+CLOAK = ("cloak_lt", "cloak", "cloak_dk")
+PANTS = ("pants_lt", "pants", "pants")
+IRON = ("iron_lt", "iron", "iron_dk")
+SNOUT = ("snout", "snout", "snout_dk")
+BARREL = ("barrel_lt", "barrel", "barrel_dk")
+WOOD = ("wood_lt", "wood", "wood")
 
 HIP, KNEE, ANKLE, LEG_X, KNEE_X = 0.76, 0.4, 0.15, 0.2, 0.24
 WAIST, NECK, TOP = 0.96, 1.45, 2.0
 # picareta na mao direita, do lado de fora do capuz/corpo (x <= -0.62) e apontando para frente/cima sem cabo sobrando atras
 SHAFT_A, SHAFT_B = Vector((-0.66, 1.56, 1.24)), Vector((-0.68, 0.94, 0.56))
-BACK_A, BACK_B = Vector((0.62, 1.38, -0.48)), Vector((-0.82, 0.72, -0.52))
+BACK_A, BACK_B = Vector((0.62, 1.38, -0.56)), Vector((-0.82, 0.72, -0.58))
+R_SHOULDER, R_ELBOW, R_WRIST = Vector((-0.42, 1.38, 0.04)), Vector((-0.64, 0.96, 0.22)), Vector((-0.68, 1.02, 0.62))
+L_SHOULDER, L_ELBOW, L_WRIST = Vector((0.40, 1.38, 0.04)), Vector((0.58, 0.98, 0.18)), Vector((0.46, 1.00, 0.60))
+
+# tronco curvado: (altura, meia largura, meia profundidade a frente, atras): quadril, barriga de toupeira, peito
+TRUNK = S.body([(0.6, 0.4, 0.3, 0.3), (0.8, 0.44, 0.33, 0.33), (0.96, 0.41, 0.36, 0.3), (1.12, 0.42, 0.4, 0.29),
+                (1.3, 0.4, 0.38, 0.28), (1.44, 0.34, 0.32, 0.26), (1.54, 0.24, 0.24, 0.22)], origin=(0, 0, 0.05))
+TURB = S.body([(1.5, 0.2, 0.2, 0.2), (1.6, 0.31, 0.3, 0.28), (1.7, 0.34, 0.31, 0.3), (1.8, 0.31, 0.28, 0.28),
+               (1.87, 0.24, 0.22, 0.22)], origin=(0, 0, 0.42))
+
+
+def oval(y, w, front, back, z=0.0, n=12, drop=None):
+    """A ring of n points round the trunk's axis at height y, the first one at the front; drop(a) lowers a point."""
+    out = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        out.append((w * math.sin(a), y - (drop(a) if drop else 0.0), z + (front if math.cos(a) > 0 else back) * math.cos(a)))
+    return out
 
 
 def head():
-    """Turbante com tampa escura, vela acesa, oculos e focinho comprido pra frente."""
-    H.frustum("head", "turban", (0, 1.5, 0.42), (0, 1.68, 0.42), (0.2, 0.2), (0.3, 0.27), sides=8)
-    H.frustum("head", "turban", (0, 1.66, 0.42), (0, 1.85, 0.4), (0.3, 0.27), (0.25, 0.23), sides=8)
-    H.frustum("head", "cap", (0, 1.83, 0.4), (0, 1.97, 0.4), (0.22, 0.2), (0.14, 0.13), sides=8)
-    H.frustum("head", "brass", (0, 1.96, 0.4), (0, 2.06, 0.4), (0.11, 0.11), (0.13, 0.13), sides=6)
-    H.frustum("head", "wax", (0, 2.06, 0.4), (0, 2.16, 0.4), (0.08, 0.08), (0.07, 0.07), sides=6)
-    H.chain("head", "flame", [(0, 2.14, 0.4), (0, 2.28, 0.4), (0.02, 2.5, 0.4)], [(0.12, 0.12), (0.1, 0.1), (0.01, 0.01)], sides=6)     # chama 1,5x
-    H.frustum("head", "turban_dk", (0, 1.62, 0.4), (0, 1.72, 0.4), (0.32, 0.29), (0.32, 0.29), sides=8)                       # faixa do turbante
-    H.chain("head", "snout", [(0, 1.62, 0.44), (0, 1.56, 0.74), (0, 1.44, 1.12)], [(0.22, 0.2), (0.18, 0.16), (0.09, 0.09)], sides=6)
-    H.frustum("head", "nose", (0, 1.44, 1.1), (0, 1.42, 1.2), (0.09, 0.09), (0.06, 0.06), sides=6)
-    H.chain("head", "skin_dk", [(0, 1.3, 0.4), (0, 1.42, 0.3), (0, 1.52, 0.4)], [(0.17, 0.17), (0.2, 0.2), (0.2, 0.2)], sides=6)
+    """Turbante numa pele so com a faixa escura, tampa escura, castical, vela e chama em gota; oculos de aro de latao
+    virados para a camera de partida; focinho comprido varrido do cranio ao nariz, queixo escuro por baixo."""
+    S.limb("head", BELLY, (0, 1.3, 0.34), (0, 1.54, 0.4), 0.2, 0.22)                                    # pescoco e queixo
+    S.loft("head", TURBAN, [TURB(y) for y in (1.5, 1.6, 1.7, 1.8, 1.87)], sides=8, **TURB.frame)
+    S.belt("head", "turban_dk", TURB, 1.63, 1.73, lift=0.03, sides=8)
+    S.lathe("head", ("cap_lt", "cap", "cap"), (0, 1.84, 0.415), (0, 1.98, 0.4), [(0.255, 0.0), (0.24, 0.35), (0.17, 0.82), (0.12, 1.0)], sides=8)
+    S.lathe("head", ("brass", "brass", "brass_dk"), (0, 1.96, 0.4), (0, 2.07, 0.4), [(0.1, 0.0), (0.115, 0.35), (0.15, 0.8), (0.15, 1.0)], sides=6)
+    S.lathe("head", "wax", (0, 2.05, 0.4), (0, 2.16, 0.4), [(0.09, 0.0), (0.08, 1.0)], sides=6)
+    S.loft("head", "flame", [((0, 2.13, 0.4), 0.1), ((0, 2.23, 0.4), 0.155), ((0.01, 2.36, 0.4), 0.1), ((0.02, 2.5, 0.4), 0.0)], sides=6)
+    snout = [((0, 1.64, 0.46), 0.25, 0.21, 0.18), ((0, 1.58, 0.74), 0.205, 0.16, 0.14), ((0, 1.5, 0.98), 0.145, 0.11, 0.1),
+             ((0, 1.45, 1.12), 0.1, 0.085, 0.07)]
+    S.sweep("head", SNOUT, snout, side=X, sides=8)
+    S.hull("head", "nose", S.ball((0, 1.44, 1.16), (0.085, 0.075, 0.085), n=10, axis=Z))
     for s in (-1, 1):
-        H.frustum("head", "brass", (s * 0.15, 1.68, 0.6), (s * 0.15, 1.68, 0.74), (0.14, 0.14), (0.14, 0.14), sides=8)     # aro de latão
-        H.frustum("head", "lens", (s * 0.15, 1.68, 0.72), (s * 0.15, 1.68, 0.77), (0.09, 0.09), (0.09, 0.09), sides=8)
+        c, ax = Vector((s * 0.16, 1.7, 0.6)), Vector((s * 0.18, 0.42, 1)).normalized()
+        S.lathe("head", ("brass", "brass", "brass_dk"), c, c + ax * 0.15, [(0.13, 0.0), (0.155, 0.3), (0.155, 1.0)], sides=8)
+        S.lathe("head", "lens", c + ax * 0.13, c + ax * 0.185, [(0.105, 0.0), (0.105, 0.6), (0.06, 1.0)], sides=8)
 
 
 def torso():
-    """Corpo curvado pra frente: barriga, peito de colete, capa rasgada nas costas, corda na cintura."""
-    H.frustum("spine", "skin_dk", (0, WAIST - 0.1, 0.06), (0, 1.22, 0.1), (0.36, 0.3), (0.4, 0.34), sides=8)
-    H.frustum("spine", "cloak_dk", (0, 1.2, 0.1), (0, 1.5, 0.12), (0.4, 0.34), (0.34, 0.28), sides=8)
-    H.frustum("spine", "turban", (0, 1.56, 0.06), (0, 1.26, 0.0), (0.34, 0.3), (0.6, 0.46), sides=8)       # capuz sobre os ombros
-    H.frustum("spine", "turban_dk", (0, 1.5, -0.2), (0, 1.14, -0.42), (0.36, 0.1), (0.3, 0.08), sides=4)     # ponta do capuz nas costas
-    H.frustum("spine", "cloak", (0, 1.4, -0.12), (0, 0.9, -0.46), (0.44, 0.08), (0.5, 0.08), sides=4)
-    H.frustum("spine", "rope", (0, 0.9, 0.06), (0, 1.02, 0.06), (0.4, 0.34), (0.4, 0.34), sides=8)
-    H.frustum("spine", "rope", (-0.3, 1.4, 0.34), (0.3, 1.08, 0.38), (0.06, 0.04), (0.06, 0.04), sides=4)
+    """Barriga e peito numa pele cada, colete vinho, corda na cintura e atravessada, o capuz ocre numa pele so caida
+    sobre os ombros (mais alta a frente, em ponta nas costas, barra escura pintada) e a capa rasgada nas costas."""
+    S.loft("spine", BELLY, [TRUNK(t) for t in (0.9, 1.0, 1.12, 1.24)], sides=12, **TRUNK.frame)
+    S.loft("spine", VEST, [TRUNK(t, g) for t, g in ((1.18, 0.0), (1.22, 0.025), (1.3, 0.025), (1.44, 0.02), (1.54, 0.0))], sides=12, **TRUNK.frame)
+    S.belt("spine", "rope", TRUNK, 0.9, 1.03, lift=0.045)
+    S.band("spine", "rope", TRUNK, [(-0.3, 1.42), (0.3, 1.1)], 0.13, lift=0.05)
+
+    def hang(a):        # frente mais alta (as maos e o focinho passam), ponta do capuz nas costas, barra irregular
+        return -0.14 * max(math.cos(a), 0.0) + 0.24 * max(-math.cos(a), 0.0) ** 3 + 0.045 * math.sin(3 * a)
+
+    rings = [oval(1.6, 0.2, 0.2, 0.2, 0.06), oval(1.57, 0.44, 0.34, 0.34, 0.04), oval(1.47, 0.6, 0.42, 0.42, 0.02),
+             oval(1.38, 0.64, 0.45, 0.43, 0.0, drop=lambda a: hang(a) * 0.5), oval(1.3, 0.65, 0.46, 0.44, 0.0, drop=lambda a: hang(a) * 0.9),
+             oval(1.22, 0.64, 0.46, 0.44, 0.0, drop=hang), oval(1.26, 0.4, 0.3, 0.26, 0.0, drop=hang)]
+    S.skin("spine", TURBAN, rings, paint=lambda k, i: "turban_dk" if k >= 3 else None)
+
+    def tail(p):
+        return {"spine": 1.0} if p[1] > 1.0 else {"pelvis": 1.0}
+
+    rows = [[(-0.42, 1.36, -0.3), (-0.22, 1.36, -0.36), (0, 1.36, -0.38), (0.22, 1.36, -0.36), (0.42, 1.36, -0.3)],
+            [(-0.47, 1.1, -0.33), (-0.24, 1.1, -0.4), (0, 1.1, -0.42), (0.24, 1.1, -0.4), (0.47, 1.1, -0.33)],
+            [(-0.5, 0.86, -0.36), (-0.25, 0.86, -0.43), (0, 0.86, -0.45), (0.25, 0.86, -0.43), (0.5, 0.86, -0.36)],
+            [(-0.5, 0.58, -0.38), (-0.26, 0.74, -0.45), (0, 0.5, -0.47), (0.26, 0.72, -0.45), (0.5, 0.6, -0.38)]]
+    H.soft(S.sheet("spine", "cloak", rows, thick=0.07), tail)
 
 
 def pelvis():
-    H.frustum("pelvis", "pants", (0, 0.62, 0.0), (0, HIP + 0.24, 0.02), (0.42, 0.34), (0.44, 0.36), sides=8)
-    H.frustum("pelvis", "cloak", (0, 0.46, 0.36), (0, 0.95, 0.36), (0.02, 0.03), (0.22, 0.03), sides=4)
-    for x, ln in ((-0.3, 0.55), (-0.1, 0.42), (0.1, 0.5), (0.3, 0.58)):
-        H.frustum("pelvis", "cloak_dk", (x, 0.95, -0.36), (x * 1.05, ln, -0.5), (0.1, 0.04), (0.01, 0.02), sides=4)
-    H.frustum("pelvis", "barrel", (0.42, 0.8, -0.15), (0.42, 0.8, 0.3), (0.18, 0.18), (0.2, 0.2), sides=8)
-    H.frustum("pelvis", "wood", (0.42, 0.8, 0.29), (0.42, 0.8, 0.33), (0.12, 0.12), (0.1, 0.1), sides=8)
-    H.frustum("pelvis", "barrel", (0.36, 0.74, -0.2), (0.34, 0.7, -0.55), (0.2, 0.2), (0.24, 0.24), sides=8)
+    S.loft("pelvis", PANTS, [TRUNK(t) for t in (0.6, 0.8, 0.94)], sides=12, **TRUNK.frame)
+    apron = [(-0.22, 0.96), (-0.2, 0.7), (-0.12, 0.52), (-0.05, 0.62), (0.03, 0.46), (0.12, 0.6), (0.2, 0.72), (0.22, 0.96)]
+    S.profile("pelvis", "cloak", apron, 0.08, origin=(0, 0, 0.39), u=X, v=Y)
+    # jarro a frente do quadril esquerdo (boca escura para a frente) e o saco atras dele
+    a, b = Vector((0.52, 0.66, -0.02)), Vector((0.52, 0.68, 0.36))
+    S.lathe("pelvis", BARREL, a, b, [(0.13, 0.0), (0.2, 0.15), (0.21, 0.6), (0.15, 0.82), (0.18, 1.0)], sides=8)
+    S.lathe("pelvis", "wood", a.lerp(b, 0.96), a.lerp(b, 1.04), [(0.14, 0.0), (0.12, 1.0)], sides=8)
+    S.hull("pelvis", ("barrel", "barrel_dk", "barrel_dk"), S.ball((0.42, 0.72, -0.36), (0.26, 0.24, 0.28), n=14, axis=Y), jitter=0.06, seed=3)
 
 
-def legs():
-    for s, side in ((1, "L"), (-1, "R")):
-        x, kx = s * LEG_X, s * KNEE_X
-        H.frustum(f"thigh.{side}", "pants", (kx, KNEE - 0.02, 0.02), (x, HIP + 0.08, 0), (0.22, 0.24), (0.27, 0.28), sides=6)
-        H.frustum(f"shin.{side}", "skin", (kx, 0.17, 0.0), (kx, KNEE + 0.02, 0.02), (0.1, 0.1), (0.15, 0.15), sides=6)
-        H.frustum(f"shin.{side}", "skin_dk", (kx, 0.14, 0.0), (kx, 0.22, 0.0), (0.1, 0.1), (0.13, 0.13), sides=6)
-        H.frustum(f"foot.{side}", "skin", (kx, 0.1, -0.1), (kx, 0.05, 0.42), (0.15, 0.12), (0.17, 0.06), sides=6)
-        for dx in (-0.1, -0.035, 0.035, 0.1):
-            H.frustum(f"foot.{side}", "skin_dk", (kx + dx, 0.04, 0.4), (kx + dx * 1.5, 0.02, 0.62), (0.03, 0.03), (0.008, 0.008), sides=4)
+def leg(s, side):
+    """Coxa curta de calca, joelho, canela fina de pele e pe largo de toupeira com as garras num leque escuro."""
+    hip, knee, ankle = Vector((s * LEG_X, HIP + 0.06, 0)), Vector((s * KNEE_X, KNEE, 0.02)), Vector((s * KNEE_X, ANKLE, 0.0))
+    S.limb(f"thigh.{side}", PANTS, hip, knee, (0.27, 0.28), (0.2, 0.22), swell=1.05)
+    S.joint(f"shin.{side}", "pants", knee, 0.2, 0.2, grow=1.05)
+    S.limb(f"shin.{side}", SKIN, knee, ankle, 0.15, 0.115, swell=1.08)
+    S.joint(f"foot.{side}", "skin_dk", ankle, 0.125, 0.125, grow=1.05)
+    x = ankle.x
+    S.loft(f"foot.{side}", SKIN, [((x, 0.03, -0.14), 0.12, 0.13, 0.03), ((x, 0.03, 0.08), 0.18, 0.15, 0.03),
+                                  ((x, 0.03, 0.34), 0.21, 0.1, 0.03), ((x, 0.03, 0.47), 0.17, 0.06, 0.03)],
+           sides=6, side=X, front=Y, axis=Z)
+    claws = [(-0.2, -0.06), (-0.21, 0.0), (-0.15, 0.2), (-0.07, 0.03), (0.0, 0.24), (0.07, 0.03), (0.15, 0.2), (0.21, 0.0), (0.2, -0.06)]
+    S.profile(f"foot.{side}", "skin_dk", claws, 0.07, origin=(x, 0.045, 0.42), u=X, v=Z)
 
 
-def arms():
-    """Braco direito (x -) afastado do capuz segurando a picareta limpa a frente; esquerdo (x +) de equilibrio."""
-    H.frustum("arm.R", "skin", (-0.42, 1.38, 0.04), (-0.56, 1.16, 0.12), (0.16, 0.16), (0.20, 0.19), sides=8)
-    H.frustum("arm.R", "skin", (-0.56, 1.18, 0.12), (-0.64, 0.96, 0.22), (0.20, 0.19), (0.16, 0.15), sides=8)
-    H.frustum("forearm.R", "bracer", (-0.64, 0.96, 0.22), (-0.66, 0.98, 0.42), (0.17, 0.16), (0.16, 0.15), sides=8)
-    H.frustum("forearm.R", "skin", (-0.66, 0.98, 0.40), (-0.68, 1.02, 0.62), (0.16, 0.15), (0.15, 0.14), sides=6)
-    H.frustum("arm.L", "skin", (0.40, 1.38, 0.04), (0.54, 1.16, 0.10), (0.16, 0.16), (0.20, 0.19), sides=8)
-    H.frustum("arm.L", "skin", (0.54, 1.18, 0.10), (0.58, 0.98, 0.18), (0.20, 0.19), (0.16, 0.15), sides=8)
-    H.frustum("forearm.L", "bracer", (0.58, 0.98, 0.18), (0.54, 0.98, 0.40), (0.17, 0.16), (0.16, 0.15), sides=8)
-    H.frustum("forearm.L", "skin", (0.54, 0.98, 0.38), (0.46, 1.00, 0.60), (0.16, 0.15), (0.14, 0.14), sides=6)
+def arm(side, sh, elbow, wrist):
+    """Ombro sobre o pivo, braco grosso de toupeira, cotovelo, antebraco que afina e o bracal escuro."""
+    up, fore = f"arm.{side}", f"forearm.{side}"
+    S.joint(up, SKIN, sh, 0.17, 0.17, grow=1.0)
+    S.limb(up, SKIN, sh, elbow, 0.17, 0.2, swell=1.1)
+    S.joint(fore, "skin", elbow, 0.195, 0.195, grow=1.0)
+    S.limb(fore, SKIN, elbow, wrist, 0.165, 0.14, swell=1.04)
+    S.lathe(fore, ("bracer", "bracer", "bracer"), elbow.lerp(wrist, 0.14), elbow.lerp(wrist, 0.62),
+            [(0.185, 0.0), (0.2, 0.15), (0.185, 0.85), (0.165, 1.0)], sides=8)
 
 
-def pick(bone, a, b, reach, vertical=False):
-    """Picareta: cabo grosso e cabeca de aco claro em `a`; `vertical=True` coloca o arco no plano YZ (perfil limpo,
-    fora do corpo)."""
+def paw(side, centre, along, r):
+    """Mao fechada de toupeira: uma massa facetada, um tom acima do braco."""
+    S.hull(f"forearm.{side}", ("skin_lt", "skin_lt", "skin"), S.ball(centre, (r, r * 1.15, r * 0.95), n=12, axis=along), jitter=0.05, seed=4)
+
+
+def pick(bone, a, b, reach, n, side, sink=0.2):
+    """Picareta de duas pontas: cabo torneado de madeira escura, olhal grosso e a cabeca de aco claro numa pele so, em
+    crescente (as duas pontas descem para o lado do cabo), larga no olhal e afiada nas pontas."""
     d = (b - a).normalized()
-    if vertical:
-        n = Vector((0, -d.z, d.y)).normalized()     # no plano YZ (frente/tras), nao cruza o tronco
-        curve = -d * 0.12                           # pontas curvam levemente para tras ao longo do cabo
-    else:
-        n = Vector((-d.z, 0, d.x)).normalized()
-        curve = Vector((0, -0.14, 0))
-    H.chain(bone, "wood", [a - d * 0.04, a.lerp(b, 0.5), b + d * 0.04], [(0.10, 0.10)] * 3, sides=6)
-    pts = [a + n * reach + curve, a + n * reach * 0.5, a, a - n * reach * 0.5, a - n * reach + curve]
-    H.chain(bone, "iron", pts, [(0.055, 0.055), (0.13, 0.13), (0.17, 0.16), (0.13, 0.13), (0.055, 0.055)], sides=4)
-    H.frustum(bone, "iron", a - d * 0.10, a + d * 0.12, (0.16, 0.16), (0.16, 0.16), sides=6)
+    S.lathe(bone, WOOD, b + d * 0.06, a - d * 0.1, [(0.085, 0.0), (0.115, 0.06), (0.095, 0.3), (0.1, 0.85), (0.11, 1.0)], sides=6)
+    head = []
+    for u, w, f in ((-1, 0.045, 0.06), (-0.72, 0.095, 0.16), (-0.38, 0.125, 0.205), (0, 0.14, 0.235), (0.38, 0.125, 0.205),
+                    (0.72, 0.095, 0.16), (1, 0.045, 0.06)):
+        head.append((a + n * (reach * u) + d * (sink * u * u), w, f))
+    S.sweep(bone, IRON, head, side=side, sides=6)
+    S.lathe(bone, IRON, a - d * 0.15, a + d * 0.15, [(0.14, 0.0), (0.185, 0.2), (0.185, 0.8), (0.15, 1.0)], sides=6)
 
 
 def make():
     head()
     torso()
     pelvis()
-    legs()
-    arms()
-    pick("forearm.R", SHAFT_A, SHAFT_B, 0.48, vertical=True)
-    pick("spine", BACK_A, BACK_B, 0.34, vertical=False)
+    for s, side in S.SIDES:
+        leg(s, side)
+    arm("R", R_SHOULDER, R_ELBOW, R_WRIST)
+    arm("L", L_SHOULDER, L_ELBOW, L_WRIST)
+    d = (SHAFT_B - SHAFT_A).normalized()
+    paw("R", SHAFT_A + d * (R_WRIST - SHAFT_A).dot(d), d, 0.17)
+    fore = (L_WRIST - L_ELBOW).normalized()
+    paw("L", L_WRIST + fore * 0.08, fore, 0.165)
+    pick("forearm.R", SHAFT_A, SHAFT_B, 0.57, Vector((0, -d.z, d.y)).normalized(), X)      # no plano YZ: perfil limpo, fora do corpo
+    e = (BACK_B - BACK_A).normalized()
+    pick("spine", BACK_A, BACK_B, 0.46, Vector((-e.y, e.x, 0)).normalized(), Z, sink=0.16)     # deitada nas costas
 
 
 def joints():

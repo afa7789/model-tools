@@ -1,6 +1,15 @@
-"""Elemental Of Water (h02X): corpo liquido (familia wraith).
+"""Elemental Of Water (h02X), v2: passe leve de acabamento sobre tools/blender/units/h02X.py (familia wraith).
 
-    blender -b --factory-startup -P tools/blender/units/h02X.py -- <out.glb>
+    blender -b --factory-startup -P tools/v2/units/h02X.py -- <out.glb>
+
+SAIDA LATERAL: o usuario gosta do original e compara os dois antes de instalar. Mesma onda, mesmas medidas, mesma
+paleta, mesmos enfeites nos mesmos lugares. So muda o acabamento:
+- poca: os 6 discos empilhados viram UMA pele lobada com o mesmo contorno (S.skin);
+- corpo: os mesmos aneis numa pele so, com o topo da crista no tom "pool" da propria paleta (massa grande
+  ganha topo mais claro) e a ponta do gancho fechada redonda em vez de cortada reta;
+- jorros: as duas peles de cada braco fecham em meia esfera sobre o cotovelo (junta sobre o pivo), sem o degrau
+  que a sobra reta deixava quando o cotovelo dobra.
+Texto do original:
 
 Leva sequencial (2026-11-19): o do MEIO dos tres de agua, no kit hand_parts_water (uma pele continua por volume,
 sombreada redonda). Uma arrebentacao: parede de onda mais alta e bem mais larga que a do h02W, que enrola a frente com uma linha
@@ -11,11 +20,13 @@ import math
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
+import bmesh  # noqa: E402
 import bpy  # noqa: E402
-from mathutils import Matrix  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import hand_parts_water as W  # noqa: E402
+import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 import unit_keys as K  # noqa: E402
 
@@ -37,15 +48,128 @@ EL = {"L": (0.82, 1.04, 0.38), "R": (-0.82, 1.04, 0.38)}
 WR = {"L": (0.88, 0.72, 1.02), "R": (-0.88, 0.72, 1.02)}
 
 
+TOP_FROM, TOP_TO = 5, 9      # aneis do corpo entre os quais o dorso leva o tom de topo (onde a pele vira para cima)
+
+
+def wave(rings, sides=16, top="pool", tone="body"):
+    """O corpo: os MESMOS aneis de W.mass (mesmos vertices), numa pele so, redonda e mole pela altura como a
+    do kit de agua; as facetas viradas para cima (o dorso da crista, o que a camera de partida ve) no tom `top`. A
+    ponta do gancho fecha num anel menor em vez de terminar cortada reta."""
+    k = K_SCALE
+    centres = [H.to_blender((0.0, y * k, z * k)) for (y, z), _ in rings]
+    frames = W._frames(centres)
+    pts = []
+    for (u, v), c, (_, (ru, rv)) in zip(frames, centres, rings):
+        pts.append([c + u * ru * k * math.cos(2 * math.pi * (j + 0.5) / sides)
+                    + v * rv * k * math.sin(2 * math.pi * (j + 0.5) / sides) for j in range(sides)])
+    (u, v), (_, (ru, rv)) = frames[-1], rings[-1]
+    d = (centres[-1] - centres[-2]).normalized()
+    for step, shrink in ((0.05, 0.72), (0.08, 0.34)):      # ponta arredondada
+        c = centres[-1] + d * step * k
+        pts.append([c + u * ru * k * shrink * math.cos(2 * math.pi * (j + 0.5) / sides)
+                    + v * rv * k * shrink * math.sin(2 * math.pi * (j + 0.5) / sides) for j in range(sides)])
+    bm = bmesh.new()
+    vs = [[bm.verts.new(p) for p in ring] for ring in pts]
+    quads = [bm.faces.new((a[j], a[(j + 1) % sides], b[(j + 1) % sides], b[j])) for a, b in zip(vs, vs[1:]) for j in range(sides)]
+    caps = [bm.faces.new(vs[0][::-1]), bm.faces.new(vs[-1])]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.normal_update()
+    back = sides // 4               # o ponto mais atras de cada anel fica entre back - 1 e back
+    lit = set()         # dorso da crista: desce em V pelo meio das costas, sobe ate os flancos (a luz de cima numa onda)
+    for ring_i in range(TOP_FROM, TOP_TO + 1):
+        for j in range(sides // 2):
+            if ring_i >= TOP_FROM + min(abs(j - (back - 1)), abs(j - back)):
+                lit.add(vs[ring_i][j])
+    light = []          # a divisa de tom corre por arestas e diagonais (nunca em degraus de faceta inteira)
+    for face in quads:
+        on = [vert in lit for vert in face.verts]
+        if sum(on) == 3:            # um canto fora: corta a diagonal que o isola
+            odd = on.index(False)
+            new, _ = bmesh.utils.face_split(face, face.verts[(odd + 1) % 4], face.verts[(odd + 3) % 4])
+            light.append(face if face.verts[odd] in new.verts else new)
+        elif all(on):
+            light.append(face)
+    capped = set(caps)
+    smooth = {}         # normal de cada vertice na pele INTEIRA: os dois tons sombreiam como uma superficie so
+    for vert in bm.verts:
+        n = sum((f.normal * f.calc_area() for f in vert.link_faces if f not in capped), Vector())
+        smooth[tuple(round(c, 5) for c in vert.co)] = n.normalized()
+    bmesh.ops.triangulate(bm, faces=caps, ngon_method="EAR_CLIP")
+    bm.faces.index_update()
+    chosen = {face.index for face in light}
+    parts = S._parts(bm, "spine", [top if face.index in chosen else tone for face in bm.faces])
+    for part in parts:
+        H.soft(H.rounded(part), W.flow)
+        for poly in part.data.polygons:
+            poly.use_smooth = True
+        part.data.normals_split_custom_set_from_vertices([smooth[tuple(round(c, 5) for c in v.co)] for v in part.data.vertices])
+    return parts
+
+
+def pool(radius, lobes, tone="pool", inner="body_dk", points=48):
+    """A poca de W.puddle com o mesmo contorno (disco + lobos), numa pele lobada so em vez de seis discos
+    empilhados; a mancha molhada de dentro fica como era."""
+    k = K_SCALE
+    discs = [(0.0, 0.0, radius)] + [(math.sin(math.radians(deg)) * dist, math.cos(math.radians(deg)) * dist, r) for deg, dist, r in lobes]
+
+    def reach(angle, scale):
+        dx, dz = math.sin(angle), math.cos(angle)
+        best = 0.0
+        for cx, cz, r in discs:
+            along, r = cx * dx + cz * dz, r * scale
+            off2 = cx * cx + cz * cz - along * along
+            if off2 < r * r:
+                best = max(best, along + math.sqrt(r * r - off2))
+        return best
+
+    def ring(y, scale):
+        out = []
+        for j in range(points):
+            angle = 2 * math.pi * j / points
+            r = reach(angle, scale) * k
+            out.append((math.sin(angle) * r, y * k, math.cos(angle) * r))
+        return out
+    S.skin("root", tone, [ring(0.0, 1.0), ring(0.07, 0.86)])
+    H.frustum("root", inner, (0.0, 0.0, 0.0), (0.0, 0.1 * k, 0.0), (radius * 0.7 * k,) * 2, (radius * 0.7 * 0.86 * k,) * 2, sides=12)
+
+
+ROUND_END = (35, 62, 82)      # graus sobre a meia esfera do cotovelo
+
+
+def _dome(centre, direction, r):
+    """Aneis de meia esfera de raio r centrada em `centre`, abrindo para `direction`."""
+    out = []
+    for deg in ROUND_END:
+        a = math.radians(deg)
+        out.append((tuple(centre[i] + direction[i] * r * math.sin(a) for i in range(3)), (r * math.cos(a),) * 2))
+    return out
+
+
+def jet(side, shoulder, elbow, wrist, r, tone="body", foam=None):
+    """W.jet com as mesmas medidas (ombro, meio, cotovelo, punho de respingo, bola de espuma); so as duas pontas que
+    se cruzam no cotovelo passam de sobra reta a meia esfera sobre o pivo: dobrado, o cotovelo nao mostra degrau."""
+    arm, fore = f"arm.{side}", f"forearm.{side}"
+    down = (Vector(elbow) - Vector(shoulder)).normalized()
+    ahead = (Vector(wrist) - Vector(elbow)).normalized()
+    mid = tuple((shoulder[i] + elbow[i]) / 2 for i in range(3))
+    W.loft(arm, tone, [(shoulder, (r * 1.2, r * 1.2)), (mid, (r * 1.08, r * 1.08)), (elbow, (r, r))] + _dome(elbow, down, r), 10, None)
+    tip = (wrist[0], wrist[1] - r * 0.7, wrist[2] + r * 0.6)
+    end = (wrist[0], wrist[1] - r * 1.5, wrist[2] + r * 1.0)
+    W.loft(fore, tone, _dome(elbow, -ahead, r)[::-1] + [(elbow, (r, r)), (tuple((elbow[i] + wrist[i]) / 2 for i in range(3)), (r * 1.1, r * 1.1)),
+                                                        (wrist, (r * 1.45, r * 1.45)), (tip, (r * 1.3, r * 1.3)), (end, (r * 0.5, r * 0.5))], 10, None)
+    if foam:
+        W.ball(fore, foam, (wrist[0], wrist[1] - r * 0.3, wrist[2] + r * 1.5), r * 0.8, weigh=None)
+
+
 def make():
-    W.puddle(0.95, [(40, 0.82, 0.34), (140, 0.8, 0.34), (220, 0.78, 0.32), (305, 0.82, 0.34), (0, 1.02, 0.3)], tone="pool", inner="body_dk")
-    W.mass(BODY + HOOK[1:], sides=16)      # onda afinada na cintura e arqueada na crista
+    pool(0.95, [(40, 0.82, 0.34), (140, 0.8, 0.34), (220, 0.78, 0.32), (305, 0.82, 0.34), (0, 1.02, 0.3)])
+    wave(BODY + HOOK[1:])                  # onda afinada na cintura e arqueada na crista
     W.lip(2.62, 1.18, 0.50, 0.20, drops=3)  # espuma quebrando na crista com gotas
     for s in (-1, 1):                      # pequenos borrifos nos ombros da onda
         W.ball("spine", "lt", (s * 0.64, 1.88, 0.24), 0.22)
         W.ball("spine", "foam", (s * 0.68, 2.02, 0.34), 0.13)
     for side in "LR":
-        W.jet(side, SH[side], EL[side], WR[side], 0.25, tone="lt", foam="foam")
+        jet(side, SH[side], EL[side], WR[side], 0.25, tone="lt", foam="foam")
 
 
 def joints():
