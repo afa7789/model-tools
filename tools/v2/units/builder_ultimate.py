@@ -3,8 +3,9 @@
     UNIT_SCRIPT=tools/v2/units/builder_ultimate.py OUT_ID=builder_ultimate-v2 tools/blender/hand_review.sh builder_ultimate biped
 
 Same skeleton, pose constants and build call as tools/blender/units/builder_ultimate.py. The hooded, horned figure in
-a plum-slate patchwork robe: large sand-khaki patches painted flat on one robe skin (left shoulder and sleeve, right
-chest, back, the skirt's panels) and the original's big sand patch over the left shoulder as a sloped mantle, a brown tool belt with three hanging tools, dark gloves and boots, and the tall
+a plum-slate patchwork robe (plum is the dominant colour at match size): the original's big sand patch over the left
+shoulder as a sloped mantle, a few sand patches painted flat on the robe skin (right chest, back, two hem panels, the skirt's right side) and
+lighter plum panels between them, a brown tool belt with three hanging tools, dark gloves and boots, and the tall
 staff in the right fist, forward and to the side, with the amber lantern on top. Construction: a cowl lofted with a
 recessed front round the dark void face and its two yellow eyes, curved horns and the hood's point swept, one torso
 skin and one pleated skirt skin (soft on the thighs, as the original's hem), built shoulders, elbows and knees, bell
@@ -112,12 +113,12 @@ def oval(sec, t, n=16, deep=0.0):
 
 
 def torso():
-    """One coat skin with the sand patches painted flat (the left shoulder, the right chest, the back) and the sand
-    mantle over the left shoulder."""
+    """One plum coat skin with two sand patches painted flat (the right chest, the back) and the sand mantle over
+    the left shoulder."""
     b = "spine"
     rings = [oval(CHEST, t) for t in (1.36, 1.6, 1.85, 1.98, 2.08, 2.15)]
-    yoke, chest, back = set(range(1, 8)), set(range(11, 16)), set(range(5, 11))
-    paint = patches({"patch": {0: back | chest, 1: back | chest, 2: yoke | chest, 3: yoke, 4: yoke}})
+    paint = patches({"patch": {1: {9, 10, 12, 13}, 2: {12, 13}},        # one back patch, one right-chest patch
+                     "robe_lt": {0: {2, 3}, 1: {2, 3}}})                  # a lighter plum panel under the mantle
     S.skin(b, ROBE, rings, paint=paint)
     # the original's big sand patch over the whole left shoulder: a mantle that slopes from the neck to the arm
     S.hull(b, ("patch", "patch", "patch_dk"),
@@ -130,10 +131,9 @@ def skirt():
     """The robe's skirt: one pleated skin flaring to the hem, soft on the thighs, its patches painted on its panels."""
     b = "pelvis"
     rings = [[(u, y, v) for u, v in S.pleated(w, f, k, folds=8, deep=0.035)] for y, w, f, k in SKIRT]
-    side = {9, 10, 11, 12, 13}                                  # the right side, knee to belt
-    paint = patches({"patch": {0: {13, 14, 15, 0, 1, 5, 6, 7}, 1: side | {0, 1, 2, 4, 5, 6, 7, 8, 14, 15}, 2: side | {1, 2, 4, 5, 6},
-                               3: side | {1, 2, 5, 6}},
-                     "patch_dk": {0: {3}, 1: {3}}})
+    paint = patches({"patch": {0: {13, 14, 6, 7}, 1: {13, 14, 6, 7, 10, 11}, 2: {10, 11}},  # hems; right side
+                     "patch_dk": {0: {3}, 1: {3}},
+                     "robe_lt": {1: {1, 2}, 2: {1, 2}, 3: {9, 10}}})               # lighter plum panels
     for part in S.skin(b, ("robe", "robe", "robe_dk"), rings, paint=paint):
         H.soft(part, hem)
 
@@ -188,9 +188,9 @@ def sleeve(side, tone, shoulder, elbow):
 
 
 def arm_left():
-    """The free arm hangs: sand sleeve, a bell sleeve that opens to a turned brown cuff, the open gloved hand."""
+    """The free arm hangs: light plum sleeve under the mantle, a bell sleeve that opens to a turned brown cuff, the open gloved hand."""
     sh, el, wr = Vector((SH_X, SH_Y + 0.04, 0)), Vector((EL_X, EL_Y - 0.02, 0)), Vector((EL_X, WR_Y + 0.04, 0.03))
-    sleeve("L", "patch", sh, el)
+    sleeve("L", "robe_lt", sh, el)          # plum under the sand mantle, so the mantle reads as the one sand mass
     f = "forearm.L"
     S.loft(f, ROBE, [(el, 0.16, 0.17), (el.lerp(wr, 0.5), 0.19, 0.19), (wr + Y * 0.1, 0.23, 0.22)], sides=8)
     S.loft(f, BELT, [(wr + Y * 0.13, 0.22, 0.21), (wr + Y * 0.11, 0.26, 0.245), (wr + Y * 0.0, 0.26, 0.245),

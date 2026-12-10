@@ -3,10 +3,11 @@
     UNIT_SCRIPT=tools/v2/units/perk_bird.py OUT_ID=perk_bird-v2 tools/blender/hand_review.sh perk_bird bird
 
 Same skeleton, pose constants, palette hues and build call as tools/blender/units/perk_bird.py. The unit is ~6
-game pixels, so it stays four colour masses: pale wings, charcoal primaries and tail, the gold cap, the orange beak,
+game pixels, so it stays four colour masses: pale wings, charcoal primaries and tail, the gold crest, the orange beak,
 on a dark-grey body. Construction: the body is ONE swept skin from the tail root through the breast up the neck,
-soft ring by ring on the spine and neck bones, with a lighter belly painted by section edge. The head is a sculpted
-hull under a gold flying cap whose front rim is the brow over each eye; the beak is two mandibles. Each wing is one
+soft ring by ring on the spine and neck bones, with a pale belly painted by section edge. The head is a sculpted
+hull under a gold feathered crest: a crown that hugs the skull, its front edge set back as the brow over each eye,
+and three broad points swept back over the nape; the beak is two mandibles. Each wing is one
 airfoil skin (thick leading edge, pale, three broad secondary points on the trailing edge) soft across the wrist and
 buried in the body at the root, with a joint mass on the shoulder pivot, and three broad blunt charcoal primaries
 on the hand. The tail is a fan of three broad feathers; the feet are shanks with three toes forward and one back.
@@ -17,12 +18,12 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
 import hand_shapes as S
 import hand_unit as H
-from hand_shapes import Y, Z
+from hand_shapes import X, Y, Z
 
-PALETTE = {     # the original's tones, plus a shade step of each mass and a lighter belly (darker than the wings)
+PALETTE = {     # the original's tones, plus a shade step of each mass and a pale belly (a value step under the wings)
     "body": 0x4C564E, "wing_lt": 0xD6DEC2, "feather": 0x2E3430, "beak": 0xEC7C22,
     "gold": 0xF2B21C, "eye": 0x2A2420, "claw": 0x3C3632,
-    "body_dk": 0x404942, "belly": 0x79826F, "wing_md": 0xB9C1A5, "feather_dk": 0x262B28, "beak_dk": 0xC45E18,
+    "body_dk": 0x404942, "belly": 0xA4AB8E, "wing_md": 0xB9C1A5, "feather_dk": 0x262B28, "beak_dk": 0xC45E18,
     "gold_dk": 0xC98C12,
 }
 SH, WR, TIP = (0.42, 1.05, 0.15), (1.0, 1.1, -0.05), (1.65, 1.0, -0.45)
@@ -65,27 +66,33 @@ TRUNK = [
     ((0, 1.2, 0.46), 0.25, 0.25, 0.24, {N1: 1}),
     ((0, 1.34, 0.42), 0.2, 0.2, 0.2, {N2: 1}),
 ]
-BELLY = (7, 8, 9)       # section edges (of 12) under the trunk: the lighter belly and breast
+BELLY = (6, 7, 8, 9, 10)    # section edges (of 12) under the trunk and up the breast: the pale belly
+FLANK = (5, 11)             # the breast's sides ahead of the wings, the belly facets the match camera sees
 
 
 def trunk():
     sections = [s[:4] for s in TRUNK]
     S.sweep(S1, "body", sections, sides=12, weights=[s[4] for s in TRUNK],
-            paint=lambda k, i: "belly" if i in BELLY and 1 <= k <= 6 else None)
+            paint=lambda k, i: "belly" if (i in BELLY and 1 <= k <= 7) or (i in FLANK and 3 <= k <= 5) else None)
 
 
 def head():
-    """A round skull, the gold flying cap over its crown (its front rim the brow), an eye under it, two mandibles."""
+    """A round skull, the gold feathered crest on its crown (its front edge the brow), an eye under it, two mandibles."""
     skull = [(0, 1.44, 0.06), (0, 1.66, 0.3), (0, 1.58, 0.58), (0, 1.42, 0.68), (0, 1.16, 0.6), (0, 1.06, 0.36),
              (0, 1.2, 0.1), (0.3, 1.34, 0.4), (0.27, 1.52, 0.3), (0.24, 1.2, 0.32), (0.2, 1.36, 0.62),
              (0.2, 1.5, 0.12), (0.18, 1.58, 0.48), (0.14, 1.18, 0.56), (0.18, 1.26, 0.1)]
     S.hull("head", ("body", "body", "body_dk"), both(skull))
-    cap = [(0.44, 1.42, 0.34), (0.38, 1.4, -0.02), (0.34, 1.46, 0.62), (0, 1.36, -0.1), (0, 1.5, 0.68),
-           (0.42, 1.6, 0.3), (0.32, 1.62, 0.02), (0.3, 1.66, 0.56), (0.22, 1.78, 0.32), (0, 1.8, 0.16), (0, 1.8, 0.46),
-           (0, 1.66, -0.06), (0, 1.66, 0.64)]
-    S.hull("head", CAP, both(cap))
+    crown = [(0, 1.58, 0.5), (0.16, 1.55, 0.46), (0.25, 1.53, 0.3), (0.2, 1.5, 0.08), (0, 1.48, 0.02),
+             (0.14, 1.66, 0.36), (0.16, 1.66, 0.12), (0, 1.71, 0.3), (0, 1.69, 0.08)]
+    S.hull("head", CAP, both(crown))         # hugs the skull; its front edge, set back, is the brow over each eye
+    crest = [(0, 0.26, [(0, 1.68, 0.36), (0, 1.75, 0.04), (0, 1.64, -0.24), (0, 1.47, -0.42)]),
+             (1, 0.21, [(0.12, 1.63, 0.34), (0.22, 1.66, 0.06), (0.28, 1.56, -0.16), (0.3, 1.42, -0.3)]),
+             (-1, 0.21, [(-0.12, 1.63, 0.34), (-0.22, 1.66, 0.06), (-0.28, 1.56, -0.16), (-0.3, 1.42, -0.3)])]
+    for s, w, path in crest:    # three broad points swept back over the nape; the outer two tilt up, crown points
+        sections = [(c, w * f, 0.07, 0.05) for c, f in zip(path, (0.8, 1.0, 0.8, 0.3))]
+        S.loft("head", CAP, sections, sides=4, shape="point", side=(s, 0.25 * abs(s), 0) if s else X, front=Y)
     for s in (-1, 1):
-        S.hull("head", "eye", S.ball((s * 0.255, 1.31, 0.54), (0.06, 0.095, 0.09), n=10))
+        S.hull("head", "eye", S.ball((s * 0.26, 1.38, 0.55), (0.06, 0.11, 0.1), n=10))
     upper = [(0.23, 1.47, 0.5), (0.23, 1.29, 0.52), (0, 1.55, 0.5), (0.16, 1.45, 0.86), (0.15, 1.31, 0.88),
              (0, 1.5, 0.88), (0.05, 1.32, 1.12), (0, 1.3, 1.17), (0, 1.22, 1.13)]
     S.hull("head", ("beak", "beak", "beak_dk"), both(upper))

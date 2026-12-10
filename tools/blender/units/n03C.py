@@ -6,9 +6,9 @@
 A pale bone-cream shroud with a peaked hood (no hat): the shroud is ONE skin from the throat to a dark tail that hangs
 straight down to a point over the hover gap, light on the shoulders, greige on the skirt, its hem torn; six broad
 tongues splay out from the hem round the tail, grey and charcoal in turn. The hood is one skin, its rim leaning back
-so the match camera looks into the hollow face: a void mask with a brow and cheekbones, a long wailing mouth that
-drops below the hood onto the chest, and the two large amber eyes, slanted down at the outer corners (the one
-accent). Both arms hang forward: a capped shoulder, a sleeve with a built elbow that opens into a bell with a torn
+so the match camera looks into the dark hollow: a pale grey mask tilted up to that camera, a long dark wailing
+mouth open down its middle, and two amber teardrop eyes apart over the nose, their tails drooping round the cheeks
+past the hood's rim (the one accent). Both arms hang forward: a capped shoulder, a sleeve with a built elbow that opens into a bell with a torn
 cuff and one broad tatter trailing back, a bony charcoal hand with three long fingers drooping to the original's tip.
 Joints, pose constants, the walk overlay and the build call are the original's, unchanged (bare hands: hand="L:-").
 """
@@ -23,13 +23,12 @@ import unit_keys as K  # noqa: E402
 from hand_shapes import X, Y, Z  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
-PALETTE = {     # the original's tones, plus a deep amber on the under facets of the eyes
+PALETTE = {     # the original's tones, plus a cool pale grey mask and its dark open mouth
     "shroud": 0xD6CCB0, "shroud_lt": 0xE6DEC6, "fold": 0xA69C86, "rag": 0x7C766C, "tail": 0x5E5C62, "void": 0x3A3440,
-    "eye": 0xFFB21E, "eye_dp": 0xE08A12,
+    "eye": 0xFFB21E, "mask": 0xC4C2C2, "maw": 0x2A2230,
 }
 SHROUD = ("shroud_lt", "shroud", "fold")
 HOOD = ("shroud_lt", "shroud", "fold")
-GLOW = ("eye", "eye", "eye_dp")
 
 # braços caídos à frente (o idle e o walk da família os erguem a partir daqui): ombro, cotovelo, pulso e ponta dos dedos do lado esquerdo (+x)
 SHOULDER, ELBOW, WRIST, TIP = (0.36, 1.96, 0.0), (0.48, 1.6, 0.24), (0.44, 1.22, 0.52), (0.42, 0.98, 0.66)
@@ -115,18 +114,40 @@ def hood():
                                             ((0, 1.44, -0.35), 0.0, 0.0)], sides=4, shape="point", side=X, front=-Z)
 
 
+# the face's frame: centre of the mask, tilted back so it looks up the match camera's 52-degree line
+FACE_C, FACE_TILT = Vector((0, 2.15, 0.3)), math.radians(26)
+FACE_U = Vector((0, math.cos(FACE_TILT), -math.sin(FACE_TILT)))
+FACE_N = X.cross(FACE_U)
+
+
+def wrap(u):
+    """Depth of the mask's front at `u` across: it rounds back towards the temples."""
+    return 0.07 - 1.4 * u * u
+
+
+def fp(u, v, d):
+    """A point on the face frame: u across, v up the mask, d out of its surface (0 = on the curved front)."""
+    return FACE_C + X * u + FACE_U * v + FACE_N * (wrap(u) + d)
+
+
 def face():
-    """The mask in the hollow: brow, cheekbones and sunken cheeks in the void family, a long wailing mouth that drops
-    below the hood onto the chest, and the two large amber eyes slanted down at their outer corners."""
-    S.hull("head", "void", [(0, 2.44, 0.2), (0.14, 2.42, 0.18), (-0.14, 2.42, 0.18), (0, 2.34, 0.3), (0.06, 2.3, 0.3), (-0.06, 2.3, 0.3),
-                          (0.21, 2.1, 0.27), (-0.21, 2.1, 0.27), (0.17, 1.96, 0.2), (-0.17, 1.96, 0.2), (0, 1.88, 0.23),
-                          (0.18, 2.24, 0.06), (-0.18, 2.24, 0.06), (0, 2.0, 0.06), (0, 2.44, 0.06)])
-    S.loft("head", "void", [((0, 2.1, 0.25), 0.05, 0.03), ((0, 1.96, 0.28), 0.13, 0.045), ((0, 1.82, 0.31), 0.125, 0.045),
-                            ((0, 1.68, 0.3), 0.0, 0.0)], sides=6, axis=Y)
-    for s in (-1, 1):       # each eye a lens proud of the rim, wrapping round to the side: seen from the front, above and side
-        front = [(0.07, 2.4, 0.36), (0.18, 2.37, 0.38), (0.29, 2.27, 0.33), (0.31, 2.13, 0.27), (0.2, 2.14, 0.34), (0.09, 2.22, 0.35)]
-        back = [(0.08, 2.37, 0.2), (0.29, 2.26, 0.16), (0.3, 2.14, 0.14), (0.1, 2.22, 0.2)]
-        S.mass("head", GLOW, [(s * (0.18 + (x - 0.18) * 1.12), 2.27 + (y - 2.27) * 1.12, z) for x, y, z in front + back], top=0.35)
+    """A pale grey mask set in the hood's dark hollow (brow, cheekbones, sunken jaw, a chin), a long dark wailing
+    mouth open down its middle, and two amber teardrop eyes slanted down at their outer corners, apart over the
+    bridge of the nose."""
+    front = [(0, 0.28, 0.0), (0.13, 0.24, 0.0), (0.2, 0.13, -0.01), (0.22, 0.0, 0.0), (0.2, -0.2, -0.01),
+             (0.15, -0.36, 0.0), (0, -0.43, 0.0), (0, 0.12, 0.02), (0.12, 0.04, 0.02)]
+    pts = [fp(s * u, v, d) for u, v, d in front for s in (-1, 1)]
+    pts += [fp(s * u * 0.8, v * 0.85, -0.14) for u, v, d in front[:7] for s in (-1, 1)]
+    S.hull("head", "mask", pts)
+    mouth = [(0.0, 0.02), (0.075, -0.02), (0.12, -0.1), (0.125, -0.22), (0.09, -0.33), (0.0, -0.37)]
+    ring = [(s * u, v) for u, v in mouth for s in (-1, 1)]
+    S.hull("head", "maw", [fp(u, v, 0.03) for u, v in ring] + [fp(u * 0.8, v, -0.04) for u, v in ring])
+    tear = [(0.07, 0.17), (0.09, 0.23), (0.15, 0.235), (0.21, 0.17), (0.21, 0.07), (0.13, 0.05), (0.08, 0.1)]   # the full inner end
+    tail = [(0.17, 0.2), (0.23, 0.15), (0.3, 0.03), (0.34, -0.07), (0.25, -0.02), (0.17, 0.06)]      # drooping round the cheek
+    for s in (-1, 1):
+        for outline in (tear, tail):     # proud of the mask, more so towards the outer tip: it shows past the hood's rim
+            S.hull("head", "eye", [fp(s * u, v, 0.09 + 0.4 * max(0.0, u - 0.15)) for u, v in outline]
+                   + [fp(s * u * 0.95, v, -0.03) for u, v in outline])
 
 
 def sleeve_rings(el, wr):

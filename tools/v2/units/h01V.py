@@ -21,9 +21,10 @@ import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
 from hand_shapes import X, Y, Z  # noqa: E402
 
-PALETTE = {     # the original's tones, plus a top tone for the head and an under tone for the blade
+PALETTE = {     # the original's tones, plus a top tone for the head and an under tone for the blade; the membrane
+    # (wing_dk) a pale, slightly pinker lilac well above the coat, so the wings read apart from it at true size
     "coat": 0x5A3492, "coat_dk": 0x3E2466, "coat_lt": 0x7650B0, "skin": 0xDCD2BC, "skin_dk": 0xB5A890, "eye": 0xB6F020,
-    "black": 0x3A2A40, "boot": 0x33262E, "sole": 0x2A2028, "wing": 0x3A2C4A, "wing_dk": 0x6E50A0, "blade": 0xC8CED6,
+    "black": 0x3A2A40, "boot": 0x33262E, "sole": 0x2A2028, "wing": 0x3A2C4A, "wing_dk": 0xB088D8, "blade": 0xC8CED6,
     "hilt": 0x4A3A44,
     "skin_lt": 0xEAE2CE, "blade_dk": 0x8E96A2,
 }
