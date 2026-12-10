@@ -138,11 +138,11 @@ n011	biped	160	h03U	Northern	1	installed
 e001	biped	150	h00S	Nightelf	1	installed
 h06U	biped	150	h09J	Mech	1	installed
 n01E	vehicle	150	h04P	Corrupted	1	installed
-o00A	biped	150	h03J	Northern	1	todo
-n03E	biped	145	n03D	Pandaren Empire	1	todo
+o00A	biped	150	h03J	Northern	1	installed
+n03E	biped	145	n03D	Pandaren Empire	1	installed
 h02W	wraith	140	h03X	Elemental	1	todo: USER APPROVES IN PERSON before install (original is liked)
-hrif	biped	140	h003	Human	1	todo
-n02M	biped	140	h077	Mech	1	todo
+hrif	biped	140	h003	Human	1	installed
+n02M	biped	140	h077	Mech	1	installed
 z003	biped	140	h09P	Mech	1	installed
 n02V	quadruped	130	n036	Desert	1	installed
 o00C	shard	130	h04A	Elemental	1	installed
