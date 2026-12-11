@@ -48,8 +48,8 @@ BODY = S.body([(0.46, 0.34, 0.32, 0.32), (0.66, 0.56, 0.56, 0.5), (0.86, 0.64, 0
                (1.5, 0.62, 0.58, 0.5), (1.78, 0.6, 0.46, 0.44), (1.96, 0.46, 0.36, 0.36), (2.06, 0.26, 0.24, 0.24)])
 ROWS = (0.46, 0.66, 0.86, 1.14, 1.5, 1.78, 1.96, 2.06)
 BANDS = ("belly", "belly", "cream", None, None, None, "cream")       # None: the vest, toned by facet
-HAT_TILT = math.radians(30)
-HAT_A = Vector((0, 2.26, -0.2))        # on the back of the skull: face and eye patches stay clear of the brim
+HAT_TILT = math.radians(26)
+HAT_A = Vector((0, 2.257, 0.05))       # on the crown: the axis through the skull (middle z 0.17), the brim under its top
 HAT_D = Vector((0, math.cos(HAT_TILT), -math.sin(HAT_TILT)))     # pushed back and tipped: the face shows
 SLATE = ("arm_lt", "arm", "arm_dk")
 ACROSS = Vector((AXIS.z, 0, -AXIS.x)).normalized()      # level, across the rifle

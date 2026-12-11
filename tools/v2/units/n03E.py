@@ -41,9 +41,11 @@ SH_L, ELBOW_L = (0.6, 1.95, 0.0), (0.82, 1.6, -0.15)
 WRIST_L = tuple(BOT.lerp(TIP, 0.5))
 SH_R, ELBOW_R, WRIST_R = (-0.6, 1.95, 0), (-0.74, 1.3, 0), (-0.82, 0.74, 0.07)
 
-# the hat sits on the back of the skull, tipped back: the face and the eye patches stay clear of the brim
-HAT_TILT = math.radians(16)
-HAT_A = Vector((0, 2.36, -0.3))
+# the hat sits on the crown: its axis passes through the skull (0, 2.2, 0.14) a little behind the middle, the brim
+# under the top of the skull, tipped back so the face and the eye patches stay clear of the brim
+SKULL = Vector((0, 2.2, 0.14))
+HAT_TILT = math.radians(28)
+HAT_A = SKULL + Vector((0, 0.16, -0.2))
 HAT_D = Vector((0, math.cos(HAT_TILT), -math.sin(HAT_TILT)))
 
 # the robe's trunk: (height, half width, half depth front, back). Slim: the staff passes the left flank
@@ -71,7 +73,7 @@ def skull(c, fur="cream", shade="cream_dk", dark="patch", nose="nose"):
 
 
 def head():
-    skull((0, 2.2, 0.14))
+    skull(SKULL)
     for s in (-1, 1):       # the ears stand through the hat, as the sheet draws them
         S.hull("head", "ear", S.ball(HAT_A + HAT_D * 0.25 + Vector((s * 0.37, 0, 0)), (0.15, 0.17, 0.1), n=12, axis=HAT_D))
     a, b = HAT_A, HAT_A + HAT_D * 0.5

@@ -6,7 +6,7 @@ Same skeleton, pose constants and build call as tools/blender/units/builder_pand
 pink vest over dark fur, the green sash with its knot, the straw cone hat, the shoulder yoke with a bucket on each
 end, the long pale carpenter's mallet raised in the right paw, the brazier on the left hip and the rope coil on the
 back. Construction (the approved pandas' language, tools/v2/units/n03E.py: `skull` copied): a sculpted skull with the
-white face and the dark eye patches, a small hat tipped well back on the rear of the skull so the face, patches and
+white face and the dark eye patches, a small hat seated on the crown and tipped well back so the face, patches and
 ears show from the match camera; one vest skin with a lighter top that caps the shoulders; a broad sash that stands
 out of the belly; a joint on every pivot; shaped paws and feet. Declutter pass (blind review: gear turned into brown
 noise): every carried item is one or two large flat tones, each a step apart from the body and from the others (pale
@@ -47,10 +47,11 @@ BODY = S.body([(0.9, 0.58, 0.54, 0.46), (1.1, 0.67, 0.63, 0.5), (1.32, 0.69, 0.6
                (1.72, 0.6, 0.48, 0.45), (1.84, 0.36, 0.31, 0.3)])
 SASH = S.body([(0.72, 0.73, 0.69, 0.58), (0.88, 0.77, 0.74, 0.6), (1.06, 0.75, 0.72, 0.58)])
 SKULL = Vector((0, 2.02, 0.1))
-# the hat sits on the back of the skull, tipped back: the face and the eye patches stay clear of the brim. Its point
-# is the unit's top (TOP), as the original's
+# the hat sits on the crown: its axis passes through the skull a little behind the middle, the brim under the top of
+# the skull, tipped back so the face and the eye patches stay clear of the brim. Its point is the unit's top (TOP), as
+# the original's
 HAT_TILT = math.radians(30)
-HAT_A = Vector((0, 2.17, -0.29))
+HAT_A = SKULL + Vector((0, 0.15, -0.22))
 HAT_D = Vector((0, math.cos(HAT_TILT), -math.sin(HAT_TILT)))
 HAT_H = (TOP - HAT_A.y) / HAT_D.y
 # the mallet: the original's haft line and head axis
@@ -83,7 +84,7 @@ def skull(c, fur="cream", shade="cream_dk", dark="patch", nose="nose"):
 
 def head():
     skull(SKULL, "white", "white_dk", "nose", "nose")
-    for s in (-1, 1):       # the ears stand at the skull's corners, ahead of the brim
+    for s in (-1, 1):       # the ears stand at the skull's corners, at the brim's edge
         S.hull("head", "nose", S.ball(SKULL + Vector((s * 0.36, 0.25, 0.14)), (0.17, 0.16, 0.12), n=12))
     a, b = HAT_A, HAT_A + HAT_D * HAT_H
     S.lathe("head", "hat_dk", a, b, [(0.18, -0.2), (0.48, -0.04), (0.515, 0.05), (0.33, 0.14)], sides=10)     # underside and edge
