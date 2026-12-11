@@ -15,7 +15,7 @@ import math
 import pathlib
 import sys
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
 import hand_shapes as S  # noqa: E402
@@ -43,7 +43,7 @@ HAND = (0.84, 1.26, 0.3)
 HALO_Y, HALO_Z, HALO_R, HALO_TUBE = 3.1, -0.04, 0.39, 0.07   # playtest 2026-11-24: aro fino com brilho (era octógono de blocos 0,15 m)
 
 
-THROWN = "crescent"
+THROWN, THROWN_L = "crescent", "crescent.L"      # a direita e arremessada em attack/attack3, a esquerda em attack2/attack3
 
 # tronco: (altura, meia largura, meia profundidade a frente, atras)
 CHEST = S.body([(1.36, 0.25, 0.19, 0.18), (1.5, 0.26, 0.2, 0.18), (1.72, 0.37, 0.27, 0.22), (1.92, 0.5, 0.32, 0.25),
@@ -169,7 +169,7 @@ BACK_IN = [(0.98, -0.63), (0.81, -0.8), (0.55, -0.88), (0.29, -0.83), (0.11, -0.
 
 def blade(s, side):
     """Crescente na mao (creme): o cabo atravessa o punho, a lamina desce, curva para a frente e sobe em gancho."""
-    bone, hd = THROWN if side == "R" else f"forearm.{side}", mx(HAND, s)      # a da direita é a arremessada
+    bone, hd = THROWN if side == "R" else THROWN_L, mx(HAND, s)      # cada uma no seu osso: as duas sao arremessadas
     origin = Vector((hd[0], hd[1] - 0.05, hd[2] + 0.04))
     S.profile(bone, "blade", EDGE_OUT + EDGE_IN, 0.075, origin=origin, u=Z, v=Y, bevel=0.012)         # chapa fina: lâmina, não cauda
     S.profile(bone, "horn", EDGE_OUT + BACK_IN, 0.1, origin=origin, u=Z, v=Y, bevel=0.025)       # dorso por fora da curva
@@ -232,13 +232,118 @@ def _spell_seduction(f, first, last, _hit):
     }, {}
 
 
+FLIP = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0))      # o espelho esquerda/direita (x da Blender)
+SPIN = 360.0        # graus da pirueta do attack3, toda na armada: o corpo volta de frente antes de soltar
+
+
+def _twin(name):
+    """O osso do outro lado (a crescente da direita e a da esquerda tambem)."""
+    if name in (THROWN, THROWN_L):
+        return THROWN_L if name == THROWN else THROWN
+    if name[-2:] in (".L", ".R"):
+        return name[:-1] + ("R" if name[-1] == "L" else "L")
+    return name
+
+
+def _both_arms(right, left):
+    """Pose do arremesso duplo: cada lado do seu golpe (a direita do attack, a esquerda do espelho), o meio no meio."""
+    out = {}
+    for name, m in right.items():
+        if name == THROWN_L or name.endswith(".L"):
+            out[name] = left[name]
+        elif name == THROWN or name.endswith(".R"):
+            out[name] = m
+        else:
+            out[name] = _blend(m, left[name])
+    return out
+
+
+def _deforms(arm, act):
+    """{frame: {bone: deform}}: o que cada osso faz com a malha em repouso (pose . repouso^-1), quadro a quadro."""
+    import bpy
+    arm.animation_data.action = act
+    first, last = (int(round(v)) for v in act.frame_range)
+    rest = {pb.name: pb.bone.matrix_local for pb in arm.pose.bones}
+    out = {}
+    for f in range(first, last + 1):
+        bpy.context.scene.frame_set(f)
+        out[f] = {pb.name: pb.matrix @ rest[pb.name].inverted() for pb in arm.pose.bones}
+    arm.animation_data.action = None
+    return out
+
+
+def _bases(arm, deform):
+    """As poses locais (matrix_basis) que dao esses deforms: B = R^-1 . Dpai^-1 . D . R."""
+    out = {}
+    for pb in arm.pose.bones:
+        r = pb.bone.matrix_local
+        up = deform[pb.parent.name].inverted() if pb.parent else Matrix.Identity(4)
+        out[pb.name] = r.inverted() @ up @ deform[pb.name] @ r
+    return out
+
+
+def _mirrored(deform):
+    """O golpe espelhado: cada osso faz o espelho do que o seu gemeo fazia (a malha e simetrica)."""
+    return {name: FLIP @ deform[_twin(name)] @ FLIP for name in deform}
+
+
+def _blend(a, b):
+    """Meio caminho entre duas poses locais (o tronco do arremesso duplo: as duas torcoes se anulam)."""
+    la, qa, sa = a.decompose()
+    lb, qb, sb = b.decompose()
+    return Matrix.LocRotScale(la.lerp(lb, 0.5), qa.slerp(qb, 0.5), sa.lerp(sb, 0.5))
+
+
+def _spun(arm, pose, f, first, hit):
+    """A pirueta do attack3 nos ossos sem pai: uma volta inteira na vertical, suavizada, da partida ate 2 quadros antes
+    do golpe (o corpo de frente quando as laminas saem)."""
+    t = min(1.0, max(0.0, (f - first) / max(hit - 2 - first, 1)))
+    turn = Matrix.Rotation(math.radians(SPIN * t * t * (3 - 2 * t)), 4, "Z")
+    for pb in (pb for pb in arm.pose.bones if not pb.parent):
+        r = pb.bone.matrix_local
+        pivot = Matrix.Translation(r.translation)
+        pose[pb.name] = r.inverted() @ pivot @ turn @ pivot.inverted() @ r @ pose[pb.name]
+
+
+def _twin_throws(arm):
+    """attack2 (a esquerda arremessada: o attack espelhado) e attack3 (as duas de uma vez numa pirueta: cada braco do
+    seu lado, tronco no meio dos dois), copias do attack ja calmo: mesmo comprimento, mesmo contato, as laminas somem
+    no golpe e voltam no ultimo quarto como no attack (hand_unit._thrown, levado pelo espelho)."""
+    import bpy
+    act = bpy.data.actions["attack"]
+    hit = int(act["contact"])
+    first = int(round(act.frame_range[0]))
+    frames = _deforms(arm, act)
+    lefty = {f: _bases(arm, _mirrored(d)) for f, d in frames.items()}
+    righty = {f: _bases(arm, d) for f, d in frames.items()}
+    both = {}
+    for f, pose in righty.items():
+        mixed = _both_arms(pose, lefty[f])
+        _spun(arm, mixed, f, first, hit)
+        both[f] = mixed
+    for name, keys in (("attack2", lefty), ("attack3", both)):
+        clip = act.copy()
+        clip.name = name
+        for cb in (cb for layer in clip.layers for st in layer.strips for cb in st.channelbags):
+            for fc in list(cb.fcurves):
+                cb.fcurves.remove(fc)
+        K.key(arm, clip, keys, contact=hit)
+        assert int(clip["contact"]) == hit, name
+    for pb in arm.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
+    arm.animation_data.action = None
+
+
 def animate(arm):
     calm_throw(arm)
+    _twin_throws(arm)
     K.overlay(arm, {"spell": (_spell_seduction, ("spine", "head", "arm.L", "forearm.L", "arm.R", "forearm.R"))})
 
 
-# ataca à distância (5,2) arremessando a crescente da mão direita: osso próprio, some depois do golpe e volta no fim
-# do clipe (hand_unit._thrown); a esquerda fica na mão (throw_side usa free=stance, spell abre ambas as lâminas)
-THROW = [(THROWN, "forearm.R", mx(HAND, -1), tuple(c + d for c, d in zip(mx(HAND, -1), (0.0, -0.3, 0.52))))]
+# ataca à distância (5,2) arremessando uma crescente: cada uma no seu osso, some no golpe e volta no fim do clipe
+# (hand_unit._thrown na direita do attack; _twin_throws leva isso à esquerda no attack2 e às duas no attack3); fora
+# do clipe que a arremessa a lâmina fica na mão (throw_side usa free=stance, spell abre ambas as lâminas)
+THROW = [(bone, f"forearm.{side}", mx(HAND, sg), mx(tuple(c + d for c, d in zip(HAND, (0.0, -0.3, 0.52))), sg))
+         for bone, side, sg in ((THROWN, "R", -1), (THROWN_L, "L", 1))]
 H.build("h04I", "harpy", PALETTE, make, joints(), extras=THROW, thrown=THROWN,
         hand="R:0.00,1.08,-0.55;L:0.00,0.95,-0.48", keyed=animate)
