@@ -5,8 +5,8 @@ wing tip, plain boat floats, an aerial behind the seat and a big revolver in the
 
     UNIT_SCRIPT=tools/v2/units/h06Q.py OUT_ID=h06Q-v2 tools/blender/hand_review.sh h06Q aircraft
 
-Joints, bones per part and the build call are the original's (tools/blender/units/h06Q.py): the wing-tip rotors ride
-the hull, the prop bone carries nothing. Construction: fuselage and tail in ONE skin of drawn sections (three tones
+Joints are the original's (tools/blender/units/h06Q.py), the prop bone carries nothing; each wing-tip rotor rides a
+bone of its own (rotor1, rotor2) that spins it in every clip but the death. Construction: fuselage and tail in ONE skin of drawn sections (three tones
 by facet), faceted slate nose behind a brass ring, wings, tailplane and fin drawn in outline, floats in one keeled
 skin, rotors as four broad iron blades with hazard tips in a dark rim on a turned iron pylon, a revolver with a turned drum and an open
 muzzle.
@@ -20,6 +20,7 @@ from mathutils import Vector  # noqa: E402
 
 import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 from hand_shapes import X, Y, Z  # noqa: E402
 
 PALETTE = {
@@ -44,6 +45,8 @@ GUN = ("gun", "gun_dk", "gun_dk")
 YC = 1.92            # eixo da fuselagem
 WING_X, WING_Y = 1.5, 1.93
 HUB_Z = 0.25
+HUB_Y = 2.17
+ROTORS = {-1: "rotor1", 1: "rotor2"}      # the wing-tip rotors' own bones, by side
 PROP_R = 0.48
 SEAT_Z = 0.25
 FLOAT_X, FLOAT_Y = 0.62, 1.1
@@ -84,19 +87,20 @@ def tail():
 
 
 def rotor(s):
-    """The lift rotor on a wing tip: a turned iron pylon, four broad iron blades lying flat in a thin dark rim, only their tips yellow."""
-    hx = (WING_X - 0.2) * s
+    """The lift rotor on a wing tip: a turned iron pylon on the hull, and on the rotor's own bone (it spins) four broad
+    iron blades lying flat in a thin dark rim, only their tips yellow."""
+    hx, bone = (WING_X - 0.2) * s, ROTORS[s]
     S.lathe("hull", ("iron", "iron_dk", "iron_dk"), (hx, 1.98, HUB_Z), (hx, 2.3, HUB_Z),
             [(0.2, 0), (0.15, 0.35), (0.15, 0.72), (0.08, 0.9), (0.0, 1.0)], sides=8)
-    at = Vector((hx, 2.17, HUB_Z))
+    at = Vector((hx, HUB_Y, HUB_Z))
     for k in range(4):                # four broad blades in an X inside a thin dark rim: one dark wheel with yellow ends
         a = math.radians(45 + 90 * k)
         d, across = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))
-        S.loft("hull", ("iron_lt", "iron", "iron_dk"), [(at + d * t, w, 0.035) for t, w in ((0.06, 0.07), (0.2, 0.11), (0.3, 0.11))],
+        S.loft(bone, ("iron_lt", "iron", "iron_dk"), [(at + d * t, w, 0.035) for t, w in ((0.06, 0.07), (0.2, 0.11), (0.3, 0.11))],
                shape="rect", side=across, front=Y, axis=d)
-        S.loft("hull", ("yel_lt", "yel", "yel"), [(at + d * t, w, 0.035) for t, w in ((0.3, 0.11), (0.4, 0.105), (0.45, 0.08))],
+        S.loft(bone, ("yel_lt", "yel", "yel"), [(at + d * t, w, 0.035) for t, w in ((0.3, 0.11), (0.4, 0.105), (0.45, 0.08))],
                shape="rect", side=across, front=Y, axis=d)
-    S.ring("hull", "iron_dk", at, Y, PROP_R - 0.045, 0.045, segments=12, sides=4, squash=0.8)
+    S.ring(bone, "iron_dk", at, Y, PROP_R - 0.045, 0.045, segments=12, sides=4, squash=0.8)
 
 
 def wing(s):
@@ -168,4 +172,23 @@ def make():
 JOINTS = {"hull": ((0, YC, -0.4), (0, YC, 0.6)), "gondola": ((0, 2.5, 0.2), (0, 2.5, 0.9)),
           "rudder": ((0, 2.1, -1.0), (0, 2.75, -1.45)), "prop": ((0, YC, -1.45), (0, YC, -1.7))}
 
-H.build("h06Q", "aircraft", PALETTE, make, JOINTS)
+# each wing-tip rotor on its own bone standing up from its hub, so it turns about itself
+EXTRAS = [(ROTORS[s], "hull", ((WING_X - 0.2) * s, HUB_Y, HUB_Z), ((WING_X - 0.2) * s, HUB_Y + 0.4, HUB_Z)) for s in (-1, 1)]
+# the rotors turn in every clip but the death, the two against each other: whole turns per clip (the loop closes),
+# ~1.5-2.3 turns/s; on the hull they never turned at all
+TURNS = {"idle": 3, "walk": 2, "attack": 3, "spell": 3}
+
+
+def spinning(turns):
+    """Both rotors turning `turns` times over the clip, about their own standing bones, in opposite senses."""
+    def pose_at(f, first, last, hit):
+        a = 360.0 * turns * (f - first) / max(last - first, 1)
+        return {ROTORS[s]: (0, a * s, 0) for s in (-1, 1)}, {}
+    return pose_at
+
+
+def animate(arm):
+    K.overlay(arm, {clip: (spinning(n), tuple(ROTORS.values())) for clip, n in TURNS.items()})
+
+
+H.build("h06Q", "aircraft", PALETTE, make, JOINTS, extras=EXTRAS, keyed=animate)

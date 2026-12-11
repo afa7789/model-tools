@@ -20,6 +20,7 @@ from mathutils import Quaternion, Vector  # noqa: E402
 
 import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 from hand_shapes import X, Y, Z  # noqa: E402
 
 PALETTE = {
@@ -271,4 +272,21 @@ def crashed(arm):
     print(f"H06R rotor: lies at ({spot.x:.2f}, {spot.y:.2f}, {spot.z:.2f}), hub ended at z={hub.z:.2f}", flush=True)
 
 
-H.build("h06R", "aircraft", PALETTE, make, JOINTS, keyed=crashed)
+# o rotor gira em todo clipe menos a morte: voltas inteiras por clipe (o laço fecha), ~1.5-2.3 voltas/s; a família só o
+# girava no ataque, aos trancos (até 115 graus por quadro: a cruz de 4 pás parecia parada ou de ré)
+TURNS = {"idle": 3, "walk": 2, "attack": 3, "spell": 3}
+
+
+def spinning(turns):
+    """O rotor girando `turns` voltas no clipe, em torno do eixo de pé do casco."""
+    def pose_at(f, first, last, hit):
+        return {"prop": (0, 360.0 * turns * (f - first) / max(last - first, 1), 0)}, {}
+    return pose_at
+
+
+def animate(arm):
+    crashed(arm)
+    K.overlay(arm, {clip: (spinning(n), ("prop",)) for clip, n in TURNS.items()})
+
+
+H.build("h06R", "aircraft", PALETTE, make, JOINTS, keyed=animate)
