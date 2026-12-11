@@ -2408,33 +2408,19 @@ def _hovered(family, m):
 WRAITH_LOOPS = {"idle": _floated, "walk": _hovered}      # a wraith's own idle/walk over the reference's
 
 
-# A drake's idle (fly) damped Dragon_Flying's -148 deg downstroke (which stabbed wings below the feet on n010/n02A/u000)
-# and adds a crisp hover bob; its walk (glide) leans forward into flight with stretched neck, swept-back gliding wing
-# strokes and wide leg stride so moving clearly differs from hovering in place.
-DRAKE_FLY = {"wings": 0.55, "bob": 0.06}
-DRAKE_GLIDE = {"wings": 0.32, "sweep": 34.0, "pitch": 22.0, "neck": 18.0, "head": 28.0, "bob": 0.05}
+# A drake's walk (glide) leans forward into flight with stretched neck and wide leg stride so moving clearly differs from
+# hovering in place. The wings and the body's bob of the flying families' idle and walk are keyed per unit at build time
+# (hand_unit._flap, docs/wing-flap.md): the unit's wings rest far from the family's, so a beat in the family's frames
+# landed small and lopsided.
+DRAKE_GLIDE = {"pitch": 22.0, "neck": 18.0, "head": 28.0}
 STRIDE = 2.2
 
 
-def _drake_fly(family, m):
-    """The idle `m` of a drake: calmer hover wingbeat (never stabs below feet) with subtle vertical hover bob."""
-    loop = _glided(m["clip"], DRAKE_FLY["wings"])
-    last = len(loop) - 1
-    bob = DRAKE_FLY["bob"] * RF.top(family)
-    clip = []
-    for i, pose in enumerate(loop):
-        a = 2.0 * math.pi * i / last
-        rx, ry, rz, lift, up = P.pad(pose.get("root", ()))
-        clip.append({**pose, "root": (rx, ry, rz, lift, up + bob * (1.0 - math.cos(2.0 * a)) / 2.0)})
-    return {**m, "note": m["note"] + "; hover bob, wings above floor", "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip}
-
-
 def _strode(family, m):
-    """The walk `m` of a drake as a forward-leaning glide: pitched forward, neck stretched, wings swept back with
-    shallower glide beats, legs striding wide."""
+    """The walk `m` of a drake as a forward-leaning glide: pitched forward, neck stretched, legs striding wide."""
     names = RF.bones(family)
     legs = [b for b in names if b.startswith("leg")]
-    loop = _glided(m["clip"], DRAKE_GLIDE["wings"])
+    loop = m["clip"]
     last = len(loop) - 1
     mean = {b: sum(P.pad(p.get(b, ()))[0] for p in loop[:-1]) / last for b in legs}
     k = DRAKE_GLIDE
@@ -2444,28 +2430,27 @@ def _strode(family, m):
         a = 2.0 * math.pi * i / last
         out = {**pose, **{b: (mean[b] + (P.pad(pose.get(b, ()))[0] - mean[b]) * STRIDE, *P.pad(pose.get(b, ()))[1:]) for b in legs}}
         rx, ry, rz, lift, up = P.pad(out.get("root", ()))
-        out["root"] = (rx + lean + 3.0 * math.sin(2.0 * a), ry, rz, lift, up + k["bob"] * RF.top(family) * (1.0 - math.cos(2.0 * a)) / 2.0)
+        out["root"] = (rx + lean + 3.0 * math.sin(2.0 * a), ry, rz, lift, up)
         if "neck.1" in names:
             out["neck.1"] = _turned_by(out, "neck.1", pitch=neck)
         if "head" in names:
             out["head"] = _turned_by(out, "head", pitch=head)
-        for n, side in ((1, 1), (2, -1)):
-            w = f"wing{n}.upper"
-            if w in names:
-                out[w] = _turned_by(out, w, side=side * k["sweep"])
         clip.append(out)
-    return {**m, "note": m["note"] + "; forward glide, swept wings, wide stride", "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip}
+    return {**m, "note": m["note"] + "; forward glide, wide stride", "poses": dict(enumerate(RT.ten(clip, FRAMES), start=1)), "clip": clip}
 
 
 # A wyrm (n00H) rests horizontal with wide bat wings: Dragon_Flying's -166 deg forward fold swept the wingtips past its
 # snout into jagged triangles covering the head. Clean up/down-out wing beats keep wings clear of the head; walk sweeps
-# them further back with a lively serpentine S-wave down the spine so glide differs cleanly from hover idle.
-def _wyrm_loop(family, m, glide=False):
-    """The idle or walk `m` of a wyrm with clean bat-wing beats (never forward past the head) and serpentine weave."""
+# them further back with a lively serpentine S-wave down the spine so glide differs cleanly from hover idle. In the idle
+# and walk the units' builds key the wings and the bob anew (hand_unit._flap): there `bob` is off.
+def _wyrm_loop(family, m, glide=False, bob=True):
+    """The idle, walk or spell `m` of a wyrm with clean bat-wing beats (never forward past the head) and serpentine
+    weave; `bob`: the root's hover bob."""
     names = RF.bones(family)
     last = len(m["clip"]) - 1
     spines = [b for b in names if b.startswith("spine.")]
-    sweep, flap, wave, bob = (24.0, 22.0, 14.0, 0.05) if glide else (6.0, 34.0, 5.0, 0.08)
+    sweep, flap, wave, rise = (24.0, 22.0, 14.0, 0.05) if glide else (6.0, 34.0, 5.0, 0.08)
+    rise = rise if bob else 0.0
     clip = []
     for i, pose in enumerate(m["clip"]):
         a = 2.0 * math.pi * i / last
@@ -2473,7 +2458,7 @@ def _wyrm_loop(family, m, glide=False):
         out = {**pose}
         rx, ry, rz, lift, up = P.pad(out.get("root", ()))
         out["root"] = (rx + (8.0 if glide else 0.0), ry + (5.0 if glide else 2.0) * math.sin(a), rz,
-                       lift, up + bob * RF.top(family) * (1.0 - math.cos(2.0 * a)) / 2.0)
+                       lift, up + rise * RF.top(family) * (1.0 - math.cos(2.0 * a)) / 2.0)
         for idx, sp in enumerate(spines):
             out[sp] = _turned_by(out, sp, side=wave * math.sin(a - 0.85 * idx))
         for n, side in ((1, 1), (2, -1)):
@@ -2692,10 +2677,9 @@ def _fitted(clip, reach, legs):
 FAMILY_LOOPS = {
     ("wraith", "idle", "idle"): _floated,
     ("wraith", "walk", "walk"): _hovered,
-    ("drake", "idle", "fly"): _drake_fly,
     ("drake", "walk", "glide"): _strode,
-    ("wyrm", "idle", "idle"): _wyrm_loop,
-    ("wyrm", "walk", "walk"): lambda fam, m: _wyrm_loop(fam, m, glide=True),
+    ("wyrm", "idle", "idle"): lambda fam, m: _wyrm_loop(fam, m, bob=False),
+    ("wyrm", "walk", "walk"): lambda fam, m: _wyrm_loop(fam, m, glide=True, bob=False),
 }
 
 

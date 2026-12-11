@@ -251,24 +251,18 @@ LEGS = [f"leg{n}.{part}" for n in (1, 2, 3, 4) for part in ("upper", "lower")]
 
 
 _FLY_BONES = ("root", "spine.1", "spine.2", "neck.1", "neck.2", "head", "jaw",
-              "tail.1", "tail.2", "tail.3", "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower", *LEGS)
+              "tail.1", "tail.2", "tail.3", *LEGS)
 
 
 def flight_walk(f, first, last, hit):
-    """Voo de cruzeiro (walk): patas recolhidas calmamente (sem galope no ar), asas batendo fundo com propulsao,
-    corpo inclinado a frente, pescoco esticado e cauda ondulando."""
+    """Voo de cruzeiro (walk): patas recolhidas calmamente (sem galope no ar), asas na batida da familia
+    (hand_unit._flap; o corpo sobe na descida delas), corpo inclinado a frente, pescoco esticado e cauda ondulando."""
     a = 2 * math.pi * (f - first) / max(last - first, 1)
     s, c = math.sin(a), math.cos(a)
-    up_roll = -10 + 36 * s
-    up_yaw = 16 + 18 * math.sin(a - 0.35)
-    lo_roll = 26 * math.sin(a - 0.65)
     pose = {
-        "root": (15 + 5 * c, 0.0, 0.0, 0.0, 0.14 * (1 - s), 0.08 * c),
+        "root": (15 + 5 * c, 0.0, 0.0, 0.0, 0.14 * (1 - c), 0.08 * c),
         "spine.1": (-3 * s, 0.0, 0.0), "spine.2": (3 * s, 0.0, 0.0),
         "neck.1": (16, 0.0, 0.0), "neck.2": (10, 0.0, 0.0), "head": (-32, 0.0, 0.0), "jaw": (0.0, 0.0, 0.0),
-        "wing1.upper": (8 * s, up_yaw, up_roll), "wing2.upper": (8 * s, -up_yaw, -up_roll),
-        "wing1.lower": (6 * math.sin(a - 0.65), 10 * math.sin(a - 0.65), lo_roll),
-        "wing2.lower": (6 * math.sin(a - 0.65), -10 * math.sin(a - 0.65), -lo_roll),
         "tail.1": (8 * math.sin(a - 0.4), 6 * s, 0.0),
         "tail.2": (10 * math.sin(a - 0.9), 8 * math.sin(a - 0.5), 0.0),
         "tail.3": (10 * math.sin(a - 1.4), 10 * math.sin(a - 1.0), 0.0),

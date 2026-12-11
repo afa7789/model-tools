@@ -912,6 +912,190 @@ def _own_wings(arm, extras):
     return [pb.name for pb in wings]
 
 
+# The flying families' wing beat in idle and walk (docs/wing-flap.md), keyed on the UNIT's own wing bones in the body's
+# axes. The family clips turn the wings in the family's bone frames, and a unit's wings are modelled far from those
+# (raised 36-86 deg, swept back up to 65 deg): the turns landed as a small, mostly vertical beat with no fold, different
+# on the two sides. Here the stroke is set in body directions: the shoulder->tip line runs from `top` down to `bottom`
+# degrees of elevation (`bottom` raised until no wing vertex comes under the floor _flap_floor sets; `top` then rises
+# to keep `arc` of stroke, up to vertical), sweeping
+# `sweep` deg forward on the downstroke and as far back on the upstroke about the wing's own sweep (`glide` more back in
+# the walk); it pronates `pronate` deg going down and supinates coming up; the elbow opens `open` deg on the downstroke
+# and folds on the upstroke until the span is `fold` of the open one (at most `flex` deg past rest); the elbow and tip
+# lag the shoulder by `lag` radians, the tip keeping `tip` of the shoulder's elevation change late. The body rises as
+# the wings go down, `bob` of the tip's vertical travel. `down`: share of a beat on the downstroke; `beat`: frames of
+# one beat (whole beats per clip). Heavy flyers beat slower and with an even down/up split, light ones faster.
+FLAP_HEAVY = {"down": 0.5, "beat": 28, "top": 80.0, "bottom": -45.0, "arc": 100.0, "sweep": 24.0, "glide": -12.0,
+              "fold": 0.55, "open": 25.0, "flex": 75.0, "pronate": 20.0, "lag": 0.6, "tip": 0.5, "bob": 0.07}
+FLAP_LIGHT = {**FLAP_HEAVY, "down": 0.42, "beat": 14}
+FLAP = {"drake": FLAP_HEAVY, "mounted_flyer": FLAP_HEAVY, "wyrm": FLAP_HEAVY, "bird": FLAP_LIGHT, "bird_rider": FLAP_LIGHT}
+# Every unit of these families flies in the game (the perk bird too), drawn Config::UnitFlyLift = 0.9 u over the ground
+# with the lowest point of its rest pose on that lift (UnitModels.cpp NormalizeModel/DrawInstance: a metre of the model
+# is 1.1 * size * scale / bodySize u, size <= 1.5). So the ground lies at least 0.9 / (1.1 * 1.5) = 0.55 bodySize under
+# the rest pose's lowest point; a wing may dip FLAP_BELOW bodySize under it and still clear the ground.
+FLAP_BELOW = 0.5
+FLAP_CLIPS = ("idle", "walk")
+FLAP_SAMPLES = 16       # stroke angles the floor is checked at
+
+
+def _flap_phase(u, down):
+    """Stroke angle (0 = wings up, pi = wings down) at `u` beats: the downstroke takes `down` of each beat."""
+    b = u % 1.0
+    return math.pi * b / down if b < down else math.pi * (1.0 + (b - down) / (1.0 - down))
+
+
+def _flexion(u, lower, deg):
+    """Turn that bends the lower wing bone `deg` degrees toward the upper one (negative: opens the elbow)."""
+    axis = lower.cross(-u)
+    if axis.length < 1e-4:
+        axis = lower.cross(Vector((0, 1, 0)))
+    return Quaternion(axis.normalized(), math.radians(deg))
+
+
+def _wing_points(arm, bone):
+    """Rest positions (armature space) of every third vertex of the unit's meshes skinned mostly to `bone`."""
+    out = []
+    for o in (o for o in arm.children if o.type == "MESH" and bone in o.vertex_groups):
+        g, to_arm = o.vertex_groups[bone].index, arm.matrix_world.inverted() @ o.matrix_world
+        out += [to_arm @ v.co for v in list(o.data.vertices)[::3] if any(e.group == g and e.weight > 0.5 for e in v.groups)]
+    return out
+
+
+def _flap_floor(arm):
+    """Height no wing vertex may dip under: the rest pose's lowest point lowered FLAP_BELOW of the game's bodySize
+    (UnitModels.cpp NormalizeModel: the height, or the footprint without the span)."""
+    pts = [arm.matrix_world.inverted() @ o.matrix_world @ v.co
+           for o in arm.children if o.type == "MESH" for v in list(o.data.vertices)[::3]]
+    if not pts:
+        return 0.0
+    dx, dy, dz = (max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3))
+    body = max(dz, 0.8 * min(dx, dy), max(dz, 0.8 * dx, 0.8 * dy) / 1.8)
+    return min(p.z for p in pts) - FLAP_BELOW * body
+
+
+def _wing_rest(arm, n, floor):
+    """The unit's wing n at rest: side, rest frames, directions and lengths of the two bones, elbow angle, and the
+    vertices each bone carries."""
+    up, low = arm.data.bones[f"wing{n}.upper"], arm.data.bones[f"wing{n}.lower"]
+    sh, el, tip = up.head_local.copy(), low.head_local.copy(), low.tail_local.copy()
+    u, lower = el - sh, tip - el
+    return {"side": 1 if tip.x >= sh.x else -1, "ru": up.matrix_local.to_quaternion(), "rl": low.matrix_local.to_quaternion(),
+            "sh": sh, "el": el, "u": u.normalized(), "l": lower.normalized(), "a": u.length, "b": lower.length,
+            "alpha": math.degrees((-u).angle(lower)),
+            "pts": (_wing_points(arm, up.name), _wing_points(arm, low.name)), "floor": floor}
+
+
+def _stroke(r, k, glide):
+    """The stroke of a wing (rest `r`, FLAP row `k`): the open span line `w`, elevation centre and half arc, sweep
+    centre, elbow angles open and shut, and the body's bob."""
+    a, b = r["a"], r["b"]
+    opened = min(175.0, r["alpha"] + k["open"])
+    span = math.sqrt(a * a + b * b - 2 * a * b * math.cos(math.radians(opened)))
+    want = (a * a + b * b - (k["fold"] * span) ** 2) / (2 * a * b)
+    shut = min(max(math.degrees(math.acos(max(-1.0, min(1.0, want)))), 30.0, r["alpha"] - k["flex"]), opened - 10.0)
+    w = (r["u"] * a + (_flexion(r["u"], r["l"], r["alpha"] - opened) @ r["l"]) * b).normalized()
+    sweep = math.degrees(math.atan2(-w.y, r["side"] * w.x))
+    st = {"w": w, "span": span, "opened": opened, "shut": shut,
+          "centre": max(-30.0, min(-5.0, sweep)) + (k["glide"] if glide else 0.0)}
+    bottom = k["bottom"]
+    while _arc(st, k, bottom) and bottom < 0 and _lowest(r, st, k) < r["floor"]:
+        bottom += 5.0
+    return st
+
+
+def _arc(st, k, bottom):
+    """Set the stroke's elevation centre, half arc and body bob for this `bottom` (`top` rises to keep `arc`)."""
+    top = min(90.0, max(k["top"], bottom + k["arc"]))
+    st.update(mid=(top + bottom) / 2, amp=(top - bottom) / 2,
+              lift=k["bob"] * st["span"] * (math.sin(math.radians(top)) - math.sin(math.radians(bottom))) / 2)
+    return st
+
+
+def _lowest(r, st, k):
+    """Lowest height of the wing's vertices over the stroke (the body as at rest)."""
+    low = math.inf
+    for i in range(FLAP_SAMPLES):
+        shoulder, lower = _wing_turns(r, st, k, 2 * math.pi * i / FLAP_SAMPLES)
+        elbow = r["sh"] + shoulder @ (r["el"] - r["sh"])
+        low = min(low, *(r["sh"].z + (shoulder @ (p - r["sh"])).z for p in r["pts"][0]),
+                  *(elbow.z + (lower @ (p - r["el"])).z for p in r["pts"][1]), elbow.z)
+    return low
+
+
+def _wing_turns(r, st, k, theta):
+    """(upper, lower) turns of a wing's bones from rest at stroke angle theta, in the armature's rest axes (x out on
+    wing1, -y forward, z up)."""
+    s = r["side"]
+    e = math.radians(st["mid"] + st["amp"] * math.cos(theta))
+    sw = math.radians(st["centre"] + k["sweep"] * math.sin(theta))
+    line = Vector((s * math.cos(e) * math.cos(sw), -math.cos(e) * math.sin(sw), math.sin(e)))
+    shoulder = Quaternion(line, math.radians(s * k["pronate"] * math.sin(theta))) @ st["w"].rotation_difference(line)
+    late = theta - k["lag"]
+    alpha = (st["opened"] + st["shut"]) / 2 + (st["opened"] - st["shut"]) / 2 * math.sin(late)
+    bend = _flexion(shoulder @ r["u"], shoulder @ r["l"], r["alpha"] - alpha)
+    drop = k["tip"] * st["amp"] * (math.cos(late) - math.cos(theta))
+    lag = Quaternion(Vector((0, -1, 0)), math.radians(s * drop))
+    twist = Quaternion(lag @ bend @ shoulder @ r["l"], math.radians(s * 0.5 * k["pronate"] * math.sin(late)))
+    return shoulder, twist @ lag @ bend @ shoulder
+
+
+def _wing_pose(r, st, k, theta):
+    """(upper, lower) pose quaternions of a wing at stroke angle theta: _wing_turns carried into each bone's own
+    frame (the parent's own turn rides on top)."""
+    shoulder, lower = _wing_turns(r, st, k, theta)
+    ru, rl = r["ru"], r["rl"]
+    return ru.inverted() @ shoulder @ ru, rl.inverted() @ shoulder.inverted() @ lower @ rl
+
+
+def _bobbed(arm, first, thetas, lift):
+    """The root raised as the wings go down: lowest with the wings up (theta 0), highest with them down."""
+    pb = arm.pose.bones["root"]
+    was = []
+    for i in range(len(thetas)):
+        bpy.context.scene.frame_set(first + i)
+        was.append(pb.location.copy())
+    for i, theta in enumerate(thetas):
+        pb.location = was[i] + Vector((0, -lift * math.cos(theta), 0))      # the root's local y is up
+        pb.keyframe_insert("location", frame=first + i)
+
+
+def _key_wings(arm, rests, strokes, k, first, thetas):
+    before = {}
+    for i, theta in enumerate(thetas):
+        for n, r in rests.items():
+            for part, q in zip(("upper", "lower"), _wing_pose(r, strokes[n], k, theta)):
+                pb = arm.pose.bones[f"wing{n}.{part}"]
+                if pb.name in before and before[pb.name].dot(q) < 0:
+                    q.negate()
+                before[pb.name] = pb.rotation_quaternion = q
+                pb.location = (0, 0, 0)
+                pb.keyframe_insert("rotation_quaternion", frame=first + i)
+                pb.keyframe_insert("location", frame=first + i)
+
+
+def _flap(arm):
+    """Key the FLAP beat on the idle and walk of a flying family's unit, over whatever the family keyed on its wings.
+    The clip's frames first..last loop in the game (last + 1 is first again), so the period is last - first + 1."""
+    k = FLAP.get(BU.FAMILY)
+    wings = [n for n in (1, 2) if {f"wing{n}.upper", f"wing{n}.lower"} <= set(arm.pose.bones.keys())]
+    if not k or not wings:
+        return
+    floor = _flap_floor(arm)
+    rests = {n: _wing_rest(arm, n, floor) for n in wings}
+    for act in [bpy.data.actions[name] for name in FLAP_CLIPS if name in bpy.data.actions]:
+        first, last = (round(f) for f in act.frame_range)
+        period = last - first + 1
+        beats = max(1, round(period / k["beat"]))
+        strokes = {n: _stroke(r, k, act.name == "walk") for n, r in rests.items()}
+        thetas = [_flap_phase(i * beats / period, k["down"]) for i in range(period)]
+        _drop_keys(act, {f"wing{n}.{part}" for n in wings for part in ("upper", "lower")})
+        arm.animation_data.action = act
+        _bobbed(arm, first, thetas, max(st["lift"] for st in strokes.values()))
+        _key_wings(arm, rests, strokes, k, first, thetas)
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)
+    arm.animation_data.action = None
+
+
 SLIDE_KEEP = 0.22       # share of the staff's length (at least SLIDE_MIN metres) left behind the fist once it has slid
 SLIDE_MIN = 0.25
 SLIDE_FROM, SLIDE_BY = 10.0, 30.0       # degrees past its carry the staff tips before it slides, and by which it has slid all the way
@@ -1388,6 +1572,7 @@ def build(unit, family, palette, make, joints=None, out=None, extras=None, fit=F
     body.parent = arm
     body.modifiers.new("rig", "ARMATURE").object = arm
     kept, own_grip = _animate(unit, arm, fit, _rider_hand(hand, rider) if rider else hand, own_arm, dropped, faced, flat, limp)
+    _flap(arm)
     _slid(arm, body, own_grip)
     if thrown:
         _thrown(arm, thrown, again)

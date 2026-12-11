@@ -271,24 +271,18 @@ def joints():
 
 _LEGS = tuple(f"leg{n}.{p}" for n in (1, 2, 3, 4) for p in ("upper", "lower"))
 _FLY_BONES = ("root", "spine.1", "spine.2", "neck.1", "neck.2", "head",
-              "tail.1", "tail.2", "tail.3", "wing1.upper", "wing1.lower", "wing2.upper", "wing2.lower", *_LEGS)
+              "tail.1", "tail.2", "tail.3", *_LEGS)
 
 
 def soar_walk(f, first, last, hit):
-    """Voo planado/batido da Serpe de Gelo: desdobra as asas verticais do repouso em envergadura horizontal larga
-    com batida forte e ritmada, patas esqueleticas recolhidas, pescoco esticado e cauda ondulando."""
+    """Voo planado/batido da Serpe de Gelo: asas na batida da familia (hand_unit._flap; o corpo
+    sobe na descida delas), patas esqueleticas recolhidas, pescoco esticado e cauda ondulando."""
     a = 2 * math.pi * (f - first) / max(last - first, 1)
     s, c = math.sin(a), math.cos(a)
-    up_roll = -34 + 30 * s
-    up_yaw = 16 + 14 * math.sin(a - 0.35)
-    lo_roll = 48 + 26 * math.sin(a - 0.65)
     pose = {
-        "root": (14 + 5 * c, 0.0, 0.0, 0.0, 0.14 * (1 - s), 0.08 * c),
+        "root": (14 + 5 * c, 0.0, 0.0, 0.0, 0.14 * (1 - c), 0.08 * c),
         "spine.1": (-3 * s, 0.0, 0.0), "spine.2": (3 * s, 0.0, 0.0),
         "neck.1": (18, 0.0, 0.0), "neck.2": (14, 0.0, 0.0), "head": (-34, 0.0, 0.0),
-        "wing1.upper": (6 * s, up_yaw, up_roll), "wing2.upper": (6 * s, -up_yaw, -up_roll),
-        "wing1.lower": (4 * math.sin(a - 0.65), 8 * math.sin(a - 0.65), lo_roll),
-        "wing2.lower": (4 * math.sin(a - 0.65), -8 * math.sin(a - 0.65), -lo_roll),
         "tail.1": (8 * math.sin(a - 0.4), 8 * s, 0.0),
         "tail.2": (10 * math.sin(a - 0.9), 10 * math.sin(a - 0.5), 0.0),
         "tail.3": (10 * math.sin(a - 1.4), 12 * math.sin(a - 1.0), 0.0),
