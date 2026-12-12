@@ -11,17 +11,23 @@ Cloth (castle_fight tools/cloth_table.py): the cloak is ONE piece of tone "cloak
 tongues "cloak_md" touch it, the front tail is "loin"; no other tone carries a cloth word.
 Skeleton, joints, pose constants, the claw hand and the ring's four long tooth tips are the installed model's
 (tools/blender/units/e00A.py), unchanged: the grip is measured from them.
+Posture (user 2026-12-11, "levemente curvado"): every clip is played slightly stooped, a wraith that stalks instead of
+standing to attention: spine and head bent forward, knees a little flexed. It is an overlay laid over the family's
+keys (hunch), not the rest pose: the game sizes the unit from the rest box, the grip is measured on it, and the
+strikes keep their arcs and contact frames.
 """
 import math
 import pathlib
 import sys
 
 import bmesh
+import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "blender"))
 import hand_shapes as S  # noqa: E402
 import hand_unit as H  # noqa: E402
+import unit_keys as K  # noqa: E402
 from hand_shapes import X, Y, Z  # noqa: E402
 
 PALETTE = {     # mid values: at 60% opacity over grass a dark tone is lost
@@ -294,4 +300,33 @@ def joints():
     return out
 
 
-H.build("e00A", "biped", PALETTE, make, joints())
+# ---------------------------------------------------------------- posture (unit_keys.overlay, laid over the family)
+HINGE, STOOP, NOD, FLEX = 10.0, 18.0, -22.0, 18.0    # degrees: hips and spine forward; head back up a little
+# (it still looks ahead, low and forward, and the hood's swept peak does not stand up), knee bend
+SINK = 2 * (KNEE - ANKLE) * (1 - math.cos(math.radians(FLEX)))       # the hips sink as the knees bend: feet stay put
+HUNCH = {"root": (0.0, 0.0, 0.0, 0.0, -SINK, 0.0), "pelvis": (HINGE,), "spine": (STOOP,), "head": (NOD,)}
+for _side in ("L", "R"):
+    HUNCH.update({f"thigh.{_side}": (-FLEX - HINGE,), f"shin.{_side}": (2 * FLEX,), f"foot.{_side}": (-FLEX,)})
+# strikes and casts: the arms turned back by the trunk's lean, so the ring sweeps the arc the family solved for it
+# (only the shoulder comes forward with the stoop) instead of dipping to the feet
+UPRIGHT_ARMS = {f"arm.{side}": (-HINGE - STOOP,) for side in ("L", "R")}
+
+
+def stooped(pose, fade):
+    """pose_at for one clip: `pose` at full weight, or eased out over the first `fade` share of it (the death falls
+    from a stoop, then the family lays the body down as it does for everyone)."""
+    def pose_at(f, first, last, contact):
+        w = 1.0 if fade is None else K.ease([(0.0, (1.0,)), (fade, (0.0,))], (f - first) / max(last - first, 1))[0]
+        return {bone: tuple(v * w for v in values) for bone, values in pose.items()}, {}
+    return pose_at
+
+
+def hunch(arm):
+    clips = {}
+    for act in bpy.data.actions:
+        pose = {**HUNCH, **UPRIGHT_ARMS} if act.name.startswith(("attack", "spell")) else HUNCH
+        clips[act.name] = (stooped(pose, 0.3 if act.name == "death" else None), tuple(pose), True)
+    K.overlay(arm, clips)
+
+
+H.build("e00A", "biped", PALETTE, make, joints(), keyed=hunch)
