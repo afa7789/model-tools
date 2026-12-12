@@ -7,7 +7,7 @@ eyes glowing in its shadow, and a long cloak from the shoulders as the main mass
 large torn tongues. No legs: the hips thin out into a trailing tail over a hover gap. One crescent blade in each hand
 (the original's, same grip). Pale spectral teal and lilac with violet flame accents: the junior, lighter and colder
 form of the Entidade da Aflição (e00A). The game draws the model at about 60% opacity and swings its cloth
-(castle_fight tools/cloth_table.py): mid-to-light values, shells that do not bury each other, the cloak wholly behind
+(tools/cloth_table.py): mid-to-light values, shells that do not bury each other, the cloak wholly behind
 the back in `cloak*` tones (top on the spine, hem and tongues on the tail bone) and the body tails in `streamer*`.
 Skeleton, joints, pose constants and every clip override are the original's (tools/blender/units/e00B.py), unchanged.
 """

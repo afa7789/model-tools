@@ -4,6 +4,13 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools/blender"))
+import game_paths  # noqa: E402
+
+try:
+    game_paths.game()
+except SystemExit:
+    raise unittest.SkipTest("reads the game's tables: needs the game checkout (CF_GAME)") from None
 
 import assign_model_clips as A  # noqa: E402
 

@@ -7,7 +7,7 @@ with the long ears through it, glowing eyes in its shadow, long cloak) as a spir
 a hair lock out of the hood, a few large smoke wisps and a low smoke skirt. Senior form of the Espírito Vingador
 (e00B): smoke-violet and slate, lime eyes and brow gem, gold lozenge belt, silver trim, one-spike pauldrons.
 The game draws it at about 60% opacity: mid values, a lighter hood and cowl, open shells.
-Cloth (castle_fight tools/cloth_table.py): the cloak is ONE piece of tone "cloak" on spine / pelvis / thighs, its hem
+Cloth (tools/cloth_table.py): the cloak is ONE piece of tone "cloak" on spine / pelvis / thighs, its hem
 tongues "cloak_md" touch it, the front tail is "loin"; no other tone carries a cloth word.
 Skeleton, joints, pose constants, the claw hand and the ring's four long tooth tips are the installed model's
 (tools/blender/units/e00A.py), unchanged: the grip is measured from them.

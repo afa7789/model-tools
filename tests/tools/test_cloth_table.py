@@ -8,6 +8,13 @@ from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools/blender"))
+import game_paths  # noqa: E402
+
+try:
+    game_paths.game()
+except SystemExit:
+    raise unittest.SkipTest("reads the game's tables: needs the game checkout (CF_GAME)") from None
 import cloth_table as C  # noqa: E402
 
 GLB = next(url for _, url, _ in C.model_rows())  # any current model: without a script its palette is unconfirmed

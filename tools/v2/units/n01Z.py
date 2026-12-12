@@ -9,7 +9,7 @@ hem in three points. One long pale blade forward in the right hand (stealth role
 scabbard slung on the left hip. Skeleton, joints, pose constants, the sword's line, tip and pommel are the original's
 (tools/blender/units/n01Z.py).
 
-The cape is cloth for the game (castle_fight tools/cloth_table.py): every piece of it in a `cape*` tone no other part
+The cape is cloth for the game (tools/cloth_table.py): every piece of it in a `cape*` tone no other part
 uses, wholly behind z = -0.05, its top on the spine, the rest on the pelvis and the hem shared with the thighs. Hood and
 cowl are rigid (`cowl*`, `hood*`: no cloth word).
 """

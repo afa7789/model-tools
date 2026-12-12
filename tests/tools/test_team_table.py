@@ -10,6 +10,13 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools/blender"))
+import game_paths  # noqa: E402
+
+try:
+    game_paths.game()
+except SystemExit:
+    raise unittest.SkipTest("reads the game's tables: needs the game checkout (CF_GAME)") from None
 T = importlib.import_module("team_table")
 
 

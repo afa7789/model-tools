@@ -17,7 +17,9 @@ run:
 test:
 	$(PY) -m unittest discover -s tests/tools -p "test_*.py"
 	$(PY) -m unittest discover -s tests/tools/blender
-	node --test tests/scripts/*.test.mjs
+	@# the icon tests read the game's icon manifest: skipped without a game checkout (tools/game_root.mjs exits 2)
+	@if node --input-type=module -e "await import('./tools/game_root.mjs')" 2>/dev/null; then \
+	  node --test tests/scripts/*.test.mjs; else echo "tests/scripts: no game checkout (CF_GAME), skipped"; fi
 
 lint:
 	uvx ruff check --select C901 --config 'lint.mccabe.max-complexity = 10' --extend-exclude tools/blender/vendor tools tests

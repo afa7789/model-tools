@@ -2738,7 +2738,7 @@ def clips(family, choice=None, grip=None, soft=1.0, fit=None):
 
 
 # The game starts an attack clip BEFORE the sim deals the hit, so that the clip's contact frame (the action's `contact`,
-# carried to the game by its tools/anchor_table.py) falls on the hit: the wind-up is seen, at the pace keyed here. A hit
+# carried to the game by tools/anchor_table.py) falls on the hit: the wind-up is seen, at the pace keyed here. A hit
 # the game could not foresee (the first blow on reaching the target) plays the frames before the contact squeezed into
 # CONTACT - 1 frames, as every attack was before.
 CONTACT = 6         # a work loop's first blow lands on this frame (a builder's clips play back to back, never foreseen)

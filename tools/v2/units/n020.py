@@ -10,7 +10,7 @@ pointing forward, two silver sickles crossed on the back and the silver crescent
 (the royal mark). Skeleton, joints, pose constants and the far end of each dagger are the original's
 (tools/blender/units/n020.py): the grip is measured from the blade's last ring and tip.
 
-The cape is cloth for the game (castle_fight tools/cloth_table.py): every piece of it in a `cape*` tone no other part
+The cape is cloth for the game (tools/cloth_table.py): every piece of it in a `cape*` tone no other part
 uses, wholly behind z = -0.05, its top on the spine, the rest on the pelvis and the hem shared with the thighs. Hood and
 tunic are rigid (`hood*`: no cloth word).
 """
