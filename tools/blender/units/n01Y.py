@@ -34,7 +34,10 @@ COAT = ("olive_lt", "olive", "olive_dk")
 SHOULDER, WRIST, TIP = (0.22, 1.2, 0.2), (0.76, 1.4, 0.12), (1.4, 1.27, -0.08)      # wing1; wing2 mirrors x
 
 # Montaria na escala da prancha (x KM); piloto ~36 % da altura (x KR) sentado no dorso, fuzil exagerado.
-KM, KR = 1.5, 1.17      # playtest alpha-19: piloto 1,3x maior (era 0,9: "humanoide muito pequeno")
+# 2026-12-12: montaria 1,5 -> 1,125 (-25 %) com o piloto igual: a unidade inteira encolhe na tela e o piloto fica do
+# tamanho dos elfos (vão quadril-pescoço na escala do jogo ~0,35, como n022/n006)
+KM, KR = 1.125, 1.17    # playtest alpha-19: piloto 1,3x maior (era 0,9: "humanoide muito pequeno")
+STRADDLE = KM / 1.5     # as pernas do piloto abraçam o tronco da ave: abertura na proporção da montaria
 MOUNT = {"k": KM, "piv": (0.0, 0.0, 0.0), "org": (0.0, 0.0, 0.0)}
 RIDER = {"k": KR, "piv": (0.0, 1.3, 0.1), "org": (0.0, 1.3 * KM, 0.1 * KM + 0.05)}
 XF = dict(MOUNT)
@@ -278,7 +281,7 @@ def rider_torso():
         pauldron = [(0.3, 2.0, 0.3), (0.3, 2.07, 0.12), (0.3, 2.0, -0.08), (0.52, 2.04, 0.28), (0.52, 2.08, 0.12), (0.52, 2.03, -0.06),
                     (0.7, 1.9, 0.26), (0.72, 1.92, 0.12), (0.7, 1.9, -0.04), (0.62, 1.78, 0.12), (0.4, 1.86, 0.3), (0.4, 1.86, -0.08)]
         hull(b, "helm", [flip(q, s) for q in pauldron])
-        hip, knee, ank = (s * 0.2, 1.4, 0.12), (s * 0.42, 1.24, 0.34), (s * 0.44, 0.98, 0.28)
+        hip, knee, ank = (s * 0.2, 1.4, 0.12), (s * (0.2 + 0.22 * STRADDLE), 1.24, 0.34), (s * (0.2 + 0.24 * STRADDLE), 0.98, 0.28)
         limb(b, "olive", hip, knee, (0.16, 0.17), (0.13, 0.14), swell=1.08, sides=6)
         blob(b, "olive", knee, 0.15, n=10)
         limb(b, "olive_dk", knee, ank, (0.13, 0.14), (0.11, 0.12), sides=6)
