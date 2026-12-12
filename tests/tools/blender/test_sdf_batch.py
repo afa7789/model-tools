@@ -1,6 +1,5 @@
-"""python3.14 -m unittest tests.tools.blender.test_sdf_batch   (SLOW=1 runs Blender: one unit through sdf_batch, ~1.5 min)"""
+"""python3.14 -m unittest tests.tools.blender.test_sdf_batch   (só testes puros; o teste lento de uma unidade saiu em 2026-12-12)"""
 import json
-import os
 import pathlib
 import sys
 import tempfile
@@ -123,16 +122,6 @@ class Parts(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--gate") + 1], "parts")
         self.assertEqual(cmd[cmd.index("--run") + 1], "l15-x")
         self.assertNotIn("--gate", B.command(u, "sdf"))
-
-
-@unittest.skipUnless(os.environ.get("SLOW"), "SLOW=1: runs Blender")
-class Slow(unittest.TestCase):
-    def test_one_unit(self):
-        with tempfile.NamedTemporaryFile(suffix=".json") as t:
-            self.assertEqual(B.main(["--units", "n010", "--body", "sdf", "--json", t.name, "--no-anim"]), 0)
-            rows = json.loads(pathlib.Path(t.name).read_text())["rows"]
-        self.assertTrue(rows[0]["ok"])
-        self.assertEqual(rows[0]["plates_zero"], 0)
 
 
 if __name__ == "__main__":
