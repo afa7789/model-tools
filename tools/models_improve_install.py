@@ -11,9 +11,10 @@ A rifle levelled ahead, a halo or a banner changes that box, and with it the siz
    <game>/assets/units/<id>/ and updates the row (sha256, clips by name);
 2. `scale` becomes base scale x new norm / base norm, where base is the row and the GLB at git ref --base of the game
    (not the working tree: installing twice gives the same number);
-3. in the game: tools/assign_model_clips.py, then the unit's files in assets/models/ are removed (in a worktree they
-   are links into the main checkout, and nothing may write through them) and scripts/fetch_models.mjs prepares them
-   again. assets/models/*.tsv that are links become real files first, for the same reason.
+3. tools/assign_model_clips.py runs on the game (CF_GAME), then the unit's files in assets/models/ are removed (in a
+   worktree they are links into the main checkout, and nothing may write through them) and the game's
+   scripts/fetch_models.mjs prepares them again. assets/models/*.tsv that are links become real files first, for the
+   same reason.
 
 Prints one line per unit: norm, scale and footprint (the collision radius follows it: data/unit_collision.tsv)
 before -> after. Cooked models (<id>.cook) are dropped, the game falls back to the GLB; `make cook` there remakes them.
@@ -21,6 +22,7 @@ before -> after. Cooked models (<id>.cook) are dropped, the game falls back to t
 import argparse
 import json
 import math
+import os
 import pathlib
 import re
 import struct
@@ -229,7 +231,8 @@ def main(argv=None):
     for line in rescale(game, args.base, users):
         print(line)
     real_tables(game)       # before anything writes assets/models/manifest.tsv
-    subprocess.run([sys.executable, "tools/assign_model_clips.py"], cwd=game, check=True)
+    amc = pathlib.Path(__file__).resolve().parent / "assign_model_clips.py"  # ours, run on the game checkout
+    subprocess.run([sys.executable, str(amc)], cwd=game, env={**os.environ, "CF_GAME": str(game)}, check=True)
     unlink_prepared(game, users)
     unlink_stale(game)
     subprocess.run(["node", "scripts/fetch_models.mjs"], cwd=game, check=True, stdout=subprocess.DEVNULL)

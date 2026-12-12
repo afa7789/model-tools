@@ -1,0 +1,14 @@
+#! --map ghostwood --no-fog
+# Steam: header (920x430). Seis campeões de frente, o bastião VERMELHO à direita; a logo vai à esquerda.
+# Ocaso, Necrópole, Marca do Gelo, Despertos, Coroa e Corrompidos.
+cam 45.8 4.7 0.42
+pitch 24
+yaw 10
+pin
+park 50 21
+unit e00B 44.0 7.2 red
+unit n00E 45.0 6.6 red
+unit n013 46.2 7.2 red
+unit h03N 47.4 6.5 red
+unit h0A2 48.5 7.3 red
+unit n01E 49.6 6.8 red

@@ -1,0 +1,6 @@
+#! --map naga-coast --no-fog --team-size 3 --blue-race mech --red-race orc
+# itch: banner "Construa, não comande" (960x320). A base azul no começo de uma partida 3v3 de IAs (o Baronato e
+# os dois aliados que a semente sorteia): os builders erguendo a fileira de prédios, as primeiras unidades saindo.
+cam -46 -9.5 0.75
+pitch 40
+ai

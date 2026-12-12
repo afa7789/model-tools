@@ -27,7 +27,6 @@ artifacts/reference
 /data/scenery_models.tsv
 /data/unit_av_ideas.json
 /tools/glb_import_check.cpp
-/tools/assign_model_clips.py
 
 # paper: reference PDFs and the TRELLIS baseline (30 GB) stay in ../IA_gen_paper (CF_PAPER)
 paper/papers/*

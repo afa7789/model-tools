@@ -1,0 +1,35 @@
+#! --map permafrost --no-fog --lab wind,dither,sky_fog,shore,team_colour
+# Steam: library hero (3840x1240, janela 1920x620, sem logo). Panorama da lane cheia: Corrompidos, Ermo e Academia
+# (azul) contra Baronato, Arquipélago e Marca do Gelo (vermelho), duas colunas presas que se encontram no meio.
+cam 0 -0.6 0.72
+pitch 32
+pin
+park 0 21
+unit n01I -1.30 -1.60 blue
+unit n01H -2.75 -1.20 blue
+unit n01G -4.20 -1.60 blue
+unit n01E -5.65 -1.20 blue
+unit n02S -7.10 -1.60 blue
+unit n02X -8.55 -1.20 blue
+unit n02Y -10.00 -1.60 blue
+unit n030 -1.30 0.60 blue
+unit n022 -2.75 0.20 blue
+unit n006 -4.20 0.60 blue
+unit e005 -5.65 0.20 blue
+unit h00W -7.10 0.60 blue
+unit n019 -8.55 0.20 blue
+unit n02W -10.00 0.60 blue
+unit h06S 1.30 -1.60 red
+unit h06T 2.75 -1.20 red
+unit n01X 4.20 -1.60 red
+unit n01T 5.65 -1.20 red
+unit n00X 7.10 -1.60 red
+unit n00S 8.55 -1.20 red
+unit n00I 10.00 -1.60 red
+unit n007 1.30 0.60 red
+unit n016 2.75 0.20 red
+unit n018 4.20 0.60 red
+unit n011 5.65 0.20 red
+unit n017 7.10 0.60 red
+unit n010 8.55 0.20 red
+unit h098 10.00 0.60 red

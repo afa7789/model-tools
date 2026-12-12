@@ -1,0 +1,29 @@
+#! --map oil-front --no-fog --lab wind,dither,sky_fog,shore,team_colour
+# Steam: main capsule (1232x706). A batalha grande no meio da lane: Coroa, Academia e Mata (azul) contra
+# Caos, Necrópole e Baronato (vermelho), presos em duas linhas coladas: lutam no lugar; a foto é o último quadro.
+cam 16 -1.2 0.62
+pitch 34
+pin
+park 16 21
+unit hfoo 13.84 -3.99 blue
+unit hfoo 13.71 -1.70 blue
+unit h03A 14.05 -2.85 blue
+unit h03B 13.09 -5.24 blue
+unit n006 13.43 -0.25 blue
+unit n022 12.57 -2.12 blue
+unit n022 12.43 -3.89 blue
+unit e005 11.88 -0.66 blue
+unit e00F 12.89 1.00 blue
+unit n029 13.51 -6.07 blue
+unit n01N 12.76 -6.49 blue
+unit n009 18.16 -3.99 red
+unit n009 18.30 -1.91 red
+unit n00A 17.95 -2.95 red
+unit n008 18.84 -0.25 red
+unit n00B 18.49 -5.65 red
+unit n01K 19.03 -4.61 red
+unit u005 19.59 -2.53 red
+unit u007 18.89 0.79 red
+unit h06S 19.91 -5.45 red
+unit h06T 19.64 -0.45 red
+unit n01T 18.03 0.38 red

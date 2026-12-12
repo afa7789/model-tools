@@ -25,7 +25,7 @@ python3.14 tools/hand_models_install.py --game $G --write <ids>   # copy GLB + p
 ```bash
 cd $G
 node scripts/fetch_models.mjs --only <id1>,<id2>     # sha256 + .rig/.joints for these rows only
-python3 tools/assign_model_clips.py --check          # = make model-clips-check; on drift run it without --check, then --check again
+make model-clips-check                               # our tools/assign_model_clips.py; on drift: make model-clips, then the check again
 ./build/model_cook cook assets/models <id>           # one id per call (substring filter); needs a window
 ```
 - `make glb-check` only if `build/glb_import_check` is missing.

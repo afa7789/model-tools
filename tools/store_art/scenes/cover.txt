@@ -1,0 +1,11 @@
+#! --map classic --no-fog
+# itch: capa (630x500). Horda, Arquipélago, Baronato e Bambu de frente, na frente do bastião azul.
+cam -50.2 4.3 0.4
+pitch 24
+yaw -8
+pin
+park -50 21
+unit o002 -51.9 7.4 blue
+unit n007 -50.85 6.8 blue
+unit n03J -49.45 7.6 blue
+unit n01X -48.3 7.0 blue

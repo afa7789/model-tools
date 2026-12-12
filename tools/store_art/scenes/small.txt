@@ -1,0 +1,8 @@
+#! --map desert --no-fog
+# Steam: small capsule (462x174, janela 924x348). O Dragão Vermelho do Caos de perto, à direita; a logo à esquerda.
+cam 44.6 3.6 0.36
+pitch 26
+yaw 20
+pin
+park 30 21
+unit n001 46.4 6.0 red

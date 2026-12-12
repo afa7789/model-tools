@@ -13,5 +13,4 @@ for f in compendium.json models.tsv unit_anim.tsv unit_av_ideas.json building_mo
 link "$GAME/assets" assets
 link "$GAME/reports/design" reports/design   # art bible + race redesigns (unit_facts.py): the game's art profile
 link "$GAME/tools/glb_import_check.cpp" tools/glb_import_check.cpp
-link "$GAME/tools/assign_model_clips.py" tools/assign_model_clips.py   # inject_clips/rig_static: AMC.rows
 echo "game links -> $GAME"

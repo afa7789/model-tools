@@ -71,5 +71,22 @@ open artifacts/model-sheets/hand/hfoo/         # model.glb, sheet.png, clips.png
 Com ele, `hand_review.sh` também instala o GLB no jogo e os scripts de lote/prédios/mapas funcionam. Sem ele, esses
 scripts param pedindo `CF_GAME`.
 
+### Usado pelo castle_fight
+
+O jogo não guarda ferramenta de arte: chama as daqui pelo Makefile dele (`MODEL_TOOLS`, padrão `../model-tools` ao
+lado do checkout principal), sempre com `CF_GAME=<o checkout do jogo>`. Quem acha o jogo: `tools/game_root.mjs`
+(Node) e `tools/blender/game_paths.py` (Python): `CF_GAME`, senão o link `./game`, senão `../castle_fight`.
+
+| aqui | o quê | no jogo |
+|---|---|---|
+| `tools/assign_model_clips.py`, `anchor_table.py`, `cloth_table.py`, `team_table.py` | tabelas tiradas dos GLBs | `make model-clips[-check]`, `anchors[-check]`, `cloth[-check]`, `team[-check]` |
+| `tools/ui_skin/draw_kit.mjs` | kit da UI (`assets/ui/skin0.png` + `skin.tsv`) | `make ui-skin[-check]` |
+| `tools/icon_art/` | ícones por IA (lê o manifesto `tools/icon_art/specs.mjs` etc. do jogo) | `make icons-art`, `icons-sheets[-plan]` |
+| `tools/blender/library_books.py`, `training_scenery.py` | arte da Library, cenário do Training Grounds | `make library-art` |
+| `scripts/fetch_fx_sprites.mjs` | folhas do PixelFX em `assets/fx` | `make fx-sprites` |
+| `tools/lore_art/`, `tools/end_beat_art/`, `tools/store_art/` (+ `store_art_diff.py`), `scripts/race_icons/`, `scripts/gen_chimney_smoke.mjs` | pranchas, abertura do fim, arte da loja, ícones de raça, fumaça dos prédios | `CF_GAME=<jogo> node ...` daqui; os `.sh` da loja rodam da raiz do jogo |
+
+Vieram do castle_fight em 2026-12-12 (commit `5b643cdc`), no mesmo caminho relativo.
+
 Fora do git: `output/` (muda com `CF_PIPELINE_OUT`); PDFs dos papers e baseline TRELLIS (~30 GB) numa pasta à parte
 (`CF_PAPER=<pasta>` com `papers/` e `baseline/`; lista em `paper/papers/README.md`).

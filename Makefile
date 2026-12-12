@@ -17,6 +17,7 @@ run:
 test:
 	$(PY) -m unittest discover -s tests/tools -p "test_*.py"
 	$(PY) -m unittest discover -s tests/tools/blender
+	node --test tests/scripts/*.test.mjs
 
 lint:
 	uvx ruff check --select C901 --config 'lint.mccabe.max-complexity = 10' --extend-exclude tools/blender/vendor tools tests
