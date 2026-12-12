@@ -40,7 +40,7 @@ BODY = 0.7                                    # altura da espinha: o disco intei
 SPINE = [(0, BODY, -0.45), (0, 0.72, 0.05), (0, 0.74, 0.45)]
 NECK = [(0, 0.74, 0.45), (0, 0.76, 0.72), (0, 0.78, 0.95)]      # pescoco curto deitado a frente, no nivel do corpo
 HEAD_TIP, JAW_A, JAW_B = (0, 0.78, 1.45), (0, 0.71, 0.98), (0, 0.69, 1.32)
-TAIL = [(0, BODY, -0.45), (0, BODY, -0.82), (0, BODY, -1.18), (0, BODY, -1.52)]
+TAIL = [(0, BODY, -0.45), (0, BODY, -0.78), (0, BODY, -1.08), (0, BODY, -1.36)]
 FRONT = {"hip": (0.3, 0.62, 0.32), "elbow": (0.46, 0.52, 0.4), "hand": (0.44, 0.38, 0.54)}       # patas curtas, abertas
 HIND = {"hip": (0.32, 0.6, -0.3), "knee": (0.48, 0.5, -0.42), "foot": (0.44, 0.36, -0.52)}       # para o lado, rente ao disco
 SHOULDER, WRIST, ROOT = (0.42, 0.75, 0.3), (1.02, 1.15, 0.05), (0.42, 0.71, -0.34)    # ombro e raiz na borda do disco
@@ -65,12 +65,12 @@ EDGE_TONE = ["dark", "dark", "dark", "dark", "V", "dark", "dark", "dark", "dark"
 THROAT = (4,)               # so a aresta do ventre: a faixa estreita de garganta do original, nunca um papo
 T1, T2, T3, S1, S2, N1, N2 = "tail.1", "tail.2", "tail.3", "spine.1", "spine.2", "neck.1", "neck.2"
 RINGS = [   # y, z, meia largura, alcance dorsal, alcance ventral, pesos: largo e baixo, um losango visto de cima
-    (BODY, -1.53, 0.03, 0.025, 0.025, {T3: 1}),
-    (BODY, -1.36, 0.05, 0.035, 0.03, {T3: 1}),
-    (BODY, -1.18, 0.075, 0.045, 0.04, {T3: 0.5, T2: 0.5}),
-    (BODY, -1.0, 0.1, 0.055, 0.05, {T2: 1}),
-    (BODY, -0.82, 0.14, 0.065, 0.06, {T2: 0.5, T1: 0.5}),   # cauda chata, uma fita que afina
-    (BODY, -0.64, 0.22, 0.085, 0.08, {T1: 1}),
+    (BODY, -1.37, 0.03, 0.025, 0.025, {T3: 1}),
+    (BODY, -1.22, 0.05, 0.035, 0.03, {T3: 1}),
+    (BODY, -1.06, 0.075, 0.045, 0.04, {T3: 0.5, T2: 0.5}),
+    (BODY, -0.9, 0.1, 0.055, 0.05, {T2: 1}),
+    (BODY, -0.76, 0.14, 0.065, 0.06, {T2: 0.5, T1: 0.5}),   # cauda chata, uma fita que afina
+    (BODY, -0.61, 0.22, 0.085, 0.08, {T1: 1}),
     (BODY, -0.45, 0.34, 0.11, 0.1, {T1: 0.5, S1: 0.5}),     # bacia: o fundo do disco
     (0.71, -0.22, 0.48, 0.14, 0.13, {S1: 1}),
     (0.72, 0.05, 0.56, 0.155, 0.145, {S1: 0.5, S2: 0.5}),   # o disco no mais largo
@@ -121,7 +121,8 @@ def frill():
             zm = (za + zb) / 2
             (wa, _), (wb, _), (wm, bones) = edge(za), edge(zb), edge(zm)
             bone = max(bones, key=bones.get)
-            pts = [(s * (wa - 0.06), BODY + dy, za) for dy in (-0.02, 0.02)] + [(s * (wb - 0.06), BODY + dy, zb) for dy in (-0.02, 0.02)]
+            pts = [(s * (wa - 0.06), BODY + dy, za + 0.015) for dy in (-0.02, 0.02)]     # lobos sobrepostos: sem aresta dividida
+            pts += [(s * (wb - 0.06), BODY + dy, zb - 0.015) for dy in (-0.02, 0.02)]
             pts += [(s * (wm + 0.13), BODY + dy, zm - 0.03) for dy in (-0.012, 0.012)]
             S.hull(bone, FLESH, pts)
 
@@ -184,10 +185,10 @@ def collar():
 
 def fork():
     """O garfo da cauda: duas pontas abertas em V, chatas, no plano da cauda."""
-    S.hull(T3, CLAW, S.ball((0, BODY, -1.52), (0.08, 0.045, 0.08), n=10))
+    S.hull(T3, CLAW, S.ball((0, BODY, -1.36), (0.08, 0.045, 0.08), n=10))
     for s in (-1, 1):
-        S.sweep(T3, CLAW, [((s * 0.03, BODY, -1.48), 0.035, 0.07), ((s * 0.15, BODY, -1.63), 0.035, 0.07),
-                           ((s * 0.25, BODY, -1.76), 0.03, 0.055), ((s * 0.3, BODY, -1.9), 0.0)], side=Y, sides=5)
+        S.sweep(T3, CLAW, [((s * 0.03, BODY, -1.32), 0.035, 0.07), ((s * 0.15, BODY, -1.47), 0.035, 0.07),
+                           ((s * 0.25, BODY, -1.6), 0.03, 0.055), ((s * 0.3, BODY, -1.74), 0.0)], side=Y, sides=5)
 
 
 def claws(bone, a, tips, r):

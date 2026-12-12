@@ -37,12 +37,12 @@ IRON = ("collar_lt", "collar", "collar")
 BODY = 0.7                                    # altura da espinha: o disco inteiro fica num plano so
 SPINE = [(0, BODY, -0.48), (0, 0.72, 0.0), (0, 0.74, 0.4)]
 NECK = [(0, 0.74, 0.4), (0, 0.76, 0.66), (0, 0.78, 0.9)]       # pescoco curto deitado a frente, no nivel do corpo
-HEAD_TIP, JAW_A, JAW_B = (0, 0.78, 1.38), (0, 0.71, 0.94), (0, 0.69, 1.28)
-TAIL = [(0, BODY, -0.48), (0, BODY, -0.85), (0, BODY, -1.2), (0, BODY, -1.52)]
+HEAD_TIP, JAW_A, JAW_B = (0, 0.78, 1.32), (0, 0.71, 0.94), (0, 0.69, 1.23)
+TAIL = [(0, BODY, -0.48), (0, BODY, -0.78), (0, BODY, -1.05), (0, BODY, -1.3)]
 HIP, KNEE, TOE = (0.3, 0.6, -0.36), (0.48, 0.5, -0.48), (0.44, 0.36, -0.58)     # patas curtas, abertas para o lado
 SH, EL, HAND = (0.3, 0.62, 0.26), (0.46, 0.52, 0.34), (0.44, 0.4, 0.46)
 SHOULDER, WRIST, ROOT = (0.42, 0.75, 0.22), (1.0, 1.15, -0.05), (0.44, 0.71, -0.4)    # ombro e raiz na borda do disco
-FINGERS = [(1.6, 1.4, -0.88), (1.4, 0.95, -0.86), (1.1, 0.8, -0.82), (0.7, 0.75, -0.64)]     # asas longas, pontudas
+FINGERS = [(1.48, 1.38, -0.86), (1.32, 0.95, -0.84), (1.1, 0.8, -0.82), (0.7, 0.75, -0.64)]     # asas longas, pontudas
 
 
 def lerp(a, b, t):
@@ -62,12 +62,12 @@ SECTION = [(0.0, 1.0), (0.7, 0.62), (1.0, 0.0), (0.8, -0.6), (0.4, -1.0), (-0.4,
 EDGE_TONE = ["purple_lt", "purple", "purple_md", "cream_dk", "cream", "cream_dk", "purple_md", "purple", "purple_lt"]
 T1, T2, T3, S1, S2, N1, N2 = "tail.1", "tail.2", "tail.3", "spine.1", "spine.2", "neck.1", "neck.2"
 RINGS = [   # y, z, meia largura, alcance dorsal, alcance ventral, pesos: largo e baixo, um disco redondo visto de cima
-    (BODY, -1.53, 0.03, 0.025, 0.025, {T3: 1}),
-    (BODY, -1.38, 0.05, 0.035, 0.03, {T3: 1}),
-    (BODY, -1.2, 0.07, 0.045, 0.04, {T3: 0.5, T2: 0.5}),
-    (BODY, -1.02, 0.09, 0.05, 0.045, {T2: 1}),
-    (BODY, -0.85, 0.12, 0.06, 0.055, {T2: 0.5, T1: 0.5}),    # cauda chata, uma fita que afina
-    (BODY, -0.68, 0.2, 0.08, 0.075, {T1: 1}),
+    (BODY, -1.31, 0.03, 0.025, 0.025, {T3: 1}),
+    (BODY, -1.19, 0.05, 0.035, 0.03, {T3: 1}),
+    (BODY, -1.05, 0.07, 0.045, 0.04, {T3: 0.5, T2: 0.5}),
+    (BODY, -0.92, 0.09, 0.05, 0.045, {T2: 1}),
+    (BODY, -0.8, 0.12, 0.06, 0.055, {T2: 0.5, T1: 0.5}),    # cauda chata, uma fita que afina
+    (BODY, -0.65, 0.2, 0.08, 0.075, {T1: 1}),
     (BODY, -0.5, 0.36, 0.11, 0.1, {T1: 0.5, S1: 0.5}),       # bacia: o fundo do disco
     (0.71, -0.3, 0.5, 0.14, 0.13, {S1: 1}),
     (0.72, -0.05, 0.55, 0.155, 0.145, {S1: 0.5, S2: 0.5}),   # o disco no mais largo
@@ -112,7 +112,8 @@ def frill():
             zm = (za + zb) / 2
             (wa, _), (wb, _), (wm, bones) = edge(za), edge(zb), edge(zm)
             bone = max(bones, key=bones.get)
-            pts = [(s * (wa - 0.06), BODY + dy, za) for dy in (-0.02, 0.02)] + [(s * (wb - 0.06), BODY + dy, zb) for dy in (-0.02, 0.02)]
+            pts = [(s * (wa - 0.06), BODY + dy, za + 0.015) for dy in (-0.02, 0.02)]     # lobos sobrepostos: sem aresta dividida
+            pts += [(s * (wb - 0.06), BODY + dy, zb - 0.015) for dy in (-0.02, 0.02)]
             pts += [(s * (wm + 0.13), BODY + dy, zm - 0.03) for dy in (-0.012, 0.012)]
             S.hull(bone, SHADE, pts)
 
@@ -122,13 +123,13 @@ def head():
     """Ponta de flecha chata: larga atras, fina no focinho, mandibula creme em pa sob ela, olhos verdes rasgados nas
     quinas; por cima o escudo largo de borda serrilhada, com os chifres-orelha ameixa nas pontas."""
     skull = [(0.17, 0.72, 0.86), (0.17, 0.85, 0.86), (0, 0.87, 0.88), (0.23, 0.78, 1.0), (0.2, 0.85, 1.03), (0, 0.88, 1.03),
-             (0.2, 0.72, 1.02), (0.09, 0.82, 1.25), (0, 0.83, 1.25), (0.09, 0.735, 1.25), (0.02, 0.78, 1.4)]
+             (0.2, 0.72, 1.02), (0.09, 0.82, 1.2), (0, 0.83, 1.2), (0.09, 0.735, 1.2), (0.02, 0.78, 1.33)]
     S.hull("head", FLESH, both(skull))
     for s in (-1, 1):
         S.hull("head", "green", [flip(q, s) for q in ((0.225, 0.79, 0.97), (0.215, 0.83, 0.99), (0.17, 0.835, 1.12),
                                                       (0.185, 0.8, 1.11), (0.2, 0.81, 1.04))])         # olho rasgado na quina
     S.hull("jaw", ("cream", "cream_dk", "cream_dk"),
-           both([(0.16, 0.725, 0.9), (0.15, 0.67, 0.92), (0.07, 0.725, 1.3), (0.05, 0.68, 1.3), (0, 0.66, 1.0), (0, 0.68, 1.33)]))
+           both([(0.16, 0.725, 0.9), (0.15, 0.67, 0.92), (0.07, 0.725, 1.24), (0.05, 0.68, 1.24), (0, 0.66, 1.0), (0, 0.68, 1.27)]))
     shield()
 
 
@@ -154,10 +155,10 @@ def collar():
 
 def pincer():
     """A pinca da cauda: duas garras ameixa grossas que abrem e voltam a fechar na ponta, chatas, no plano da cauda."""
-    S.hull(T3, HORN, S.ball((0, BODY, -1.52), (0.08, 0.045, 0.085), n=10))
+    S.hull(T3, HORN, S.ball((0, BODY, -1.3), (0.08, 0.045, 0.085), n=10))
     for s in (-1, 1):
-        S.sweep(T3, HORN, [((s * 0.03, BODY, -1.49), 0.035, 0.065), ((s * 0.16, BODY, -1.6), 0.04, 0.07),
-                           ((s * 0.21, BODY, -1.72), 0.035, 0.06), ((s * 0.13, BODY, -1.88), 0.0)], side=Y, sides=5)
+        S.sweep(T3, HORN, [((s * 0.03, BODY, -1.27), 0.035, 0.065), ((s * 0.16, BODY, -1.38), 0.04, 0.07),
+                           ((s * 0.21, BODY, -1.5), 0.035, 0.06), ((s * 0.13, BODY, -1.66), 0.0)], side=Y, sides=5)
 
 
 def claws(bone, a, tips, r):
