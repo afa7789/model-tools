@@ -1020,6 +1020,57 @@ def wear(c, w, h, seed, dark):
     c.rect(w - 2, h - 2, 2, 2, dark)
 
 
+# os estilos de lombada do enchimento (FILLERS), cada um desenhado por cima da base: (canvas, w, h, base, acento, titulo)
+def _double_rule(c, w, h, base_r, acc_r, title):
+    c.rect(2, 15, w - 4, 1, acc_r[1])
+    c.rect(2, h - 17, w - 4, 1, acc_r[1])
+
+
+def _label(c, w, h, base_r, acc_r, title):
+    c.rect(3, h // 2 - 9, w - 6, 18, CREAM)  # etiqueta
+    for dy in (-6, -1, 4):
+        c.rect(5, h // 2 + dy, w - 10, 2, base_r[0])
+
+
+def _stud(c, w, h, base_r, acc_r, title):
+    c.disk(w // 2, h // 2, 3.5, acc_r[2])
+    c.disk(w // 2, h // 2, 1.5, base_r[0])
+
+
+def _ironbound(c, w, h, base_r, acc_r, title):
+    """Ferragens: cantoneiras de metal e tres nervuras."""
+    for y in (0, h - 6):
+        c.rect(0, y, w, 6, IRON_R[1])
+        c.rect(w // 2 - 1, y + 2, 2, 2, acc_r[3])
+    for k in (1, 2, 3):
+        c.rect(2, h * k // 4 - 1, w - 4, 2, acc_r[1])
+
+
+def _titled(c, w, h, base_r, acc_r, title):
+    """Etiqueta com titulo curto."""
+    c.rect(2, h // 2 - 20, w - 4, 40, CREAM)
+    c.rect(2, h // 2 - 20, w - 4, 1, base_r[0])
+    c.rect(2, h // 2 + 19, w - 4, 1, base_r[0])
+    if title:
+        bits = np.rot90(text_bits(title, 1, 1), -1)  # de cima para baixo, como as lombadas
+        bh, bw = bits.shape
+        stamp(c.img, bits, (w - bw) // 2, h // 2 - bh // 2, base_r[0])
+
+
+def _diamonds(c, w, h, base_r, acc_r, title):
+    """Losangos repetidos."""
+    for y in range(14, h - 14, 12):
+        c.poly([(w / 2, y - 4), (w / 2 + 4, y), (w / 2, y + 4), (w / 2 - 4, y)], acc_r[2])
+
+
+def _ribbon(c, w, h, base_r, acc_r, title):
+    """Couro liso, fita de leitura ao pe."""
+    c.rect(w // 2 - 1, h - 16, 2, 16, RED_R[2])
+
+
+FILLER_STYLES = {1: _double_rule, 2: _label, 3: _stud, 4: _ironbound, 5: _titled, 6: _diamonds, 7: _ribbon}   # 0: so os filetes
+
+
 def design_filler(w, h, base, accent, style, title="", seed=0):
     base_r, acc_r = ramp(hexrgb(base)), ramp(hexrgb(accent))
     c = Canvas(w, h, base_r[2])
@@ -1028,35 +1079,8 @@ def design_filler(w, h, base, accent, style, title="", seed=0):
     if style != 6:
         c.rect(2, 9, w - 4, 2, acc_r[2])
         c.rect(2, h - 12, w - 4, 2, acc_r[2])
-    if style == 1:
-        c.rect(2, 15, w - 4, 1, acc_r[1])
-        c.rect(2, h - 17, w - 4, 1, acc_r[1])
-    if style == 2:
-        c.rect(3, h // 2 - 9, w - 6, 18, CREAM)  # etiqueta
-        for dy in (-6, -1, 4):
-            c.rect(5, h // 2 + dy, w - 10, 2, base_r[0])
-    if style == 3:
-        c.disk(w // 2, h // 2, 3.5, acc_r[2])
-        c.disk(w // 2, h // 2, 1.5, base_r[0])
-    if style == 4:  # ferragens: cantoneiras de metal e tres nervuras
-        for y in (0, h - 6):
-            c.rect(0, y, w, 6, IRON_R[1])
-            c.rect(w // 2 - 1, y + 2, 2, 2, acc_r[3])
-        for k in (1, 2, 3):
-            c.rect(2, h * k // 4 - 1, w - 4, 2, acc_r[1])
-    if style == 5:  # etiqueta com titulo curto
-        c.rect(2, h // 2 - 20, w - 4, 40, CREAM)
-        c.rect(2, h // 2 - 20, w - 4, 1, base_r[0])
-        c.rect(2, h // 2 + 19, w - 4, 1, base_r[0])
-        if title:
-            bits = np.rot90(text_bits(title, 1, 1), -1)  # de cima para baixo, como as lombadas
-            bh, bw = bits.shape
-            stamp(c.img, bits, (w - bw) // 2, h // 2 - bh // 2, base_r[0])
-    if style == 6:  # losangos repetidos
-        for y in range(14, h - 14, 12):
-            c.poly([(w / 2, y - 4), (w / 2 + 4, y), (w / 2, y + 4), (w / 2 - 4, y)], acc_r[2])
-    if style == 7:  # couro liso, fita de leitura ao pe
-        c.rect(w // 2 - 1, h - 16, 2, 16, RED_R[2])
+    if style in FILLER_STYLES:
+        FILLER_STYLES[style](c, w, h, base_r, acc_r, title)
     wear(c, w, h, seed, base_r[0])
     return c.img, base_r, acc_r
 
@@ -1189,6 +1213,10 @@ def render_shelf(outdir, preview):
     for name, (w, h, rows, strapped) in STACKS.items():
         pal = sum((ramp(hexrgb(r[2])) for r in rows), []) + GOLD_R + [CREAM, (60, 34, 24), INK, tuple(int(c * 0.75) for c in CREAM)]
         render_prop(name, w, h, stack_builder(rows, strapped), pal, outdir, preview)
+    render_emblems(outdir, preview)
+
+
+def render_emblems(outdir, preview):
     for b in BOOKS:
         render_emblem(b, outdir, preview)
 
@@ -1217,8 +1245,7 @@ def main():
     if a.only in ("all", "shelf"):
         render_shelf(a.out, a.preview)
     if a.only == "emblems":
-        for b in BOOKS:
-            render_emblem(b, a.out, a.preview)
+        render_emblems(a.out, a.preview)
     if a.only in ("all", "icons"):
         render_icon_library(a.icons_out, a.preview)
         render_icon_training(a.icons_out, a.preview)

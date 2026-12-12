@@ -136,10 +136,7 @@ def sentinel():
     box("yard", p["yard"], (0, 0, 0.12), (half * 2 - 0.4, half * 2 - 0.6, 0.07), bevel=0.02)
     w = 2.1
     # Cortinas em talude: fundo e laterais inteiros; a frente em duas metades ladeando a portaria.
-    for along_x, fixed in ((True, w), (True, -w), (False, -w)):
-        kit.battered_wall(p["stone"], p["foot"], -w + 0.7, w - 0.7, fixed, along_x, height=1.2, thick=0.7, cap=p["deck"], n_merlons=5)
-    kit.battered_wall(p["stone"], p["foot"], -w + 0.7, -0.85, w, False, height=1.2, thick=0.7, cap=p["deck"], n_merlons=2)
-    kit.battered_wall(p["stone"], p["foot"], 0.85, w - 0.7, w, False, height=1.2, thick=0.7, cap=p["deck"], n_merlons=2)
+    kit.curtain(p["stone"], p["foot"], w, 0.7, 0.85, height=1.2, thick=0.7, cap=p["deck"])
     # Convés claro e musgo no pé: o plano de cima é o que a câmera lê.
     for s in (-1, 1):
         box("walk", p["deck"], (0, s * w, 1.22), (2 * w - 1.7, 0.36, 0.05), bevel=0.0)
@@ -179,15 +176,12 @@ def sentinel():
     box("keep_deck", p["deck"], (kx, 0.1, 1.6), (2.4, 2.18, 0.05), bevel=0.0)
     kit.merlons(p["deck"], kx - 1.0, kx + 1.0, 1.68, 5, (0.2, 0.13, 0.17, 1.08), True)
     kit.merlons(p["deck"], kx - 1.0, kx + 1.0, 1.68, 5, (0.2, 0.13, 0.17, -0.88), True)
-    for y in (-0.55, 0.1, 0.75):
-        kit.window(p["dark"], p["glass"], (kx + 1.25, y, 0.75), "x+", w=0.14, h=0.4)
-    for x in (kx - 0.6, kx + 0.15):
-        kit.window(p["dark"], p["glass"], (x, 1.25, 0.75), "y+", w=0.14, h=0.4)
+    kit.windows(p["dark"], p["glass"], [((kx + 1.25, y, 0.75), "x+") for y in (-0.55, 0.1, 0.75)]
+                + [((x, 1.25, 0.75), "y+") for x in (kx - 0.6, kx + 0.15)], w=0.14, h=0.4)
     box("keep_mid", p["stone"], (kx - 0.2, -0.1, 1.6), (1.55, 1.45, 0.85), bevel=0.04, taper=0.92, taper_y=0.92)
     box("keep_mid_trim", p["trim"], (kx - 0.2, -0.1, 2.42), (1.6, 1.5, 0.08), bevel=0.0)
     box("keep_mid_deck", p["deck"], (kx - 0.2, -0.1, 2.5), (1.5, 1.4, 0.05), bevel=0.0)
-    for y in (-0.4, 0.2):
-        kit.window(p["dark"], p["glass"], (kx - 0.2 + 0.78, y, 2.0), "x+", w=0.12, h=0.34)
+    kit.windows(p["dark"], p["glass"], [((kx - 0.2 + 0.78, y, 2.0), "x+") for y in (-0.4, 0.2)], w=0.12, h=0.34)
     bx, by = kx - 0.35, -0.1
     box("belfry", p["stone"], (bx, by, 2.5), (0.9, 0.9, 0.9), bevel=0.03, taper=0.92, taper_y=0.92)
     box("belfry_band", p["gold"], (bx, by, 3.0), (0.94, 0.94, 0.06), bevel=0.0)
@@ -242,9 +236,7 @@ def scourge_palette():
 
 def spike_crown(p, pos, r, z, count, height=0.32):
     """Coroa de espinhos de ferro numa torre."""
-    for i in range(count):
-        a = i * math.tau / count
-        kit.spike(p["gold"], (pos[0] + math.cos(a) * r, pos[1] + math.sin(a) * r, z), height=height, radius=0.045, lean=(math.cos(a) * 0.05, math.sin(a) * 0.05))
+    kit.spike_ring(p["gold"], pos, r, z, count, height=height, radius=0.045, lean=0.05)
 
 
 def gothic_tower(p, pos, r, h, roof_h, sides=8, lean=0.0):
@@ -287,10 +279,7 @@ def scourge():
     kit.merlons(p["deck"], -0.8, 0.8, 1.88, 4, (0.22, 0.14, 0.2, gx + 0.38), False)
     box("gate_maw", p["dark"], (gx + 0.46, 0, 0.12), (0.1, 0.84, 1.0), bevel=0.0)
     cyl("gate_arch", p["dark"], (gx + 0.46, 0, 1.0), 0.42, 0.1, sides=3, bevel=0.0, rot=("Y", math.radians(90)))
-    for y in (-0.3, -0.1, 0.1, 0.3):
-        box("gate_bar", p["door"], (gx + 0.53, y, 0.14), (0.04, 0.05, 1.1), bevel=0.0)
-    for z in (0.4, 0.8):
-        box("gate_cross", p["door"], (gx + 0.54, 0, z), (0.04, 0.84, 0.05), bevel=0.0)
+    kit.portcullis(p["door"], gx + 0.53, gx + 0.54, (-0.3, -0.1, 0.1, 0.3), (0.4, 0.8), (0.04, 0.05, 1.1), (0.04, 0.84, 0.05))
     for s in (-1, 1):
         kit.horn(p["bone"], (gx + 0.5, s * 0.75, 1.3), (1.0, 0.0), length=0.8, radius=0.14)
         flag(p, (gx + 0.5, s * 1.0, 1.0), height=1.3, facing=0.0)
@@ -307,10 +296,8 @@ def scourge():
     box("keep_deck", p["deck"], (kx, -0.05, 1.72), (2.3, 2.2, 0.05), bevel=0.0)
     kit.merlons(p["deck"], kx - 1.0, kx + 1.0, 1.78, 5, (0.2, 0.13, 0.17, 1.02), True)
     kit.merlons(p["deck"], kx - 1.0, kx + 1.0, 1.78, 5, (0.2, 0.13, 0.17, -1.12), True)
-    for y in (-0.7, -0.05, 0.6):
-        kit.window(p["dark"], p["glass"], (kx + 1.27, y, 0.75), "x+", w=0.12, h=0.42)
-    for x in (kx - 0.6, kx + 0.2):
-        kit.window(p["dark"], p["glass"], (x, 1.2, 0.75), "y+", w=0.12, h=0.42)
+    kit.windows(p["dark"], p["glass"], [((kx + 1.27, y, 0.75), "x+") for y in (-0.7, -0.05, 0.6)]
+                + [((x, 1.2, 0.75), "y+") for x in (kx - 0.6, kx + 0.2)], w=0.12, h=0.42)
     box("keep_mid", p["stone"], (kx - 0.25, 0.1, 1.72), (1.55, 1.5, 0.95), bevel=0.04, taper=0.9, taper_y=0.9)
     box("keep_mid_trim", p["trim"], (kx - 0.25, 0.1, 2.62), (1.62, 1.56, 0.09), bevel=0.0)
     box("keep_mid_deck", p["deck"], (kx - 0.25, 0.1, 2.71), (1.5, 1.44, 0.05), bevel=0.0)
@@ -325,9 +312,7 @@ def scourge():
     sx_, sy_ = kx - 0.3, 0.12
     cyl("spire_base", p["trim"], (sx_, sy_, 2.76), 0.34, 0.5, sides=8, top_radius=0.26, bevel=0.0)
     cyl("spire", p["gold"], (sx_, sy_, 3.2), 0.12, 1.5, sides=6, top_radius=0.05, bevel=0.0)
-    for i in range(4):
-        a = i * math.pi / 2 + 0.4
-        kit.spike(p["gold"], (sx_ + math.cos(a) * 0.2, sy_ + math.sin(a) * 0.2, 3.3), height=0.6, radius=0.05, lean=(math.cos(a) * 0.25, math.sin(a) * 0.25))
+    kit.spike_ring(p["gold"], (sx_, sy_), 0.2, 3.3, 4, height=0.6, radius=0.05, lean=0.25, phase=0.4)
     # Pátio: caminho escuro, gaiola de ferro, barris e estandarte rasgado.
     box("path", p["path"], (0.95, 0.0, 0.2), (2.0, 0.55, 0.03), bevel=0.0)
     cyl("brazier_bowl", p["gold"], (1.0, -1.15, 0.2), 0.14, 0.2, sides=8, top_radius=0.22, bevel=0.0)

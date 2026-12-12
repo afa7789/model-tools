@@ -295,6 +295,22 @@ def trench():
         sandbag_wall(p, (x - 0.1, 1.6), (x - 0.1, 0.75), rows=2, z0=0.4)
 
 
+def corner_posts(material, w, d, z, side, height):
+    """Os quatro pilares de canto de uma casa w x d: seção side x side, de z até z + height."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box(material, (sx * w / 2, sy * d / 2, z), (side, side, height), bevel=0.0)
+
+
+def side_windows(w, panes):
+    """Duas janelas em cada lateral da casa de largura w (y = -0.6 e 0.6), cada uma de painéis empilhados de fora para
+    dentro: panes = [(material, quanto sai de w / 2, z, tamanho)]."""
+    for y in (-0.6, 0.6):
+        for sx in (-1, 1):
+            for material, out, z, size in panes:
+                box(material, (sx * (w / 2 + out), y, z), size, bevel=0.0)
+
+
 def shoothouse():
     """Casa de treino de concreto: painéis com juntas, janelas com moldura e grade, marquise, andar superior com
     guarda-corpo e escada, sacos de areia, caixote de munição e a placa numerada."""
@@ -304,9 +320,7 @@ def shoothouse():
     box(p["concrete_dk"], (0, 0, 0), (w + 0.1, d + 0.1, 0.24), bevel=0.0)  # rodapé escuro
     box(p["concrete"], (0, 0, 0.2), (w, d, h - 0.2), bevel=0.05)
     box(p["concrete_lt"], (0, 0, h), (w + 0.16, d + 0.16, 0.12), bevel=0.02)  # laje de cobertura
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            box(p["concrete_dk"], (sx * w / 2, sy * d / 2, 0.2), (0.2, 0.2, h - 0.2), bevel=0.0)  # pilares de canto
+    corner_posts(p["concrete_dk"], w, d, 0.2, 0.2, h - 0.2)  # pilares de canto
     for x in (-1.05, 0.0, 1.05):  # juntas dos painéis
         box(p["concrete_dk"], (x, fy - 0.01, 0.25), (0.03, 0.02, h - 0.3), bevel=0.0)
     for x in (-1.4, 1.4):  # janelas: moldura, vazio e grade
@@ -315,10 +329,8 @@ def shoothouse():
         for k in (-0.15, 0.0, 0.15):
             box(p["iron"], (x + k, fy - 0.1, 0.78), (0.03, 0.03, 0.48), bevel=0.0)
         box(p["concrete_lt"], (x, fy - 0.1, 0.68), (0.84, 0.1, 0.05), bevel=0.0)  # peitoril
-    for y in (-0.6, 0.6):  # janelas nas laterais (a câmera vê o lado)
-        for sx in (-1, 1):
-            box(p["concrete_dk"], (sx * (w / 2 + 0.02), y, 0.72), (0.06, 0.7, 0.64), bevel=0.0)
-            box(p["dark"], (sx * (w / 2 + 0.05), y, 0.78), (0.06, 0.5, 0.48), bevel=0.0)
+    # janelas nas laterais (a câmera vê o lado)
+    side_windows(w, [(p["concrete_dk"], 0.02, 0.72, (0.06, 0.7, 0.64)), (p["dark"], 0.05, 0.78, (0.06, 0.5, 0.48))])
     box(p["dark"], (0, fy - 0.02, 0.0), (0.84, 0.08, 1.3), bevel=0.0)  # porta
     box(p["wood_dk"], (0, fy - 0.05, 0.0), (0.68, 0.05, 1.2), bevel=0.0)
     box(p["wood"], (0, fy - 0.35, 1.32), (1.3, 0.7, 0.07), bevel=0.0)  # marquise
@@ -357,9 +369,7 @@ def brickhouse():
     box(p["brick"], (0, 0, 0.28), (w, d, h - 0.28), bevel=0.03)
     for i in range(5):  # fiadas escuras: o tijolo lido a distância
         box(p["brick_dk"], (0, 0, 0.5 + i * 0.22), (w + 0.03, d + 0.03, 0.04), bevel=0.0)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            box(p["concrete_lt"], (sx * w / 2, sy * d / 2, 0.28), (0.16, 0.16, h - 0.28), bevel=0.0)  # cantoneiras
+    corner_posts(p["concrete_lt"], w, d, 0.28, 0.16, h - 0.28)  # cantoneiras
     box(p["white"], (0, 0, h - 0.06), (w + 0.2, d + 0.2, 0.12), bevel=0.0)  # friso branco do beiral
     prism(p["slate"], (0, 0, h + 0.06), (w + 0.7, d + 0.7, 1.2), ridge=0.5)
     for k in range(-3, 4):  # fiadas de papel alcatroado
@@ -377,10 +387,7 @@ def brickhouse():
             box(p["pine_dk"], (x + s * 0.5, fy - 0.05, 0.6), (0.2, 0.05, 0.7), bevel=0.0)
         box(p["wood_dk"], (x, fy - 0.12, 0.4), (0.7, 0.14, 0.1), bevel=0.0)
         box(p["moss"], (x, fy - 0.12, 0.5), (0.62, 0.12, 0.1), bevel=0.0)
-    for y in (-0.6, 0.6):  # janelas nas laterais
-        for sx in (-1, 1):
-            box(p["white"], (sx * (w / 2 + 0.01), y, 0.55), (0.07, 0.7, 0.74), bevel=0.0)
-            box(p["glass"], (sx * (w / 2 + 0.04), y, 0.62), (0.05, 0.5, 0.56), bevel=0.0)
+    side_windows(w, [(p["white"], 0.01, 0.55, (0.07, 0.7, 0.74)), (p["glass"], 0.04, 0.62, (0.05, 0.5, 0.56))])  # janelas nas laterais
     box(p["dark"], (0, fy - 0.01, 0.0), (0.76, 0.08, 1.2), bevel=0.0)  # porta com verga e varanda
     box(p["wood_dk"], (0, fy - 0.03, 0.0), (0.6, 0.05, 1.1), bevel=0.0)
     box(p["concrete_lt"], (0, fy - 0.05, 1.2), (1.0, 0.14, 0.1), bevel=0.0)

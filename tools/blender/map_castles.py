@@ -249,6 +249,36 @@ def window(frame, glow, pos, facing, w=0.16, h=0.34):
         box("win_glow", glow, (pos[0], pos[1] + sign * d * 0.8, pos[2] + 0.035), (w, d, h), bevel=0.0)
 
 
+def windows(frame, glow, spots, w=0.16, h=0.34):
+    """Janelas do mesmo tamanho, na ordem de spots = [(pos, facing)]."""
+    for pos, facing in spots:
+        window(frame, glow, pos, facing, w=w, h=h)
+
+
+def curtain(material, trim, w, inset, gate, n_merlons=5, **wall):
+    """As cortinas de um castelo de eixo w: os três lados de trás (+y, -y, -x) inteiros, parando `inset` antes do canto,
+    e a frente (+x, a lane) em duas metades de duas ameias que ladeiam o portão (de -gate a gate)."""
+    for along_x, fixed in ((True, w), (True, -w), (False, -w)):
+        battered_wall(material, trim, -w + inset, w - inset, fixed, along_x, n_merlons=n_merlons, **wall)
+    battered_wall(material, trim, -w + inset, -gate, w, False, n_merlons=2, **wall)
+    battered_wall(material, trim, gate, w - inset, w, False, n_merlons=2, **wall)
+
+
+def portcullis(material, bar_x, cross_x, ys, zs, bar, cross):
+    """Grade do portão: barras de pé (tamanho bar) em ys, travessas (tamanho cross) nas alturas zs."""
+    for y in ys:
+        box("gate_bar", material, (bar_x, y, 0.14), bar, bevel=0.0)
+    for z in zs:
+        box("gate_cross", material, (cross_x, 0, z), cross, bevel=0.0)
+
+
+def corner_beams(name, material, centre, foot, top, thick):
+    """Quatro vigas, uma por canto: do quadrado de meio lado foot[0] na altura foot[1] ao de top[0] na altura top[1]."""
+    cx, cy = centre
+    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        beam(name, material, (cx + sx * foot[0], cy + sy * foot[0], foot[1]), (cx + sx * top[0], cy + sy * top[0], top[1]), thick=thick)
+
+
 def chimney(body, band, dark, pos, height, radius=0.2):
     cyl("stack_base", dark, pos, radius * 1.5, 0.22, sides=8)
     cyl("stack", body, (pos[0], pos[1], pos[2] + 0.2), radius * 1.12, height - 0.2, sides=10, top_radius=radius * 0.82)
@@ -356,11 +386,8 @@ def compact_refinery():
     box("yard", concrete, (0, 0, 0.12), (half * 2 - 0.5, half * 2 - 0.5, 0.08), bevel=0.03)
 
     w = half - 0.42  # eixo das cortinas
-    for along_x, fixed in ((True, w), (True, -w), (False, -w)):
-        battered_wall(concrete, concrete_dk, -w + 0.55, w - 0.55, fixed, along_x, cap=steel)
-    # Frente (lado da lane): duas meias cortinas ladeando a portaria.
-    battered_wall(concrete, concrete_dk, -w + 0.55, -0.72, w, False, cap=steel, n_merlons=2)
-    battered_wall(concrete, concrete_dk, 0.72, w - 0.55, w, False, cap=steel, n_merlons=2)
+    # Cortinas: três lados inteiros; a frente (lado da lane) em duas metades ladeando a portaria.
+    curtain(concrete, concrete_dk, w, 0.55, 0.72, cap=steel)
     # Vista de cima, o que se lê é o plano: convés claro no topo das cortinas e canhoneiras escuras nos flancos.
     for sgn in (-1, 1):
         box("deck", deck, (0, sgn * w, 1.3), (2 * w - 1.6, 0.3, 0.05), bevel=0.0)
@@ -402,13 +429,9 @@ def compact_refinery():
     box("keep_mid_band", steel, (kx - 0.15, 0, 2.58), (1.68, 1.54, 0.08), bevel=0.02)
     merlons(steel, kx - 1.1, kx + 1.1, 1.76, 4, (0.3, 0.14, 0.16, 1.06), True)
     merlons(steel, kx - 1.1, kx + 1.1, 1.76, 4, (0.3, 0.14, 0.16, -1.06), True)
-    for y in (-0.7, 0.0, 0.7):
-        window(iron, lamp, (kx + 1.25, y, 0.75), "x+")
-    for y in (-0.4, 0.4):
-        window(iron, lamp, (kx - 0.15 + 0.875, y, 1.98), "x+", w=0.14, h=0.3)
-    for x in (kx - 0.75, kx, kx + 0.75):
-        window(iron, lamp, (x, 1.15, 0.8), "y+")
-        window(iron, lamp, (x, -1.15, 0.8), "y-")
+    windows(iron, lamp, [((kx + 1.25, y, 0.75), "x+") for y in (-0.7, 0.0, 0.7)])
+    windows(iron, lamp, [((kx - 0.15 + 0.875, y, 1.98), "x+") for y in (-0.4, 0.4)], w=0.14, h=0.3)
+    windows(iron, lamp, [spot for x in (kx - 0.75, kx, kx + 0.75) for spot in (((x, 1.15, 0.8), "y+"), ((x, -1.15, 0.8), "y-"))])
 
     # Galpão de dente de serra encostado na face da lane: a silhueta de fábrica.
     for i, y in enumerate((-0.72, 0.0, 0.72)):
@@ -455,6 +478,14 @@ def spike(material, pos, height=0.42, radius=0.07, lean=(0.0, 0.0)):
     bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=(b - a).to_track_quat("Z", "Y").to_matrix())
     bmesh.ops.translate(bm, verts=bm.verts, vec=a)
     return _finish(bm, "spike", material)
+
+
+def spike_ring(material, centre, r, z, count, height, radius, lean, phase=0.0):
+    """Coroa de `count` espinhos no raio r em volta de centre (x, y), na altura z, inclinados `lean` para fora."""
+    for i in range(count):
+        a = i * math.tau / count + phase
+        spike(material, (centre[0] + math.cos(a) * r, centre[1] + math.sin(a) * r, z), height=height, radius=radius,
+              lean=(math.cos(a) * lean, math.sin(a) * lean))
 
 
 def flame(core, outer, pos, size=0.3):
@@ -518,10 +549,7 @@ def torchbound_bastion():
     box("yard", basalt, (0, 0, 0.14), (half * 2 - 0.6, half * 2 - 0.6, 0.08), bevel=0.03)
 
     w = half - 0.5
-    for along_x, fixed in ((True, w), (True, -w), (False, -w)):
-        battered_wall(basalt, char, -w + 0.6, w - 0.6, fixed, along_x, height=1.2, thick=0.78, cap=ash, n_merlons=4)
-    battered_wall(basalt, char, -w + 0.6, -0.8, w, False, height=1.2, thick=0.78, cap=ash, n_merlons=2)
-    battered_wall(basalt, char, 0.8, w - 0.6, w, False, height=1.2, thick=0.78, cap=ash, n_merlons=2)
+    curtain(basalt, char, w, 0.6, 0.8, n_merlons=4, height=1.2, thick=0.78, cap=ash)
     # Estacas de ferro fincadas no pé da muralha, apontando para fora.
     for t in (-1.1, -0.55, 0.0, 0.55, 1.1):
         spike(iron, (t, w + 0.42, 0.1), height=0.5, lean=(0.0, 0.3))
@@ -537,19 +565,15 @@ def torchbound_bastion():
     cyl("round_tower", basalt, (-w, w, 0.16), 0.95, 1.9, sides=10, top_radius=0.8, bevel=0.03)
     ring("round_band", ash, (-w, w, 1.5), 0.84, 0.12, thick=0.05, sides=10)
     cyl("round_cap", iron, (-w + 0.05, w, 2.06), 0.95, 0.62, sides=10, top_radius=0.0, bevel=0.0)
-    for i in range(6):
-        a = i * math.tau / 6
-        spike(iron, (-w + math.cos(a) * 0.86, w + math.sin(a) * 0.86, 2.02), height=0.3, radius=0.06, lean=(math.cos(a) * 0.3, math.sin(a) * 0.3))
+    spike_ring(iron, (-w, w), 0.86, 2.02, 6, height=0.3, radius=0.06, lean=0.3)
     horn(bone, (-w - 0.6, w + 0.6, 1.0), (-0.707, 0.707), length=1.1, radius=0.18)
     arrow_bastion(basalt, char, iron, (-w, -w, 0), (-1, -1), radius=0.9, height=1.1)
-    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        beam("watch_leg", wood, (-w + sx * 0.5, -w + sy * 0.5, 1.3), (-w + sx * 0.36, -w + sy * 0.36, 2.25), thick=0.08)
+    corner_beams("watch_leg", wood, (-w, -w), (0.5, 1.3), (0.36, 2.25), thick=0.08)
     box("watch_floor", wood, (-w, -w, 2.25), (0.95, 0.95, 0.09), bevel=0.01)
     box("watch_rail", wood, (-w, -w - 0.44, 2.34), (0.95, 0.06, 0.22), bevel=0.0)
     box("watch_rail", wood, (-w - 0.44, -w, 2.34), (0.06, 0.95, 0.22), bevel=0.0)
     prism("watch_roof", char, (-w, -w, 2.86), (1.15, 1.1, 0.26), ridge=0.5)
-    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        beam("watch_post", wood, (-w + sx * 0.4, -w + sy * 0.4, 2.3), (-w + sx * 0.4, -w + sy * 0.4, 2.88), thick=0.06)
+    corner_beams("watch_post", wood, (-w, -w), (0.4, 2.3), (0.4, 2.88), thick=0.06)
     horn(bone, (-w - 0.5, -w - 0.5, 0.9), (-0.707, -0.707), length=0.95, radius=0.16)
 
     # Portaria: bocarra de pedra queimada com presas de ferro, grade e correntes.
@@ -557,10 +581,7 @@ def torchbound_bastion():
     box("gate_block", basalt, (gx, 0, 0.1), (1.1, 1.7, 1.55), bevel=0.05, taper=0.84, taper_y=0.9)
     box("gate_cap", char, (gx, 0, 1.64), (0.98, 1.56, 0.14), bevel=0.03)
     box("gate_maw", char, (gx + 0.5, 0, 0.12), (0.12, 0.9, 1.02), bevel=0.0)
-    for y in (-0.3, -0.1, 0.1, 0.3):
-        box("gate_bar", iron, (gx + 0.56, y, 0.14), (0.05, 0.06, 0.98), bevel=0.0)
-    for z in (0.45, 0.85):
-        box("gate_cross", iron, (gx + 0.57, 0, z), (0.05, 0.86, 0.06), bevel=0.0)
+    portcullis(iron, gx + 0.56, gx + 0.57, (-0.3, -0.1, 0.1, 0.3), (0.45, 0.85), (0.05, 0.06, 0.98), (0.05, 0.86, 0.06))
     for s in (-1, 1):
         box("gate_tusk", ash, (gx + 0.5, s * 0.66, 0.1), (0.3, 0.3, 1.3), bevel=0.03, taper=0.5, taper_y=0.5)
         horn(bone, (gx + 0.5, s * 0.66, 1.36), (1.0, 0.0), length=0.85, radius=0.15)
@@ -579,10 +600,9 @@ def torchbound_bastion():
         horn(bone, (kx + sx * 1.0, sy * 1.0, 1.45), (sx * 0.707, sy * 0.707), length=0.8, radius=0.13)
         spike(iron, (kx + sx * 0.68, sy * 0.68, 2.36), height=0.5, radius=0.08, lean=(sx * 0.16, sy * 0.16))
     # Seteiras em brasa nas quatro faces do primeiro degrau.
-    for t in (-0.6, 0.0, 0.6):
-        window(char, ember, (kx + 1.24, t, 0.62), "x+", w=0.1, h=0.36)
-        window(char, ember, (kx + t, 1.24, 0.62), "y+", w=0.1, h=0.36)
-        window(char, ember, (kx + t, -1.24, 0.62), "y-", w=0.1, h=0.36)
+    windows(char, ember, [spot for t in (-0.6, 0.0, 0.6)
+                          for spot in (((kx + 1.24, t, 0.62), "x+"), ((kx + t, 1.24, 0.62), "y+"), ((kx + t, -1.24, 0.62), "y-"))],
+            w=0.1, h=0.36)
     # Tapume de madeira (hourd) na face da lane do segundo degrau.
     box("hoarding", wood, (kx + 0.86, 0, 1.92), (0.22, 1.5, 0.34), bevel=0.02)
     box("hoarding_roof", char, (kx + 0.9, 0, 2.26), (0.34, 1.6, 0.07), bevel=0.01)
@@ -597,8 +617,7 @@ def torchbound_bastion():
     # A coroa: a torre de perfuração tomada, fincada na pira e tombando para o fundo, com a ponta em brasa.
     derrick(rust, iron, None, (kx - 0.05, 0.05, 3.1), base=0.62, top=0.2, height=1.75, lean=(-0.55, 0.42))
     flame(core, fire, (kx - 0.6, 0.47, 4.95), size=0.22)
-    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        beam("pyre_chain", iron, (kx + sx * 0.5, sy * 0.5, 3.1), (kx + sx * 0.52, sy * 0.52, 2.4), thick=0.04)
+    corner_beams("pyre_chain", iron, (kx, 0), (0.5, 3.1), (0.52, 2.4), thick=0.04)
 
     # Troféu: torre de perfuração tombada e queimada, encostada na muralha de trás.
     base = Vector((-w + 0.2, 0.9, 1.3))

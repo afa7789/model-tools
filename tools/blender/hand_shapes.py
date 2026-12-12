@@ -548,6 +548,30 @@ def _ring_weights(rings, weights):
     return weigh
 
 
+def tube_faces(centres, rings, paint, cap):
+    """The faces of a swept trunk (rings of Blender-space Vectors round `centres`) grouped by tone, as the drake
+    scripts weld them: the quad on ring k, section edge i in tone paint(k, i), wound outward from the axis; then the
+    two end rings as caps in tone `cap` (a tone paint already gave), wound away from the body."""
+    groups = {}
+    n = len(rings[0])
+    for k in range(len(rings) - 1):
+        mid = (centres[k] + centres[k + 1]) / 2
+        for i in range(n):
+            j = (i + 1) % n
+            face = [rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]]
+            normal = (face[1] - face[0]).cross(face[3] - face[0]) + (face[2] - face[1]).cross(face[0] - face[1])
+            if normal.dot(sum(face, Vector()) / 4 - mid) < 0:
+                face.reverse()
+            groups.setdefault(paint(k, i), []).append(face)
+    for k in (0, len(rings) - 1):
+        end = rings[k][:]
+        outward = centres[k] - centres[1 if k == 0 else k - 1]
+        if (end[1] - end[0]).cross(end[2] - end[0]).dot(outward) < 0:
+            end.reverse()
+        groups[cap].append(end)
+    return groups
+
+
 def skin(bone, tone, rings, paint=None, weights=None):
     """ONE closed skin through rings of points (equal counts) that need not be planar:
     a shroud with a torn hem, a veil that hangs to a point, a coat skirt, and what

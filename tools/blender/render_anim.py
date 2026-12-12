@@ -16,6 +16,18 @@ import mathutils
 D = math.radians
 
 
+def bounds():
+    """World-space (lo, hi) corners of every mesh in the scene."""
+    lo, hi = mathutils.Vector((1e9,) * 3), mathutils.Vector((-1e9,) * 3)
+    for obj in bpy.context.scene.objects:
+        if obj.type != "MESH":
+            continue
+        for corner in obj.bound_box:
+            p = obj.matrix_world @ mathutils.Vector(corner)
+            lo, hi = mathutils.Vector(map(min, lo, p)), mathutils.Vector(map(max, hi, p))
+    return lo, hi
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     glb, outdir, action = args[0], args[1], args[2]
@@ -30,24 +42,12 @@ def main():
         bpy.data.objects.remove(o, do_unlink=True)
 
     # glTF comes in Y-up; stand it up like the ortho renderer does
-    lo, hi = mathutils.Vector((1e9,) * 3), mathutils.Vector((-1e9,) * 3)
-    for obj in bpy.context.scene.objects:
-        if obj.type != "MESH":
-            continue
-        for corner in obj.bound_box:
-            p = obj.matrix_world @ mathutils.Vector(corner)
-            lo, hi = mathutils.Vector(map(min, lo, p)), mathutils.Vector(map(max, hi, p))
+    lo, hi = bounds()
     if (hi - lo).y > (hi - lo).z * 1.5:
         for obj in [o for o in bpy.context.scene.objects if o.parent is None]:
             obj.rotation_euler.x += math.radians(90)
         bpy.context.view_layer.update()
-        lo, hi = mathutils.Vector((1e9,) * 3), mathutils.Vector((-1e9,) * 3)
-        for obj in bpy.context.scene.objects:
-            if obj.type != "MESH":
-                continue
-            for corner in obj.bound_box:
-                p = obj.matrix_world @ mathutils.Vector(corner)
-                lo, hi = mathutils.Vector(map(min, lo, p)), mathutils.Vector(map(max, hi, p))
+        lo, hi = bounds()
     centre, extent = (lo + hi) / 2, (hi - lo)
 
     scene = bpy.context.scene

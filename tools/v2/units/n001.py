@@ -191,26 +191,12 @@ def trunk():
         frames.append((t, u, v))
         rings.append([centres[k] + u * px * r[2] + v * pv * (r[3] if pv > 0 else r[4]) for px, pv in SECTION])
     BODY.update(centres=centres, frames=frames)
-    groups, weights = {}, []
-    n = len(SECTION)
-    for k in range(len(RINGS) - 1):
-        mid = (centres[k] + centres[k + 1]) / 2
-        for i in range(n):
-            j = (i + 1) % n
-            face = [rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]]
-            normal = (face[1] - face[0]).cross(face[3] - face[0]) + (face[2] - face[1]).cross(face[0] - face[1])
-            if normal.dot(sum(face, Vector()) / 4 - mid) < 0:
-                face.reverse()
-            tone = EDGE_TONE[i]
-            if tone == "tan_dk" and not BELLY[0] <= k < BELLY[1]:      # the wide belly is the chest's; tail and neck stay red
-                tone = "red_dk"
-            groups.setdefault(tone, []).append(face)
-    for k in (0, len(RINGS) - 1):
-        cap = rings[k][:]
-        outward = centres[k] - centres[1 if k == 0 else k - 1]
-        if (cap[1] - cap[0]).cross(cap[2] - cap[0]).dot(outward) < 0:
-            cap.reverse()
-        groups["red"].append(cap)
+
+    def paint(k, i):        # the wide belly is the chest's; tail and neck stay red
+        tone = EDGE_TONE[i]
+        return "red_dk" if tone == "tan_dk" and not BELLY[0] <= k < BELLY[1] else tone
+
+    groups, weights = S.tube_faces(centres, rings, paint, "red"), []
     for k, r in enumerate(RINGS):
         weights += [(p, r[5]) for p in rings[k]]
 

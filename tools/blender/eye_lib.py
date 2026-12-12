@@ -68,16 +68,13 @@ def piece_errors(i, p):
         return [f"{tag}: op must be one of {sorted(REQUIRED)}"]
     out = [f"{tag}: missing '{k}'" for k in (*REQUIRED[p["op"]], "name", "mat", "bone", "role") if k not in p]
     out += [f"{tag}: unknown key '{k}'" for k in p if k not in (*REQUIRED[p["op"]], *OPTIONAL[p["op"]], "op", "name", "mat", "bone", "role", "colour")]
-    for k, n in VEC.items():
-        v = p.get(k)
-        if v is not None and not (isinstance(v, list) and len(v) == n and all(isinstance(x, (int, float)) and math.isfinite(x) for x in v)):
-            out.append(f"{tag}: '{k}' must be a list of {n} numbers")
-    for k in ("r", "r0", "r1", "length"):
-        if k in p and not (isinstance(p[k], (int, float)) and p[k] >= 0.005):
-            out.append(f"{tag}: '{k}' must be a number >= 0.005")
-    for k, lo, hi in (("sides", 3, 12), ("seg", 4, 12), ("rings", 3, 8)):      # form-pilot: seg 4 allowed (n02S asked a 4-seg capsule hand twice and lost its round 1)
-        if k in p and not (isinstance(p[k], int) and lo <= p[k] <= hi):
-            out.append(f"{tag}: '{k}' must be an integer {lo}-{hi}")
+    out += [f"{tag}: '{k}' must be a list of {n} numbers" for k, n in VEC.items() if p.get(k) is not None
+            and not (isinstance(p[k], list) and len(p[k]) == n and all(isinstance(x, (int, float)) and math.isfinite(x) for x in p[k]))]
+    out += [f"{tag}: '{k}' must be a number >= 0.005" for k in ("r", "r0", "r1", "length")
+            if k in p and not (isinstance(p[k], (int, float)) and p[k] >= 0.005)]
+    # form-pilot: seg 4 allowed (n02S asked a 4-seg capsule hand twice and lost its round 1)
+    out += [f"{tag}: '{k}' must be an integer {lo}-{hi}" for k, lo, hi in (("sides", 3, 12), ("seg", 4, 12), ("rings", 3, 8))
+            if k in p and not (isinstance(p[k], int) and lo <= p[k] <= hi)]
     if p.get("op") == "capsule" and isinstance(p.get("rings"), int) and p["rings"] not in (3, 5, 7):
         out.append(f"{tag}: a capsule's 'rings' must be 3, 5 or 7 (odd: the band sits between two rows of vertices)")
     if p.get("role", "other") not in ROLES:
@@ -104,9 +101,7 @@ def validate(dsl, bones, box, need_roles=(), budget=BUDGET, face="eyes", soft=Tr
     "none" refuses eye / nose / mouth pieces (L18-0: the concept's face is plain; a plain face surface with role face may stay)."""
     if not isinstance(dsl, dict) or not isinstance(dsl.get("pieces"), list) or not dsl["pieces"]:
         return ["the reply must be an object with a non-empty list 'pieces'"]
-    out = []
-    for i, p in enumerate(dsl["pieces"]):
-        out += piece_errors(i, p)
+    out = [e for i, p in enumerate(dsl["pieces"]) for e in piece_errors(i, p)]
     if out:
         return out
     if len(dsl["pieces"]) > MAX_PIECES:
@@ -178,15 +173,10 @@ def floating(pieces):
             parent[i] = parent[parent[i]]
             i = parent[i]
         return i
-    nearest = {}
     for n, (i, _) in enumerate(body):
         for j, _ in body[n + 1:]:
-            g = seg_gap(blobs[i], blobs[j])
-            if g <= 0:                                  # touching is joined here; the joints' depth is loose_roots' job (ears on a skull need no sinking)
+            if seg_gap(blobs[i], blobs[j]) <= 0:        # touching is joined here; the joints' depth is loose_roots' job (ears on a skull need no sinking)
                 parent[find(i)] = find(j)
-            for k, m in ((i, j), (j, i)):
-                if k not in nearest or g < nearest[k][1]:
-                    nearest[k] = (m, g)
     groups = {}
     for i, _ in body:
         groups.setdefault(find(i), []).append(i)

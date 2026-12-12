@@ -75,11 +75,9 @@ def wave(rings, sides=16, top="pool", tone="body"):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bm.normal_update()
     back = sides // 4               # o ponto mais atras de cada anel fica entre back - 1 e back
-    lit = set()         # dorso da crista: desce em V pelo meio das costas, sobe ate os flancos (a luz de cima numa onda)
-    for ring_i in range(TOP_FROM, TOP_TO + 1):
-        for j in range(sides // 2):
-            if ring_i >= TOP_FROM + min(abs(j - (back - 1)), abs(j - back)):
-                lit.add(vs[ring_i][j])
+    # dorso da crista: desce em V pelo meio das costas, sobe ate os flancos (a luz de cima numa onda)
+    lit = {vs[ring_i][j] for ring_i in range(TOP_FROM, TOP_TO + 1) for j in range(sides // 2)
+           if ring_i >= TOP_FROM + min(abs(j - (back - 1)), abs(j - back))}
     light = []          # a divisa de tom corre por arestas e diagonais (nunca em degraus de faceta inteira)
     for face in quads:
         on = [vert in lit for vert in face.verts]

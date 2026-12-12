@@ -262,6 +262,14 @@ def rerig(arm, family):
             data.edit_bones[name].parent = data.edit_bones[parent]
     segs = {b.name: (b.head.copy(), b.tail.copy()) for b in data.edit_bones if b.name != "root"}
     bpy.ops.object.mode_set(mode="OBJECT")
+    _skin_nearest(meshes, to_arm, segs, new)
+    bpy.data.objects.remove(arm)
+    return new
+
+
+def _skin_nearest(meshes, to_arm, segs, new):
+    """Skin every vertex of the meshes to its two nearest bone segments (armature space) by inverse squared
+    distance, and hand each mesh (its armature modifiers and its parent) to the armature `new`."""
     for o in meshes:
         m = to_arm @ o.matrix_world
         o.vertex_groups.clear()
@@ -272,14 +280,11 @@ def rerig(arm, family):
             w = [1.0 / max(d, 1e-4) ** 2 for d, _ in near]
             for (_, name), wi in zip(near, w):
                 groups[name].add([v.index], wi / sum(w), "REPLACE")
-        for mod in o.modifiers:
-            if mod.type == "ARMATURE":
-                mod.object = new
+        for mod in (mod for mod in o.modifiers if mod.type == "ARMATURE"):
+            mod.object = new
         world = o.matrix_world.copy()
         o.parent = new
         o.matrix_world = world
-    bpy.data.objects.remove(arm)
-    return new
 
 
 _ARMS, _LOWER = ("arm.", "forearm."), ("pelvis", "thigh.", "shin.", "foot.")
@@ -436,7 +441,8 @@ def to_quaternion(arm, act):
     for pb in arm.pose.bones:
         pb.rotation_mode = "XYZ"
     arm.animation_data.action = act
-    curves = [f for layer in act.layers for s in layer.strips for cb in s.channelbags for f in cb.fcurves]
+    bags = [cb for layer in act.layers for s in layer.strips for cb in s.channelbags]
+    curves = [f for cb in bags for f in cb.fcurves]
     frames = sorted({int(round(k.co[0])) for f in curves for k in f.keyframe_points})
     samples = []
     for fr in frames:
@@ -444,11 +450,9 @@ def to_quaternion(arm, act):
             pb.rotation_euler, pb.location = (0, 0, 0), (0, 0, 0)
         bpy.context.scene.frame_set(fr)
         samples.append((fr, {pb.name: (pb.rotation_euler.to_quaternion(), pb.location.copy()) for pb in arm.pose.bones}))
-    for layer in act.layers:
-        for s in layer.strips:
-            for cb in s.channelbags:
-                for f in [f for f in cb.fcurves if f.data_path.endswith("rotation_euler")]:
-                    cb.fcurves.remove(f)
+    for cb in bags:
+        for f in [f for f in cb.fcurves if f.data_path.endswith("rotation_euler")]:
+            cb.fcurves.remove(f)
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
     last = {}
@@ -500,6 +504,36 @@ def settle(arm, act):
     arm.animation_data.action = None
 
 
+def reseat(arm, unit, family, slots):
+    """The row's refit column: "rerig:<family>" replaces the skeleton (returns the new armature), a
+    family re-seats the bones on the mesh, None leaves them."""
+    if not family:
+        return arm
+    if not family.startswith("rerig:"):
+        refit(arm, family)
+        return arm
+    if slots is not None:
+        raise SystemExit(f"{unit}: a new skeleton needs every clip re-keyed (slots = all)")
+    return rerig(arm, family[len("rerig:"):])
+
+
+def swap(arm, old, new, slots):
+    """Keep the re-keyed actions the row's slots name (as quaternions; a death laid on the ground) and
+    the built action under every other name."""
+    for name in set(old) | set(new):
+        if slots is not None and name.rstrip("0123456789") not in slots:    # "attack" names a combo's attack2, attack3 too
+            if name in new:
+                bpy.data.actions.remove(new[name])
+            old[name].name = name
+            continue
+        if name in old:
+            bpy.data.actions.remove(old[name])
+        if name in new:
+            to_quaternion(arm, new[name])
+            if name == "death":
+                settle(arm, new[name])
+
+
 def refresh(unit, family, slots, hand=None, skin=None):
     path = MODELS / f"{unit}.glb"
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -510,23 +544,19 @@ def refresh(unit, family, slots, hand=None, skin=None):
     if rig is None:
         raise SystemExit(f"{unit}: no row in data/unit_anim.tsv")
     reskin(arm, skin)
-    if family and family.startswith("rerig:"):
-        if slots is not None:
-            raise SystemExit(f"{unit}: a new skeleton needs every clip re-keyed (slots = all)")
-        arm = rerig(arm, family[len("rerig:"):])
-    elif family:
-        refit(arm, family)
-    if arm.animation_data:                  # the importer stacks every clip on NLA tracks: they would
-        for track in list(arm.animation_data.nla_tracks):    # blend into the samples; ACTIONS export
-            arm.animation_data.nla_tracks.remove(track)       # writes the actions without them
+    arm = reseat(arm, unit, family, slots)
+    # the importer stacks every clip on NLA tracks: they would blend into the samples; ACTIONS export
+    # writes the actions without them
+    for track in list(arm.animation_data.nla_tracks if arm.animation_data else ()):
+        arm.animation_data.nla_tracks.remove(track)
     old = {}
     for act in list(bpy.data.actions):
         name, act.name = act.name, "__old_" + act.name
         act.use_fake_user = True
         old[name] = act
     BU.FAMILY, BU.ANIM, BU.GRIP = rig, BU.sibling("rig_motions").unit_picks(unit, rig), grips(arm)
-    if hand:                # the table names the weapon hand: what the other one carries is a shield
-        BU.GRIP = held(arm, BU.GRIP, hand)
+    # the table names the weapon hand: what the other one carries is a shield
+    BU.GRIP = held(arm, BU.GRIP, hand) if hand else BU.GRIP
     BU.FIT = fit(arm, rig)
     print(f"anim_refresh: {unit}: fit (reach, legs) {BU.FIT}", flush=True)
     soft = keyed(arm)
@@ -537,18 +567,7 @@ def refresh(unit, family, slots, hand=None, skin=None):
     missing = sorted(set(slots or ()) - set(new))
     if missing:
         raise SystemExit(f"{unit}: make_actions made no {missing}")
-    for name in set(old) | set(new):
-        if slots is None or name.rstrip("0123456789") in slots:     # "attack" names a combo's attack2, attack3 too
-            if name in old:
-                bpy.data.actions.remove(old[name])
-            if name in new:
-                to_quaternion(arm, new[name])
-                if name == "death":
-                    settle(arm, new[name])
-        else:
-            if name in new:
-                bpy.data.actions.remove(new[name])
-            old[name].name = name
+    swap(arm, old, new, slots)
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
         pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)

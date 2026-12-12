@@ -236,17 +236,21 @@ def weapon2_clip(names):
     return str(names.index(WEAPON2[1])) if WEAPON2[1] in names else "-1"
 
 
+def widen(head):
+    """The columns models.tsv gained after it was first written, inserted where they belong when missing: clip_spell after
+    clip_death, then the proc motions in their table order, then the second weapon's clip."""
+    if "clip_spell" not in head:
+        head.insert(head.index("clip_death") + 1, "clip_spell")
+    for k, column in enumerate((*PROC_MOTIONS, WEAPON2[0])):
+        if column not in head:
+            head.insert(head.index("clip_spell") + 1 + k, column)
+
+
 def assign():
     head, models = rows(MODELS)
     _, registry = rows(REGISTRY)
     picks = {r["unit_id"]: r for r in registry}
-    if "clip_spell" not in head:
-        head.insert(head.index("clip_death") + 1, "clip_spell")
-    for column in PROC_MOTIONS:
-        if column not in head:
-            head.insert(head.index("clip_spell") + 1 + list(PROC_MOTIONS).index(column), column)
-    if WEAPON2[0] not in head:
-        head.insert(head.index("clip_spell") + 1 + len(PROC_MOTIONS), WEAPON2[0])
+    widen(head)
     for row in models:
         row.setdefault("clip_spell", "-1")
         row.setdefault(WEAPON2[0], "-1")
@@ -258,9 +262,8 @@ def assign():
         attack = [i for i in combo(names, unit["attack"].split("+"))
                   if names[i] not in SKIP_ATTACK.get(row["unit_id"], ())]
         before = [int(c) for c in row["clip_attack"].split(",") if 0 <= int(c) < len(names)]
-        for k, i in enumerate(attack):      # same clip name as before: keep the index already tested
-            same = [b for b in before if b < len(names) and names[b] == names[i]]
-            attack[k] = same[0] if same else i
+        # same clip name as before: keep the index already tested
+        attack = [next((b for b in before if b < len(names) and names[b] == names[i]), i) for i in attack]
         if attack:
             row["clip_attack"] = ",".join(str(i) for i in attack)
         elif not before:                    # an old index past the model's clips: none
@@ -270,9 +273,8 @@ def assign():
             row["clip_death"] = str(names.index(INJECTED + "death"))
         row["clip_spell"] = str(cast) if cast is not None else "-1"
         if _own(names):                     # idle, walk, death by name: a re-key can change the clip count
-            for column, name in (("clip_idle", "idle"), ("clip_walk", "walk"), ("clip_death", "death")):
-                if name in names:
-                    row[column] = str(names.index(name))
+            row.update({column: str(names.index(name)) for column, name in (("clip_idle", "idle"), ("clip_walk", "walk"), ("clip_death", "death"))
+                        if name in names})
     for row in models:      # after the loop above settled every clip_attack / clip_spell
         glb = ASSETS / f"{row['unit_id']}.glb"
         names = clip_names(glb) if glb.exists() else ()

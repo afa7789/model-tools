@@ -610,90 +610,71 @@ def skin_part(obj, bone):
     low.add(range(n, 2 * n), 0.5, "REPLACE")
 
 
+def _spun(obj, opts):
+    """A prism's or frustum's opts "spin" (degrees around up) and "scale" (x, y)."""
+    if opts.get("spin"):
+        obj.rotation_euler.z += D(float(opts["spin"]))
+    if opts.get("scale"):
+        obj.scale = (float(opts["scale"][0]), float(opts["scale"][1]), 1.0)
+
+
+def _named(obj, name, mat_name, span=None):
+    """The part's name and material; a part with a span (opts from/to) laid between its two points."""
+    obj.name = name
+    obj.data.materials.append(material(mat_name))
+    if span:
+        orient_between(obj, *span)
+    return obj
+
+
 def build_part(bone, kind, dims, at, mat_name, opts, idx, chamfer=False):
     rots = opts.get("rot", 0.0)
-    if isinstance(rots, (int, float)):
-        rots = (0.0, 0.0, rots)
+    rots = (0.0, 0.0, rots) if isinstance(rots, (int, float)) else rots
     rx, ry, rz = (D(v) for v in rots)
     rot_z = rz  # legacy: a single number means "turn around the forward axis"
     axis = opts.get("axis", "fwd")
-    has_span = "from" in opts and "to" in opts
-    a = b = None
-    if has_span:
-        a, b = tuple(opts["from"]), tuple(opts["to"])
+    name = f"{bone}_{idx}"
+    span = None
+    if "from" in opts and "to" in opts:
+        span = a, b = tuple(opts["from"]), tuple(opts["to"])
         at = tuple((a[i] + b[i]) / 2 for i in range(3))
-        if opts.get("fit", True):
-            dims = fit_length(kind, dims, a, b)
+        dims = fit_length(kind, dims, a, b) if opts.get("fit", True) else dims
     loc = bp(at)
     if kind in ("prism", "dome"):
-        sides = int(opts.get("sides", 8))
-        if kind == "dome":
-            # a closed dome: taper hard to a small top cap instead of a sphere
-            dims = (dims[0], dims[0] * float(opts.get("top", 0.35)), dims[1])
-        obj = prism(dims, at, rot_z, sides=sides, axis=opts.get("axis", "up"),
+        # a closed dome: taper hard to a small top cap instead of a sphere
+        dims = (dims[0], dims[0] * float(opts.get("top", 0.35)), dims[1]) if kind == "dome" else dims
+        obj = prism(dims, at, rot_z, sides=int(opts.get("sides", 8)), axis=opts.get("axis", "up"),
                     rot_euler=(rx, ry, rz))
-        if opts.get("spin"):
-            obj.rotation_euler.z += D(float(opts["spin"]))
-        if opts.get("scale"):
-            obj.scale = (float(opts["scale"][0]), float(opts["scale"][1]), 1.0)
-        obj.name = f"{bone}_{idx}"
-        obj.data.materials.append(material(mat_name))
-        if has_span:
-            orient_between(obj, a, b)
-        return obj
+        _spun(obj, opts)
+        return _named(obj, name, mat_name, span)
     if kind == "ring":
-        obj = ring(dims, at, opts)
-        obj.name = f"{bone}_{idx}"
-        obj.data.materials.append(material(mat_name))
-        return obj
+        return _named(ring(dims, at, opts), name, mat_name)
     if kind == "frustum":
         obj = frustum(dims, at, top=opts.get("top", (1.0, 1.0)),
                       shift=opts.get("shift", (0.0, 0.0)), rot=rots, sides=int(opts.get("sides", 4)))
-        if opts.get("spin"):
-            obj.rotation_euler.z += D(float(opts["spin"]))
-        if opts.get("scale"):
-            obj.scale = (float(opts["scale"][0]), float(opts["scale"][1]), 1.0)
-        obj.name = f"{bone}_{idx}"
-        obj.data.materials.append(material(mat_name))
-        if has_span:
-            orient_between(obj, a, b)
-        return obj
+        _spun(obj, opts)
+        return _named(obj, name, mat_name, span)
+    if kind == "box" and chamfer and not span:
+        return _named(chamfer_cube(bd(dims), at, rots, 0.02), name, mat_name)
     if kind == "box":
-        size = bd(dims)
-        if chamfer and not has_span:
-            obj = chamfer_cube(size, at, rots, 0.02)
-            obj.name = f"{bone}_{idx}"
-            obj.data.materials.append(material(mat_name))
-            return obj
         bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=(rx, -rz, ry))
-        bpy.context.active_object.scale = size
+        bpy.context.active_object.scale = bd(dims)
     elif kind == "wheel":
         bpy.ops.mesh.primitive_torus_add(major_segments=10, minor_segments=4,
                                          major_radius=dims[0], minor_radius=dims[1],
                                          location=loc)
         obj = bpy.context.active_object
-        base = mathutils.Quaternion((1, 0, 0), D(90)) if axis == "fwd" else (
-            mathutils.Quaternion((0, 1, 0), D(90)) if axis == "side" else mathutils.Quaternion())
+        base = {"fwd": mathutils.Quaternion((1, 0, 0), D(90)),
+                "side": mathutils.Quaternion((0, 1, 0), D(90))}.get(axis, mathutils.Quaternion())
         obj.rotation_mode = "QUATERNION"
         obj.rotation_quaternion = base @ mathutils.Quaternion((1, 0, 0), D(opts.get("tilt", 0.0)))
     else:
-        sides = int(opts.get("sides", 8))
-        if axis == "up":
-            # axis along the spec's up: cylinder default axis is +Z, already up
-            bpy.ops.mesh.primitive_cylinder_add(vertices=sides, radius=dims[0], depth=dims[1], location=loc)
-        else:
-            bpy.ops.mesh.primitive_cylinder_add(vertices=sides, radius=dims[0], depth=dims[1],
-                                                location=loc, rotation=(D(90), 0, 0))
+        # axis along the spec's up: the cylinder's default axis +Z is already up; otherwise turned to forward
+        bpy.ops.mesh.primitive_cylinder_add(vertices=int(opts.get("sides", 8)), radius=dims[0], depth=dims[1],
+                                            location=loc, rotation=(0, 0, 0) if axis == "up" else (D(90), 0, 0))
     obj = bpy.context.active_object
-    obj.name = f"{bone}_{idx}"
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    obj.data.materials.append(material(mat_name))
-    if has_span:
-        orient_between(obj, a, b)
-    return obj
-
-
-
+    return _named(obj, name, mat_name, span)
 
 
 # ---------------------------------------------------------------- skeleton-first spec
@@ -861,13 +842,9 @@ def build_skin_body(spec, target=620, subdiv=1):
 
     # the Skin modifier grows one continuous surface only when every chain is part
     # of the same graph: bridge each limb root to the torso, then mark the root.
-    joints = {b: BONE_MAP[b] for b, *_ in [(seg["bone"],) for seg in spec.get("segments", [])] if b in BONE_MAP}
     anchor = vid(BONE_MAP["spine"][1]) if "spine" in BONE_MAP else None
-    for limb in ("arm.L", "arm.R", "thigh.L", "thigh.R"):
-        if limb in BONE_MAP and anchor is not None:
-            edges.append((vid(BONE_MAP[limb][0]), anchor))
-    if "forearm.L" in BONE_MAP:
-        pass
+    edges += [(vid(BONE_MAP[limb][0]), anchor) for limb in ("arm.L", "arm.R", "thigh.L", "thigh.R")
+              if limb in BONE_MAP and anchor is not None]
 
     me = bpy.data.meshes.new("skinbody")
     me.from_pydata(verts, edges, [])
@@ -903,29 +880,24 @@ def build_skin_body(spec, target=620, subdiv=1):
         dec.ratio = max(0.05, target / float(faces))
         bpy.ops.object.modifier_apply(modifier=dec.name)
 
-    # material and rigid weights by nearest bone segment, so the shell keeps the
-    # palette blocking and still deforms rigidly at the joints
+    paint_by_segment(obj, spec)
+    return obj
+
+
+def paint_by_segment(obj, spec):
+    """Material and rigid weights by nearest bone segment, so the shell keeps the
+    palette blocking and still deforms rigidly at the joints."""
     segs = [(seg["bone"], seg.get("material", "iron"), BONE_MAP[seg["bone"]])
             for seg in spec.get("segments", [])]
-    mats = {}
-    for _, m, _ in segs:
-        if m not in mats:
-            mats[m] = len(mats)
+    mats = {m: i for i, m in enumerate(dict.fromkeys(m for _, m, _ in segs))}
     obj.data.materials.clear()
     for m in mats:
         obj.data.materials.append(material(m))
     groups = {b: obj.vertex_groups.new(name=b) for b, _, _ in segs}
 
     def nearest(co):
-        best, bd = segs[0], 1e9
-        for bone, m, (h, tl) in segs:
-            hb, tb = Vector(bp(h)), Vector(bp(tl))
-            ab, ap = tb - hb, co - hb
-            t = max(0.0, min(1.0, ab.dot(ap) / max(ab.length_squared, 1e-9)))
-            d = (hb + ab * t - co).length
-            if d < bd:
-                best, bd = (bone, m), d
-        return best
+        """(bone, material) of the segment closest to `co` (the first of equals)."""
+        return min(segs, key=lambda seg: _segment_gap(co, *seg[2]))[:2]
 
     for poly in obj.data.polygons:
         _, m = nearest(poly.center)
@@ -934,7 +906,14 @@ def build_skin_body(spec, target=620, subdiv=1):
     for v in obj.data.vertices:
         b, _ = nearest(v.co)
         groups[b].add([v.index], 1.0, "REPLACE")
-    return obj
+
+
+def _segment_gap(co, h, tl):
+    """Distance from `co` (Blender space) to the bone segment h-tl (spec space)."""
+    hb, tb = Vector(bp(h)), Vector(bp(tl))
+    ab, ap = tb - hb, co - hb
+    t = max(0.0, min(1.0, ab.dot(ap) / max(ab.length_squared, 1e-9)))
+    return (hb + ab * t - co).length
 
 
 # ---------------------------------------------------------------- union + junction
@@ -1558,6 +1537,17 @@ ATLAS_SLOTS = {"pelvis": 2, "spine": 1, "head": 0,
                "foot.L": 7, "foot.R": 7, "root": 2}
 
 
+BOX_PLANE = ((1, 2), (0, 2), (0, 1))     # box projection: the (u, v) axes of a face whose normal is mostly x, y or z
+
+
+def _box_score(co, centre, half):
+    """How far `co` is from a part (centre, half extents): the squared distance outside its box plus a
+    tie-break on the distance to its centre; without the tie-break every surface point on a seam picks
+    the first part and the whole model comes out in one material."""
+    deltas = [abs(co[a] - centre[a]) - half[a] for a in range(3)]
+    return sum(delta * delta for delta in deltas if delta > 0) + 0.02 * sum((co[i] - centre[i]) ** 2 for i in range(3))
+
+
 def texturize_atlas(body, meta, atlas_path, cols=4, rows=2):
     """Project a per-part crop atlas (concept tiles) onto the joined mesh.
 
@@ -1571,22 +1561,8 @@ def texturize_atlas(body, meta, atlas_path, cols=4, rows=2):
     uv = mesh.uv_layers.active.data
     img = bpy.data.images.load(str(atlas_path), check_existing=True)
 
-    def nearest_part(co):
-        best, best_d = meta[0], 1e9
-        for m in meta:
-            bone, mat_name, centre, half = m
-            d = 0.0
-            for a in range(3):
-                delta = abs(co[a] - centre[a]) - half[a]
-                if delta > 0:
-                    d += delta * delta
-            d += 0.02 * sum((co[i] - centre[i]) ** 2 for i in range(3))
-            if d < best_d:
-                best, best_d = m, d
-        return best
-
     for poly in mesh.polygons:
-        bone, mat_name, centre, half = nearest_part(poly.center)
+        bone, mat_name, centre, half = min(meta, key=lambda m: _box_score(poly.center, m[2], m[3]))
         slot = ATLAS_SLOTS.get(bone, 2)
         tx, ty = slot % cols, slot // cols
         n = poly.normal
@@ -1595,14 +1571,8 @@ def texturize_atlas(body, meta, atlas_path, cols=4, rows=2):
         for li in poly.loop_indices:
             co = mesh.vertices[mesh.loops[li].vertex_index].co
             local = [(co[i] - centre[i]) / max(2 * half[i], 1e-6) + 0.5 for i in range(3)]
-            if axis == 0:
-                u, v = local[1], local[2]
-            elif axis == 1:
-                u, v = local[0], local[2]
-            else:
-                u, v = local[0], local[1]
-            if mirror:
-                u = 1.0 - u
+            u, v = (local[i] for i in BOX_PLANE[axis])
+            u = 1.0 - u if mirror else u
             u = min(0.97, max(0.03, u))
             v = min(0.97, max(0.03, v))
             uv[li].uv = ((tx + u) / cols, (1 - ty) * 0.5 + v * 0.5)
@@ -1645,12 +1615,7 @@ def fuse(body, parts_meta, voxel=0.025, target=650, angle=52.0):
 
     # re-label: nearest part wins the face material and the vertex group
     mesh = body.data
-    slots = {}
-    for name, _ in [(m, None) for m in [p[1] for p in parts_meta]]:
-        pass
-    for i, (bone, mat_name, centre, half) in enumerate(parts_meta):
-        if mat_name not in slots:
-            slots[mat_name] = len(slots)
+    slots = {m: i for i, m in enumerate(dict.fromkeys(p[1] for p in parts_meta))}
     body.data.materials.clear()
     for mat_name in slots:
         body.data.materials.append(material(mat_name))
@@ -1660,20 +1625,7 @@ def fuse(body, parts_meta, voxel=0.025, target=650, angle=52.0):
             groups[bone] = body.vertex_groups.new(name=bone)
 
     def nearest(co):
-        # score = distance outside the part box + a tie-break on the distance to the
-        # part centre; without the tie-break every surface point on a seam picks the
-        # first part and the whole model comes out in one material.
-        best, best_d = 0, 1e9
-        for i, (bone, mat_name, centre, half) in enumerate(parts_meta):
-            d = 0.0
-            for a in range(3):
-                delta = abs(co[a] - centre[a]) - half[a]
-                if delta > 0:
-                    d += delta * delta
-            d += 0.02 * ((co[0] - centre[0]) ** 2 + (co[1] - centre[1]) ** 2 + (co[2] - centre[2]) ** 2)
-            if d < best_d:
-                best, best_d = i, d
-        return parts_meta[best]
+        return min(parts_meta, key=lambda m: _box_score(co, m[2], m[3]))
 
     for poly in mesh.polygons:
         bone, mat_name, _, _ = nearest(poly.center)
@@ -2107,14 +2059,13 @@ def body_flags(body, nounion):
     return body, body != "join", body == "join"
 
 
-def main():
-    target, out =sys.argv[sys.argv.index("--") + 1:][:2]
-    rest = sys.argv[sys.argv.index("--") + 1:]
-    cli = rest[2:]          # after <spec> <out.glb>: budget, mode, target, tex, voxel
-    atlas_path = None
+def parse_cli(rest):
+    """The build's switches from the command line (after <spec> <out.glb>) into the module's settings;
+    returns the atlas= path (None without one, or in clay)."""
     global STYLE, CLAY, FACE, RAMP, SHARED, COMPACT_ATLAS, MERGE_MATERIALS, PALETTE_SNAP, SDF_CORE
-    CLAY = "clay" in rest
     global PROPID, NOUNION, BODY, UNION_BODY
+    atlas_path = None
+    CLAY = "clay" in rest
     PROPID = "propid" in rest
     BODY, UNION_BODY, NOUNION = body_flags(arg_value(rest, "body="), "nounion" in rest)     # nounion: the join build, for before/after
     for arg in rest:
@@ -2136,68 +2087,154 @@ def main():
     PALETTE_SNAP = "palette_snap" in rest
     SDF_CORE = (arg_value(rest, "sdf_core=") or ("on" if SDF_CORE else "off")) == "on"
     SHARED = arg_value(rest, "shared=")     # shared=<table.json>: the race's shared gradient atlas
+    return atlas_path
+
+
+def export_glb(out):
+    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True,
+                              export_animations=True, export_animation_mode="ACTIONS",
+                              export_apply=False, export_skins=True, export_morph=False,
+                              export_extras=True)       # the actions' `contact` reaches the game (anchor_table)
+
+
+def build_boxmod(unit, spec, rest_pose, out, rest):
+    """Spec "mode": "boxmod": one box-modelled iron body (boxmod.py) on the spine."""
+    import boxmod as BM
+    body = BM.build(spec)
+    bpy.context.view_layer.objects.active = body
+    body.data.materials.append(material("iron"))
+    arm = build_armature(rest_pose)
+    body.parent = arm
+    body.vertex_groups.new(name="spine").add(range(len(body.data.vertices)), 1.0, "REPLACE")
+    body.modifiers.new("Armature", "ARMATURE").object = arm
+    make_actions(arm)
+    print(f"built {unit}: boxmod {len(body.data.polygons)} faces")
+    export_glb(out)
+
+
+def build_skin_mode(unit, spec, rest_pose, out, rest):
+    """Spec "mode": "skin": one skin around the skeleton (build_skin_body), its "extras" joined as hard plates;
+    `tex` on the command line paints it."""
+    body = build_skin_body(spec, target=430, subdiv=2)
+    print(f"skin body: {len(body.data.polygons)} faces")
+    extra_parts = []
+    for idx, ex in enumerate(spec.get("extras", [])):
+        head, tail = BONE_MAP[ex["bone"]]
+        off = ex.get("offset", (0, 0, 0))
+        at = tuple(head[i] + off[i] for i in range(3))
+        opts = {k: v for k, v in ex.items() if k in ("sides", "axis", "rot", "top")}
+        obj = build_part(ex["bone"], ex.get("kind", "box"), tuple(ex["dims"]), at,
+                         ex.get("material", "iron"), opts, idx)
+        obj.vertex_groups.new(name=ex["bone"]).add(range(len(obj.data.vertices)), 1.0, "REPLACE")
+        extra_parts.append(obj)
+    if extra_parts:
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in extra_parts + [body]:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = body
+        bpy.ops.object.join()
+        print(f"mix: +{len(extra_parts)} hard plates -> {len(body.data.polygons)} faces")
+    arm = build_armature(rest_pose)
+    body.parent = arm
+    body.modifiers.new("Armature", "ARMATURE").object = arm
+    make_actions(arm)
+    if "tex" in rest:
+        meta = []
+        for seg in spec.get("segments", []):
+            h, tl = BONE_MAP[seg["bone"]]
+            r0, r1 = seg.get("radius", (0.14, 0.12))
+            mid = tuple((h[i] + tl[i]) / 2 for i in range(3))
+            meta.append((seg["bone"], seg.get("material", "iron"),
+                         bp(mid), (max(r0, r1),) * 3))
+        print("texture:", texturize(body, meta), "tiles")
+    bpy.ops.object.select_all(action="DESELECT")
+    export_glb(out)
+    print(f"built {unit}: skin mode, {len(body.data.polygons)} faces -> {out}")
+
+
+MODES = {"boxmod": build_boxmod, "skin": build_skin_mode}     # spec "mode" -> its own whole build
+
+
+def unite(spec, parts, report, cli, rest, out, name):
+    """The union build (BODY union or sdf): the body parts become ONE shell; the flame slit, the props
+    and (sdf_core) the rigid pieces stay their own. Returns the parts to join; the report gets the union's
+    numbers. Fewer than two body parts: nothing to unite (the parts as they are, unioned False)."""
+    stem = pathlib.Path(out).stem
+    # the flame slit is a lit decal, not a plate: keep it out of the union or the
+    # boolean absorbs its faces into the iron material and the accent disappears
+    keep = [p for p in parts if p[0].data.materials and p[0].data.materials[0].name.split(".")[0] == "flame"
+            or p[0].get("prop")]       # a prop stays its own component too (skinned on its anchor)
+    core_spec, rigid = (sibling("sdf_body").core_rows(spec, sibling("lathe_limb").RIG[0], SURFACE) if BODY == "sdf" and SDF_CORE
+                        else (spec, []))
+    keep += [parts[i] for i in rigid]          # ponytail: the rigid pieces are unbevelled primitives like the props; add chamfers when a judge asks
+    body_parts = [p for p in parts if p not in keep]
+    if len(body_parts) <= 1:
+        return parts, False
+    budget = int(cli[2]) if len(cli) > 2 and cli[2].isdigit() else 700
+    where = {id(p[0]): i for i, p in enumerate(parts)}
+    pieces = budget_pieces([(p[0], spec[where[id(p[0])]]) for p in keep if p[0].get("prop") or where[id(p[0])] in rigid], budget) if rigid else {}
+    spare = sum(len(q.vertices) - 2 for o, _ in keep for q in o.data.polygons)
+    if BODY == "sdf":
+        shell, kept, info, field = sdf_union(core_spec, parts, budget, keep, **sdf_args(rest))
+        for part in (part for part in body_parts if part not in kept):
+            bpy.data.objects.remove(part[0], do_unlink=True)
+        keep += kept
+        sdf_name = "clay.sdf.json" if stem in ("clay", "model") else f"{stem}.sdf.json"
+        (pathlib.Path(out).parent / sdf_name).write_text(json.dumps(field.to_json()))
+    else:
+        if stem in ("clay", "model"):
+            (pathlib.Path(out).parent / "clay.sdf.json").unlink(missing_ok=True)      # not the field of an older sdf build
+        shell, info = union_body(body_parts, budget, spare)
+    rigid_objs = [(i, parts[i][0]) for i in rigid]
+    parts = [(shell, body_parts[0][1])] + keep
+    info.update(components_body=info.pop("components"), props=len(keep))
+    if rigid:
+        info["core"] = core_report(shell, rigid_objs, spec, pieces)
+    report["union"] = info
+    (pathlib.Path(out).parent / name).write_text(json.dumps(report, indent=2))
+    return parts, True
+
+
+def finish_body(body, meta, cli, rest, out, atlas_path, unioned):
+    """The joined body's command-line passes: clean, cull, morph, the texture (atlas= or tex, cel materials
+    merged), then fuse (cli[1] == "fuse") or the soft shading."""
+    if "clean" in rest:
+        before = len(body.data.polygons)
+        clean_mesh(body)
+        print(f"clean: {before} -> {len(body.data.polygons)} faces")
+    if "cull" in rest or "cull=remove" in rest:
+        sibling("cull").cull(body, out, remove="cull=remove" in rest)
+    if len(cli) > 1 and cli[1] == "morph":
+        faces = morph(body, target=int(cli[2]) if len(cli) > 2 else 650)
+        print(f"morph: {faces} faces after subdiv + decimate")
+    if atlas_path:
+        print("atlas:", texturize_atlas(body, meta, atlas_path))
+    elif len(cli) > 3 and cli[3] == "tex":
+        n = texturize(body, meta)
+        print(f"texture: {n} painted tiles + world-space UVs")
+        if MERGE_MATERIALS and STYLE == "cel":
+            print("materials merged:", n, "->", merge_materials(body))
+    if len(cli) > 1 and cli[1] == "fuse":
+        faces = fuse(body, meta, target=int(cli[2]) if len(cli) > 2 else 650,
+                     voxel=float(cli[4]) if len(cli) > 4 else 0.025)
+        print(f"fused: {faces} faces after remesh + decimate")
+    else:
+        soften(body, 35.0 if unioned else 48.0)
+
+
+def main():
+    target, out = sys.argv[sys.argv.index("--") + 1:][:2]
+    rest = sys.argv[sys.argv.index("--") + 1:]
+    cli = rest[2:]          # after <spec> <out.glb>: budget, mode, target, tex, voxel
+    atlas_path = parse_cli(rest)
     load_cuts(rest)
     wipe()                                  # before any branch: the factory cube is not ours
     unit, spec, rest_pose = load_spec(target)
     if isinstance(spec, dict) and spec.get("rig"):
         print("rig family:", load_family(spec["rig"], None, spec.get("rig_measure")))
-    if isinstance(spec, dict) and spec.get("mode") == "boxmod":
-        import boxmod as BM
-        body = BM.build(spec)
-        bpy.context.view_layer.objects.active = body
-        for m, _ in [("iron", None)]:
-            body.data.materials.append(material(m))
-        arm = build_armature(rest_pose)
-        body.parent = arm
-        body.vertex_groups.new(name="spine").add(range(len(body.data.vertices)), 1.0, "REPLACE")
-        body.modifiers.new("Armature", "ARMATURE").object = arm
-        make_actions(arm)
-        print(f"built {unit}: boxmod {len(body.data.polygons)} faces")
-        bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True,
-                                  export_animations=True, export_animation_mode="ACTIONS",
-                                  export_apply=False, export_skins=True, export_morph=False,
-                                  export_extras=True)       # the actions' `contact` reaches the game (anchor_table)
-        return
-    if isinstance(spec, dict) and spec.get("mode") == "skin":
-        body = build_skin_body(spec, target=430, subdiv=2)
-        print(f"skin body: {len(body.data.polygons)} faces")
-        extra_parts = []
-        for idx, ex in enumerate(spec.get("extras", [])):
-            head, tail = BONE_MAP[ex["bone"]]
-            off = ex.get("offset", (0, 0, 0))
-            at = tuple(head[i] + off[i] for i in range(3))
-            opts = {k: v for k, v in ex.items() if k in ("sides", "axis", "rot", "top")}
-            obj = build_part(ex["bone"], ex.get("kind", "box"), tuple(ex["dims"]), at,
-                             ex.get("material", "iron"), opts, idx)
-            obj.vertex_groups.new(name=ex["bone"]).add(range(len(obj.data.vertices)), 1.0, "REPLACE")
-            extra_parts.append(obj)
-        if extra_parts:
-            bpy.ops.object.select_all(action="DESELECT")
-            for o in extra_parts:
-                o.select_set(True)
-            body.select_set(True)
-            bpy.context.view_layer.objects.active = body
-            bpy.ops.object.join()
-            print(f"mix: +{len(extra_parts)} hard plates -> {len(body.data.polygons)} faces")
-        arm = build_armature(rest_pose)
-        body.parent = arm
-        body.modifiers.new("Armature", "ARMATURE").object = arm
-        make_actions(arm)
-        if "tex" in rest:
-            meta = []
-            for seg in spec.get("segments", []):
-                h, tl = BONE_MAP[seg["bone"]]
-                r0, r1 = seg.get("radius", (0.14, 0.12))
-                mid = tuple((h[i] + tl[i]) / 2 for i in range(3))
-                meta.append((seg["bone"], seg.get("material", "iron"),
-                             bp(mid), (max(r0, r1),) * 3))
-            print("texture:", texturize(body, meta), "tiles")
-        bpy.ops.object.select_all(action="DESELECT")
-        bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True,
-                                  export_animations=True, export_animation_mode="ACTIONS",
-                                  export_apply=False, export_skins=True, export_morph=False,
-                                  export_extras=True)       # the actions' `contact` reaches the game (anchor_table)
-        print(f"built {unit}: skin mode, {len(body.data.polygons)} faces -> {out}")
+    mode = spec.get("mode") if isinstance(spec, dict) else None
+    if mode in MODES:
+        MODES[mode](unit, spec, rest_pose, out, rest)
         return
     if isinstance(spec, dict):          # skeleton-first spec: rig decides placement
         print("skeleton report:")
@@ -2224,41 +2261,7 @@ def main():
     name = "attach.json" if stem in ("clay", "model") else f"{stem}-attach.json"
     (pathlib.Path(out).parent / name).write_text(json.dumps(report, indent=2))
     print(f"attach: {len(report['loose'])} loose of {report['parts']} parts")
-    unioned = False
-    if UNION_BODY and not NOUNION:
-        # the flame slit is a lit decal, not a plate: keep it out of the union or the
-        # boolean absorbs its faces into the iron material and the accent disappears
-        keep = [p for p in parts if p[0].data.materials and p[0].data.materials[0].name.split(".")[0] == "flame"
-                or p[0].get("prop")]       # a prop stays its own component too (skinned on its anchor)
-        core_spec, rigid = (sibling("sdf_body").core_rows(spec, sibling("lathe_limb").RIG[0], SURFACE) if BODY == "sdf" and SDF_CORE
-                            else (spec, []))
-        keep += [parts[i] for i in rigid]          # ponytail: the rigid pieces are unbevelled primitives like the props; add chamfers when a judge asks
-        body_parts = [p for p in parts if p not in keep]
-        if len(body_parts) > 1:
-            budget = int(cli[2]) if len(cli) > 2 and cli[2].isdigit() else 700
-            where = {id(p[0]): i for i, p in enumerate(parts)}
-            pieces = budget_pieces([(p[0], spec[where[id(p[0])]]) for p in keep if p[0].get("prop") or where[id(p[0])] in rigid], budget) if rigid else {}
-            spare = sum(len(q.vertices) - 2 for o, _ in keep for q in o.data.polygons)
-            if BODY == "sdf":
-                shell, kept, info, field = sdf_union(core_spec, parts, budget, keep, **sdf_args(rest))
-                for part in body_parts:
-                    if part not in kept:
-                        bpy.data.objects.remove(part[0], do_unlink=True)
-                keep += kept
-                sdf_name = "clay.sdf.json" if stem in ("clay", "model") else f"{stem}.sdf.json"
-                (pathlib.Path(out).parent / sdf_name).write_text(json.dumps(field.to_json()))
-            else:
-                if stem in ("clay", "model"):
-                    (pathlib.Path(out).parent / "clay.sdf.json").unlink(missing_ok=True)      # not the field of an older sdf build
-                shell, info = union_body(body_parts, budget, spare)
-            rigid_objs = [(i, parts[i][0]) for i in rigid]
-            parts = [(shell, body_parts[0][1])] + keep
-            info.update(components_body=info.pop("components"), props=len(keep))
-            if rigid:
-                info["core"] = core_report(shell, rigid_objs, spec, pieces)
-            report["union"] = info
-            (pathlib.Path(out).parent / name).write_text(json.dumps(report, indent=2))
-            unioned = True
+    parts, unioned = unite(spec, parts, report, cli, rest, out, name) if UNION_BODY and not NOUNION else (parts, False)
     for obj, _ in parts:
         obj.select_set(True)
     bpy.context.view_layer.objects.active = parts[0][0]
@@ -2266,28 +2269,7 @@ def main():
     body = bpy.context.view_layer.objects.active
     body.name = body.data.name = unit
 
-    if "clean" in rest:
-        before = len(body.data.polygons)
-        clean_mesh(body)
-        print(f"clean: {before} -> {len(body.data.polygons)} faces")
-    if "cull" in rest or "cull=remove" in rest:
-        sibling("cull").cull(body, out, remove="cull=remove" in rest)
-    if len(cli) > 1 and cli[1] == "morph":
-        faces = morph(body, target=int(cli[2]) if len(cli) > 2 else 650)
-        print(f"morph: {faces} faces after subdiv + decimate")
-    if atlas_path:
-        print("atlas:", texturize_atlas(body, meta, atlas_path))
-    elif len(cli) > 3 and cli[3] == "tex":
-        n = texturize(body, meta)
-        print(f"texture: {n} painted tiles + world-space UVs")
-        if MERGE_MATERIALS and STYLE == "cel":
-            print("materials merged:", n, "->", merge_materials(body))
-    if len(cli) > 1 and cli[1] == "fuse":
-        faces = fuse(body, meta, target=int(cli[2]) if len(cli) > 2 else 650,
-                     voxel=float(cli[4]) if len(cli) > 4 else 0.025)
-        print(f"fused: {faces} faces after remesh + decimate")
-    else:
-        soften(body, 35.0 if unioned else 48.0)
+    finish_body(body, meta, cli, rest, out, atlas_path, unioned)
     print("shading:", shading_report(body))
 
     body.parent = arm
@@ -2296,10 +2278,7 @@ def main():
     make_actions(arm)
     bpy.context.scene.frame_set(1)
 
-    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True,
-                              export_animations=True, export_animation_mode="ACTIONS",
-                              export_apply=False, export_skins=True, export_morph=False,
-                                  export_extras=True)       # the actions' `contact` reaches the game (anchor_table)
+    export_glb(out)
     tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
     print(f"built {unit}: {len(parts)} parts joined, {len(BONES)} bones, "
           f"{len(bpy.data.actions)} actions, {len(body.data.polygons)} faces, ~{tris} tris, "

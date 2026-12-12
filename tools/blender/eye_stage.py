@@ -309,6 +309,19 @@ def parse_reply(reply):
     return SP.json_object(reply)
 
 
+def accepted(reply, rig_names, ctx, r, log):
+    """The DSL of the reply ask() came back with: Invalid when the hard rules still fail after the resends; a soft rule
+    (join_errors) it still breaks is logged and the DSL built anyway. A {"stop": true} reply is returned as it is."""
+    doc = parse_reply(reply)
+    if doc.get("stop") is True:
+        return doc
+    if EL.validate(doc, rig_names, ctx["box"], ctx["roles"], face=ctx.get("face", "eyes"), soft=False):
+        raise Invalid("the resend is still invalid")
+    for w in EL.join_errors(doc["pieces"]):
+        log(f"eye round {r}: built despite: {w[:120]}")
+    return doc
+
+
 def build(src, dsl, out):
     """eye_lib build in Blender: the GLB `out` and its info dict; RuntimeError when no GLB came out."""
     dsl_path = out.with_suffix(".dsl.json")
@@ -396,10 +409,7 @@ def run(unit, src_run, out, ask, rounds=ROUNDS, replay=False, log=print, skin="o
     uid, sheet = unit["id"], REFS / unit["id"] / "sheet.jpg"
     eye = out / "eye"
     eye.mkdir(parents=True, exist_ok=True)
-    src = eye / "input.glb"      # the input model, kept: --eye on in place overwrites model.glb, replay rebuilds from this
-    seed_replay(replay, src_run, out, eye)
-    if not src.exists():
-        shutil.copy(src_run / "model.glb", src)
+    src = seed_input(replay, src_run, out, eye)
     sil = json.loads((src_run / "silhouette.json").read_text())
     tilts = tilt_text(sil)         # v15's cameras: recorded, not used to measure (see measure)
     sheet_doc = json.loads((REFS / uid / "sheet.json").read_text()) if (REFS / uid / "sheet.json").exists() else {}
@@ -445,13 +455,7 @@ def run(unit, src_run, out, ask, rounds=ROUNDS, replay=False, log=print, skin="o
             seen = {"failed": 0, "why": []}
             t0 = time.monotonic()
             try:
-                reply = ask(prompt, [p for _, p in images], reply_checker(rig_names, ctx, r, seen))
-                doc_r = parse_reply(reply)
-                if doc_r.get("stop") is not True and EL.validate(doc_r, rig_names, ctx["box"], ctx["roles"], face=ctx.get("face", "eyes"), soft=False):
-                    raise Invalid("the resend is still invalid")
-                if doc_r.get("stop") is not True:
-                    for w in EL.join_errors(doc_r["pieces"]):             # soft rule still broken after the resend: build it, keep the note
-                        log(f"eye round {r}: built despite: {w[:120]}")
+                doc_r = accepted(ask(prompt, [p for _, p in images], reply_checker(rig_names, ctx, r, seen)), rig_names, ctx, r, log)
             except (Invalid, RuntimeError, ValueError) as err:
                 log(f"eye round {r}: no usable reply ({err}); the stage stops with the last model")
                 summary["rounds"].append({"round": r, "error": str(err)[:300], "llm_s": round(time.monotonic() - t0, 1)})
@@ -538,10 +542,15 @@ def audit(critic, unit, concept, mirrored, cur, listed, label, stem, eye, summar
     summary["critic"][-1]["audit"] = True
 
 
-def seed_replay(replay, src_run, out, eye):
-    """L19-0: --eye replay --eye-from RUN --run NEW: RUN's eye dir (input.glb, rounds, summary) copied into NEW before the rebuild."""
+def seed_input(replay, src_run, out, eye):
+    """eye/input.glb, the input model, kept: --eye on in place overwrites model.glb, replay rebuilds from this. L19-0: --eye replay
+    --eye-from RUN --run NEW: RUN's eye dir (input.glb, rounds, summary) copied into NEW before the rebuild; else src_run's model.glb."""
     if replay and src_run != out and not (eye / "summary.json").exists():
         shutil.copytree(src_run / "eye", eye, dirs_exist_ok=True)
+    src = eye / "input.glb"
+    if not src.exists():
+        shutil.copy(src_run / "model.glb", src)
+    return src
 
 
 def replayed(summary, src, src_run, eye, out, rotate, recipe):

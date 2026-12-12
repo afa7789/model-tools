@@ -132,13 +132,7 @@ def main():
 
         # take the reviewer's picks first, but only ones not applied yet; fill the rest
         # from the ordered menu so two new changes land in every draft
-        picks = [o for o in res.get("ops", []) if f"{o}" not in consumed and o in OPS]
-        chosen = []
-        for o in picks:
-            if len(chosen) == 2:
-                break
-            if o not in consumed:
-                chosen.append(o)
+        chosen = [o for o in res.get("ops", []) if f"{o}" not in consumed and o in OPS][:2]
         for idx, (key, desc, fn) in enumerate(steps):
             if len(chosen) == 2:
                 break
