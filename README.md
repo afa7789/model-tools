@@ -1,92 +1,103 @@
-# low-poly-pipeline
+# model-tools
 
-Ferramenta para fazer modelos 3D low-poly riggados e animados (GLB) a partir de uma folha de concept, com Blender +
-Python, pensada para ser dirigida por agentes de IA (Claude Code, Codex...). Nasceu para o jogo Castle Fight, mas o
-fluxo principal roda sozinho, sem o jogo. Em andamento: funciona, ainda em melhorias.
+Kit de pipelines para gerar modelos 3D riggados e animados (`.glb`) — e opcionalmente sprite sheets ortográficos multi-passe (`albedo` + `normal` + `height`) — operado por agentes de IA (Claude Code, Codex, AGY). Roda sozinho, sem depender de um jogo específico.
 
-**Paper:** [`paper/paper.pdf`](paper/paper.pdf) (pt-BR, 55 p.): tese, baseline, as 24 etapas de evolução, 165 modelos
-medidos, avaliação humano vs juiz LLM, uma ficha por melhoria. Fonte em `paper/*.md`; `make -C paper pdf` regera.
+---
 
-## Como funciona
+## Os 2 modos de criar modelos 3D
 
-```
-folha de concept (5 vistas)  ->  script da unidade (peças)  ->  Blender: malha + rig + clipes  ->  model.glb
-                                        ^                                                          |
-                                        +---- ajusta as peças <---- revisão: silhueta x folha <----+
-```
+| | Modo 1 — Só LLM + Blender (Procedural) | Modo 2 — AI 3D + UniRig + Reparo Autônomo |
+|---|---|---|
+| **Como cria** | Agente LLM lê uma folha de concept (5 vistas) e escreve ~50 linhas de Python/Blender com peças geométricas facetadas | Prompt → FLUX.3 (concept `#FFFFFF`) → TRELLIS.2 (malha 3D + textura) → UniRig multi-seed (esqueleto) → Blender retarget + bake |
+| **Rig e animação** | 28 famílias de rig prontas (`biped`, `quadruped`, `drake`, `spider`, `vehicle`...) em `tools/blender/rig_families.py` | Esqueleto automático UniRig + **loop autônomo de correção** (`skel_gate` + `anim_gate` + multi-seed + agente com visão) |
+| **Revisão / loop** | Compara silhueta 5 vistas contra a folha (`hand_review.sh`, IoU + overlay) | Gates geométricos/biomecânicos + auditoria visual 512px (`agent_audit.py`) |
+| **Hardware** | Só CPU (macOS / Linux), **zero GPU** | GPU 24 GB VRAM recomendada (local ou máquina Linux remota via SSH) |
+| **Saída** | `model.glb` low-poly facetado com clipes | `<unit>_rigged.glb` orgânico texturizado + sprite sheets 8-dir (`albedo`, `normal`, `height`, shelf-pack) |
+| **Onde fica** | `tools/blender/` + [`paper/paper.pdf`](paper/paper.pdf) | `tools/ai_rig_pipeline/` + **[`docs/AI-RIG-PIPELINE.md`](docs/AI-RIG-PIPELINE.md)** |
 
-1. **Folha de concept**: uma imagem quadrada, fundo liso, layout 3+2: em cima frente / esquerda / costas, embaixo
-   topo / base. Exemplo: [`examples/hfoo/sheet.jpg`](examples/hfoo/sheet.jpg). Pode vir de qualquer gerador de imagem
-   ou de desenho à mão.
-2. **Script da unidade** `tools/blender/units/<id>.py`: peças facetadas (cunhas, troncos de cone) presas a um osso de
-   uma família de rig, mais uma paleta de cores. ~50 linhas. Um agente escreve olhando a folha; 200 exemplos na pasta.
-3. **Família de rig** (`tools/blender/rig_families.py`): o esqueleto e os clipes prontos (idle, walk, attack, death,
-   spell). 28 famílias: `biped`, `quadruped`, `drake`, `spider`, `vehicle`, `tracked`, `aircraft`, `naga`, `serpent`...
-4. **Revisão** `tools/blender/hand_review.sh <id> <família>`: gera o GLB, renderiza as vistas e compara a silhueta
-   com a folha (IoU por vista; overlay amarelo = bate, verde = modelo fora da folha, vermelho = folha descoberta).
-   Repete o passo 2 até as vistas baterem.
+**Quando usar qual:**
+- **Modo 1 (só LLM):** estilo low-poly geométrico limpo, orçamento mínimo de triângulos, máquinas sem GPU, prédios/veículos/peças modulares.
+- **Modo 2 (AI 3D + UniRig):** criaturas orgânicas, roupas ricas, detalhes/texturas pintadas, variação rápida de arquétipos e sprites 2D com iluminação dinâmica via normal/height map.
 
-## Requisitos
+---
 
-`blender` 4.x e `python3.14` (com numpy, scipy, Pillow) no PATH, ImageMagick (`magick`); `uvx` para o lint;
-`pandoc` + `tectonic` só para o PDF. Testado em macOS.
+## Início rápido
 
-## Primeiro modelo (5 min)
+### Modo 1 — Só LLM + Blender (5 min, sem GPU)
 
 ```bash
 git clone https://github.com/afa7789/low-poly-pipeline && cd low-poly-pipeline
-scripts/link_output.sh                         # cria ./output (tudo que a ferramenta gera fica fora do git)
-make test                                      # testes
+scripts/link_output.sh                         # cria ./output (gerados ficam fora do git)
+make test                                      # lint + testes
 
-# exemplo: o soldado hfoo, a partir da folha de exemplo
+# Exemplo pronto (soldado hfoo a partir de examples/hfoo/sheet.jpg)
 mkdir -p artifacts/model-sheets/refs/hfoo
 cp examples/hfoo/sheet.jpg artifacts/model-sheets/refs/hfoo/
 tools/blender/hand_review.sh hfoo biped
 open artifacts/model-sheets/hand/hfoo/         # model.glb, sheet.png, clips.png, overlay.png, silhouette.txt
 ```
 
-## Seu próprio modelo
+Para uma unidade nova: coloque a folha 3+2 em `artifacts/model-sheets/refs/<id>/sheet.jpg`, crie `tools/blender/units/<id>.py` (ou peça ao agente seguindo [`AGENTS.md`](AGENTS.md)) e itere com `hand_review.sh <id> <família>`.
 
-1. Ponha a folha em `artifacts/model-sheets/refs/<id>/sheet.jpg`.
-2. Copie um script parecido de `tools/blender/units/` para `tools/blender/units/<id>.py`, troque o id no `H.build(...)`
-   e a família (2º argumento), ajuste peças e paleta. Ou peça ao agente: "faça `<id>` a partir da folha, família
-   `<família>`" (ele segue o [`AGENTS.md`](AGENTS.md) e a régua de arte em `.claude/rules/art-profile.md`).
-3. `tools/blender/hand_review.sh <id> <família>` e olhe `overlay.png` / `silhouette.txt`. Itere.
-4. Use o `model.glb` (glTF 2.0, com clipes) no seu motor: Godot, Unity, three.js, Blender.
+### Modo 2 — AI 3D + UniRig + Reparo Autônomo + Sprites
 
-## Pastas
+Guia completo — incluindo a **seção dedicada de como montar o loop autônomo para corrigir skeletons do UniRig** — em **[`docs/AI-RIG-PIPELINE.md`](docs/AI-RIG-PIPELINE.md)**.
 
-| pasta | o quê |
-|---|---|
-| `tools/blender/` | o pipeline: `hand_unit.py` (peças), `rig_families.py`, `silhouette.py` (juiz), unidades e prédios de exemplo |
-| `tools/` | auxiliares (clipes, instalar no jogo, lotes) |
-| `tests/` | `make test`; `make lint` (ruff, complexidade <= 10) |
-| `artifacts/model-sheets/PIPELINE.md` | documentação longa, decisões e histórico |
-| `paper/` | o paper e as ferramentas de medida |
-| `docs/references.md` | papers usados e onde cada um entrou |
+```bash
+# 1. Concept 2D em fundo #FFFFFF puro (FLUX.3)
+python tools/ai_rig_pipeline/concept_flux.py --spec units.json --outdir out/concepts
 
-## Ligado ao Castle Fight (opcional)
+# 2. Malha 3D texturizada (TRELLIS.2)
+python tools/ai_rig_pipeline/mesh_trellis2.py --spec units.json --concepts out/concepts --outdir out/meshes
 
-`make link CF_GAME=<checkout do castle_fight>` liga os dados do jogo (`data/*.tsv`, `assets/`, textos de design).
-Com ele, `hand_review.sh` também instala o GLB no jogo e os scripts de lote/prédios/mapas funcionam. Sem ele, esses
-scripts param pedindo `CF_GAME`.
+# 3. Esqueletos multi-seed (UniRig s1, s2, s3)
+python tools/ai_rig_pipeline/rig_unirig.py --spec units.json --meshes out/meshes --seeds 1,2,3
 
-### Usado pelo castle_fight
+# 4. Loop autônomo de reparo de skeleton + biomecânica (usa retarget_unirig.py por padrão)
+python tools/ai_rig_pipeline/auto_repair_skel.py \
+  --mesh out/meshes/hero.glb \
+  --skel-pattern 'out/meshes/hero_skel_s{seed}.fbx' \
+  --unit hero --outdir out/repair/hero
 
-O jogo não guarda ferramenta de arte: chama as daqui pelo Makefile dele (`MODEL_TOOLS`, padrão `../model-tools` ao
-lado do checkout principal), sempre com `CF_GAME=<o checkout do jogo>`. Quem acha o jogo: `tools/game_root.mjs`
-(Node) e `tools/blender/game_paths.py` (Python): `CF_GAME`, senão o link `./game`, senão `../castle_fight`.
+# 5. (Opcional 2D/iso) Sprite sheet genérico 8 direções: albedo + normal + height + shelf-pack
+python tools/ai_rig_pipeline/export_spritesheet.py \
+  --mesh out/meshes/hero.glb --skel out/meshes/hero_skel_s1.fbx \
+  --unit hero --outdir out/sprites/hero \
+  --shelf-pack --dota-grade
 
-| aqui | o quê | no jogo |
+# 6. Auditoria visual em 512px contra o seu guia de arte
+python tools/ai_rig_pipeline/agent_audit.py \
+  --boards-dir out/review --art-doc docs/art-direction.md --agent claude --model opus
+```
+
+> **Escopo do render de sprite:** o motor genérico de render ortográfico multi-passe (`albedo` + `normal` + `height` + compactação por prateleiras) fica aqui em `tools/ai_rig_pipeline/`. Shaders, paletas fechadas e regras estéticas específicas de um jogo ficam no repositório do próprio jogo.
+
+---
+
+## O que mais existe no repositório
+
+| Área | Pasta / Arquivo | Para quê |
 |---|---|---|
-| `tools/assign_model_clips.py`, `anchor_table.py`, `cloth_table.py`, `team_table.py` | tabelas tiradas dos GLBs | `make model-clips[-check]`, `anchors[-check]`, `cloth[-check]`, `team[-check]` |
-| `tools/ui_skin/draw_kit.mjs` | kit da UI (`assets/ui/skin0.png` + `skin.tsv`) | `make ui-skin[-check]` |
-| `tools/icon_art/` | ícones por IA (lê o manifesto `tools/icon_art/specs.mjs` etc. do jogo) | `make icons-art`, `icons-sheets[-plan]` |
-| `tools/blender/library_books.py`, `training_scenery.py` | arte da Library, cenário do Training Grounds | `make library-art` |
-| `scripts/fetch_fx_sprites.mjs` | folhas do PixelFX em `assets/fx` | `make fx-sprites` |
-| `tools/lore_art/`, `tools/end_beat_art/`, `tools/store_art/` (+ `store_art_diff.py`), `scripts/race_icons/`, `scripts/gen_chimney_smoke.mjs` | pranchas, abertura do fim, arte da loja, ícones de raça, fumaça dos prédios | `CF_GAME=<jogo> node ...` daqui; os `.sh` da loja rodam da raiz do jogo |
+| **Modo 1 (Procedural LLM)** | `tools/blender/` | `hand_unit.py`, `rig_families.py` (28 famílias), `silhouette.py`, `hand_review.sh`, 200+ exemplos em `units/` |
+| **Modo 2 (AI 3D + UniRig)** | `tools/ai_rig_pipeline/`, `docs/AI-RIG-PIPELINE.md` | FLUX.3 → TRELLIS.2 → UniRig → `retarget_unirig.py` → reparo autônomo (`skel_gate`, `anim_gate`, `auto_repair_skel`) → sprites multi-passe (`export_spritesheet`, `shelf_pack`) → `agent_audit` |
+| **Perfis de jogo & CLI** | `model_tools/`, `profiles/` | CLI `mt` e perfis declarativos (`castle_fight.toml`, `silvermoon.toml`: câmera, atlas, gates) |
+| **Rigging, clipes & lote** | `tools/inject_clips.py`, `tools/rig_static.py`, `tools/improve_*.py`, `tools/v2/`, `tools/forma/` | Injeção de animações, rig de malha estática, fluxo de melhoria em lote e padrão geométrico V2 (`docs/GEOMETRY-STANDARD-V2.md`, `docs/MODEL-IMPROVE-METHOD.md`, `docs/wing-flap.md`) |
+| **Arte 2D, ícones & UI** | `tools/icon_art/`, `tools/ui_skin/`, `tools/lore_art/`, `tools/store_art/`, `tools/end_beat_art/`, `scripts/fetch_fx_sprites.mjs` | Geradores auxiliares de folhas de ícones por IA, skin de UI, pranchas de lore/loja e sprites de FX |
+| **Guias para agentes** | `AGENTS.md`, `FOR-AGENTS.md`, `artifacts/model-sheets/PIPELINE.md` | Regras, fluxo de trabalho para agentes autônomos e histórico de decisões |
+| **Paper & referências** | `paper/`, `docs/references.md` | [`paper/paper.pdf`](paper/paper.pdf) (pt-BR, 55 p., 165 modelos medidos no Modo 1) e papers de referência |
+| **Qualidade** | `tests/`, `Makefile` | `make test` (unitários Python + Blender + Node) e `make lint` (`ruff` C901 <= 10) |
 
-Vieram do castle_fight em 2026-12-12 (commit `5b643cdc`), no mesmo caminho relativo.
+---
 
-Fora do git: `output/` (muda com `CF_PIPELINE_OUT`); PDFs dos papers e baseline TRELLIS (~30 GB) numa pasta à parte
-(`CF_PAPER=<pasta>` com `papers/` e `baseline/`; lista em `paper/papers/README.md`).
+## Requisitos
+
+- **Base (Modo 1 + testes):** `blender` 4.x/5.x, `python3.14` (`numpy`, `scipy`, `Pillow`), ImageMagick (`magick`), `uvx` (lint). `pandoc` + `tectonic` só para regerar `paper/paper.pdf`.
+- **GPU (Modo 2):** Linux com NVIDIA 24 GB VRAM + ambientes de FLUX.3, TRELLIS.2 e UniRig (detalhes em [`docs/AI-RIG-PIPELINE.md`](docs/AI-RIG-PIPELINE.md)).
+
+---
+
+## Integração opcional com `castle_fight`
+
+`make link CF_GAME=<checkout do castle_fight>` conecta dados do jogo (`data/*.tsv`, `assets/`, textos de design) para scripts que instalam tabelas/GLBs/UI diretamente no jogo (`tools/assign_model_clips.py`, `anchor_table.py`, `cloth_table.py`, `team_table.py`, `tools/ui_skin/draw_kit.mjs`, `tools/icon_art/`, `tools/lore_art/`, `tools/store_art/`). Sem `CF_GAME`, o Modo 1 e o Modo 2 funcionam normalmente de forma independente.
+
+Fora do git: `output/` (configurável via `CF_PIPELINE_OUT`), `pilots/` (experimentos específicos de jogos) e baseline/papers pesados (`CF_PAPER=<pasta>`).

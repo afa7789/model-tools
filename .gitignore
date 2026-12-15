@@ -5,6 +5,7 @@ __pycache__/
 
 # tool output: never in git (scripts/link_output.sh -> $CF_PIPELINE_OUT, default ./output)
 /output/
+/pilots/
 artifacts/model-sheets/runs
 artifacts/model-sheets/refs
 artifacts/model-sheets/history
